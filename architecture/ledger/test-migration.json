@@ -13567,5 +13567,224 @@
         }
       }
     }
+  },
+  "a5_2": {
+    "iteration": "A5.2",
+    "note": "Dispositions of the 31 root static-architecture files that A4.1 deferred to A5.2 (A4.1-7). Ported rules run in the blocking CI quality job; pending entries name an owner/D iteration with assertions kept. Plus 3 tests/System demo seeders left pending:A5.1 (found by the A5.2 ledger rule: pending must name an iteration after the newest section).",
+    "files": [
+      {
+        "file": "tests/Arch/AiCoreLlmBoundaryTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/AiCoreLlmBoundaryTest.php",
+        "note": "A5.2: ported 1:1 into the blocking workspace static check (CI quality job; php tools/tests/static-arch/run.php), assertions unchanged; Modules/ -> modules/ (the root copy had stopped scanning). "
+      },
+      {
+        "file": "tests/Arch/AiCoreVoiceBoundaryTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/AiCoreVoiceBoundaryTest.php",
+        "note": "A5.2: ported 1:1 into the blocking workspace static check (CI quality job; php tools/tests/static-arch/run.php), assertions unchanged; Modules/ -> modules/ (the root copy had stopped scanning). "
+      },
+      {
+        "file": "tests/Arch/NoImplicitSchoolResolutionTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/NoImplicitSchoolResolutionTest.php",
+        "note": "A5.2: ported 1:1 into the blocking workspace static check (CI quality job; php tools/tests/static-arch/run.php), assertions unchanged; Modules/ -> modules/ (the root copy had stopped scanning). "
+      },
+      {
+        "file": "tests/Arch/SingleWritePathTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/SingleWritePathTest.php",
+        "note": "A5.2: ported 1:1 into the blocking workspace static check (CI quality job; php tools/tests/static-arch/run.php), assertions unchanged; Modules/ -> modules/ (the root copy had stopped scanning). "
+      },
+      {
+        "file": "tests/Arch/TenantBypassTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/TenantBypassTest.php",
+        "note": "A5.2: ported 1:1 into the blocking workspace static check (CI quality job; php tools/tests/static-arch/run.php), assertions unchanged; Modules/ -> modules/ (the root copy had stopped scanning). 4 pre-existing findings pinned as an exact shrink-only baseline (A5.2-6)."
+      },
+      {
+        "file": "tests/Arch/TenantSqlGuardMetadataSeamTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/TenantSqlGuardMetadataSeamTest.php",
+        "note": "A5.2: ported 1:1 into the blocking workspace static check (CI quality job; php tools/tests/static-arch/run.php), assertions unchanged; Modules/ -> modules/ (the root copy had stopped scanning). owner-exemption registry now asserted in packages/kernel KernelServiceProvider (moved in A2.1)."
+      },
+      {
+        "file": "tests/Arch/AiCoreForeignModelsTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/bin/isolation ai + tools/tests/isolation-gate.php",
+        "note": "A5.2: foreign module models are physically absent from apps/ai/vendor; PHPStan in the app context reports any reference (blocking isolation job; ci-negatives B1 proves a foreign import fails)."
+      },
+      {
+        "file": "tests/Arch/BillingAiContentContractsSurfaceTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/bin/contracts check",
+        "note": "A5.2: surface of the transitional packages/contracts PHP interfaces (removed in A2.5, ADR-006: no shared business PHP packages); the cross-service surface is now contracts/<owner> schemas + service.json provides/consumes, gated by contracts check/compat."
+      },
+      {
+        "file": "tests/Arch/FoundationContractsSurfaceTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/bin/contracts check",
+        "note": "A5.2: surface of the transitional packages/contracts PHP interfaces (removed in A2.5, ADR-006: no shared business PHP packages); the cross-service surface is now contracts/<owner> schemas + service.json provides/consumes, gated by contracts check/compat."
+      },
+      {
+        "file": "tests/Arch/RemainingContractsSurfaceTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/bin/contracts check",
+        "note": "A5.2: surface of the transitional packages/contracts PHP interfaces (removed in A2.5, ADR-006: no shared business PHP packages); the cross-service surface is now contracts/<owner> schemas + service.json provides/consumes, gated by contracts check/compat."
+      },
+      {
+        "file": "tests/Arch/ModuleRegistryConsistencyTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/bin/workspace check",
+        "note": "A5.2: registry = apps/<s>/service.json + modules/<s>/<M>/composer.json; W1 (one owner), W2/W3 (dependency direction), W8 (generated manifests incl. module map) + workspace-negatives; the root Deptrac module layers it compared are gone."
+      },
+      {
+        "file": "tests/Unit/Arch/ModuleRegistryReaderTest.php",
+        "kind": "test",
+        "status": "pending:B4.1",
+        "note": "A5.2: unit test of Platform\\Application\\Registry\\ModuleRegistryReader (platform module class) — moves into modules/platform/Platform/tests/Unit with the platform owner iteration; assertions kept."
+      },
+      {
+        "file": "tests/Arch/IsolationPerimeterTest.php",
+        "kind": "test",
+        "status": "pending:C4.2",
+        "note": "A5.2: \"government contour free of AiCore perimeter models\" is replaced by isolation government (classes absent); the AiCore PersonalData perimeter listing is an ai-owner rule -> modules/ai/AiCore/tests/Unit in C4.2; assertions kept."
+      },
+      {
+        "file": "tests/Arch/BillingPerimeterTest.php",
+        "kind": "test",
+        "status": "pending:C4.1",
+        "note": "A5.2: \"government contour free of Billing perimeter models\" replaced by isolation government; the Billing PersonalData perimeter listing is a commerce-owner rule -> modules/commerce/Billing/tests/Unit in C4.1; assertions kept."
+      },
+      {
+        "file": "tests/Unit/Arch/ModuleBoundaryGuardTest.php",
+        "kind": "test",
+        "status": "pending:D1.1",
+        "note": "A5.2: intra-service module boundary (imports of another module of the same service only via its Contracts/ or a reviewed pin). Cross-service imports are physically impossible (isolation); undeclared same-service use is a cda shadow finding (isolation gate). The Contracts-only pin list needs the registry port; target D1.1 (blocking \"foreign import/unknown edge\" CI); assertions kept."
+      },
+      {
+        "file": "tests/Fixtures/Arch/module-boundary-exceptions.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: fixture of ModuleBoundaryGuardTest (moves with it)."
+      },
+      {
+        "file": "tests/Fixtures/Arch/module-boundary-invalid-group.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: fixture of ModuleBoundaryGuardTest (moves with it)."
+      },
+      {
+        "file": "tests/Fixtures/Arch/module-boundary-invalid-internal.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: fixture of ModuleBoundaryGuardTest (moves with it)."
+      },
+      {
+        "file": "tests/Fixtures/Arch/module-boundary-valid-contract.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: fixture of ModuleBoundaryGuardTest (moves with it)."
+      },
+      {
+        "file": "tests/Arch/Rules/FileAstIndex.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/ModelTableNames.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/OwnershipDecision.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/OwnershipWrite.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/ProvableTableName.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/SqlTableReference.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/TableOwnershipResolver.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/TableOwnershipRule.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Arch/Rules/TableTarget.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: PHPStan TableOwnershipRule (foreign table writes). Cross-service ownership is now enforced physically (owner schemas, runtime LOGIN grants: privilege matrix in db-clean-install) and residual foreign SQL is marked in hybrid-progress a5_1 (contracts check). Intra-service cross-module table writes remain unchecked -> D1.1 (\"raw SQL\" gate); assertions kept."
+      },
+      {
+        "file": "tests/Unit/Arch/SqlTableReferenceTest.php",
+        "kind": "test",
+        "status": "pending:D1.1",
+        "note": "A5.2: unit test of the TableOwnershipRule helpers (moves with them, D1.1)."
+      },
+      {
+        "file": "tests/Fixtures/Arch/table-ownership-foreign-write.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: fixture of the TableOwnershipRule tests (moves with them, D1.1)."
+      },
+      {
+        "file": "tests/Fixtures/Arch/table-ownership-owner-fk.php",
+        "kind": "support",
+        "status": "pending:D1.1",
+        "note": "A5.2: fixture of the TableOwnershipRule tests (moves with them, D1.1)."
+      },
+      {
+        "file": "tests/System/Fixtures/SchoolOrgScopeLevelsSeeder.php",
+        "kind": "support",
+        "status": "pending:D2.1",
+        "note": "A5.2: stale pending:A5.1 found by the stricter ledger rule (A5.1 did not re-home it). SchoolOrg seeder calling Platform SetScopeLevelsSeeder: a cross-service demo fixture can only run in the system contour against real services (tests/System, D2.1); not a wire contract."
+      },
+      {
+        "file": "tests/System/Fixtures/KbDemoCorpusSeeder.php",
+        "kind": "support",
+        "status": "pending:D2.1",
+        "note": "A5.2: stale pending:A5.1 found by the stricter ledger rule (A5.1 did not re-home it). ContentStudio demo corpus using a Contingent PrescreenPort mock and Identity/SchoolOrg records: a cross-service demo fixture can only run in the system contour against real services (tests/System, D2.1); not a wire contract."
+      },
+      {
+        "file": "tests/System/Fixtures/ContentDemoCourseSeeder.php",
+        "kind": "support",
+        "status": "pending:D2.1",
+        "note": "A5.2: stale pending:A5.1 found by the stricter ledger rule (A5.1 did not re-home it). ContentStudio cross-service demo course: a cross-service demo fixture can only run in the system contour against real services (tests/System, D2.1); not a wire contract."
+      }
+    ],
+    "static_arch": {
+      "runner": "php tools/tests/static-arch/run.php",
+      "rules": 8,
+      "result": {
+        "passed": 8,
+        "failed": 0
+      },
+      "negatives": "tools/tests/ci-negatives.sh B6"
+    }
   }
 }

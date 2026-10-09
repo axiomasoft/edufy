@@ -8,7 +8,7 @@ declare(strict_types=1);
  * status (sections in file order, later sections override) that is one of:
  *   moved                       the file exists; module tests additionally carry a runner result (a4_1.files or a later
  *                               section's new_or_changed, e.g. tests added in A4.2)
- *   pending:<iteration>         a known iteration after A4.1
+ *   pending:<iteration>         a known iteration after the newest ledger section (A5.2: after A5.2)
  *   replaced_by:<test>          non-empty
  *   obsolete:<requirement>      non-empty
  * Exit 0 complete, 1 violations.
@@ -61,7 +61,18 @@ function ledgerCheck(array $opts): int
             }
         }
     }
-    $after = array_slice(ITERATIONS, array_search('A4.1', ITERATIONS, true) + 1);
+    // pending:<iteration> must name an iteration after the newest ledger section (a4_1, …, a5_2): a pending status on
+    // an iteration that already ran is a violation (A5.2), so deferrals cannot outlive their iteration silently.
+    $newest = 'A4.1';
+    foreach (array_keys($ledger) as $section) {
+        if (preg_match('/^([a-d])(\d)_(\d)$/D', (string) $section, $m) === 1) {
+            $id = strtoupper($m[1]).$m[2].'.'.$m[3];
+            if (in_array($id, ITERATIONS, true) && array_search($id, ITERATIONS, true) > array_search($newest, ITERATIONS, true)) {
+                $newest = $id;
+            }
+        }
+    }
+    $after = array_slice(ITERATIONS, array_search($newest, ITERATIONS, true) + 1);
     $violations = [];
     $counts = [];
     foreach (legacyTestFiles() as $file) {
@@ -71,7 +82,7 @@ function ledgerCheck(array $opts): int
         $problem = match (true) {
             $status === null => 'no ledger status',
             $status === 'moved' => str_starts_with($file, 'modules/') && ! isset($verified[$file]) ? 'moved module test without a runner result' : null,
-            str_starts_with($status, 'pending:') => in_array(substr($status, 8), $after, true) ? null : "pending on '".substr($status, 8)."' (not an iteration after A4.1)",
+            str_starts_with($status, 'pending:') => in_array(substr($status, 8), $after, true) ? null : "pending on '".substr($status, 8)."' (not an iteration after {$newest})",
             str_starts_with($status, 'replaced_by:'), str_starts_with($status, 'obsolete:') => trim(explode(':', $status, 2)[1]) === '' ? 'empty target/requirement' : null,
             default => "unknown status '{$status}'",
         };

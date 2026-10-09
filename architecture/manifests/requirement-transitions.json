@@ -132,7 +132,20 @@
         "contract break makes CI job fail"
       ],
       "status": "defined_implementation_pending",
-      "evidence": []
+      "evidence": [
+        {
+          "slice": "A4",
+          "fact": "tools/bin/test module/service contours on the owner service schema (71a1ab00); module independence 42/42 (e9de9952); A5.2 service-suites per impacted service in CI"
+        },
+        {
+          "slice": "A5",
+          "fact": "contract doubles 215 ops × 6 scenarios (144bf02e); N/N-1 compat gate (A5.2)"
+        }
+      ],
+      "slice_progress": {
+        "A4": "ready_for_review",
+        "A5": "ready_for_review"
+      }
     },
     {
       "id": "RUNTIME-ARTIFACT",
@@ -153,7 +166,20 @@
         "rollback code without destructive DDL"
       ],
       "status": "defined_implementation_pending",
-      "evidence": []
+      "evidence": [
+        {
+          "slice": "A2",
+          "fact": "per-service image from docker/app.Dockerfile, 55/56 roles started from images, inventory (f280a3ed); the A2 closure/receipt mechanism is retired by ADR-006"
+        },
+        {
+          "slice": "A5",
+          "fact": "images stage only own + consumed contracts (144bf02e); image rebuild after A5.1 not run"
+        }
+      ],
+      "slice_progress": {
+        "A2": "ready_for_review",
+        "A5": "ready_for_review"
+      }
     },
     {
       "id": "RUNTIME-DDL",
@@ -178,7 +204,15 @@
         "backfill does not expose runtime trigger bypass"
       ],
       "status": "defined_implementation_pending",
-      "evidence": []
+      "evidence": [
+        {
+          "slice": "A3",
+          "fact": "runtime LOGIN without DDL, <s>_maintenance credential, privilege matrix 824 checks / 0 miss (a9fff49b)"
+        }
+      ],
+      "slice_progress": {
+        "A3": "ready_for_review"
+      }
     }
   ]
 }

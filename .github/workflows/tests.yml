@@ -13,6 +13,59 @@ permissions:
   contents: read
 
 jobs:
+  # A5.2: impact selection (Service_Monorepo_Standard §10, tools/bin/impact). Pull request -> base sha of the target,
+  # push -> the previous head, schedule / new branch / unusable base -> every service. Unknown paths select everything;
+  # an unresolvable base fails the job (never "nothing changed"). Scoped jobs below consume its outputs.
+  impact:
+    runs-on: ubuntu-latest
+    name: Impact selection
+    outputs:
+      services: ${{ steps.impact.outputs.services }}
+      any: ${{ steps.impact.outputs.any }}
+      full: ${{ steps.impact.outputs.full }}
+      php_files: ${{ steps.impact.outputs.php_files }}
+      base: ${{ steps.base.outputs.base }}
+    steps:
+      - name: Checkout code (full history for the diff)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Base of the change
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"; fi
+          if [ "$EVENT" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then base="$BEFORE"; fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      - name: tools/bin/impact
+        id: impact
+        env:
+          BASE: ${{ steps.base.outputs.base }}
+        run: |
+          if [ -n "$BASE" ]; then
+            php tools/bin/impact "$BASE" HEAD --out=impact.json --github-output="$GITHUB_OUTPUT"
+          else
+            php tools/bin/impact --full --out=impact.json --github-output="$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload impact
+        uses: actions/upload-artifact@v4
+        with:
+          name: impact
+          path: impact.json
+
   # A2.3: apps-per-service workspace rules (Service_Monorepo_Standard §3/§4/§10). Blocking.
   workspace:
     runs-on: ubuntu-latest
@@ -58,13 +111,16 @@ jobs:
   # Per-service isolation (A2.3 report, blocking since A2.5): tools/bin/isolation writes the JSON report,
   # tools/tests/isolation-gate.php fails the job on any unknown class reference, other PHPStan error or
   # composer-dependency-analyser finding. No continue-on-error.
+  # A5.2: scoped by impact (all 15 on schedule / global or unknown paths).
   isolation:
+    needs: impact
+    if: needs.impact.outputs.any == 'true'
     runs-on: ubuntu-latest
     name: Isolation ${{ matrix.service }}
     strategy:
       fail-fast: false
       matrix:
-        service: [platform, identity, files, notifications, moderation, ai, commerce, school, government, academy, learning, content, community, public, admin]
+        service: ${{ fromJSON(needs.impact.outputs.services) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -180,8 +236,9 @@ jobs:
 
   test-contours:
     runs-on: ubuntu-latest
-    name: Test contours (tools/bin/test runner, ledger, module independence, service boot/component)
-    # A4.1. Module suites (unit/application/integration per module) join the impact-selected blocking jobs in A5.2.
+    name: Test contours (resource guard / runner negatives, ledger, module independence)
+    # A4.1/A4.2. Always runs (guards every service). Service boot/component and module suites moved to the
+    # impact-scoped `service-suites` job in A5.2.
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -207,29 +264,32 @@ jobs:
       - name: Test-migration ledger is complete
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_ledger test ledger
 
-      - name: Runner negatives and positives
+      - name: Resource guard (dev DSN, foreign run DB/storage, empty discovery is no-tests) and runner positives
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_runner --entrypoint bash test tools/tests/test-runner.sh
 
       - name: Independent work of modules (A4.2 — Journal/Government in parallel, 2x Journal, negatives)
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_indep --entrypoint bash test tools/tests/module-independence.sh
 
-      - name: Service boot and component suites (15 apps)
-        run: |
-          rc=0
-          for s in $(ls apps); do
-            for suite in boot component; do
-              docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T \
-                -e TEST_RUN_ID=ci_${s}_${suite:0:1} test service $s --suite $suite || rc=1
-            done
-          done
-          exit $rc
 
   contracts:
+    needs: impact
     runs-on: ubuntu-latest
-    name: Wire contracts (A5.1 — schemas, service.json provides/consumes, ledger marking, doubles × 6 scenarios)
+    name: Wire contracts (schemas, provides/consumes, ledger marking, N/N-1 compatibility, doubles × 6 scenarios)
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: N-1 contracts from the impact base (empty when the base has none)
+        env:
+          BASE: ${{ needs.impact.outputs.base }}
+        run: |
+          mkdir -p storage/hybrid/ci/contracts-base
+          if [ -n "$BASE" ] && git cat-file -e "$BASE:contracts/_shared" 2>/dev/null; then
+            git archive "$BASE" contracts | tar -x -C storage/hybrid/ci/contracts-base --strip-components=1
+          fi
+          ls storage/hybrid/ci/contracts-base
 
       - name: Fetch pinned AzGuard (apps/school for the pilot consumer test)
         run: php tools/bin/fetch-private --only=azguard-private
@@ -249,7 +309,10 @@ jobs:
       - name: Contract check (unknown/unmarked link, provides/consumes drift, invalid schema or example = failure)
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts check
 
-      - name: Contract check negatives
+      - name: Contract compatibility N/N-1 (request may only widen, response/event may only narrow)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base
+
+      - name: Contract check + compat negatives
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/contracts-negatives.sh
 
       - name: packages/wire unit + HTTP tests
@@ -260,3 +323,106 @@ jobs:
 
       - name: Pilot consumer adapter (SchoolOrg → government.territories.read) over HTTP
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-contracts --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pilot test module SchoolOrg --suite unit
+
+  # A5.2: every test contour of each impacted service (service boot/component, module unit/application/integration).
+  # no-tests (all files deferred in the test-migration ledger) is reported and never counted as passed; failures block.
+  service-suites:
+    needs: impact
+    if: needs.impact.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    name: Suites ${{ matrix.service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.impact.outputs.services) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Fetch pinned AzGuard
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml build tools
+
+      - name: Install tools and apps/${{ matrix.service }} (own lock, mirrored path repos)
+        run: |
+          for d in tools apps/${{ matrix.service }}; do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Disposable PostgreSQL 16
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db up -d --wait pgsql
+
+      - name: Service and module suites
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_${{ matrix.service }} --entrypoint bash test tools/tests/service-suites.sh ${{ matrix.service }}
+
+      - name: Upload suite reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: suites-${{ matrix.service }}
+          path: storage/hybrid/ci/
+
+  # A5.2: layer direction inside modules (deptrac ratchet: tools/deptrac/baseline.yaml) and formatting of the changed
+  # PHP files (pint, Laravel preset). PHPStan runs per app in the isolation job.
+  quality:
+    needs: impact
+    runs-on: ubuntu-latest
+    name: Deptrac layers, static architecture rules, pint (changed files)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml build tools
+
+      - name: Install QA tools
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
+
+      - name: Deptrac (new layer violation = failure; baseline only shrinks)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
+
+      - name: Workspace static architecture rules (ported root tests/Arch scans; a missing tree is an error)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/tests/static-arch/run.php
+
+      - name: Pint on the changed PHP files
+        env:
+          PHP_FILES: ${{ needs.impact.outputs.php_files }}
+        run: |
+          files=$(php -r 'echo implode(" ", array_map("escapeshellarg", json_decode(getenv("PHP_FILES") ?: "[]", true) ?: []));')
+          if [ -z "$files" ]; then echo "no changed PHP files"; exit 0; fi
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c "tools/vendor/bin/pint --test $files"
+
+  # A5.2 step 4: intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
+  # formatting). Independent of the impact selection.
+  ci-negatives:
+    runs-on: ubuntu-latest
+    name: CI negatives (intentional breakages)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Fetch pinned AzGuard
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml build tools
+
+      - name: Install tools and apps/school (mirrored path repos)
+        run: |
+          for d in tools apps/school; do
+            docker compose -f docker/compose.tools.yaml run --rm -T -e COMPOSER_MIRROR_PATH_REPOS=1 --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Breakages
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/ci-negatives.sh

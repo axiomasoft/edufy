@@ -252,6 +252,23 @@ edufy/wire pinned in all 15 apps' packages path repo (W4) → locks: only kernel
 school lock adds edufy/wire + opis/{json-schema,string,uri}. Dockerfile/tools/bin/image stage _shared + own + consumed owners.
 Next: CI job, test ledger a5_1, regression checks, docs, commit.
 
+## A5.2 — ready_for_review (2026-10-09) — REVIEW GATE (end of wave A)
+
+- Base 144bf02e (A5.1 head, recorded; P0/A2.1/A2.2 heads filled in status.json). Wave A base e1fe53d9 (replan 2d14039e) → head A5.2.
+- **Impact-scoped blocking CI:** `tools/bin/impact` (paths → services; global/unknown → all; fails closed). Workflow: `impact` job →
+  `isolation` + new `service-suites` per impacted service, `contracts` + `compat` (N−1 = git archive of the impact base), new `quality`
+  (deptrac ratchet, ported static-arch rules, pint on changed PHP), `ci-negatives` 24/24; no continue-on-error. **Never ran on GitHub**
+  (triggers exclude the feature branch — A5.2-5).
+- **Contracts N/N−1:** `tools/bin/contracts compat` — 215/215 ops, 43/43 events vs 144bf02e, 0 breaking; negatives 20/20. Generator not
+  committed (A5.1-12 resolved, provenance in contracts/README.md).
+- **Arch rules:** root tests/Arch had been vacuous (Modules/ removed) → `tools/tests/static-arch` (8 rules); 4 TenantBypass findings pinned
+  (A5.2-6). Deptrac layers ratchet: 1673 baseline, 0 new.
+- service-suites 15/15 services, 93 suites: 50 passed, 37 no-tests, 6 skeleton (not counted), 0 failed. isolation 15/15, runner 16/16,
+  independence 42/42, ledger 0 violations (454 files). School image rebuilt with contracts: inventory 0, roles 4/4.
+- Task envelope: docs/03_Dev/Agent_Task_Envelope.md. Crosswalk/transitions facts updated. structure_ready 0/15 until acceptance.
+- **Wave A summary: `grok/wave-A-summary.md`; review package: `grok/review-A.md`.** Decisions A5.2-1…10 in results/A5.2.json.
+- Next: **B1.1 only after Codex/owner acceptance of wave A** (incl. the deferred A2.5 gate).
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -331,3 +348,8 @@ Running list of problems, open decisions and attention points:
   Files inverse visibility callbacks were marked removed; the capability must be designed in B3.1. Contracts are draft and were
   reflected from consumer ports (loose arrays); no endpoint is bound, so every cross-service runtime call is still fail-closed.
   edufy/wire pin caused lock churn in all 15 apps (A5.1-10).
+- **A5.2 additions:** the ported root arch rules had silently checked nothing since A2.2 (Modules/ path) — 4 TenantBypass findings surfaced
+  (3 pre-wave, 1 from A3.2). 3 stale pending:A5.1 ledger entries → D2.1 (ledger now refuses pending on a past iteration). git C-quotes
+  non-ASCII plan paths → impact would select everything; fixed. pint (870 files) and deptrac (1673) legacy debt handled as gates on changed
+  files / ratchet. Image base rebuild failed once on apt mirrors (external) and re-tagged edufy/base:runtime — restored. commands.md
+  documented a non-existent `tools/bin/image run` — fixed. GitHub Actions still never ran on this branch.

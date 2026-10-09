@@ -34,12 +34,13 @@ require __DIR__.'/lib/wire-autoload.php';
 
 [$args, $opts] = parseArgs($argv);
 $cmd = $args[0] ?? '';
-if (! in_array($cmd, ['check', 'doubles'], true) || count($args) !== 1) {
-    fwrite(STDERR, "Usage: tools/bin/contracts check|doubles [--owner=<s>] [--out=<file>]\n");
+if (! in_array($cmd, ['check', 'doubles', 'compat'], true) || count($args) !== 1) {
+    fwrite(STDERR, "Usage: tools/bin/contracts check|doubles|compat [--owner=<s>] [--out=<file>] [--base-dir=<dir>] [--dir=<dir>]\n");
     exit(64);
 }
 $root = root();
-$contracts = $root.'/contracts';
+$contracts = isset($opts['dir']) ? rtrim((string) $opts['dir'], '/') : $root.'/contracts';
+is_dir($contracts) || fail("contracts: {$contracts} is not a directory", 64);
 const KINDS = ['api', 'event', 'K1', 'K2', 'removed', 'blocked'];
 
 $errors = [];
@@ -301,6 +302,15 @@ if ($cmd === 'doubles') {
     $report += ['scenarios' => $scenarios, 'http_calls' => $calls];
 }
 
+if ($cmd === 'compat') {
+    $baseDir = isset($opts['base-dir']) ? rtrim((string) $opts['base-dir'], '/') : null;
+    if ($baseDir === null || ! is_dir($baseDir.'/_shared')) {
+        $report += ['base' => null, 'note' => 'no N-1 contracts at base: nothing to compare'];
+    } else {
+        $report += compat($baseDir, $contracts, $err);
+    }
+}
+
 $report['errors'] = count($errors);
 $report['findings'] = array_slice($errors, 0, 200);
 if (isset($opts['out'])) {
@@ -312,3 +322,238 @@ foreach (array_slice($errors, 0, 50) as $e) {
 unset($report['findings']);
 echo json_encode($report, JSON_UNESCAPED_SLASHES)."\n";
 exit($errors === [] ? 0 : 1);
+
+/** @param callable(string): void $err */
+function compat(string $baseDir, string $headDir, callable $err): array
+{
+    $base = new ContractCatalog($baseDir);
+    $head = new ContractCatalog($headDir);
+    $bv = $base->validator();
+    $hv = $head->validator();
+    $stats = ['base_operations' => 0, 'compared_operations' => 0, 'added_operations' => 0, 'base_events' => 0, 'compared_events' => 0,
+        'breaking' => 0, 'waived' => 0];
+    $finding = static function (string $m, bool $waived) use ($err, &$stats): void {
+        if ($waived) {
+            $stats['waived']++;
+            fwrite(STDERR, "contracts: waived {$m}\n");
+
+            return;
+        }
+        $stats['breaking']++;
+        $err($m);
+    };
+    // shared envelopes: command = request side, success/error/event/scope/money = both directions
+    foreach (['command' => 'request', 'success' => 'response', 'error' => 'response', 'event' => 'response', 'scope' => 'both', 'money' => 'both'] as $f => $dir) {
+        $a = json_decode((string) @file_get_contents("{$baseDir}/_shared/{$f}.schema.json"), true);
+        $b = json_decode((string) @file_get_contents("{$headDir}/_shared/{$f}.schema.json"), true);
+        if (! is_array($b)) {
+            $finding("_shared/{$f}.schema.json removed", false);
+
+            continue;
+        }
+        foreach (schemaBreaks($a, $b, $dir) as $m) {
+            $finding("_shared/{$f}.schema.json {$m}", false);
+        }
+    }
+    foreach ($base->owners() as $owner) {
+        $bOps = $base->operations($owner);
+        $hOps = in_array($owner, $head->owners(), true) ? $head->operations($owner) : [];
+        $hRaw = is_file("{$headDir}/{$owner}/http/v1/operations.json") ? json_decode((string) file_get_contents("{$headDir}/{$owner}/http/v1/operations.json"), true) : [];
+        $waivers = array_column($hRaw['breaking_changes'] ?? [], null, 'operation');
+        $bRaw = json_decode((string) file_get_contents("{$baseDir}/{$owner}/http/v1/operations.json"), true);
+        $draft = array_column(array_map(static fn (array $o): array => ['id' => $o['id'], 'draft' => ($o['status'] ?? null) === 'draft'], $bRaw['operations']), 'draft', 'id');
+        foreach ($bOps as $id => $old) {
+            $stats['base_operations']++;
+            $w = isset($waivers[$id]) && ($draft[$id] ?? false) && ($waivers[$id]['reason'] ?? '') !== '' && preg_match('/^[BCD]\d\.\d$/D', (string) ($waivers[$id]['iteration'] ?? '')) === 1;
+            $new = $hOps[$id] ?? null;
+            if ($new === null) {
+                $finding("{$id}: operation removed (N-1 consumers still call it)", $w);
+
+                continue;
+            }
+            $stats['compared_operations']++;
+            foreach (['path', 'method', 'kind', 'successStatus'] as $k) {
+                $old->{$k} === $new->{$k} || $finding("{$id}: {$k} changed {$old->{$k}} -> {$new->{$k}}", $w);
+            }
+            $rq = [json_decode((string) file_get_contents(schemaFile($baseDir, $old->requestSchemaId)), true), json_decode((string) file_get_contents(schemaFile($headDir, $new->requestSchemaId)), true)];
+            foreach (schemaBreaks($rq[0], $rq[1], 'request') as $m) {
+                $finding("{$id} request {$m}", $w);
+            }
+            $rs = [json_decode((string) file_get_contents(schemaFile($baseDir, $old->responseSchemaId)), true), json_decode((string) file_get_contents(schemaFile($headDir, $new->responseSchemaId)), true)];
+            foreach (schemaBreaks($rs[0], $rs[1], 'response') as $m) {
+                $finding("{$id} response {$m}", $w);
+            }
+            // behaviour: N-1 consumer request accepted by N; N response accepted by N-1 consumer
+            $hv->validate($old->examples['request'] ?? null, $new->requestSchemaId) === [] || $finding("{$id}: N-1 request example rejected by N", $w);
+            $bv->validate($new->examples['response'] ?? null, $old->responseSchemaId) === [] || $finding("{$id}: N response example rejected by N-1", $w);
+        }
+        $stats['added_operations'] += count(array_diff_key($hOps, $bOps));
+    }
+    foreach (glob("{$baseDir}/*/events/*/v*.schema.json") ?: [] as $file) {
+        $rel = substr($file, strlen($baseDir) + 1);
+        $stats['base_events']++;
+        $nf = "{$headDir}/{$rel}";
+        if (! is_file($nf)) {
+            $finding("event {$rel} removed (publish vN+1 next to vN instead)", false);
+
+            continue;
+        }
+        $stats['compared_events']++;
+        foreach (schemaBreaks(json_decode((string) file_get_contents($file), true), json_decode((string) file_get_contents($nf), true), 'response') as $m) {
+            $finding("event {$rel} {$m}", false);
+        }
+    }
+
+    return $stats;
+}
+
+function schemaFile(string $dir, string $id): string
+{
+    return $dir.'/'.substr($id, strlen(SchemaValidator::BASE));
+}
+
+/**
+ * Breaking differences between two versions of one schema. request: new must accept everything old accepts
+ * (superset(old, new)); response: old must accept everything new produces (superset(new, old)).
+ *
+ * @return list<string>
+ */
+function schemaBreaks(mixed $old, mixed $new, string $direction): array
+{
+    $out = [];
+    $strip = static function (mixed $s) use (&$strip): mixed {
+        if (! is_array($s)) {
+            return $s;
+        }
+        unset($s['$id'], $s['title'], $s['$comment'], $s['description'], $s['examples']);
+
+        return array_map($strip, $s);
+    };
+    $old = $strip($old);
+    $new = $strip($new);
+    if ($direction === 'request' || $direction === 'both') {
+        superset($old, $new, '', $out, 'N-1 request no longer accepted');
+    }
+    if ($direction === 'response' || $direction === 'both') {
+        superset($new, $old, '', $out, 'N output not accepted by N-1');
+    }
+
+    return array_values(array_unique($out));
+}
+
+/** @return list<string> JSON types a schema admits (null = any) */
+function types(array $s): ?array
+{
+    if (isset($s['const'])) {
+        return [gettype($s['const']) === 'integer' ? 'integer' : (gettype($s['const']) === 'double' ? 'number' : (gettype($s['const']) === 'boolean' ? 'boolean' : (gettype($s['const']) === 'NULL' ? 'null' : 'string')))];
+    }
+    if (! isset($s['type'])) {
+        return null;
+    }
+
+    return (array) $s['type'];
+}
+
+/**
+ * Does $b accept every instance $a accepts? Appends "<pointer>: <reason>" for each violation.
+ *
+ * @param  list<string>  $out
+ */
+function superset(mixed $a, mixed $b, string $ptr, array &$out, string $why): void
+{
+    $at = $ptr === '' ? '/' : $ptr;
+    if ($b === true || $b === [] || $a === $b) {
+        return;
+    }
+    if (! is_array($a) || ! is_array($b)) {
+        $out[] = "{$at}: {$why} (schema changed)";
+
+        return;
+    }
+    foreach (['allOf', '$ref'] as $k) {
+        if (($a[$k] ?? null) !== ($b[$k] ?? null)) {
+            $out[] = "{$at}: {$why} ({$k} changed)";
+        }
+    }
+    // anyOf
+    $aBranches = isset($a['anyOf']) ? $a['anyOf'] : null;
+    $bBranches = isset($b['anyOf']) ? $b['anyOf'] : null;
+    if ($aBranches !== null || $bBranches !== null) {
+        foreach ($aBranches ?? [array_diff_key($a, ['anyOf' => 1])] as $i => $branch) {
+            $ok = false;
+            foreach ($bBranches ?? [array_diff_key($b, ['anyOf' => 1])] as $cand) {
+                $tmp = [];
+                superset($branch, $cand, $ptr, $tmp, $why);
+                $ok = $ok || $tmp === [];
+            }
+            $ok || $out[] = "{$at}: {$why} (anyOf branch {$i} not covered)";
+        }
+
+        return;
+    }
+    $ta = types($a);
+    $tb = types($b);
+    if ($tb !== null) {
+        if ($ta === null) {
+            $out[] = "{$at}: {$why} (type restricted to ".implode('|', $tb).')';
+        } else {
+            foreach ($ta as $t) {
+                in_array($t, $tb, true) || ($t === 'integer' && in_array('number', $tb, true)) || $out[] = "{$at}: {$why} (type {$t} no longer allowed)";
+            }
+        }
+    }
+    if (array_key_exists('const', $b) && (! array_key_exists('const', $a) || $a['const'] !== $b['const'])) {
+        $out[] = "{$at}: {$why} (const)";
+    }
+    if (isset($b['enum'])) {
+        $src = $a['enum'] ?? (array_key_exists('const', $a) ? [$a['const']] : null);
+        if ($src === null) {
+            $out[] = "{$at}: {$why} (enum introduced)";
+        } else {
+            foreach ($src as $v) {
+                in_array($v, $b['enum'], true) || $out[] = "{$at}: {$why} (enum value ".json_encode($v).' removed)';
+            }
+        }
+    }
+    foreach (['maxLength', 'maxItems', 'maximum', 'maxProperties'] as $k) {
+        if (isset($b[$k]) && (! isset($a[$k]) || $a[$k] > $b[$k])) {
+            $out[] = "{$at}: {$why} ({$k} tightened)";
+        }
+    }
+    foreach (['minLength', 'minItems', 'minimum', 'minProperties'] as $k) {
+        if (isset($b[$k]) && (! isset($a[$k]) || $a[$k] < $b[$k])) {
+            $out[] = "{$at}: {$why} ({$k} tightened)";
+        }
+    }
+    foreach (['pattern', 'format', 'multipleOf'] as $k) {
+        if (isset($b[$k]) && ($a[$k] ?? null) !== $b[$k]) {
+            $out[] = "{$at}: {$why} ({$k} changed)";
+        }
+    }
+    foreach ($b['required'] ?? [] as $r) {
+        in_array($r, $a['required'] ?? [], true) || $out[] = "{$at}: {$why} (property {$r} became required)";
+    }
+    $aProps = $a['properties'] ?? [];
+    $bProps = $b['properties'] ?? [];
+    $bClosed = ($b['additionalProperties'] ?? true) === false;
+    $aClosed = ($a['additionalProperties'] ?? true) === false;
+    foreach ($aProps as $name => $schema) {
+        if (array_key_exists($name, $bProps)) {
+            superset($schema, $bProps[$name], "{$ptr}/properties/{$name}", $out, $why);
+        } elseif ($bClosed) {
+            $out[] = "{$at}: {$why} (property {$name} no longer allowed)";
+        }
+    }
+    if (! $aClosed) {
+        foreach ($bProps as $name => $schema) {
+            array_key_exists($name, $aProps) || $schema === [] || $schema === true || $out[] = "{$at}: {$why} (open object now constrains {$name})";
+        }
+        $bClosed && $out[] = "{$at}: {$why} (additionalProperties closed)";
+    }
+    if (($b['unevaluatedProperties'] ?? true) === false && ($a['unevaluatedProperties'] ?? true) !== false) {
+        $out[] = "{$at}: {$why} (unevaluatedProperties closed)";
+    }
+    if (isset($a['items']) || isset($b['items'])) {
+        superset($a['items'] ?? true, $b['items'] ?? true, "{$ptr}/items", $out, $why);
+    }
+}

@@ -284,6 +284,10 @@ task:
 миграций, идемпотентность, tenant/security влияние, реально выполненные и
 невыполненные проверки, откат.
 
+Полный шаблон с реальными командами проверки и отката —
+[Agent_Task_Envelope.md](Agent_Task_Envelope.md) (A5.2). Impact-выбор —
+`tools/bin/impact <base> [<head>]`, совместимость схем — `tools/bin/contracts compat`.
+
 ## 13. Новый сервис или модуль
 
 1. `tools/bin/new-service <id>` создаёт `apps/<id>` из шаблона, `service.json`,

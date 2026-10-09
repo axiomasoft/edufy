@@ -208,6 +208,16 @@ relationships остаются явным limitation с fallback на полны
 
 ## 5. CI и будущие gates
 
+> **A5.2 (impact-scoped blocking CI):** `.github/workflows/tests.yml` начинается с job `impact`
+> (`php tools/bin/impact <base> --github-output`: изменённые пути → сервисы; `packages/`, `tools/`, `docker/`, `.github/`,
+> `architecture/`, `contracts/_shared` и любой неизвестный путь → все 15; docs/plans → ничего; ошибка git/ref → exit 2,
+> job красный). По выбранным сервисам — blocking `isolation` и `service-suites` (`tools/tests/service-suites.sh`: boot +
+> component + каждый модуль × unit/application/integration; `no-tests`/`skeleton` видны отдельно и никогда не считаются
+> passed); всегда — `workspace`, `contracts` (+ `contracts compat` против N−1 из базы diff), `quality` (deptrac-ratchet
+> `tools/deptrac/baseline.yaml`, правила `tools/tests/static-arch/`, pint на изменённых PHP), `db-clean-install`,
+> `ci-negatives` (`tools/tests/ci-negatives.sh`: каждая намеренная поломка краснит свой gate). Никакого
+> `continue-on-error` в обязательных шагах. Абзац ниже — исторический (до гибридного плана).
+
 Сейчас GitHub Actions запускает `php artisan test` как blocking step;
 Deptrac, PHPStan, Pint advisory. P7.1 после owning repairs делает их
 blocking и проверяет **намеренным нарушением**, что каждый ненулевой exit

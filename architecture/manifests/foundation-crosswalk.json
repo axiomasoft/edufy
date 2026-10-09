@@ -13,8 +13,23 @@
       "action": "Повторить discovery в новых module/service compositions; сведения о версиях переиспользовать.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P0/P0.1.json",
       "historical_source_sha256": "b91889cf7f9c709e485095474897ab685ae93dba615a9ed1a988118bc5efe380",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "ready_for_review",
+      "evidence": [
+        {
+          "slice": "A1",
+          "iteration": "wave A",
+          "commits": "8aed37a0 (A1 baseline: ownership, ledgers, budgets, crosswalk)"
+        },
+        {
+          "slice": "A4",
+          "iteration": "wave A",
+          "commits": "71a1ab00, e9de9952 (A4.1 tools/bin/test contours + resource guard + test ledger; A4.2 module independence 42/42, run trace)"
+        }
+      ],
+      "slice_progress": {
+        "A1": "done",
+        "A4": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P0.2",
@@ -26,8 +41,17 @@
       "action": "Повторить baseline на выбранном dataset и ресурсах; старые timings не доказательство новой архитектуры.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P0/P0.2.json",
       "historical_source_sha256": "635d7adc2e28311246b4f35188afe633c4607cef1ce2f97cd431a8b94b70d3e4",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A1",
+          "iteration": "wave A",
+          "commits": "8aed37a0 (A1 baseline: ownership, ledgers, budgets, crosswalk)"
+        }
+      ],
+      "slice_progress": {
+        "A1": "done"
+      }
     },
     {
       "foundation_item": "P0.3",
@@ -38,8 +62,17 @@
       "action": "Перераспределить риски по новому ledger.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P0/P0.3.json",
       "historical_source_sha256": "cf5fa681056a8bce9881f8a889e6f9f52d3d79b236aef796563649f4746e6f90",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "done",
+      "evidence": [
+        {
+          "slice": "A1",
+          "iteration": "wave A",
+          "commits": "8aed37a0 (A1 baseline: ownership, ledgers, budgets, crosswalk)"
+        }
+      ],
+      "slice_progress": {
+        "A1": "done"
+      }
     },
     {
       "foundation_item": "P1.1",
@@ -52,8 +85,17 @@
       "action": "Сохранить бизнес-термины/полномочия; отделить identity от domain membership.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P1/P1.1.json",
       "historical_source_sha256": "8fc50a7b77dafe2651cfab209d12ecdaff1e803aa1948ad41e5f6645e8e679ca",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A1",
+          "iteration": "wave A",
+          "commits": "8aed37a0 (A1 baseline: ownership, ledgers, budgets, crosswalk)"
+        }
+      ],
+      "slice_progress": {
+        "A1": "done"
+      }
     },
     {
       "foundation_item": "P1.2",
@@ -77,8 +119,23 @@
       "action": "Переатрибутировать кейсы и добавить уровни component/contract/integration.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P1/P1.3.json",
       "historical_source_sha256": "8b4cf173fe0974e4e3cd078aecd0e4ff6b2731b576cd44a8f3683dd86acce993",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "ready_for_review",
+      "evidence": [
+        {
+          "slice": "A4",
+          "iteration": "wave A",
+          "commits": "71a1ab00, e9de9952 (A4.1 tools/bin/test contours + resource guard + test ledger; A4.2 module independence 42/42, run trace)"
+        },
+        {
+          "slice": "A5",
+          "iteration": "wave A",
+          "commits": "144bf02e + A5.2 commit (A5.1 contracts/packages/wire/doubles, 5764/5764 links marked; A5.2 impact-scoped blocking CI, N/N-1 compat, task envelope)"
+        }
+      ],
+      "slice_progress": {
+        "A4": "ready_for_review",
+        "A5": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P2.1",
@@ -89,8 +146,17 @@
       "action": "Переиспользовать resource guard; добавить scopes runtime/worker/cache/SQL contracts.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.1.json",
       "historical_source_sha256": "39d69a84b6d05f790eac1d226815501374ac9c8e59f64b4fc4e1ede381f7a4a7",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "ready_for_review",
+      "evidence": [
+        {
+          "slice": "A4",
+          "iteration": "wave A",
+          "commits": "71a1ab00, e9de9952 (A4.1 tools/bin/test contours + resource guard + test ledger; A4.2 module independence 42/42, run trace)"
+        }
+      ],
+      "slice_progress": {
+        "A4": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P2.2",
@@ -102,8 +168,17 @@
       "action": "Повторить чистую установку по owner schemas; прежний bootstrap заменяется.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.2.json",
       "historical_source_sha256": "a2be050ee3f8b92f42f8391a1d5a024720a41c91f27f722fbde066b8e2a9c601",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A3",
+          "iteration": "wave A",
+          "commits": "6570885d, a9fff49b (A3.1 owner schemas + per-service migrators, 0 cross-schema FK; A3.2 LOGIN roles, privilege matrix 824/0)"
+        }
+      ],
+      "slice_progress": {
+        "A3": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P2.3",
@@ -114,8 +189,17 @@
       "action": "Переиспользовать маленькие builders; исключить скрытые foreign migrations.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P2/P2.3.json",
       "historical_source_sha256": "5cdec44beb1cf2850a20c5de555062403c6a0d1398772eedeef40804cfee7eea",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "ready_for_review",
+      "evidence": [
+        {
+          "slice": "A4",
+          "iteration": "wave A",
+          "commits": "71a1ab00, e9de9952 (A4.1 tools/bin/test contours + resource guard + test ledger; A4.2 module independence 42/42, run trace)"
+        }
+      ],
+      "slice_progress": {
+        "A4": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P2.4",
@@ -164,8 +248,17 @@
       "action": "Runner расширяется до реальной изоляции; фильтр suites недостаточен.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P3/P3.3.json",
       "historical_source_sha256": "3b22b44766a600c48b1ac99a29d5a9c9dc1ae998b4bd1415fbe23896573f9293",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A4",
+          "iteration": "wave A",
+          "commits": "71a1ab00, e9de9952 (A4.1 tools/bin/test contours + resource guard + test ledger; A4.2 module independence 42/42, run trace)"
+        }
+      ],
+      "slice_progress": {
+        "A4": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P4.1",
@@ -177,8 +270,23 @@
       "action": "Manifest/grants/runtime checks дополняют существующие arch guards.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P4/P4.1.json",
       "historical_source_sha256": "f83a28437cf1fa1e5648ef268a8d7f5acf96ecf2fd6043f7d1116c92ecdcfdd8",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "ready_for_review",
+      "evidence": [
+        {
+          "slice": "A1",
+          "iteration": "wave A",
+          "commits": "8aed37a0 (A1 baseline: ownership, ledgers, budgets, crosswalk)"
+        },
+        {
+          "slice": "A5",
+          "iteration": "wave A",
+          "commits": "144bf02e + A5.2 commit (A5.1 contracts/packages/wire/doubles, 5764/5764 links marked; A5.2 impact-scoped blocking CI, N/N-1 compat, task envelope)"
+        }
+      ],
+      "slice_progress": {
+        "A1": "done",
+        "A5": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P4.2",
@@ -190,8 +298,17 @@
       "action": "Переиспользовать provider/consumer метод и transfer semantics.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P4/P4.2.json",
       "historical_source_sha256": "e2301c4d932de935060e941de8e3cbb81e4f95ae451f359c48046ae80f9d3b8a",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A5",
+          "iteration": "wave A",
+          "commits": "144bf02e + A5.2 commit (A5.1 contracts/packages/wire/doubles, 5764/5764 links marked; A5.2 impact-scoped blocking CI, N/N-1 compat, task envelope)"
+        }
+      ],
+      "slice_progress": {
+        "A5": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P4.3",
@@ -203,8 +320,17 @@
       "action": "21 паспорт сохраняется; dependencies и commands актуализировать.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P4/P4.3.json",
       "historical_source_sha256": "db494bf92ca81b9acfd070a41e29120e64bb53ec562c8e6afea7c024667f48e5",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A1",
+          "iteration": "wave A",
+          "commits": "8aed37a0 (A1 baseline: ownership, ledgers, budgets, crosswalk)"
+        }
+      ],
+      "slice_progress": {
+        "A1": "done"
+      }
     },
     {
       "foundation_item": "P5.1",
@@ -401,8 +527,17 @@
       "action": "Невыполненное требование CI теперь включает все profiles/модульную изоляцию.",
       "historical_source": "plans/2026.09.23-№1-EDUFY-FOUNDATION/phases/P7/P7.1.json",
       "historical_source_sha256": "e37d0a42b978048d695be13f733c96f466bdd6e313a8a96d708f63e0ad976cdd",
-      "hybrid_state": "pending",
-      "evidence": []
+      "hybrid_state": "partial",
+      "evidence": [
+        {
+          "slice": "A5",
+          "iteration": "wave A",
+          "commits": "144bf02e + A5.2 commit (A5.1 contracts/packages/wire/doubles, 5764/5764 links marked; A5.2 impact-scoped blocking CI, N/N-1 compat, task envelope)"
+        }
+      ],
+      "slice_progress": {
+        "A5": "ready_for_review"
+      }
     },
     {
       "foundation_item": "P7.2",
@@ -428,5 +563,16 @@
       "hybrid_state": "pending",
       "evidence": []
     }
-  ]
+  ],
+  "hybrid_state_values": {
+    "pending": "no hybrid slice of this obligation done",
+    "partial": "wave-A slices delivered (ready_for_review at the A5.2 gate), later slices pending",
+    "ready_for_review": "every target slice delivered, awaiting Codex acceptance",
+    "done": "accepted"
+  },
+  "a_wave_update": {
+    "iteration": "A5.2",
+    "date": "2026-10-09",
+    "note": "Facts of wave A only; historical_status is immutable. ready_for_review becomes accepted only after the Codex/owner A5.2 review."
+  }
 }

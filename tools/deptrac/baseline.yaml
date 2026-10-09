@@ -1,0 +1,789 @@
+deptrac:
+  skip_violations:
+    AiCore\Application\Compliance\CrossBorderInteractiveGate:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Compliance\CrossBorderReport:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Compliance\DispatchInteractiveTransfer:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Compliance\RecordRknNotification:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Compliance\RegisterRecipientAssessment:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Crisis\EscalateCrisisNotification:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+      - AiCore\Infrastructure\Crisis\CrisisSlaMetrics
+    AiCore\Application\Crisis\ReportCrisisEvent:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Crisis\ReviewCrisisEvent:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Dictation\ConfirmDictation:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Dictation\RouteDictationDraft:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Dictation\StartDictation:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\AbortSession:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\CloseSession:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Consent\InteractiveConsentGate:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Consent\ResolveConsentCeiling:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Context\BuildSessionContext:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Media\DegradeMode:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Media\ResolveStartMode:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Media\UpgradeMode:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\ReadCrisisEvent:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+      - AiCore\Infrastructure\Crisis\CrisisAuditReader
+    AiCore\Application\Interactive\RecordVlmResult:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Safety\CrisisFork:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\Safety\OutputSafetyFilter:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Interactive\StartSession:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Jobs\SweepIdleSessionsJob:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Jobs\SweepStaleRunsJob:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Lifecycle\ComplianceRetentionHandler:
+      - AiCore\Infrastructure\Lifecycle\CrossBorderNotificationRetentionPolicy
+      - AiCore\Infrastructure\Lifecycle\CrossBorderRecipientRetentionPolicy
+    AiCore\Application\Lifecycle\InteractiveErasureHandler:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Lifecycle\InteractiveRetentionHandler:
+      - AiCore\Infrastructure\Lifecycle\AiSessionRetentionPolicy
+      - AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy
+    AiCore\Application\Maintenance\EnsureTaskPartitions:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Profile\ConsentExclusionReview:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Profile\ReadKnowledgeAggregate:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Profile\UpdateKnowledgeMap:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
+      - AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository
+    AiCore\Application\Reconciliation\CreditSpendReport:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Reconciliation\ReconcileCreditBijection:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Registry\AgentRegistryImpl:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Registry\ResolveEffectiveAutonomy:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\AiTaskEvents:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\AiTaskRunWriter:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
+      - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
+    AiCore\Application\Run\CancelAgentRun:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\CompleteAgentRun:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\ConfirmAgentRun:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\RejectAgentRun:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\ResolveSubjectScope:
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+    AiCore\Application\Run\StartAgentRun:
+      - AiCore\Infrastructure\Agents\CrisisAgent
+      - AiCore\Infrastructure\Agents\HomeworkCheckAgent
+      - AiCore\Infrastructure\Composition\OwnerAdmission
+      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
+    AiCore\Domain\Fsm\AiTaskMachine:
+      - AiCore\Application\Run\AiTaskRunGuard
+      - AiCore\Application\Run\AiTaskRunWriter
+    AiCore\Domain\Models\AiLessonSummary:
+      - AiCore\Application\Ports\Identity\ConsentHistory
+      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
+      - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
+    AiCore\Domain\Models\AiRecommendation:
+      - AiCore\Application\Ports\Identity\ConsentHistory
+      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
+      - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
+    AiCore\Domain\Models\AiTask:
+      - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
+    AiCore\Domain\Models\Concerns\HasAiTaskWritePath:
+      - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
+    AiCore\Domain\Models\KnowledgeMapEntry:
+      - AiCore\Application\Ports\Identity\ConsentHistory
+      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
+      - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
+    AiCore\Domain\Sessions\StateMachines\AiSessionMachine:
+      - AiCore\Application\Interactive\AbortSession
+      - AiCore\Application\Interactive\CloseSession
+      - AiCore\Application\Interactive\StartSession
+    Analytics\Domain\Policies\ParentDigestPolicy:
+      - Analytics\Application\Ports\Identity\SchoolMembershipReader
+    Analytics\Domain\Policies\SchoolAnalyticsPolicy:
+      - Analytics\Application\Ports\Identity\SchoolMembershipReader
+    Billing\Application\Alerts\BurnRateAlerts:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Alerts\LowBalanceAlerts:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Entitlements\AssignEntitlement:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Entitlements\EntitlementRepository
+    Billing\Application\Entitlements\ResolveEntitlement:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Entitlements\EntitlementRepository
+    Billing\Application\Gate\ComputeAvailableCredits:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Gate\SlotReservationRepository
+    Billing\Application\Gate\EscalateExpiredReservations:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Gate\GateMetrics
+      - Billing\Infrastructure\Gate\SlotReservationRepository
+    Billing\Application\Gate\ReleaseReservation:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Gate\SlotReservationRepository
+    Billing\Application\Gate\ReserveCredits:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Gate\GateMetrics
+      - Billing\Infrastructure\Gate\OverdueInvoiceChecker
+      - Billing\Infrastructure\Ledger\AccountRowLock
+    Billing\Application\Grants\ApplyPlanChangeGrant:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Entitlements\EntitlementRepository
+      - Billing\Infrastructure\Ledger\AccountRowLock
+    Billing\Application\Grants\ComputeGrantRemainder:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Grants\ResetGrants:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Entitlements\EntitlementRepository
+      - Billing\Infrastructure\Ledger\AccountRowLock
+    Billing\Application\Invoices\CancelInvoice:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Invoices\InvoiceTransitionWriter:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Payments\InvoiceNumberGenerator
+    Billing\Application\Invoices\IssueInvoice:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Invoices\MarkInvoicePaid:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Invoices\ResolvePostpaidInvoicing:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Invoices\SweepOverdueInvoices:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Ledger\AppendEntry:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Ledger\AccountRowLock
+      - Billing\Infrastructure\Ledger\LedgerTailLocator
+    Billing\Application\Ledger\BackfillLedgerSeq:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Ledger\CreditLedgerService:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Ledger\ManualLedgerAuthority:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Ledger\WriteCheckpoints:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Ledger\LedgerQueryRepository
+      - Billing\Infrastructure\Ledger\LedgerTailLocator
+    Billing\Application\Payments\ConfirmPayment:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Payments\PaymentTransitionWriter:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Payments\RefundPayment:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Payments\RegisterPayment:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Payments\PaymentProviderManager
+    Billing\Application\Reconciliation\ChainBreakIncident:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Metrics\BillingMetrics
+    Billing\Application\Reconciliation\ReconcileChain:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Ledger\LedgerTailLocator
+      - Billing\Infrastructure\Metrics\BillingMetrics
+    Billing\Application\Topup\AutoTopupGuard:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Topup\RunAutoTopup:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Webhooks\ProcessWebhookEvent:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+    Billing\Application\Webhooks\ReceiveProviderWebhook:
+      - Billing\Infrastructure\Composition\OwnerAdmission
+      - Billing\Infrastructure\Payments\PaymentProviderManager
+    Billing\Domain\Fsm\InvoiceMachine:
+      - Billing\Application\Invoices\InvoiceTransitionWriter
+    Billing\Domain\Fsm\PaymentMachine:
+      - Billing\Application\Payments\PaymentTransitionWriter
+    Clubs\Application\Materialization\CalendarFilter:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Application\Materialization\MaterializeClubSessionsJob:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Application\Membership\ClubMembershipWriter:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Application\Overlap\LessonOverlapCheck:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Application\Sessions\CreateAdHocSession:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Application\Sessions\MarkAttendance:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Application\Vetting\ClubVettingProcessHandler:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+      - Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader
+    Clubs\Domain\Detectors\MinorWithoutParentApprovalDetector:
+      - Clubs\Application\Ports\Platform\SettingsPort
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Detectors\OrphanSchoolMembershipDetector:
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Detectors\SessionOnExcludedDayDetector:
+      - Clubs\Application\Ports\Platform\SettingsPort
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Fsm\ClubMembershipMachine:
+      - Clubs\Application\Membership\ClubMembershipWriter
+    Clubs\Domain\Fsm\ClubVettingMachine:
+      - Clubs\Application\Vetting\ClubVettingProcessHandler
+    Clubs\Domain\Fsm\Guards\ClubMembershipGuard:
+      - Clubs\Application\Membership\ClubMembershipWriter
+      - Clubs\Application\Ports\Identity\ParentRelationshipReader
+      - Clubs\Application\Ports\Platform\SettingsPort
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Fsm\Guards\ClubVettingGuard:
+      - Clubs\Application\Ports\School\SanctionGate
+      - Clubs\Application\Ports\School\TeachingSanctionReader
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Fsm\Policies\ClubMembershipPolicy:
+      - Clubs\Application\Ports\Identity\ParentRelationshipReader
+      - Clubs\Application\Ports\Platform\SettingsPort
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Fsm\Policies\ClubVettingPolicy:
+      - Clubs\Application\Ports\Identity\PlatformModerationReader
+      - Clubs\Application\Ports\Identity\SchoolPermissionReader
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    Clubs\Domain\Models\ClubMember:
+      - Clubs\Application\Membership\ClubMembershipWriteGuard
+    Clubs\Domain\Models\Concerns\HasClubMembershipWritePath:
+      - Clubs\Application\Membership\ClubMembershipWriteGuard
+    Clubs\Domain\Predicates\IsMinorStudent:
+      - Clubs\Application\Ports\Identity\StudentAgeReader
+      - Clubs\Infrastructure\Composition\AcademyAdmission
+    ContentStudio\Application\Content\Classification\ClassifyModuleAge:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Classification\CourseAgeRating:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Library\ResolveLibrarySegment:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Manifest\CollectModuleProductionSnapshot:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\AssembleModule:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
+    ContentStudio\Application\Content\Pipeline\ContentEvents:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\ContentModuleGuards:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\ContentModuleStateChanges:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\DecomposeCourse:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\DispatchGenerationJobs:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
+    ContentStudio\Application\Content\Pipeline\EstimateProductionCost:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\FireContentModuleEdge:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\GenerateScript:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
+    ContentStudio\Application\Content\Pipeline\GenerateStoryboard:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\RejectModule:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\ResolveStyleProfile:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\RestartModule:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\RetryGenerationJob:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
+    ContentStudio\Application\Content\Pipeline\RunConsistencyCheck:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway
+    ContentStudio\Application\Content\Pipeline\SelectTemplate:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Pipeline\SubmitForQa:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Providers\CrossBorderTransferGate:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Providers\DispatchVidGenerationJob:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Providers\ResolveProvider:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Providers\ProviderRegistry
+    ContentStudio\Application\Content\Publication\ArchiveModule:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Publication\ContentPublicationReport:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Publication\ModulePublicationActions:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Publication\PublicationGuards:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Content\Publication\PublishModule:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\IsPretrainingSatisfied:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\KbCandidateQuery:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\KbResolver:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Legal\ApproveSource:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Legal\CatalogueLegalReport:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Legal\RejectSource:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Legal\ReopenSource:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Legal\SubmitForLegalReview:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Publication\ArchiveEntry:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Publication\KbEntryPublicationActions:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+      - ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator
+      - ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter
+    ContentStudio\Application\Knowledge\Publication\KbEntryStateChanges:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Publication\PublicationGuards:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Publication\PublishEntry:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Publication\RejectEntry:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\Publication\SubmitEntry:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\RecordPretrainingCompletion:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Knowledge\ResolveTopicByKey:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Lifecycle\ContentErasureHandler:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Lifecycle\ContentRetentionHandler:
+      - ContentStudio\Infrastructure\Lifecycle\RejectedVidAssetsRetentionPolicy
+    ContentStudio\Application\Lifecycle\ErasureHandler:
+      - ContentStudio\Infrastructure\Composition\OwnerAdmission
+    ContentStudio\Application\Lifecycle\RetentionHandler:
+      - ContentStudio\Infrastructure\Lifecycle\KbPretrainingCompletionRetentionPolicy
+    ContentStudio\Domain\Content\Fsm\ContentModuleMachine:
+      - ContentStudio\Application\Content\Pipeline\ContentModuleGuards
+      - ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions
+      - ContentStudio\Application\Content\Publication\ModulePublicationActions
+    Contingent\Application\Enrollment\ActivateEnrollment:
+      - Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard
+    Contingent\Application\Enrollment\EnrollmentWriter:
+      - Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard
+    Contingent\Application\Vetting\VettingProcessHandler:
+      - Contingent\Infrastructure\Vetting\ApprovedVettingReader
+    Contingent\Domain\Detectors\CompletedTransferHistoricalMismatchQuery:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\DoubleActiveEpisodeDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\DuplicateVerificationDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\LeaveRosterLeakDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\MultipleOpenLeavesDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\OrphanClassEnrollmentsDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\StatusFlagMismatchDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Detectors\UnverifiedActiveStaffDetector:
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Fsm\AttestationMachine:
+      - Contingent\Application\EducationForm\EducationFormProcessHandler
+    Contingent\Domain\Fsm\ClassGroupMembershipMachine:
+      - Contingent\Application\ClassTransfer\ClassGroupMembershipProcessHandler
+    Contingent\Domain\Fsm\ClassTransferMachine:
+      - Contingent\Application\ClassTransfer\ClassTransferProcessHandler
+    Contingent\Domain\Fsm\EducationFormMachine:
+      - Contingent\Application\EducationForm\EducationFormProcessHandler
+    Contingent\Domain\Fsm\EnrollmentMachine:
+      - Contingent\Application\Enrollment\ActivateEnrollment
+    Contingent\Domain\Fsm\ExpulsionMachine:
+      - Contingent\Application\Expulsion\ExpulsionProcessHandler
+    Contingent\Domain\Fsm\Guards\CanActivateEnrollment:
+      - Contingent\Application\Ports\Identity\AccountReader
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Fsm\Guards\VettingGuard:
+      - Contingent\Infrastructure\Vetting\ApprovedVettingReader
+    Contingent\Domain\Fsm\LeaveEpisodeMachine:
+      - Contingent\Application\Leave\LeaveProcessHandler
+    Contingent\Domain\Fsm\LeaveMachine:
+      - Contingent\Application\Leave\LeaveProcessHandler
+    Contingent\Domain\Fsm\Policies\CanEnrollStudent:
+      - Contingent\Application\Ports\Identity\SchoolMembershipReader
+      - Contingent\Application\Support\TypedArray
+    Contingent\Domain\Fsm\Policies\CanManageClassGroupMembership:
+      - Contingent\Application\Ports\Identity\SchoolMembershipReader
+    Contingent\Domain\Fsm\Policies\CanManageSchoolTransition:
+      - Contingent\Application\Ports\Identity\ParentRelationshipReader
+      - Contingent\Application\Ports\Identity\SchoolMembershipReader
+    Contingent\Domain\Fsm\Policies\TransferPolicy:
+      - Contingent\Application\Ports\Identity\AccountReader
+      - Contingent\Application\Ports\Identity\ParentRelationshipReader
+      - Contingent\Application\Ports\Identity\SchoolMembershipReader
+    Contingent\Domain\Fsm\Policies\VettingPolicy:
+      - Contingent\Application\Ports\Identity\SchoolPermissionReader
+    Contingent\Domain\Fsm\PromotionMachine:
+      - Contingent\Application\Promotion\PromotionProcessHandler
+    Contingent\Domain\Fsm\TransferMachine:
+      - Contingent\Application\Transfer\TransferProcessHandler
+    Contingent\Domain\Fsm\VettingMachine:
+      - Contingent\Application\Vetting\VettingProcessHandler
+    Contingent\Domain\Models\EnrollmentLeave:
+      - Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard
+    Contingent\Domain\Models\HasEnrollmentWritePath:
+      - Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard
+    Contingent\Domain\Models\SchoolEnrollment:
+      - Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard
+    Contingent\Domain\Models\StudentEnrollment:
+      - Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard
+    Files\Application\Hold:
+      - Files\Infrastructure\Lifecycle\FileRetentionLock
+    Files\Application\ReleaseHold:
+      - Files\Infrastructure\Lifecycle\FileRetentionLock
+    Government\Application\Ministry\GovernmentEvents:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Application\Ministry\MinistryContextRunner:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Application\Ministry\MinistrySchoolDashboardReader:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Application\Vetting\MinistryVettingProcessHandler:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Fsm\Guards\MinistryVettingGuard:
+      - Government\Application\Ports\Identity\AccountReader
+      - Government\Application\Ports\Platform\SettingsPort
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Fsm\MinistryVettingMachine:
+      - Government\Application\Vetting\MinistryVettingProcessHandler
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Fsm\Policies\MinistryVettingPolicy:
+      - Government\Application\Ports\Identity\AccountReader
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Lifecycle\MinistryStaffErasureHandler:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Lifecycle\MinistryStaffRetentionPolicy:
+      - Government\Application\Ports\Platform\RetentionDays
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction:
+      - Government\Application\Ministry\GovernmentEvents
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Ministry\Actions\RevokeMinistryMembership:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Ministry\Jobs\ExpireMinistryMembershipsJob:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Ministry\Services\SchoolJurisdictionService:
+      - Government\Application\Ports\School\SchoolMinistryDenormWriter
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Reporting\Jobs\BuildAnnualContingentSnapshotJob:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Reporting\Services\ContingentSnapshotBuilder:
+      - Government\Application\Ports\Platform\SettingsPort
+      - Government\Application\Ports\School\GovernmentSchoolFacts
+      - Government\Application\Ports\School\SchoolAttestationCountsReader
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Reporting\Services\ContingentSnapshotExporter:
+      - Government\Application\Ministry\MinistryContextRunner
+      - Government\Application\Ports\Identity\MinistryAuthorization
+      - Government\Application\Ports\Platform\SettingsPort
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob:
+      - Government\Application\Ports\Platform\LifecycleSchoolDirectory
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Showcase\Listeners\RecalculateOnJurisdictionChange:
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Showcase\Services\AggregateSuppressor:
+      - Government\Application\Ports\Platform\SettingsPort
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Government\Domain\Showcase\Services\MinistryDashboardBuilder:
+      - Government\Application\Ports\School\GovernmentSchoolFacts
+      - Government\Infrastructure\Composition\GovernmentAdmission
+    Identity\Application\Bootstrap\AuthorizeSchoolCreation:
+      - Identity\Infrastructure\Authorization\AdminPermission
+    Identity\Application\Users\MergeDuplicateAccounts:
+      - Identity\Infrastructure\Authorization\AdminPermission
+    Journal\Application\Finalization\StatementAttachmentPolicy:
+      - Journal\Infrastructure\Lifecycle\StatementRetentionPolicy
+    Journal\Domain\Fsm\SubmissionMachine:
+      - Journal\Application\Marks\JournalEvents
+    Journal\Domain\Queries\MarkQueryBuilder:
+      - Journal\Infrastructure\Lifecycle\JournalRowRetention
+    Marketplace\Application\Run\ComposeCourseTransition:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Lifecycle\AuthorProfileErasureHandler:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Lifecycle\AuthorProfileRetentionPolicy:
+      - Marketplace\Application\Ports\Platform\RetentionDays
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Lifecycle\LiveSessionErasureHandler:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+      - Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver
+    Marketplace\Domain\Lifecycle\PurchaseErasureHandler:
+      - Marketplace\Application\Ports\Identity\ErasureTombstones
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Actions\CancelLiveSession:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Actions\CompleteLiveSession:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Actions\ScheduleLiveSession:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Actions\StartLiveSession:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Services\LiveParticipantResolver:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Services\LiveSessionGuard:
+      - Marketplace\Application\Ports\Identity\StudentAgeReader
+      - Marketplace\Application\Ports\Moderation\TeachingSanctionLookup
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Live\Services\RecordingRetentionHandler:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+      - Marketplace\Infrastructure\Lifecycle\MktLiveRecordingRetentionPolicy
+    Marketplace\Domain\Market\Actions\AcceptPartnerAgreement:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+      - Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository
+    Marketplace\Domain\Market\Actions\AnnounceCommissionChange:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+      - Marketplace\Infrastructure\Market\MktCommissionScheduleStoreRepository
+    Marketplace\Domain\Market\Actions\ApproveSubmission:
+      - Marketplace\Application\Run\ComposeCourseTransition
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\ConfirmPurchasePayment:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+      - Marketplace\Infrastructure\Market\MktPurchaseReadRepository
+      - Marketplace\Infrastructure\Market\MktPurchaseStoreRepository
+    Marketplace\Domain\Market\Actions\PublishListing:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\PurchaseListing:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\PurchaseListingWriter:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+      - Marketplace\Infrastructure\Market\MarketplacePaymentRegistrar
+      - Marketplace\Infrastructure\Market\MktPurchaseStoreRepository
+    Marketplace\Domain\Market\Actions\RecordAuthorPayout:
+      - Marketplace\Application\Ports\Identity\AccountReader
+      - Marketplace\Application\Ports\Identity\CanonicalAccountResolver
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\RefundPurchase:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\RejectSubmission:
+      - Marketplace\Application\Run\ComposeCourseTransition
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\RelistListing:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\RemoveListing:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\RevokePurchaseAccess:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\SendListingToModeration:
+      - Marketplace\Application\Run\ComposeCourseTransition
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\SubmitAuthorForVerification:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\SuspendAuthor:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\VerifyAuthor:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Actions\WithdrawListing:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Machines\AuthorVerificationMachine:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Policies\MarketPolicy:
+      - Marketplace\Application\Ports\Identity\PlatformModerationReader
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\AuthorLedger:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\CommissionResolver:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\ListingPublicationGuard:
+      - Marketplace\Application\Ports\Moderation\ListingReportStatus
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\LivePurchaseConsentGate:
+      - Marketplace\Application\Ports\Identity\ConsentService
+      - Marketplace\Application\Ports\Identity\ConsentType
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\MarketNotice:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\MarketPrescreenRunner:
+      - Marketplace\Application\Ports\School\PrescreenPort
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\PurchaseGuard:
+      - Marketplace\Application\Ports\Identity\ParentRelationshipReader
+      - Marketplace\Application\Ports\Identity\StudentAgeReader
+      - Marketplace\Application\Ports\Platform\SettingsPort
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Marketplace\Domain\Market\Services\SettlementStatement:
+      - Marketplace\Infrastructure\Composition\OwnerAdmission
+    Messenger\Application\Bridge\BridgeInbox:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+    Messenger\Application\Gate\MessengerGate:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+    Messenger\Application\Holding\HoldingQueue:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+      - Messenger\Infrastructure\Persistence\HeldMessageStoreRepository
+    Messenger\Application\Holding\ReleaseHeldMessage:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+      - Messenger\Infrastructure\Persistence\HeldMessageStoreRepository
+    Messenger\Application\MessengerEvents:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+    Messenger\Application\Moderation\HideMessage:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+      - Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository
+      - Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository
+    Messenger\Application\Moderation\ReviewHistory:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+      - Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository
+    Messenger\Application\Policies\AgeGate:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+    Messenger\Application\Policies\ConnectionPolicyResolver:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+    Messenger\Application\Policies\StoreSchoolMessagePolicy:
+      - Messenger\Infrastructure\Composition\OwnerAdmission
+      - Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository
+    Messenger\Contracts\MessengerPort:
+      - Messenger\Application\Ports\Platform\ErasurePortResult
+    Moderation\Application\Crisis\CrisisFork:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Crisis\CrisisSourceResolver:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Crisis\ManualCrisisEscalation:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Ports\PrescreenPortAdapter:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Ports\SanctionGateAdapter:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+      - Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup
+    Moderation\Application\Ports\TeachingSanctionReaderAdapter:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+      - Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup
+    Moderation\Application\Prescreen\HeldWithoutCase:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Prescreen\PrescreenAdapter:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Processes\AppealProcess:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Processes\ComplaintProcess:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Processes\SanctionProcess:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Processes\SanctionsProcessHandler:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Queue\ModerationQueueService:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Queue\PendingSnapshotReadDetector:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Queue\QueueSlaMetric:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Queue\ReadPendingSnapshot:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Queue\RescreenHeldJob:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Queue\ResolveHeldContent:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Application\Reports\HeldMessageReportWriter:
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Domain\Fsm\AppealMachine:
+      - Moderation\Application\Processes\SanctionsProcessHandler
+    Moderation\Domain\Fsm\ComplaintMachine:
+      - Moderation\Application\Processes\SanctionsProcessHandler
+    Moderation\Domain\Fsm\Guards\SanctionsGuard:
+      - Moderation\Application\Ports\Platform\SettingsPort
+      - Moderation\Application\Ports\School\SchoolStaffDirectory
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Domain\Fsm\Policies\SanctionsPolicy:
+      - Moderation\Application\Ports\Identity\PlatformModerationReader
+      - Moderation\Application\Ports\Identity\SchoolPermissionReader
+      - Moderation\Infrastructure\Composition\OwnerAdmission
+    Moderation\Domain\Fsm\SanctionMachine:
+      - Moderation\Application\Processes\SanctionsProcessHandler
+    Notifications\Application\Categories\DatabaseCategoryRegistry:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+    Notifications\Application\Categories\ModuleIdentity:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+    Notifications\Application\Categories\RegisterModuleCategories:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+    Notifications\Application\Categories\TrustedNotificationProducer:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+      - Notifications\Infrastructure\Listeners\RouteDomainEventListener
+    Notifications\Application\Digest\DigestJob:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+      - Notifications\Infrastructure\Policy\ChannelAllowlist
+    Notifications\Application\Notify:
+      - Notifications\Infrastructure\Channels\UnconfiguredChannelDriver
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+      - Notifications\Infrastructure\Policy\ChannelAllowlist
+    Notifications\Application\RecipientSettings:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+    Notifications\Application\ResolveCrisisRecipients:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+    Notifications\Application\Routing\ResolveRecipients:
+      - Notifications\Infrastructure\Composition\NotificationsAdmission
+    Notifications\Domain\Models\Notification:
+      - Notifications\Infrastructure\Casts\CategoryCast
+    Notifications\Domain\Models\NotificationDeliveryIntent:
+      - Notifications\Infrastructure\Casts\CategoryCast
+    Notifications\Domain\Models\NotificationPreference:
+      - Notifications\Infrastructure\Casts\CategoryCast
+    Platform\Application\Events\PublishDomainEvent:
+      - Platform\Infrastructure\Outbox\OutboxWriter
+    Platform\Application\Lifecycle\ResolveEffectiveRetention:
+      - Platform\Infrastructure\Settings\SettingsCatalog
+    Platform\Application\Lifecycle\RunRetentionPurge:
+      - Platform\Infrastructure\Lifecycle\RetentionMetrics
+    Platform\Application\Settings\SettingsResolver:
+      - Platform\Infrastructure\Settings\CachedSettingsRepository
+      - Platform\Infrastructure\Settings\SettingsCatalog
+    Showcase\Application\ShowcaseWriteGuard:
+      - Showcase\Infrastructure\Erasure\ShowcaseErasureHandler
+    Showcase\Domain\Fsm\EnrollmentRequestMachine:
+      - Showcase\Application\ShowcaseWriter
+    Showcase\Domain\Fsm\Guards\EnrollmentRequestGuard:
+      - Showcase\Application\ShowcaseWriter
+    Showcase\Domain\Fsm\Policies\EnrollmentRequestPolicy:
+      - Showcase\Application\Ports\Identity\ParentRelationshipReader
+      - Showcase\Application\Ports\Identity\SchoolMembershipReader
+    Showcase\Domain\Models\Concerns\HasEnrollmentRequestWritePath:
+      - Showcase\Application\ShowcaseWriteGuard
+    Showcase\Domain\Models\EnrollmentRequest:
+      - Showcase\Application\ShowcaseWriteGuard
+    Social\Application\Groups\GroupMembershipGate:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Groups\JoinGroup:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Posts\PostMetaService:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Posts\PromotePost:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Posts\PublishPost:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Privacy\ConsentRevocationReview:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Privacy\ScopeProjector:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Resolvers\ActorResolver:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Resolvers\ContourResolver:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\SocialEvents:
+      - Social\Infrastructure\Composition\OwnerAdmission
+    Social\Application\Surfaces\ArchiveClassSurface:
+      - Social\Infrastructure\Composition\OwnerAdmission
+      - Social\Infrastructure\Persistence\ClassSurfaceStoreRepository
+    Social\Contracts\SocialPort:
+      - Social\Application\Ports\Platform\ErasurePortResult

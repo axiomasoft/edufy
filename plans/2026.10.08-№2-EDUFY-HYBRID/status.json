@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-09",
-  "status": "awaiting_grok_implementation",
+  "status": "awaiting_wave_A_review",
   "phase": "A",
-  "step": "grok_A5.2",
+  "step": "wave_A_review",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -15,7 +15,7 @@
     "A2": "ready_for_review",
     "A3": "ready_for_review",
     "A4": "ready_for_review",
-    "A5": "in_progress",
+    "A5": "ready_for_review",
     "B1": "planned",
     "B2": "planned",
     "B3": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A5.2",
+  "next_iteration": "B1.1 (after Codex/owner acceptance of wave A)",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -92,11 +92,13 @@
     "db_tool": "tools/bin/db (provision/migrate/catalog/verify)",
     "db_roles": "per schema owner NOLOGIN / migrator / maintenance / runtime LOGIN (tools/bin/db)",
     "privilege_matrix": "824 checks, 0 miss",
-    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component, ledger); legacy tests: 451 files, moved 12, pending 410, replaced_by 10, obsolete 19",
-    "contracts": "contracts/: 215 http ops (draft) + 43 event schemas over 14 owners; tools/bin/contracts check|doubles (CI job contracts)",
+    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component, ledger); tools/tests/service-suites.sh; legacy tests: 454 files, moved 15, pending 399, replaced_by 21, obsolete 19",
+    "contracts": "contracts/: 215 http ops (draft) + 43 event schemas over 14 owners; tools/bin/contracts check|doubles|compat (CI job contracts)",
     "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
     "wire_endpoints_bound": 0,
-    "wire_consumer_adapters": 1
+    "wire_consumer_adapters": 1,
+    "ci": "impact-scoped blocking CI (.github/workflows/tests.yml: impact -> isolation/service-suites per impacted service; contracts+compat, quality, workspace, db-clean-install, ci-negatives); never run on GitHub (triggers exclude the feature branch, A5.2-5)",
+    "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)"
   },
   "evidence": [
     "grok/cleanup.json"
@@ -161,21 +163,21 @@
     "P0": {
       "status": "done",
       "base": "e1fe53d9170e38c903527a31139023c9a9f8bce6",
-      "head": null,
+      "head": "fd98017f7cff2bd68e7bad20e97a39573cdf3406",
       "commit_subject": "feat(hybrid): P0 pinned private sources, tools project and legacy baseline",
       "result": "grok/results/P0.json"
     },
     "A2.1": {
       "status": "ready_for_review",
       "base": "fd98017f7cff2bd68e7bad20e97a39573cdf3406",
-      "head": null,
+      "head": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
       "commit_subject": "feat(hybrid): A2.1 chassis packages kernel/runtime/testing",
       "result": "grok/results/A2.1.json"
     },
     "A2.2": {
       "status": "ready_for_review",
       "base": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
-      "head": null,
+      "head": "02fa766cba3a3181136607ce4ef2d8eb56461883",
       "commit_subject": "feat(hybrid): A2.2 modules as packages in modules/<service>/<Module>",
       "result": "grok/results/A2.2.json"
     },
@@ -277,11 +279,20 @@
     "A5.1": {
       "status": "ready_for_review",
       "base": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
-      "head": null,
+      "head": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
       "review_gate": false,
       "commit_subject": "feat(hybrid): A5.1 contracts, packages/wire, doubles, full link marking",
       "result": "grok/results/A5.1.json",
       "summary": "contracts 215 ops/43 events over 14 owners; packages/wire (client, kernel, idempotency, validator, doubles); contracts check 0 errors, doubles 215×6 = 1582 calls 0 errors, negatives 11/11, wire phpunit 13/819; ledger a5_1 marks all 5764 links (blocked 122); pilot SchoolOrg→government.territories.read 7/7"
+    },
+    "A5.2": {
+      "status": "ready_for_review",
+      "base": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
+      "head": "this commit (reported with the push; record in the next status update)",
+      "review_gate": true,
+      "commit_subject": "feat(hybrid): A5.2 impact-scoped blocking CI, contract N/N-1, task envelope, wave A review package",
+      "result": "grok/results/A5.2.json",
+      "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package"
     }
   },
   "wave_A_review": {
@@ -296,6 +307,11 @@
     "a3_2_status": "ready_for_review",
     "a4_1_status": "ready_for_review",
     "a4_2_status": "ready_for_review",
-    "a5_1_status": "ready_for_review"
+    "a5_1_status": "ready_for_review",
+    "a5_2_status": "ready_for_review (review gate, end of wave A)",
+    "summary_doc": "grok/wave-A-summary.md",
+    "review_package": "grok/review-A.md",
+    "base": "e1fe53d9 (parent of P0; replan 2d14039e)",
+    "head": "A5.2 commit"
   }
 }

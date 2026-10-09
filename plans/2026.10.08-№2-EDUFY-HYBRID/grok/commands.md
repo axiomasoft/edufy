@@ -41,7 +41,10 @@ docker compose -f docker/compose.tools.yaml run --rm tools ...   # tooling-ко�
 | `TEST_RUN_ID=<id> php tools/bin/test service <s> --suite boot\|component` | A4.1 | тесты сервиса |
 | `tools/tests/module-independence.sh` (в compose `test`) | A4.2 | Journal ∥ Government, 2× Journal, trace, negatives |
 | `php tools/bin/test contract <owner> [--previous]` | A5.1 | схемы vN/vN−1, doubles, provider/consumer |
-| `php tools/bin/impact <base-sha>` | A5.2 | выбор jobs CI по путям |
+| `php tools/bin/impact <base> [<head>] [--files=-] [--full] [--github-output]` | A5.2 | изменённые пути → сервисы/модули; неизвестное → все; ошибка → exit 2 |
+| `php tools/bin/contracts compat --base-dir=<N-1>` | A5.2 | N/N−1 совместимость схем и примеров |
+| `bash tools/tests/service-suites.sh <service>` (в compose `test`) | A5.2 | boot + component + модули × 3 suite; skeleton/no-tests отдельно |
+| `bash tools/tests/ci-negatives.sh` | A5.2 | намеренные поломки B1–B7 краснят gates |
 | `php tools/bin/install` | A2.5/D4.1 | идемпотентная установка: migrate + reference data + bootstrap владельцев |
 | `docker compose -f tests/System/compose.yaml ...` | B/C/D | сквозные/fault/load проверки |
 
@@ -67,13 +70,25 @@ bash tools/tests/contracts-negatives.sh             # 11 negatives
 php tools/bin/test module SchoolOrg --suite unit    # пилот consumer-adapter → government.territories.read
 ```
 
+## Scoped CI локально (после A5.2)
+
+```bash
+php tools/bin/impact origin/main HEAD --out=storage/hybrid/ci/impact.json   # какие сервисы затронуты
+mkdir -p storage/hybrid/ci/contracts-base && git archive <base> contracts | tar -x -C storage/hybrid/ci/contracts-base
+php tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base/contracts
+(cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml)  # ratchet: новые нарушения слоёв = fail
+php tools/tests/static-arch/run.php                                          # перенесённые tests/Arch правила
+bash tools/tests/service-suites.sh school                                    # в compose test с disposable PG
+bash tools/tests/ci-negatives.sh
+```
+
 ## Пример проверки образа (после A2.5)
 
 ```bash
 php tools/bin/image build government
 php tools/bin/image inventory government   # пакеты ⊆ разрешённых, нет чужих namespaces
-php tools/bin/image run government --role http      # /up через FPM/nginx
-php tools/bin/image run government --role worker    # queue:work --once --stop-when-empty
+# запуск ролей из образа: `tools/bin/image` не имеет команды run — роли стартуют `docker run` (http: /up 200 через
+# nginx+php-fpm; worker: queue:work --once --stop-when-empty; scheduler: schedule:list; console: list), см. results/A2.5.json, A5.2.json
 ```
 
 PostgreSQL target, очереди, кеши и storage задаются TestResourceGuard/

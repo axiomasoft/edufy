@@ -65,5 +65,34 @@ expect "client calls an op not declared in consumes" 1 "calls government.jurisdi
 d=$(copy); jq_edit "$d/contracts/_shared/errors.json" 'array_pop($j["errors"]);'
 expect "error catalogue drift" 1 "errors.json codes differ" "$d"
 
+# ---- A5.2: N/N-1 compatibility (tools/bin/contracts compat --base-dir=<N-1> --dir=<N>) ------------------------------
+compat() { # name, expected exit, regex, workspace dir
+  local name="$1" want="$2" re="$3" d="$4" out code
+  out="$(php "$d/tools/bin/contracts" compat --base-dir="$BASE/contracts" --dir="$d/contracts" 2>&1)"; code=$?
+  if [ "$code" = "$want" ] && grep -Eq -- "$re" <<<"$out"; then
+    pass=$((pass+1)); echo "PASS compat: $name (exit $code)"
+  else
+    fail=$((fail+1)); echo "FAIL compat: $name: exit $code (want $want), output:"; echo "$out" | head -20
+  fi
+}
+GV=contracts/government/http/v1
+d=$(copy); compat "unchanged contracts are compatible" 0 '"breaking":0' "$d"
+d=$(copy); jq_edit "$d/$GV/territories.read.response.schema.json" '$j["properties"]["data"]["properties"]["result"]["required"]=["country_id","region_id","country_code"]; unset($j["properties"]["data"]["properties"]["result"]["properties"]["region_code"]);'
+compat "response field dropped (N-1 consumer needs it)" 1 "government.territories.read response .*property region_code" "$d"
+d=$(copy); jq_edit "$d/$GV/territories.read.response.schema.json" '$j["properties"]["data"]["properties"]["result"]["properties"]["country_id"]["type"]="integer";'
+compat "response field type changed" 1 "territories.read response /properties/data/properties/result/properties/country_id: .*type integer" "$d"
+d=$(copy); jq_edit "$d/$GV/territories.read.request.schema.json" '$j["properties"]["payload"]["required"][]="district_code"; $j["properties"]["payload"]["properties"]["district_code"]=["type"=>"string"];'
+compat "request gains a required field" 1 "territories.read request .*property district_code became required" "$d"
+d=$(copy); jq_edit "$d/$GV/territories.read.request.schema.json" '$j["properties"]["payload"]["required"]=["country_code"];'
+compat "request widening (field becomes optional) is compatible" 0 '"breaking":0' "$d"
+d=$(copy); jq_edit "$d/$GV/operations.json" 'array_pop($j["operations"]);'
+compat "operation removed" 1 "government.territories.read: operation removed" "$d"
+d=$(copy); jq_edit "$d/$GV/operations.json" 'array_pop($j["operations"]); $j["breaking_changes"]=[["operation"=>"government.territories.read","reason"=>"negative probe","iteration"=>"C2.1"]];'
+compat "draft operation removed with an owner waiver" 0 '"waived":1' "$d"
+d=$(copy); jq_edit "$d/contracts/school/events/contingent.class_enrollment.reassigned/v1.schema.json" '$j["properties"]["payload"]["properties"]["student_id"]["format"]="date";'
+compat "event payload format changed" 1 "event school/events/contingent.class_enrollment.reassigned/v1.schema.json .*format changed" "$d"
+d=$(copy); jq_edit "$d/contracts/_shared/command.schema.json" '$j["required"][]="tenant";'
+compat "shared command envelope gains a required field" 1 "_shared/command.schema.json .*tenant became required" "$d"
+
 echo "contracts negatives: $pass pass, $fail fail"
 [ "$fail" = 0 ]

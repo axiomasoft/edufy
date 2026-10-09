@@ -23,3 +23,22 @@ contracts/
   `bash tools/tests/contracts-negatives.sh`; CI job `contracts`.
 * Images carry `_shared`, the service's own contract and the contracts of the owners it consumes (tools/bin/image).
 * A new major version goes to `http/v<N+1>/`; `v<N>` stays until the compatibility window closes (D3).
+
+## Compatibility (A5.2)
+
+`php tools/bin/contracts compat --base-dir=<N-1 copy>` (CI: `git archive <impact base> contracts`) fails on any change that
+breaks a consumer or owner one release apart: a removed operation/event, changed path/method/kind/status code, a request
+that no longer accepts what N−1 sent (new required field, removed property, narrowed type/enum/bound, changed pattern/
+format/$ref) or a response/event that emits something N−1 does not accept (dropped required field, new property in a closed
+object, widened type/enum). N−1 request examples are validated against N and N response examples against N−1. A draft
+operation may break only when its owner lists it in `operations.json` → `"breaking_changes": [{"operation", "reason",
+"iteration"}]` (reviewed in the diff); a released operation never — publish `v<N+1>` instead.
+
+## Provenance
+
+The 215 draft operations and 43 event schemas were generated once in A5.1 (base e9de9952) by a scratch script from
+(a) reflection of the consumer ports implemented by `Infrastructure/Unavailable/*` adapters, (b) the wire.md minimal
+catalog and (c) the owners' `events-registry.json` payload fields. The generator is intentionally **not** committed
+(decision A5.1-12, resolved in A5.2): these files are now the owner-edited source of truth and every gate (check, compat,
+doubles) verifies the committed files; regenerating would overwrite owner edits, and its inputs (Unavailable adapters)
+disappear as owners bind real endpoints.
