@@ -28,7 +28,20 @@
     "extra": {
         "edufy": {
             "service": "commerce",
-            "module": "Billing"
+            "module": "Billing",
+            "short": "billing",
+            "depends_on": [
+                "Platform",
+                "Identity"
+            ],
+            "packages": [
+                "Tariffler"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Billing\\BillingServiceProvider"
+            ]
         }
     },
     "config": {

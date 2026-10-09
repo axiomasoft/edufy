@@ -1,0 +1,32 @@
+{
+  "id": "identity",
+  "kind": "owner",
+  "modules": [
+    "Identity"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "identity",
+    "sql_capabilities": [
+      "K1"
+    ]
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "identity"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

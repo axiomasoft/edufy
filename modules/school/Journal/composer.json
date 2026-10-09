@@ -31,7 +31,23 @@
     "extra": {
         "edufy": {
             "service": "school",
-            "module": "Journal"
+            "module": "Journal",
+            "short": "journal",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Timetable",
+                "Contingent",
+                "AiCore",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Journal\\JournalServiceProvider"
+            ]
         }
     },
     "config": {

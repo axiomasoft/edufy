@@ -29,7 +29,23 @@
     "extra": {
         "edufy": {
             "service": "academy",
-            "module": "Clubs"
+            "module": "Clubs",
+            "short": "clubs",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Contingent",
+                "Journal",
+                "Social",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Clubs\\ClubsServiceProvider"
+            ]
         }
     },
     "config": {

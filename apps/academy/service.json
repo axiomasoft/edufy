@@ -1,0 +1,30 @@
+{
+  "id": "academy",
+  "kind": "owner",
+  "modules": [
+    "Clubs"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "academy",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "academy"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

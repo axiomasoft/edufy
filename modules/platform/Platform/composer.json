@@ -31,7 +31,17 @@
     "extra": {
         "edufy": {
             "service": "platform",
-            "module": "Platform"
+            "module": "Platform",
+            "short": "platform",
+            "depends_on": [],
+            "packages": [
+                "statecraft"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Platform\\PlatformServiceProvider"
+            ]
         }
     },
     "config": {

@@ -5,7 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "axioma-studio/azguard-core": "0.3.x-dev",
+        "axiomasoft/azguard": "dev-main",
         "edufy/kernel": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
@@ -28,7 +28,24 @@
     "extra": {
         "edufy": {
             "service": "moderation",
-            "module": "Moderation"
+            "module": "Moderation",
+            "short": "moderation",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "AiCore",
+                "Files",
+                "Contingent",
+                "Billing"
+            ],
+            "packages": [
+                "ModKit"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Moderation\\ModerationServiceProvider"
+            ]
         }
     },
     "config": {

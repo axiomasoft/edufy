@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-09",
-  "status": "awaiting_grok_implementation",
+  "status": "awaiting_codex_review",
   "phase": "A",
-  "step": "grok_A2.2",
+  "step": "grok_A2.3",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A2.3",
+  "next_iteration": "A2.4",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -66,8 +66,14 @@
       "process_pairs": 0,
       "cold_cached_boots": 0
     },
-    "private_packages": "pinned in architecture/manifests/private-packages.json (azguard-private@de09959e, chatom@2c453552); fetched by tools/bin/fetch-private; root lock references are not commits -> regenerate per-app locks in A2.3; SocKit repository not found with the provided token (C5.2)",
-    "phase_transition": "Codex independent acceptance at review gates before next wave"
+    "private_packages": "pinned in architecture/manifests/private-packages.json (azguard-private@fb89b1b3, chatom@8d6b2ac0 = HEAD 2026-10-09); fetched by tools/bin/fetch-private; consumed by apps/<s> path repos (.private, reference=config); SocKit not implemented (C5.2)",
+    "phase_transition": "Codex independent acceptance at review gates before next wave",
+    "apps_created": 15,
+    "services_booting": 2,
+    "images_built": [
+      "platform",
+      "government"
+    ]
   },
   "evidence": [
     "grok/cleanup.json",
@@ -150,6 +156,25 @@
       "head": null,
       "commit_subject": "feat(hybrid): A2.2 modules as packages in modules/<service>/<Module>",
       "result": "grok/results/A2.2.json"
+    },
+    "A2.3": {
+      "status": "ready_for_review",
+      "base": "02fa766cba3a3181136607ce4ef2d8eb56461883",
+      "head": null,
+      "commit_subject": "feat(hybrid): A2.3 app template, 15 apps/<service>, workspace checks",
+      "result": "grok/results/A2.3.json",
+      "isolation_baseline": "grok/results/A2.3-isolation-baseline.json",
+      "review_gate": true,
+      "review": "pending Codex (review.md point A2.3)"
     }
+  },
+  "review_gate_pending": {
+    "iteration": "A2.3",
+    "protocol": "grok/review.md",
+    "package": [
+      "grok/iteration.md",
+      "grok/results/A2.3.json"
+    ],
+    "note": "A2.4 depends on A2.3 accepted"
   }
 }

@@ -25,7 +25,18 @@
     "extra": {
         "edufy": {
             "service": "content",
-            "module": "Library"
+            "module": "Library",
+            "short": "library",
+            "depends_on": [
+                "Platform",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Library\\LibraryServiceProvider"
+            ]
         }
     },
     "config": {

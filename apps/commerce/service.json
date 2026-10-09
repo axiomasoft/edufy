@@ -1,0 +1,31 @@
+{
+  "id": "commerce",
+  "kind": "owner",
+  "modules": [
+    "Billing",
+    "Marketplace"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "commerce",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "commerce"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

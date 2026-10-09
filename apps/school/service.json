@@ -1,0 +1,34 @@
+{
+  "id": "school",
+  "kind": "owner",
+  "modules": [
+    "SchoolOrg",
+    "Contingent",
+    "Timetable",
+    "Journal",
+    "Analytics"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "school",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "school"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

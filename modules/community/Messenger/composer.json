@@ -5,7 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "axioma-studio/chatom": "dev-main",
+        "axiomasoft/chatom": "dev-main",
         "edufy/kernel": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
@@ -30,7 +30,25 @@
     "extra": {
         "edufy": {
             "service": "community",
-            "module": "Messenger"
+            "module": "Messenger",
+            "short": "messenger",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Contingent",
+                "Moderation",
+                "Social",
+                "Clubs"
+            ],
+            "packages": [
+                "Chatom"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Messenger\\MessengerServiceProvider"
+            ]
         }
     },
     "config": {

@@ -1,0 +1,493 @@
+{
+  "id": "A2.3",
+  "title": "app template, 15 apps/<service>, workspace checks",
+  "status": "ready_for_review",
+  "review_gate": true,
+  "base": "02fa766cba3a3181136607ce4ef2d8eb56461883",
+  "head": null,
+  "test_run_id": "a23-1791539203-25634",
+  "apps": {
+    "count": 15,
+    "roles_total": 56,
+    "per_app": {
+      "platform": {
+        "kind": "owner",
+        "modules": [
+          "Platform"
+        ],
+        "schema": "platform",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 79,
+        "lock_packages_dev": 49,
+        "content_hash": "20776c30c0ffbcde8444601ba5255790"
+      },
+      "identity": {
+        "kind": "owner",
+        "modules": [
+          "Identity"
+        ],
+        "schema": "identity",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 77,
+        "lock_packages_dev": 49,
+        "content_hash": "6a3ede76bec6ab2ee2710610bd342188"
+      },
+      "files": {
+        "kind": "owner",
+        "modules": [
+          "Files"
+        ],
+        "schema": "files",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 76,
+        "lock_packages_dev": 49,
+        "content_hash": "b63f79d8988a9e9b66c78730d7325d55"
+      },
+      "notifications": {
+        "kind": "owner",
+        "modules": [
+          "Notifications"
+        ],
+        "schema": "notifications",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 76,
+        "lock_packages_dev": 49,
+        "content_hash": "372bb004bdef2e08a6a99fb2e2bf6000"
+      },
+      "moderation": {
+        "kind": "owner",
+        "modules": [
+          "Moderation"
+        ],
+        "schema": "moderation",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 77,
+        "lock_packages_dev": 49,
+        "content_hash": "410c0585f58dca437ba6c85b7ddc7201"
+      },
+      "ai": {
+        "kind": "owner",
+        "modules": [
+          "AiCore"
+        ],
+        "schema": "ai",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 76,
+        "lock_packages_dev": 49,
+        "content_hash": "2ee3bec8f15dd5582fe0acbc081be393"
+      },
+      "commerce": {
+        "kind": "owner",
+        "modules": [
+          "Billing",
+          "Marketplace"
+        ],
+        "schema": "commerce",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 77,
+        "lock_packages_dev": 51,
+        "content_hash": "bbbfa0d6d3a921ca09fd2519b4d92c51"
+      },
+      "school": {
+        "kind": "owner",
+        "modules": [
+          "SchoolOrg",
+          "Contingent",
+          "Timetable",
+          "Journal",
+          "Analytics"
+        ],
+        "schema": "school",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 81,
+        "lock_packages_dev": 49,
+        "content_hash": "f8a5489b59218dd02caccc1c8a9631be"
+      },
+      "government": {
+        "kind": "owner",
+        "modules": [
+          "Government"
+        ],
+        "schema": "government",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 80,
+        "lock_packages_dev": 49,
+        "content_hash": "e0e464b7bc8b549cdf1ccc5999fa0aa1"
+      },
+      "academy": {
+        "kind": "owner",
+        "modules": [
+          "Clubs"
+        ],
+        "schema": "academy",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 76,
+        "lock_packages_dev": 51,
+        "content_hash": "ff17d04d601e5798ba60332a788c76a0"
+      },
+      "learning": {
+        "kind": "owner",
+        "modules": [
+          "Tutoring"
+        ],
+        "schema": "learning",
+        "roles": [
+          "http",
+          "console"
+        ],
+        "lock_packages": 76,
+        "lock_packages_dev": 49,
+        "content_hash": "09ba52a92054ce61064cee7887b58384"
+      },
+      "content": {
+        "kind": "owner",
+        "modules": [
+          "ContentStudio",
+          "Library"
+        ],
+        "schema": "content",
+        "roles": [
+          "http",
+          "worker",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 77,
+        "lock_packages_dev": 49,
+        "content_hash": "5a4d5856fb9e172c5b5ead3ae9fe4b8f"
+      },
+      "community": {
+        "kind": "owner",
+        "modules": [
+          "Social",
+          "Messenger"
+        ],
+        "schema": "community",
+        "roles": [
+          "http",
+          "worker",
+          "realtime",
+          "scheduler",
+          "console"
+        ],
+        "lock_packages": 78,
+        "lock_packages_dev": 49,
+        "content_hash": "949b547c5e28e98934b150881380482c"
+      },
+      "public": {
+        "kind": "owner",
+        "modules": [
+          "Showcase"
+        ],
+        "schema": "public_portal",
+        "roles": [
+          "http",
+          "worker",
+          "console"
+        ],
+        "lock_packages": 76,
+        "lock_packages_dev": 49,
+        "content_hash": "c2c3223e23a0b82b9b38105d63fe4421"
+      },
+      "admin": {
+        "kind": "bff",
+        "modules": [],
+        "schema": null,
+        "roles": [
+          "http",
+          "console"
+        ],
+        "lock_packages": 75,
+        "lock_packages_dev": 32,
+        "content_hash": "5d71b62648d0307a310e6c373ebbf7a9"
+      }
+    }
+  },
+  "composer": {
+    "path_repositories": "apps/<s>/composer.json: ../../packages/* (chassis), ../../modules/<s>/* (own service only), ../../.private/<repo>/packages/core (pinned private, only for consumers); each with options.reference=config + options.versions {pkg: dev-main}",
+    "branch_independence": "internal versions fixed to dev-main by options.versions; dist reference = sha1(composer.json + options) (reference=config) — no Git branch/commit in the lock; verified by tools/tests/lock-branch-independence.sh (re-resolve on another branch and without .git)",
+    "symlink_vs_mirror": {
+      "decision": "no \"symlink\" key in any app repository (Service_Monorepo_Standard §4). Local default = Composer symlink (fast edits); CI/Docker/tools container = COMPOSER_MIRROR_PATH_REPOS=1 (mirror). The 15 locks were produced in mirror mode; lock content is identical in both modes (dist type path, reference config).",
+      "source": "docs/03_Dev/Service_Monorepo_Standard.md §4/§7 (inside README/standard, not a new decision)",
+      "legacy_note": "root composer.json (legacy harness, A2.2) still has symlink:true — contradicts §4, root is removed in A2.5"
+    },
+    "private_pins": {
+      "azguard-private": "fb89b1b3b7c778f9156ceccb877b4896fff3d1e8 (axiomasoft/azguard, packages/core; consumers identity, school, government, moderation)",
+      "chatom": "8d6b2ac050955ed91696c92b2d364c3a53629eb3 (axiomasoft/chatom, packages/core; consumer community)",
+      "checked_latest": "git ls-remote HEAD 2026-10-09 = pins (no bump needed); fetch-private --check OK"
+    },
+    "module_composer_changes": "21 modules/*/*/composer.json: private requires renamed to the pinned package names (axioma-studio/azguard-core -> axiomasoft/azguard, azguard-context dropped (removed upstream), axioma-studio/chatom -> axiomasoft/chatom); extra.edufy gained short/depends_on/packages (manifest source) and extra.laravel.providers",
+    "version_exceptions": "architecture/manifests/version-exceptions.json: brick/math 0.18.0 (platform) vs 1.0.0 (others), remove in A2.4"
+  },
+  "tools": {
+    "new-service": "tools/bin/new-service <id>|--all [--force]: composer.json, artisan, bootstrap/{app,providers}.php, service.json (never overwritten), public/index.php, phpunit.xml, tests/Boot/BootTest.php, storage skeleton, compose.yaml generated profile block",
+    "new-module": "tools/bin/new-module <service> <Name>: package skeleton + provider + CONTEXT.md + unit test, appends to service.json; refuses existing name/package or bff",
+    "workspace": "tools/bin/workspace check (W1 owner/listing, W2 module requires, W3 packages without modules, W4 app repos/requires/dont-discover/no symlink, W5 module in exactly one app, W6 lock freshness, W7 third-party alignment + exceptions, W8 manifests in sync) | manifest --write|--check (profiles.json, modules.json, 19_MODULE_MAP view)",
+    "isolation": "tools/bin/isolation <s>: PHPStan+Larastan level 0 (module code scanned, not executed) + composer-dependency-analyser per module -> JSON; report mode until A2.5",
+    "image": "tools/bin/image build|inventory <s>: staged context (chassis, contracts/<s>, modules/<s>, apps/<s>, own .private) + docker/app.Dockerfile; inventory I1 packages ⊆ non-dev lock, I2 no foreign module package, I3 no foreign module namespace in authoritative classmap, I4 no .env/.private/tests",
+    "tests": [
+      "tools/tests/workspace-negatives.sh",
+      "tools/tests/lock-branch-independence.sh"
+    ]
+  },
+  "images": {
+    "platform": {
+      "build": {
+        "service": "platform",
+        "tag": "edufy/platform:local",
+        "base": "edufy/base:4418dfe34cb5",
+        "base_digest": "local:sha256:4418dfe34cb50588bc311445a866ee4cf7d2898f767727fc13c6d191f56a5866 from serversideup/php:8.5-fpm-nginx@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295",
+        "git_sha": "02fa766cba3a3181136607ce4ef2d8eb56461883-dirty",
+        "lock_hash": "20776c30c0ffbcde8444601ba5255790",
+        "private": [],
+        "exit": 0
+      },
+      "inventory": {
+        "service": "platform",
+        "image": "edufy/platform:local",
+        "installed_packages": 79,
+        "lock_non_dev_packages": 79,
+        "classmap_classes": 4452,
+        "classmap_authoritative": true,
+        "foreign_module_classes": [],
+        "package_discover": "failed",
+        "violations": [],
+        "ok": true
+      }
+    },
+    "government": {
+      "build": {
+        "service": "government",
+        "tag": "edufy/government:local",
+        "base": "edufy/base:4418dfe34cb5",
+        "base_digest": "local:sha256:4418dfe34cb50588bc311445a866ee4cf7d2898f767727fc13c6d191f56a5866 from serversideup/php:8.5-fpm-nginx@sha256:185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295",
+        "git_sha": "02fa766cba3a3181136607ce4ef2d8eb56461883-dirty",
+        "lock_hash": "e0e464b7bc8b549cdf1ccc5999fa0aa1",
+        "private": [
+          ".private/azguard-private/packages/core"
+        ],
+        "exit": 0
+      },
+      "inventory": {
+        "service": "government",
+        "image": "edufy/government:local",
+        "installed_packages": 80,
+        "lock_non_dev_packages": 80,
+        "classmap_classes": 4848,
+        "classmap_authoritative": true,
+        "foreign_module_classes": [],
+        "package_discover": "failed",
+        "violations": [],
+        "ok": true
+      }
+    }
+  },
+  "compose": "compose.yaml generated block: svc-<id> (http) and svc-<id>-worker (worker) per service, profiles [<id>, services]; validated with docker compose --env-file /dev/null config (exit 0, 28 services); not started",
+  "ci": {
+    "workspace": "blocking: workspace check, manifest --check, negatives with COMPOSER_NEGATIVE=1, lock-branch-independence government+admin",
+    "isolation": "matrix 15, report mode (tool exits 0 when the probe ran), artifact upload; no continue-on-error"
+  },
+  "ledger": {
+    "hybrid-progress.json": "runtime_links (A2.3): 5484 runtime links (runtime_source|composition|migration) -> kernel 2740, local 461, pending:A5.1 721 (contracts), pending:A2.4 708, pending:A2.5 854",
+    "test-migration.json": "unchanged (no test moved in A2.3); app Boot tests are new"
+  },
+  "isolation_baseline": {
+    "file": "grok/results/A2.3-isolation-baseline.json",
+    "totals": {
+      "files": 483,
+      "errors": 1903,
+      "unknown_class_refs": 1886,
+      "other_errors": 17,
+      "cda_unknown_classes": 563,
+      "cda_shadow": 37,
+      "unknown_refs_by_owner": {
+        "platform": 358,
+        "identity": 348,
+        "school": 246,
+        "root:app": 176,
+        "ai": 144,
+        "notifications": 141,
+        "files": 106,
+        "commerce": 93,
+        "private:chatom(api)": 67,
+        "private:azguard(api)": 62,
+        "content": 28,
+        "academy": 26,
+        "moderation": 26,
+        "community": 22,
+        "private:azguard-context(removed)": 19,
+        "government": 16,
+        "public": 8
+      },
+      "boot_pass": [
+        "admin",
+        "learning"
+      ],
+      "boot_fail": [
+        "platform",
+        "identity",
+        "files",
+        "notifications",
+        "moderation",
+        "ai",
+        "commerce",
+        "school",
+        "government",
+        "academy",
+        "content",
+        "community",
+        "public"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "cmd": "composer -d apps/<s> install (×15, tools container, COMPOSER_MIRROR_PATH_REPOS=1)",
+      "exit": 0,
+      "counts": "15/15 locks; 75–81 packages each"
+    },
+    {
+      "cmd": "php tools/bin/workspace check",
+      "exit": 0,
+      "counts": "W1–W8, 0 violations"
+    },
+    {
+      "cmd": "php tools/bin/workspace manifest --check",
+      "exit": 0,
+      "counts": "no changes"
+    },
+    {
+      "cmd": "bash tools/tests/workspace-negatives.sh (host)",
+      "exit": 0,
+      "counts": "14 pass, 0 fail"
+    },
+    {
+      "cmd": "COMPOSER_NEGATIVE=1 tools/tests/workspace-negatives.sh (tools container)",
+      "exit": 0,
+      "counts": "15 pass, 0 fail; composer refuses edufy/journal for government (exit 2)"
+    },
+    {
+      "cmd": "tools/tests/lock-branch-independence.sh government|admin",
+      "exit": 0,
+      "counts": "PASS other-branch + no-git; 129 / 107 packages identical (name, version, reference)"
+    },
+    {
+      "cmd": "tools/bin/isolation <s> ×15",
+      "exit": 0,
+      "counts": "files 483, errors 1903, unknown class refs 1886, dependency-analyser unknown 563 / shadow 37"
+    },
+    {
+      "cmd": "apps/<s> vendor/bin/phpunit (tests/Boot) ×15",
+      "exit": "0 ×2 (admin, learning), 2 ×13",
+      "counts": "admin 3 tests/5 assertions OK; learning 3/7 OK; 13 services boot errors (App\\Runtime\\RuntimeSelection missing in 9, AzGuard API 2, Chatom config 1, ai capability catalog 1)"
+    },
+    {
+      "cmd": "tools/bin/image build platform|government --boot-probe=record",
+      "exit": 0,
+      "counts": "images built; package:discover failed in both (recorded)"
+    },
+    {
+      "cmd": "tools/bin/image inventory platform|government",
+      "exit": 0,
+      "counts": "platform 79/79 packages, 4452 classes, 0 violations; government 80/80, 4848 classes, 0 violations"
+    },
+    {
+      "cmd": "tools/bin/image inventory platform --tag=edufy/government:local (negative)",
+      "exit": 1,
+      "counts": "5 violations (I1 ×3, I2, I3 58 Government classes)"
+    },
+    {
+      "cmd": "new-module negatives on disposable copy",
+      "exit": "0/1/1/64",
+      "counts": "create + new-service + composer update + manifest --write -> workspace check OK; duplicate name 1, bff 1, bad name 64"
+    },
+    {
+      "cmd": "docker compose --env-file /dev/null config",
+      "exit": 0,
+      "counts": "28 svc-* services in profiles"
+    },
+    {
+      "cmd": "php tools/bin/fetch-private --check",
+      "exit": 0,
+      "counts": "2/2 pins OK"
+    },
+    {
+      "cmd": "php -l (new PHP files) / bash -n tools/tests/*.sh",
+      "exit": 0,
+      "counts": "81 files, 0 errors"
+    }
+  ],
+  "not_run": [
+    "GitHub Actions (workspace/isolation jobs not executed remotely; YAML parsed locally)",
+    "lock-branch-independence for 13 other services (government/admin only)",
+    "image boot (container start / /up) — package:discover already fails for platform and government",
+    "svc-* compose profiles were not started (dev .env/DB untouched by rule)",
+    "pint/phpstan over tools/bin",
+    "module unit tests in their own install (A2.4/A2.5)",
+    "legacy root suite (unbootable since P0)"
+  ],
+  "decisions_needed": [
+    "A2.3-1 AzGuard HEAD fb89b1b3 API break: Context package removed, Registry/AzGuardManager constants and HasPermissions trait changed -> identity/school/government/moderation boot fails; adapt in owner iterations (A2.4 identity/moderation, A2.5 school/government)? (pins are latest per owner instruction)",
+    "A2.3-2 Module factories live in autoload-dev of modules -> invisible to apps (Composer ignores dependency autoload-dev); move factories to autoload or into tests per module (A2.4/A2.5)?",
+    "A2.3-3 public service: runtime default search_path = service id \"public\" but service.json schema = public_portal; runtime should read schema from service.json (A3.1)",
+    "A2.3-4 Root composer.json/lock (legacy harness) stale after module composer changes and still symlink:true; leave until A2.5 deletion (tests job in CI already red since P0)?",
+    "A2.3-5 Generated manifests keep profile plan/status fields and modules.json owns_prefixes/owns_tables/not_owned (data ownership) copied from the A1 files; plan says ownership fields live in data-ownership.json — move them out in A3.x?",
+    "A2.3-6 Dockerfile copies .private/ (staged: only this service's pinned checkouts) — not in the §7 listing; required for private path repos. Accept as standard addition?",
+    "A2.3-7 Images use a locally built base (docker/php/Dockerfile runtime, upstream pinned by digest) referenced by local image id; registry digest pin when a registry exists (D-phase)",
+    "A2.3-8 BOOT_PROBE=record build arg lets the image build record a package:discover failure (A2.3 only); remove/force strict once boots pass (A2.5)",
+    "A2.1-1…4 still open (carried)"
+  ],
+  "cleanup": "storage/hybrid/A2.3 and storage/hybrid/image (ignored); docker objects of edufy-a23-tools project and images labelled net.edufy.test-run=a23-1791539203-25634 removed after the iteration; cleanup.json BuildKit containers untouched",
+  "rollback": "git revert <A2.3 commit> (removes apps/, tools/bin/{new-service,new-module,workspace,isolation,image,lib}, tools/tests, app.Dockerfile, compose/CI blocks, ledger runtime_links, version-exceptions; restores module composer.json private names and manifests). No DB/schema/runtime state was changed. Local: rm -rf apps/*/vendor storage/hybrid/{A2.3,image}; docker image rm edufy/{platform,government}:local edufy/base:*",
+  "secrets_in_diff": null
+}

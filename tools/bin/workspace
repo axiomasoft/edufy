@@ -1,0 +1,452 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/workspace check [--json]
+ * tools/bin/workspace manifest --write|--check
+ *
+ * check — Service_Monorepo_Standard §3/§10 on the files of the workspace (no Composer run needed):
+ *   W1 directory owner: modules/<s>/<M>/composer.json declares extra.edufy.service=<s>, module=<M>, name edufy/<kebab>;
+ *      the service exists (apps/<s>/service.json) and lists the module; bff services own no modules.
+ *   W2 module requires only packages/* and modules of its own service (require + require-dev); never apps.
+ *   W3 packages/* require no module/app and their sources name no module namespace.
+ *   W4 apps/<s>: path repositories only ../../packages/*, ../../modules/<s>/* and pinned private checkouts the
+ *      service consumes; every path repo pins options.versions (branch independent) and does not force "symlink";
+ *      require only chassis + own modules, every own module required; dont-discover ["*"].
+ *   W5 every module is required by exactly one app (its owner).
+ *   W6 lock freshness: content-hash of composer.json; every path package reference equals
+ *      sha1(composer.json . serialize(options + relative)) of the current package (Composer reference=config).
+ *   W7 third-party versions aligned across app locks unless listed in architecture/manifests/version-exceptions.json.
+ *   W8 architecture/manifests/{profiles,modules}.json (+ 19_MODULE_MAP view) equal `manifest --write` output.
+ * manifest — generates architecture/manifests/{profiles,modules}.json from apps/<s>/service.json and the module
+ *   composer.json files (+ the fenced view in docs/03_Dev/design/19_MODULE_MAP.md). Hand-maintained fields are kept:
+ *   profile plan/status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
+ * Exit: 0 ok, 1 violations/drift, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+$command = $argv[1] ?? '';
+$flags = array_slice($argv, 2);
+$root = root();
+
+if ($command === 'check') {
+    $errors = check($root);
+    if (in_array('--json', $flags, true)) {
+        fwrite(STDOUT, encodeJson(['errors' => $errors, 'count' => count($errors)]));
+    } else {
+        foreach ($errors as $error) {
+            fwrite(STDOUT, 'ERROR '.$error.PHP_EOL);
+        }
+        fwrite(STDOUT, $errors === [] ? "workspace check: OK\n" : 'workspace check: '.count($errors)." violation(s)\n");
+    }
+    exit($errors === [] ? 0 : 1);
+}
+if ($command === 'manifest' && ($flags === ['--write'] || $flags === ['--check'])) {
+    $generated = manifests($root);
+    $drift = [];
+    foreach ($generated as $path => $contents) {
+        $current = is_file($root.'/'.$path) ? file_get_contents($root.'/'.$path) : null;
+        if ($current !== $contents) {
+            $drift[] = $path;
+            if ($flags === ['--write']) {
+                file_put_contents($root.'/'.$path, $contents);
+            }
+        }
+    }
+    if ($flags === ['--check'] && $drift !== []) {
+        fwrite(STDOUT, 'ERROR generated manifest drift (run tools/bin/workspace manifest --write): '.implode(', ', $drift).PHP_EOL);
+        exit(1);
+    }
+    fwrite(STDOUT, ($flags === ['--write'] ? 'written: ' : 'manifest check: OK; ').($drift === [] ? 'no changes' : implode(', ', $drift)).PHP_EOL);
+    exit(0);
+}
+fwrite(STDERR, "Usage: tools/bin/workspace check [--json] | manifest --write|--check\n");
+exit(64);
+
+/** @return list<string> */
+function check(string $root): array
+{
+    $errors = [];
+    $modules = modules();
+    $chassis = chassis();
+    $private = privatePackages();
+    $services = services();
+    $moduleByPackage = [];
+    foreach ($modules as $m) {
+        $moduleByPackage[$m['name']] = $m;
+    }
+
+    // W1 directory owner
+    foreach (glob($root.'/modules/*/*', GLOB_ONLYDIR) ?: [] as $dir) {
+        $rel = substr($dir, strlen($root) + 1);
+        if (! is_file($dir.'/composer.json')) {
+            $errors[] = "W1 {$rel}: module directory without composer.json";
+        }
+    }
+    foreach ($modules as $m) {
+        $edufy = $m['composer']['extra']['edufy'] ?? [];
+        if (($edufy['service'] ?? null) !== $m['service']) {
+            $errors[] = "W1 {$m['dir']}: extra.edufy.service '".($edufy['service'] ?? '').
+                "' != owner directory '{$m['service']}'";
+        }
+        if (($edufy['module'] ?? null) !== $m['module'] || preg_match(MODULE_NAME, $m['module']) !== 1) {
+            $errors[] = "W1 {$m['dir']}: extra.edufy.module must equal the directory name '{$m['module']}'";
+        }
+        if ($m['name'] !== 'edufy/'.kebab($m['module'])) {
+            $errors[] = "W1 {$m['dir']}: package name '{$m['name']}' != 'edufy/".kebab($m['module'])."'";
+        }
+        if (! isset($services[$m['service']])) {
+            $errors[] = "W1 {$m['dir']}: owner service '{$m['service']}' has no apps/{$m['service']}/service.json";
+        } elseif (! in_array($m['module'], $services[$m['service']]['modules'] ?? [], true)) {
+            $errors[] = "W1 {$m['dir']}: not listed in apps/{$m['service']}/service.json modules";
+        }
+    }
+    foreach ($services as $id => $service) {
+        if (! is_dir($root.'/apps/'.$id)) {
+            continue;
+        }
+        if (($service['kind'] ?? null) === 'bff' && ($service['modules'] ?? []) !== []) {
+            $errors[] = "W1 apps/{$id}: kind bff must not own modules";
+        }
+        if (! in_array($service['kind'] ?? null, ['owner', 'bff'], true)) {
+            $errors[] = "W1 apps/{$id}/service.json: kind must be owner|bff";
+        }
+        foreach ($service['modules'] ?? [] as $module) {
+            if (! isset($modules[$module]) || $modules[$module]['service'] !== $id) {
+                $errors[] = "W1 apps/{$id}/service.json lists module {$module} that is not in modules/{$id}/";
+            }
+        }
+    }
+    foreach (glob($root.'/apps/*', GLOB_ONLYDIR) ?: [] as $dir) {
+        if (! is_file($dir.'/service.json')) {
+            $errors[] = 'W1 '.substr($dir, strlen($root) + 1).': app without service.json';
+        }
+    }
+
+    // W2 module requires
+    foreach ($modules as $m) {
+        foreach (['require', 'require-dev'] as $section) {
+            foreach (array_keys($m['composer'][$section] ?? []) as $package) {
+                if (! str_starts_with($package, 'edufy/') || isset($chassis[$package])) {
+                    continue;
+                }
+                if (str_starts_with($package, 'edufy/app-')) {
+                    $errors[] = "W2 {$m['dir']}: {$section} names an app ({$package})";
+                } elseif (! isset($moduleByPackage[$package])) {
+                    $errors[] = "W2 {$m['dir']}: {$section} names unknown internal package {$package}";
+                } elseif ($moduleByPackage[$package]['service'] !== $m['service']) {
+                    $errors[] = "W2 {$m['dir']}: {$section} names {$package} of service '{$moduleByPackage[$package]['service']}' (only modules of '{$m['service']}' allowed)";
+                }
+            }
+        }
+    }
+
+    // W3 chassis packages
+    $namespaces = [];
+    foreach ($modules as $m) {
+        foreach (array_keys($m['composer']['autoload']['psr-4'] ?? []) as $ns) {
+            $namespaces[] = rtrim($ns, '\\');
+        }
+    }
+    $nsPattern = '/^\s*(?:namespace|use)\s+\\\\?(?:'.implode('|', array_map(static fn (string $n): string => preg_quote($n, '/'), array_unique($namespaces))).')\\\\/m';
+    foreach ($chassis as $p) {
+        foreach (['require', 'require-dev'] as $section) {
+            foreach (array_keys($p['composer'][$section] ?? []) as $package) {
+                if (str_starts_with($package, 'edufy/') && ! isset($chassis[$package])) {
+                    $errors[] = "W3 {$p['dir']}: {$section} names {$package} (packages may require only packages/* and third-party)";
+                }
+            }
+        }
+        $src = $root.'/'.$p['dir'].'/src';
+        if (is_dir($src)) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                if ($file->getExtension() === 'php' && preg_match($nsPattern, (string) file_get_contents($file->getPathname()), $hit) === 1) {
+                    $errors[] = 'W3 '.substr($file->getPathname(), strlen($root) + 1).': names module namespace ('.trim($hit[0]).')';
+                }
+            }
+        }
+    }
+
+    // W4/W5 apps
+    $requiredBy = [];
+    foreach ($services as $id => $service) {
+        $file = $root.'/apps/'.$id.'/composer.json';
+        if (! is_file($file)) {
+            $errors[] = "W4 apps/{$id}: composer.json missing";
+            continue;
+        }
+        $composer = readJson($file);
+        if (($composer['name'] ?? null) !== 'edufy/app-'.$id) {
+            $errors[] = "W4 apps/{$id}/composer.json: name must be edufy/app-{$id}";
+        }
+        if (($composer['extra']['laravel']['dont-discover'] ?? null) !== ['*']) {
+            $errors[] = "W4 apps/{$id}/composer.json: extra.laravel.dont-discover must be [\"*\"]";
+        }
+        $allowedPrivate = [];
+        foreach ($private as $name => $package) {
+            if (in_array($id, $package['consumers'], true)) {
+                $allowedPrivate['../../'.$package['path']] = $name;
+            }
+        }
+        foreach ($composer['repositories'] ?? [] as $i => $repo) {
+            $url = (string) ($repo['url'] ?? '');
+            if (($repo['type'] ?? null) !== 'path') {
+                $errors[] = "W4 apps/{$id}: repositories[{$i}] type '".($repo['type'] ?? '?')."' (only path repositories of own directories)";
+                continue;
+            }
+            if ($url !== '../../packages/*' && $url !== '../../modules/'.$id.'/*' && ! isset($allowedPrivate[$url])) {
+                $errors[] = "W4 apps/{$id}: path repository '{$url}' is outside the service (allowed: ../../packages/*, ../../modules/{$id}/*, pinned private checkouts for '{$id}')";
+            }
+            if (array_key_exists('symlink', $repo['options'] ?? [])) {
+                $errors[] = "W4 apps/{$id}: repositories[{$i}] sets options.symlink (overrides COMPOSER_MIRROR_PATH_REPOS; standard §4)";
+            }
+            $served = [];
+            foreach (glob($root.'/apps/'.$id.'/'.$url, GLOB_ONLYDIR) ?: [] as $pkgDir) {
+                if (is_file($pkgDir.'/composer.json')) {
+                    $served[] = (string) readJson($pkgDir.'/composer.json')['name'];
+                }
+            }
+            foreach ($served as $name) {
+                if (! isset($repo['options']['versions'][$name])) {
+                    $errors[] = "W4 apps/{$id}: repository '{$url}' serves {$name} without options.versions (version would follow the Git branch)";
+                }
+            }
+        }
+        foreach (['require', 'require-dev'] as $section) {
+            foreach (array_keys($composer[$section] ?? []) as $package) {
+                if (! str_starts_with($package, 'edufy/') || isset($chassis[$package])) {
+                    continue;
+                }
+                $owner = $moduleByPackage[$package]['service'] ?? null;
+                if ($owner !== $id) {
+                    $errors[] = "W4 apps/{$id}: {$section} names {$package}".($owner === null ? ' (not a module)' : " owned by '{$owner}'");
+                }
+                $requiredBy[$package][] = $id;
+            }
+        }
+        foreach ($service['modules'] ?? [] as $module) {
+            if (isset($modules[$module]) && ! isset($composer['require'][$modules[$module]['name']])) {
+                $errors[] = "W4 apps/{$id}: own module {$module} ({$modules[$module]['name']}) is not required";
+            }
+        }
+    }
+    foreach ($requiredBy as $package => $apps) {
+        if (count(array_unique($apps)) > 1) {
+            $errors[] = "W5 {$package} is required by more than one app: ".implode(', ', array_unique($apps));
+        }
+    }
+
+    // W6 lock freshness, W7 alignment
+    $versions = [];
+    foreach ($services as $id => $service) {
+        $app = $root.'/apps/'.$id;
+        if (! is_file($app.'/composer.json')) {
+            continue;
+        }
+        if (! is_file($app.'/composer.lock')) {
+            $errors[] = "W6 apps/{$id}: composer.lock missing";
+            continue;
+        }
+        $composerRaw = (string) file_get_contents($app.'/composer.json');
+        $composer = json_decode($composerRaw, true, 512, JSON_THROW_ON_ERROR);
+        $lock = readJson($app.'/composer.lock');
+        if (($lock['content-hash'] ?? null) !== composerContentHash($composerRaw)) {
+            $errors[] = "W6 apps/{$id}: composer.lock is stale (content-hash != composer.json); run composer -d apps/{$id} update";
+        }
+        $repoOptions = [];
+        foreach ($composer['repositories'] ?? [] as $repo) {
+            if (($repo['type'] ?? null) === 'path') {
+                foreach (glob($app.'/'.$repo['url'], GLOB_ONLYDIR) ?: [] as $pkgDir) {
+                    $repoOptions[realpath($pkgDir)] = $repo['options'] ?? [];
+                }
+            }
+        }
+        foreach (array_merge($lock['packages'] ?? [], $lock['packages-dev'] ?? []) as $package) {
+            if (($package['dist']['type'] ?? null) === 'path') {
+                $dir = realpath($app.'/'.$package['dist']['url']);
+                if ($dir === false || ! is_file($dir.'/composer.json')) {
+                    $errors[] = "W6 apps/{$id}: locked {$package['name']} path {$package['dist']['url']} does not exist";
+                    continue;
+                }
+                $options = ($repoOptions[$dir] ?? []) + ['relative' => true];
+                $expected = hash('sha1', file_get_contents($dir.'/composer.json').serialize($options));
+                if (($package['dist']['reference'] ?? null) !== $expected) {
+                    $errors[] = "W6 apps/{$id}: composer.lock is stale for {$package['name']} (package composer.json/options changed); run composer -d apps/{$id} update {$package['name']}";
+                }
+            } else {
+                $versions[$package['name']][$package['version']][] = $id;
+            }
+        }
+    }
+    $exceptionsFile = $root.'/architecture/manifests/version-exceptions.json';
+    $exceptions = is_file($exceptionsFile) ? (readJson($exceptionsFile)['exceptions'] ?? []) : [];
+    foreach ($versions as $package => $byVersion) {
+        if (count($byVersion) < 2) {
+            continue;
+        }
+        $allowed = $exceptions[$package]['versions'] ?? null;
+        if (is_array($allowed) && array_diff(array_keys($byVersion), $allowed) === []) {
+            continue;
+        }
+        $parts = [];
+        foreach ($byVersion as $version => $apps) {
+            $parts[] = $version.' ('.implode(', ', $apps).')';
+        }
+        $errors[] = "W7 {$package} versions differ across apps: ".implode('; ', $parts).' — align or add architecture/manifests/version-exceptions.json';
+    }
+
+    // W8 generated manifests in sync with service.json / module composer.json.
+    foreach (manifests($root) as $path => $contents) {
+        if (! is_file($root.'/'.$path) || file_get_contents($root.'/'.$path) !== $contents) {
+            $errors[] = "W8 {$path} is out of date (run tools/bin/workspace manifest --write)";
+        }
+    }
+
+    return $errors;
+}
+
+/** @return array<string, string> path => generated contents */
+function manifests(string $root): array
+{
+    $services = services();
+    $modules = modules();
+    $profilesDoc = readJson($root.'/architecture/manifests/profiles.json');
+    $modulesDoc = readJson($root.'/architecture/manifests/modules.json');
+
+    // profiles.json: generated fields from service.json; plan/status fields kept.
+    $existing = [];
+    foreach ($profilesDoc['profiles'] as $profile) {
+        $existing[$profile['id']] = $profile;
+    }
+    $order = array_keys($existing);
+    foreach (array_keys($services) as $id) {
+        if (! in_array($id, $order, true)) {
+            $order[] = $id;
+        }
+    }
+    $profiles = [];
+    $pairs = 0;
+    foreach ($order as $id) {
+        if (! isset($services[$id])) {
+            continue; // removed service
+        }
+        $service = $services[$id];
+        $generated = [
+            'id' => $id,
+            'modules' => $service['modules'],
+            'schema' => $service['db']['schema'] ?? null,
+            'process_roles' => array_keys((array) $service['processes']),
+            'kind' => $service['kind'],
+            'skeleton_modules' => $service['skeleton_modules'] ?? [],
+        ];
+        $profile = $existing[$id] ?? [];
+        foreach ($generated as $key => $value) {
+            $profile[$key] = $value;
+        }
+        $profiles[] = $profile;
+        $pairs += count($generated['process_roles']);
+    }
+    $profilesDoc['module_count'] = count($modules);
+    $profilesDoc['profile_count'] = count($profiles);
+    $profilesDoc['runtime_process_pair_count'] = $pairs;
+    $profilesDoc['generated_by'] = 'tools/bin/workspace manifest --write (from apps/*/service.json; plan/status fields kept)';
+    $profilesDoc['profiles'] = $profiles;
+
+    // modules.json: generated from module composer.json + owner service.json; data-ownership fields kept.
+    $existingModules = [];
+    foreach ($modulesDoc['modules'] as $module) {
+        $existingModules[$module['name']] = $module;
+    }
+    $names = array_keys($existingModules);
+    foreach (array_keys($modules) as $name) {
+        if (! in_array($name, $names, true)) {
+            $names[] = $name;
+        }
+    }
+    $records = [];
+    foreach ($names as $name) {
+        if (! isset($modules[$name])) {
+            continue;
+        }
+        $m = $modules[$name];
+        $edufy = $m['composer']['extra']['edufy'];
+        $service = $services[$m['service']] ?? [];
+        $namespace = (string) array_search('src/', $m['composer']['autoload']['psr-4'] ?? [], true);
+        $old = $existingModules[$name] ?? [];
+        $provider = $m['composer']['extra']['laravel']['providers'][0] ?? null;
+        $records[] = [
+            'name' => $name,
+            'module_short' => $edufy['short'] ?? strtolower($name),
+            'namespace' => $namespace,
+            'path' => $m['dir'].'/src/',
+            'depends_on' => $edufy['depends_on'] ?? [],
+            'owns_prefixes' => $old['owns_prefixes'] ?? [],
+            'owns_tables' => $old['owns_tables'] ?? [],
+            'not_owned' => $old['not_owned'] ?? [],
+            'packages' => $edufy['packages'] ?? [],
+            'service' => $m['service'],
+            'schema' => $service['db']['schema'] ?? null,
+            'process_roles' => array_keys((array) ($service['processes'] ?? [])),
+            'skeleton' => in_array($name, $service['skeleton_modules'] ?? [], true),
+            'provider' => ['class' => $provider, 'path' => $provider === null ? null : $m['dir'].'/src/'.substr((string) strrchr('\\'.$provider, '\\'), 1).'.php'],
+            'passport' => $m['dir'].'/CONTEXT.md',
+        ];
+    }
+    $modulesDoc['module_root'] = 'modules/';
+    $modulesDoc['generated_by'] = 'tools/bin/workspace manifest --write (from modules/*/*/composer.json + apps/*/service.json; owns_* kept, see data-ownership.json)';
+    $modulesDoc['modules'] = $records;
+
+    $out = [
+        'architecture/manifests/profiles.json' => pyJson($profilesDoc),
+        'architecture/manifests/modules.json' => pyJson($modulesDoc),
+    ];
+    $mapPath = $root.'/docs/03_Dev/design/19_MODULE_MAP.md';
+    if (is_file($mapPath)) {
+        $markdown = (string) file_get_contents($mapPath);
+        if (preg_match('/```json\n(\{.*?\})\n```/s', $markdown, $match, PREG_OFFSET_CAPTURE) === 1) {
+            $out['docs/03_Dev/design/19_MODULE_MAP.md'] = substr($markdown, 0, $match[1][1]).moduleView($modulesDoc).substr($markdown, $match[1][1] + strlen($match[1][0]));
+        }
+    }
+
+    return $out;
+}
+
+/** json.dumps(..., ensure_ascii=False, indent=2) + newline, as the A1 manifests were written. */
+function pyJson(array $data): string
+{
+    return encodeJson($data, 2);
+}
+
+/** Python json.dumps(value, ensure_ascii=False) single-line form (", " and ": " separators). */
+function pyInline(mixed $value): string
+{
+    if (is_array($value)) {
+        if (array_is_list($value)) {
+            return '['.implode(', ', array_map(__NAMESPACE__.'\\pyInline', $value)).']';
+        }
+        $parts = [];
+        foreach ($value as $k => $v) {
+            $parts[] = json_encode((string) $k, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).': '.pyInline($v);
+        }
+
+        return '{'.implode(', ', $parts).'}';
+    }
+
+    return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+}
+
+/** The reviewable one-module-per-line view rendered into 19_MODULE_MAP.md (same layout as the A1 catalog). */
+function moduleView(array $document): string
+{
+    $header = $document;
+    unset($header['modules']);
+    $prefix = substr(rtrim(encodeJson($header, 2)), 0, -2);
+    $rows = implode(",\n", array_map(static fn (array $m): string => '    '.pyInline($m), $document['modules']));
+
+    return $prefix.",\n  \"modules\": [\n".$rows."\n  ]\n}";
+}

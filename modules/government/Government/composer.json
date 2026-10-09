@@ -5,8 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "axioma-studio/azguard-context": "0.3.x-dev",
-        "axioma-studio/azguard-core": "0.3.x-dev",
+        "axiomasoft/azguard": "dev-main",
         "edufy/kernel": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
@@ -31,7 +30,23 @@
     "extra": {
         "edufy": {
             "service": "government",
-            "module": "Government"
+            "module": "Government",
+            "short": "gov",
+            "depends_on": [
+                "Journal",
+                "Platform",
+                "Identity",
+                "Files",
+                "SchoolOrg",
+                "Contingent",
+                "Analytics"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Government\\GovernmentServiceProvider"
+            ]
         }
     },
     "config": {

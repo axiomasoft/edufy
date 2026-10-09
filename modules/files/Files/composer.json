@@ -27,7 +27,18 @@
     "extra": {
         "edufy": {
             "service": "files",
-            "module": "Files"
+            "module": "Files",
+            "short": "files",
+            "depends_on": [
+                "Platform",
+                "Identity"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Files\\FilesServiceProvider"
+            ]
         }
     },
     "config": {

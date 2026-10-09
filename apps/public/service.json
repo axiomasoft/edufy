@@ -1,0 +1,29 @@
+{
+  "id": "public",
+  "kind": "owner",
+  "modules": [
+    "Showcase"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "public_portal",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "public"
+      ]
+    },
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

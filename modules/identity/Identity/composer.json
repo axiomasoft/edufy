@@ -5,8 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "axioma-studio/azguard-context": "0.3.x-dev",
-        "axioma-studio/azguard-core": "0.3.x-dev",
+        "axiomasoft/azguard": "dev-main",
         "edufy/kernel": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
@@ -29,7 +28,19 @@
     "extra": {
         "edufy": {
             "service": "identity",
-            "module": "Identity"
+            "module": "Identity",
+            "short": "identity",
+            "depends_on": [
+                "Platform"
+            ],
+            "packages": [
+                "AzGuard"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Identity\\IdentityServiceProvider"
+            ]
         }
     },
     "config": {

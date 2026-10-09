@@ -29,7 +29,19 @@
     "extra": {
         "edufy": {
             "service": "school",
-            "module": "Timetable"
+            "module": "Timetable",
+            "short": "timetable",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Timetable\\TimetableServiceProvider"
+            ]
         }
     },
     "config": {

@@ -1,0 +1,30 @@
+{
+  "id": "ai",
+  "kind": "owner",
+  "modules": [
+    "AiCore"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "ai",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "ai"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

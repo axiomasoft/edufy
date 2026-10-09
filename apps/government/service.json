@@ -1,0 +1,30 @@
+{
+  "id": "government",
+  "kind": "owner",
+  "modules": [
+    "Government"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "government",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "government"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

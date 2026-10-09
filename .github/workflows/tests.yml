@@ -13,6 +13,94 @@ permissions:
   contents: read
 
 jobs:
+  # A2.3: apps-per-service workspace rules (Service_Monorepo_Standard §3/§4/§10). Blocking.
+  workspace:
+    runs-on: ubuntu-latest
+    name: Workspace rules
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, intl, bcmath
+          coverage: none
+          tools: composer:v2
+
+      # azguard-private is public (anonymous); the composer negative and the lock re-resolution of
+      # government need it. No token is used by this job.
+      - name: Fetch pinned AzGuard
+        run: |
+          php tools/bin/fetch-private --only=azguard-private
+          php tools/bin/fetch-private --check --only=azguard-private
+
+      - name: workspace check (W1-W8)
+        run: php tools/bin/workspace check
+
+      - name: manifests generated from service.json + module composer.json
+        run: php tools/bin/workspace manifest --check
+
+      - name: Negatives (each rule really fails, incl. Composer refusing a foreign module)
+        env:
+          COMPOSER_NEGATIVE: '1'
+        run: bash tools/tests/workspace-negatives.sh
+
+      - name: Locks independent of the Git branch (government, admin)
+        run: |
+          bash tools/tests/lock-branch-independence.sh government
+          bash tools/tests/lock-branch-independence.sh admin
+
+  # A2.3: per-service isolation probe. Informational until A2.5: tools/bin/isolation is a report
+  # (exit 0 whenever the probe ran; 1 only if it could not run), so no continue-on-error is used.
+  # The JSON report is the artifact; A2.5 turns unknown_class_refs > 0 into a failure.
+  isolation:
+    runs-on: ubuntu-latest
+    name: Isolation ${{ matrix.service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [platform, identity, files, notifications, moderation, ai, commerce, school, government, academy, learning, content, community, public, admin]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, intl, bcmath, gd, exif, sockets, pcntl, pdo, pgsql, pdo_pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Fetch pinned private packages of this service
+        env:
+          CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
+        run: |
+          case "${{ matrix.service }}" in
+            identity|school|government|moderation) php tools/bin/fetch-private --only=azguard-private ;;
+            community) php tools/bin/fetch-private --only=chatom ;;
+            *) echo "no private packages" ;;
+          esac
+
+      - name: Install QA tools (tools/composer.lock)
+        run: composer -d tools install --prefer-dist --no-interaction --no-progress
+
+      - name: Install apps/${{ matrix.service }} (mirrored path repos, own lock)
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+        run: composer -d apps/${{ matrix.service }} install --prefer-dist --no-interaction --no-progress
+
+      - name: Isolation report
+        run: php tools/bin/isolation ${{ matrix.service }} --out=isolation-report
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolation-${{ matrix.service }}
+          path: isolation-report/
+
   tests:
     runs-on: ubuntu-latest
 

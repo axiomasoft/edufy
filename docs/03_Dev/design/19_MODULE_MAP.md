@@ -107,11 +107,12 @@ tests» ADR §Обязательства п. 6 было адресовано «W
   },
   "version": 1,
   "frozen_by": "P0.9",
-  "module_root": "Modules/",
+  "module_root": "modules/",
   "namespace_wrapper": null,
   "attribution_status": "partial",
   "table_access_mode": "explicit",
   "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (from modules/*/*/composer.json + apps/*/service.json; owns_* kept, see data-ownership.json)",
   "modules": [
     {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "modules/platform/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["set_definitions", "set_values", "set_scope_levels", "audit_log", "domain_event_outbox", "domain_event_inbox", "retention_partition_steps", "erasure_requests"], "not_owned": [], "packages": ["statecraft"], "service": "platform", "schema": "platform", "process_roles": ["http", "worker", "scheduler", "console"], "skeleton": false, "provider": {"class": "Platform\\PlatformServiceProvider", "path": "modules/platform/Platform/src/PlatformServiceProvider.php"}, "passport": "modules/platform/Platform/CONTEXT.md"},
     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "modules/identity/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "password_reset_tokens", "sessions", "idt_student_profiles", "idt_parent_links", "idt_consents"], "not_owned": [], "packages": ["AzGuard"], "service": "identity", "schema": "identity", "process_roles": ["http", "worker", "scheduler", "console"], "skeleton": false, "provider": {"class": "Identity\\IdentityServiceProvider", "path": "modules/identity/Identity/src/IdentityServiceProvider.php"}, "passport": "modules/identity/Identity/CONTEXT.md"},

@@ -1,0 +1,237 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/image build <service> [--base=<ref>] [--tag=<ref>] [--boot-probe=strict|record] [--label=k=v ...]
+ * tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]
+ *
+ * build: stages a build context under storage/hybrid/image/<service>/context that contains ONLY
+ *   packages/<chassis>/ (directories with composer.json), contracts/<service>/, modules/<service>/,
+ *   apps/<service>/ and the pinned .private checkouts referenced by apps/<service>/composer.json;
+ *   no vendor, tests, .env, storage content or .git. Then builds docker/app.Dockerfile (§7).
+ *   Without --base the source-free base (docker/php/Dockerfile target runtime, itself pinned by
+ *   upstream digest) is built locally and referenced by its image id.
+ * inventory: runs the image (no network, no env files) and checks
+ *   I1 installed packages ⊆ non-dev packages of apps/<service>/composer.lock (same versions),
+ *   I2 no edufy/* package of another service, I3 no class of another service's module namespace
+ *   in the authoritative classmap, I4 no .env / .private / tests in the image.
+ *   Writes JSON; exit 0 when all hold, 1 on violations.
+ * Exit: 0 ok, 1 failure, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$args, $opts] = parseArgs($argv);
+if (isset($opts['help']) || count($args) !== 2 || ! in_array($args[0], ['build', 'inventory'], true)) {
+    fwrite(STDOUT, "Usage: tools/bin/image build|inventory <service> [options]\n");
+    exit(isset($opts['help']) ? 0 : 64);
+}
+[$command, $service] = $args;
+if (preg_match(SERVICE_ID, $service) !== 1 || ! is_file(root()."/apps/{$service}/service.json")) {
+    fail("image: unknown service '{$service}'", 64);
+}
+$tag = (string) ($opts['tag'] ?? "edufy/{$service}:local");
+
+exit($command === 'build' ? build($service, $tag, $opts) : inventory($service, $tag, $opts));
+
+function sh(array $cmd, ?string &$out = null, bool $passthru = false): int
+{
+    $line = implode(' ', array_map('escapeshellarg', $cmd));
+    if ($passthru) {
+        passthru($line, $code);
+
+        return $code;
+    }
+    exec($line.' 2>&1', $lines, $code);
+    $out = implode("\n", $lines);
+
+    return $code;
+}
+
+/** @return list<string> */
+function labelArgs(array $opts): array
+{
+    $labels = ['net.edufy.purpose=service-image'];
+    if (($run = getenv('TEST_RUN_ID')) !== false && $run !== '') {
+        $labels[] = 'net.edufy.test-run='.$run;
+    }
+    foreach ((array) ($opts['label'] ?? []) as $label) {
+        $labels[] = (string) $label;
+    }
+    $out = [];
+    foreach ($labels as $label) {
+        array_push($out, '--label', $label);
+    }
+
+    return $out;
+}
+
+function build(string $service, string $tag, array $opts): int
+{
+    $root = root();
+    $stage = "{$root}/storage/hybrid/image/{$service}";
+    $ctx = "{$stage}/context";
+    sh(['rm', '-rf', $ctx]);
+    @mkdir($ctx.'/contracts/'.$service, 0777, true);
+    @mkdir($ctx.'/.private', 0777, true);
+    $exclude = ['--exclude=.git', '--exclude=vendor', '--exclude=node_modules', '--exclude=tests', '--exclude=.env', '--exclude=.env.*', '--exclude=CONTEXT.md'];
+    $copy = static function (string $rel) use ($root, $ctx, $exclude): void {
+        @mkdir(dirname("{$ctx}/{$rel}"), 0777, true);
+        $extra = str_starts_with($rel, 'apps/') ? ['--exclude=/storage/**', '--include=/storage/', '--exclude=/bootstrap/cache/*.php'] : [];
+        if (sh(array_merge(['rsync', '-a', '--delete'], $exclude, $extra, ["{$root}/{$rel}/", "{$ctx}/{$rel}/"]), $out) !== 0) {
+            fail("image: staging {$rel} failed: {$out}");
+        }
+    };
+    foreach (chassis() as $package) {
+        $copy($package['dir']);
+    }
+    if (is_dir("{$root}/contracts/{$service}")) {
+        $copy("contracts/{$service}");
+    }
+    $copy("modules/{$service}");
+    $copy("apps/{$service}");
+    // apps/<s>/storage skeleton (directories + .gitignore only)
+    sh(['rsync', '-a', '--include=*/', '--include=.gitignore', '--exclude=*', "{$root}/apps/{$service}/storage/", "{$ctx}/apps/{$service}/storage/"]);
+    $composer = readJson("{$root}/apps/{$service}/composer.json");
+    $private = [];
+    foreach ($composer['repositories'] ?? [] as $repo) {
+        $url = (string) ($repo['url'] ?? '');
+        if (str_starts_with($url, '../../.private/')) {
+            $rel = substr($url, strlen('../../'));
+            if (! is_file("{$root}/{$rel}/composer.json")) {
+                fail("image: private checkout {$rel} missing; run tools/bin/fetch-private");
+            }
+            $copy($rel);
+            $private[] = $rel;
+        }
+    }
+
+    $base = $opts['base'] ?? null;
+    $baseDigest = null;
+    if ($base === null) {
+        fwrite(STDERR, "image: building source-free base (docker/php/Dockerfile target runtime)\n");
+        if (sh(array_merge(['docker', 'build', '--target', 'runtime', '-f', "{$root}/docker/php/Dockerfile", '-t', 'edufy/base:runtime'], labelArgs($opts), [$root]), $o, true) !== 0) {
+            fail('image: base build failed');
+        }
+        sh(['docker', 'image', 'inspect', '--format', '{{.Id}}', 'edufy/base:runtime'], $id);
+        $id = trim((string) $id);
+        $base = 'edufy/base:'.substr(str_replace('sha256:', '', $id), 0, 12);
+        sh(['docker', 'tag', 'edufy/base:runtime', $base]);
+        preg_match('/@(sha256:[0-9a-f]{64})/', (string) file_get_contents("{$root}/docker/php/Dockerfile"), $m);
+        $baseDigest = 'local:'.$id.' from serversideup/php:8.5-fpm-nginx@'.($m[1] ?? 'unknown');
+    } else {
+        if (preg_match('/@sha256:[0-9a-f]{64}$/', (string) $base) !== 1) {
+            fail('image: --base must be pinned by digest (<ref>@sha256:...)', 64);
+        }
+        $baseDigest = (string) $base;
+    }
+    sh(['git', '-C', $root, 'rev-parse', 'HEAD'], $sha);
+    sh(['git', '-C', $root, 'status', '--porcelain', '--', "apps/{$service}", "modules/{$service}", 'packages', 'docker/app.Dockerfile'], $dirty);
+    $gitSha = trim((string) $sha).(trim((string) $dirty) !== '' ? '-dirty' : '');
+    $lock = readJson("{$root}/apps/{$service}/composer.lock");
+
+    $cmd = array_merge(['docker', 'build', '-f', "{$root}/docker/app.Dockerfile", '-t', $tag,
+        '--build-arg', "BASE_IMAGE={$base}", '--build-arg', "SERVICE={$service}",
+        '--build-arg', 'BOOT_PROBE='.($opts['boot-probe'] ?? 'strict'),
+        '--build-arg', "GIT_SHA={$gitSha}", '--build-arg', 'LOCK_HASH='.$lock['content-hash'],
+        '--build-arg', "BASE_DIGEST={$baseDigest}"], labelArgs($opts), [$ctx]);
+    $code = sh($cmd, $o, true);
+    writeJson("{$stage}/build.json", ['service' => $service, 'tag' => $tag, 'base' => $base, 'base_digest' => $baseDigest,
+        'git_sha' => $gitSha, 'lock_hash' => $lock['content-hash'], 'private' => $private, 'exit' => $code]);
+    fwrite(STDERR, "image build {$service}: exit {$code}\n");
+
+    return $code === 0 ? 0 : 1;
+}
+
+function inventory(string $service, string $tag, array $opts): int
+{
+    $root = root();
+    $probe = <<<'PHP'
+        $r = ['packages' => [], 'classmap' => [], 'files' => []];
+        $installed = json_decode((string) @file_get_contents('/var/www/html/vendor/composer/installed.json'), true) ?: [];
+        foreach ($installed['packages'] ?? [] as $p) { $r['packages'][$p['name']] = $p['version']; }
+        $r['dev'] = $installed['dev'] ?? null;
+        $map = @include '/var/www/html/vendor/composer/autoload_classmap.php';
+        $r['classmap'] = is_array($map) ? array_keys($map) : null;
+        $r['authoritative'] = str_contains((string) @file_get_contents('/var/www/html/vendor/composer/autoload_real.php'), 'setClassMapAuthoritative(true)');
+        foreach (['/var/www/html/.env', '/var/www/html/.private', '/var/www/html/tests', '/var/www/html/phpunit.xml', '/repo'] as $f) { $r['files'][$f] = file_exists($f); }
+        $r['package_discover'] = trim((string) @file_get_contents('/var/www/html/storage/edufy-build/package-discover.status'));
+        echo json_encode($r);
+        PHP;
+    $code = sh(['docker', 'run', '--rm', '--network=none', '--label', 'net.edufy.purpose=service-image-inventory', '--entrypoint', 'php', $tag, '-r', $probe], $out);
+    if ($code !== 0) {
+        fail("image inventory: cannot run {$tag}: {$out}");
+    }
+    $data = json_decode((string) substr((string) $out, (int) strpos((string) $out, '{"packages"')), true);
+    if (! is_array($data)) {
+        fail("image inventory: unreadable probe output: {$out}");
+    }
+    sh(['docker', 'image', 'inspect', '--format', '{{json .Config.Labels}}', $tag], $labels);
+
+    $lock = readJson("{$root}/apps/{$service}/composer.lock");
+    $allowed = [];
+    foreach ($lock['packages'] as $p) {
+        $allowed[$p['name']] = $p['version'];
+    }
+    $violations = [];
+    foreach ($data['packages'] as $name => $version) {
+        if (! isset($allowed[$name])) {
+            $violations[] = "I1 package {$name} not in non-dev lock of apps/{$service}";
+        } elseif ($allowed[$name] !== $version) {
+            $violations[] = "I1 package {$name} {$version} != lock {$allowed[$name]}";
+        }
+    }
+    $moduleNs = [];
+    foreach (modules() as $m) {
+        if ($m['service'] !== $service) {
+            $moduleNs[$m['module'].'\\'] = $m['service'].':'.$m['module'];
+        }
+        if ($m['service'] !== $service && isset($data['packages'][$m['name']])) {
+            $violations[] = "I2 foreign module package {$m['name']} ({$m['service']})";
+        }
+    }
+    $foreign = [];
+    foreach ($data['classmap'] ?? [] as $class) {
+        foreach ($moduleNs as $prefix => $owner) {
+            if (str_starts_with($class, $prefix)) {
+                $foreign[$owner][] = $class;
+            }
+        }
+    }
+    foreach ($foreign as $owner => $classes) {
+        $violations[] = "I3 classmap has ".count($classes)." class(es) of {$owner}, e.g. {$classes[0]}";
+    }
+    if ($data['classmap'] === null || ! $data['authoritative']) {
+        $violations[] = 'I3 classmap missing or not authoritative';
+    }
+    foreach ($data['files'] as $file => $exists) {
+        if ($exists) {
+            $violations[] = "I4 {$file} present in image";
+        }
+    }
+    $result = [
+        'service' => $service,
+        'image' => $tag,
+        'labels' => json_decode((string) $labels, true),
+        'installed_packages' => count($data['packages']),
+        'lock_non_dev_packages' => count($allowed),
+        'classmap_classes' => count($data['classmap'] ?? []),
+        'classmap_authoritative' => $data['authoritative'],
+        'foreign_module_classes' => array_map('count', $foreign),
+        'package_discover' => $data['package_discover'] ?: 'unknown',
+        'violations' => $violations,
+        'ok' => $violations === [],
+    ];
+    $outFile = $opts['out'] ?? "{$root}/storage/hybrid/image/{$service}/inventory.json";
+    writeJson((string) $outFile, $result, 2);
+    fwrite(STDOUT, "image inventory {$service}: ".count($data['packages'])." packages, ".count($data['classmap'] ?? [])." classes, ".count($violations)." violation(s)\n");
+    foreach ($violations as $v) {
+        fwrite(STDOUT, "  {$v}\n");
+    }
+
+    return $violations === [] ? 0 : 1;
+}

@@ -28,7 +28,23 @@
     "extra": {
         "edufy": {
             "service": "commerce",
-            "module": "Marketplace"
+            "module": "Marketplace",
+            "short": "marketplace",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "Tutoring",
+                "Billing",
+                "Moderation",
+                "Contingent",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Marketplace\\MarketplaceServiceProvider"
+            ]
         }
     },
     "config": {

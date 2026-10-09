@@ -1,0 +1,758 @@
+{
+  "iteration": "A2.3",
+  "kind": "isolation_baseline",
+  "test_run_id": "a23-1791539203-25634",
+  "tool": "tools/bin/isolation <s> (phpstan+larastan level 0 over the app autoloader minus module code executed; modules scanned statically) + composer-dependency-analyser per module; Boot: apps/<s> vendor/bin/phpunit (tests/Boot)",
+  "environment": "docker compose -f docker/compose.tools.yaml (edufy/tools:local, PHP 8.5.8, Composer 2.10.2); apps installed with COMPOSER_MIRROR_PATH_REPOS=1",
+  "mode": "informational baseline until A2.5 (report; isolation exit 0 = probe ran)",
+  "totals": {
+    "files": 483,
+    "errors": 1903,
+    "unknown_class_refs": 1886,
+    "other_errors": 17,
+    "cda_unknown_classes": 563,
+    "cda_shadow": 37,
+    "unknown_refs_by_owner": {
+      "platform": 358,
+      "identity": 348,
+      "school": 246,
+      "root:app": 176,
+      "ai": 144,
+      "notifications": 141,
+      "files": 106,
+      "commerce": 93,
+      "private:chatom(api)": 67,
+      "private:azguard(api)": 62,
+      "content": 28,
+      "academy": 26,
+      "moderation": 26,
+      "community": 22,
+      "private:azguard-context(removed)": 19,
+      "government": 16,
+      "public": 8
+    },
+    "boot_pass": [
+      "admin",
+      "learning"
+    ],
+    "boot_fail": [
+      "platform",
+      "identity",
+      "files",
+      "notifications",
+      "moderation",
+      "ai",
+      "commerce",
+      "school",
+      "government",
+      "academy",
+      "content",
+      "community",
+      "public"
+    ]
+  },
+  "services": {
+    "platform": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 16,
+        "errors": 41,
+        "unknown_class_refs": 41,
+        "unknown_refs_by_owner": {
+          "platform": 29,
+          "root:app": 12
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Platform": {
+          "exit": 1,
+          "unknown_classes": 14,
+          "shadow_dependencies": 3,
+          "unknown_classes_by_owner": {
+            "platform": 11,
+            "root:app": 3
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "identity": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 17,
+        "errors": 108,
+        "unknown_class_refs": 100,
+        "unknown_refs_by_owner": {
+          "identity": 26,
+          "platform": 4,
+          "private:azguard(api)": 26,
+          "private:azguard-context(removed)": 9,
+          "root:app": 35
+        },
+        "other_errors": 8,
+        "other_by_identifier": {
+          "method.abstract": 2,
+          "method.childParameterType": 2,
+          "method.childReturnType": 2,
+          "method.override": 2
+        },
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Identity": {
+          "exit": 1,
+          "unknown_classes": 19,
+          "shadow_dependencies": 3,
+          "unknown_classes_by_owner": {
+            "identity": 6,
+            "platform": 1,
+            "private:azguard(api)": 7,
+            "private:azguard-context(removed)": 2,
+            "root:app": 3
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Error: Trait \"AzGuard\\Concerns\\HasPermissions\" not found"
+      }
+    },
+    "files": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 21,
+        "errors": 57,
+        "unknown_class_refs": 57,
+        "unknown_refs_by_owner": {
+          "files": 40,
+          "platform": 4,
+          "root:app": 13
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Files": {
+          "exit": 1,
+          "unknown_classes": 10,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "files": 5,
+            "platform": 2,
+            "root:app": 3
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "notifications": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 27,
+        "errors": 167,
+        "unknown_class_refs": 167,
+        "unknown_refs_by_owner": {
+          "academy": 4,
+          "identity": 31,
+          "notifications": 62,
+          "platform": 39,
+          "root:app": 6,
+          "school": 25
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Notifications": {
+          "exit": 1,
+          "unknown_classes": 24,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "academy": 1,
+            "identity": 4,
+            "notifications": 7,
+            "platform": 6,
+            "root:app": 3,
+            "school": 3
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "moderation": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 22,
+        "errors": 112,
+        "unknown_class_refs": 112,
+        "unknown_refs_by_owner": {
+          "ai": 41,
+          "commerce": 6,
+          "files": 3,
+          "identity": 13,
+          "moderation": 6,
+          "notifications": 5,
+          "platform": 17,
+          "private:azguard(api)": 3,
+          "root:app": 5,
+          "school": 13
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Moderation": {
+          "exit": 1,
+          "unknown_classes": 37,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "ai": 8,
+            "commerce": 1,
+            "files": 2,
+            "identity": 4,
+            "moderation": 3,
+            "notifications": 5,
+            "platform": 4,
+            "private:azguard(api)": 2,
+            "root:app": 3,
+            "school": 5
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "ai": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 52,
+        "errors": 245,
+        "unknown_class_refs": 245,
+        "unknown_refs_by_owner": {
+          "ai": 27,
+          "commerce": 45,
+          "identity": 71,
+          "notifications": 11,
+          "platform": 83,
+          "root:app": 8
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "AiCore": {
+          "exit": 1,
+          "unknown_classes": 50,
+          "shadow_dependencies": 3,
+          "unknown_classes_by_owner": {
+            "ai": 10,
+            "commerce": 15,
+            "identity": 9,
+            "notifications": 5,
+            "platform": 8,
+            "root:app": 3
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "LogicException: Capability api.journal.submissions.ai_review не зарегистрирован в каталоге api."
+      }
+    },
+    "commerce": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 45,
+        "errors": 142,
+        "unknown_class_refs": 142,
+        "unknown_refs_by_owner": {
+          "commerce": 26,
+          "files": 3,
+          "identity": 32,
+          "moderation": 6,
+          "notifications": 10,
+          "platform": 44,
+          "root:app": 13,
+          "school": 8
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Billing": {
+          "exit": 1,
+          "unknown_classes": 18,
+          "shadow_dependencies": 4,
+          "unknown_classes_by_owner": {
+            "commerce": 7,
+            "notifications": 5,
+            "platform": 2,
+            "root:app": 3,
+            "school": 1
+          }
+        },
+        "Marketplace": {
+          "exit": 1,
+          "unknown_classes": 30,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "commerce": 6,
+            "files": 2,
+            "identity": 9,
+            "moderation": 2,
+            "notifications": 5,
+            "platform": 2,
+            "root:app": 3,
+            "school": 1
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "school": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 130,
+        "errors": 414,
+        "unknown_class_refs": 411,
+        "unknown_refs_by_owner": {
+          "ai": 27,
+          "commerce": 9,
+          "files": 41,
+          "identity": 90,
+          "moderation": 2,
+          "notifications": 28,
+          "platform": 39,
+          "private:azguard(api)": 16,
+          "private:azguard-context(removed)": 4,
+          "public": 2,
+          "root:app": 53,
+          "school": 100
+        },
+        "other_errors": 3,
+        "other_by_identifier": {
+          "method.abstract": 1,
+          "method.childParameterType": 1,
+          "method.childReturnType": 1
+        },
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "SchoolOrg": {
+          "exit": 1,
+          "unknown_classes": 28,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "identity": 4,
+            "platform": 2,
+            "private:azguard(api)": 3,
+            "private:azguard-context(removed)": 1,
+            "root:app": 2,
+            "school": 16
+          }
+        },
+        "Contingent": {
+          "exit": 1,
+          "unknown_classes": 34,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "files": 6,
+            "identity": 7,
+            "notifications": 5,
+            "platform": 2,
+            "root:app": 2,
+            "school": 12
+          }
+        },
+        "Timetable": {
+          "exit": 1,
+          "unknown_classes": 6,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "platform": 1,
+            "root:app": 1,
+            "school": 4
+          }
+        },
+        "Journal": {
+          "exit": 1,
+          "unknown_classes": 42,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "ai": 7,
+            "files": 7,
+            "identity": 4,
+            "notifications": 5,
+            "platform": 2,
+            "root:app": 2,
+            "school": 15
+          }
+        },
+        "Analytics": {
+          "exit": 1,
+          "unknown_classes": 17,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "ai": 2,
+            "commerce": 4,
+            "identity": 2,
+            "moderation": 1,
+            "platform": 4,
+            "public": 1,
+            "root:app": 1,
+            "school": 2
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "government": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 28,
+        "errors": 133,
+        "unknown_class_refs": 128,
+        "unknown_refs_by_owner": {
+          "files": 10,
+          "government": 16,
+          "identity": 12,
+          "notifications": 5,
+          "platform": 15,
+          "private:azguard(api)": 17,
+          "private:azguard-context(removed)": 6,
+          "root:app": 3,
+          "school": 44
+        },
+        "other_errors": 5,
+        "other_by_identifier": {
+          "method.override": 2,
+          "method.abstract": 1,
+          "method.childParameterType": 1,
+          "method.childReturnType": 1
+        },
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Government": {
+          "exit": 1,
+          "unknown_classes": 49,
+          "shadow_dependencies": 2,
+          "unknown_classes_by_owner": {
+            "files": 5,
+            "government": 8,
+            "identity": 3,
+            "notifications": 5,
+            "platform": 3,
+            "private:azguard(api)": 5,
+            "private:azguard-context(removed)": 2,
+            "root:app": 2,
+            "school": 16
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Error: Undefined constant AzGuard\\AzGuardManager::GRANT_SOURCES_TAG"
+      }
+    },
+    "academy": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 27,
+        "errors": 110,
+        "unknown_class_refs": 110,
+        "unknown_refs_by_owner": {
+          "academy": 14,
+          "files": 9,
+          "identity": 21,
+          "notifications": 5,
+          "platform": 24,
+          "root:app": 7,
+          "school": 30
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Clubs": {
+          "exit": 1,
+          "unknown_classes": 34,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "academy": 7,
+            "files": 3,
+            "identity": 5,
+            "notifications": 5,
+            "platform": 3,
+            "root:app": 3,
+            "school": 8
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "learning": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 0,
+        "larastan_application": "testbench",
+        "files": 0,
+        "errors": 0,
+        "unknown_class_refs": 0,
+        "unknown_refs_by_owner": {},
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Tutoring": {
+          "exit": 0,
+          "unknown_classes": 0,
+          "shadow_dependencies": 0,
+          "unknown_classes_by_owner": {}
+        }
+      },
+      "boot": {
+        "exit": 0,
+        "summary": "OK (3 tests, 7 assertions)",
+        "first_error": null
+      }
+    },
+    "content": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 42,
+        "errors": 127,
+        "unknown_class_refs": 127,
+        "unknown_refs_by_owner": {
+          "ai": 49,
+          "commerce": 7,
+          "content": 28,
+          "identity": 6,
+          "moderation": 3,
+          "platform": 25,
+          "root:app": 5,
+          "school": 4
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "ContentStudio": {
+          "exit": 1,
+          "unknown_classes": 41,
+          "shadow_dependencies": 3,
+          "unknown_classes_by_owner": {
+            "ai": 13,
+            "commerce": 3,
+            "content": 14,
+            "identity": 1,
+            "moderation": 1,
+            "platform": 4,
+            "root:app": 3,
+            "school": 2
+          }
+        },
+        "Library": {
+          "exit": 0,
+          "unknown_classes": 0,
+          "shadow_dependencies": 0,
+          "unknown_classes_by_owner": {}
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "community": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 43,
+        "errors": 219,
+        "unknown_class_refs": 218,
+        "unknown_refs_by_owner": {
+          "academy": 8,
+          "community": 18,
+          "identity": 44,
+          "moderation": 9,
+          "notifications": 10,
+          "platform": 32,
+          "private:chatom(api)": 67,
+          "root:app": 10,
+          "school": 20
+        },
+        "other_errors": 1,
+        "other_by_identifier": {
+          "class.noParent": 1
+        },
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Social": {
+          "exit": 1,
+          "unknown_classes": 30,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "community": 4,
+            "identity": 8,
+            "notifications": 5,
+            "platform": 4,
+            "root:app": 3,
+            "school": 6
+          }
+        },
+        "Messenger": {
+          "exit": 1,
+          "unknown_classes": 61,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "academy": 2,
+            "community": 5,
+            "identity": 5,
+            "moderation": 3,
+            "notifications": 5,
+            "platform": 5,
+            "private:chatom(api)": 30,
+            "root:app": 3,
+            "school": 3
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException: Invalid chatom configuration (1 problem):"
+      }
+    },
+    "public": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": 1,
+        "larastan_application": "testbench",
+        "files": 13,
+        "errors": 28,
+        "unknown_class_refs": 28,
+        "unknown_refs_by_owner": {
+          "community": 4,
+          "identity": 2,
+          "notifications": 5,
+          "platform": 3,
+          "public": 6,
+          "root:app": 6,
+          "school": 2
+        },
+        "other_errors": 0,
+        "other_by_identifier": [],
+        "general_errors": 0
+      },
+      "dependency_analyser": {
+        "Showcase": {
+          "exit": 1,
+          "unknown_classes": 19,
+          "shadow_dependencies": 1,
+          "unknown_classes_by_owner": {
+            "community": 3,
+            "identity": 2,
+            "notifications": 5,
+            "platform": 3,
+            "public": 3,
+            "root:app": 2,
+            "school": 1
+          }
+        }
+      },
+      "boot": {
+        "exit": 2,
+        "summary": "Tests: 3, Assertions: 0, Errors: 3.",
+        "first_error": "Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [App\\Runtime\\RuntimeSelection] does not exist."
+      }
+    },
+    "admin": {
+      "isolation_exit": 0,
+      "phpstan": {
+        "exit": null,
+        "larastan_application": null,
+        "files": null,
+        "errors": null,
+        "unknown_class_refs": null,
+        "unknown_refs_by_owner": {},
+        "other_errors": null,
+        "other_by_identifier": null,
+        "general_errors": 0
+      },
+      "dependency_analyser": {},
+      "boot": {
+        "exit": 0,
+        "summary": "OK (3 tests, 5 assertions)",
+        "first_error": null
+      }
+    }
+  },
+  "raw": "storage/hybrid/A2.3/isolation/<s>.json, storage/hybrid/A2.3/logs/{isolation,boot}-<s>.log (ignored, not committed)"
+}

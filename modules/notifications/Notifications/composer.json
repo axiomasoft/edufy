@@ -28,7 +28,20 @@
     "extra": {
         "edufy": {
             "service": "notifications",
-            "module": "Notifications"
+            "module": "Notifications",
+            "short": "notify",
+            "depends_on": [
+                "Identity",
+                "Journal",
+                "Platform",
+                "Clubs"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Notifications\\NotificationsServiceProvider"
+            ]
         }
     },
     "config": {

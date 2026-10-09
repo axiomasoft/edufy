@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "purpose": "Allowed third-party version differences between apps/*/composer.lock (tools/bin/workspace check, rule W7). Every entry names its reason and the iteration that removes it.",
+  "exceptions": {
+    "brick/math": {
+      "versions": ["0.18.0", "1.0.0"],
+      "services": {"platform": "0.18.0"},
+      "reason": "modules/platform/Platform requires brick/math ^0.18 (constraint taken from the legacy root lock in A2.2); every other app resolves 1.0.0 through laravel/framework. Moving Platform to ^1.0 is a behaviour change of the owner and is checked with its tests.",
+      "remove_in": "A2.4 (platform isolation)"
+    }
+  }
+}

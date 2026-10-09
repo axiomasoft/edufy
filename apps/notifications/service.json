@@ -1,0 +1,30 @@
+{
+  "id": "notifications",
+  "kind": "owner",
+  "modules": [
+    "Notifications"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "notifications",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "notifications"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

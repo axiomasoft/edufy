@@ -29,7 +29,27 @@
     "extra": {
         "edufy": {
             "service": "school",
-            "module": "Analytics"
+            "module": "Analytics",
+            "short": "analytics",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Contingent",
+                "Journal",
+                "Clubs",
+                "Tutoring",
+                "AiCore",
+                "Moderation",
+                "Showcase",
+                "Billing"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Analytics\\AnalyticsServiceProvider"
+            ]
         }
     },
     "config": {

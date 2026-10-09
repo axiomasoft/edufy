@@ -27,7 +27,22 @@
     "extra": {
         "edufy": {
             "service": "public",
-            "module": "Showcase"
+            "module": "Showcase",
+            "short": "showcase",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Social",
+                "Contingent",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Showcase\\ShowcaseServiceProvider"
+            ]
         }
     },
     "config": {

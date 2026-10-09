@@ -139,6 +139,472 @@ services:
     networks:
       - edufy_network
 
+  # BEGIN generated service profiles (tools/bin/new-service; do not edit by hand)
+  # Run one service: docker compose --profile <id> up (needs pgsql/redis; vendor via
+  # composer -d apps/<id> install). Host port is ephemeral: docker compose port svc-<id> 8080.
+  svc-academy:
+    working_dir: /repo/apps/academy
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["academy", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-academy-worker:
+    working_dir: /repo/apps/academy
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=academy", "--sleep=3", "--tries=3"]
+    profiles: ["academy", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-admin:
+    working_dir: /repo/apps/admin
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["admin", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-ai:
+    working_dir: /repo/apps/ai
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["ai", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-ai-worker:
+    working_dir: /repo/apps/ai
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=ai", "--sleep=3", "--tries=3"]
+    profiles: ["ai", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-commerce:
+    working_dir: /repo/apps/commerce
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["commerce", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-commerce-worker:
+    working_dir: /repo/apps/commerce
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=commerce", "--sleep=3", "--tries=3"]
+    profiles: ["commerce", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-community:
+    working_dir: /repo/apps/community
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["community", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-community-worker:
+    working_dir: /repo/apps/community
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=community", "--sleep=3", "--tries=3"]
+    profiles: ["community", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-content:
+    working_dir: /repo/apps/content
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["content", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-content-worker:
+    working_dir: /repo/apps/content
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=content", "--sleep=3", "--tries=3"]
+    profiles: ["content", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-files:
+    working_dir: /repo/apps/files
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["files", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-files-worker:
+    working_dir: /repo/apps/files
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=files", "--sleep=3", "--tries=3"]
+    profiles: ["files", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-government:
+    working_dir: /repo/apps/government
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["government", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-government-worker:
+    working_dir: /repo/apps/government
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=government", "--sleep=3", "--tries=3"]
+    profiles: ["government", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-identity:
+    working_dir: /repo/apps/identity
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["identity", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-identity-worker:
+    working_dir: /repo/apps/identity
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=identity", "--sleep=3", "--tries=3"]
+    profiles: ["identity", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-learning:
+    working_dir: /repo/apps/learning
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["learning", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-moderation:
+    working_dir: /repo/apps/moderation
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["moderation", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-moderation-worker:
+    working_dir: /repo/apps/moderation
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=moderation", "--sleep=3", "--tries=3"]
+    profiles: ["moderation", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-notifications:
+    working_dir: /repo/apps/notifications
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["notifications", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-notifications-worker:
+    working_dir: /repo/apps/notifications
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=notifications", "--sleep=3", "--tries=3"]
+    profiles: ["notifications", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-platform:
+    working_dir: /repo/apps/platform
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["platform", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-platform-worker:
+    working_dir: /repo/apps/platform
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=platform", "--sleep=3", "--tries=3"]
+    profiles: ["platform", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-public:
+    working_dir: /repo/apps/public
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["public", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-public-worker:
+    working_dir: /repo/apps/public
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=public", "--sleep=3", "--tries=3"]
+    profiles: ["public", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-school:
+    working_dir: /repo/apps/school
+    ports:
+      - "127.0.0.1::8080"
+    profiles: ["school", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  svc-school-worker:
+    working_dir: /repo/apps/school
+    healthcheck:
+      disable: true
+    command: ["php", "artisan", "queue:work", "--queue=school", "--sleep=3", "--tries=3"]
+    profiles: ["school", "services"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: development
+    volumes:
+      - ./:/repo
+    depends_on:
+      pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks:
+      - edufy_network
+  # END generated service profiles
+
   pgsql:
     # PostgreSQL 16 + pgvector (официальный образ). Альтернатива «как в sova» — собрать из
     # docker/postgres/Dockerfile (postgres:16-alpine + pgvector), но alpine-mirror в этом

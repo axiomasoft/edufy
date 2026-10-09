@@ -27,7 +27,23 @@
     "extra": {
         "edufy": {
             "service": "content",
-            "module": "ContentStudio"
+            "module": "ContentStudio",
+            "short": "studio",
+            "depends_on": [
+                "Platform",
+                "Library",
+                "AiCore",
+                "Files",
+                "Identity",
+                "Billing",
+                "Contingent"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "ContentStudio\\ContentStudioServiceProvider"
+            ]
         }
     },
     "config": {

@@ -24,7 +24,21 @@
     "extra": {
         "edufy": {
             "service": "learning",
-            "module": "Tutoring"
+            "module": "Tutoring",
+            "short": "tutoring",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "Billing",
+                "Library",
+                "AiCore"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Tutoring\\TutoringServiceProvider"
+            ]
         }
     },
     "config": {

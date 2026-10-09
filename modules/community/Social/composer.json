@@ -26,7 +26,24 @@
     "extra": {
         "edufy": {
             "service": "community",
-            "module": "Social"
+            "module": "Social",
+            "short": "social",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Contingent",
+                "Moderation",
+                "AiCore"
+            ],
+            "packages": [
+                "SocKit"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "Social\\SocialServiceProvider"
+            ]
         }
     },
     "config": {

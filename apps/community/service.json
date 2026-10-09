@@ -1,0 +1,32 @@
+{
+  "id": "community",
+  "kind": "owner",
+  "modules": [
+    "Social",
+    "Messenger"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "community",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "community"
+      ]
+    },
+    "realtime": {},
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

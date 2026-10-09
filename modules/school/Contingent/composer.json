@@ -30,7 +30,20 @@
     "extra": {
         "edufy": {
             "service": "school",
-            "module": "Contingent"
+            "module": "Contingent",
+            "short": "contingent",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "SchoolOrg",
+                "Files"
+            ],
+            "packages": []
+        },
+        "laravel": {
+            "providers": [
+                "Contingent\\ContingentServiceProvider"
+            ]
         }
     },
     "config": {

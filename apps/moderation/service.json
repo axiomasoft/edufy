@@ -1,0 +1,30 @@
+{
+  "id": "moderation",
+  "kind": "owner",
+  "modules": [
+    "Moderation"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "moderation",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "moderation"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

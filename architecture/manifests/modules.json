@@ -10,7 +10,7 @@
   },
   "version": 1,
   "frozen_by": "P0.9",
-  "module_root": "Modules/",
+  "module_root": "modules/",
   "namespace_wrapper": null,
   "attribution_status": "partial",
   "modules": [
@@ -18,7 +18,7 @@
       "name": "Platform",
       "module_short": "platform",
       "namespace": "Platform\\",
-      "path": "Modules/Platform/src/",
+      "path": "modules/platform/Platform/src/",
       "depends_on": [],
       "owns_prefixes": [
         "set_"
@@ -48,15 +48,15 @@
       "skeleton": false,
       "provider": {
         "class": "Platform\\PlatformServiceProvider",
-        "path": "Modules/Platform/src/PlatformServiceProvider.php"
+        "path": "modules/platform/Platform/src/PlatformServiceProvider.php"
       },
-      "passport": "Modules/Platform/CONTEXT.md"
+      "passport": "modules/platform/Platform/CONTEXT.md"
     },
     {
       "name": "Identity",
       "module_short": "identity",
       "namespace": "Identity\\",
-      "path": "Modules/Identity/src/",
+      "path": "modules/identity/Identity/src/",
       "depends_on": [
         "Platform"
       ],
@@ -84,15 +84,15 @@
       "skeleton": false,
       "provider": {
         "class": "Identity\\IdentityServiceProvider",
-        "path": "Modules/Identity/src/IdentityServiceProvider.php"
+        "path": "modules/identity/Identity/src/IdentityServiceProvider.php"
       },
-      "passport": "Modules/Identity/CONTEXT.md"
+      "passport": "modules/identity/Identity/CONTEXT.md"
     },
     {
       "name": "Files",
       "module_short": "files",
       "namespace": "Files\\",
-      "path": "Modules/Files/src/",
+      "path": "modules/files/Files/src/",
       "depends_on": [
         "Platform",
         "Identity"
@@ -114,15 +114,15 @@
       "skeleton": false,
       "provider": {
         "class": "Files\\FilesServiceProvider",
-        "path": "Modules/Files/src/FilesServiceProvider.php"
+        "path": "modules/files/Files/src/FilesServiceProvider.php"
       },
-      "passport": "Modules/Files/CONTEXT.md"
+      "passport": "modules/files/Files/CONTEXT.md"
     },
     {
       "name": "Billing",
       "module_short": "billing",
       "namespace": "Billing\\",
-      "path": "Modules/Billing/src/",
+      "path": "modules/commerce/Billing/src/",
       "depends_on": [
         "Platform",
         "Identity"
@@ -146,15 +146,15 @@
       "skeleton": false,
       "provider": {
         "class": "Billing\\BillingServiceProvider",
-        "path": "Modules/Billing/src/BillingServiceProvider.php"
+        "path": "modules/commerce/Billing/src/BillingServiceProvider.php"
       },
-      "passport": "Modules/Billing/CONTEXT.md"
+      "passport": "modules/commerce/Billing/CONTEXT.md"
     },
     {
       "name": "SchoolOrg",
       "module_short": "schoolorg",
       "namespace": "SchoolOrg\\",
-      "path": "Modules/SchoolOrg/src/",
+      "path": "modules/school/SchoolOrg/src/",
       "depends_on": [
         "Platform",
         "Identity"
@@ -202,15 +202,15 @@
       "skeleton": false,
       "provider": {
         "class": "SchoolOrg\\SchoolOrgServiceProvider",
-        "path": "Modules/SchoolOrg/src/SchoolOrgServiceProvider.php"
+        "path": "modules/school/SchoolOrg/src/SchoolOrgServiceProvider.php"
       },
-      "passport": "Modules/SchoolOrg/CONTEXT.md"
+      "passport": "modules/school/SchoolOrg/CONTEXT.md"
     },
     {
       "name": "AiCore",
       "module_short": "aicore",
       "namespace": "AiCore\\",
-      "path": "Modules/AiCore/src/",
+      "path": "modules/ai/AiCore/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -252,15 +252,15 @@
       "skeleton": false,
       "provider": {
         "class": "AiCore\\AiCoreServiceProvider",
-        "path": "Modules/AiCore/src/AiCoreServiceProvider.php"
+        "path": "modules/ai/AiCore/src/AiCoreServiceProvider.php"
       },
-      "passport": "Modules/AiCore/CONTEXT.md"
+      "passport": "modules/ai/AiCore/CONTEXT.md"
     },
     {
       "name": "Library",
       "module_short": "library",
       "namespace": "Library\\",
-      "path": "Modules/Library/src/",
+      "path": "modules/content/Library/src/",
       "depends_on": [
         "Platform",
         "Files"
@@ -282,15 +282,15 @@
       "skeleton": true,
       "provider": {
         "class": "Library\\LibraryServiceProvider",
-        "path": "Modules/Library/src/LibraryServiceProvider.php"
+        "path": "modules/content/Library/src/LibraryServiceProvider.php"
       },
-      "passport": "Modules/Library/CONTEXT.md"
+      "passport": "modules/content/Library/CONTEXT.md"
     },
     {
       "name": "Contingent",
       "module_short": "contingent",
       "namespace": "Contingent\\",
-      "path": "Modules/Contingent/src/",
+      "path": "modules/school/Contingent/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -324,15 +324,15 @@
       "skeleton": false,
       "provider": {
         "class": "Contingent\\ContingentServiceProvider",
-        "path": "Modules/Contingent/src/ContingentServiceProvider.php"
+        "path": "modules/school/Contingent/src/ContingentServiceProvider.php"
       },
-      "passport": "Modules/Contingent/CONTEXT.md"
+      "passport": "modules/school/Contingent/CONTEXT.md"
     },
     {
       "name": "Timetable",
       "module_short": "timetable",
       "namespace": "Timetable\\",
-      "path": "Modules/Timetable/src/",
+      "path": "modules/school/Timetable/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -355,15 +355,15 @@
       "skeleton": false,
       "provider": {
         "class": "Timetable\\TimetableServiceProvider",
-        "path": "Modules/Timetable/src/TimetableServiceProvider.php"
+        "path": "modules/school/Timetable/src/TimetableServiceProvider.php"
       },
-      "passport": "Modules/Timetable/CONTEXT.md"
+      "passport": "modules/school/Timetable/CONTEXT.md"
     },
     {
       "name": "Moderation",
       "module_short": "moderation",
       "namespace": "Moderation\\",
-      "path": "Modules/Moderation/src/",
+      "path": "modules/moderation/Moderation/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -391,15 +391,15 @@
       "skeleton": false,
       "provider": {
         "class": "Moderation\\ModerationServiceProvider",
-        "path": "Modules/Moderation/src/ModerationServiceProvider.php"
+        "path": "modules/moderation/Moderation/src/ModerationServiceProvider.php"
       },
-      "passport": "Modules/Moderation/CONTEXT.md"
+      "passport": "modules/moderation/Moderation/CONTEXT.md"
     },
     {
       "name": "Tutoring",
       "module_short": "tutoring",
       "namespace": "Tutoring\\",
-      "path": "Modules/Tutoring/src/",
+      "path": "modules/learning/Tutoring/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -429,15 +429,15 @@
       "skeleton": true,
       "provider": {
         "class": "Tutoring\\TutoringServiceProvider",
-        "path": "Modules/Tutoring/src/TutoringServiceProvider.php"
+        "path": "modules/learning/Tutoring/src/TutoringServiceProvider.php"
       },
-      "passport": "Modules/Tutoring/CONTEXT.md"
+      "passport": "modules/learning/Tutoring/CONTEXT.md"
     },
     {
       "name": "Journal",
       "module_short": "journal",
       "namespace": "Journal\\",
-      "path": "Modules/Journal/src/",
+      "path": "modules/school/Journal/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -469,15 +469,15 @@
       "skeleton": false,
       "provider": {
         "class": "Journal\\JournalServiceProvider",
-        "path": "Modules/Journal/src/JournalServiceProvider.php"
+        "path": "modules/school/Journal/src/JournalServiceProvider.php"
       },
-      "passport": "Modules/Journal/CONTEXT.md"
+      "passport": "modules/school/Journal/CONTEXT.md"
     },
     {
       "name": "Social",
       "module_short": "social",
       "namespace": "Social\\",
-      "path": "Modules/Social/src/",
+      "path": "modules/community/Social/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -511,15 +511,15 @@
       "skeleton": false,
       "provider": {
         "class": "Social\\SocialServiceProvider",
-        "path": "Modules/Social/src/SocialServiceProvider.php"
+        "path": "modules/community/Social/src/SocialServiceProvider.php"
       },
-      "passport": "Modules/Social/CONTEXT.md"
+      "passport": "modules/community/Social/CONTEXT.md"
     },
     {
       "name": "Clubs",
       "module_short": "clubs",
       "namespace": "Clubs\\",
-      "path": "Modules/Clubs/src/",
+      "path": "modules/academy/Clubs/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -552,15 +552,15 @@
       "skeleton": false,
       "provider": {
         "class": "Clubs\\ClubsServiceProvider",
-        "path": "Modules/Clubs/src/ClubsServiceProvider.php"
+        "path": "modules/academy/Clubs/src/ClubsServiceProvider.php"
       },
-      "passport": "Modules/Clubs/CONTEXT.md"
+      "passport": "modules/academy/Clubs/CONTEXT.md"
     },
     {
       "name": "Messenger",
       "module_short": "messenger",
       "namespace": "Messenger\\",
-      "path": "Modules/Messenger/src/",
+      "path": "modules/community/Messenger/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -590,15 +590,15 @@
       "skeleton": false,
       "provider": {
         "class": "Messenger\\MessengerServiceProvider",
-        "path": "Modules/Messenger/src/MessengerServiceProvider.php"
+        "path": "modules/community/Messenger/src/MessengerServiceProvider.php"
       },
-      "passport": "Modules/Messenger/CONTEXT.md"
+      "passport": "modules/community/Messenger/CONTEXT.md"
     },
     {
       "name": "Marketplace",
       "module_short": "marketplace",
       "namespace": "Marketplace\\",
-      "path": "Modules/Marketplace/src/",
+      "path": "modules/commerce/Marketplace/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -625,15 +625,15 @@
       "skeleton": false,
       "provider": {
         "class": "Marketplace\\MarketplaceServiceProvider",
-        "path": "Modules/Marketplace/src/MarketplaceServiceProvider.php"
+        "path": "modules/commerce/Marketplace/src/MarketplaceServiceProvider.php"
       },
-      "passport": "Modules/Marketplace/CONTEXT.md"
+      "passport": "modules/commerce/Marketplace/CONTEXT.md"
     },
     {
       "name": "Showcase",
       "module_short": "showcase",
       "namespace": "Showcase\\",
-      "path": "Modules/Showcase/src/",
+      "path": "modules/public/Showcase/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -658,15 +658,15 @@
       "skeleton": false,
       "provider": {
         "class": "Showcase\\ShowcaseServiceProvider",
-        "path": "Modules/Showcase/src/ShowcaseServiceProvider.php"
+        "path": "modules/public/Showcase/src/ShowcaseServiceProvider.php"
       },
-      "passport": "Modules/Showcase/CONTEXT.md"
+      "passport": "modules/public/Showcase/CONTEXT.md"
     },
     {
       "name": "ContentStudio",
       "module_short": "studio",
       "namespace": "ContentStudio\\",
-      "path": "Modules/ContentStudio/src/",
+      "path": "modules/content/ContentStudio/src/",
       "depends_on": [
         "Platform",
         "Library",
@@ -695,15 +695,15 @@
       "skeleton": false,
       "provider": {
         "class": "ContentStudio\\ContentStudioServiceProvider",
-        "path": "Modules/ContentStudio/src/ContentStudioServiceProvider.php"
+        "path": "modules/content/ContentStudio/src/ContentStudioServiceProvider.php"
       },
-      "passport": "Modules/ContentStudio/CONTEXT.md"
+      "passport": "modules/content/ContentStudio/CONTEXT.md"
     },
     {
       "name": "Analytics",
       "module_short": "analytics",
       "namespace": "Analytics\\",
-      "path": "Modules/Analytics/src/",
+      "path": "modules/school/Analytics/src/",
       "depends_on": [
         "Platform",
         "Identity",
@@ -736,15 +736,15 @@
       "skeleton": false,
       "provider": {
         "class": "Analytics\\AnalyticsServiceProvider",
-        "path": "Modules/Analytics/src/AnalyticsServiceProvider.php"
+        "path": "modules/school/Analytics/src/AnalyticsServiceProvider.php"
       },
-      "passport": "Modules/Analytics/CONTEXT.md"
+      "passport": "modules/school/Analytics/CONTEXT.md"
     },
     {
       "name": "Government",
       "module_short": "gov",
       "namespace": "Government\\",
-      "path": "Modules/Government/src/",
+      "path": "modules/government/Government/src/",
       "depends_on": [
         "Journal",
         "Platform",
@@ -778,15 +778,15 @@
       "skeleton": false,
       "provider": {
         "class": "Government\\GovernmentServiceProvider",
-        "path": "Modules/Government/src/GovernmentServiceProvider.php"
+        "path": "modules/government/Government/src/GovernmentServiceProvider.php"
       },
-      "passport": "Modules/Government/CONTEXT.md"
+      "passport": "modules/government/Government/CONTEXT.md"
     },
     {
       "name": "Notifications",
       "module_short": "notify",
       "namespace": "Notifications\\",
-      "path": "Modules/Notifications/src/",
+      "path": "modules/notifications/Notifications/src/",
       "depends_on": [
         "Identity",
         "Journal",
@@ -813,11 +813,12 @@
       "skeleton": false,
       "provider": {
         "class": "Notifications\\NotificationsServiceProvider",
-        "path": "Modules/Notifications/src/NotificationsServiceProvider.php"
+        "path": "modules/notifications/Notifications/src/NotificationsServiceProvider.php"
       },
-      "passport": "Modules/Notifications/CONTEXT.md"
+      "passport": "modules/notifications/Notifications/CONTEXT.md"
     }
   ],
   "table_access_mode": "explicit",
-  "table_ownership_manifest": "data-ownership.json"
+  "table_ownership_manifest": "data-ownership.json",
+  "generated_by": "tools/bin/workspace manifest --write (from modules/*/*/composer.json + apps/*/service.json; owns_* kept, see data-ownership.json)"
 }

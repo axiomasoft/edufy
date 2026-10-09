@@ -1,0 +1,30 @@
+{
+  "id": "platform",
+  "kind": "owner",
+  "modules": [
+    "Platform"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "platform",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "platform"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

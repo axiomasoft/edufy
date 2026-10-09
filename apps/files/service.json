@@ -1,0 +1,32 @@
+{
+  "id": "files",
+  "kind": "owner",
+  "modules": [
+    "Files"
+  ],
+  "skeleton_modules": [],
+  "db": {
+    "schema": "files",
+    "sql_capabilities": [
+      "K2"
+    ]
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "files"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}

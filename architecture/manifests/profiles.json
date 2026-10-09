@@ -376,5 +376,6 @@
       "purpose": "commit_time_clean_attachment_binding"
     }
   ],
-  "technical_sql_transport_owner": "platform"
+  "technical_sql_transport_owner": "platform",
+  "generated_by": "tools/bin/workspace manifest --write (from apps/*/service.json; plan/status fields kept)"
 }

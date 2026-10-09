@@ -29,7 +29,23 @@
     "extra": {
         "edufy": {
             "service": "ai",
-            "module": "AiCore"
+            "module": "AiCore",
+            "short": "aicore",
+            "depends_on": [
+                "Platform",
+                "Identity",
+                "Billing"
+            ],
+            "packages": [
+                "AgenTools",
+                "Loqum",
+                "ControLLM"
+            ]
+        },
+        "laravel": {
+            "providers": [
+                "AiCore\\AiCoreServiceProvider"
+            ]
         }
     },
     "config": {

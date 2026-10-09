@@ -1,0 +1,33 @@
+{
+  "id": "content",
+  "kind": "owner",
+  "modules": [
+    "ContentStudio",
+    "Library"
+  ],
+  "skeleton_modules": [
+    "Library"
+  ],
+  "db": {
+    "schema": "content",
+    "sql_capabilities": []
+  },
+  "processes": {
+    "http": {},
+    "worker": {
+      "queues": [
+        "content"
+      ]
+    },
+    "scheduler": {},
+    "console": {}
+  },
+  "provides": {
+    "http": [],
+    "events": []
+  },
+  "consumes": {
+    "http": [],
+    "events": []
+  }
+}
