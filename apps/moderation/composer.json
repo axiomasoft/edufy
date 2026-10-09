@@ -5,7 +5,6 @@
     "license": "proprietary",
     "require": {
         "php": "~8.5.0",
-        "axiomasoft/azguard": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/moderation": "dev-main",
         "edufy/runtime": "dev-main",
@@ -14,6 +13,8 @@
     },
     "require-dev": {
         "edufy/testing": "dev-main",
+        "fakerphp/faker": "^1.23",
+        "mockery/mockery": "^1.6",
         "pestphp/pest": "^5.0",
         "phpunit/phpunit": "^13.2.6"
     },
@@ -42,16 +43,6 @@
                 "reference": "config",
                 "versions": {
                     "edufy/moderation": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/azguard-private/packages/core",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/azguard": "dev-main"
                 }
             }
         }

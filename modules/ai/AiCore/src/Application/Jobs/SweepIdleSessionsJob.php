@@ -6,7 +6,7 @@ namespace AiCore\Application\Jobs;
 
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -22,7 +22,7 @@ final readonly class SweepIdleSessionsJob
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.jobs.sweepidlesessionsjob.sweep');
         return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): int {
-            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
                 key: 'ai.session_idle_timeout_minutes',
                 scopeIds: ['school' => $schoolId],
             );

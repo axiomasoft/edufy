@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace AiCore\Application\Interactive\Consent;
 
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
-use Identity\Contracts\ConsentRecord;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
-use Identity\Contracts\StudentAgeReader;
+use AiCore\Application\Ports\Identity\ConsentRecord;
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Ports\Identity\StudentAgeReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
@@ -38,7 +38,7 @@ final readonly class ResolveConsentCeiling
 
         $ageYears = $selfConsentAgeThreshold === null
             ? null
-            : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \Identity\Contracts\StudentAgeReader::class)->ageYears(userId: $studentId);
+            : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \AiCore\Application\Ports\Identity\StudentAgeReader::class)->ageYears(userId: $studentId);
 
         if (! $this->writerIsAuthorized(
             actorId: $consent->actorId,
@@ -80,7 +80,7 @@ final readonly class ResolveConsentCeiling
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.consent.resolveconsentceiling.platform');
         return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
-            operation: fn (): ?ConsentRecord => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
+            operation: fn (): ?ConsentRecord => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \AiCore\Application\Ports\Identity\ConsentService::class)->current(
                 studentId: $studentId,
                 type: $type,
                 scope: ConsentScope::Platform,

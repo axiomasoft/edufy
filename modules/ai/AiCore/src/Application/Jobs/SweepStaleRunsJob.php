@@ -7,7 +7,7 @@ namespace AiCore\Application\Jobs;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -24,7 +24,7 @@ final readonly class SweepStaleRunsJob
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.jobs.sweepstalerunsjob.sweep');
         $swept = 0;
         $runner = function (?string $school) use (&$swept): void {
-            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
                 key: 'ai.task_running_timeout_minutes',
                 scopeIds: $school === null ? [] : ['school' => $school],
             );

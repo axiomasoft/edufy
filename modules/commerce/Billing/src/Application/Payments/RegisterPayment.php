@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Application\Payments;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Models\Invoice;
@@ -11,7 +12,6 @@ use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use LogicException;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Domain\Models\School;
 
 final readonly class RegisterPayment
 {
@@ -80,7 +80,7 @@ final readonly class RegisterPayment
         return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $provider, $invoiceId, $externalId): string {
             $payment = Payment::query()->create([
                 'invoice_id' => $invoiceId,
-                'customer_type' => (new School)->getMorphClass(),
+                'customer_type' => LegacyMorphTypes::SCHOOL,
                 'customer_id' => $schoolId,
                 'provider' => $provider->value,
                 'external_id' => $externalId,

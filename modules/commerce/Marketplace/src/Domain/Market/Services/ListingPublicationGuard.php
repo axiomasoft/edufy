@@ -10,7 +10,7 @@ use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Moderation\Domain\Models\Report;
+use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 
 /** Инв. 100: публикация только из approved-заявки, созданной последней подачей на модерацию. */
 final readonly class ListingPublicationGuard
@@ -66,28 +66,13 @@ final readonly class ListingPublicationGuard
     public function hasOpenReport(string $listingId): bool
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasOpenReport');
-        return Report::query()
-            ->where('reportable_type', 'mkt_listings')
-            ->where('reportable_id', $listingId)
-            ->whereIn('status', ['open', 'in_review'])
-            ->exists();
+        return app(ListingReportStatus::class)->hasOpenReport(listingId: $listingId);
     }
 
     public function hasConfirmedViolation(string $listingId): bool
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation');
-        return Report::query()
-            ->where('reportable_type', 'mkt_listings')
-            ->where('reportable_id', $listingId)
-            ->where('status', 'in_review')
-            ->exists()
-            || Report::query()
-                ->where('reportable_type', 'mkt_listings')
-                ->where('reportable_id', $listingId)
-                ->where('status', 'resolved')
-                ->whereNotNull('resolution')
-                ->where('resolution', '!=', 'none')
-                ->exists();
+        return app(ListingReportStatus::class)->hasConfirmedViolation(listingId: $listingId);
     }
 
     /**

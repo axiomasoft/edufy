@@ -8,7 +8,7 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Models\AiTask;
-use Billing\Contracts\CreditLedgerQuery;
+use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

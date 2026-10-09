@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Billing\Application\Topup;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Application\Invoices\IssueInvoice;
 use Billing\Application\Invoices\MarkInvoicePaid;
 use Billing\Application\Payments\ConfirmPayment;
 use Billing\Application\Payments\RegisterPayment;
 use Billing\Domain\Models\CreditAccount;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Domain\Models\School;
 
 final readonly class RunAutoTopup
 {
@@ -37,7 +37,7 @@ final readonly class RunAutoTopup
                 return null;
             }
 
-            $schoolId = $account->holder_type === (new School)->getMorphClass()
+            $schoolId = $account->holder_type === LegacyMorphTypes::SCHOOL
                 ? $account->holder_id
                 : null;
 

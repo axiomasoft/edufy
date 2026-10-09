@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service files)",
+  "capabilities": {
+    "academy.files.replacement": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 Files replacement execution pending"
+    },
+    "academy.files.verification_visibility": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 Files visibility execution pending"
+    },
+    "files.attachments.owner-contract": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 owner object authorization and K2 binding protocol pending."
+    },
+    "files.business": {
+      "available": false,
+      "owner": "files",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "files.erasure.coordinator": {
+      "available": false,
+      "owner": "files",
+      "reason": "B4 lifecycle context coordinator owner contract pending."
+    },
+    "files.queue.delivery": {
+      "available": false,
+      "owner": "files",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "files.retention.settings": {
+      "available": false,
+      "owner": "files",
+      "reason": "B4 retention settings owner contract pending."
+    },
+    "files.view.render": {
+      "available": false,
+      "owner": "files",
+      "reason": "compiled_view_seal_pending"
+    },
+    "government.files.verification_visibility": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3_files_capability_protocol_pending"
+    },
+    "notifications.files": {
+      "available": false,
+      "owner": "files",
+      "reason": "B3 owner file protocol pending; readiness metadata only, no current executable Files seam."
+    }
+  }
+}

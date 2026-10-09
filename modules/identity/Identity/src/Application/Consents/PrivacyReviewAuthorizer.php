@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 use Closure;
 use Identity\Contracts\PlatformModerationReader;
 use Identity\Contracts\PrivacyReviewAuthority;
@@ -23,7 +23,7 @@ final readonly class PrivacyReviewAuthorizer implements PrivacyReviewAuthority
 
     public function authorize(string $actorId, bool $platformOnly = false): string
     {
-        app(CompositionManifest::class)->requireCapability('identity.privacy_review');
+        ServiceCatalog::requireCapability('identity.privacy_review');
 
         if ($this->tenant()->isPlatform()) {
             if ($this->platform()->canReviewClubVetting(userId: $actorId)) {

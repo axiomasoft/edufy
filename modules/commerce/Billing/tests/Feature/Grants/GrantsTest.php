@@ -19,7 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;

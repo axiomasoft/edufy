@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Prescreen;
 
-use AiCore\Contracts\AgentRunner;
-use AiCore\Contracts\AgentRunRequest;
-use AiCore\Domain\Enums\AgentCode;
-use Billing\Contracts\EntitlementPort;
+use Moderation\Application\Ports\Ai\AgentRunner;
+use Moderation\Application\Ports\Ai\AgentRunRequest;
+use Moderation\Application\Ports\Ai\AgentCode;
+use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Moderation\Application\Crisis\CrisisFork;
@@ -41,7 +41,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
             throw ValidationException::withMessages(['school_id' => ['school_id uuid is required.']]);
         }
 
-        if (! \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Contracts\EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
+        if (! \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Moderation\Application\Ports\Commerce\EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
             return \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->heldWithoutCase, \Moderation\Application\Prescreen\HeldWithoutCase::class)->enqueue(request: [
                 ...$request,
                 'original_body' => $originalBody,
@@ -60,7 +60,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
             $subjectType = $request['subject_type'] ?? null;
             $subjectId = $request['subject_id'] ?? null;
             $initiatedBy = $request['initiated_by'] ?? null;
-            $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(request: new AgentRunRequest(
+            $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \Moderation\Application\Ports\Ai\AgentRunner::class)->run(request: new AgentRunRequest(
                 agentCode: AgentCode::Moderation->value,
                 schoolId: $schoolId,
                 input: $input,

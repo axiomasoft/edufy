@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Actions;
 
 use DomainException;
-use Identity\Contracts\AccountReader;
-use Identity\Contracts\CanonicalAccountResolver;
+use Marketplace\Application\Ports\Identity\AccountReader;
+use Marketplace\Application\Ports\Identity\CanonicalAccountResolver;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Contracts\RecordAuthorPayout as RecordAuthorPayoutContract;
@@ -36,7 +36,7 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
         string $amount,
     ): string {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.recordauthorpayout.recordConfirmed');
-        if (! $this->tenant->isPlatform() || ! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->accounts, \Identity\Contracts\AccountReader::class)->isPlatformAdministrator(userId: $actorId)) {
+        if (! $this->tenant->isPlatform() || ! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->accounts, \Marketplace\Application\Ports\Identity\AccountReader::class)->isPlatformAdministrator(userId: $actorId)) {
             throw new AuthorizationException('Only a trusted platform finance actor may record a payout.');
         }
 
@@ -44,9 +44,9 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             $subjects = array_values(array_unique([$actorId, $authorId]));
             sort($subjects);
             foreach ($subjects as $subjectId) {
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Identity\Contracts\CanonicalAccountResolver::class)->assertWritable(userId: $subjectId);
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Marketplace\Application\Ports\Identity\CanonicalAccountResolver::class)->assertWritable(userId: $subjectId);
             }
-            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Identity\Contracts\CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
+            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Marketplace\Application\Ports\Identity\CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
                 throw new DomainException('Payout receiver must be a canonical account.');
             }
 

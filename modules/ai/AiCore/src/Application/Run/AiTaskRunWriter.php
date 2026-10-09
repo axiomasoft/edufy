@@ -11,9 +11,9 @@ use AiCore\Domain\Events\AiTaskFailed;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
-use Billing\Application\Gate\ReleaseReservation;
-use Billing\Contracts\CreditLedger;
-use Identity\Contracts\ConsentHistory;
+use AiCore\Application\Ports\Commerce\CreditReservations;
+use AiCore\Application\Ports\Commerce\CreditLedger;
+use AiCore\Application\Ports\Identity\ConsentHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -147,7 +147,7 @@ final readonly class AiTaskRunWriter
         }
 
         if (in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
-            app(ReleaseReservation::class)->execute(taskId: $taskId);
+            app(CreditReservations::class)->release(taskId: $taskId);
         }
 
         if ($updates !== []) {

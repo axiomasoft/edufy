@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
-use Platform\Contracts\SettingsPort;
+use Notifications\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetScopeLevel;

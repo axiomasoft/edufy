@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Identity\Application\Authorization;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 use Closure;
-use AzGuard\Context\AuthorizationContext;
-use AzGuard\Context\AuthorizationContextManager;
-use AzGuard\Contracts\PermissionResolverInterface;
+use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
@@ -20,13 +18,12 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
     public function __construct(
         private SchoolMembershipReader|Closure|null $memberships = null,
         private TenantContext|Closure|null $tenant = null,
-        private AuthorizationContextManager|Closure|null $contexts = null,
-        private PermissionResolverInterface|Closure|null $permissions = null,
+        private AuthorizationEngine|Closure|null $authorization = null,
     ) {}
 
     public function availableSchools(string $userId): array
     {
-        app(CompositionManifest::class)->requireCapability('identity.school_context');
+        ServiceCatalog::requireCapability('identity.school_context');
 
         if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
             return [];
@@ -37,7 +34,7 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function resolve(string $userId, ?string $explicitSchoolId): string
     {
-        app(CompositionManifest::class)->requireCapability('identity.school_context');
+        ServiceCatalog::requireCapability('identity.school_context');
 
         if ($explicitSchoolId === null) {
             throw new SchoolContextException('school-context-required');
@@ -51,19 +48,18 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function runForSchool(string $userId, string $schoolId, callable $operation): mixed
     {
-        app(CompositionManifest::class)->requireCapability('identity.school_context');
+        ServiceCatalog::requireCapability('identity.school_context');
 
         $schoolId = $this->resolve(userId: $userId, explicitSchoolId: $schoolId);
         $user = User::query()->findOrFail($userId);
-        $previous = $this->contexts()->current('app');
-        $this->permissions()->forgetForUser(user: $user, panelId: 'app');
-        $this->contexts()->set(new AuthorizationContext(panelId: 'app', contextType: 'school', contextId: $schoolId));
-        try {
-            return $this->tenant()->runForSchool(schoolId: $schoolId, operation: $operation);
-        } finally {
-            $previous === null ? $this->contexts()->clear('app') : $this->contexts()->set($previous);
-            $this->permissions()->forgetForUser(user: $user, panelId: 'app');
-        }
+
+        return $this->authorization()->withinContext(
+            user: $user,
+            panelId: 'app',
+            type: 'school',
+            id: $schoolId,
+            operation: fn (): mixed => $this->tenant()->runForSchool(schoolId: $schoolId, operation: $operation),
+        );
     }
     private function memberships(): SchoolMembershipReader
     {
@@ -79,17 +75,10 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
     }
 
-    private function contexts(): AuthorizationContextManager
+    private function authorization(): AuthorizationEngine
     {
-        $dependency = $this->contexts;
+        $dependency = $this->authorization;
 
-        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuthorizationContextManager::class));
-    }
-
-    private function permissions(): PermissionResolverInterface
-    {
-        $dependency = $this->permissions;
-
-        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PermissionResolverInterface::class));
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuthorizationEngine::class));
     }
 }

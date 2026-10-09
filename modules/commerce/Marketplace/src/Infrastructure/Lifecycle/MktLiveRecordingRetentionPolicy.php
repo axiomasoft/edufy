@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Platform\Contracts\RetentionDays;
+use Marketplace\Application\Ports\Platform\RetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 
@@ -43,7 +43,7 @@ final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge');
         $result = new RetentionResult;
-        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
+        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Marketplace\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey());
         $cutoff = $at->subDays($days);
 
         foreach (

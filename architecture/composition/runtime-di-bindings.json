@@ -46,6 +46,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
         "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -96,6 +100,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
         "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -156,6 +164,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php",
         "sha256": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -216,6 +228,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php",
         "sha256": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -273,6 +289,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
         "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -313,6 +333,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
         "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -373,6 +397,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -433,6 +461,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -493,6 +525,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -543,6 +579,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -583,6 +623,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -643,6 +687,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -703,6 +751,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -763,6 +815,10 @@
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
         "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+      },
+      "a2_4_disposition": {
+        "disposition": "framework_default",
+        "via": "Laravel 13 Application/ServiceProvider default in every apps/<s> (no Edufy recipe needed)"
       }
     },
     {
@@ -813,6 +869,10 @@
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
         "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      },
+      "a2_4_disposition": {
+        "disposition": "removed",
+        "via": "App\\Runtime RuntimeApplication retired; apps/<s> use the default Laravel Application + Edufy\\Runtime\\ServiceCatalog"
       }
     },
     {
@@ -873,6 +933,10 @@
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
         "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      },
+      "a2_4_disposition": {
+        "disposition": "removed",
+        "via": "App\\Runtime RuntimeApplication retired; apps/<s> use the default Laravel Application + Edufy\\Runtime\\ServiceCatalog"
       }
     },
     {
@@ -912,6 +976,10 @@
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
         "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      },
+      "a2_4_disposition": {
+        "disposition": "removed",
+        "via": "App\\Runtime RuntimeApplication retired; apps/<s> use the default Laravel Application + Edufy\\Runtime\\ServiceCatalog"
       }
     },
     {
@@ -960,6 +1028,10 @@
       "source": {
         "path": "app/Runtime/RuntimeApplication.php",
         "sha256": "fb493fa3ea25fd8edbff04b798f263b19ce9b8437ca84cec5237f47c1812d8b0"
+      },
+      "a2_4_disposition": {
+        "disposition": "explicit_binding",
+        "via": "singleton(Edufy\\Runtime\\Auth\\PrincipalResolver, Edufy\\Runtime\\Auth\\UnavailablePrincipalResolver) in packages/runtime/src/RuntimeServiceProvider.php:43 (identity implements in B2.1)"
       }
     }
   ],

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
-use Contingent\Contracts\PrescreenPort;
+use Marketplace\Application\Ports\School\PrescreenPort;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
@@ -59,7 +59,7 @@ final readonly class MarketPrescreenRunner
         }
         $submission = MktSubmission::query()->findOrFail($id);
         try {
-            $result = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Contingent\Contracts\PrescreenPort::class)->start(verification: [
+            $result = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Marketplace\Application\Ports\School\PrescreenPort::class)->start(verification: [
                 'id' => $submission->id,
                 'listing_id' => $submission->listing_id,
                 'subject_type' => 'mkt_submissions',

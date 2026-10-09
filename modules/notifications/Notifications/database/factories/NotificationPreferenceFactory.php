@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Database\Factories;
 
-use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
@@ -18,7 +18,7 @@ final class NotificationPreferenceFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
+            'user_id' => (string) Str::uuid7(),
             'category' => NotificationCategory::Grades,
             'channel' => NotificationChannel::InApp,
             'is_enabled' => true,

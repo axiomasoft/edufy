@@ -6,7 +6,7 @@ namespace Moderation\Tests\Feature;
 
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
-use Identity\Contracts\PlatformModerationReader;
+use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

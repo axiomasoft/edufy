@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle\Concerns;
 
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 
 trait ReadsPlatformRetentionFloor
 {

@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Files;
 
-use App\Runtime\CompositionManifest;
-use App\Runtime\RuntimeSelection;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Files\Contracts\AntivirusScanner;
@@ -36,6 +35,7 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachments::class);
         $this->app->singleton(abstract: AttachableRegistry::class, concrete: AttachableRegistryImpl::class);
         $this->app->bind(abstract: AntivirusScanner::class, concrete: PendingByDefaultScanner::class);
@@ -61,7 +61,7 @@ final class FilesServiceProvider extends ServiceProvider
             FileErasureHandler::class => 'files.erasure.coordinator',
         ] as $abstract => $capability) {
             $this->app->beforeResolving($abstract, function () use ($capability): void {
-                $this->app->make(CompositionManifest::class)->requireCapability($capability);
+                ServiceCatalog::requireCapability($capability);
             });
         }
     }
@@ -80,8 +80,13 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'att_files', handler: FileErasureHandler::class, models: [File::class]);
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console')) {
-            $this->loadMigrationsFrom($modulePath.'/database/migrations');
-        }
+        $this->loadMigrationsFrom($modulePath.'/database/migrations');
+    }
+
+    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(\Files\Application\Ports\Platform\DataLifecycleRegistry::class, \Files\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
+        $this->app->bind(\Files\Application\Ports\Platform\RetentionDays::class, \Files\Infrastructure\Unavailable\PlatformRetentionDays::class);
     }
 }

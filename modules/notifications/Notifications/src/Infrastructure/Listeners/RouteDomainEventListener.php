@@ -6,7 +6,7 @@ namespace Notifications\Infrastructure\Listeners;
 
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
-use Journal\Contracts\NotificationAudienceReader;
+use Notifications\Application\Ports\School\NotificationAudienceReader;
 use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
@@ -54,7 +54,7 @@ final readonly class RouteDomainEventListener
         if (! is_string($entityId) || $entityId === '') {
             return;
         }
-        $dueAt = NotificationsAdmission::resolve($this->audience, \Journal\Contracts\NotificationAudienceReader::class)->parentVisibilityDueAt(visibility: $route['visibility'], entityId: $entityId);
+        $dueAt = NotificationsAdmission::resolve($this->audience, \Notifications\Application\Ports\School\NotificationAudienceReader::class)->parentVisibilityDueAt(visibility: $route['visibility'], entityId: $entityId);
         if ($dueAt === null) {
             return;
         }

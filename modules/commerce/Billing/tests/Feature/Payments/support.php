@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Billing\Domain\Models\CreditAccount;
 use Mockery\MockInterface;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Detectors;
 
-use Identity\Contracts\ParentRelationshipReader;
+use Marketplace\Application\Ports\Identity\ParentRelationshipReader;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Enums\MktListingStatus;

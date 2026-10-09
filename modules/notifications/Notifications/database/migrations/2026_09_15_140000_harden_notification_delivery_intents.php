@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,7 +10,6 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
-use Platform\Contracts\DataLifecycleRegistry;
 
 return new class extends Migration
 {

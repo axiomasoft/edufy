@@ -1,0 +1,976 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service commerce)",
+  "capabilities": {
+    "academy.commerce.entitlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "C4 readiness only; no current executable entrypoint"
+    },
+    "commerce.application.alerts.burnratealerts.afterConsume": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.alerts.lowbalancealerts.evaluate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.entitlements.assignentitlement.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.entitlements.resolveentitlement.isAgentEnabled": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.gate.computeavailablecredits.available": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.gate.escalateexpiredreservations.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.gate.escalateexpiredreservations.schoolIdForSlot": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.gate.reservecredits.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.grants.applyplanchangegrant.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.grants.computegrantremainder.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.grants.resetgrants.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.cancelinvoice.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onCancel": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onIssue": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.onPaid": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.invoicetransitionwriter.resolveAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.invoices.issueinvoice.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.markinvoicepaid.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.invoices.sweepoverdueinvoices.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.appendentry.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.appendentry.insert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.backfillledgerseq.apply": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.backfillledgerseq.inspect": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.backfillledgerseq.planForAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.creditledgerservice.inTransaction": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.writecheckpoints.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.ledger.writecheckpoints.writeForAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.confirmpayment.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.payments.paymenttransitionwriter.resolveAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.paymenttransitionwriter.transitionAction": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.refundpayment.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.payments.registerpayment.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.registerpayment.executeForBuyer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.payments.registerpayment.executeForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.reconciliation.chainbreakincident.record": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.reconciliation.reconcilechain.anchor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.reconciliation.reconcilechain.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.reconciliation.reconcilechain.reconcileAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.run.composecoursetransition.publish": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.run.composecoursetransition.returnToDraft": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.topup.autotopupguard.allows": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.topup.autotopupguard.blocksTopup": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.topup.autotopupguard.disableAfterFailures": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.topup.autotopupguard.hasInflightAutoTopup": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.topup.runautotopup.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.application.webhooks.processwebhookevent.dispatch": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.recordFailure": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.processwebhookevent.settleInvoice": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.application.webhooks.receiveproviderwebhook.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.billing.receive_webhook": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner payment-provider and webhook integration pending C4."
+    },
+    "commerce.business": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "commerce.console.assignentitlementcommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.backfillledgerseqcommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.escalatereservationscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.processwebhookscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.reconcilechaincommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.resetgrantscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.runbillingdetectorscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.sweepoverduecommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.console.writebalancecheckpointscommand": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "commerce.domain.lifecycle.authorprofileerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.lifecycle.authorprofileretentionpolicy.purge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.lifecycle.livesessionerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.lifecycle.purchaseerasurehandler.erase": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.cancellivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.completelivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.schedulelivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.actions.startlivesession.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.services.liveparticipantresolver.studentIdsForListing": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.services.livesessionguard.assertCanStart": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.live.services.livesessionguard.requiresRecording": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.live.services.recordingretentionhandler.recordDestruction": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.approvesubmission.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.approvesubmission.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.confirmpurchasepayment.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.publishlisting.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.purchaselisting.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.purchaselistingwriter.createFromPayload": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.recordauthorpayout.recordConfirmed": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.refundpurchase.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.refundpurchase.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.rejectsubmission.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.rejectsubmission.notes": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.rejectsubmission.rejected": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.rejectsubmission.requestChanges": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.relistlisting.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.relistlisting.openSubmission": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.removelisting.edge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.revokepurchaseaccess.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.fire": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.openSubmission": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.resubmit": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.withdraw": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.sendlistingtomoderation.withdrawRecorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.submitauthorforverification.archive": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.submitauthorforverification.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.suspendauthor.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.verifyauthor.recorded": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.actions.verifyauthor.transition": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.actions.withdrawlisting.handle": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.machines.authorverificationmachine.profileIsComplete": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.models.mktauthorprofile.user": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktpurchase.buyer": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktpurchase.student": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.models.mktsubmission.submitter": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.policies.marketpolicy.moderator": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.policies.marketpolicy.moderatorIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.policies.marketpolicy.ownerId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.authorledger.appendIdempotent": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.authorledger.existing": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.commissionresolver.applyListingCommissionRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.commissionresolver.assertAnnouncedRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.commissionresolver.resolveRate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.authorVerified": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.listingpublicationguard.hasOpenReport": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.listingpublicationguard.latest": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.listingIsComplete": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.listingpublicationguard.readyForModeration": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.livepurchaseconsentgate.allows": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.authorStatus": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.authorSuspended": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.authorVerified": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.listingPublished": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.moderators": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketnotice.publish": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketprescreenrunner.recordStart": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.marketprescreenrunner.run": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.adultThresholdYears": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.buyerLinkedToStudent": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.forCreate": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.purchaseguard.isBuyerAdult": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.domain.market.services.settlementstatement.closingBalance": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.domain.market.services.settlementstatement.entriesForAuthor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.b2cbillingholderexposuredetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.chainbreakdetector.accountIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.consumewithoutreferencedetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.manualentryviolationdetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.listingsWithMultipleOpenSubmissions": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.enabledAiCreditsEntitlements": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.findForAccount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.entitlements.entitlementrepository.upsert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.gate.creditaccountresolverimpl.accountId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.isolation.billingperimetermodellist.models": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.ledger.accountrowlock.lock": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.balanceAt": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.chunkConsumeEntriesByReferenceType": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.consumeEntryId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.entriesAfterCheckpoint": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.lastCheckpoint": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.schoolHolderId": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgerqueryrepository.tailEntryCount": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.ledger.ledgertailquery.tail": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.market.authorstandingreader.isVerified": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.marketplacepaymentregistrar.registerPending": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "commerce.infrastructure.market.mktcommissionschedulestorerepository.insert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.insert": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasereadrepository.find": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasereadrepository.idForPayment": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasestorerepository.insertPending": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.market.mktpurchasestorerepository.markPaidAt": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.infrastructure.payments.invoicenumbergenerator.assertAssigned": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "commerce.migrations.execute": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "commerce.package.tariffler": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "commerce.queue.delivery": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "commerce.view.render": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

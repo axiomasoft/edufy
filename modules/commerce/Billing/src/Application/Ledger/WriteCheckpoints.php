@@ -12,7 +12,7 @@ use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class WriteCheckpoints
@@ -29,7 +29,7 @@ final readonly class WriteCheckpoints
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.writecheckpoints.execute');
         $asOf ??= new DateTimeImmutable;
         $cadenceHours = ModelSnapshot::intFromScalar(
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
         );
         $windowStart = $asOf->modify("-{$cadenceHours} hours");
         $written = 0;

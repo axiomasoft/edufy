@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "authority": "A1 static ownership target; no database deployment evidence",
+  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "absent_table_reference:crs_courses",
+      "name": "crs_courses",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "owner_service": "learning",
+      "schema": "learning",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "current": "absent",
+        "target_role": "learning_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 102,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+          "line": 102,
+          "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing capability must not produce publication success"
+      ],
+      "status": "blocked_missing_implementation",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "absent_table_reference:crs_steps",
+      "name": "crs_steps",
+      "kind": "absent_table_reference",
+      "owner_module": "Tutoring",
+      "owner_service": "learning",
+      "schema": "learning",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "current": "absent",
+        "target_role": "learning_migrator"
+      },
+      "source": {
+        "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+        "line": 108,
+        "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php",
+          "line": 108,
+          "sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "docs/03_Dev/design/19_MODULE_MAP.md row 24 / Tutoring skeleton; no migration/model exists",
+      "owning_slice": "C3/C4",
+      "verification": [
+        "missing capability must not produce publication success"
+      ],
+      "status": "blocked_missing_implementation",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    }
+  ],
+  "migrations": [],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service learning)"
+}

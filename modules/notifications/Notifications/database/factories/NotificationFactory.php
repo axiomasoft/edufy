@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Notifications\Database\Factories;
 
-use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
-use SchoolOrg\Domain\Models\School;
 
 /** @extends Factory<Notification> */
 final class NotificationFactory extends Factory
@@ -17,12 +16,12 @@ final class NotificationFactory extends Factory
 
     public function definition(): array
     {
-        $user = User::factory();
+        $user = (string) Str::uuid7();
 
         return [
-            'school_id' => School::factory(),
+            'school_id' => (string) Str::uuid7(),
             'type' => NotificationCategory::Grades->value,
-            'notifiable_type' => User::class,
+            'notifiable_type' => 'Identity\\Domain\\Models\\User',
             'notifiable_id' => $user,
             'data' => ['message' => fake()->sentence()],
             'category' => NotificationCategory::Grades,

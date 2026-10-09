@@ -6,8 +6,8 @@ namespace AiCore\Infrastructure\Billing;
 
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskSlot;
-use Billing\Contracts\SlotReservation;
-use Billing\Infrastructure\Gate\SlotReservationRepository;
+use AiCore\Application\Ports\Commerce\SlotReservation;
+use AiCore\Application\Ports\Commerce\SlotReservationRepository;
 use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Support\ModelSnapshot;
 

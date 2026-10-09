@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Billing\Contracts\EntitlementPort;
+use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Database\Seeders\SetDefinitionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Application\Queue\QueueSlaMetric;

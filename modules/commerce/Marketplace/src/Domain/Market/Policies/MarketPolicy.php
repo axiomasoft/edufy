@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Policies;
 
-use Identity\Contracts\PlatformModerationReader;
+use Marketplace\Application\Ports\Identity\PlatformModerationReader;
 use Illuminate\Contracts\Container\Container;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;

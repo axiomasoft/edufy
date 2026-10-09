@@ -7,10 +7,10 @@ namespace AiCore\Application\Reconciliation;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\CreditBijectionRepair;
 use AiCore\Domain\Models\AiTask;
-use Billing\Contracts\CreditEntryData;
-use Billing\Contracts\CreditLedger;
-use Billing\Contracts\CreditLedgerQuery;
-use Billing\Infrastructure\Metrics\BillingMetrics;
+use AiCore\Application\Ports\Commerce\CreditEntryData;
+use AiCore\Application\Ports\Commerce\CreditLedger;
+use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
+use AiCore\Application\Ports\Commerce\BillingMetrics;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -18,7 +18,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\LifecycleSchoolDirectory;
+use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ReconcileCreditBijection
@@ -62,7 +62,7 @@ final readonly class ReconcileCreditBijection
         $cutoff = now()->subMinutes(5);
         $taskMorph = (new AiTask)->getMorphClass();
 
-        foreach (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->schools, \Platform\Contracts\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
+        foreach (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->schools, \AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
             $repaired += (int) \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                 schoolId: (string) $schoolId,
                 operation: fn (): int => $this->backfillForScope(cutoff: $cutoff, taskMorph: $taskMorph),
@@ -115,7 +115,7 @@ final readonly class ReconcileCreditBijection
             return false;
         }
 
-        $existingId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->consumeEntryId(
+        $existingId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \AiCore\Application\Ports\Commerce\CreditLedgerQuery::class)->consumeEntryId(
             referenceType: $taskMorph,
             referenceId: $task->id,
         );
@@ -131,7 +131,7 @@ final readonly class ReconcileCreditBijection
             return false;
         }
 
-        $entry = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->consume(
+        $entry = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \AiCore\Application\Ports\Commerce\CreditLedger::class)->consume(
             accountId: $accountId,
             amount: number_format((float) $task->credits_cost, 4, '.', ''),
             referenceType: $taskMorph,
@@ -156,7 +156,7 @@ final readonly class ReconcileCreditBijection
         $repaired = 0;
         $taskMorph = (new AiTask)->getMorphClass();
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->chunkConsumeEntriesByReferenceType(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \AiCore\Application\Ports\Commerce\CreditLedgerQuery::class)->chunkConsumeEntriesByReferenceType(
             referenceType: $taskMorph,
             size: 100,
             callback: function (array $entries) use (&$repaired): void {
@@ -178,7 +178,7 @@ final readonly class ReconcileCreditBijection
             return false;
         }
 
-        $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->schoolHolderId(accountId: $entry->accountId);
+        $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \AiCore\Application\Ports\Commerce\CreditLedgerQuery::class)->schoolHolderId(accountId: $entry->accountId);
         if ($schoolId === null) {
             return true;
         }
@@ -201,7 +201,7 @@ final readonly class ReconcileCreditBijection
         }
 
         $comment = "Reconcile orphan consume for entry {$entry->id}";
-        $adjustment = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->adjustment(
+        $adjustment = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \AiCore\Application\Ports\Commerce\CreditLedger::class)->adjustment(
             accountId: $entry->accountId,
             delta: bcmul($entry->delta, '-1', 4),
             comment: $comment,
@@ -247,6 +247,6 @@ final readonly class ReconcileCreditBijection
             ],
         ));
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Metrics\BillingMetrics::class)->recordBijectionRepair();
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, BillingMetrics::class)->recordBijectionRepair();
     }
 }

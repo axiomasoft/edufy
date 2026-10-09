@@ -6,10 +6,10 @@ namespace AiCore\Infrastructure\Interactive;
 
 use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Application\Interactive\Consent\ResolveConsentCeiling;
-use Identity\Contracts\ConsentRecord;
-use Identity\Contracts\ConsentRequest;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
+use AiCore\Application\Ports\Identity\ConsentRecord;
+use AiCore\Application\Ports\Identity\ConsentRequest;
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
 use Illuminate\Contracts\Foundation\Application;
 
 final readonly class ConsentCeilingRelay implements ConsentService
@@ -19,13 +19,13 @@ final readonly class ConsentCeilingRelay implements ConsentService
     public function grant(ConsentRequest $request): ConsentRecord
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.grant');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->grant($request);
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \AiCore\Application\Ports\Identity\ConsentService::class)->grant($request);
     }
 
     public function revoke(ConsentRequest $request): ConsentRecord
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.revoke');
-        $record = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->revoke($request);
+        $record = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \AiCore\Application\Ports\Identity\ConsentService::class)->revoke($request);
 
         if ($request->type === ResolveConsentCeiling::BIOMETRIC_TYPE && ! $record->granted) {
             \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->app, Application::class)->make(InteractiveConsentGate::class)->enforceActive(studentId: $record->studentId);
@@ -37,7 +37,7 @@ final readonly class ConsentCeilingRelay implements ConsentService
     public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.current');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->current(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \AiCore\Application\Ports\Identity\ConsentService::class)->current(
             studentId: $studentId,
             type: $type,
             scope: $scope,
@@ -48,7 +48,7 @@ final readonly class ConsentCeilingRelay implements ConsentService
     public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.currentScoped');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->currentScoped(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \AiCore\Application\Ports\Identity\ConsentService::class)->currentScoped(
             studentId: $studentId,
             type: $type,
             scopeType: $scopeType,
@@ -59,6 +59,6 @@ final readonly class ConsentCeilingRelay implements ConsentService
     public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.isGranted');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->isGranted(studentId: $studentId, type: $type, schoolId: $schoolId);
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \AiCore\Application\Ports\Identity\ConsentService::class)->isGranted(studentId: $studentId, type: $type, schoolId: $schoolId);
     }
 }

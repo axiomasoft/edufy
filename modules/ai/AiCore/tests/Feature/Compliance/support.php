@@ -12,7 +12,7 @@ use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use DateTimeImmutable;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 

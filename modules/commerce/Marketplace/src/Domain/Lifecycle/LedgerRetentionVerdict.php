@@ -8,7 +8,7 @@ use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPartnerAgreement;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Platform\Contracts\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 

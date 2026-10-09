@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\Capabilities;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
@@ -14,7 +14,7 @@ use LogicException;
 
 final readonly class PublishFile implements PublishFileContract
 {
-    public function __construct(private AttachableRegistry $registry, private CompositionManifest $manifest)
+    public function __construct(private AttachableRegistry $registry, private Capabilities $manifest)
     {
         $this->manifest->requireCapability('files.attachments.owner-contract');
     }

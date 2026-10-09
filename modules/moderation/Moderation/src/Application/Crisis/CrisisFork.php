@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Crisis;
 
-use AiCore\Contracts\AgentRunner;
-use AiCore\Contracts\AgentRunRequest;
-use AiCore\Contracts\AgentTaskReader;
-use AiCore\Contracts\CrisisDetectionParser;
-use AiCore\Contracts\CrisisReportData;
-use AiCore\Contracts\CrisisReporter;
-use AiCore\Domain\Enums\AgentCode;
+use Moderation\Application\Ports\Ai\AgentRunner;
+use Moderation\Application\Ports\Ai\AgentRunRequest;
+use Moderation\Application\Ports\Ai\AgentTaskReader;
+use Moderation\Application\Ports\Ai\CrisisDetectionParser;
+use Moderation\Application\Ports\Ai\CrisisReportData;
+use Moderation\Application\Ports\Ai\CrisisReporter;
+use Moderation\Application\Ports\Ai\AgentCode;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Moderation\Domain\Events\ModerationCrisisForkFailed;
@@ -89,7 +89,7 @@ final readonly class CrisisFork
             : 'mod_prescreen_fork';
         $initiatedBy = $request['initiated_by'] ?? null;
 
-        $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(request: new AgentRunRequest(
+        $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \Moderation\Application\Ports\Ai\AgentRunner::class)->run(request: new AgentRunRequest(
             agentCode: AgentCode::Crisis->value,
             schoolId: $schoolId,
             input: [
@@ -104,13 +104,13 @@ final readonly class CrisisFork
             initiatedBy: is_string($initiatedBy) ? $initiatedBy : null,
         ));
 
-        $detection = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->crisisParser, \AiCore\Contracts\CrisisDetectionParser::class)->parse(output: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $handle->taskId) ?? []);
+        $detection = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->crisisParser, \Moderation\Application\Ports\Ai\CrisisDetectionParser::class)->parse(output: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \Moderation\Application\Ports\Ai\AgentTaskReader::class)->output(taskId: $handle->taskId) ?? []);
         if (! $detection->detected) {
             return;
         }
 
         $sourceType = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->sources, \Moderation\Application\Crisis\CrisisSourceResolver::class)->resolve(request: $request);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: new CrisisReportData(
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \Moderation\Application\Ports\Ai\CrisisReporter::class)->report(data: new CrisisReportData(
             studentId: $studentId,
             schoolId: $schoolId,
             triggerSource: 'prescreen_fork',

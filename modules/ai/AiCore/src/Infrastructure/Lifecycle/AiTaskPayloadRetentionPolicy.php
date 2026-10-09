@@ -8,8 +8,8 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiTaskPayload;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\PartitionRetentionPort;
-use Platform\Contracts\RetentionDays;
+use AiCore\Application\Ports\Platform\PartitionRetentionPort;
+use AiCore\Application\Ports\Platform\RetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 
@@ -49,10 +49,10 @@ final readonly class AiTaskPayloadRetentionPolicy implements RetentionPolicy
     public function purge(CarbonImmutable $at): RetentionResult
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aitaskpayloadretentionpolicy.purge');
-        $confirmDays = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: 'privacy.ai_task_retention_days');
-        $prescreenDays = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: 'privacy.ai_prescreen_retention_days');
+        $confirmDays = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \AiCore\Application\Ports\Platform\RetentionDays::class)->days(key: 'privacy.ai_task_retention_days');
+        $prescreenDays = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \AiCore\Application\Ports\Platform\RetentionDays::class)->days(key: 'privacy.ai_prescreen_retention_days');
 
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->partitions, \Platform\Contracts\PartitionRetentionPort::class)->purge(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->partitions, \AiCore\Application\Ports\Platform\PartitionRetentionPort::class)->purge(
             parent: (new AiTaskPayload)->getTable(),
             at: $at,
             guard: function (string $partition, CarbonImmutable $upper, CarbonImmutable $at) use ($confirmDays, $prescreenDays): ?string {

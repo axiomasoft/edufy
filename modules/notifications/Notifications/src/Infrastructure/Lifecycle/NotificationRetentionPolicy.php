@@ -8,8 +8,8 @@ use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 use Carbon\CarbonImmutable;
 use Notifications\Domain\Models\Notification;
-use Platform\Contracts\PartitionRetentionPort;
-use Platform\Contracts\RetentionDays;
+use Notifications\Application\Ports\Platform\PartitionRetentionPort;
+use Notifications\Application\Ports\Platform\RetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -45,18 +45,18 @@ final readonly class NotificationRetentionPolicy implements RetentionPolicy
     public function purge(CarbonImmutable $at): RetentionResult
     {
         NotificationsAdmission::require('notifications.lifecycle.purge');
-        return NotificationsAdmission::resolve($this->partitions, \Platform\Contracts\PartitionRetentionPort::class)->purge(parent: (new Notification)->getTable(), at: $at, guard: function (string $partition, CarbonImmutable $upper, CarbonImmutable $at): ?string {
+        return NotificationsAdmission::resolve($this->partitions, \Notifications\Application\Ports\Platform\PartitionRetentionPort::class)->purge(parent: (new Notification)->getTable(), at: $at, guard: function (string $partition, CarbonImmutable $upper, CarbonImmutable $at): ?string {
             // Empty partitions still need an expired platform bound.
-            if ($upper > $at->subDays(NotificationsAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey()))) {
+            if ($upper > $at->subDays(NotificationsAdmission::resolve($this->retention, \Notifications\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey()))) {
                 return 'retention';
             }
-            foreach (NotificationsAdmission::resolve($this->partitions, \Platform\Contracts\PartitionRetentionPort::class)->groups(partition: $partition) as $row) {
+            foreach (NotificationsAdmission::resolve($this->partitions, \Notifications\Application\Ports\Platform\PartitionRetentionPort::class)->groups(partition: $partition) as $row) {
                 $check = function () use ($row, $at, $upper): ?string {
-                    $days = NotificationsAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
+                    $days = NotificationsAdmission::resolve($this->retention, \Notifications\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey());
                     if ($upper > $at->subDays($days) || CarbonImmutable::parse($row->newest) >= $at->subDays($days)) {
                         return 'retention';
                     }
-                    $years = NotificationsAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: 'privacy.crisis_event_retention_years');
+                    $years = NotificationsAdmission::resolve($this->retention, \Notifications\Application\Ports\Platform\RetentionDays::class)->days(key: 'privacy.crisis_event_retention_years');
                     if ($row->category === 'crisis' && ($upper > $at->subYears($years) || CarbonImmutable::parse($row->newest) >= $at->subYears($years))) {
                         return 'crisis_retention_floor';
                     }

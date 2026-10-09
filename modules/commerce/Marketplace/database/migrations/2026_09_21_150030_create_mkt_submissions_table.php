@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Domain\Models\AiTask;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +20,7 @@ return new class extends Migration
             $table->foreignUuid('listing_id')->constrained(table: (new MktListing)->getTable())->restrictOnDelete();
             $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
             $table->string('status', 20)->default(MktSubmissionStatus::Submitted->value);
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: (new AiTask)->getTable())->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
             $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->text('review_notes')->nullable();
             $table->timestampTz('resolved_at')->nullable();

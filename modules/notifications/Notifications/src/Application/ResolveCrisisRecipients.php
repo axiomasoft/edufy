@@ -7,7 +7,7 @@ namespace Notifications\Application;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 use InvalidArgumentException;
-use Platform\Contracts\SettingsPort;
+use Notifications\Application\Ports\Platform\SettingsPort;
 
 final readonly class ResolveCrisisRecipients
 {
@@ -17,7 +17,7 @@ final readonly class ResolveCrisisRecipients
     public function resolve(): array
     {
         NotificationsAdmission::require('notifications.settings.crisis');
-        $roles = NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'ntf.crisis_recipient_roles');
+        $roles = NotificationsAdmission::resolve($this->settings, \Notifications\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'ntf.crisis_recipient_roles');
 
         if (! is_array($roles) || $roles === [] || ! array_is_list($roles) || ! array_all($roles, fn (mixed $role): bool => is_string($role))) {
             throw new InvalidArgumentException('ntf.crisis_recipient_roles должен содержать непустой список ролей.');

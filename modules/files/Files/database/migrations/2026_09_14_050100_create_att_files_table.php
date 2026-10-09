@@ -3,12 +3,10 @@
 declare(strict_types=1);
 
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -16,8 +14,8 @@ return new class extends Migration
     {
         Schema::create((new File)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->restrictOnDelete();
-            $table->foreignUuid('uploaded_by')->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('uploaded_by')->constrained(table: 'users')->restrictOnDelete();
             $table->string('attachable_type')->nullable();
             $table->uuid('attachable_id')->nullable();
             $table->string('disk', 30);

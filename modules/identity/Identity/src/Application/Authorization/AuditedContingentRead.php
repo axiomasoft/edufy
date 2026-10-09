@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Application\Authorization;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 use Closure;
 use Identity\Contracts\SchoolPermissionReader;
 use Edufy\Kernel\Audit\AuditPort;
@@ -22,7 +22,7 @@ final readonly class AuditedContingentRead
 
     public function execute(string $actorId, string $permission, string $objectType, string $objectId, callable $read): mixed
     {
-        app(CompositionManifest::class)->requireCapability('identity.audited_school_read');
+        ServiceCatalog::requireCapability('identity.audited_school_read');
 
         $school = $this->tenant()->schoolId();
         $role = $this->permissions()->roleFor(actorId: $actorId, permission: $permission);

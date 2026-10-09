@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Database\Factories;
 
+use Illuminate\Support\Str;
 use AiCore\Domain\Enums\RecommendationStatus;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<AiRecommendation> */
@@ -18,7 +18,7 @@ final class AiRecommendationFactory extends Factory
     public function definition(): array
     {
         return [
-            'student_id' => User::factory(),
+            'student_id' => (string) Str::uuid7(),
             'school_id' => null,
             'kind' => 'study_method',
             'title' => fake()->sentence(),

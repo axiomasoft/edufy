@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Moderation\Infrastructure\Files;
 
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
+use Moderation\Application\Ports\Files\AttachableVisibility;
+use Moderation\Application\Ports\Files\FileData;
 
 final readonly class ReportAttachmentVisibility implements AttachableVisibility
 {

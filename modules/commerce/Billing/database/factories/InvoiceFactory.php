@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Billing\Database\Factories;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 /** @extends Factory<Invoice> */
 final class InvoiceFactory extends Factory
@@ -18,7 +18,7 @@ final class InvoiceFactory extends Factory
     public function definition(): array
     {
         return [
-            'customer_type' => (new School)->getMorphClass(),
+            'customer_type' => LegacyMorphTypes::SCHOOL,
             'customer_id' => (string) Str::uuid7(),
             'status' => InvoiceStatus::Draft->value,
             'currency' => 'RUB',

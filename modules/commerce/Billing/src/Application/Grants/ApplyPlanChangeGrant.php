@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
 
@@ -35,7 +35,7 @@ final readonly class ApplyPlanChangeGrant
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.grants.applyplanchangegrant.execute');
         \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($accountId, $delta, $label, $periodKey): void {
             $mode = ModelSnapshot::stringValue(
-                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
+                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
                 'billing.plan_change_grant_mode must be a string.',
             );
             if ($mode !== 'upgrade_immediate_delta') {

@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Moderation;
 
-use Contingent\Contracts\PrescreenPort;
-use Contingent\Contracts\SanctionGate;
-use Contingent\Contracts\TeachingSanctionReader;
+use Moderation\Application\Ports\School\PrescreenPort;
+use Moderation\Application\Ports\School\SanctionGate;
+use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
-use Identity\Contracts\PlatformModerationReader;
 use Illuminate\Support\ServiceProvider;
-use App\Runtime\RuntimeSelection;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
-use Moderation\Application\Ports\PlatformModerationReaderAdapter;
 use Moderation\Application\Ports\PrescreenPortAdapter;
 use Moderation\Application\Ports\SanctionGateAdapter;
 use Moderation\Application\Ports\TeachingSanctionReaderAdapter;
@@ -39,12 +36,12 @@ final class ModerationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->scoped(abstract: PrescreenGate::class, concrete: PrescreenAdapter::class);
         $this->app->scoped(abstract: ModerationQueue::class, concrete: ModerationQueueService::class);
         $this->app->scoped(abstract: SanctionGate::class, concrete: SanctionGateAdapter::class);
         $this->app->scoped(abstract: PrescreenPort::class, concrete: PrescreenPortAdapter::class);
         $this->app->scoped(abstract: TeachingSanctionReader::class, concrete: TeachingSanctionReaderAdapter::class);
-        $this->app->scoped(abstract: PlatformModerationReader::class, concrete: PlatformModerationReaderAdapter::class);
         $this->app->bind(abstract: SchoolModerationAnalyticsReader::class, concrete: Infrastructure\SchoolModerationAnalyticsEloquentReader::class);
         $this->app->scoped(abstract: ActiveComplaintReader::class, concrete: ModerationRetentionHoldReader::class);
     }
@@ -69,11 +66,11 @@ final class ModerationServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
@@ -85,5 +82,24 @@ final class ModerationServiceProvider extends ServiceProvider
             models: [Report::class, Sanction::class, Appeal::class],
             retentionBasis: 'DP-08 §2.2: юридически значимая история модерации удерживается до истечения срока.',
         );
+    }
+
+    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(\Moderation\Application\Ports\Ai\AgentRunner::class, \Moderation\Infrastructure\Unavailable\AiAgentRunner::class);
+        $this->app->bind(\Moderation\Application\Ports\Ai\AgentTaskReader::class, \Moderation\Infrastructure\Unavailable\AiAgentTaskReader::class);
+        $this->app->bind(\Moderation\Application\Ports\Ai\CrisisDetectionParser::class, \Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser::class);
+        $this->app->bind(\Moderation\Application\Ports\Ai\CrisisReporter::class, \Moderation\Infrastructure\Unavailable\AiCrisisReporter::class);
+        $this->app->bind(\Moderation\Application\Ports\Commerce\EntitlementPort::class, \Moderation\Infrastructure\Unavailable\CommerceEntitlementPort::class);
+        $this->app->bind(\Moderation\Application\Ports\Identity\PrivacyReviewAuthority::class, \Moderation\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(\Moderation\Application\Ports\Platform\AuditReadFeed::class, \Moderation\Infrastructure\Unavailable\PlatformAuditReadFeed::class);
+        $this->app->bind(\Moderation\Application\Ports\Platform\SettingsPort::class, \Moderation\Infrastructure\Unavailable\PlatformSettingsPort::class);
+        $this->app->bind(\Moderation\Application\Ports\Identity\SchoolPermissionReader::class, \Moderation\Infrastructure\Unavailable\IdentitySchoolPermissionReader::class);
+        $this->app->bind(\Moderation\Application\Ports\Platform\DataLifecycleRegistry::class, \Moderation\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
+        $this->app->bind(\Moderation\Application\Ports\Notifications\CategoryRegistry::class, \Moderation\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
+        $this->app->bind(\Moderation\Application\Ports\School\PlatformBanStaffMembership::class, \Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership::class);
+        $this->app->bind(\Moderation\Application\Ports\School\SchoolStaffDirectory::class, \Moderation\Infrastructure\Unavailable\SchoolSchoolStaffDirectory::class);
+        $this->app->bind(\Moderation\Application\Ports\Identity\PlatformModerationReader::class, \Moderation\Infrastructure\Unavailable\IdentityPlatformModerationReader::class);
     }
 }

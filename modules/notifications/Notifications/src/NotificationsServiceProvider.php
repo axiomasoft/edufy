@@ -4,11 +4,11 @@ namespace Notifications;
 
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
-use Contingent\Contracts\TransferNotifier;
-use Identity\Contracts\AccountReader;
+use Notifications\Application\Ports\School\TransferNotifier;
+use Notifications\Application\Ports\Identity\AccountReader;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
-use Journal\Contracts\ParentVisibility;
+use Notifications\Application\Ports\School\ParentVisibility;
 use Notifications\Application\Categories\DatabaseCategoryRegistry;
 use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Notify;
@@ -31,7 +31,6 @@ use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use App\Runtime\RuntimeSelection;
 use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -41,6 +40,7 @@ final class NotificationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->beforeResolving(function ($abstract): void {
             $capability = NotificationsOperations::pending()[ltrim($abstract, '\\')] ?? null;
             if ($capability !== null) {
@@ -86,14 +86,13 @@ final class NotificationsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
-        $selection = $this->app->make(RuntimeSelection::class);
-        if (($selection->isProcess('console') || $selection->isProcess('scheduler'))) {
+        if ($this->app->runningInConsole()) {
             $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class]);
         }
-        if ($selection->isProcess('scheduler')) {
-            $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
-            $this->app->make(Schedule::class)->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
-        }
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
+            $schedule->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
+        });
 
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class, NotificationDeliveryIntent::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
         $modulePath = dirname(__DIR__);
@@ -102,8 +101,26 @@ final class NotificationsServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($selection->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(\Notifications\Application\Ports\Platform\ModuleCatalog::class, \Notifications\Infrastructure\Unavailable\PlatformModuleCatalog::class);
+        $this->app->bind(\Notifications\Application\Ports\Identity\AccountReader::class, \Notifications\Infrastructure\Unavailable\IdentityAccountReader::class);
+        $this->app->bind(\Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::class, \Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(\Notifications\Application\Ports\School\ParentVisibility::class, \Notifications\Infrastructure\Unavailable\SchoolParentVisibility::class);
+        $this->app->bind(\Notifications\Application\Ports\Platform\DataLifecycleRegistry::class, \Notifications\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
+        $this->app->bind(\Notifications\Application\Ports\Identity\SchoolMembershipReader::class, \Notifications\Infrastructure\Unavailable\IdentitySchoolMembershipReader::class);
+        $this->app->bind(\Notifications\Application\Ports\Platform\SettingsPort::class, \Notifications\Infrastructure\Unavailable\PlatformSettingsPort::class);
+        $this->app->bind(\Notifications\Application\Ports\Academy\ClubVettingAudienceReader::class, \Notifications\Infrastructure\Unavailable\AcademyClubVettingAudienceReader::class);
+        $this->app->bind(\Notifications\Application\Ports\Identity\CrisisStakeholderReader::class, \Notifications\Infrastructure\Unavailable\IdentityCrisisStakeholderReader::class);
+        $this->app->bind(\Notifications\Application\Ports\Identity\ParentRelationshipReader::class, \Notifications\Infrastructure\Unavailable\IdentityParentRelationshipReader::class);
+        $this->app->bind(\Notifications\Application\Ports\School\NotificationAudienceReader::class, \Notifications\Infrastructure\Unavailable\SchoolNotificationAudienceReader::class);
+        $this->app->bind(\Notifications\Application\Ports\Platform\PartitionRetentionPort::class, \Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort::class);
+        $this->app->bind(\Notifications\Application\Ports\Platform\RetentionDays::class, \Notifications\Infrastructure\Unavailable\PlatformRetentionDays::class);
     }
 }

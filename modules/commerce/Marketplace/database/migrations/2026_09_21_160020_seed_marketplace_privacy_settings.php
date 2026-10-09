@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Marketplace\Application\Ports\Platform\SettingsCatalogSync;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
-use Platform\Infrastructure\Settings\SettingsCatalog;
 
 return new class extends Migration
 {
@@ -15,7 +15,7 @@ return new class extends Migration
             return;
         }
 
-        app(SettingsCatalog::class)->synchronize();
+        app(SettingsCatalogSync::class)->synchronize();
     }
 
     public function down(): void

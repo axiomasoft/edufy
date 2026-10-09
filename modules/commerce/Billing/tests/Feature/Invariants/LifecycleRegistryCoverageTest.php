@@ -7,7 +7,7 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\DataLifecycleRegistry;
+use Billing\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;

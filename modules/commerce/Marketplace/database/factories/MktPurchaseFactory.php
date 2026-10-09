@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Database\Factories;
 
-use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
@@ -19,8 +19,8 @@ final class MktPurchaseFactory extends Factory
     {
         return [
             'listing_id' => MktListing::factory(),
-            'buyer_id' => User::factory(),
-            'student_id' => User::factory(),
+            'buyer_id' => (string) Str::uuid7(),
+            'student_id' => (string) Str::uuid7(),
             'amount' => '1990.00',
             'currency' => 'RUB',
             'commission_rate' => '0.1500',

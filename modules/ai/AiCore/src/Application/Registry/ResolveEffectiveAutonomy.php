@@ -6,7 +6,7 @@ namespace AiCore\Application\Registry;
 
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\Enums\AgentAutonomy;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 
 final readonly class ResolveEffectiveAutonomy
 {
@@ -15,7 +15,7 @@ final readonly class ResolveEffectiveAutonomy
     public function resolve(AgentDefinition $definition, string $schoolId): AgentAutonomy
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.registry.resolveeffectiveautonomy.resolve');
-        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
             key: $this->autonomyKey(code: $definition->code),
             scopeIds: ['school' => $schoolId],
         );

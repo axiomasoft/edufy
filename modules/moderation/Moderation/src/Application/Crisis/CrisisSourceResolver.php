@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Crisis;
 
-use AiCore\Domain\Enums\CrisisSourceType;
+use Moderation\Application\Ports\Ai\CrisisSourceType;
 
 final readonly class CrisisSourceResolver
 {

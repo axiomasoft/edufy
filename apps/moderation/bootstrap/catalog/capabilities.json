@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service moderation)",
+  "capabilities": {
+    "moderation.application.crisis.crisisfork.forkFromPrescreen": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.crisisfork.maybeForkFromPrescreen": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.crisissourceresolver.resolve": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.manualcrisisescalation.fromDangerReport": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.crisis.manualcrisisescalation.report": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.ports.prescreenportadapter.start": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.prescreen.heldwithoutcase.enqueue": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.prescreen.prescreenadapter.screen": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.appealprocess.fire": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.appealprocess.submit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.complaintprocess.fire": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.complaintprocess.report": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionprocess.fire": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionprocess.issue": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealOverturnAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealResolveAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.appealSubmit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.dismissAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.issueAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.reportAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.requireReport": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.requireSanction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.processes.sanctionsprocesshandler.revokeAction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.moderationqueueservice.overdueHeldIds": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.moderationqueueservice.resolve": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.pendingsnapshotreaddetector.violations": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.queueslametric.snapshot": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.readpendingsnapshot.execute": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.readpendingsnapshot.ttlHours": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.application.queue.readpendingsnapshot.validate": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.queue.rescreenheldjob.handle": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.application.reports.heldmessagereportwriter.open": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.business": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.appealReviewer": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.permissions": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.platformModerator": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.domain.fsm.policies.sanctionspolicy.teacherSubject": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.infrastructure.erasure.moderationerasurehandler.erase": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.infrastructure.schoolmoderationanalyticseloquentreader.openReportCount": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "moderation.migrations.execute": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "moderation.package.modkit": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "moderation.queue.delivery": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "moderation.view.render": {
+      "available": false,
+      "owner": "moderation",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

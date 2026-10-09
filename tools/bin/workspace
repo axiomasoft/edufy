@@ -54,7 +54,8 @@ if ($command === 'manifest' && ($flags === ['--write'] || $flags === ['--check']
         if ($current !== $contents) {
             $drift[] = $path;
             if ($flags === ['--write']) {
-                file_put_contents($root.'/'.$path, $contents);
+                is_dir(dirname($root."/".$path)) || mkdir(dirname($root."/".$path), 0777, true);
+                file_put_contents($root."/".$path, $contents);
             }
         }
     }
@@ -405,6 +406,31 @@ function manifests(string $root): array
         'architecture/manifests/profiles.json' => pyJson($profilesDoc),
         'architecture/manifests/modules.json' => pyJson($modulesDoc),
     ];
+    // Per-app module catalog (A2.4): the service's own slice of modules.json + data-ownership.json, shipped with
+    // apps/<s> (and its image) so runtime readers never need the workspace-wide architecture/ directory.
+    $capabilities = json_decode((string) file_get_contents($root.'/architecture/manifests/capabilities.json'), true, 512, JSON_THROW_ON_ERROR);
+    $ownership = json_decode((string) file_get_contents($root.'/architecture/manifests/data-ownership.json'), true, 512, JSON_THROW_ON_ERROR);
+    foreach (services() as $id => $service) {
+        if (($service['kind'] ?? 'owner') !== 'owner') {
+            continue;
+        }
+        $own = array_values(array_filter($records, static fn (array $r): bool => $r['service'] === $id));
+        $doc = $modulesDoc;
+        $doc['generated_by'] = 'tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service '.$id.')';
+        $doc['modules'] = $own;
+        $names = array_map(static fn (array $r): string => $r['name'], $own);
+        $slice = $ownership;
+        $slice['generated_by'] = 'tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service '.$id.')';
+        $slice['objects'] = array_values(array_filter($ownership['objects'], static fn (array $o): bool => in_array($o['owner_module'] ?? null, $names, true)));
+        $slice['migrations'] = array_values(array_filter($ownership['migrations'], static fn (array $o): bool => ($o['service'] ?? null) === $id));
+        $caps = array_filter($capabilities['capabilities'], static fn (array $c): bool => ($c['owner'] ?? null) === $id);
+        ksort($caps);
+        $out["apps/{$id}/bootstrap/catalog/capabilities.json"] = pyJson(['schema_version' => $capabilities['schema_version'],
+            'generated_by' => 'tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service '.$id.')',
+            'capabilities' => $caps === [] ? new \stdClass() : $caps]);
+        $out["apps/{$id}/bootstrap/catalog/modules.json"] = pyJson($doc);
+        $out["apps/{$id}/bootstrap/catalog/data-ownership.json"] = pyJson($slice);
+    }
     $mapPath = $root.'/docs/03_Dev/design/19_MODULE_MAP.md';
     if (is_file($mapPath)) {
         $markdown = (string) file_get_contents($mapPath);

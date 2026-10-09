@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service government)",
+  "capabilities": {
+    "government.authorization.guard.abilities": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.explain": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.grants": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.install": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.role": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "government.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.authorization.make.guard_role": {
+      "available": false,
+      "owner": "government",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "government.business": {
+      "available": false,
+      "owner": "government",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "government.contingent.export": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_authorized_export_protocol_pending"
+    },
+    "government.dashboard.read": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_authorized_dashboard_protocol_pending"
+    },
+    "government.jurisdiction.change": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_jurisdiction_outbox_protocol_pending"
+    },
+    "government.lifecycle.staff_erasure": {
+      "available": false,
+      "owner": "government",
+      "reason": "B4_owner_erasure_protocol_pending"
+    },
+    "government.membership.expire": {
+      "available": false,
+      "owner": "government",
+      "reason": "B_C_membership_expiry_protocol_pending"
+    },
+    "government.perimeter.discovery": {
+      "available": false,
+      "owner": "government",
+      "reason": "C2_perimeter_reference_manifest_pending"
+    },
+    "government.queue.delivery": {
+      "available": false,
+      "owner": "government",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "government.vetting.execute": {
+      "available": false,
+      "owner": "government",
+      "reason": "B_C_vetting_dependencies_pending"
+    },
+    "government.view.render": {
+      "available": false,
+      "owner": "government",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

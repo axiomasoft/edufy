@@ -8,7 +8,7 @@ use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 use Notifications\Contracts\CategoryRegistrar;
 use Notifications\Contracts\CategoryRegistry;
-use Platform\Contracts\ModuleCatalog;
+use Notifications\Application\Ports\Platform\ModuleCatalog;
 
 final readonly class RegisterModuleCategories
 {
@@ -17,7 +17,7 @@ final readonly class RegisterModuleCategories
     public function register(): void
     {
         NotificationsAdmission::require('notifications.categories.synchronize');
-        foreach (NotificationsAdmission::resolve($this->modules, \Platform\Contracts\ModuleCatalog::class)->modules() as $module) {
+        foreach (NotificationsAdmission::resolve($this->modules, \Notifications\Application\Ports\Platform\ModuleCatalog::class)->modules() as $module) {
             $class = $module['namespace'].'Infrastructure\\Notifications\\RegisterCategories';
             if (is_subclass_of($class, CategoryRegistrar::class)) {
                 $registrar = app($class);

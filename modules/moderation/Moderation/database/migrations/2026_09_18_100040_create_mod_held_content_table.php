@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Models\HeldContent;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -17,7 +16,7 @@ return new class extends Migration
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
             $table->string('surface', 40);
             $table->string('content_ref', 40);
             $table->text('body');

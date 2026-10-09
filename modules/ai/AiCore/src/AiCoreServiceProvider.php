@@ -112,16 +112,15 @@ use AiCore\Presentation\Console\RunAiDetectorsCommand;
 use AiCore\Presentation\Console\SweepAiSessionsCommand;
 use AiCore\Presentation\Console\SweepAiTasksCommand;
 use BackedEnum;
-use Billing\Contracts\AgentDefaultStateReader;
-use Billing\Contracts\AiTaskCreditScan;
-use Billing\Infrastructure\Gate\SlotReservationRepository;
-use Identity\Contracts\ConsentService;
+use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
+use AiCore\Application\Ports\Commerce\AiTaskCreditScan;
+use AiCore\Application\Ports\Commerce\SlotReservationRepository;
+use AiCore\Application\Ports\Identity\ConsentService;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use App\Runtime\RuntimeSelection;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
@@ -134,6 +133,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');
 
@@ -259,7 +259,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             );
         });
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+        if ($this->app->runningInConsole()) {
             $this->commands([
                 EnsureAiPartitionsCommand::class,
                 RunAiDetectorsCommand::class,
@@ -271,21 +271,20 @@ final class AiCoreServiceProvider extends ServiceProvider
                 CrossBorderReportCommand::class,
             ]);
         }
-        if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
-            $schedule = $this->app->make(Schedule::class);
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('ai:ensure-partitions')->daily();
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
-        }
+        });
 
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
@@ -311,5 +310,31 @@ final class AiCoreServiceProvider extends ServiceProvider
                 AiPrimaryCollection::class,
             ],
         );
+    }
+
+    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(\AiCore\Application\Ports\Identity\ConsentService::class, \AiCore\Infrastructure\Unavailable\IdentityConsentService::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\SettingsPort::class, \AiCore\Infrastructure\Unavailable\PlatformSettingsPort::class);
+        $this->app->bind(\AiCore\Application\Ports\Identity\SchoolMembershipReader::class, \AiCore\Infrastructure\Unavailable\IdentitySchoolMembershipReader::class);
+        $this->app->bind(\AiCore\Application\Ports\Identity\StudentAgeReader::class, \AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\DataLifecycleRegistry::class, \AiCore\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
+        $this->app->bind(\AiCore\Application\Ports\Identity\ConsentHistory::class, \AiCore\Infrastructure\Unavailable\IdentityConsentHistory::class);
+        $this->app->bind(\AiCore\Application\Ports\Identity\PrivacyReviewAuthority::class, \AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\ErasureReviewSource::class, \AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\RetentionHoldFacts::class, \AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts::class);
+        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditLedgerQuery::class, \AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery::class);
+        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditLedger::class, \AiCore\Infrastructure\Unavailable\CommerceCreditLedger::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::class, \AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditGate::class, \AiCore\Infrastructure\Unavailable\CommerceCreditGate::class);
+        $this->app->bind(\AiCore\Application\Ports\Commerce\EntitlementPort::class, \AiCore\Infrastructure\Unavailable\CommerceEntitlementPort::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\PartitionRetentionPort::class, \AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\RetentionDays::class, \AiCore\Infrastructure\Unavailable\PlatformRetentionDays::class);
+        $this->app->bind(\AiCore\Application\Ports\Notifications\CategoryRegistry::class, \AiCore\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
+        $this->app->bind(\AiCore\Application\Ports\Identity\CrisisStakeholderReader::class, \AiCore\Infrastructure\Unavailable\IdentityCrisisStakeholderReader::class);
+        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditReservations::class, \AiCore\Infrastructure\Unavailable\CommerceCreditReservations::class);
+        $this->app->bind(\AiCore\Application\Ports\Commerce\BillingMetrics::class, \AiCore\Infrastructure\Unavailable\CommerceBillingMetrics::class);
+        $this->app->bind(\AiCore\Application\Ports\Platform\SettingsCatalogSync::class, \AiCore\Infrastructure\Unavailable\PlatformSettingsCatalogSync::class);
     }
 }

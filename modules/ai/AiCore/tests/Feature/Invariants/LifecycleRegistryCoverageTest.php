@@ -8,7 +8,7 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Contingent\Contracts\PrescreenPort;
+use Marketplace\Application\Ports\School\PrescreenPort;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Marketplace\Domain\Market\Actions\ApproveSubmission;

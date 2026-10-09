@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Moderation\Application\Ports\Ai;
+
+/** Local consumer copy of AiCore/Domain/Enums/AgentCode (owner: ai); disposition pending:C4.2 (A2.4). */
+enum AgentCode: string
+{
+    case HomeworkCheck = 'homework_check';
+    case LessonSummary = 'lesson_summary';
+    case ReportDictation = 'report_dictation';
+    case Recommendations = 'recommendations';
+    case Moderation = 'moderation';
+    case Crisis = 'crisis';
+    case Tutor = 'tutor';
+    case TutorRealtimeMedia = 'tutor_realtime_media';
+    case SchoolCopilot = 'school_copilot';
+    case ContentScriptWriter = 'content_script_writer';
+    case ContentVideoGen = 'content_video_gen';
+    case ContentTtsGen = 'content_tts_gen';
+    case ContentConsistencyCheck = 'content_consistency_check';
+    case ContentAssembly = 'content_assembly';
+}

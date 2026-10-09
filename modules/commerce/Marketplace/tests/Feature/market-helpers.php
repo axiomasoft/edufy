@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Billing\Application\Webhooks\ProcessWebhookEvent;
 use Billing\Application\Webhooks\ReceiveProviderWebhook;
 use Carbon\CarbonImmutable;
-use Contingent\Contracts\PrescreenPort;
-use Identity\Contracts\PlatformModerationReader;
+use Marketplace\Application\Ports\School\PrescreenPort;
+use Marketplace\Application\Ports\Identity\PlatformModerationReader;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
@@ -24,7 +24,7 @@ use Marketplace\Domain\Market\Models\MktCommissionScheduleEntry;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
-use Platform\Contracts\SettingsPort;
+use Marketplace\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 /**

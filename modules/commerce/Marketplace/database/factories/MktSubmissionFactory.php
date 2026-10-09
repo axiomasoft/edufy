@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Database\Factories;
 
-use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktListing;
@@ -19,7 +19,7 @@ final class MktSubmissionFactory extends Factory
     {
         return [
             'listing_id' => MktListing::factory(),
-            'submitted_by' => User::factory(),
+            'submitted_by' => (string) Str::uuid7(),
             'status' => MktSubmissionStatus::Submitted->value,
         ];
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Processes;
 
-use Contingent\Contracts\PlatformBanStaffMembership;
+use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Domain\Enums\AppealStatus;
@@ -151,11 +151,11 @@ final readonly class SanctionsProcessHandler
             ]);
 
             if ($kind === SanctionKind::TeachingSuspension && is_string($schoolId)) {
-                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, \Contingent\Contracts\PlatformBanStaffMembership::class)->deactivateForSchool(userId: $userId, schoolId: $schoolId);
+                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateForSchool(userId: $userId, schoolId: $schoolId);
             }
 
             if ($kind === SanctionKind::PlatformBan) {
-                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, \Contingent\Contracts\PlatformBanStaffMembership::class)->deactivateAllForUser(userId: $userId);
+                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateAllForUser(userId: $userId);
             }
 
             \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationSanctionIssued(
@@ -328,7 +328,7 @@ final readonly class SanctionsProcessHandler
                 ->where('kind', SanctionKind::PlatformBan)
                 ->whereKeyNot($sanction->id)
                 ->exists()) {
-                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, \Contingent\Contracts\PlatformBanStaffMembership::class)->restoreAllForUser(userId: $sanction->user_id);
+                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreAllForUser(userId: $sanction->user_id);
             }
 
             return;
@@ -353,7 +353,7 @@ final readonly class SanctionsProcessHandler
                 ->exists();
 
         if (! $hasBlocker) {
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, \Contingent\Contracts\PlatformBanStaffMembership::class)->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
         }
     }
 }

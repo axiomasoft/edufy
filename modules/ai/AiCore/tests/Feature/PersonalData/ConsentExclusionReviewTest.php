@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Platform\Application\Erasure\SubmitErasureRequest;
-use Platform\Contracts\RetentionHoldFacts;
+use AiCore\Application\Ports\Platform\RetentionHoldFacts;
 use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 use Symfony\Component\Process\Process;
@@ -176,7 +176,7 @@ require 'vendor/autoload.php';
 $app = require 'bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 \Tests\Support\TestResourceGuard::assertSafe($app);
-$app->instance(\Identity\Contracts\PrivacyReviewAuthority::class, new class implements \Identity\Contracts\PrivacyReviewAuthority {
+$app->instance(\AiCore\Application\Ports\Identity\PrivacyReviewAuthority::class, new class implements \AiCore\Application\Ports\Identity\PrivacyReviewAuthority {
     public function authorize(string $actorId, bool $platformOnly = false): string { return 'platform_moderator'; }
 });
 \Illuminate\Support\Facades\DB::select("SELECT set_config('application_name', 'edufy-p57-review-worker', false)");

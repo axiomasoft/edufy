@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 use Closure;
 use Identity\Contracts\CanonicalAccountResolver;
 use Identity\Contracts\ConsentHistory;
@@ -32,14 +32,14 @@ final readonly class AppendOnlyConsentService implements ConsentService
 
     public function grant(ConsentRequest $request): ConsentRecord
     {
-        app(CompositionManifest::class)->requireCapability('identity.consent_audit');
+        ServiceCatalog::requireCapability('identity.consent_audit');
 
         return $this->record(request: $request, granted: true);
     }
 
     public function revoke(ConsentRequest $request): ConsentRecord
     {
-        app(CompositionManifest::class)->requireCapability('identity.consent_audit');
+        ServiceCatalog::requireCapability('identity.consent_audit');
 
         return $this->record(request: $request, granted: false);
     }

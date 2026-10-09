@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Identity\Domain\Models;
 
-use AzGuard\Concerns\HasPermissions;
 use Carbon\CarbonImmutable;
 use Identity\Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -37,7 +36,7 @@ use Edufy\Kernel\Lifecycle\PersonalData;
 final class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPermissions, HasUuids, SoftDeletes;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $guarded = ['deleted_at', 'merged_into_id', 'merged_at'];
 

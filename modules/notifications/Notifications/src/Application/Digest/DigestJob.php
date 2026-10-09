@@ -7,7 +7,7 @@ namespace Notifications\Application\Digest;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 use DateTimeImmutable;
-use Identity\Contracts\AccountReader;
+use Notifications\Application\Ports\Identity\AccountReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Notifications\Application\RecipientSettings;
@@ -17,7 +17,7 @@ use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Platform\Contracts\LifecycleSchoolDirectory;
+use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class DigestJob
@@ -37,7 +37,7 @@ final readonly class DigestJob
     {
         NotificationsAdmission::require('notifications.digest.prepare');
         $count = 0;
-        foreach (NotificationsAdmission::resolve($this->schools, \Platform\Contracts\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
+        foreach (NotificationsAdmission::resolve($this->schools, \Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
             $delivered = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
             $count += $delivered;
         }
@@ -59,11 +59,11 @@ final readonly class DigestJob
             }
             /** @var list<string> $userIds */
             $userIds = $query->distinct()->orderBy('notifiable_id')->limit(100)->pluck('notifiable_id')->all();
-            foreach (NotificationsAdmission::resolve($this->accounts, \Identity\Contracts\AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $userId) {
+            foreach (NotificationsAdmission::resolve($this->accounts, \Notifications\Application\Ports\Identity\AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $userId) {
                 try {
                     $count += $this->deliverForUser(userId: $userId, now: $now) ? 1 : 0;
                 } catch (\Throwable $exception) {
-                if ($exception instanceof \App\Runtime\CapabilityUnavailable) {
+                if ($exception instanceof \Edufy\Runtime\CapabilityUnavailable) {
                     throw $exception;
                 }
                     Log::warning('Не удалось подготовить digest; продолжить остальных адресатов.', ['recipient_id' => $userId, 'exception' => $exception::class]);

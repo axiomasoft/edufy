@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service public)",
+  "capabilities": {
+    "public.business": {
+      "available": false,
+      "owner": "public",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "public.queue.delivery": {
+      "available": false,
+      "owner": "public",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "public.showcase.enrollment_authorization": {
+      "available": false,
+      "owner": "public",
+      "reason": "SchoolOrg membership and Identity parent relationship contracts are pending."
+    },
+    "public.showcase.erasure_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Lifecycle erasure execution port and protocol are pending."
+    },
+    "public.showcase.private_site_lookup": {
+      "available": false,
+      "owner": "public",
+      "reason": "Private platform site-owner lookup contract and admission are pending."
+    },
+    "public.showcase.retention_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "Retention execution port and protocol are pending."
+    },
+    "public.showcase.state_machine_execution": {
+      "available": false,
+      "owner": "public",
+      "reason": "State-machine execution protocol is pending."
+    },
+    "public.view.render": {
+      "available": false,
+      "owner": "public",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

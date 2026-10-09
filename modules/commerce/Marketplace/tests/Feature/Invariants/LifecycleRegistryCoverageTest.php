@@ -10,7 +10,7 @@ use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Platform\Contracts\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;

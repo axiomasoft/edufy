@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Carbon\CarbonImmutable;
-use Identity\Contracts\PrivacyReviewAuthority;
+use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Moderation\Domain\Enums\HeldContentStatus;
@@ -14,7 +14,7 @@ use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
-use Platform\Contracts\SettingsPort;
+use Moderation\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ReadPendingSnapshot
@@ -27,7 +27,7 @@ final readonly class ReadPendingSnapshot
     public function execute(string $snapshotId, string $caseId, string $actorId, ?string $schoolId): string
     {
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.execute');
-        $role = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
+        $role = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Moderation\Application\Ports\Identity\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $read = function () use ($snapshotId, $caseId, $actorId, $role, $schoolId): string {
             $readAt = CarbonImmutable::now();
             $case = $this->validate(snapshotId: $snapshotId, caseId: $caseId);
@@ -78,7 +78,7 @@ final readonly class ReadPendingSnapshot
     private function ttlHours(): int
     {
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.ttlHours');
-        $value = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'mod.pending_snapshot_ttl_hours');
+        $value = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Moderation\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'mod.pending_snapshot_ttl_hours');
 
         return is_numeric($value) ? (int) $value : 72;
     }

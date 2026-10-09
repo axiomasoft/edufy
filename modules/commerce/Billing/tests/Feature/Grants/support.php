@@ -7,7 +7,7 @@ use Billing\Domain\Enums\EntitlementFeature;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Entitlement;
 use Illuminate\Support\Str;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 

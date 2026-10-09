@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Identity\Application\Users;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 use Closure;
-use AzGuard\Contracts\PermissionResolverInterface;
 use DomainException;
 use Identity\Domain\Models\User;
+use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -23,13 +23,13 @@ final readonly class MergeDuplicateAccounts
     public function __construct(
         private TenantContext|Closure|null $tenant = null,
         private AuditPort|Closure|null $audit = null,
-        private PermissionResolverInterface|Closure|null $permissions = null,
+        private AuthorizationEngine|Closure|null $permissions = null,
     ) {}
 
     /** Confirmation is bound to the ordered source/target pair and human evidence. */
     public function merge(string $actorId, string $sourceId, string $targetId, string $confirmedPair, string $evidence): string
     {
-        app(CompositionManifest::class)->requireCapability('identity.account_merge');
+        ServiceCatalog::requireCapability('identity.account_merge');
 
         if (! Str::isUuid($actorId) || ! Str::isUuid($sourceId) || ! Str::isUuid($targetId) || ! $this->tenant()->isPlatform() || $sourceId === $targetId || in_array($actorId, [$sourceId, $targetId], true)
             || $confirmedPair !== $sourceId.':'.$targetId || trim($evidence) === '') {
@@ -45,8 +45,7 @@ final readonly class MergeDuplicateAccounts
             if ($actor === null || $actor->deleted_at !== null || ! $actor->is_platform_admin || $actor->merged_into_id !== null) {
                 throw new AuthorizationException('Account merge actor denied.');
             }
-            $this->permissions()->forgetForUser(user: $actor, panelId: 'admin');
-            if (! $this->permissions()->forUser(user: $actor, panelId: 'admin')->grants('admin.'.AdminPermission::AccountMerge->value)) {
+            if (! $this->permissions()->grants(user: $actor, panelId: 'admin', permission: 'admin.'.AdminPermission::AccountMerge->value)) {
                 throw new AuthorizationException('Account merge permission denied.');
             }
             $source = $rows->get($sourceId);
@@ -83,10 +82,10 @@ final readonly class MergeDuplicateAccounts
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuditPort::class));
     }
 
-    private function permissions(): PermissionResolverInterface
+    private function permissions(): AuthorizationEngine
     {
         $dependency = $this->permissions;
 
-        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(PermissionResolverInterface::class));
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(AuthorizationEngine::class));
     }
 }

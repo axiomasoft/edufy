@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service notifications)",
+  "capabilities": {
+    "academy.events.notifications_category": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 category execution pending"
+    },
+    "government.notifications.category": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B_C_category_registration_protocol_pending"
+    },
+    "notifications.business": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "notifications.categories.synchronize": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.channels.email": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 real external email channel provider is unconfigured."
+    },
+    "notifications.channels.push": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 real external push channel provider is unconfigured."
+    },
+    "notifications.channels.sms": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 real external sms channel provider is unconfigured."
+    },
+    "notifications.delivery.parent": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.send": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.delivery.transfer": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.detectors.source_audit": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "Closed source audit requires admitted artifact inventory; global shell scanning pending."
+    },
+    "notifications.digest.enqueue": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.prepare": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.digest.relay": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.events.route": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.migrations.execute": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "A3 schemas/roles, foreign-FK/catalog/lifecycle migration reconstruction pending."
+    },
+    "notifications.queue.delivery": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "notifications.recipients.resolve": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+    },
+    "notifications.view.render": {
+      "available": false,
+      "owner": "notifications",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

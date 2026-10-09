@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure\Composition;
 
-use App\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\CapabilityUnavailable;
 use Identity\Contracts\SchoolPermissionReader;
 
 /** Admission for the school-owned protocol; B2/C1 implementation is pending. */

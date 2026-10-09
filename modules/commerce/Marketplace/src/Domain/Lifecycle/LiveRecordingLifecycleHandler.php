@@ -9,7 +9,7 @@ use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
-use Platform\Contracts\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 

@@ -12,10 +12,10 @@ use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
 use DateTimeImmutable;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
 use LogicException;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
@@ -105,7 +105,7 @@ final readonly class CrossBorderInteractiveGate
             return CrossBorderDecision::deny(reason: CrossBorderDenyReason::MissingConsent);
         }
 
-        $enabled = (bool) \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+        $enabled = (bool) \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
             key: self::SWITCH_KEY,
             scopeIds: ['school' => $schoolId],
         );
@@ -120,7 +120,7 @@ final readonly class CrossBorderInteractiveGate
     private function representativeConsented(string $studentId, string $schoolId): bool
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.representativeConsented');
-        $consent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
+        $consent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \AiCore\Application\Ports\Identity\ConsentService::class)->current(
             studentId: $studentId,
             type: self::CONSENT_TYPE,
             scope: ConsentScope::School,

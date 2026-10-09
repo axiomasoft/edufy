@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Crisis;
 
-use AiCore\Contracts\CrisisReportData;
-use AiCore\Contracts\CrisisReporter;
-use AiCore\Domain\Enums\CrisisSourceType;
+use Moderation\Application\Ports\Ai\CrisisReportData;
+use Moderation\Application\Ports\Ai\CrisisReporter;
+use Moderation\Application\Ports\Ai\CrisisSourceType;
 use LogicException;
 use Moderation\Domain\Enums\ReportReason;
 use Moderation\Domain\Models\Report;
@@ -71,7 +71,7 @@ final readonly class ManualCrisisEscalation
         }
 
         \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: new CrisisReportData(
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \Moderation\Application\Ports\Ai\CrisisReporter::class)->report(data: new CrisisReportData(
                 studentId: $resolvedStudentId,
                 schoolId: $schoolId,
                 triggerSource: $triggerSource,

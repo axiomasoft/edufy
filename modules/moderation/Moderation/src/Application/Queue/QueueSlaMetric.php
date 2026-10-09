@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Moderation\Contracts\ModerationQueue;
-use Platform\Contracts\SettingsPort;
+use Moderation\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class QueueSlaMetric
@@ -16,7 +16,7 @@ final readonly class QueueSlaMetric
     public function snapshot(?string $schoolId = null): array
     {
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.queueslametric.snapshot');
-        $slaHours = ModelSnapshot::intFromScalar(\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+        $slaHours = ModelSnapshot::intFromScalar(\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Moderation\Application\Ports\Platform\SettingsPort::class)->resolve(
             key: 'mod.held_queue_sla_hours',
             scopeIds: $schoolId === null ? [] : ['school' => $schoolId],
         ));

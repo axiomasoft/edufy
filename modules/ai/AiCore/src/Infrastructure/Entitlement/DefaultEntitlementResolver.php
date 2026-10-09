@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Entitlement;
 
 use AiCore\Domain\Models\AiAgent;
-use Billing\Contracts\EntitlementPort;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 

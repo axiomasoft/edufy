@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Billing\Application\Topup;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
-use SchoolOrg\Domain\Models\School;
 
 final readonly class AutoTopupGuard
 {
@@ -30,13 +30,13 @@ final readonly class AutoTopupGuard
             return false;
         }
 
-        $schoolId = $account->holder_type === (new School)->getMorphClass()
+        $schoolId = $account->holder_type === LegacyMorphTypes::SCHOOL
             ? $account->holder_id
             : null;
 
         if ($schoolId !== null && ! \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
             schoolId: $schoolId,
-            operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+            operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(
                 key: 'billing.auto_topup_allowed',
                 scopeIds: ['school' => $schoolId],
             ),
@@ -69,7 +69,7 @@ final readonly class AutoTopupGuard
     public function blocksTopup(CreditAccount $account): bool
     {
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.topup.autotopupguard.blocksTopup');
-        $policy = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.overdue_policy');
+        $policy = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.overdue_policy');
         if ($policy !== 'block_topup') {
             return false;
         }

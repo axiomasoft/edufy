@@ -8,7 +8,7 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use AiCore\Infrastructure\Lifecycle\AiSessionRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy;
-use Platform\Contracts\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 
 final class InteractiveRetentionHandler
 {

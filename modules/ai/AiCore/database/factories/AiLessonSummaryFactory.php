@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Database\Factories;
 
+use Illuminate\Support\Str;
 use AiCore\Domain\Enums\SummaryVisibility;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiTask;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<AiLessonSummary> */
@@ -19,7 +19,7 @@ final class AiLessonSummaryFactory extends Factory
     {
         return [
             'school_id' => null,
-            'student_id' => User::factory(),
+            'student_id' => (string) Str::uuid7(),
             'lesson_id' => null,
             'audience' => 'parent',
             'summary' => fake()->paragraph(),

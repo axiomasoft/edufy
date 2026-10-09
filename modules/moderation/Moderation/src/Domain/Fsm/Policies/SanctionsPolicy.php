@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Moderation\Domain\Fsm\Policies;
 
-use Identity\Contracts\PlatformModerationReader;
-use Identity\Contracts\SchoolPermissionReader;
+use Moderation\Application\Ports\Identity\PlatformModerationReader;
+use Moderation\Application\Ports\Identity\SchoolPermissionReader;
 use Illuminate\Contracts\Container\Container;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Appeal;

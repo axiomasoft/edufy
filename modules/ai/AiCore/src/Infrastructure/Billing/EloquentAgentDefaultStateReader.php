@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Billing;
 
 use AiCore\Domain\Models\AiAgent;
-use Billing\Contracts\AgentDefaultState;
-use Billing\Contracts\AgentDefaultStateReader;
+use AiCore\Application\Ports\Commerce\AgentDefaultState;
+use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
 
 final readonly class EloquentAgentDefaultStateReader implements AgentDefaultStateReader
 {

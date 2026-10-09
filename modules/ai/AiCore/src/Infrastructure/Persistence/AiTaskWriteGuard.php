@@ -9,7 +9,7 @@ use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use LogicException;
-use Platform\Infrastructure\StateMachine\NamedStateMachine;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final class AiTaskWriteGuard
 {
@@ -45,7 +45,7 @@ final class AiTaskWriteGuard
                 }
             }
 
-            if ($class === NamedStateMachine::class && $method === 'writeStatus') {
+            if (is_a($class, StateMachinePort::class, true) && $method === 'writeStatus') {
                 return;
             }
 

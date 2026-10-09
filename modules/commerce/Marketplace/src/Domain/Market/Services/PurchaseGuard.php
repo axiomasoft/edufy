@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
-use Identity\Contracts\ParentRelationshipReader;
-use Identity\Contracts\StudentAgeReader;
+use Marketplace\Application\Ports\Identity\ParentRelationshipReader;
+use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
 use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Models\MktListing;
-use Platform\Contracts\SettingsPort;
+use Marketplace\Application\Ports\Platform\SettingsPort;
 use Throwable;
 
 final readonly class PurchaseGuard
@@ -45,7 +45,7 @@ final readonly class PurchaseGuard
             return false;
         }
 
-        $ageYears = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageYears(userId: $studentId);
+        $ageYears = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Marketplace\Application\Ports\Identity\StudentAgeReader::class)->ageYears(userId: $studentId);
         if ($ageYears === null) {
             return false;
         }
@@ -73,7 +73,7 @@ final readonly class PurchaseGuard
             return false;
         }
 
-        $ageYears = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageYears(userId: $buyerId);
+        $ageYears = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Marketplace\Application\Ports\Identity\StudentAgeReader::class)->ageYears(userId: $buyerId);
 
         return $ageYears !== null && $ageYears >= $threshold;
     }
@@ -82,7 +82,7 @@ final readonly class PurchaseGuard
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.purchaseguard.adultThresholdYears');
         try {
-            $explained = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->explain(key: 'marketplace.adult_age_years', scopeIds: []);
+            $explained = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Marketplace\Application\Ports\Platform\SettingsPort::class)->explain(key: 'marketplace.adult_age_years', scopeIds: []);
         } catch (Throwable) {
             return null;
         }
@@ -109,7 +109,7 @@ final readonly class PurchaseGuard
             return $this->isBuyerAdult(buyerId: $buyerId);
         }
 
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->parents, \Identity\Contracts\ParentRelationshipReader::class)->linksParentToStudent(parentId: $buyerId, studentId: $studentId);
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->parents, \Marketplace\Application\Ports\Identity\ParentRelationshipReader::class)->linksParentToStudent(parentId: $buyerId, studentId: $studentId);
     }
 
     private function invokedByPurchaseListing(): bool

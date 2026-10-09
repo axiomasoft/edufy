@@ -18,10 +18,10 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
-use Billing\Application\Gate\ReserveCredits;
-use Billing\Contracts\CreditGate;
-use Billing\Contracts\CreditGateSubject;
-use Billing\Contracts\EntitlementPort;
+use AiCore\Application\Ports\Commerce\CreditReservations;
+use AiCore\Application\Ports\Commerce\CreditGate;
+use AiCore\Application\Ports\Commerce\CreditGateSubject;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -41,7 +41,7 @@ final readonly class StartAgentRun implements AgentRunner
         private AgentRegistry|false|null $registry = null,
         private EntitlementPort|false|null $entitlements = null,
         private ResolveSubjectScope|false|null $scope = null,
-        private ReserveCredits|false|null $reserveCredits = null,
+        private CreditReservations|false|null $reserveCredits = null,
         private CreditGate|false|null $creditGate = null,
         private StateMachinePort|false|null $machines = null,
         private LlmPort|false|null $llm = null,
@@ -59,7 +59,7 @@ final readonly class StartAgentRun implements AgentRunner
         \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($request->schoolId);
         $definition = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Contracts\AgentRegistry::class)->get(code: $request->agentCode);
 
-        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Contracts\EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {
+        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \AiCore\Application\Ports\Commerce\EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {
             throw ValidationException::withMessages(['agent_code' => ['Агент отключён для школы.']]);
         }
 
@@ -93,12 +93,12 @@ final readonly class StartAgentRun implements AgentRunner
         try {
             $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject): string {
                 $gate = $request->estimate === null
-                    ? \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reserveCredits, \Billing\Application\Gate\ReserveCredits::class)->execute(
+                    ? \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
                         subject: $subject,
                         agentCode: $definition->code,
                         estimate: $estimate,
                     )
-                    : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->creditGate, \Billing\Contracts\CreditGate::class)->reserve(
+                    : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->creditGate, \AiCore\Application\Ports\Commerce\CreditGate::class)->reserve(
                         subject: $subject,
                         agentCode: $definition->code,
                         estimate: $estimate,

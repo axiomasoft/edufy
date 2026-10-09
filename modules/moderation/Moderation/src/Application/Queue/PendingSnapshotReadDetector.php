@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Carbon\CarbonImmutable;
-use Identity\Contracts\PrivacyReviewAuthority;
+use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
 use Edufy\Kernel\Audit\AuditKey;
-use Platform\Contracts\AuditReadFeed;
+use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Throwable;
 
@@ -22,10 +22,10 @@ final readonly class PendingSnapshotReadDetector
     public function violations(string $actorId, ?string $schoolId): array
     {
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.pendingsnapshotreaddetector.violations');
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Moderation\Application\Ports\Identity\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $inspect = function (): array {
             $invalid = [];
-            foreach (\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->feed, \Platform\Contracts\AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
+            foreach (\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->feed, \Moderation\Application\Ports\Platform\AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
                 $record = $entry['record'];
                 $data = $record->payload ?? [];
                 $case = Report::query()->find($record->scopeId);

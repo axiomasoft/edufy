@@ -8,7 +8,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\Notification;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -16,7 +15,7 @@ return new class extends Migration
     {
         NotificationsAdmission::require('notifications.migrations.execute');
         $table = (new Notification)->getTable();
-        $schools = (new School)->getTable();
+        $schools = 'org_schools';
 
         DB::statement(<<<SQL
             CREATE TABLE {$table} (

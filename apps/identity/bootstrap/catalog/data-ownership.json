@@ -1,0 +1,779 @@
+{
+  "schema_version": 1,
+  "authority": "A1 static ownership target; no database deployment evidence",
+  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:idt_consents_scope_sync",
+      "name": "idt_consents_scope_sync",
+      "kind": "constraint",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+        "line": 34,
+        "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+          "line": 34,
+          "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:idt_consents",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:users_birth_date_domain",
+      "name": "users_birth_date_domain",
+      "kind": "constraint",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+        "line": 29,
+        "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+          "line": 29,
+          "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:users",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:users_merge_pair",
+      "name": "users_merge_pair",
+      "kind": "constraint",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 19,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 19,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:users",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:idt_guard_canonical_reference",
+      "name": "idt_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 48,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 48,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:idt_guard_merge_shape",
+      "name": "idt_guard_merge_shape",
+      "kind": "function",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 25,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 25,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_consents",
+      "name": "idt_consents",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+        "line": 14,
+        "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+          "line": 14,
+          "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+          "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673"
+        }
+      ],
+      "models": [
+        {
+          "class": "Identity\\Domain\\Models\\Consent",
+          "path": "Modules/Identity/src/Domain/Models/Consent.php",
+          "line": 32,
+          "sha256": "056b7c8dceb087ca92896552dcbd18ce106898dd709875b6c13ed95962c513af"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_parent_links",
+      "name": "idt_parent_links",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php",
+        "line": 13,
+        "sha256": "a3a6c20b00be5dd1ae99dbd455ddb0a807c20a10e94b2bca4df5c9ad2a1716fe"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php",
+          "line": 13,
+          "sha256": "a3a6c20b00be5dd1ae99dbd455ddb0a807c20a10e94b2bca4df5c9ad2a1716fe"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Identity\\Domain\\Models\\ParentLink",
+          "path": "Modules/Identity/src/Domain/Models/ParentLink.php",
+          "line": 28,
+          "sha256": "3dc256b3470f1cffbe20a8a7b22ce6e04ec8ef119e25732d4d41d12395b807c4"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:password_reset_tokens",
+      "name": "password_reset_tokens",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+        "line": 31,
+        "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+          "line": 31,
+          "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Identity\\Domain\\Models\\PasswordResetToken",
+          "path": "Modules/Identity/src/Domain/Models/PasswordResetToken.php",
+          "line": 18,
+          "sha256": "924b96c2f911259780dab760d8f48127cbe59f4684ec3b41c7bfcdc1059defc8"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:sessions",
+      "name": "sessions",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+        "line": 36,
+        "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+          "line": 36,
+          "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Identity\\Domain\\Models\\AuthSession",
+          "path": "Modules/Identity/src/Domain/Models/AuthSession.php",
+          "line": 20,
+          "sha256": "bd07a4948a51624c05cc92fb2eeb1587c85dafe84977b72b31a0b15c8d095b39"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:users",
+      "name": "users",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+        "line": 14,
+        "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+          "line": 14,
+          "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+          "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf"
+        },
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "models": [
+        {
+          "class": "Identity\\Domain\\Models\\User",
+          "path": "Modules/Identity/src/Domain/Models/User.php",
+          "line": 37,
+          "sha256": "df71b6d70107ee2c0d35fc8547ed6be787719aced9a1de649684878e5492b626"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_consents.idt_canonical_reference",
+      "name": "idt_consents.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:idt_consents",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_parent_links.idt_canonical_reference",
+      "name": "idt_parent_links.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:idt_parent_links",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:sessions.idt_canonical_reference",
+      "name": "sessions.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 82,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 82,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:sessions",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:users.idt_merge_shape",
+      "name": "users.idt_merge_shape",
+      "kind": "trigger",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "identity_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 45,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 45,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:users",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Identity/database/migrations/2026_09_13_020090_create_users_table.php",
+      "sha256": "71b582c4f7a14d01b19afbcba88a66b8c28e76916d33a1771c59ccb3c172fedf",
+      "module": "Identity",
+      "service": "identity",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:users_birth_date_domain",
+        "table:password_reset_tokens",
+        "table:sessions",
+        "table:users"
+      ],
+      "alters": [
+        "table:users"
+      ],
+      "references": [
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Identity/database/migrations/2026_09_13_020101_create_idt_parent_links_table.php",
+      "sha256": "a3a6c20b00be5dd1ae99dbd455ddb0a807c20a10e94b2bca4df5c9ad2a1716fe",
+      "module": "Identity",
+      "service": "identity",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:idt_parent_links"
+      ],
+      "alters": [],
+      "references": [
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Identity/database/migrations/2026_09_13_020102_create_idt_consents_table.php",
+      "sha256": "a576c4de64c835438ae0e75604ff36fdb96fa6e02d483f0e170baec8db3cb673",
+      "module": "Identity",
+      "service": "identity",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:idt_consents_scope_sync",
+        "table:idt_consents"
+      ],
+      "alters": [
+        "table:idt_consents"
+      ],
+      "references": [
+        "table:idt_consents",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+      "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a",
+      "module": "Identity",
+      "service": "identity",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:users_merge_pair",
+        "function:idt_guard_canonical_reference",
+        "function:idt_guard_merge_shape",
+        "trigger:ai_crisis_events.idt_canonical_reference",
+        "trigger:ai_cross_border_notifications.idt_canonical_reference",
+        "trigger:ai_cross_border_recipients.idt_canonical_reference",
+        "trigger:ai_lesson_summaries.idt_canonical_reference",
+        "trigger:ai_primary_collections.idt_canonical_reference",
+        "trigger:ai_recommendations.idt_canonical_reference",
+        "trigger:ai_sessions.idt_canonical_reference",
+        "trigger:ai_task_payloads.idt_canonical_reference",
+        "trigger:ai_task_slots.idt_canonical_reference",
+        "trigger:ai_tasks.idt_canonical_reference",
+        "trigger:att_files.idt_canonical_reference",
+        "trigger:audit_log.idt_canonical_reference",
+        "trigger:cnt_modules.idt_canonical_reference",
+        "trigger:cnt_qa_reviews.idt_canonical_reference",
+        "trigger:cnt_scripts.idt_canonical_reference",
+        "trigger:cnt_style_profiles.idt_canonical_reference",
+        "trigger:domain_event_outbox.idt_canonical_reference",
+        "trigger:erasure_requests.idt_canonical_reference",
+        "trigger:idt_class_subjects.idt_canonical_reference",
+        "trigger:idt_consents.idt_canonical_reference",
+        "trigger:idt_education_documents.idt_canonical_reference",
+        "trigger:idt_enrollment_leaves.idt_canonical_reference",
+        "trigger:idt_enrollment_orders.idt_canonical_reference",
+        "trigger:idt_knowledge_map.idt_canonical_reference",
+        "trigger:idt_ministry_staff.idt_canonical_reference",
+        "trigger:idt_ministry_staff_verifications.idt_canonical_reference",
+        "trigger:idt_parent_links.idt_canonical_reference",
+        "trigger:idt_school_enrollments.idt_canonical_reference",
+        "trigger:idt_school_staff.idt_canonical_reference",
+        "trigger:idt_staff_verifications.idt_canonical_reference",
+        "trigger:idt_student_enrollments.idt_canonical_reference",
+        "trigger:idt_student_expulsions.idt_canonical_reference",
+        "trigger:idt_student_transfers.idt_canonical_reference",
+        "trigger:jrn_absence_episodes.idt_canonical_reference",
+        "trigger:jrn_academic_debt_attempts.idt_canonical_reference",
+        "trigger:jrn_academic_debts.idt_canonical_reference",
+        "trigger:jrn_attendance.idt_canonical_reference",
+        "trigger:jrn_attendance_episode_effects.idt_canonical_reference",
+        "trigger:jrn_behavior_notes.idt_canonical_reference",
+        "trigger:jrn_class_sessions.idt_canonical_reference",
+        "trigger:jrn_gia_admissions.idt_canonical_reference",
+        "trigger:jrn_gia_results.idt_canonical_reference",
+        "trigger:jrn_mark_disputes.idt_canonical_reference",
+        "trigger:jrn_marks.idt_canonical_reference",
+        "trigger:jrn_parent_digest.idt_canonical_reference",
+        "trigger:jrn_submissions.idt_canonical_reference",
+        "trigger:kb_entries.idt_canonical_reference",
+        "trigger:kb_pretraining_completions.idt_canonical_reference",
+        "trigger:kb_sources.idt_canonical_reference",
+        "trigger:lsn_assignments.idt_canonical_reference",
+        "trigger:mkt_author_profiles.idt_canonical_reference",
+        "trigger:mkt_partner_agreements.idt_canonical_reference",
+        "trigger:mkt_purchases.idt_canonical_reference",
+        "trigger:mkt_submissions.idt_canonical_reference",
+        "trigger:mod_appeals.idt_canonical_reference",
+        "trigger:mod_held_content.idt_canonical_reference",
+        "trigger:mod_reports.idt_canonical_reference",
+        "trigger:mod_sanctions.idt_canonical_reference",
+        "trigger:msg_channel_meta.idt_canonical_reference",
+        "trigger:msg_held_messages.idt_canonical_reference",
+        "trigger:msg_moderation_records.idt_canonical_reference",
+        "trigger:msg_policies.idt_canonical_reference",
+        "trigger:ntf_preferences.idt_canonical_reference",
+        "trigger:org_class_group_members.idt_canonical_reference",
+        "trigger:org_class_transfers.idt_canonical_reference",
+        "trigger:org_club_attendance.idt_canonical_reference",
+        "trigger:org_club_members.idt_canonical_reference",
+        "trigger:org_club_sessions.idt_canonical_reference",
+        "trigger:org_club_staff.idt_canonical_reference",
+        "trigger:org_club_staff_verifications.idt_canonical_reference",
+        "trigger:org_school_event_participants.idt_canonical_reference",
+        "trigger:org_school_events.idt_canonical_reference",
+        "trigger:org_school_ministry_history.idt_canonical_reference",
+        "trigger:pub_enrollment_requests.idt_canonical_reference",
+        "trigger:sch_lesson_changes.idt_canonical_reference",
+        "trigger:sch_timetable_entries.idt_canonical_reference",
+        "trigger:sessions.idt_canonical_reference",
+        "trigger:set_values.idt_canonical_reference",
+        "trigger:soc_poll_votes.idt_canonical_reference",
+        "trigger:soc_post_meta.idt_canonical_reference",
+        "trigger:tch_reports.idt_canonical_reference",
+        "trigger:users.idt_merge_shape",
+        "trigger:vid_storyboards.idt_canonical_reference"
+      ],
+      "alters": [
+        "table:users"
+      ],
+      "references": [
+        "function:idt_guard_canonical_reference",
+        "function:idt_guard_merge_shape",
+        "table:sessions",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service identity)"
+}

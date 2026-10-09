@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Billing\Application\Invoices;
 
-use Platform\Contracts\SettingsPort;
+use Billing\Domain\LegacyMorphTypes;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Domain\Models\School;
 
 final readonly class ResolvePostpaidInvoicing
 {
@@ -22,7 +22,7 @@ final readonly class ResolvePostpaidInvoicing
         return [
             'postpaid_invoicing' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                 schoolId: $schoolId,
-                operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+                operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(
                     key: 'billing.postpaid_invoicing',
                     scopeIds: ['school' => $schoolId],
                 ),
@@ -51,7 +51,7 @@ final readonly class ResolvePostpaidInvoicing
             return null;
         }
 
-        if ($customerType === (new School)->getMorphClass()) {
+        if ($customerType === LegacyMorphTypes::SCHOOL) {
             return $customerId;
         }
 

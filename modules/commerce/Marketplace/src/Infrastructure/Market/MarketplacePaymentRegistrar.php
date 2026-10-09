@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Market;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Application\Payments\RegisterPayment;
-use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
 
 final readonly class MarketplacePaymentRegistrar
@@ -23,7 +23,7 @@ final readonly class MarketplacePaymentRegistrar
 
         return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->payments, \Billing\Application\Payments\RegisterPayment::class)->executeForBuyer(
             buyerId: $buyerId,
-            customerType: (new User)->getMorphClass(),
+            customerType: LegacyMorphTypes::USER,
             amount: $amount,
             currency: $currency,
             externalId: $externalId,

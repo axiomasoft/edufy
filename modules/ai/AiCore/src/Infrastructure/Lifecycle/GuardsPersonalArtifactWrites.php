@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
-use Identity\Contracts\ConsentHistory;
+use AiCore\Application\Ports\Identity\ConsentHistory;
 use Illuminate\Database\Eloquent\Model;
 
 /** @phpstan-require-extends Model */

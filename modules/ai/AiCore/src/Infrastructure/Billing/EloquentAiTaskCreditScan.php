@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Billing;
 
 use AiCore\Domain\Models\AiTask;
-use Billing\Contracts\AiTaskCreditScan;
+use AiCore\Application\Ports\Commerce\AiTaskCreditScan;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;

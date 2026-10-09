@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Files;
 
-use Files\Contracts\AttachableVisibility;
-use Files\Contracts\FileData;
+use Marketplace\Application\Ports\Files\AttachableVisibility;
+use Marketplace\Application\Ports\Files\FileData;
 
 final readonly class LiveSessionRecordingVisibility implements AttachableVisibility
 {

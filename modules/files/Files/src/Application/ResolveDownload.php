@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\Capabilities;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\FileData;
 use Files\Contracts\ResolveDownload as ResolveDownloadContract;
@@ -13,7 +13,7 @@ use Files\Domain\Models\File;
 
 final readonly class ResolveDownload implements ResolveDownloadContract
 {
-    public function __construct(private AttachableRegistry $registry, private CompositionManifest $manifest)
+    public function __construct(private AttachableRegistry $registry, private Capabilities $manifest)
     {
         $this->manifest->requireCapability('files.attachments.owner-contract');
     }

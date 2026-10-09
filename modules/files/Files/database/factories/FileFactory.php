@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Files\Database\Factories;
 
+use Illuminate\Support\Str;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileVisibility;
 use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use SchoolOrg\Domain\Models\School;
 
 /** @extends Factory<File> */
 final class FileFactory extends Factory
@@ -20,8 +19,8 @@ final class FileFactory extends Factory
     public function definition(): array
     {
         return [
-            'school_id' => School::factory(),
-            'uploaded_by' => User::factory(),
+            'school_id' => (string) Str::uuid7(),
+            'uploaded_by' => (string) Str::uuid7(),
             'disk' => 'testing',
             'storage_key' => $this->faker->uuid(),
             'original_name' => 'proof.pdf',

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Lifecycle;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\Capabilities;
 use Carbon\CarbonImmutable;
 use Files\Domain\Models\File;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\RetentionDays;
+use Files\Application\Ports\Platform\RetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -25,7 +25,7 @@ final readonly class FileRetentionPolicy implements RetentionPolicy
 
     private FileRetentionLock $lock;
 
-    public function __construct(private CompositionManifest $manifest)
+    public function __construct(private Capabilities $manifest)
     {
         $this->manifest->requireCapability('files.retention.settings');
         $this->retention = app(RetentionDays::class);

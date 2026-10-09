@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Billing\Database\Factories;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\CreditAccount;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 /** @extends Factory<CreditAccount> */
 final class CreditAccountFactory extends Factory
@@ -17,7 +17,7 @@ final class CreditAccountFactory extends Factory
     public function definition(): array
     {
         return [
-            'holder_type' => (new School)->getMorphClass(),
+            'holder_type' => LegacyMorphTypes::SCHOOL,
             'holder_id' => (string) Str::uuid7(),
             'balance' => '0.0000',
         ];

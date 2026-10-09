@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Application\Gate;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Contracts\SlotReservation;
 use Billing\Domain\Events\ReservationExpired;
 use Billing\Infrastructure\Gate\GateMetrics;
@@ -11,14 +12,14 @@ use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class EscalateExpiredReservations
 {
     /** @var list<string> */
-    private const SCHOOL_HOLDER_TYPES = ['org_schools', 'SchoolOrg\\Domain\\Models\\School'];
+    private const SCHOOL_HOLDER_TYPES = ['org_schools', LegacyMorphTypes::SCHOOL];
 
     public function __construct(
         private SlotReservationRepository|false|null $slots = null,
@@ -33,7 +34,7 @@ final readonly class EscalateExpiredReservations
     {
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.execute');
         return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
-            $ttlMinutes = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
+            $ttlMinutes = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
             $escalated = 0;
 
             foreach (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {

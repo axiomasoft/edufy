@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-09",
-  "status": "awaiting_codex_review",
+  "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A2.3",
+  "step": "grok_A2.5",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A2.4",
+  "next_iteration": "A2.5",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -53,7 +53,7 @@
     "V7"
   ],
   "current_resume": {
-    "services_isolated": 0,
+    "services_isolated": 7,
     "services_total": 15,
     "modules_in_service_dirs": 21,
     "modules_total": 21,
@@ -69,9 +69,15 @@
     "private_packages": "pinned in architecture/manifests/private-packages.json (azguard-private@fb89b1b3, chatom@8d6b2ac0 = HEAD 2026-10-09); fetched by tools/bin/fetch-private; consumed by apps/<s> path repos (.private, reference=config); SocKit not implemented (C5.2)",
     "phase_transition": "Codex independent acceptance at review gates before next wave",
     "apps_created": 15,
-    "services_booting": 2,
+    "services_booting": 9,
     "images_built": [
       "platform",
+      "identity",
+      "files",
+      "notifications",
+      "moderation",
+      "ai",
+      "commerce",
       "government"
     ]
   },
@@ -158,23 +164,39 @@
       "result": "grok/results/A2.2.json"
     },
     "A2.3": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "02fa766cba3a3181136607ce4ef2d8eb56461883",
-      "head": null,
+      "head": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
       "commit_subject": "feat(hybrid): A2.3 app template, 15 apps/<service>, workspace checks",
       "result": "grok/results/A2.3.json",
       "isolation_baseline": "grok/results/A2.3-isolation-baseline.json",
       "review_gate": true,
-      "review": "pending Codex (review.md point A2.3)"
+      "review": "accepted",
+      "reviewer": "Дмитрий (owner)",
+      "review_date": "2026-10-09",
+      "review_note": "Owner personally reviewed and accepted A2.3 (\"A2.3 принимаю, продолжай с A2.4\"); no separate Codex run. Open decisions A2.3-1..8 / A2.1-1..4 stay open (not answered)."
+    },
+    "A2.4": {
+      "status": "ready_for_review",
+      "base": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
+      "head": "commit 'feat(hybrid): A2.4 …' (git log; SHA reported to owner)",
+      "commit_subject": "feat(hybrid): A2.4 isolate platform, identity, files, notifications, moderation, ai, commerce",
+      "result": "grok/results/A2.4.json",
+      "review_gate": false,
+      "summary": "7 services: 0 foreign class refs (phpstan+cda), boot 7/7, roles 7/7 (/up 200), registrations explained, images 7/7 strict + inventory 0 violations; module tests recorded (not passing: migrations capability until A3, foreign fixtures blocked)",
+      "decisions_needed": [
+        "A2.4-1",
+        "A2.4-2",
+        "A2.4-3",
+        "A2.4-4",
+        "A2.4-5"
+      ]
     }
   },
-  "review_gate_pending": {
-    "iteration": "A2.3",
-    "protocol": "grok/review.md",
-    "package": [
-      "grok/iteration.md",
-      "grok/results/A2.3.json"
-    ],
-    "note": "A2.4 depends on A2.3 accepted"
+  "wave_A_review": {
+    "mode": "owner reviews wave A on his machine after A5.2",
+    "intermediate_gate_A2.5": "treated as owner-reviewed at end of wave A only if the owner says so",
+    "summary_doc_required_after": "A5.2",
+    "notes": "handoff.md § Wave A notes"
   }
 }

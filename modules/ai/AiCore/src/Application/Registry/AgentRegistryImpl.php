@@ -26,7 +26,7 @@ final class AgentRegistryImpl implements AgentRegistry
             throw new LogicException("Агент {$definition->code} уже зарегистрирован.");
         }
 
-        $capabilities = config(key: 'az-guard.api_capabilities', default: []);
+        $capabilities = config(key: 'aicore.api_capabilities', default: []);
         if (! is_array($capabilities) || ! in_array($definition->capabilitySlug, $capabilities, true)) {
             throw new LogicException("Capability {$definition->capabilitySlug} не зарегистрирован в каталоге api.");
         }

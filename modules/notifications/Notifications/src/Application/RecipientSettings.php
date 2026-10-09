@@ -6,8 +6,8 @@ namespace Notifications\Application;
 
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
-use Identity\Contracts\SchoolMembershipReader;
-use Platform\Contracts\SettingsPort;
+use Notifications\Application\Ports\Identity\SchoolMembershipReader;
+use Notifications\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Исторический адресат получает системные defaults; чужой user scope не обходится. */
@@ -34,10 +34,10 @@ final readonly class RecipientSettings
     {
         NotificationsAdmission::require('notifications.settings.recipient');
         $schoolId = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId();
-        if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
-            return NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
+        if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, \Notifications\Application\Ports\Identity\SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
+            return NotificationsAdmission::resolve($this->settings, \Notifications\Application\Ports\Platform\SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
         }
 
-        return NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key));
+        return NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, \Notifications\Application\Ports\Platform\SettingsPort::class)->resolve(key: $key));
     }
 }

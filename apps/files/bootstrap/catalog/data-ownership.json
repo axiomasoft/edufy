@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "authority": "A1 static ownership target; no database deployment evidence",
+  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:att_files_kind_domain",
+      "name": "att_files_kind_domain",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Files",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "line": 43,
+        "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "line": 43,
+          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:att_files",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:att_files_purge_ack",
+      "name": "att_files_purge_ack",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Files",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+        "line": 18,
+        "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+          "line": 18,
+          "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:att_files",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:att_files_retention_hold_sync",
+      "name": "att_files_retention_hold_sync",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Files",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "line": 46,
+        "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "line": 46,
+          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:att_files",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:att_files_scan_status_domain",
+      "name": "att_files_scan_status_domain",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Files",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "line": 44,
+        "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "line": 44,
+          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:att_files",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:att_files_visibility_domain",
+      "name": "att_files_visibility_domain",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Files",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "line": 45,
+        "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "line": 45,
+          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:att_files",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:att_files",
+      "name": "att_files",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Files",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+        "line": 17,
+        "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "line": 17,
+          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+          "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5"
+        },
+        {
+          "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+          "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
+        }
+      ],
+      "models": [
+        {
+          "class": "Files\\Domain\\Models\\File",
+          "path": "Modules/Files/src/Domain/Models/File.php",
+          "line": 43,
+          "sha256": "85b71ef26d0a624ad00f6370659711358115327df8885a92373d55cbcb4c3a76"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:att_files.idt_canonical_reference",
+      "name": "att_files.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:att_files",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Files/database/migrations/2026_09_14_050100_create_att_files_table.php",
+      "sha256": "75fb5931e85a081b78993b77a4cb9bae6512d2207e9dc0caee9c3a74e08cfed5",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:att_files_kind_domain",
+        "constraint:att_files_retention_hold_sync",
+        "constraint:att_files_scan_status_domain",
+        "constraint:att_files_visibility_domain",
+        "table:att_files"
+      ],
+      "alters": [
+        "table:att_files"
+      ],
+      "references": [
+        "table:att_files",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
+      "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:att_files_purge_ack"
+      ],
+      "alters": [
+        "table:att_files"
+      ],
+      "references": [
+        "table:att_files"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service files)"
+}

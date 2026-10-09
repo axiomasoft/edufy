@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Application\Invoices;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
 use LogicException;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Domain\Models\School;
 
 final readonly class IssueInvoice
 {
@@ -32,7 +32,7 @@ final readonly class IssueInvoice
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.issueinvoice.execute');
         return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
             $invoice = Invoice::query()->create([
-                'customer_type' => (new School)->getMorphClass(),
+                'customer_type' => LegacyMorphTypes::SCHOOL,
                 'customer_id' => $schoolId,
                 'status' => InvoiceStatus::Draft->value,
                 'amount' => $amount,

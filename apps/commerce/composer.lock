@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bbbfa0d6d3a921ca09fd2519b4d92c51",
+    "content-hash": "4f97ff84395c3488621bf8b0f2a646a6",
     "packages": [
         {
             "name": "brick/math",
@@ -450,15 +450,21 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Billing",
-                "reference": "f58fae3b0962ae4b75754d2a7cb01ac3208a5358"
+                "reference": "5f8ee447d639e149c1725bd612a372cf04e481fd"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
+                "ext-bcmath": "*",
+                "ext-ctype": "*",
+                "ext-filter": "*",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {
+                "fakerphp/faker": "^1.23",
                 "mockery/mockery": "^1.6",
                 "pestphp/pest": "^5.0",
                 "symfony/process": "^8.1"
@@ -485,12 +491,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Billing\\": "src/"
+                    "Billing\\": "src/",
+                    "Billing\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Billing\\Database\\Factories\\": "database/factories/",
                     "Billing\\Tests\\": "tests/"
                 }
             },
@@ -550,16 +556,20 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Marketplace",
-                "reference": "d4788603dc41ca47ea4659f22f86a7a8853121ef"
+                "reference": "7acd4daaa150f43ec4c4d0d6a345228e163a034a"
             },
             "require": {
                 "edufy/billing": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
+                "ext-bcmath": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"
             },
             "require-dev": {
+                "fakerphp/faker": "^1.23",
+                "mockery/mockery": "^1.6",
                 "pestphp/pest": "^5.0",
                 "symfony/process": "^8.1"
             },
@@ -588,12 +598,12 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Marketplace\\": "src/"
+                    "Marketplace\\": "src/",
+                    "Marketplace\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Marketplace\\Database\\Factories\\": "database/factories/",
                     "Marketplace\\Tests\\": "tests/"
                 }
             },
@@ -6288,6 +6298,69 @@
             "transport-options": {
                 "relative": true
             }
+        },
+        {
+            "name": "fakerphp/faker",
+            "version": "v1.24.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/FakerPHP/Faker.git",
+                "reference": "e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/FakerPHP/Faker/zipball/e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5",
+                "reference": "e0ee18eb1e6dc3cda3ce9fd97e5a0689a88a64b5",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4 || ^8.0",
+                "psr/container": "^1.0 || ^2.0",
+                "symfony/deprecation-contracts": "^2.2 || ^3.0"
+            },
+            "conflict": {
+                "fzaninotto/faker": "*"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "^1.4.1",
+                "doctrine/persistence": "^1.3 || ^2.0",
+                "ext-intl": "*",
+                "phpunit/phpunit": "^9.5.26",
+                "symfony/phpunit-bridge": "^5.4.16"
+            },
+            "suggest": {
+                "doctrine/orm": "Required to use Faker\\ORM\\Doctrine",
+                "ext-curl": "Required by Faker\\Provider\\Image to download images.",
+                "ext-dom": "Required by Faker\\Provider\\HtmlLorem for generating random HTML.",
+                "ext-iconv": "Required by Faker\\Provider\\ru_RU\\Text::realText() for generating real Russian text.",
+                "ext-mbstring": "Required for multibyte Unicode string functionality."
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Faker\\": "src/Faker/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "François Zaninotto"
+                }
+            ],
+            "description": "Faker is a PHP library that generates fake data for you.",
+            "keywords": [
+                "data",
+                "faker",
+                "fixtures"
+            ],
+            "support": {
+                "issues": "https://github.com/FakerPHP/Faker/issues",
+                "source": "https://github.com/FakerPHP/Faker/tree/v1.24.1"
+            },
+            "time": "2024-11-21T13:46:39+00:00"
         },
         {
             "name": "fidry/cpu-core-counter",

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Notifications;
 
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
+use Marketplace\Application\Ports\Notifications\CategoryDefinition;
+use Marketplace\Application\Ports\Notifications\CategoryKey;
+use Marketplace\Application\Ports\Notifications\CategoryRegistrar;
+use Marketplace\Application\Ports\Notifications\CategoryRegistry;
+use Marketplace\Application\Ports\Notifications\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

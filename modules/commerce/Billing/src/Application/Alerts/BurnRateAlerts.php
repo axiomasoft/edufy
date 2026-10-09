@@ -11,7 +11,7 @@ use Billing\Domain\Models\CreditEntry;
 use Illuminate\Support\Facades\Cache;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class BurnRateAlerts
@@ -47,7 +47,7 @@ final readonly class BurnRateAlerts
         $consumed = max(0.0, $grantAmount - $remainder);
         $percentUsed = ($consumed / $grantAmount) * 100;
 
-        $thresholds = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
+        $thresholds = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
         if (! is_array($thresholds)) {
             return;
         }

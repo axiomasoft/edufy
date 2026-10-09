@@ -8,8 +8,8 @@ use Billing\Application\Gate\ReserveCredits;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Domain\Models\CreditAccount;
 use Illuminate\Support\Facades\DB;
-use Notifications\Contracts\NotificationCategory;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Notifications\NotificationCategory;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 

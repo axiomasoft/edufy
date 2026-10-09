@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Notifications;
 
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
+use Billing\Application\Ports\Notifications\CategoryDefinition;
+use Billing\Application\Ports\Notifications\CategoryKey;
+use Billing\Application\Ports\Notifications\CategoryRegistrar;
+use Billing\Application\Ports\Notifications\CategoryRegistry;
+use Billing\Application\Ports\Notifications\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

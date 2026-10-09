@@ -6,7 +6,6 @@ namespace Marketplace\Domain\Market\Models;
 
 use Billing\Domain\Models\Payment;
 use Carbon\CarbonImmutable;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -62,20 +61,6 @@ final class MktPurchase extends Model
     public function listing(): BelongsTo
     {
         return $this->belongsTo(related: MktListing::class, foreignKey: 'listing_id');
-    }
-
-    /** @return BelongsTo<User, $this> */
-    public function buyer(): BelongsTo
-    {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktpurchase.buyer');
-        return $this->belongsTo(related: User::class, foreignKey: 'buyer_id');
-    }
-
-    /** @return BelongsTo<User, $this> */
-    public function student(): BelongsTo
-    {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktpurchase.student');
-        return $this->belongsTo(related: User::class, foreignKey: 'student_id');
     }
 
     /** @return BelongsTo<Payment, $this> */

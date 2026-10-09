@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace AiCore\Application\Reconciliation;
 
 use AiCore\Domain\Models\AiTask;
-use Billing\Contracts\CreditEntryData;
-use Billing\Contracts\CreditEntryType;
-use Billing\Contracts\CreditLedgerQuery;
+use AiCore\Application\Ports\Commerce\CreditEntryData;
+use AiCore\Application\Ports\Commerce\CreditEntryType;
+use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
 use Edufy\Kernel\Support\ModelSnapshot;
@@ -36,7 +36,7 @@ final readonly class CreditSpendReport
         DateTimeInterface $to,
     ): array {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.creditspendreport.execute');
-        $entries = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedgerQuery::class)->entriesFor(accountId: $accountId, from: $from, to: $to)
+        $entries = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \AiCore\Application\Ports\Commerce\CreditLedgerQuery::class)->entriesFor(accountId: $accountId, from: $from, to: $to)
             ->filter(static fn (CreditEntryData $entry): bool => $entry->entryType === CreditEntryType::Consume)
             ->values();
 

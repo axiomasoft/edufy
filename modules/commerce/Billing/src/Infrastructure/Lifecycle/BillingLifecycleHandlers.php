@@ -9,7 +9,7 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Erasure\BillingRetainHandler;
-use Platform\Contracts\DataLifecycleRegistry;
+use Billing\Application\Ports\Platform\DataLifecycleRegistry;
 
 final class BillingLifecycleHandlers
 {

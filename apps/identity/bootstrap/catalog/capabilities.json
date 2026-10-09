@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service identity)",
+  "capabilities": {
+    "academy.detectors.parent_age": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 age facts pending"
+    },
+    "academy.detectors.school_enrollment": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 school enrollment facts pending"
+    },
+    "academy.membership.parent_relationship": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 parent relationship and age boundary pending"
+    },
+    "academy.vetting.review_authority": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 scoped review authority boundary pending"
+    },
+    "government.identity.ministry_context": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_principal_protocol_pending"
+    },
+    "identity.account_merge": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.audited_school_read": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.authorization.guard.abilities": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.cache_reset": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.context.grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.context.revoke": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.explain": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.grants": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.install": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.guard.list_scoped_roles": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.prune_grants": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.revoke_grant": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.role": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.role_permissions": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.super_admin": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.guard.sync_roles": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_grant_scope_pending"
+    },
+    "identity.authorization.make.guard_abilities": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_panel": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_permission": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_policy": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.authorization.make.guard_role": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_tooling_scope_pending"
+    },
+    "identity.business": {
+      "available": false,
+      "owner": "identity",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "identity.privacy_review": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.queue.delivery": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "identity.school_context": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.school_creation": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.school_onboarding": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_owner_protocol_pending"
+    },
+    "identity.view.render": {
+      "available": false,
+      "owner": "identity",
+      "reason": "compiled_view_seal_pending"
+    },
+    "notifications.recipients.identity": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2 canonical contacts, recipients and parent/crisis facts pending."
+    },
+    "school.identity.parent_relationships": {
+      "available": false,
+      "owner": "identity",
+      "reason": "B2_parent_relationship_protocol_pending"
+    }
+  }
+}

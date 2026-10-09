@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
-use Identity\Contracts\ConsentService;
-use Identity\Domain\Enums\ConsentType;
+use Marketplace\Application\Ports\Identity\ConsentService;
+use Marketplace\Application\Ports\Identity\ConsentType;
 
 final readonly class LivePurchaseConsentGate
 {
@@ -22,7 +22,7 @@ final readonly class LivePurchaseConsentGate
             return false;
         }
 
-        $consent = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->currentScoped(
+        $consent = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Marketplace\Application\Ports\Identity\ConsentService::class)->currentScoped(
             studentId: $studentId,
             type: ConsentType::MarketplaceLiveParticipation->value,
             scopeType: 'mkt_listings',

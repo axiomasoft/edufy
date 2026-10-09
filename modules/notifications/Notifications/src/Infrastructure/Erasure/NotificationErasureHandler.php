@@ -9,7 +9,7 @@ use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Contracts\DataLifecycleRegistry;
+use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 
@@ -24,7 +24,7 @@ final readonly class NotificationErasureHandler implements ErasureHandler
         $preferences = NotificationPreference::query()->where('user_id', $subjectUserId)->delete();
         $count = 0;
         $intents = 0;
-        NotificationsAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$count, &$intents): void {
+        NotificationsAdmission::resolve($this->registry, \Notifications\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$count, &$intents): void {
             foreach (['recipient', 'payload'] as $selection) {
                 $query = NotificationDeliveryIntent::query();
                 if ($selection === 'recipient') {

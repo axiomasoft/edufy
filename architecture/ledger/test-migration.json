@@ -9,7 +9,8 @@
   ],
   "notes": [
     "moved = file relocated by A2.2; verified=false until it runs green in A4.1 (root harness cannot boot since P0).",
-    "Cross-cutting classification is provisional (by referenced module namespaces); A4.1 completes the ledger."
+    "Cross-cutting classification is provisional (by referenced module namespaces); A4.1 completes the ledger.",
+    "A2.4: per-file app-context results (tools/tests/module-tests-in-app.sh with MODULE_TESTS_EXCLUDE) for platform, identity, files, notifications, moderation, ai, commerce in moved[].a2_4_app_context. blocked = excluded (foreign test dependency), never counted as passing; failed causes are recorded (mostly <svc>.migrations.execute unavailable until A3)."
   ],
   "summary": {
     "moved": 345,
@@ -25,6 +26,35 @@
       "apps": 3,
       "undecided": 17,
       "packages": 20
+    },
+    "a2_4_app_context": {
+      "platform": {
+        "blocked_excluded": 11,
+        "failed": 1
+      },
+      "identity": {
+        "blocked_excluded": 7,
+        "failed": 2
+      },
+      "files": {
+        "blocked_excluded": 4
+      },
+      "notifications": {
+        "blocked_excluded": 11
+      },
+      "moderation": {
+        "blocked_excluded": 8,
+        "failed": 1
+      },
+      "ai": {
+        "blocked_excluded": 39,
+        "failed": 11,
+        "passed": 1
+      },
+      "commerce": {
+        "blocked_excluded": 38,
+        "failed": 10
+      }
     }
   },
   "moved": [
@@ -266,7 +296,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php",
@@ -276,7 +312,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 with module dir; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Acceptance/InteractiveEndToEndTest.php",
@@ -286,7 +328,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references commerce, content, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Compliance/CrossBorderGateTest.php",
@@ -296,7 +344,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Compliance/LocalizationOrderTest.php",
@@ -306,7 +360,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Compliance/support.php",
@@ -326,7 +386,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, notifications, platform, root:database, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/HomeworkCheck/HomeworkCheckE2eTest.php",
@@ -336,7 +402,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/ConsentCeilingTest.php",
@@ -346,7 +418,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references content, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/CrisisForkOrderTest.php",
@@ -356,7 +434,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/CrisisReadAuditTest.php",
@@ -366,7 +450,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/MediaLadderTest.php",
@@ -376,7 +466,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references content, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/OutputSafetyFilterTest.php",
@@ -386,7 +482,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/ProviderIdentificationRejectionTest.php",
@@ -396,7 +498,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references content classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/SchemaTest.php",
@@ -406,7 +514,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/SessionBillingTest.php",
@@ -416,7 +530,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references commerce, content, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/SessionLifecycleTest.php",
@@ -426,7 +546,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references content, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/SettingsSeedTest.php",
@@ -436,7 +562,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Interactive/SocraticGateTest.php",
@@ -446,7 +578,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 10,
+        "failed": 10,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 10
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
@@ -456,7 +597,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv20_AtomicHomeworkMarkTest.php",
@@ -466,7 +613,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv39_CrisisFailOpenTest.php",
@@ -476,7 +629,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 3
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv40_SingleActiveRunTest.php",
@@ -486,7 +648,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 3
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv41_42_ConsumeAndAtomicityTest.php",
@@ -496,7 +667,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references commerce, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv43_SweepNoTtlTest.php",
@@ -506,7 +683,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 3
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv44_SubjectWithdrawalTest.php",
@@ -516,7 +702,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv45_EntitlementOnPublishTest.php",
@@ -526,7 +718,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 3
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv46_48_CreditGateContractTest.php",
@@ -536,7 +737,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references commerce classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv60Test.php",
@@ -546,7 +753,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv68Test.php",
@@ -556,7 +769,14 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "passed",
+        "tests": 2,
+        "failed": 0,
+        "causes": {},
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv69Test.php",
@@ -566,7 +786,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv70Test.php",
@@ -576,7 +802,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 1,
+        "causes": {
+          "assertion_or_other:`AiCoreInvariants inv 70` → it applies the socratic gate in every media modeFailed asserting that '<?php\\n": 1
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv71Test.php",
@@ -586,7 +821,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv72Test.php",
@@ -596,7 +837,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv73Test.php",
@@ -606,7 +853,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 1,
+        "causes": {
+          "root_path_assumption (base_path is apps/<s>)": 1
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv77_78_PayingContextAndAggregateTest.php",
@@ -616,7 +872,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/Inv80_PerimeterTest.php",
@@ -626,7 +888,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/LifecycleRegistryCoverageTest.php",
@@ -636,7 +904,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/SlotEquivalenceTest.php",
@@ -646,7 +920,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 4,
+        "failed": 4,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 4
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Invariants/interactive-support.php",
@@ -666,7 +949,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references content, identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/AgentRunnerLifecycleTest.php",
@@ -676,7 +965,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php",
@@ -686,7 +981,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/AiTaskOutboxTest.php",
@@ -696,7 +997,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/AiTaskWriteGuardTest.php",
@@ -706,7 +1013,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 2
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/InteractiveRetentionTest.php",
@@ -716,7 +1032,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references commerce, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/SweepStaleRunsTest.php",
@@ -726,7 +1048,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 2
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Lifecycle/support.php",
@@ -746,7 +1077,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/PersonalData/ConsentExclusionReviewTest.php",
@@ -756,7 +1093,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Reconciliation/CreditBijectionTest.php",
@@ -766,7 +1109,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references commerce, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Reconciliation/CreditSpendReportTest.php",
@@ -776,7 +1125,16 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 1,
+        "failed": 1,
+        "causes": {
+          "capability_unavailable:ai.migrations.execute": 1
+        },
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Registry/AgentRegistryTest.php",
@@ -786,7 +1144,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Schema/AiCoreSchemaTest.php",
@@ -796,7 +1160,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Voice/DictationFlowTest.php",
@@ -806,7 +1176,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references content, identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/AiCore/Voice/DisclosureCadenceTest.php",
@@ -816,7 +1192,13 @@
       "service": "ai",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_ai"
+      }
     },
     {
       "file": "tests/Feature/Analytics/ParentDigestTest.php",
@@ -856,7 +1238,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, identity, notifications, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Gate/support.php",
@@ -876,7 +1264,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Grants/support.php",
@@ -896,7 +1290,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 1,
+        "failed": 1,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 1
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv02_AppendOnlyChainTest.php",
@@ -906,7 +1309,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 3
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv06_46_SingleConsumePerRunTest.php",
@@ -916,7 +1328,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv41_ConsumeInCompletionTransactionTest.php",
@@ -926,7 +1344,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv45_EntitlementRecheckPortTest.php",
@@ -936,7 +1360,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv47_GrantBurnsFirstTest.php",
@@ -946,7 +1376,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv48_BalanceGateTest.php",
@@ -956,7 +1392,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv49_ResetIdempotencyTest.php",
@@ -966,7 +1408,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv50_NoAutoOverageTest.php",
@@ -976,7 +1424,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 2
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv51_PostpaidRulesTest.php",
@@ -986,7 +1443,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv52_ManualEntryAuthorityTest.php",
@@ -996,7 +1459,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv53_OneWayRepairTest.php",
@@ -1006,7 +1475,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 3
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/Inv78_PayingContextTest.php",
@@ -1016,7 +1494,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/LifecycleRegistryCoverageTest.php",
@@ -1026,7 +1510,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/RefundEntryRuleTest.php",
@@ -1036,7 +1526,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/WebhookIdempotencyTest.php",
@@ -1046,7 +1542,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Invariants/support.php",
@@ -1076,7 +1578,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Ledger/LedgerCheckpointTest.php",
@@ -1086,7 +1594,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 3,
+        "failed": 3,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 3
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Ledger/LedgerConcurrencyTest.php",
@@ -1096,7 +1613,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, root:tests classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Ledger/LedgerConsumeAtomicityTest.php",
@@ -1106,7 +1629,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Ledger/LedgerSeqBackfillTest.php",
@@ -1116,7 +1645,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 2
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Ledger/support.php",
@@ -1136,7 +1674,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Payments/support.php",
@@ -1156,7 +1700,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Reconciliation/ChainReconciliationTest.php",
@@ -1166,7 +1716,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references ai, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Schema/BillingSchemaTest.php",
@@ -1176,7 +1732,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Webhooks/Fixtures/webhook-process-worker.php",
@@ -1196,7 +1758,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Webhooks/WebhooksTest.php",
@@ -1206,7 +1774,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Billing/Webhooks/support.php",
@@ -1936,7 +2510,13 @@
       "service": "files",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government, platform, root:database, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_files"
+      }
     },
     {
       "file": "tests/Feature/Files/ClubVettingAttachmentsTest.php",
@@ -1946,7 +2526,13 @@
       "service": "files",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references academy, identity, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_files"
+      }
     },
     {
       "file": "tests/Feature/Files/FilesTest.php",
@@ -1956,7 +2542,13 @@
       "service": "files",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_files"
+      }
     },
     {
       "file": "tests/Feature/Files/Invariants/FilesDetectorsTest.php",
@@ -1966,7 +2558,13 @@
       "service": "files",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_files"
+      }
     },
     {
       "file": "tests/Feature/Government/AggregateSuppressionTest.php",
@@ -2136,7 +2734,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Identity/CanonicalAccountConcurrencyTest.php",
@@ -2146,7 +2750,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Identity/CanonicalAccountTest.php",
@@ -2156,7 +2766,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Identity/Fixtures/canonical-account-worker.php",
@@ -2176,7 +2792,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Identity/PrivacyReviewFixtures.php",
@@ -2196,7 +2818,13 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references root:database, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Identity/StudentAgeBoundaryTest.php",
@@ -2206,7 +2834,16 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 4,
+        "failed": 4,
+        "causes": {
+          "missing_foreign_table:org_schools": 4
+        },
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Identity/UserSchemaTest.php",
@@ -2216,7 +2853,16 @@
       "service": "identity",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 1,
+        "causes": {
+          "assertion_or_other:it uses the Identity user model for the default auth providerFailed asserting that two strings are identical.": 1
+        },
+        "run_id": "a24_540351_identity"
+      }
     },
     {
       "file": "tests/Feature/Journal/Attendance/AttendanceTest.php",
@@ -2456,7 +3102,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/AuthorPayoutConcurrencyTest.php",
@@ -2466,7 +3118,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/AuthorPayoutTest.php",
@@ -2476,7 +3134,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/AuthorVerificationTest.php",
@@ -2486,7 +3150,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 2
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Fixtures/author-payout-worker.php",
@@ -2506,7 +3179,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "foreign_class_via_support_file:Platform\\Database\\Seeders\\SetScopeLevelsSeeder": 2
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Invariants/Inv101LiveSafetyTest.php",
@@ -2516,7 +3198,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Invariants/Inv102AccessSurvivesTest.php",
@@ -2526,7 +3214,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Invariants/Inv97NoSchoolScopeTest.php",
@@ -2536,7 +3230,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Invariants/Inv98AdultBuyerTest.php",
@@ -2546,7 +3246,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Invariants/Inv99AppendOnlyMoneyTest.php",
@@ -2556,7 +3262,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/Invariants/LifecycleRegistryCoverageTest.php",
@@ -2566,7 +3278,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references files, identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/ListingModerationTest.php",
@@ -2576,7 +3294,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references moderation, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/LiveRecordingRetentionTest.php",
@@ -2586,7 +3310,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references files, identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/LiveSessionGuardTest.php",
@@ -2596,7 +3326,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references files, identity, moderation, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/MarketplaceAcceptanceTest.php",
@@ -2606,7 +3342,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references files, identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/MarketplaceSchemaTest.php",
@@ -2616,7 +3358,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 8,
+        "failed": 8,
+        "causes": {
+          "capability_unavailable:commerce.migrations.execute": 8
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/PlatformEconomyComplianceTest.php",
@@ -2626,7 +3377,16 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "capability_unavailable:commerce.platform.settings_port.put": 2
+        },
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/PurchaseGuardTest.php",
@@ -2636,7 +3396,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/TransferAccessRetentionTest.php",
@@ -2646,7 +3412,13 @@
       "service": "commerce",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, notifications, root:database, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_commerce"
+      }
     },
     {
       "file": "tests/Feature/Marketplace/live-helpers.php",
@@ -2796,7 +3568,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/Fsm21AppealTest.php",
@@ -2806,7 +3584,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/Fsm21ComplaintTest.php",
@@ -2816,7 +3600,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/Fsm21SanctionTest.php",
@@ -2826,7 +3616,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/HeldQueueTest.php",
@@ -2836,7 +3632,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/NoAutoEscalationTest.php",
@@ -2846,7 +3648,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/NotificationRoutingTest.php",
@@ -2856,7 +3664,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, notifications, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/PendingSnapshotAccessTest.php",
@@ -2866,7 +3680,13 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Moderation/PrescreenMappingTest.php",
@@ -2876,7 +3696,16 @@
       "service": "moderation",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 14,
+        "failed": 14,
+        "causes": {
+          "capability_unavailable:moderation.migrations.execute": 14
+        },
+        "run_id": "a24_540351_moderation"
+      }
     },
     {
       "file": "tests/Feature/Notifications/CategoryRegistryTest.php",
@@ -2886,7 +3715,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/ClubVettingRoutingTest.php",
@@ -2896,7 +3731,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references academy, identity, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/Digest/DigestWindowTest.php",
@@ -2906,7 +3747,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/DigestConcurrencyTest.php",
@@ -2916,7 +3763,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/DurableDeliveryTest.php",
@@ -2926,7 +3779,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/EnrollmentAcceptanceTest.php",
@@ -2936,7 +3795,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, public, root:database, root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/Fixtures/digest-worker.php",
@@ -2966,7 +3831,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government, identity, platform classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/Invariants/Inv54CrisisFloorTest.php",
@@ -2976,7 +3847,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/NotificationsTest.php",
@@ -2986,7 +3863,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php",
@@ -2996,7 +3879,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, root:tests classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Notifications/Routing/TransferConsumerContractTest.php",
@@ -3006,7 +3895,13 @@
       "service": "notifications",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, platform, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_notifications"
+      }
     },
     {
       "file": "tests/Feature/Platform/CreationTransitionTest.php",
@@ -3016,7 +3911,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/Erasure/ErasureTest.php",
@@ -3026,7 +3927,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references files, government, identity, notifications, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/Events/DomainEventsTest.php",
@@ -3036,7 +3943,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/Events/EventRegistryIntegrityTest.php",
@@ -3046,7 +3959,16 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "failed",
+        "tests": 2,
+        "failed": 2,
+        "causes": {
+          "root_path_assumption (base_path is apps/<s>)": 2
+        },
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/Events/concurrency-worker.php",
@@ -3086,7 +4008,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references files, identity, notifications, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/PlatformCoreTest.php",
@@ -3096,7 +4024,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/Retention/Fixtures/retention-worker.php",
@@ -3116,7 +4050,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references community, files, government, identity, notifications, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/SettingsConcurrencyTest.php",
@@ -3126,7 +4066,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/SettingsHierarchyTest.php",
@@ -3136,7 +4082,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references government, identity, root:database, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/SettingsMigrationTest.php",
@@ -3146,7 +4098,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references root:tests, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/SettingsSeedTest.php",
@@ -3156,7 +4114,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references root:database classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/Platform/Tenancy/TenantSqlGuardMetadataTest.php",
@@ -3166,7 +4130,13 @@
       "service": "platform",
       "status": "moved",
       "verified": false,
-      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1"
+      "note": "moved in A2.2 from root tests/; not run (root harness unbootable since P0); green run in A4.1",
+      "a2_4_app_context": {
+        "status": "blocked",
+        "reason": "foreign test dependency (references identity, school classes/fixtures); excluded from app-context run",
+        "unblock": "A4.1 (tests rewritten against ports/doubles) / owner capability",
+        "run_id": "a24_540351_platform"
+      }
     },
     {
       "file": "tests/Feature/SchoolOrg/ClassGroupMembershipConcurrencyTest.php",

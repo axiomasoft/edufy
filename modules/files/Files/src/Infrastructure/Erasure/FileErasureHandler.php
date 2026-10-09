@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Erasure;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\Capabilities;
 use Files\Domain\Models\File;
 use Files\Infrastructure\Lifecycle\FileRetentionLock;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\DataLifecycleRegistry;
+use Files\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Support\ModelSnapshot;
@@ -24,7 +24,7 @@ final readonly class FileErasureHandler implements ErasureHandler
 
     private Factory $storage;
 
-    public function __construct(private CompositionManifest $manifest)
+    public function __construct(private Capabilities $manifest)
     {
         $this->manifest->requireCapability('files.erasure.coordinator');
         $this->registry = app(DataLifecycleRegistry::class);

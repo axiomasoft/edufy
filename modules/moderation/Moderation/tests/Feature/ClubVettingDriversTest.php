@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Contingent\Contracts\SanctionGate;
-use Contingent\Contracts\TeachingSanctionReader;
-use Identity\Contracts\PlatformModerationReader;
+use Moderation\Application\Ports\School\SanctionGate;
+use Moderation\Application\Ports\School\TeachingSanctionReader;
+use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Domain\Enums\SanctionKind;

@@ -8,7 +8,7 @@ use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 
 final readonly class ResolveStartMode
 {
@@ -43,7 +43,7 @@ final readonly class ResolveStartMode
     private function requestedVariant(string $schoolId): RealtimeMediaMode
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.media.resolvestartmode.requestedVariant');
-        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
             key: 'realtime_tutor.default_variant',
             scopeIds: ['school' => $schoolId],
         );

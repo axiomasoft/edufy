@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Composition;
 
-use App\Runtime\CapabilityUnavailable;
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Capabilities;
 use Closure;
 use ReflectionClass;
 use ReflectionFunction;
@@ -15,7 +15,7 @@ final readonly class AttachmentOwnerAdmission
 {
     public const string CAPABILITY = 'files.attachments.owner-contract';
 
-    public function __construct(private CompositionManifest $manifest) {}
+    public function __construct(private Capabilities $manifest) {}
 
     public function assertType(string $attachableType): void
     {

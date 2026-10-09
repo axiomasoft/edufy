@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Models\KnowledgeMapEntry;
-use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +15,7 @@ return new class extends Migration
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->foreignUuid('kb_topic_id')
                 ->nullable()
-                ->constrained(table: (new KbTopic)->getTable())
+                ->constrained(table: 'kb_topics')
                 ->nullOnDelete();
         });
     }

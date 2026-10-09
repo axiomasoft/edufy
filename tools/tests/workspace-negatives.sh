@@ -13,10 +13,11 @@ copy() {
   local d="$TMP/ws"; rm -rf "$d"; mkdir -p "$d"
   (cd "$ROOT" && find apps -maxdepth 2 \( -name composer.json -o -name composer.lock -o -name service.json \) -print0 \
       | xargs -0 -I{} cp --parents {} "$d"/ \
+    && find apps -path 'apps/*/bootstrap/catalog/*.json' -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && find modules -mindepth 3 -maxdepth 3 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && find packages -mindepth 2 -maxdepth 2 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && cp -r --parents packages/kernel/src packages/runtime/src packages/testing/src "$d"/ \
-    && cp --parents architecture/manifests/private-packages.json architecture/manifests/profiles.json architecture/manifests/modules.json "$d"/ \
+    && cp --parents architecture/manifests/private-packages.json architecture/manifests/profiles.json architecture/manifests/modules.json architecture/manifests/capabilities.json architecture/manifests/data-ownership.json "$d"/ \
     && { [ -f architecture/manifests/version-exceptions.json ] && cp --parents architecture/manifests/version-exceptions.json "$d"/ || true; } \
     && find .private -path '*/packages/core/composer.json' -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && cp -r --parents tools/bin "$d"/)

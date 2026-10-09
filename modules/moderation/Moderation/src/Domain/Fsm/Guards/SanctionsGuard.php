@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Domain\Fsm\Guards;
 
-use Contingent\Domain\Models\SchoolStaff;
+use Moderation\Application\Ports\School\SchoolStaffDirectory;
 use Illuminate\Support\Carbon;
 use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\SanctionKind;
@@ -12,7 +12,7 @@ use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\SettingsPort;
+use Moderation\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class SanctionsGuard
@@ -29,7 +29,7 @@ final readonly class SanctionsGuard
         $targetId = $payload['reportable_id'] ?? null;
 
         return is_string($targetId)
-            && SchoolStaff::query()->where('user_id', $targetId)->exists();
+            && app(SchoolStaffDirectory::class)->isStaff(userId: $targetId);
     }
 
     /** @param array<string, mixed> $payload */
@@ -75,7 +75,7 @@ final readonly class SanctionsGuard
         if (Appeal::query()->where('sanction_id', $sanctionId)->exists()) {
             return false;
         }
-        $windowDays = ModelSnapshot::intFromScalar(\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'mod.teacher_appeal_window_days'));
+        $windowDays = ModelSnapshot::intFromScalar(\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Moderation\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'mod.teacher_appeal_window_days'));
         $deadline = $sanction->starts_at->addDays($windowDays);
 
         return now('UTC')->lessThanOrEqualTo($deadline);

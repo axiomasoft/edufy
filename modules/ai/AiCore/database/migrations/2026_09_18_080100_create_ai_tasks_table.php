@@ -9,7 +9,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -20,7 +19,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('agent_id')->constrained(table: (new AiAgent)->getTable())->restrictOnDelete();
             $table->string('agent_code', 50);
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
             $table->uuid('credit_account_id')->nullable();
             $table->foreignUuid('initiated_by')->nullable()->constrained(table: 'users')->nullOnDelete();
             $table->foreignUuid('student_id')->nullable()->constrained(table: 'users')->nullOnDelete();

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service academy)",
+  "capabilities": {
+    "academy.business": {
+      "available": false,
+      "owner": "academy",
+      "reason": "Owner business protocols and integration acceptance pending"
+    },
+    "academy.detectors.run": {
+      "available": false,
+      "owner": "academy",
+      "reason": "B2/C1 aggregate detector boundary pending"
+    },
+    "academy.migrations.cross_owner_fk": {
+      "available": false,
+      "owner": "academy",
+      "reason": "A3 cross owner schema reconstruction pending"
+    },
+    "academy.queue.delivery": {
+      "available": false,
+      "owner": "academy",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "academy.view.render": {
+      "available": false,
+      "owner": "academy",
+      "reason": "compiled_view_seal_pending"
+    },
+    "notifications.recipients.academy_audience": {
+      "available": false,
+      "owner": "academy",
+      "reason": "C3/B5 club vetting producer audience contract pending."
+    }
+  }
+}

@@ -70,7 +70,6 @@ use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
-use App\Runtime\RuntimeSelection;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
@@ -82,6 +81,7 @@ final class BillingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/billing.php', key: 'billing');
 
@@ -157,7 +157,7 @@ final class BillingServiceProvider extends ServiceProvider
             ),
         );
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+        if ($this->app->runningInConsole()) {
             $this->commands([
                 WriteBalanceCheckpointsCommand::class,
                 BackfillLedgerSeqCommand::class,
@@ -170,15 +170,14 @@ final class BillingServiceProvider extends ServiceProvider
                 RunBillingDetectorsCommand::class,
             ]);
         }
-        if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
-            $schedule = $this->app->make(Schedule::class);
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('billing:checkpoints')->daily()->withoutOverlapping();
             $schedule->command('billing:reconcile:chain')->dailyAt('02:30')->withoutOverlapping();
             $schedule->command('billing:reservations:escalate')->everyFiveMinutes()->withoutOverlapping();
             $schedule->command('billing:grants:reset')->monthlyOn(dayOfMonth: 1, time: '00:05')->withoutOverlapping();
             $schedule->command('billing:invoices:sweep-overdue')->daily()->withoutOverlapping();
             $schedule->command('billing:webhooks:process')->everyMinute()->withoutOverlapping();
-        }
+        });
         $registry = $this->app->make(LifecycleRegistrar::class);
         $registry->registerErasure(
             contour: 'bil_ledger',
@@ -194,12 +193,20 @@ final class BillingServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(\Billing\Application\Ports\Platform\SettingsPort::class, \Billing\Infrastructure\Unavailable\PlatformSettingsPort::class);
+        $this->app->bind(\Billing\Application\Ports\Platform\DataLifecycleRegistry::class, \Billing\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
+        $this->app->bind(\Billing\Application\Ports\Notifications\CategoryRegistry::class, \Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
     }
 }

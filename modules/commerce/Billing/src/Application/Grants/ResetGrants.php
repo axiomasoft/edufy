@@ -14,7 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
 
@@ -43,7 +43,7 @@ final readonly class ResetGrants
     {
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.grants.resetgrants.execute');
         return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($periodKey): int {
-            $purchasedExpiryMonths = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.purchased_expiry_months'));
+            $purchasedExpiryMonths = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.purchased_expiry_months'));
             if ($purchasedExpiryMonths > 0) {
                 throw new GrantsEscalationException(reason: 'billing.purchased_expiry_months_unsupported');
             }
@@ -82,8 +82,8 @@ final readonly class ResetGrants
                     ): void {
                         $locked = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->lock, \Billing\Infrastructure\Ledger\AccountRowLock::class)->lock(accountId: $account->id);
                         $rollover = ModelSnapshot::stringValue($schoolId === null
-                            ? \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.grant_rollover')
-                            : \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
+                            ? \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.grant_rollover')
+                            : \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(
                                 key: 'billing.grant_rollover',
                                 scopeIds: ['school' => $schoolId],
                             ));

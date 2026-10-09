@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Notifications\Tests\Feature;
 
-use Clubs\Contracts\ClubVettingAudienceReader;
+use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
 use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Contingent\Domain\Models\SchoolStaff;
-use Identity\Contracts\ParentRelationshipReader;
+use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 use Identity\Contracts\PlatformModerationReader;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

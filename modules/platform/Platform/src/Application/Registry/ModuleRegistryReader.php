@@ -38,7 +38,11 @@ final class ModuleRegistryReader implements ModuleCatalog
 
     public static function fromProjectMap(): self
     {
-        return self::fromJsonFile(base_path('architecture/manifests/modules.json'));
+        // apps/<service>: the service's own catalog slice (tools/bin/workspace manifest --write);
+        // legacy workspace root: the workspace-wide manifest.
+        $app = base_path('bootstrap/catalog/modules.json');
+
+        return self::fromJsonFile(is_file($app) ? $app : base_path('architecture/manifests/modules.json'));
     }
 
     public static function fromJsonFile(string $path): self

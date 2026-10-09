@@ -20,9 +20,9 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Platform\Contracts\SettingsPort;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Platform\Support\ResolvedSetting;
+use Billing\Application\Ports\Platform\ResolvedSetting;
 
 final readonly class AppendEntry
 {
@@ -57,7 +57,7 @@ final readonly class AppendEntry
 
         $account = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->lock, \Billing\Infrastructure\Ledger\AccountRowLock::class)->lock(accountId: $draft->accountId);
         $maxRetries = ResolvedSetting::int(
-            value: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.ledger_write_max_retries'),
+            value: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.ledger_write_max_retries'),
             key: 'billing.ledger_write_max_retries',
         );
         $attempt = 0;

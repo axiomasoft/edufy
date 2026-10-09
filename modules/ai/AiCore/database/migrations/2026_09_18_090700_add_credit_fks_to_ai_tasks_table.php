@@ -3,8 +3,6 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Models\AiTask;
-use Billing\Domain\Models\CreditAccount;
-use Billing\Domain\Models\CreditEntry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +14,8 @@ return new class extends Migration
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $tasks = (new AiTask)->getTable();
-        $accounts = (new CreditAccount)->getTable();
-        $entries = (new CreditEntry)->getTable();
+        $accounts = 'bil_credit_accounts';
+        $entries = 'bil_credit_entries';
 
         if (! Schema::hasColumn($tasks, 'credit_entry_id')) {
             Schema::table($tasks, function (Blueprint $table): void {

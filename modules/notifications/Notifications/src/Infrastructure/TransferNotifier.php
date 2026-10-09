@@ -6,7 +6,7 @@ namespace Notifications\Infrastructure;
 
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
-use Contingent\Contracts\TransferNotifier as TransferNotifierPort;
+use Notifications\Application\Ports\School\TransferNotifier as TransferNotifierPort;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Notifications\Contracts\NotificationBus;

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Lifecycle;
 
 use Carbon\CarbonImmutable;
-use Identity\Application\Users\UserRecordWriter;
+use Marketplace\Application\Ports\Identity\ErasureTombstones;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Platform\Contracts\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
@@ -59,7 +59,7 @@ final readonly class PurchaseRetentionPolicy implements RetentionPolicy
 
 final readonly class PurchaseErasureHandler implements ErasureHandler
 {
-    public function __construct(private UserRecordWriter|false|null $users = null) {}
+    public function __construct(private ErasureTombstones|false|null $users = null) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
@@ -103,6 +103,6 @@ final readonly class PurchaseErasureHandler implements ErasureHandler
     private function ensureTombstone(string $tombstoneId): void
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone');
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->users, \Identity\Application\Users\UserRecordWriter::class)->ensureErasureTombstone($tombstoneId);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->users, ErasureTombstones::class)->ensureErasureTombstone($tombstoneId);
     }
 }

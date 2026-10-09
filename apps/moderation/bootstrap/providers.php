@@ -6,6 +6,5 @@ declare(strict_types=1);
 // order: chassis, pinned third-party, modules in service.json order. Edufy\Runtime\RuntimeServiceProvider is added by Service::configure().
 return [
     Edufy\Kernel\KernelServiceProvider::class,
-    AzGuard\AzGuardServiceProvider::class,
     Moderation\ModerationServiceProvider::class,
 ];

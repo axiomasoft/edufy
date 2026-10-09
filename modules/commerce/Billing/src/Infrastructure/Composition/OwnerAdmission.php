@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Composition;
 
-use App\Runtime\CapabilityUnavailable;
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 
 final class OwnerAdmission
 {
     public static function require(string $capability): void
     {
-        if (! app()->bound(CompositionManifest::class)) {
-            throw new CapabilityUnavailable($capability, 'commerce', 'runtime_selection_missing');
-        }
-        app(CompositionManifest::class)->requireCapability($capability);
+        ServiceCatalog::requireCapability($capability, 'commerce');
     }
 
     public static function resolve(object|false|null $dependency, string $contract): object

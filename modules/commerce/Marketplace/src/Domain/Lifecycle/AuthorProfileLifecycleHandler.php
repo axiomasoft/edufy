@@ -6,10 +6,10 @@ namespace Marketplace\Domain\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
-use Platform\Contracts\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
-use Platform\Contracts\RetentionDays;
+use Marketplace\Application\Ports\Platform\RetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
@@ -59,7 +59,7 @@ final readonly class AuthorProfileRetentionPolicy implements RetentionPolicy
     public function purge(CarbonImmutable $at): RetentionResult
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.authorprofileretentionpolicy.purge');
-        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
+        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Marketplace\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey());
         if ($days <= 0) {
             return new RetentionResult;
         }

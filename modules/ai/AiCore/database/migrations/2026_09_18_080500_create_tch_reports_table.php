@@ -9,7 +9,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -18,7 +17,7 @@ return new class extends Migration
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->constrained(table: (new School)->getTable())->restrictOnDelete();
+            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('author_id')->constrained(table: 'users')->restrictOnDelete();
             $table->string('kind', 20);
             $table->foreignUuid('class_id')->nullable()->constrained(table: 'org_classes')->nullOnDelete();

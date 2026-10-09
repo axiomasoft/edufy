@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\ErasureReviewSource;
+use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConsentRevocationHandler
@@ -21,20 +21,20 @@ final readonly class ConsentRevocationHandler
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.consentrevocationhandler.assertProfileUpdatesAllowed');
         if ($schoolId !== null) {
             \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
-            if (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->erasure, \Platform\Contracts\ErasureReviewSource::class)->requests(studentId: $studentId) !== []) {
+            if (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->erasure, \AiCore\Application\Ports\Platform\ErasureReviewSource::class)->requests(studentId: $studentId) !== []) {
                 throw ValidationException::withMessages(['consent' => 'AI artifact writes are blocked by erasure.']);
             }
-            $schoolConsent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(studentId: $studentId, type: self::CONSENT_TYPE,
+            $schoolConsent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \AiCore\Application\Ports\Identity\ConsentService::class)->current(studentId: $studentId, type: self::CONSENT_TYPE,
                 scope: ConsentScope::School, schoolId: $schoolId);
             if ($schoolConsent !== null && ! $schoolConsent->granted) {
                 throw ValidationException::withMessages(['consent' => 'School AI behavior consent revoked.']);
             }
         }
         \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: function () use ($studentId): void {
-            if (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->erasure, \Platform\Contracts\ErasureReviewSource::class)->requests(studentId: $studentId) !== []) {
+            if (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->erasure, \AiCore\Application\Ports\Platform\ErasureReviewSource::class)->requests(studentId: $studentId) !== []) {
                 throw ValidationException::withMessages(['consent' => 'AI artifact writes are blocked by erasure.']);
             }
-            $current = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
+            $current = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \AiCore\Application\Ports\Identity\ConsentService::class)->current(
                 studentId: $studentId,
                 type: self::CONSENT_TYPE,
                 scope: ConsentScope::Platform,

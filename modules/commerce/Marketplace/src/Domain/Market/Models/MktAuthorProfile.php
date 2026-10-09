@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Models;
 
 use Carbon\CarbonImmutable;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,13 +56,6 @@ final class MktAuthorProfile extends Model
             'tax_status' => MktAuthorTaxStatus::class,
             'tax_status_verified_at' => 'immutable_datetime',
         ];
-    }
-
-    /** @return BelongsTo<User, $this> */
-    public function user(): BelongsTo
-    {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktauthorprofile.user');
-        return $this->belongsTo(related: User::class);
     }
 
     /** @return HasMany<MktListing, $this> */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports;
 
-use Contingent\Contracts\TeachingSanctionReader;
+use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 
 final readonly class TeachingSanctionReaderAdapter implements TeachingSanctionReader

@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Database\Factories;
 
+use Illuminate\Support\Str;
 use AiCore\Domain\Models\KnowledgeMapEntry;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use SchoolOrg\Domain\Models\Discipline;
 
 /** @extends Factory<KnowledgeMapEntry> */
 final class KnowledgeMapEntryFactory extends Factory
@@ -17,8 +16,8 @@ final class KnowledgeMapEntryFactory extends Factory
     public function definition(): array
     {
         return [
-            'student_id' => User::factory(),
-            'discipline_id' => Discipline::factory(),
+            'student_id' => (string) Str::uuid7(),
+            'discipline_id' => (string) Str::uuid7(),
             'topic' => fake()->unique()->words(asText: true),
             'subtopic' => null,
             'mastery' => fake()->randomFloat(nbMaxDecimals: 2, min: 0, max: 1),

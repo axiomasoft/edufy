@@ -6,10 +6,10 @@ namespace AiCore\Policies;
 
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Models\AiCrisisEvent;
-use Identity\Contracts\CrisisStakeholderReader;
-use Identity\Contracts\SchoolMembershipReader;
+use AiCore\Application\Ports\Identity\CrisisStakeholderReader;
+use AiCore\Application\Ports\Identity\SchoolMembershipReader;
 use InvalidArgumentException;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
 
@@ -54,24 +54,24 @@ final readonly class CrisisEventPolicy
             return false;
         }
 
-        $studentFacts = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->inSchool(userId: (string) $event->student_id, schoolId: $schoolId);
+        $studentFacts = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \AiCore\Application\Ports\Identity\SchoolMembershipReader::class)->inSchool(userId: (string) $event->student_id, schoolId: $schoolId);
         if (! $studentFacts->student) {
             return false;
         }
 
-        $actorFacts = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->inSchool(userId: $actorId, schoolId: $schoolId);
+        $actorFacts = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \AiCore\Application\Ports\Identity\SchoolMembershipReader::class)->inSchool(userId: $actorId, schoolId: $schoolId);
         if (in_array('director', $actorFacts->positions, true) || in_array('admin', $actorFacts->positions, true)) {
             return true;
         }
 
-        $roles = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'ntf.crisis_recipient_roles');
+        $roles = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'ntf.crisis_recipient_roles');
         if (! is_array($roles) || $roles === []) {
             throw new InvalidArgumentException('ntf.crisis_recipient_roles должен содержать непустой список ролей.');
         }
 
         return in_array(
             $actorId,
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->stakeholders, \Identity\Contracts\CrisisStakeholderReader::class)->recipientUserIds(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->stakeholders, \AiCore\Application\Ports\Identity\CrisisStakeholderReader::class)->recipientUserIds(
                 studentId: (string) $event->student_id,
                 roles: ModelSnapshot::stringList(array_values($roles)),
             ),

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Application\Onboarding;
 
-use App\Runtime\CompositionManifest;
+use Edufy\Runtime\ServiceCatalog;
 use Closure;
 use Identity\Contracts\OnboardingChannel;
 use Identity\Contracts\OnboardingDecision;
@@ -12,7 +12,7 @@ use Identity\Contracts\SchoolOnboardingService;
 use Identity\Domain\Models\ParentLink;
 use InvalidArgumentException;
 use LogicException;
-use Platform\Contracts\SettingsPort;
+use Identity\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SettingsSchoolOnboardingService implements SchoolOnboardingService
@@ -25,7 +25,7 @@ final readonly class SettingsSchoolOnboardingService implements SchoolOnboarding
 
     public function choosePath(string $schoolId, OnboardingChannel $channel): OnboardingDecision
     {
-        app(CompositionManifest::class)->requireCapability('identity.school_onboarding');
+        ServiceCatalog::requireCapability('identity.school_onboarding');
 
         $this->tenant()->assertSchool($schoolId);
         $mode = $this->settings()->resolve(key: 'idt.child_account_creation_mode', scopeIds: ['school' => $schoolId]);
@@ -55,7 +55,7 @@ final readonly class SettingsSchoolOnboardingService implements SchoolOnboarding
 
     public function linkParent(string $schoolId, string $parentId, string $studentId): OnboardingDecision
     {
-        app(CompositionManifest::class)->requireCapability('identity.school_onboarding');
+        ServiceCatalog::requireCapability('identity.school_onboarding');
 
         $decision = $this->choosePath(schoolId: $schoolId, channel: OnboardingChannel::ParentSelfService);
 

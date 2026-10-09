@@ -7,7 +7,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\Discipline;
 
 return new class extends Migration
 {
@@ -17,7 +16,7 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
-            $table->foreignUuid('discipline_id')->constrained(table: (new Discipline)->getTable())->cascadeOnDelete();
+            $table->foreignUuid('discipline_id')->constrained(table: 'edu_disciplines')->cascadeOnDelete();
             $table->string('topic', 100);
             $table->string('subtopic', 100)->nullable();
             $table->float('mastery')->default(0);

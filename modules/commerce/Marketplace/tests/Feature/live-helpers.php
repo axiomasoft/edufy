@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Identity\Contracts\ConsentRequest;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
-use Identity\Domain\Enums\ConsentType;
+use Marketplace\Application\Ports\Identity\ConsentRequest;
+use Marketplace\Application\Ports\Identity\ConsentScope;
+use Marketplace\Application\Ports\Identity\ConsentService;
+use Marketplace\Application\Ports\Identity\ConsentType;
 use Identity\Domain\Models\User;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Domain\Live\Actions\ScheduleLiveSession;

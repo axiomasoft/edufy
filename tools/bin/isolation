@@ -152,7 +152,11 @@ foreach ($service['modules'] as $module) {
     }
     $relocated['config']['vendor-dir'] = $app.'/vendor';
     writeJson($tmp.'/composer.json', $relocated);
+    // The module's own classes are scanned from its app-vendor copy, which the analyser attributes to the
+    // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
+    file_put_contents($tmp.'/config.php', "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())->ignoreErrorsOnPackage(".var_export($m['name'], true).", [ErrorType::SHADOW_DEPENDENCY]);\n");
     $cmd = 'php -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
+        .' --config='.escapeshellarg($tmp.'/config.php')
         .' --format=junit 2>'.escapeshellarg($tmp.'/stderr.txt');
     exec($cmd, $lines2, $code2);
     $xml = implode("\n", $lines2);

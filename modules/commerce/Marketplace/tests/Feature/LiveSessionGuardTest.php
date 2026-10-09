@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Files\Domain\Models\File;
-use Identity\Contracts\ConsentService;
-use Identity\Domain\Enums\ConsentType;
+use Marketplace\Application\Ports\Identity\ConsentService;
+use Marketplace\Application\Ports\Identity\ConsentType;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;

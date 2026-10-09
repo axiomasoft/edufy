@@ -11,7 +11,6 @@ use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\ReportableType;
-use SchoolOrg\Domain\Models\School;
 
 return new class extends Migration
 {
@@ -20,7 +19,7 @@ return new class extends Migration
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: (new School)->getTable())->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
             $table->foreignUuid('reporter_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
             $table->string('reportable_type', 60);
             $table->uuid('reportable_id')->nullable();

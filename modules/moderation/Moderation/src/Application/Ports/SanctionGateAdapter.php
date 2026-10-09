@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports;
 
-use Contingent\Contracts\SanctionGate;
+use Moderation\Application\Ports\School\SanctionGate;
 use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 
 final readonly class SanctionGateAdapter implements SanctionGate

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Infrastructure\Lifecycle\MktLiveRecordingRetentionPolicy;
-use Platform\Contracts\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 
 final class RecordingRetentionHandler
 {

@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use AiCore\Domain\Models\AiTask;
-use Billing\Contracts\CreditLedgerQuery;
-use Billing\Domain\Models\CreditEntry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Platform\Contracts\DataLifecycleRegistry;
 
 return new class extends Migration
 {
@@ -25,7 +24,7 @@ return new class extends Migration
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $tasks = (new AiTask)->getTable();
-        $entries = (new CreditEntry)->getTable();
+        $entries = 'bil_credit_entries';
         Schema::table($tasks, function (Blueprint $table) use ($entries): void {
             $table->foreignUuid('credit_entry_id')->nullable()->constrained(table: $entries)->restrictOnDelete();
         });

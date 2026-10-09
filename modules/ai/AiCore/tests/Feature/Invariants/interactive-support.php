@@ -8,7 +8,7 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 
 /** @param list<array{name: string, from: string, to: string}> $edges
  * @return list<string> */

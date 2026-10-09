@@ -6,7 +6,7 @@ namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Jobs\SweepIdleSessionsJob;
 use Illuminate\Console\Command;
-use Platform\Contracts\LifecycleSchoolDirectory;
+use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final class SweepAiSessionsCommand extends Command
@@ -19,7 +19,7 @@ final class SweepAiSessionsCommand extends Command
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.sweepaisessionscommand');
         $job = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($job, \AiCore\Application\Jobs\SweepIdleSessionsJob::class);
-        $schools = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($schools, \Platform\Contracts\LifecycleSchoolDirectory::class);
+        $schools = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($schools, \AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::class);
         $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
         $schoolId = $this->argument('schoolId');
         $total = 0;

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Ports;
 
-use AiCore\Contracts\AgentRunner;
-use AiCore\Contracts\AgentRunRequest;
-use AiCore\Domain\Enums\AgentCode;
-use Billing\Contracts\EntitlementPort;
-use Contingent\Contracts\PrescreenPort;
+use Moderation\Application\Ports\Ai\AgentRunner;
+use Moderation\Application\Ports\Ai\AgentRunRequest;
+use Moderation\Application\Ports\Ai\AgentCode;
+use Moderation\Application\Ports\Commerce\EntitlementPort;
+use Moderation\Application\Ports\School\PrescreenPort;
 use Illuminate\Support\Str;
 use Moderation\Application\Prescreen\PrescreenVerdictExtractor;
 use Throwable;
@@ -29,13 +29,13 @@ final readonly class PrescreenPortAdapter implements PrescreenPort
             return ['verdict' => 'hold', 'unconfigured' => true];
         }
 
-        if (! \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Contracts\EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
+        if (! \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Moderation\Application\Ports\Commerce\EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
             return ['verdict' => 'hold', 'unconfigured' => true];
         }
 
         try {
             $input = ['verification' => $verification, 'prompt' => json_encode($verification, JSON_THROW_ON_ERROR)];
-            $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(request: new AgentRunRequest(
+            $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \Moderation\Application\Ports\Ai\AgentRunner::class)->run(request: new AgentRunRequest(
                 agentCode: AgentCode::Moderation->value,
                 schoolId: $schoolId,
                 input: $input,

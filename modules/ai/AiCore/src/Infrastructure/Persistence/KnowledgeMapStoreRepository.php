@@ -7,7 +7,7 @@ namespace AiCore\Infrastructure\Persistence;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
-use Identity\Contracts\ConsentHistory;
+use AiCore\Application\Ports\Identity\ConsentHistory;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
 
@@ -20,7 +20,7 @@ final class KnowledgeMapStoreRepository
     public function upsert(string $studentId, string $disciplineId, KnowledgeRunDelta $delta, ?string $kbTopicId = null): KnowledgeMapEntry
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.knowledgemapstorerepository.upsert');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \Identity\Contracts\ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \AiCore\Application\Ports\Identity\ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
             // Person-level legacy callers have no school origin; scoped callers retain theirs.
             try {
                 $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();

@@ -8,7 +8,7 @@ use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use AiCore\Infrastructure\Lifecycle\CrossBorderNotificationRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrossBorderRecipientRetentionPolicy;
-use Platform\Contracts\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 
 final class ComplianceRetentionHandler
 {

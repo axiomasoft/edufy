@@ -10,7 +10,7 @@ use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
-use Platform\Contracts\SettingsPort;
+use Notifications\Application\Ports\Platform\SettingsPort;
 
 final readonly class ChannelAllowlist
 {
@@ -27,7 +27,7 @@ final readonly class ChannelAllowlist
         }
         NotificationsAdmission::require('notifications.settings.channel');
         $scopeIds = $schoolId === null ? [] : ['school' => $schoolId];
-        $allowlist = NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'ntf.channel_allowlist', scopeIds: $scopeIds);
+        $allowlist = NotificationsAdmission::resolve($this->settings, \Notifications\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'ntf.channel_allowlist', scopeIds: $scopeIds);
 
         if (! is_array($allowlist) || ! isset($allowlist[$category->value]) || ! is_array($allowlist[$category->value])) {
             return in_array($channel, $definition->allowedChannels, true);

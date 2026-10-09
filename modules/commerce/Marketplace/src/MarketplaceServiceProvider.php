@@ -8,7 +8,6 @@ use Billing\Application\Webhooks\WebhookProcessingObserver;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
-use App\Runtime\RuntimeSelection;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Contracts\LiveConferenceProvider;
@@ -45,6 +44,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerUnavailableAdapters();
         $this->app->scoped(abstract: AuthorStanding::class, concrete: AuthorStandingReader::class);
         $this->app->scoped(abstract: MarketplaceSettlement::class, concrete: SettlementStatementReader::class);
         $this->app->scoped(abstract: RecordAuthorPayout::class, concrete: RecordAuthorPayoutAction::class);
@@ -102,12 +102,32 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
+    private function registerUnavailableAdapters(): void
+    {
+        $this->app->bind(\Marketplace\Application\Ports\Platform\DataLifecycleRegistry::class, \Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
+        $this->app->bind(\Marketplace\Application\Ports\Platform\RetentionDays::class, \Marketplace\Infrastructure\Unavailable\PlatformRetentionDays::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\StudentAgeReader::class, \Marketplace\Infrastructure\Unavailable\IdentityStudentAgeReader::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\AccountReader::class, \Marketplace\Infrastructure\Unavailable\IdentityAccountReader::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\CanonicalAccountResolver::class, \Marketplace\Infrastructure\Unavailable\IdentityCanonicalAccountResolver::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\PlatformModerationReader::class, \Marketplace\Infrastructure\Unavailable\IdentityPlatformModerationReader::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\ConsentService::class, \Marketplace\Infrastructure\Unavailable\IdentityConsentService::class);
+        $this->app->bind(\Marketplace\Application\Ports\School\PrescreenPort::class, \Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\ParentRelationshipReader::class, \Marketplace\Infrastructure\Unavailable\IdentityParentRelationshipReader::class);
+        $this->app->bind(\Marketplace\Application\Ports\Platform\SettingsPort::class, \Marketplace\Infrastructure\Unavailable\PlatformSettingsPort::class);
+        $this->app->bind(\Marketplace\Application\Ports\Notifications\CategoryRegistry::class, \Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
+        $this->app->bind(\Marketplace\Application\Ports\Moderation\ListingReportStatus::class, \Marketplace\Infrastructure\Unavailable\ModerationListingReportStatus::class);
+        $this->app->bind(\Marketplace\Application\Ports\Moderation\TeachingSanctionLookup::class, \Marketplace\Infrastructure\Unavailable\ModerationTeachingSanctionLookup::class);
+        $this->app->bind(\Marketplace\Application\Ports\Identity\ErasureTombstones::class, \Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones::class);
+        $this->app->bind(\Marketplace\Application\Ports\Platform\SettingsCatalogSync::class, \Marketplace\Infrastructure\Unavailable\PlatformSettingsCatalogSync::class);
     }
 }

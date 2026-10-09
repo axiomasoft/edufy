@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Database\Factories;
 
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Models\Payment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 /** @extends Factory<Payment> */
 final class PaymentFactory extends Factory
@@ -19,7 +19,7 @@ final class PaymentFactory extends Factory
     public function definition(): array
     {
         return [
-            'customer_type' => (new School)->getMorphClass(),
+            'customer_type' => LegacyMorphTypes::SCHOOL,
             'customer_id' => (string) Str::uuid7(),
             'provider' => PaymentProvider::Yookassa->value,
             'external_id' => fake()->uuid(),

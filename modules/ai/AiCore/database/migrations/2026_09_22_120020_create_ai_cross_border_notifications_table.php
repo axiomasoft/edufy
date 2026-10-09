@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +30,7 @@ return new class extends Migration
             $table->string('verdict', 20);
             $table->date('verdict_at')->nullable();
             $table->text('notes')->nullable();
-            $table->foreignUuid('recorded_by')->constrained(table: (new User)->getTable())->restrictOnDelete();
+            $table->foreignUuid('recorded_by')->constrained(table: 'users')->restrictOnDelete();
             $table->timestamps();
         });
 

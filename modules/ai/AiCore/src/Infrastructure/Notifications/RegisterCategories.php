@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Notifications;
 
-use Notifications\Contracts\CategoryDefinition;
-use Notifications\Contracts\CategoryKey;
-use Notifications\Contracts\CategoryRegistrar;
-use Notifications\Contracts\CategoryRegistry;
-use Notifications\Contracts\NotificationChannel;
+use AiCore\Application\Ports\Notifications\CategoryDefinition;
+use AiCore\Application\Ports\Notifications\CategoryKey;
+use AiCore\Application\Ports\Notifications\CategoryRegistrar;
+use AiCore\Application\Ports\Notifications\CategoryRegistry;
+use AiCore\Application\Ports\Notifications\NotificationChannel;
 
 final readonly class RegisterCategories implements CategoryRegistrar
 {

@@ -1,0 +1,1567 @@
+{
+  "schema_version": 1,
+  "authority": "A1 static ownership target; no database deployment evidence",
+  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "discovery": {
+    "module_migrations": 207,
+    "root_migrations": 2,
+    "package_migrations": 19,
+    "models": 162,
+    "module_models": 147,
+    "excluded_analysis_fixtures": 1,
+    "objects_by_kind": {
+      "absent_table_reference": 2,
+      "constraint": 266,
+      "extension": 1,
+      "function": 15,
+      "partition_family": 3,
+      "sequence": 12,
+      "table": 168,
+      "trigger": 99
+    },
+    "links": 3805,
+    "foreign_keys": 425,
+    "raw_sql_calls": 482,
+    "candidates": 44,
+    "unresolved_candidates": 0,
+    "errors": []
+  },
+  "objects": [
+    {
+      "id": "constraint:gov_contingent_form_okud_domain",
+      "name": "gov_contingent_form_okud_domain",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "line": 23,
+        "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "line": 23,
+          "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:gov_school_contingent_snapshots",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_contingent_form_regulation_domain",
+      "name": "gov_contingent_form_regulation_domain",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "line": 24,
+        "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "line": 24,
+          "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:gov_school_contingent_snapshots",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_contingent_payload_schema_pair",
+      "name": "gov_contingent_payload_schema_pair",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "line": 26,
+        "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "line": 26,
+          "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:gov_school_contingent_snapshots",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_contingent_reporting_year_label_domain",
+      "name": "gov_contingent_reporting_year_label_domain",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+        "line": 25,
+        "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "line": 25,
+          "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:gov_school_contingent_snapshots",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_staff_bounded_verified",
+      "name": "gov_staff_bounded_verified",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 59,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 59,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:idt_ministry_staff",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_stats_k_anonymity",
+      "name": "gov_stats_k_anonymity",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+        "line": 33,
+        "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+          "line": 33,
+          "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:gov_ministry_school_stats_daily",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_verification_approval",
+      "name": "gov_verification_approval",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 48,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 48,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_verification_basis",
+      "name": "gov_verification_basis",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 47,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 47,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:gov_verification_status",
+      "name": "gov_verification_status",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 46,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 46,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:idt_ministry_staff_active_revoked_sync",
+      "name": "idt_ministry_staff_active_revoked_sync",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+        "line": 30,
+        "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+          "line": 30,
+          "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:idt_ministry_staff",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:org_school_ministry_history_no_overlap",
+      "name": "org_school_ministry_history_no_overlap",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+        "line": 34,
+        "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "line": 34,
+          "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "exclude",
+      "parent_object": "table:org_school_ministry_history",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "constraint:org_school_ministry_history_range",
+      "name": "org_school_ministry_history_range",
+      "kind": "constraint",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+        "line": 33,
+        "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "line": 33,
+          "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "constraint_kind": "check",
+      "parent_object": "table:org_school_ministry_history",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:gov_staff_preserve_history",
+      "name": "gov_staff_preserve_history",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 61,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 61,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:gov_staff_require_approved",
+      "name": "gov_staff_require_approved",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 70,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 70,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:gov_verification_preserve_basis",
+      "name": "gov_verification_preserve_basis",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 80,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 80,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:gov_ministry_school_stats_daily",
+      "name": "gov_ministry_school_stats_daily",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+        "line": 17,
+        "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+          "line": 17,
+          "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+          "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920"
+        },
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
+          "sha256": "a7f0202ac35d0ddb770feae6a078a8fb480d277e1ad9eb8a3e8c3df6e7848b3c"
+        }
+      ],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\GovMinistrySchoolStatsDaily",
+          "path": "Modules/Government/src/Domain/Models/GovMinistrySchoolStatsDaily.php",
+          "line": 28,
+          "sha256": "3d825928b7a719dbad05f0ad85297a6ae79d892e29adcbadf73955e5cd0c5f3f"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:gov_school_contingent_snapshots",
+      "name": "gov_school_contingent_snapshots",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+        "line": 17,
+        "sha256": "bedd73eaccea66ae8bff597d848021d91cd9c4c91c0d4150d43cd83dd317b359"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+          "line": 17,
+          "sha256": "bedd73eaccea66ae8bff597d848021d91cd9c4c91c0d4150d43cd83dd317b359"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+          "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f"
+        },
+        {
+          "path": "Modules/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php",
+          "sha256": "2fa4edf0d5150bb626686cb65c48ddf922282100796010d3bf2b30eb911bf7d2"
+        }
+      ],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\GovSchoolContingentSnapshot",
+          "path": "Modules/Government/src/Domain/Models/GovSchoolContingentSnapshot.php",
+          "line": 41,
+          "sha256": "c3e8c54b1dcf208b86382073b2b99168199bceda7c84663609d382b06e48a984"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_ministry_staff",
+      "name": "idt_ministry_staff",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+        "line": 17,
+        "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+          "line": 17,
+          "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+          "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598"
+        },
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\MinistryStaff",
+          "path": "Modules/Government/src/Domain/Models/MinistryStaff.php",
+          "line": 30,
+          "sha256": "ad9c55a037b7fcd7e937ac50a377bc105f7adb3ea99abf19a06f02aab2b09a16"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:idt_ministry_staff_verifications",
+      "name": "idt_ministry_staff_verifications",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 21,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 21,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\MinistryStaffVerification",
+          "path": "Modules/Government/src/Domain/Models/MinistryStaffVerification.php",
+          "line": 38,
+          "sha256": "af253cf7df487732186afd99f08ba5d459933ce50deffce02299886202d80e66"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:org_countries",
+      "name": "org_countries",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+        "line": 19,
+        "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+          "line": 19,
+          "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\Country",
+          "path": "Modules/Government/src/Domain/Models/Country.php",
+          "line": 22,
+          "sha256": "14260d66b2ce7c38512ba4282510c1570f9484aa0181e687b4bc79a00a76de8f"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:org_ministries",
+      "name": "org_ministries",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
+        "line": 15,
+        "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
+          "line": 15,
+          "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\Ministry",
+          "path": "Modules/Government/src/Domain/Models/Ministry.php",
+          "line": 24,
+          "sha256": "98aaa8fcd8b8d977bc3087a8d2a43060254422a17951e378903cc24efd1dde26"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:org_regions",
+      "name": "org_regions",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+        "line": 26,
+        "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+          "line": 26,
+          "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
+          "sha256": "88df4fb9a5bfa6d82737a94386e9af6dbad9bb1757809f297fef80ba2ea97b81"
+        }
+      ],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\Region",
+          "path": "Modules/Government/src/Domain/Models/Region.php",
+          "line": 26,
+          "sha256": "6d08b4cb68dfccf50dd33fa41537ba9c20045ada991cdef74d517b528de4645b"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:org_school_ministry_history",
+      "name": "org_school_ministry_history",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+        "line": 20,
+        "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "line": 20,
+          "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+        }
+      ],
+      "altering_migrations": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+          "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
+        }
+      ],
+      "models": [
+        {
+          "class": "Government\\Domain\\Models\\SchoolMinistryHistory",
+          "path": "Modules/Government/src/Domain/Models/SchoolMinistryHistory.php",
+          "line": 26,
+          "sha256": "fadd188bc7181c1fdb9141c44593b46d2b3f7c6fc7fd0400208f94c771549d1d"
+        }
+      ],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_ministry_staff.gov_staff_approved",
+      "name": "idt_ministry_staff.gov_staff_approved",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 76,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 76,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:idt_ministry_staff",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_ministry_staff.gov_staff_history",
+      "name": "idt_ministry_staff.gov_staff_history",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 67,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 67,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:idt_ministry_staff",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_ministry_staff.idt_canonical_reference",
+      "name": "idt_ministry_staff.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:idt_ministry_staff",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_ministry_staff_verifications.gov_verification_active_approved",
+      "name": "idt_ministry_staff_verifications.gov_verification_active_approved",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 78,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 78,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_ministry_staff_verifications.gov_verification_basis",
+      "name": "idt_ministry_staff_verifications.gov_verification_basis",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Government",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+        "line": 90,
+        "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+          "line": 90,
+          "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "A3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "attributed_target_not_installed",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:idt_ministry_staff_verifications.idt_canonical_reference",
+      "name": "idt_ministry_staff_verifications.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:idt_ministry_staff_verifications",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "trigger:org_school_ministry_history.idt_canonical_reference",
+      "name": "org_school_ministry_history.idt_canonical_reference",
+      "kind": "trigger",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "connection search_path; no live DB inspected",
+      "creator": {
+        "migration_owner": "Identity",
+        "target_role": "government_migrator"
+      },
+      "source": {
+        "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+        "line": 78,
+        "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+      },
+      "creation_sources": [
+        {
+          "path": "Modules/Identity/database/migrations/2026_09_27_120000_add_canonical_account_resolution.php",
+          "line": 78,
+          "sha256": "ead7ea67ea563e8e96d04eb32a0aadad7c8ae3fa62bd0e67d0acc35c5519780a"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "Reference owner owns target registration; current Identity migration discovers FK catalog dynamically",
+      "owning_slice": "B2",
+      "verification": [
+        "explicit reference registry survives cross-service FK removal",
+        "missing ID rejected",
+        "merge race and historical update",
+        "sessions auth writes"
+      ],
+      "status": "expected_dynamic_registration_not_live_catalog_verified",
+      "parent_object": "table:org_school_ministry_history",
+      "function_owner": "Identity",
+      "function_object": "function:idt_guard_canonical_reference",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    }
+  ],
+  "migrations": [
+    {
+      "path": "Modules/Government/database/migrations/2026_09_14_051010_create_settings_territories.php",
+      "sha256": "e7430ec59affecca8c92fec7887ab83af50cb576bc17b9e8121bb752357ee4ee",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:org_countries",
+        "table:org_regions"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_countries",
+        "table:org_regions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130110_create_org_ministries_table.php",
+      "sha256": "85b99ce68743bc5d04d16f49fe8260fc7f72bacb9545b6c369b80f914229ff86",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:org_ministries"
+      ],
+      "alters": [],
+      "references": [
+        "table:org_ministries",
+        "table:org_regions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130120_add_ministry_fk_to_org_regions_table.php",
+      "sha256": "88df4fb9a5bfa6d82737a94386e9af6dbad9bb1757809f297fef80ba2ea97b81",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:org_regions"
+      ],
+      "references": [
+        "table:org_ministries",
+        "table:org_regions"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
+      "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:org_school_ministry_history_no_overlap",
+        "constraint:org_school_ministry_history_range",
+        "extension:btree_gist",
+        "table:org_school_ministry_history"
+      ],
+      "alters": [
+        "table:org_school_ministry_history"
+      ],
+      "references": [
+        "table:org_ministries",
+        "table:org_school_ministry_history",
+        "table:org_schools",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130140_create_idt_ministry_staff_table.php",
+      "sha256": "178a7bf7906572eb51de7c17e8c26e73d46884e93fdf5a2d8cfd52dabe2cc598",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:idt_ministry_staff_active_revoked_sync",
+        "table:idt_ministry_staff"
+      ],
+      "alters": [
+        "table:idt_ministry_staff"
+      ],
+      "references": [
+        "table:idt_ministry_staff",
+        "table:org_ministries",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130150_create_gov_ministry_school_stats_daily_table.php",
+      "sha256": "7963288abd5bc3905976b2deb13901f4c01b76294d4fa570c885bb3a8a28c920",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:gov_stats_k_anonymity",
+        "table:gov_ministry_school_stats_daily"
+      ],
+      "alters": [
+        "table:gov_ministry_school_stats_daily"
+      ],
+      "references": [
+        "table:gov_ministry_school_stats_daily",
+        "table:org_ministries",
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130160_create_gov_school_contingent_snapshots_table.php",
+      "sha256": "bedd73eaccea66ae8bff597d848021d91cd9c4c91c0d4150d43cd83dd317b359",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:gov_school_contingent_snapshots"
+      ],
+      "alters": [],
+      "references": [
+        "table:gov_school_contingent_snapshots",
+        "table:org_academic_years",
+        "table:org_ministries",
+        "table:org_schools"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130190_add_students_active_by_class_to_gov_stats.php",
+      "sha256": "a7f0202ac35d0ddb770feae6a078a8fb480d277e1ad9eb8a3e8c3df6e7848b3c",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:gov_ministry_school_stats_daily"
+      ],
+      "references": [
+        "table:gov_ministry_school_stats_daily"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_19_130200_seed_gov_settings.php",
+      "sha256": "42051e3252c96d2faa6e92c918ede6ddc8c6da4e1ff31c019a6e990c4116c2a2",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "explicit_noop_marker",
+      "noop_evidence": {
+        "path": "Modules/Government/database/migrations/2026_09_19_130200_seed_gov_settings.php",
+        "line": 13,
+        "sha256": "42051e3252c96d2faa6e92c918ede6ddc8c6da4e1ff31c019a6e990c4116c2a2"
+      }
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_21_100010_add_form_revision_to_gov_contingent_snapshots.php",
+      "sha256": "23884fe5520b182d716c35be1a050431a7612451785998c7b4923ccbf38b785f",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:gov_contingent_form_okud_domain",
+        "constraint:gov_contingent_form_regulation_domain",
+        "constraint:gov_contingent_payload_schema_pair",
+        "constraint:gov_contingent_reporting_year_label_domain"
+      ],
+      "alters": [
+        "table:gov_school_contingent_snapshots"
+      ],
+      "references": [
+        "table:gov_school_contingent_snapshots"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_21_100020_seed_gov_reporting_settings.php",
+      "sha256": "b8e94e278d92df4adc6742979ce6fd7d2e67eb2ce7533186723c3e8e62da1587",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "explicit_noop_marker",
+      "noop_evidence": {
+        "path": "Modules/Government/database/migrations/2026_09_21_100020_seed_gov_reporting_settings.php",
+        "line": 13,
+        "sha256": "b8e94e278d92df4adc6742979ce6fd7d2e67eb2ce7533186723c3e8e62da1587"
+      }
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_21_100030_seed_gov_retention_settings.php",
+      "sha256": "c33d9590a08fbf37fa67d232491f33477d03b2ad539509f426c0b4c5b93e0335",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "explicit_noop_marker",
+      "noop_evidence": {
+        "path": "Modules/Government/database/migrations/2026_09_21_100030_seed_gov_retention_settings.php",
+        "line": 13,
+        "sha256": "c33d9590a08fbf37fa67d232491f33477d03b2ad539509f426c0b4c5b93e0335"
+      }
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_26_170000_create_ministry_staff_verifications.php",
+      "sha256": "947b825d840fb67c82e4f41e8a053498a83e619fa670ebadc4b1564b9c18351e",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "constraint:gov_staff_bounded_verified",
+        "constraint:gov_verification_approval",
+        "constraint:gov_verification_basis",
+        "constraint:gov_verification_status",
+        "function:gov_staff_preserve_history",
+        "function:gov_staff_require_approved",
+        "function:gov_verification_preserve_basis",
+        "table:idt_ministry_staff_verifications",
+        "trigger:idt_ministry_staff.gov_staff_approved",
+        "trigger:idt_ministry_staff.gov_staff_history",
+        "trigger:idt_ministry_staff_verifications.gov_verification_active_approved",
+        "trigger:idt_ministry_staff_verifications.gov_verification_basis"
+      ],
+      "alters": [
+        "table:idt_ministry_staff",
+        "table:idt_ministry_staff_verifications"
+      ],
+      "references": [
+        "function:gov_staff_preserve_history",
+        "function:gov_staff_require_approved",
+        "function:gov_verification_preserve_basis",
+        "table:att_files",
+        "table:idt_ministry_staff",
+        "table:idt_ministry_staff_verifications",
+        "table:org_ministries",
+        "table:users"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Government/database/migrations/2026_09_27_150010_add_contingent_report_counters.php",
+      "sha256": "2fa4edf0d5150bb626686cb65c48ddf922282100796010d3bf2b30eb911bf7d2",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:gov_school_contingent_snapshots"
+      ],
+      "references": [
+        "table:gov_school_contingent_snapshots"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    }
+  ],
+  "limitations": [
+    "Bounded PHP/SQL source extraction; not AST, runtime trace, or complete call graph.",
+    "Dynamically named partitions are explicit families; actual names require isolated PostgreSQL catalog capture in A3.",
+    "Implicit sequence names require A3 catalog verification; indexes/unnamed constraints stay in migration evidence.",
+    "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
+    "AzGuard context migrations are published only; installed source does not prove applied schema.",
+    "K1/K2 are future capabilities; no foreign privileges are implied."
+  ],
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service government)"
+}

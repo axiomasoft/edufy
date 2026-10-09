@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Notifications\Tests\Feature\Routing;
 
-use Contingent\Contracts\TransferNotifier;
+use Notifications\Application\Ports\School\TransferNotifier;
 use Contingent\Domain\Events\TransferCompleted;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

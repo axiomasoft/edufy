@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Live\Services;
 
-use Identity\Contracts\StudentAgeReader;
+use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use LogicException;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Services\LivePurchaseConsentGate;
-use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
+use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
 
 final readonly class LiveSessionGuard
 {
     public function __construct(
         private AuthorStanding|false|null $standing = null,
-        private ActiveTeachingSanctionLookup|false|null $sanctions = null,
+        private TeachingSanctionLookup|false|null $sanctions = null,
         private StudentAgeReader|false|null $ages = null,
         private LiveParticipantResolver|false|null $participants = null,
         private LivePurchaseConsentGate|false|null $consent = null,
@@ -30,7 +30,7 @@ final readonly class LiveSessionGuard
         }
 
         $authorUserId = MktAuthorProfile::query()->whereKey($session->author_profile_id)->value('user_id');
-        if (! is_string($authorUserId) || \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->sanctions, \Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup::class)->hasBlockingSanction(userId: $authorUserId)) {
+        if (! is_string($authorUserId) || \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->sanctions, TeachingSanctionLookup::class)->hasBlockingSanction(userId: $authorUserId)) {
             throw new LogicException('Author has an active teaching sanction.');
         }
 
@@ -62,7 +62,7 @@ final readonly class LiveSessionGuard
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.livesessionguard.requiresRecording');
         foreach (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->participants, \Marketplace\Domain\Live\Services\LiveParticipantResolver::class)->studentIdsForListing(listingId: $listingId) as $studentId) {
-            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \Identity\Contracts\StudentAgeReader::class)->isMinor(studentId: $studentId) === true) {
+            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \Marketplace\Application\Ports\Identity\StudentAgeReader::class)->isMinor(studentId: $studentId) === true) {
                 return true;
             }
         }

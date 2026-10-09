@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Models;
 
 use Carbon\CarbonImmutable;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -52,13 +51,6 @@ final class MktSubmission extends Model
     public function listing(): BelongsTo
     {
         return $this->belongsTo(related: MktListing::class, foreignKey: 'listing_id');
-    }
-
-    /** @return BelongsTo<User, $this> */
-    public function submitter(): BelongsTo
-    {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktsubmission.submitter');
-        return $this->belongsTo(related: User::class, foreignKey: 'submitted_by');
     }
 
     protected static function newFactory(): MktSubmissionFactory

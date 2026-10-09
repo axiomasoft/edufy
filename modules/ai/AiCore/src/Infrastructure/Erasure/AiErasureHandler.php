@@ -13,10 +13,10 @@ use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Models\PrivacyReviewResolution;
 use LogicException;
-use Platform\Contracts\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
-use Platform\Contracts\ErasureReviewSource;
+use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
 
@@ -27,7 +27,7 @@ final readonly class AiErasureHandler implements ErasureHandler
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.erasure.aierasurehandler.erase');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId): void {
             $school = app(TenantContext::class)->schoolId();
             $requests = app(ErasureReviewSource::class)->requests(studentId: $subjectUserId);
             if ($school !== null) {
@@ -63,7 +63,7 @@ final readonly class AiErasureHandler implements ErasureHandler
             'primary_collections_deleted' => 0,
         ];
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }

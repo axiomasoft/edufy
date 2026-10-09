@@ -12,7 +12,7 @@ use AiCore\Domain\Events\AiSessionStarted;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
-use Identity\Contracts\SchoolMembershipReader;
+use AiCore\Application\Ports\Identity\SchoolMembershipReader;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Edufy\Kernel\Events\EventBus;
@@ -46,7 +46,7 @@ final readonly class StartSession
     ): string {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.startsession.execute');
         \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
-        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
+        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \AiCore\Application\Ports\Identity\SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
             throw ValidationException::withMessages(['student_id' => ['Ученик не состоит в выбранной школе.']]);
         }
 

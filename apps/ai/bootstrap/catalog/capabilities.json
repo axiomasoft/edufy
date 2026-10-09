@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service ai)",
+  "capabilities": {
+    "ai.application.compliance.crossborderinteractivegate.authorize": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.compliance.crossborderinteractivegate.representativeConsented": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.compliance.crossborderreport.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.compliance.dispatchinteractivetransfer.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.compliance.recordrknnotification.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.compliance.registerrecipientassessment.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.crisis.escalatecrisisnotification.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.crisis.reviewcrisisevent.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.crisis.reviewcrisisevent.pendingQueue": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.dictation.confirmdictation.confirm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.dictation.startdictation.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.interactive.abortsession.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.abortsession.transitionAction": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.closesession.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.closesession.recordGuardHit": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.closesession.transitionAction": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.consent.interactiveconsentgate.enforceActive": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.consent.resolveconsentceiling.maximum": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.consent.resolveconsentceiling.platform": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.media.degrademode.forNetwork": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.media.resolvestartmode.requestedVariant": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.media.upgrademode.restore": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.readcrisisevent.readReviewQueue": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.interactive.recordvlmresult.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.interactive.startsession.createFromTransition": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.interactive.startsession.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.jobs.sweepidlesessionsjob.sweep": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.jobs.sweepstalerunsjob.sweep": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.lifecycle.interactiveerasurehandler.erase": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.maintenance.ensuretaskpartitions.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.maintenance.ensuretaskpartitions.partitionExists": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.profile.consentexclusionreview.overdue": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.pending": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.queue": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.resolve": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.profile.consentexclusionreview.targets": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.profile.readknowledgeaggregate.forStudent": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.reconciliation.creditspendreport.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.backfillForScope": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.backfillMissingConsumes": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.compensateConsumeOrphans": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.compensateOrphan": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.isOrphanConsume": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.recordRepair": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.reconciliation.reconcilecreditbijection.repairTask": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.registry.resolveeffectiveautonomy.resolve": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.aitaskevents.publish": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.aitaskrunwriter.consumeCreditsOnComplete": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.aitaskrunwriter.create": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.run.aitaskrunwriter.insertSlot": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.run.aitaskrunwriter.recordMetering": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.run.aitaskrunwriter.transitionAction": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.aitaskrunwriter.writeOutput": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.aitaskrunwriter.writePayload": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.run.cancelagentrun.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.completeagentrun.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.confirmagentrun.confirm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.confirmagentrun.reject": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.resolvesubjectscope.lookupOwnedSubject": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.run.startagentrun.dispatchLlm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.application.run.startagentrun.findActiveTask": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.application.run.startagentrun.run": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.business": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "ai.console.creditspendreportcommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.crossborderreportcommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.ensureaipartitionscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.evaltutorcommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.reconcilecreditscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.runaidetectorscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.sweepaisessionscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.console.sweepaitaskscommand": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+    },
+    "ai.infrastructure.billing.eloquentagentdefaultstatereader.find": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.billing.eloquentaitaskcreditscan.terminalTaskIdsWithConsume": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.eloquentaitaskcreditscan.unconsumedCompletedTaskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.deleteByTaskId": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.explainAggregatePlan": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.insert": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.markEscalated": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.eloquentslotreservationrepository.sumActiveEstimates": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.billing.unpricedcreditgate.release": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.billing.unpricedcreditgate.reserve": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.crisis.crisisauditreader.find": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.crisis.crisisauditreader.readEvent": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.crisis.crisisauditreader.readFragment": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.crisis.crisisreporterimpl.report": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.crisis.crisisslametrics.slaMinutes": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.creditaccountxorviolationdetector.taskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.crisisawaitingconfirmationdetector.taskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.crisiseventwithoutnotificationdetector.eventIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.publishedwithoutentitlementdetector.lessonSummaryIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.publishedwithoutentitlementdetector.recommendationIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.unconfirmeddomainattestationdetector.unattestedIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.entitlement.defaultentitlementresolver.isAgentEnabled": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.erasure.aierasurehandler.erase": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.interactive.consentceilingrelay.current": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.interactive.consentceilingrelay.currentScoped": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.interactive.consentceilingrelay.grant": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.interactive.consentceilingrelay.isGranted": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.interactive.consentceilingrelay.revoke": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.aisessionretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.aitaskpayloadretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.aivlmsessionsubjectresolver.subjectUserIds": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.lifecycle.consentrevocationhandler.assertProfileUpdatesAllowed": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.crisisretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.isAttested": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.isAwaitingConfirmation": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.isCancellable": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.output": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.persistence.agenttaskreaderimpl.status": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.persistence.aitaskwriteguard.assertAllowed": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.persistence.atriskstudentsreaderimpl.countBelowThreshold": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.infrastructure.persistence.knowledgemapstorerepository.upsert": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    },
+    "ai.migrations.execute": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+    },
+    "ai.package.agentools": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.controllm": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.package.loqum": {
+      "available": false,
+      "owner": "ai",
+      "reason": "Package source absent; owning business slice remains unavailable."
+    },
+    "ai.policies.crisiseventpolicy.canAccess": {
+      "available": false,
+      "owner": "ai",
+      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+    },
+    "ai.queue.delivery": {
+      "available": false,
+      "owner": "ai",
+      "reason": "B1_JSON_dispatcher_pending"
+    },
+    "ai.view.render": {
+      "available": false,
+      "owner": "ai",
+      "reason": "compiled_view_seal_pending"
+    }
+  }
+}

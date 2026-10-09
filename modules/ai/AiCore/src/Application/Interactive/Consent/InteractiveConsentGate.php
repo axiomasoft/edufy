@@ -8,9 +8,9 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
-use Identity\Contracts\ConsentScope;
-use Identity\Contracts\ConsentService;
-use Identity\Contracts\SchoolMembershipReader;
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Ports\Identity\SchoolMembershipReader;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 use Edufy\Kernel\StateMachine\StateMachinePort;
@@ -32,7 +32,7 @@ final readonly class InteractiveConsentGate
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent');
         \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
-        $consent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
+        $consent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \AiCore\Application\Ports\Identity\ConsentService::class)->current(
             studentId: $studentId,
             type: self::BASE_TYPE,
             scope: ConsentScope::School,
@@ -67,7 +67,7 @@ final readonly class InteractiveConsentGate
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.consent.interactiveconsentgate.enforceActive');
         $ceiling = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ceiling, \AiCore\Application\Interactive\Consent\ResolveConsentCeiling::class)->maximum(studentId: $studentId);
 
-        foreach (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->schoolIds(userId: $studentId) as $schoolId) {
+        foreach (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \AiCore\Application\Ports\Identity\SchoolMembershipReader::class)->schoolIds(userId: $studentId) as $schoolId) {
             \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                 schoolId: $schoolId,
                 operation: function () use ($studentId, $ceiling): void {

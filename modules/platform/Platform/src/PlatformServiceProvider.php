@@ -2,7 +2,7 @@
 
 namespace Platform;
 
-use App\Runtime\RuntimeSelection;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -74,9 +74,8 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(ModuleCatalog::class, fn (): ModuleRegistryReader => ModuleRegistryReader::fromProjectMap());
         $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);
         $this->app->singleton(EventRegistry::class, function (Application $app): EventRegistryReader {
-            $selection = $app->make(RuntimeSelection::class);
             $modules = array_values(array_filter(ModuleRegistryReader::fromProjectMap()->modules(),
-                static fn (array $module): bool => $selection->ownsModule($module['name'])));
+                static fn (array $module): bool => ServiceCatalog::ownsModule($module['name'])));
             $documents = [];
             foreach ($modules as $module) {
                 $path = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), $module['name'].'/resources/events-registry.json');
@@ -135,25 +134,23 @@ final class PlatformServiceProvider extends ServiceProvider
         });
         $this->app->make(DataLifecycleRegistry::class)->register(model: AuditLog::class, policy: AuditLogRetentionPolicy::class);
         $this->app->make(RegistryBinding::class)->register();
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
-            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class]);
+        // ADR-006: one application per service; every role of the image registers the service's own surface.
+        // Routes/migrations/schedules are inert outside their role; commands only exist in the console.
+        if ($this->app->runningInConsole()) {
+            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class, RelaySweepCommand::class]);
         }
-        if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
-            $this->app->make(Schedule::class)->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();
-            $this->app->make(Schedule::class)->command('retention:purge')->dailyAt('03:00')->withoutOverlapping();
-        }
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();
+            $schedule->command('retention:purge')->dailyAt('03:00')->withoutOverlapping();
+        });
         $modulePath = dirname(__DIR__);
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
+        if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
+        if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
-        }
-
-        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
-            $this->commands(commands: [MakeModuleCommand::class, RelaySweepCommand::class]);
         }
     }
 }

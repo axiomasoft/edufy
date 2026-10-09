@@ -1,0 +1,630 @@
+{
+ "id": "A2.4",
+ "title": "Isolation of platform, identity, files, notifications, moderation, ai, commerce (ports + named CapabilityUnavailable adapters, own-surface providers, cold boot of all roles)",
+ "status": "ready_for_review",
+ "review_gate": false,
+ "base": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
+ "head": "see status.json iterations[\"A2.4\"].head / git log",
+ "a2_3_acceptance_recorded": {
+  "review": "accepted",
+  "reviewer": "Дмитрий (owner)",
+  "date": "2026-10-09",
+  "head": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
+  "note": "owner review, no separate Codex run; recorded in status.json/handoff.md within the A2.4 commit"
+ },
+ "test_run_id": "a24_540351 (module tests, per service a24_540351_<s>); tools run id a24-1791540003-2467604",
+ "environment": "docker compose -f docker/compose.tools.yaml (edufy/tools:local PHP 8.5.8, Composer 2.10.2), disposable pgsql project edufy-a24-db; host PHP 8.4.26",
+ "services": [
+  "platform",
+  "identity",
+  "files",
+  "notifications",
+  "moderation",
+  "ai",
+  "commerce"
+ ],
+ "approach": {
+  "ports": "<M>\\Application\\Ports\\<Owner>\\<Short> = local consumer copies of foreign interfaces/enums/Contracts DTOs + hand-written narrow ports",
+  "adapters": "<M>\\Infrastructure\\Unavailable\\<Owner><Short>: every method throws Edufy\\Runtime CapabilityUnavailable('<svc>.<owner>.<snake>.<method>', '<owner>', 'pending:<B/C iteration>') before any SQL/IO; bound in the module provider (registerUnavailableAdapters(), first in register())",
+  "ports_and_adapters_per_service": {
+   "platform": {
+    "port_files": 0,
+    "unavailable_adapters": 0
+   },
+   "identity": {
+    "port_files": 2,
+    "unavailable_adapters": 2
+   },
+   "files": {
+    "port_files": 2,
+    "unavailable_adapters": 2
+   },
+   "notifications": {
+    "port_files": 15,
+    "unavailable_adapters": 13
+   },
+   "moderation": {
+    "port_files": 36,
+    "unavailable_adapters": 14
+   },
+   "ai": {
+    "port_files": 42,
+    "unavailable_adapters": 21
+   },
+   "commerce": {
+    "port_files": 39,
+    "unavailable_adapters": 18
+   }
+  },
+  "factories_seeders": "owner IDs (Str::uuid7) / legacy morph strings; no foreign factories",
+  "migrations": "no foreign classes (table-name strings; cross-service FKs themselves removed in A3.1); foreign-capability calls go through local ports (SettingsCatalogSync, DataLifecycleRegistry) and will throw until B4.1",
+  "providers": "own surface only; foreign event subscriptions -> event (pending:B5.1 etc.); DI recipes -> explicit bindings (architecture/composition/runtime-di-bindings.json a2_4_disposition)"
+ },
+ "identity_azguard": "AzGuard 0.6 (fb89b1b3) has no PermissionResolverInterface/PermissionLayer/Context/HasPermissions/DirectGrant: Identity authorization goes through Identity\\Application\\Ports\\Authorization\\AuthorizationEngine bound to fail-closed Unavailable\\AzGuardAuthorizationEngine (identity.authorization.*, pending:B2.1); 0.5 panel providers, IdentityPermissionLayer, ApiCapabilityCatalogBuilder, config/az-guard.php removed",
+ "ai_api_capabilities": "16 AI api capability slugs moved from root config/az-guard.php to modules/ai/AiCore config aicore.api_capabilities (fixes ai boot LogicException)",
+ "ledger": {
+  "hybrid_progress.runtime_links.a2_4": {
+   "pending:A3.1": 43,
+   "pending:B4.1": 30,
+   "pending:C4.1": 38,
+   "pending:B4.2": 106,
+   "event": 54,
+   "pending:B2.1": 142,
+   "pending:C4.2": 59,
+   "kernel": 27,
+   "local": 61,
+   "pending:C5.2": 2,
+   "pending:C5.1": 6,
+   "pending:B2.2": 4,
+   "pending:C1.1": 29,
+   "pending:C3.1": 4,
+   "removed": 103
+  },
+  "links_total": 708,
+  "runtime_links.counts_after": {
+   "kernel": 2767,
+   "local": 522,
+   "pending:A2.5": 854,
+   "pending:A5.1": 721,
+   "pending:A3.1": 43,
+   "pending:B4.1": 30,
+   "pending:C4.1": 38,
+   "pending:B4.2": 106,
+   "event": 54,
+   "pending:B2.1": 142,
+   "pending:C4.2": 59,
+   "pending:C5.2": 2,
+   "pending:C5.1": 6,
+   "pending:B2.2": 4,
+   "pending:C1.1": 29,
+   "pending:C3.1": 4,
+   "removed": 103
+  },
+  "test_migration.a2_4_app_context": {
+   "platform": {
+    "blocked_excluded": 11,
+    "failed": 1
+   },
+   "identity": {
+    "blocked_excluded": 7,
+    "failed": 2
+   },
+   "files": {
+    "blocked_excluded": 4
+   },
+   "notifications": {
+    "blocked_excluded": 11
+   },
+   "moderation": {
+    "blocked_excluded": 8,
+    "failed": 1
+   },
+   "ai": {
+    "blocked_excluded": 39,
+    "failed": 11,
+    "passed": 1
+   },
+   "commerce": {
+    "blocked_excluded": 38,
+    "failed": 10
+   }
+  },
+  "di_recipes": {
+   "framework_default": 14,
+   "removed": 3,
+   "explicit_binding": 1
+  }
+ },
+ "isolation": {
+  "platform": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  },
+  "identity": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  },
+  "files": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  },
+  "notifications": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  },
+  "moderation": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  },
+  "ai": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  },
+  "commerce": {
+   "phpstan_exit": 0,
+   "unknown_class_refs": 0,
+   "cda_exit": 0
+  }
+ },
+ "isolation_note": "cda self-package shadow findings (module's own classes scanned from its app-vendor copy) are ignored in tools/bin/isolation via a generated config (ignoreErrorsOnPackage(<self>, SHADOW_DEPENDENCY)); negative probe (files module referencing Identity User + Symfony Yaml) -> phpstan unknown_class_refs=1 (identity), cda exit 1 unknown classes 2",
+ "boot": {
+  "platform": "OK 3 tests",
+  "identity": "OK 3 tests",
+  "files": "OK 3 tests",
+  "notifications": "OK 3 tests",
+  "moderation": "OK 3 tests",
+  "ai": "OK 3 tests",
+  "commerce": "OK 3 tests"
+ },
+ "roles": {
+  "platform": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  },
+  "identity": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  },
+  "files": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  },
+  "notifications": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  },
+  "moderation": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  },
+  "ai": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  },
+  "commerce": {
+   "about": 0,
+   "route:list": 0,
+   "event:list": 0,
+   "schedule:list": 0,
+   "list": 0,
+   "http /up": 200,
+   "worker queue:work --once": 0,
+   "scheduler": 0,
+   "console": 0
+  }
+ },
+ "registration_snapshot": {
+  "platform": {
+   "providers": 37,
+   "commands": 135,
+   "routes": 3,
+   "listeners": 7,
+   "schedule": 2,
+   "policies": 0,
+   "morph_map": 0,
+   "bindings": 237
+  },
+  "identity": {
+   "providers": 38,
+   "commands": 163,
+   "routes": 3,
+   "listeners": 8,
+   "schedule": 1,
+   "policies": 0,
+   "morph_map": 0,
+   "bindings": 261
+  },
+  "files": {
+   "providers": 37,
+   "commands": 131,
+   "routes": 3,
+   "listeners": 5,
+   "schedule": 0,
+   "policies": 0,
+   "morph_map": 0,
+   "bindings": 239
+  },
+  "notifications": {
+   "providers": 37,
+   "commands": 133,
+   "routes": 3,
+   "listeners": 4,
+   "schedule": 2,
+   "policies": 0,
+   "morph_map": 0,
+   "bindings": 241
+  },
+  "moderation": {
+   "providers": 37,
+   "commands": 131,
+   "routes": 3,
+   "listeners": 4,
+   "schedule": 0,
+   "policies": 0,
+   "morph_map": 0,
+   "bindings": 242
+  },
+  "ai": {
+   "providers": 37,
+   "commands": 139,
+   "routes": 3,
+   "listeners": 5,
+   "schedule": 4,
+   "policies": 0,
+   "morph_map": 0,
+   "bindings": 305
+  },
+  "commerce": {
+   "providers": 38,
+   "commands": 140,
+   "routes": 4,
+   "listeners": 4,
+   "schedule": 6,
+   "policies": 0,
+   "morph_map": 6,
+   "bindings": 289
+  }
+ },
+ "registration_compare": {
+  "baseline": "architecture/manifests/registrations.json (static; no runtime legacy baseline — root unbootable since P0)",
+  "counts": {
+   "platform": {
+    "command_class:present": 4,
+    "composition_commands:present": 2,
+    "composition_loadRoutesFrom:no_routes_file": 1,
+    "event_listener:present": 3,
+    "schedule:present": 2
+   },
+   "identity": {
+    "composition_loadRoutesFrom:no_routes_file": 1
+   },
+   "files": {
+    "composition_loadRoutesFrom:no_routes_file": 1,
+    "event_listener:present": 1
+   },
+   "notifications": {
+    "command_class:present": 2,
+    "composition_commands:present": 1,
+    "composition_loadRoutesFrom:no_routes_file": 1,
+    "schedule:present": 2
+   },
+   "moderation": {
+    "composition_loadRoutesFrom:no_routes_file": 1
+   },
+   "ai": {
+    "command_class:present": 8,
+    "composition_commands:present": 1,
+    "composition_loadRoutesFrom:no_routes_file": 1,
+    "event_listener:present": 1,
+    "schedule:present": 4
+   },
+   "commerce": {
+    "command_class:present": 9,
+    "composition_commands:present": 1,
+    "composition_loadRoutesFrom:present": 2,
+    "event_listener:missing": 2,
+    "morph_map:present": 1,
+    "schedule:present": 6
+   }
+  },
+  "explained_differences": {
+   "composition_loadRoutesFrom:no_routes_file": "legacy provider called loadRoutesFrom($modulePath.'/routes.php') but the module has no routes.php (no-op in legacy too); all services except commerce",
+   "commerce event_listener:missing x2": "WebhookProcessingObserver::listen(step, closure) is an in-process observer used as a test failure hook (failAt), not a Laravel event listener; nothing to register"
+  }
+ },
+ "module_tests": {
+  "harness": "tools/tests/module-tests-in-app.sh + MODULE_TESTS_EXCLUDE (files referencing other services' classes/fixtures are excluded and recorded blocked, never counted as passing)",
+  "per_service": {
+   "platform": {
+    "test_files": 12,
+    "excluded_blocked": 11,
+    "tests": 2,
+    "failed": 2,
+    "cause": "root path assumptions (base_path docs/ and modules/ai/... from apps/platform)"
+   },
+   "identity": {
+    "test_files": 9,
+    "excluded_blocked": 7,
+    "tests": 6,
+    "failed": 5,
+    "cause": "missing foreign table org_schools (4), auth provider model assertion (1)"
+   },
+   "files": {
+    "test_files": 4,
+    "excluded_blocked": 4,
+    "tests": 0,
+    "note": "all files have foreign deps; 'No tests found' exit 1"
+   },
+   "notifications": {
+    "test_files": 11,
+    "excluded_blocked": 11,
+    "tests": 0,
+    "note": "all files have foreign deps; 'No tests found' exit 1"
+   },
+   "moderation": {
+    "test_files": 9,
+    "excluded_blocked": 8,
+    "tests": 14,
+    "failed": 14,
+    "cause": "moderation.migrations.execute unavailable (A3)"
+   },
+   "ai": {
+    "test_files": 51,
+    "excluded_blocked": 39,
+    "tests": 37,
+    "failed": 33,
+    "passed": 4,
+    "cause": "ai.migrations.execute unavailable (31), DirectoryNotFound root path (1), inv70 assertion on file content (1)"
+   },
+   "commerce": {
+    "test_files": 48,
+    "excluded_blocked": 38,
+    "tests": 28,
+    "failed": 28,
+    "cause": "commerce.migrations.execute (24), Platform SetScopeLevelsSeeder via support file (2), commerce.platform.settings_port.put pending:B4.1 (2)"
+   }
+  },
+  "first_run_without_exclusion": "platform 108 failed, identity 34, files 17, notifications 61, commerce 202; moderation/ai fatal (missing Identity\\Tests\\Feature\\PrivacyReviewFixtures)"
+ },
+ "images": {
+  "platform": {
+   "build": "tools/bin/image build platform --tag=edufy-a24/platform:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 79,
+    "classes": 4465,
+    "violations": 0
+   }
+  },
+  "identity": {
+   "build": "tools/bin/image build identity --tag=edufy-a24/identity:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 77,
+    "classes": 4653,
+    "violations": 0
+   }
+  },
+  "files": {
+   "build": "tools/bin/image build files --tag=edufy-a24/files:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 76,
+    "classes": 4220,
+    "violations": 0
+   }
+  },
+  "notifications": {
+   "build": "tools/bin/image build notifications --tag=edufy-a24/notifications:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 76,
+    "classes": 4247,
+    "violations": 0
+   }
+  },
+  "moderation": {
+   "build": "tools/bin/image build moderation --tag=edufy-a24/moderation:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 76,
+    "classes": 4279,
+    "violations": 0
+   }
+  },
+  "ai": {
+   "build": "tools/bin/image build ai --tag=edufy-a24/ai:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 76,
+    "classes": 4456,
+    "violations": 0
+   }
+  },
+  "commerce": {
+   "build": "tools/bin/image build commerce --tag=edufy-a24/commerce:local --boot-probe=strict --label=edufy.iteration=A2.4",
+   "build_exit": 0,
+   "package_discover": "ok",
+   "inventory_exit": 0,
+   "inventory": {
+    "packages": 77,
+    "classes": 4453,
+    "violations": 0
+   }
+  }
+ },
+ "checks": [
+  {
+   "cmd": "composer -d apps/<s> update edufy/* mockery faker azguard -W (COMPOSER_MIRROR_PATH_REPOS=1) for identity, moderation, ai, commerce",
+   "exit": 0,
+   "counts": "locks: +faker/mockery/hamcrest dev (template), moderation drops axiomasoft/azguard; no other third-party changes"
+  },
+  {
+   "cmd": "php tools/bin/workspace check",
+   "exit": 0,
+   "counts": "W1–W8 OK (was 5× W6 stale before mirror lock regeneration)"
+  },
+  {
+   "cmd": "php tools/bin/workspace manifest --check",
+   "exit": 0,
+   "counts": "no changes"
+  },
+  {
+   "cmd": "bash tools/tests/workspace-negatives.sh (host)",
+   "exit": 0,
+   "counts": "14 pass / 0 fail (after fixing the copy list: capabilities.json, data-ownership.json, apps/*/bootstrap/catalog)"
+  },
+  {
+   "cmd": "COMPOSER_NEGATIVE=1 tools/tests/workspace-negatives.sh (tools container)",
+   "exit": 0,
+   "counts": "15 pass / 0 fail"
+  },
+  {
+   "cmd": "php tools/bin/fetch-private --check (host)",
+   "exit": 0,
+   "counts": "azguard-private fb89b1b3, chatom 8d6b2ac0 OK (tools container has no git: exit 1, not a pin problem)"
+  },
+  {
+   "cmd": "tools/bin/isolation <s> ×7 (mirror locks)",
+   "exit": 0,
+   "counts": "phpstan 0 errors, 0 unknown class refs; cda exit 0 ×8 modules"
+  },
+  {
+   "cmd": "isolation negative probe (files)",
+   "exit": 0,
+   "counts": "unknown_class_refs=1 (identity), cda unknown classes 2 -> detected; probe removed"
+  },
+  {
+   "cmd": "apps/<s> vendor/bin/phpunit --testsuite Boot ×7",
+   "exit": 0,
+   "counts": "7/7 OK (3 tests each)"
+  },
+  {
+   "cmd": "roles.sh <s> ×7 (about, route:list, event:list, schedule:list, list, snapshot, http /up, queue:work --once, scheduler, console)",
+   "exit": 0,
+   "counts": "7/7 rc=0, /up 200"
+  },
+  {
+   "cmd": "tools/tests/module-tests-in-app.sh ×7 (MODULE_TESTS_EXCLUDE)",
+   "exit": "2 platform/identity/moderation/ai/commerce, 1 files/notifications (no tests)",
+   "counts": "see module_tests; recorded in test-migration.json"
+  },
+  {
+   "cmd": "tools/bin/image build --boot-probe=strict + inventory ×7",
+   "exit": 0,
+   "counts": "7/7 built, package:discover ok, 0 violations"
+  },
+  {
+   "cmd": "php -l on changed PHP",
+   "exit": 0,
+   "counts": "420 files, 0 errors"
+  },
+  {
+   "cmd": "vendor/bin/pint on new PHP files",
+   "exit": 0,
+   "counts": "198 files; pint --test 0 after fix (modified legacy files not reformatted)"
+  }
+ ],
+ "not_run": [
+  "GitHub Actions remotely",
+  "module tests excluded for foreign dependencies (blocked; rewrite in A4.1)",
+  "DB-backed module tests (migrations capability unavailable until A3)",
+  "starting images as roles (inventory + package:discover only; compose svc-* not started)",
+  "lock-branch-independence re-run",
+  "A2.5 services (school, government, academy, content, community, public, learning)",
+  "pint on modified legacy files (style churn avoided)"
+ ],
+ "blocked": [],
+ "decisions_needed": [
+  {
+   "id": "A2.4-1",
+   "question": "Identity on AzGuard 0.6: keep fail-closed AuthorizationEngine until B2.1 rebuilds panels/grants on 0.6 (current), or pin the old AzGuard 0.5 commit to keep legacy authorization working meanwhile?"
+  },
+  {
+   "id": "A2.4-2",
+   "question": "FSM engine placement: move Platform NamedStateMachine (kernel-only deps) to packages/runtime so every service binds StateMachinePort locally, or expose it as a platform capability? Outside platform StateMachinePort is unbound now."
+  },
+  {
+   "id": "A2.4-3",
+   "question": "Migrations calling foreign capabilities (SettingsCatalogSync in ai/commerce seeds, DataLifecycleRegistry in notifications) will throw once A3.1 executes migrations: move setting/lifecycle declarations to manifests consumed by platform, or seed them in platform?"
+  },
+  {
+   "id": "A2.4-4",
+   "question": "Legacy morph values (SchoolOrg\\Domain\\Models\\School, Identity\\Domain\\Models\\User) persisted in billing/notifications rows: normalise to morph aliases in A3 data migration, or keep as opaque strings?"
+  },
+  {
+   "id": "A2.4-5",
+   "question": "Test files depending on other services' fixtures (≈118 of 144 in these 7 services) — rewrite to ports/doubles in A4.1 or move to tests/System contour?"
+  },
+  "A2.1-1…4 and A2.3-1…8 remain open"
+ ],
+ "attention": [
+  "Billing OrphanConsumeEntryDetector reads ai_tasks via SQL (foreign SQL) — A3.1",
+  "string-table cross-service FKs remain in migrations — A3.1",
+  "root config/settings.php holds cross-service setting definitions — B4.1",
+  "workspace-negatives copy list was stale after A2.3 (fixed in A2.4)"
+ ],
+ "cleanup": "compose projects edufy-a24-tools/edufy-a24-db down -v; images edufy-a24/<s>:local removed; edufy/base kept (shared cache); BuildKit containers from cleanup.json untouched",
+ "rollback": "per service: git revert of the A2.4 commit hunks under modules/<s>/, apps/<s>/ (lock), ledger entries; never delete Unavailable adapters without a replacement implementation. Whole iteration: git revert <A2.4 commit>. DB untouched.",
+ "secrets_in_diff": 0
+}

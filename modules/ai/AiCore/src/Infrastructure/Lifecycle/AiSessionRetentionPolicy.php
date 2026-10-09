@@ -7,10 +7,10 @@ namespace AiCore\Infrastructure\Lifecycle;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Lifecycle\Concerns\ReadsPlatformRetentionFloor;
 use Carbon\CarbonImmutable;
-use Platform\Contracts\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Platform\Contracts\SettingsPort;
+use AiCore\Application\Ports\Platform\SettingsPort;
 
 /** Пол 0 до вердикта P0.13: джоб выполняется и не удаляет строки. */
 final readonly class AiSessionRetentionPolicy implements RetentionPolicy
@@ -45,10 +45,10 @@ final readonly class AiSessionRetentionPolicy implements RetentionPolicy
     public function purge(CarbonImmutable $at): RetentionResult
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aisessionretentionpolicy.purge');
-        $days = $this->floorDays(settings: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class));
+        $days = $this->floorDays(settings: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class));
         $result = new RetentionResult;
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(function () use ($at, $days, $result): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(function () use ($at, $days, $result): void {
             $query = AiSession::query();
             if ($days <= 0) {
                 $count = (clone $query)->count();

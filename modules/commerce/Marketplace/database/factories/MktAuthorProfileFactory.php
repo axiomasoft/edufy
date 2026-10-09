@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Database\Factories;
 
-use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
@@ -17,7 +17,7 @@ final class MktAuthorProfileFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
+            'user_id' => (string) Str::uuid7(),
             'status' => MktAuthorStatus::Verified->value,
             'display_name' => fake()->name(),
             'bio' => fake()->optional()->paragraph(),
