@@ -1,38 +1,4 @@
 {
-    "_comment": "Shrink-only baseline of classes that fail the container sweep ONLY because StateMachinePort has no binding outside platform. Blocked on owner decision R2 (NamedStateMachine -> packages/runtime, review-A-verdict F2a/T3a). Remove entries as the binding lands; the sweep fails if a listed class resolves, fails differently, or a new class fails. Do not add entries for any other port.",
-    "blocked": "R2",
-    "classes": {
-        "school": {
-            "Contingent\\Application\\ClassTransfer\\ClassGroupMembershipProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\ClassTransfer\\ClassTransferProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\EducationForm\\EducationFormProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Enrollment\\ActivateEnrollment": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Enrollment\\EnrollmentWriter": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Expulsion\\ExpulsionProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Leave\\LeaveProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Promotion\\PromotionProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Transfer\\TransferProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Contingent\\Application\\Vetting\\VettingProcessHandler": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Journal\\Application\\Homework\\ConfirmAiCheck": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Journal\\Application\\Homework\\RejectAiCheck": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Journal\\Application\\Homework\\RequestAiCheck": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Journal\\Application\\Homework\\ReviewAndReturn": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Journal\\Application\\Homework\\Submit": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Journal\\Infrastructure\\Ai\\AiCheckPortAdapter": "Edufy\\Kernel\\StateMachine\\StateMachinePort"
-        },
-        "public": {
-            "Showcase\\Application\\Enrollment\\ActivateRequest": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Enrollment\\ApproveRequest": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Enrollment\\CancelRequest": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Enrollment\\RegisterRequest": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Enrollment\\RejectRequest": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Enrollment\\SubmitRequest": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Enrollment\\TakeInReview": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Pages\\PublishPage": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Pages\\UpsertPage": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\ShowcaseWriter": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Sites\\CreateSite": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-            "Showcase\\Application\\Sites\\PublishSite": "Edufy\\Kernel\\StateMachine\\StateMachinePort"
-        }
-    }
+    "_comment": "Closed baseline (owner decision R2, 2026-10-09): StateMachinePort is bound in every service by edufy/runtime (NamedStateMachine), so no class fails the container sweep for a missing binding. tools/tests/container-sweep.php fails when this list is not empty; bind the port (or a named CapabilityUnavailable adapter) instead of listing a class.",
+    "classes": {}
 }

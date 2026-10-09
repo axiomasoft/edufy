@@ -46,6 +46,12 @@ expect "package requires module" 1 "W3 packages/kernel: require names edufy/jour
 d=$(copy); printf '<?php\nnamespace Edufy\\Kernel;\nuse Journal\\Domain\\Foo;\n' > "$d/packages/kernel/src/Leak.php"
 expect "package source names module namespace" 1 "W3 packages/kernel/src/Leak.php: names module namespace" "$d"
 
+d=$(copy); printf '<?php\nnamespace Edufy\\Runtime;\nfinal class Leak { const C = '"'"'Clubs\\\\Domain\\\\Detectors\\\\'"'"'; }\n' > "$d/packages/runtime/src/Leak.php"
+expect "package source names a module class in a literal (review A F1)" 1 "W3 packages/runtime/src/Leak.php: names module class in a literal" "$d"
+
+d=$(copy); printf '<?php\nnamespace Edufy\\Runtime;\nfinal class Leak { const T = "org_school_event_participants"; }\n' > "$d/packages/runtime/src/Leak.php"
+expect "package source names an owned table (review A F1)" 1 "W3 packages/runtime/src/Leak.php: names owned table 'org_school_event_participants'" "$d"
+
 d=$(copy); jq_edit "$d/modules/school/Journal/composer.json" '$j["require"]["edufy/government"]="dev-main";'
 expect "module requires module of other service" 1 "W2 modules/school/Journal: require names edufy/government of service 'government'" "$d"
 

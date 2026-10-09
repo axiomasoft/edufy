@@ -6,6 +6,7 @@ namespace Showcase;
 
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +25,7 @@ use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Erasure\ShowcaseErasureHandler;
 use Showcase\Infrastructure\Lifecycle\EnrollmentRequestRetentionPolicy;
+use Showcase\Infrastructure\Tenancy\ShowcaseTenantSqlCarrierRule;
 use Showcase\Infrastructure\Unavailable\CommunityNewsFeed;
 use Showcase\Infrastructure\Unavailable\CommunitySocialPort;
 use Showcase\Infrastructure\Unavailable\IdentityParentRelationshipReader;
@@ -44,6 +46,8 @@ final class ShowcaseServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlCarrierPolicies::class)->rule(new ShowcaseTenantSqlCarrierRule);
         $machines = $this->app->make(StateMachineRegistrar::class);
         $machine = $this->app->make(Domain\Fsm\EnrollmentRequestMachine::class);
         $machines->register(

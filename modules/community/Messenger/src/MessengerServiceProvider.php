@@ -6,6 +6,8 @@ namespace Messenger;
 
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Support\ServiceProvider;
 use Messenger\Application\Ports\Academy\ClubLeadership;
@@ -35,6 +37,7 @@ use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
 use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
+use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\AcademyClubLeadership;
 use Messenger\Infrastructure\Unavailable\AcademyClubMembershipReader;
 use Messenger\Infrastructure\Unavailable\IdentityAccountFacts;
@@ -69,6 +72,9 @@ final class MessengerServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new MessengerTenantSqlExemption);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'msg_channel_meta', 'msg_moderation_records', 'msg_policies');
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

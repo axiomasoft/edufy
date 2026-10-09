@@ -269,15 +269,18 @@ Next: CI job, test ledger a5_1, regression checks, docs, commit.
 - **Wave A summary: `grok/wave-A-summary.md`; review package: `grok/review-A.md`.** Decisions A5.2-1…10 in results/A5.2.json.
 - Next: **B1.1 only after Codex/owner acceptance of wave A** (incl. the deferred A2.5 gate).
 
-## A-review-fix — ready_for_review (2026-10-09) — fixes for review-A-verdict.md
+## A-review-fix — ready_for_review (2026-10-09, round 2) — fixes for review-A-verdict.md
 
-Working tree only (COMMIT unanswered: no commit, push or PR). Facts: `grok/results/A-review-fix.json`, `grok/iteration.md`.
+Owner answers (Дмитрий, 2026-10-09): R1 accepted, R2 accepted, pint = one mass-reformat commit then pint on the whole
+codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `grok/results/A-review-fix.json`, `grok/iteration.md`.
 
-- **Fixed:** F3 (Seeders mappings, fresh clone isolation 15/15), F5/F6 (isolation-gate from service.json, B1 control), F7 (`suites_absent`), M1/M2/M4, F8 (summary + review-A).
-- **F2 partial:** runtime `Unavailable{EventBus,EventRegistry,AuditPort}` (`pending:B1.1`), platform `Unavailable{AccountRetentionClock,LifecycleSchoolDirectory}` (`pending:B4.2`), gate `tools/tests/container-sweep.php` (suite `service <s> container`). `StateMachinePort` outside platform stays unbound: 28 classes in `tools/tests/container-sweep.known.json` until **R2**.
-- **F4 partial:** job `ci-gate` + `tools/tests/ci-gate.php` + negatives. Draft PR / Actions run not done. Expect red `quality` (pint 957/3126 files on the full PR diff).
-- **Open:** F1 (R1 -> T5), R2 (T3a), COMMIT, pint decision, platform port contracts (AccountRetentionClock, LifecycleSchoolDirectory).
-- Next: owner answers R1/R2/COMMIT -> T5 + T3a -> sweep known file must become empty -> T7 PR + one green run -> reviewer re-review on F1-F7.
+- Round 1 (dd73cd98, 782afb8a): F3, F5, F6, F7, M1/M2/M4, F8; F2 b/c; ci-gate.
+- Round 2: commit A = pint mass reformat (php_unit_method_casing off); commit B = R1 (generic tenant/FSM/ancestry SQL guards
+  in packages/runtime for every service with a schema, owner exemptions in modules, negative tests in 15 component suites +
+  SchoolOrg + runtime tests-pgsql), R2 (NamedStateMachine in runtime, sweep known = 0), `tools/bin/test package`, ledger
+  `a_review_fix`, review §6 rules in 02-B/03-C/04-D/review.md.
+- Open: only decision_needed on the platform ports AccountRetentionClock / LifecycleSchoolDirectory (contract, B4.2).
+- Next: re-review limited to F1–F7 (review.md, ≤2 cycles). **B1.1 not started** (waits for acceptance of wave A).
 
 ## Wave A notes (collected for the wave-A summary after A5.2)
 

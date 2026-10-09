@@ -6,6 +6,7 @@ namespace Government;
 
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
@@ -102,6 +103,8 @@ final class GovernmentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_regions', 'region', ['country_id', 'region_id', 'network_id', 'type_id']);
         $machines = $this->app->make(StateMachineRegistrar::class);
         $machine = $this->app->make(Domain\Fsm\MinistryVettingMachine::class);
         $machines->register(subjectType: 'gov_vetting', modelClass: Domain\Models\MinistryStaffVerification::class, edges: $machine->transitions());

@@ -45,6 +45,7 @@ use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
 use Analytics\Presentation\Console\BackfillCommand;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Illuminate\Support\ServiceProvider;
 
 final class AnalyticsServiceProvider extends ServiceProvider
@@ -67,6 +68,8 @@ final class AnalyticsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'jrn_parent_digest');
         $modulePath = dirname(__DIR__);
 
         $this->commands([BackfillCommand::class]);

@@ -14,11 +14,13 @@ use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolverRegistry;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\Settings\LocalSettingsScopeRegistry;
+use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
@@ -53,6 +55,8 @@ final class KernelServiceProvider extends ServiceProvider
         $this->app->singleton(TenantSqlOwnerExemptionRegistry::class, fn (): TenantSqlOwnerExemptionRegistry => new TenantSqlOwnerExemptionRegistry($allowsClass));
         $this->app->alias(TenantSqlOwnerExemptionRegistry::class, TenantSqlOwnerExemptions::class);
         $this->app->singleton(TenantSqlWriteOwnerRegistry::class, fn (): TenantSqlWriteOwnerRegistry => new TenantSqlWriteOwnerRegistry($allowsClass));
+        $this->app->singleton(TenantSqlCarrierPolicies::class, fn (): TenantSqlCarrierPolicies => new TenantSqlCarrierPolicies($allowsClass));
+        $this->app->singleton(ScopeAncestryLeases::class, fn (): ScopeAncestryLeases => new ScopeAncestryLeases($allowsClass));
     }
 
     /** @return Closure(string): bool */

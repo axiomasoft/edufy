@@ -20,9 +20,22 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Edufy\\Runtime\\Tests\\": "tests/"
+            "Edufy\\Runtime\\Tests\\": "tests/",
+            "Edufy\\Runtime\\TestsPgsql\\": "tests-pgsql/"
         }
     },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../kernel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "edufy/kernel": "dev-main"
+                }
+            }
+        }
+    ],
     "config": {
         "sort-packages": true
     },

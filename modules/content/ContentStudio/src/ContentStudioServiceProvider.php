@@ -96,6 +96,7 @@ use ContentStudio\Infrastructure\Providers\ContentProviderBootstrap;
 use ContentStudio\Infrastructure\Providers\ProviderRegistry;
 use ContentStudio\Infrastructure\StateMachine\KbEntryStatusMachine;
 use ContentStudio\Infrastructure\StateMachine\KbSourceLegalMachine;
+use ContentStudio\Infrastructure\Tenancy\ContentStudioTenantSqlExemption;
 use ContentStudio\Infrastructure\Unavailable\AiAgentRunner;
 use ContentStudio\Infrastructure\Unavailable\AiAgentTaskReader;
 use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
@@ -116,6 +117,7 @@ use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistry;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -192,6 +194,8 @@ final class ContentStudioServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new ContentStudioTenantSqlExemption);
         $modulePath = dirname(__DIR__);
 
         // School scopes are scalar owner references until C1/C4 integration.

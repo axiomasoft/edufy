@@ -10,18 +10,32 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Settings\ScopeAncestryLeases;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\OwnerFrameSqlExemption;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Service;
 use Edufy\Runtime\ServiceIdentity;
+use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Runtime\UnavailableAction;
 use Edufy\Runtime\UnavailableCommand;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Http\Request;
@@ -29,6 +43,7 @@ use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -251,6 +266,110 @@ final class RuntimeTest extends TestCase
         self::assertSame($own, $app->make(EventBus::class));
     }
 
+    public function test_schema_service_binds_the_named_state_machine_and_the_generic_sql_guards(): void
+    {
+        // Review A F1/F2, owner decisions R1/R2: chassis in every service with a schema.
+        $app = $this->app('school');
+
+        self::assertInstanceOf(NamedStateMachine::class, $app->make(StateMachinePort::class));
+        self::assertTrue($app->make(TenantSqlWriteOwnerRegistry::class)->allowsFrame(NamedStateMachine::class, 'writeStatus'));
+        self::assertTrue($app->make(TenantSqlWriteOwnerRegistry::class)->allowsFrame(NamedStateMachine::class, 'writeState'));
+        self::assertTrue($app['events']->hasListeners(ConnectionEstablished::class));
+    }
+
+    public function test_schemaless_service_binds_the_state_machine_but_registers_no_sql_guard(): void
+    {
+        file_put_contents($this->base.'/service.json', json_encode(['id' => 'admin', 'db' => ['schema' => null]]));
+        $app = $this->app('admin');
+
+        self::assertInstanceOf(NamedStateMachine::class, $app->make(StateMachinePort::class));
+        self::assertFalse($app['events']->hasListeners(ConnectionEstablished::class));
+    }
+
+    public function test_generic_tenant_guard_reads_owner_policies_on_the_service_connection(): void
+    {
+        $app = $this->app('school');
+        $app['config']->set('database.connections.fx', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'search_path' => 'fx']);
+        $policies = $app->make(TenantSqlCarrierPolicies::class);
+        $policies->nullableSchoolScope(self::class, 'fx_shared');
+        $policies->rule(new FixtureAllowRule);
+        $app->make(TenantSqlOwnerExemptions::class)->register(new FixtureDetectorExemption);
+        $db = $app->make(DatabaseManager::class)->connection('fx');
+        foreach (['fx_carriers', 'fx_shared', 'fx_ruled'] as $table) {
+            $db->statement("create table {$table} (id text primary key, school_id text)");
+        }
+        $carrier = fn (string $table): Model => (new FixtureCarrier)->setConnection('fx')->setTable($table);
+        $schoolA = '01920000-0000-7000-8000-00000000000a';
+        $schoolB = '01920000-0000-7000-8000-00000000000b';
+        $denied = function (callable $statement, string $message): void {
+            try {
+                $statement();
+                self::fail("allowed, expected: {$message}");
+            } catch (LogicException $e) {
+                self::assertSame($message, $e->getMessage());
+            }
+        };
+
+        $app->make(TenantContext::class)->runForSchool($schoolA, function () use ($db, $carrier, $schoolA, $schoolB, $denied): void {
+            $denied(fn () => $db->select('select * from "fx_carriers" where "fx_carriers"."school_id" = ?', [$schoolA]), 'Raw-доступ к школьному носителю вне allowlist запрещён.');
+            $carrier('fx_carriers')->newInstance(['id' => 'a1', 'school_id' => $schoolA])->save();
+            self::assertSame(1, $carrier('fx_carriers')->newQuery()->where('fx_carriers.school_id', $schoolA)->count());
+            $denied(fn () => $carrier('fx_carriers')->newQuery()->count(), 'Каждый школьный SQL-носитель требует tenant-предикат.');
+            $denied(fn () => $carrier('fx_carriers')->newQuery()->where('fx_carriers.school_id', $schoolB)->count(), 'Доступ к другой школе запрещён.');
+            // platform-wide rows next to the school only where the owner registered the table
+            $nullable = fn (string $table) => $carrier($table)->newQuery()->where(fn ($q) => $q->where($table.'.school_id', $schoolA)->orWhereNull($table.'.school_id'))->count();
+            self::assertSame(0, $nullable('fx_shared'));
+            $denied(fn () => $nullable('fx_carriers'), 'Неоднозначный школьный SQL требует отдельного scoped repository.');
+            // an owner carrier rule decides its own table; an owner select exemption is read for its own frames
+            self::assertSame([], $db->select('select * from "fx_ruled"'));
+            self::assertSame([], FixtureDetector::scan($db));
+        });
+    }
+
+    public function test_tenant_guard_is_suspended_only_while_this_application_runs_migrations(): void
+    {
+        $app = $this->app('school');
+        $app['config']->set('database.connections.fx', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'search_path' => 'fx']);
+        $db = $app->make(DatabaseManager::class)->connection('fx');
+        $db->statement('create table fx_carriers (id text primary key, school_id text)');
+        $raw = fn () => $db->update('update fx_carriers set school_id = school_id');
+        $denied = function () use ($raw): void {
+            try {
+                $raw();
+                self::fail('raw cross-school backfill outside a migration was allowed');
+            } catch (LogicException) {
+                self::assertTrue(true);
+            }
+        };
+
+        $denied();
+        $app['events']->dispatch(new MigrationsStarted('up'));
+        self::assertSame(0, $raw());
+        $app['events']->dispatch(new MigrationsEnded('up'));
+        $denied();
+    }
+
+    public function test_scope_ancestry_guard_needs_a_transaction_and_one_uuid_for_registered_tables(): void
+    {
+        $app = $this->app('school');
+        $app['config']->set('database.connections.fx', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'search_path' => 'fx']);
+        $app->make(ScopeAncestryLeases::class)->register(self::class, 'fx_scopes', 'school', ['region_id']);
+        $db = $app->make(DatabaseManager::class)->connection('fx');
+        $db->statement('create table fx_scopes (id text primary key, region_id text, name text)');
+
+        $db->update('update "fx_scopes" set "name" = ? where "id" = ?', ['n', 'x']);
+        foreach ([fn () => $db->update('update "fx_scopes" set "region_id" = ? where "id" = ?', ['r', 'x']),
+            fn () => $db->transaction(fn () => $db->update('update "fx_scopes" set "region_id" = ? where "id" = ?', ['r', 'not-a-uuid'])),
+            fn () => $db->transaction(fn () => $db->update('update "fx_scopes" set "region_id" = ?', ['r']))] as $statement) {
+            try {
+                $statement();
+                self::fail('an ancestry change without one leased UUID was allowed');
+            } catch (LogicException $e) {
+                self::assertStringContainsString('ancestry', $e->getMessage());
+            }
+        }
+    }
+
     private function rmTree(string $path): void
     {
         if (! is_dir($path) || ! str_contains($path, '/edufy-runtime-')) {
@@ -261,5 +380,46 @@ final class RuntimeTest extends TestCase
             $file->isDir() && ! $file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
         rmdir($path);
+    }
+}
+
+final class FixtureCarrier extends Model
+{
+    public $timestamps = false;
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $guarded = [];
+}
+
+final class FixtureAllowRule implements TenantSqlCarrierRule
+{
+    public function tables(): array
+    {
+        return ['fx_ruled'];
+    }
+
+    public function decide(string $sql, array $bindings, string $table, array $frames, Connection $connection, TenantContext $tenant): bool
+    {
+        return true;
+    }
+}
+
+final class FixtureDetectorExemption extends OwnerFrameSqlExemption
+{
+    protected function selectFramePrefixes(): array
+    {
+        return [FixtureDetector::class];
+    }
+}
+
+final class FixtureDetector
+{
+    /** @return list<object> */
+    public static function scan(Connection $db): array
+    {
+        return $db->select('select * from "fx_carriers" where "school_id" is null');
     }
 }

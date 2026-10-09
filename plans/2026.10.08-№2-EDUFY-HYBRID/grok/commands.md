@@ -5,23 +5,12 @@ Generated output — только в ignored каталогах. Таблица 
 **существует в HEAD сейчас**, и интерфейсы, которые **создаёт итерация**.
 Не объявляй создаваемую команду работающей до её реализации и negatives.
 
-## Существует сейчас (до A2.5; legacy root)
+## Историческое (до A2.5; legacy root) — НЕ ЗАПУСКАТЬ
 
-```bash
-git status --short --branch && git rev-parse HEAD
-composer test                          # root suite; меняет только test DB через TestResourceGuard
-MODULE=Journal php scripts/test-module.php   # legacy runner, заменяется в A4.1
-php vendor/bin/deptrac analyse --fail-on-uncovered --no-cache
-php vendor/bin/phpstan analyse --memory-limit=1G
-php vendor/bin/pint --test
-bash scripts/check-psr4-uniqueness.sh
-docker compose -f docker/compose.tools.yaml run --rm tools ...   # tooling-контейнер (P0)
-```
-
-`scripts/hybrid/*`, `app/Runtime` preflight, `primary-launch.py`,
-`artifacts.py`, `source-coverage.py`, `build-native-authority.py` — **legacy**
-(ADR-006). Их не запускать как проверки новой схемы и не дорабатывать;
-удаляются в A2.5.
+Root-приложение, `composer test`, `scripts/test-module.php`, root `phpunit.xml`/`phpstan.neon`/`deptrac.yaml`,
+`scripts/hybrid/*`, `primary-launch.py`, `artifacts.py`, `source-coverage.py`, `build-native-authority.py` удалены
+или помечены LEGACY в A2.5 (ADR-006; review-A M4). Действующие команды — таблица ниже и `tools/bin/*`;
+tooling-контейнер: `docker compose -f docker/compose.tools.yaml run --rm tools ...` (P0).
 
 ## Создаётся итерациями
 
@@ -39,12 +28,15 @@ docker compose -f docker/compose.tools.yaml run --rm tools ...   # tooling-ко�
 | `php tools/bin/db provision\|matrix` | A3.1/A3.2 | disposable PostgreSQL, роли, матрица grants |
 | `TEST_RUN_ID=<id> php tools/bin/test module <Module> --suite unit\|application\|integration` | A4.1 | тесты модуля в контексте его сервиса |
 | `TEST_RUN_ID=<id> php tools/bin/test service <s> --suite boot\|component` | A4.1 | тесты сервиса |
+| `TEST_RUN_ID=<id> php tools/bin/test package runtime\|testing --suite pgsql` | A-review-fix | DB-suite chassis-пакетов на run-owned БД (tenant guard/metadata cache, guarded ModuleTestCase) |
+| `php tools/tests/container-sweep.php <s>` | A-review-fix | `make()` классов Application/Infrastructure/Presentation: OK или `CapabilityUnavailable`; known list пуст |
+| `php tools/tests/ci-gate.php` | A-review-fix | агрегирующий required check (job `ci-gate`) |
 | `tools/tests/module-independence.sh` (в compose `test`) | A4.2 | Journal ∥ Government, 2× Journal, trace, negatives |
-| `php tools/bin/test contract <owner> [--previous]` | A5.1 | схемы vN/vN−1, doubles, provider/consumer |
+| `php tools/bin/contracts check\|doubles` | A5.1 | схемы vN/vN−1, doubles, provider/consumer |
 | `php tools/bin/impact <base> [<head>] [--files=-] [--full] [--github-output]` | A5.2 | изменённые пути → сервисы/модули; неизвестное → все; ошибка → exit 2 |
 | `php tools/bin/contracts compat --base-dir=<N-1>` | A5.2 | N/N−1 совместимость схем и примеров |
 | `bash tools/tests/service-suites.sh <service>` (в compose `test`) | A5.2 | boot + component + модули × 3 suite; skeleton/no-tests отдельно |
-| `bash tools/tests/ci-negatives.sh` | A5.2 | намеренные поломки B1–B7 краснят gates |
+| `bash tools/tests/ci-negatives.sh` | A5.2 | намеренные поломки B1–B9 краснят gates |
 | `php tools/bin/install` | A2.5/D4.1 | идемпотентная установка: migrate + reference data + bootstrap владельцев |
 | `docker compose -f tests/System/compose.yaml ...` | B/C/D | сквозные/fault/load проверки |
 
@@ -78,6 +70,7 @@ mkdir -p storage/hybrid/ci/contracts-base && git archive <base> contracts | tar 
 php tools/bin/contracts compat --base-dir=storage/hybrid/ci/contracts-base/contracts
 (cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml)  # ratchet: новые нарушения слоёв = fail
 php tools/tests/static-arch/run.php                                          # перенесённые tests/Arch правила
+tools/vendor/bin/pint --test                                                 # весь код (корневой pint.json)
 bash tools/tests/service-suites.sh school                                    # в compose test с disposable PG
 bash tools/tests/ci-negatives.sh
 ```

@@ -6,16 +6,21 @@ use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
 
 it('allows tenancy bypass and raw settings access only at named Platform write sites', function (): void {
+    // Review A F1/F2 (owner decisions R1/R2): the school scope, the named state machine and the session hygiene are
+    // chassis now, so the chassis sources are scanned too (the former modules/platform paths no longer exist).
     $allowlist = [
-        'modules/platform/Platform/src/Infrastructure/Tenancy/BelongsToSchoolScope.php' => ['getQuery'],
-        'modules/platform/Platform/src/Infrastructure/StateMachine/NamedStateMachine.php' => ['toBase'],
+        'packages/kernel/src/Tenancy/BelongsToSchoolScope.php' => ['getQuery'],
+        'packages/runtime/src/StateMachine/NamedStateMachine.php' => ['toBase'],
+        // A3.2 session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
+        'packages/runtime/src/Database/ConnectionHygiene.php' => ['getRawPdo', 'unprepared', 'getPdo'],
     ];
     $settingsWriter = 'modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php';
     $parser = (new ParserFactory)->createForNewestSupportedVersion();
     $finder = new NodeFinder;
     $violations = [];
 
-    foreach (File::allFiles(base_path('modules')) as $file) {
+    $files = [...File::allFiles(base_path('modules')), ...File::allFiles(base_path('packages/kernel/src')), ...File::allFiles(base_path('packages/runtime/src'))];
+    foreach ($files as $file) {
         if ($file->getExtension() !== 'php' || ! str_contains($file->getPathname(), '/src/')) {
             continue;
         }

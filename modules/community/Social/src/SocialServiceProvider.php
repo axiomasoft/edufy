@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Social;
 
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Support\ServiceProvider;
 use Social\Application\Ports\Identity\AccountFacts;
 use Social\Application\Ports\Identity\ConsentHistory;
@@ -28,6 +30,7 @@ use Social\Infrastructure\Lifecycle\PollVoteRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostMetaRetentionPolicy;
 use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\SocialServiceBindings;
+use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
 use Social\Infrastructure\Unavailable\IdentityAccountFacts;
 use Social\Infrastructure\Unavailable\IdentityConsentHistory;
 use Social\Infrastructure\Unavailable\IdentityConsentService;
@@ -56,6 +59,9 @@ final class SocialServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new SocialTenantSqlExemption);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'soc_post_meta');
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {

@@ -151,7 +151,7 @@ check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL' "$ou
 # ---- B6 workspace static architecture rules (ported root tests/Arch) ---------------------------------------------
 mkdir -p "$TMP/sa"
 find modules -mindepth 3 -maxdepth 3 -type d -name src -exec cp -r --parents {} "$TMP/sa"/ \;
-cp -r --parents packages/kernel/src "$TMP/sa"/
+cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
@@ -178,9 +178,10 @@ printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace SchoolOrg\\Application;\n
 printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace SchoolOrg\\Application;\n\nfinal class A52UnboundProbe\n{\n    public function __construct(private A52UnboundPort $port) {}\n}\n' > "$ROOT/$SWEEP_PROBE"
 out=$(php tools/tests/container-sweep.php school 2>&1); rc=$?
 check "B8 container sweep fails on a class whose port is not bound" 1 $rc 'A52UnboundProbe: no binding for SchoolOrg.Application.A52UnboundPort' "$out"
-out=$(php tools/tests/container-sweep.php school --known=/dev/null 2>&1); rc=$?
-check "B8 container sweep fails for the StateMachinePort classes once the owner baseline is gone" 1 $rc 'no binding for Edufy.Kernel.StateMachine.StateMachinePort' "$out"
 rm -f "$ROOT/$SWEEP_PORT" "$ROOT/$SWEEP_PROBE"
+printf '{"classes":{"school":{"SchoolOrg\\\\Application\\\\Anything":"Edufy\\\\Kernel\\\\StateMachine\\\\StateMachinePort"}}}\n' > "$TMP/sweep-known.json"
+out=$(php tools/tests/container-sweep.php school --known="$TMP/sweep-known.json" 2>&1); rc=$?
+check "B8 container sweep refuses a non-empty known list (closed baseline, owner decision R2)" 1 $rc 'must list no classes' "$out"
 # ---- B9 ci-gate (review F4): the single required check must not pass on a failed, cancelled or wrongly skipped job ----
 gate() { # name, want-exit, regex, impact-any, php-expression mutating $needs (all jobs start as success)
   local json

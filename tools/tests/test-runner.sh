@@ -2,7 +2,7 @@
 # tools/bin/test negatives and positives (A4.1). Runs in the `test` compose service (profile db) next to a disposable
 # PostgreSQL: DB_HOST=pgsql, DB_USERNAME/DB_PASSWORD = the cluster's disposable admin, TEST_RUN_ID = a base id.
 #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm --entrypoint bash test tools/tests/test-runner.sh
-# Needs apps/{school,identity}/vendor. Prints one line per check; exit 1 when any check fails.
+# Needs apps/{school,identity}/vendor and packages/testing/vendor. Prints one line per check; exit 1 when any check fails.
 set -u
 base=${TEST_RUN_ID:?TEST_RUN_ID required}; base=${base:0:16}
 pass=0; failn=0
@@ -58,6 +58,10 @@ check "N11 foreign-service module refused" 2 "$(t ${base}_n11 module ZzForeignPr
 rm -rf $probe
 # N12: unknown suite / module -> usage.
 check "N12 unknown suite" 64 "$(t ${base}_n12 module Journal --suite e2e)"
+# Chassis package database suite (packages/testing tests-pgsql; needs packages/testing/vendor): passes on a run-owned
+# database that is dropped afterwards; an unknown package suite is usage.
+check "P0 package testing --suite pgsql on a run-owned database" 0 "$(t ${base}_p0 package testing --suite pgsql)" "$(grep -q ': passed (tests 1' /tmp/out.$$ && [ -z "$(sql "SELECT datname FROM pg_database WHERE datname='edufy_${base}_p0_test'")" ] && [ ! -e packages/testing/storage/framework/testing/runs/${base}_p0 ] && echo 0 || echo 1)"
+check "N12b unknown package suite" 64 "$(t ${base}_n12b package testing --suite unit)"
 # P2: a green suite cleans only its own resources.
 rc=$(t ${base}_p2 module Journal --suite unit)
 gone=$([ ! -d apps/school/storage/framework/testing/runs/${base}_p2 ] && echo 0 || echo 1)

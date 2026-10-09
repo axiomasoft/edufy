@@ -92,13 +92,15 @@
     "db_tool": "tools/bin/db (provision/migrate/catalog/verify)",
     "db_roles": "per schema owner NOLOGIN / migrator / maintenance / runtime LOGIN (tools/bin/db)",
     "privilege_matrix": "824 checks, 0 miss",
-    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component, ledger); tools/tests/service-suites.sh; legacy tests: 454 files, moved 15, pending 399, replaced_by 21, obsolete 19",
+    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component|container via service-suites, package runtime|testing --suite pgsql, ledger); legacy tests: 455 files, moved 17, pending 398, replaced_by 21, obsolete 19",
     "contracts": "contracts/: 215 http ops (draft) + 43 event schemas over 14 owners; tools/bin/contracts check|doubles|compat (CI job contracts)",
     "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
     "wire_endpoints_bound": 0,
     "wire_consumer_adapters": 1,
-    "ci": "impact-scoped blocking CI (.github/workflows/tests.yml: impact -> isolation/service-suites per impacted service; contracts+compat, quality, workspace, db-clean-install, ci-negatives); never run on GitHub (triggers exclude the feature branch, A5.2-5)",
-    "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)"
+    "ci": "impact-scoped blocking CI (.github/workflows/tests.yml) with aggregating required job ci-gate; draft PR to main (never merge): see grok/results/A-review-fix.json actions",
+    "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)",
+    "sql_guards": "tenant/FSM/scope-ancestry SQL guards are chassis (packages/runtime) in every service with a schema (R1, 2026-10-09)",
+    "state_machine": "Edufy\\Runtime\\StateMachine\\NamedStateMachine bound in all 15 services (R2); container-sweep known list = 0"
   },
   "evidence": [
     "grok/cleanup.json"
@@ -296,16 +298,19 @@
     },
     "A-review-fix": {
       "status": "ready_for_review",
+      "round": 2,
       "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
-      "head": "this commit (reported with the push)",
+      "head": "(commit B SHA, see results/A-review-fix.json commits)",
       "result": "grok/results/A-review-fix.json",
-      "summary": "F3/F5/F6/F7/M1/M2/M4/F8 fixed; F2 fixed except StateMachinePort (R2): container sweep gate 15/15 with 28 blocked classes; F4 ci-gate job done, Actions run not done; F1 (T5, R1) not done. ci-negatives 45/45, test-runner 18/18, service-suites 108/65/37/6/0, db-clean-install 36/36 + 824/0, fresh clone isolation+gate 15/15.",
-      "open": [
-        "F1 (R1)",
-        "F2/StateMachinePort (R2)",
-        "F4 Actions run",
-        "pint 957/3126"
-      ]
+      "owner_decisions": {
+        "R1": "accepted 2026-10-09",
+        "R2": "accepted 2026-10-09",
+        "pint": "one mass-reformat commit, then pint on the whole codebase in CI",
+        "PR": "draft PR to main allowed, never merge / never ready"
+      },
+      "summary": "F1-F7 closed: R1 generic tenant/FSM/ancestry SQL guards in packages/runtime for every service with a schema (owner exemptions in modules, negative tests in all 15 component suites + SchoolOrg + runtime tests-pgsql); R2 NamedStateMachine in runtime, sweep 15/15 binding 0, known list empty; pint mass reformat commit; ci-gate + draft PR run.",
+      "re_review_scope": "F1-F7 only (review.md: at most 2 cycles)",
+      "open": []
     }
   },
   "wave_A_review": {

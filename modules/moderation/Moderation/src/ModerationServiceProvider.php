@@ -8,6 +8,8 @@ use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Support\ServiceProvider;
 use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentTaskReader;
@@ -45,6 +47,7 @@ use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Moderation\Infrastructure\Erasure\ModerationErasureHandler;
 use Moderation\Infrastructure\Files\ReportAttachmentVisibility;
 use Moderation\Infrastructure\Lifecycle\ModerationRetentionHoldReader;
+use Moderation\Infrastructure\Tenancy\ModerationTenantSqlExemption;
 use Moderation\Infrastructure\Unavailable\AiAgentRunner;
 use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
 use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
@@ -76,6 +79,9 @@ final class ModerationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new ModerationTenantSqlExemption);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_held_content', 'mod_reports');
         $this->app->make(AttachmentRegistrar::class)->register(
             attachableType: Report::class,
             visibility: function () {

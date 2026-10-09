@@ -64,6 +64,7 @@ use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
+use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
 use Contingent\Infrastructure\Unavailable\FilesAttachFile;
 use Contingent\Infrastructure\Unavailable\FilesReplaceAttachments;
@@ -77,6 +78,7 @@ use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Database\Connection;
@@ -117,6 +119,8 @@ final class ContingentServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlCarrierPolicies::class)->rule(new ContingentTenantSqlCarrierRule);
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new ContingentTenantSqlExemption);
         $this->commands([
             Presentation\Console\ExpirePrescreenHoldCommand::class,
@@ -228,5 +232,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(Contracts\PrescreenPort::class, Infrastructure\Unavailable\ModerationPrescreenPort::class);
+        $this->app->bind(Contracts\TransferNotifier::class, Infrastructure\Unavailable\NotificationsTransferNotifier::class);
     }
 }

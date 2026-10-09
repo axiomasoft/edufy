@@ -621,7 +621,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "b38fc0e912dfdddd72c5c59f5e8580511c7e5f00"
+                "reference": "b355f82b4282b10e634b9f1152e09e9013c0c112"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -641,7 +641,8 @@
             },
             "autoload-dev": {
                 "psr-4": {
-                    "Edufy\\Runtime\\Tests\\": "tests/"
+                    "Edufy\\Runtime\\Tests\\": "tests/",
+                    "Edufy\\Runtime\\TestsPgsql\\": "tests-pgsql/"
                 }
             },
             "license": [

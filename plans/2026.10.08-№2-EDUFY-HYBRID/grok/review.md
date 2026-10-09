@@ -37,7 +37,10 @@ ID итерации/волны, base/head SHA, changed paths, изменённы
 5. Grok исправляет findings; Codex перепроверяет только исправленное и
    затронутую приёмку. **Не более двух циклов** fix→recheck на точку; если
    finding остаётся спорным — вопрос владельцу, а не новый цикл.
-6. Результат: `accepted` / `needs_changes` / `blocked` + предел проверки — в
+6. Для точек B5.1, C6.2, D4.1 (review-A-verdict §6.5, принято владельцем 2026-10-09): проверка только на
+   **свежем clone** (без остатков рабочей копии) и обязательная ссылка на **зелёный GitHub Actions run**
+   (включая `ci-gate`) на draft PR, а не только локальные прогоны. Нет зелёного run — `needs_changes`.
+7. Результат: `accepted` / `needs_changes` / `blocked` + предел проверки — в
    `iteration.md`, `status.json`, `handoff.md`. Approval не разрешает deploy.
 
 Финальное принятие A–D не объявляет Library/Tutoring готовым продуктом;

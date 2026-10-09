@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Edufy\Testing;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\ServiceIdentity;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use LogicException;
 use PDOException;
 use Throwable;
 
@@ -127,6 +131,68 @@ abstract class ServiceComponentTestCase extends ServiceTestCase
                 self::assertSame('42501', $e->getPrevious()->getCode(), $e->getMessage());
             }
         }
+    }
+
+    /**
+     * Review A F1 / owner decision R1: the generic tenant SQL guard of edufy/runtime is registered on the connection of
+     * EVERY service with a schema. Proven on the runner-owned school carrier (EDUFY_TEST_TENANT_PROBE, created by
+     * tools/bin/test in the run database only): raw SQL is denied, scoped Eloquent of the current school passes, a
+     * missing predicate or another school is denied.
+     */
+    public function test_tenant_sql_guard_denies_raw_and_foreign_school_sql(): void
+    {
+        $schema = $this->schema();
+        if ($schema === null) {
+            // Schema-less service (BFF): no database, so no SQL guard is registered (and nothing can reach SQL).
+            $this->expectException(Throwable::class);
+            DB::connection()->getPdo();
+
+            return;
+        }
+        $probe = getenv('EDUFY_TEST_TENANT_PROBE');
+        self::assertIsString($probe, 'EDUFY_TEST_TENANT_PROBE is not set: run through tools/bin/test service <s> --suite component');
+        self::assertMatchesRegularExpression('/^[a-z_][a-z0-9_]*$/', $probe);
+        $tenant = $this->app->make(TenantContext::class);
+        $schoolA = (string) Str::uuid();
+        $schoolB = (string) Str::uuid();
+        $carrier = new class extends Model
+        {
+            public $timestamps = false;
+
+            public $incrementing = false;
+
+            protected $keyType = 'string';
+
+            protected $guarded = [];
+        };
+        $carrier->setTable($probe);
+        $denied = function (callable $statement, string $message = ''): void {
+            try {
+                $statement();
+            } catch (LogicException $e) {
+                if ($message !== '') {
+                    self::assertSame($message, $e->getMessage());
+                }
+
+                return;
+            }
+            self::fail('the tenant SQL guard allowed the statement');
+        };
+
+        $tenant->runForSchool($schoolA, function () use ($probe, $carrier, $schoolA, $schoolB, $denied): void {
+            $raw = 'Raw-доступ к школьному носителю вне allowlist запрещён.';
+            $denied(fn () => DB::select('select * from "'.$probe.'" where "'.$probe.'"."school_id" = ?', [$schoolA]), $raw);
+            $denied(fn () => DB::insert('insert into "'.$probe.'" ("id", "school_id") values (?, ?)', [(string) Str::uuid(), $schoolA]), $raw);
+            $denied(fn () => DB::table($probe)->where($probe.'.school_id', $schoolA)->count(), $raw);
+
+            $carrier->newInstance(['id' => (string) Str::uuid(), 'school_id' => $schoolA])->save();
+            self::assertSame(1, $carrier->newQuery()->where($probe.'.school_id', $schoolA)->count());
+            $denied(fn () => $carrier->newQuery()->count(), 'Каждый школьный SQL-носитель требует tenant-предикат.');
+            $denied(fn () => $carrier->newQuery()->where($probe.'.school_id', $schoolB)->count());
+            $denied(fn () => $carrier->newInstance(['id' => (string) Str::uuid(), 'school_id' => $schoolB])->save());
+        });
+        $tenant->clear();
+        $denied(fn () => $carrier->newQuery()->where($probe.'.school_id', $schoolA)->count());
     }
 
     public function test_http_health_answers(): void

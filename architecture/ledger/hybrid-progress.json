@@ -93028,7 +93028,7 @@
    ],
    "ports": {
     "counts": {
-     "contract": 398,
+     "contract": 400,
      "blocked": 67
     },
     "by_operation": {
@@ -94958,6 +94958,14 @@
      "school.public.enrollment_funnel_reader.pendingRequestCount": {
       "contract": "public.enrollment_funnel_reader.pending_request_count",
       "iteration": "C6.1"
+     },
+     "school.moderation.prescreen_port.start": {
+      "contract": "moderation.prescreen.request",
+      "iteration": "C1.1"
+     },
+     "school.notifications.transfer_notifier.notify_recipients": {
+      "contract": "notifications.intents.submit",
+      "iteration": "B5.1"
      }
     }
    }
@@ -95003,13 +95011,12 @@
     "note": "data comes from the school service over a contract platform does not consume yet (decision_needed)"
    }
   ],
-  "blocked": [
+  "blocked": [],
+  "resolved": [
    {
     "port": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
-    "disposition": "blocked:R2",
-    "classes": 28,
-    "baseline": "tools/tests/container-sweep.known.json",
-    "note": "NamedStateMachine -> packages/runtime awaits owner decision R2"
+    "disposition": "resolved:R2 (owner 2026-10-09)",
+    "note": "NamedStateMachine moved to packages/runtime (Edufy\\Runtime\\StateMachine\\NamedStateMachine), bound with scopedIf in RuntimeServiceProvider of every service; tools/tests/container-sweep.known.json closed with 0 classes (any entry fails)"
    }
   ]
  }

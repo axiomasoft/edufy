@@ -3,30 +3,30 @@
   "title": "Fixes for the independent review of wave A (review-A-verdict.md)",
   "status": "ready_for_review",
   "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
-  "head": "this commit (git log -1 feat/edufy-hybrid-2026-10-08; reported with the push)",
+  "head": "commit B of round 2 (SHA reported with the push); commit A = pint mass reformat",
   "owner_decisions": {
-    "R1": "NO ANSWER (T5 not executed)",
-    "R2": "NO ANSWER (T3a not executed; T3b, T3c executed)",
-    "COMMIT": "not filled in the prompt; owner then allowed one commit + push of the branch (no PR, no merge) after the run"
+    "R1": "ACCEPTED (Дмитрий, 2026-10-09): generic tenant SQL guard and the generic parts of the state-machine/settings guards -> packages/runtime, registered in every service with its own DB schema; domain exemptions in the owning modules; the modules' exemption registries are read",
+    "R2": "ACCEPTED (Дмитрий, 2026-10-09): NamedStateMachine -> packages/runtime, StateMachinePort bound in every service; tools/tests/container-sweep.known.json = 0 entries",
+    "PINT": "one separate mass-reformat commit of the whole codebase, then pint checks everything in CI (Дмитрий, 2026-10-09)",
+    "PR": "draft PR feat/edufy-hybrid-2026-10-08 -> main allowed; never merge, never mark ready; one green Actions run incl. ci-gate (Дмитрий, 2026-10-09)",
+    "COMMIT": "commit + push to the branch allowed (round 1); round 2: commit A (pint) + commit B (R1/R2) + normal push"
   },
   "findings": {
     "F1": {
-      "status": "not_done",
-      "reason": "T5 requires owner decision R1 (no answer). Tenant/FSM/settings SQL guards still active only in apps/platform; recorded in wave-A-summary §3 and review-A §4."
+      "status": "fixed",
+      "evidence": "packages/runtime: Database/Tenancy/TenantSqlGuard (generic, no domain names; static-arch TenantBypass + workspace W3 forbid module classes/owned tables in chassis sources), TenantSchoolColumnMetadataCache, Database/ScopeAncestrySqlGuard (generic part of SettingsAncestrySqlGuard; owners register tables via kernel ScopeAncestryLeases: SchoolOrg org_schools, Government org_regions), StateMachineSqlGuard registration; RuntimeServiceProvider registers them on ConnectionEstablished/beforeExecuting in every service with a schema (14), suspended only between MigrationsStarted/MigrationsEnded. Domain branches moved to owners: Platform (outbox relay, set_values, audit_log, retention/tombstone), Clubs, AiCore, Billing, ContentStudio, Notifications, Social, Messenger, Moderation, Analytics, Showcase, SchoolOrg, Contingent (TenantSqlOwnerExemption / TenantSqlCarrierRule / nullableSchoolScope); registries read by the guard. Negative tests: component suite of all 15 services (ServiceComponentTestCase::test_tenant_sql_guard_denies_raw_and_foreign_school_sql on a runner-owned probe carrier; admin: no DB), SchoolOrg RawSchoolSqlGuardTest on org_classes (fails 3/3 with the guards disabled, passes with them), packages/runtime tests-pgsql 9 tests (legacy TenantSqlGuardMetadataTest assertions)."
     },
     "F2": {
-      "status": "fixed_partially",
-      "fixed": "EventBus/EventRegistry/AuditPort -> runtime Unavailable (bindIf, pending:B1.1); platform AccountRetentionClock + LifecycleSchoolDirectory -> platform Unavailable (pending:B4.2); container sweep gate in service-suites + 3 negatives (B8). NotificationChannel is an enum, not a port: nothing to bind.",
-      "open": "StateMachinePort outside platform (R2, T3a not done): 28 classes (school 16, public 12) in tools/tests/container-sweep.known.json (shrink-only, fails when a listed class resolves or anything else fails)."
+      "status": "fixed",
+      "evidence": "R2: Edufy\\Runtime\\StateMachine\\NamedStateMachine bound (scopedIf) in RuntimeServiceProvider of all 15 services, TenantContext scopedIf for the schema-less BFF; sweep surfaced 2 more real gaps (school PrescreenPort, TransferNotifier) -> named Unavailable adapters (pending:C1.1 / pending:B5.1, contracts consumes + hybrid-progress by_operation). container sweep 15/15 binding=0, container-sweep.known.json closed with 0 classes (a non-empty list fails, ci-negatives B8)."
     },
     "F3": {
       "status": "fixed",
       "evidence": "SchoolOrg + ContentStudio Seeders mappings removed, apps/school + apps/content locks refreshed; fresh git clone: composer install x15, isolation+gate 15/15 (before T1 the school cda failed on the missing database/seeders/: exit 1, reproduced)."
     },
     "F4": {
-      "status": "fixed_partially",
-      "fixed": "job ci-gate (needs: all 9 jobs, if: always()) + tools/tests/ci-gate.php + 11 negatives (B9) incl. needs==REQUIRED==jobs of tests.yml",
-      "open": "draft PR and the Actions run were NOT done (COMMIT row unanswered -> no commit/push). Expected red: pint on the full PR diff (957/3126 files fail the Laravel preset, no pint.json) -> quality -> ci-gate."
+      "status": "pending_actions_run",
+      "fixed": "ci-gate job + negatives; pint decision executed (commit A); draft PR + Actions run: see actions"
     },
     "F5": {
       "status": "fixed",
@@ -79,27 +79,25 @@
       "ci_negatives": "45/45 (was 24/24): +B1 control, +6 gate negatives, +3 B8, +11 B9"
     },
     "T3": {
-      "status": "partial",
-      "a": "not_done (R2)",
+      "status": "done",
+      "a": "done (R2)",
       "b": "done",
-      "c": "done (NotificationChannel is an enum: no binding)"
+      "c": "done"
     },
     "T4": {
-      "status": "done_with_known_baseline",
-      "sweep": "15/15 exit 0; school ok150 unavailable1 blocked16 skipped82; public ok15 blocked12 skipped22; platform ok44; binding=0 everywhere; blocked 28 = StateMachinePort (R2)"
+      "status": "done",
+      "sweep": "15/15 exit 0, binding 0 everywhere, known list 0 entries"
     },
     "T5": {
-      "status": "not_done",
-      "reason": "R1 unanswered"
+      "status": "done",
+      "criteria": "school negative test fails before (guards disabled: 3/3 failed) and passes after; W3 = 0; isolation 15/15; sweep 15/15; legacy TenantSqlGuardMetadataTest ported (runtime tests-pgsql 9 tests + platform-owned 3 tests), ledger a_review_fix section"
     },
     "T6": {
       "status": "done",
       "test_runner": "18/18 (was 16/16)"
     },
     "T7": {
-      "status": "partial",
-      "done": "ci-gate job + script + negatives",
-      "not_done": "draft PR and gh run watch (no commit/push permission)"
+      "status": "pending_actions_run"
     },
     "T8": {
       "status": "done",
@@ -113,6 +111,7 @@
     }
   },
   "regression": {
+    "label": "storage/hybrid/ARF2/logs/b2 (main tree, after commit A + B work)",
     "workspace_check": {
       "exit": 0
     },
@@ -121,14 +120,16 @@
     },
     "workspace_negatives": {
       "exit": 0,
-      "pass": 15,
-      "fail": 0
+      "pass": 17,
+      "fail": 0,
+      "note": "+2 W3 chassis cases (module class literal, owned table)"
     },
     "contracts_check": {
       "exit": 0,
       "operations": 215,
       "events": 43,
       "ledger_marked": 5764,
+      "consumer_port_operations": 559,
       "errors": 0
     },
     "contracts_negatives": {
@@ -136,51 +137,64 @@
       "pass": 20,
       "fail": 0
     },
-    "isolation_gate_fresh_clone": {
-      "exit": 0,
-      "services": "15/15"
+    "contracts_doubles": {
+      "exit": 0
     },
-    "container_sweep_fresh_clone": {
+    "wire_phpunit": {
       "exit": 0,
-      "services": "15/15"
+      "tests": 13,
+      "assertions": 819
     },
-    "ci_negatives": {
+    "chassis_phpunit": {
       "exit": 0,
-      "pass": 45,
-      "fail": 0,
-      "note": "one earlier run had a transient PHPStan 'Child process error while running parallel worker' in the B1 control (1 fail); the immediate rerun and the isolation reruns passed; cause not isolated (host memory pressure suspected)"
+      "kernel": "19 tests",
+      "runtime": "24 tests / 66 assertions",
+      "testing": "11 tests / 25 assertions"
+    },
+    "package_pgsql": {
+      "exit": 0,
+      "runtime": "9/9",
+      "testing": "1/1"
     },
     "deptrac": {
       "exit": 0,
       "violations": 0,
       "skipped": 1673,
-      "uncovered": 5194,
-      "allowed": 4772
+      "uncovered": 5183,
+      "allowed": 4775
     },
     "static_arch": {
       "exit": 0,
       "rules": 8,
       "failed": 0
     },
-    "db_clean_install": {
+    "pint": {
       "exit": 0,
-      "pass": 36,
-      "fail": 0,
-      "matrix": "824/824, 0 miss"
+      "files": "3177 + 13 tools/bin scripts"
+    },
+    "isolation_gate": {
+      "exit": 0,
+      "services": "15/15"
+    },
+    "ci_negatives": {
+      "exit": 0,
+      "pass": 45,
+      "fail": 0
     },
     "test_ledger": {
       "exit": 0,
-      "legacy_files": 454,
-      "moved": 15,
+      "legacy_files": 455,
+      "moved": 17,
       "obsolete": 19,
-      "pending": 399,
+      "pending": 398,
       "replaced_by": 21,
       "violations": 0
     },
     "test_runner": {
       "exit": 0,
-      "pass": 18,
-      "fail": 0
+      "pass": 20,
+      "fail": 0,
+      "note": "+P0 package testing --suite pgsql, +N12b unknown package suite"
     },
     "module_independence": {
       "exit": 0,
@@ -190,19 +204,24 @@
     "service_suites_x15": {
       "exit": 0,
       "suites": 108,
-      "passed": 65,
-      "no_tests": 37,
+      "passed": 69,
+      "no_tests": 33,
       "skeleton": 6,
       "failed": 0,
-      "note": "93 + 15 new container suites; 50 -> 65 passed = +15 container"
+      "note": "65 -> 69 passed: SchoolOrg application+integration (RawSchoolSqlGuardTest), Platform application+integration (TenantSqlGuardMetadataTest moved)"
     },
-    "runtime_package_tests": {
+    "container_sweep_x15": {
       "exit": 0,
-      "tests": 19,
-      "assertions": 46,
-      "note": "RuntimeTest run from apps/school vendor (+8 new: 7 provider cases + own-binding-wins)"
+      "binding": 0,
+      "known": 0,
+      "note": "ai unloadable=2 are prompt-template .php files that return strings, not classes"
     },
-    "pint_changed_files": "FAIL (pre-existing): PlatformServiceProvider, RuntimeServiceProvider, container-sweep.php keep the repo's `! $x` / import-order style that the default Laravel preset rejects; 957/3126 files of the full PR diff fail"
+    "db_clean_install": {
+      "exit": 0,
+      "pass": 36,
+      "fail": 0,
+      "matrix": "824/824, 0 miss"
+    }
   },
   "digests_sha256_16": {
     "tools/tests/container-sweep.php": "5727c6af0ae08cf5",
@@ -212,22 +231,17 @@
     "tools/tests/ci-negatives.sh": "d4b91d2840fd99ea",
     "tools/bin/test": "f32469883b5d0dd6"
   },
-  "differences_from_reviewer_expectations": [
-    "service-suites 108 suites / 65 passed / 37 no-tests / 6 skeleton / 0 failed instead of 93/50/37/6/0: +15 container suites (all passed)",
-    "ci-negatives 45/45 instead of 24/24; test-runner 18/18 instead of 16/16: new negatives",
-    "container sweep: school 31+1 reviewer 'binding' -> 16 blocked(R2) + 15 now ok; the 32nd reviewer item (HttpTerritoryReader) is an unwired wire client with a scalar ContractCatalog argument (port bound to Unavailable) -> skipped; notifications 1 (NotificationChannel) is an enum -> skipped",
-    "deptrac uncovered 5194/allowed 4772 vs 5191/4770: small increase, attributable to the 5 new Unavailable classes (not verified per class)"
-  ],
   "not_run": [
-    "GitHub Actions / draft PR / gh run watch (T7): no commit, no push",
-    "T5 (R1) and T3a (R2): owner decisions missing",
-    "tools/tests/install-rerun.sh, lock-branch-independence.sh, fetch-private-negatives.sh: not part of the regression list",
-    "images/roles of the other 14 services; roles with a database under the runtime LOGIN (B1.1/D3.1)",
-    "pint --test on the full PR diff passes: it does not (957/3126)"
+    "images/roles of services other than school; roles with a database under the runtime LOGIN (B1.1/D3.1 per review §6, now in the Done criteria)"
   ],
   "decisions_needed": [
-    "R1, R2, COMMIT (see owner_decisions)",
-    "platform ports AccountRetentionClock (identity data) and LifecycleSchoolDirectory (school data) have no declared cross-service contract: new inter-service link -> owner decision (README §2.4)",
-    "pint: 957/3126 PR files fail the Laravel preset; options: pint.json matching the actual style / baseline of failing files / mass reformat"
+    "platform ports AccountRetentionClock (identity data) and LifecycleSchoolDirectory (school data): no declared cross-service contract (README §2.4); Unavailable pending:B4.2 until the owner names the contract"
+  ],
+  "round": 2,
+  "differences_from_reviewer_expectations": [
+    "SettingsAncestrySqlGuard: reviewer suggested keeping it in platform until B4.1; owner R1 says generic parts of settings guards go to runtime -> generic ScopeAncestrySqlGuard in runtime, tables registered by owners (SchoolOrg, Government); platform keeps no settings SQL guard",
+    "Legacy TenantSqlGuardMetadataTest ported to packages/runtime/tests-pgsql via a new runner kind `tools/bin/test package runtime|testing --suite pgsql` (also closes the never-run packages/testing pgsql suite)",
+    "Guards are suspended only while this application runs migrations (MigrationsStarted..MigrationsEnded): owner data backfills in migrations (e.g. Contingent idt_enrollment_leaves) are not runtime tenant statements; covered by RuntimeTest",
+    "deptrac uncovered 5183 / allowed 4775 (was 5194/4772)"
   ]
 }

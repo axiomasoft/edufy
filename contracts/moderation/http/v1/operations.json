@@ -289,6 +289,13 @@
           "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate",
           "method": "screen",
           "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationPrescreenGate"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Contracts\\PrescreenPort",
+          "method": "start",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\ModerationPrescreenPort"
         }
       ],
       "examples": {

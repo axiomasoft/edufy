@@ -13786,5 +13786,53 @@
       },
       "negatives": "tools/tests/ci-negatives.sh B6"
     }
+  },
+  "a_review_fix": {
+    "iteration": "A-review-fix",
+    "note": "Review A F1 / T5(4), owner decision R1 (2026-10-09): the generic tenant SQL guard is chassis (packages/runtime). The generic assertions of the legacy platform TenantSqlGuardMetadataTest moved to packages/runtime/tests-pgsql/TenantSqlGuardMetadataTest.php (tools/bin/test package runtime --suite pgsql: 9 tests, own carriers, run-owned database); the platform file keeps only what Platform owns and runs green; school gets the raw-SQL negative on its own carrier org_classes.",
+    "new_or_changed": [
+      {
+        "file": "modules/platform/Platform/tests/Feature/Tenancy/TenantSqlGuardMetadataTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "A-review-fix (R1): pending:B4.1 closed. The dependency on foreign models (Identity User, SchoolOrg School, Contingent SchoolEnrollment) was only needed because the guard lived in Platform; the 8 generic assertions are kept 1:1 in packages/runtime/tests-pgsql/TenantSqlGuardMetadataTest.php on the package's own carriers; this file keeps the Platform write-owner assertion (AuditRepository + NamedStateMachine) and adds the Platform carrier-rule registration (3 tests).",
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Tenancy/RawSchoolSqlGuardTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "new in A-review-fix (review T5 done criterion): raw select of org_classes without context -> LogicException; raw/DB::table inside a school context -> 'Raw-доступ к школьному носителю вне allowlist запрещён.'; scoped Eloquent reads own school, another school denied (3 tests). With registerSqlGuards() disabled all 3 fail (reproduced).",
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

@@ -9,8 +9,8 @@ declare(strict_types=1);
  *   unavailable  threw CapabilityUnavailable (a named fail-closed adapter; allowed)
  *   binding      BindingResolutionException because an interface/abstract class has no binding, or a class does not
  *                exist  -> FAIL (the raw error a use case would throw in production instead of CapabilityUnavailable)
- *   blocked      same as `binding`, but listed in container-sweep.known.json (owner decision pending); shrink-only:
- *                a listed class that now resolves, or that fails for another reason, is a FAIL
+ *   (no baseline) container-sweep.known.json is closed and must stay empty (owner decision R2, 2026-10-09:
+ *                StateMachinePort is bound in every service by edufy/runtime); any listed class is a FAIL
  *   skipped      not instantiable here (abstract/interface/trait/enum/exception) or has a required scalar/array
  *                constructor argument the container cannot know
  *   other        any other Throwable (e.g. a constructor needing a database); counted and reported, never hidden
@@ -52,7 +52,12 @@ foreach (['out', 'known'] as $key) {
     }
 }
 $knownFile = $opts['known'] ?? __DIR__.'/container-sweep.known.json';
-$known = is_file($knownFile) ? (json_decode((string) file_get_contents($knownFile), true)['classes'][$service] ?? []) : [];
+$knownDocument = is_file($knownFile) ? json_decode((string) file_get_contents($knownFile), true) : ['classes' => []];
+$knownClasses = is_array($knownDocument) && is_array($knownDocument['classes'] ?? null) ? $knownDocument['classes'] : null;
+if ($knownClasses !== []) {
+    fwrite(STDERR, "container-sweep {$service}: FAIL {$knownFile} must list no classes (closed baseline, owner decision R2); bind the port instead\n");
+    exit(1);
+}
 
 putenv('APP_ENV=testing');
 $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'testing';
@@ -85,9 +90,8 @@ foreach ($scopes as $scope) {
 }
 $layers = $chassis ? [''] : ['Application', 'Infrastructure', 'Presentation'];
 
-$counts = ['classes' => 0, 'ok' => 0, 'unavailable' => 0, 'binding' => 0, 'blocked' => 0, 'skipped' => 0, 'other' => 0, 'unloadable' => 0];
+$counts = ['classes' => 0, 'ok' => 0, 'unavailable' => 0, 'binding' => 0, 'skipped' => 0, 'other' => 0, 'unloadable' => 0];
 $failures = [];
-$seenKnown = [];
 foreach ($roots as [$prefix, $dir]) {
     if (! is_dir($dir)) {
         continue;
@@ -130,9 +134,6 @@ foreach ($roots as [$prefix, $dir]) {
             try {
                 $laravel->make($class);
                 $counts['ok']++;
-                if (isset($known[$class])) {
-                    $failures[] = "{$class}: listed as blocked but now resolves; remove it from container-sweep.known.json";
-                }
             } catch (CapabilityUnavailable) {
                 $counts['unavailable']++;
             } catch (BindingResolutionException $e) {
@@ -150,28 +151,15 @@ foreach ($roots as [$prefix, $dir]) {
                     continue;
                 }
                 $why = $target !== null ? "no binding for {$target}" : ($missingClass !== null ? "class {$missingClass} does not exist" : $e->getMessage());
-                if (($known[$class] ?? null) === $target && $target !== null) {
-                    $counts['blocked']++;
-                    $seenKnown[$class] = true;
-                } else {
-                    $counts['binding']++;
-                    $failures[] = "{$class}: {$why}";
-                }
+                $counts['binding']++;
+                $failures[] = "{$class}: {$why}";
             } catch (Throwable $e) {
                 $counts['other']++;
-                if (isset($known[$class])) {
-                    $failures[] = "{$class}: listed as blocked but fails with ".$e::class;
-                }
             }
         }
     }
 }
-foreach ($known as $class => $target) {
-    if (! isset($seenKnown[$class]) && ! array_filter($failures, static fn (string $f): bool => str_starts_with($f, $class.':'))) {
-        $failures[] = "{$class}: listed as blocked but was not found by the sweep; remove it from container-sweep.known.json";
-    }
-}
-if ($counts['ok'] + $counts['unavailable'] + $counts['binding'] + $counts['blocked'] === 0) {
+if ($counts['ok'] + $counts['unavailable'] + $counts['binding'] === 0) {
     $failures[] = 'no instantiable class was resolved (empty discovery is not a pass)';
 }
 $result = ['service' => $service, 'counts' => $counts, 'failures' => array_slice($failures, 0, 200)];
@@ -179,7 +167,7 @@ if (isset($opts['out'])) {
     @mkdir(dirname($opts['out']), 0777, true);
     file_put_contents($opts['out'], json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 }
-$line = sprintf('container-sweep %s: classes=%d ok=%d unavailable=%d binding=%d blocked=%d skipped=%d other=%d unloadable=%d',
+$line = sprintf('container-sweep %s: classes=%d ok=%d unavailable=%d binding=%d skipped=%d other=%d unloadable=%d',
     $service, ...array_values($counts));
 if ($failures !== []) {
     fwrite(STDERR, $line.' FAIL'."\n  ".implode("\n  ", array_slice($failures, 0, 60))."\n");

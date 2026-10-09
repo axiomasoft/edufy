@@ -46,13 +46,16 @@ namespace EdufyTools;
 
 require __DIR__.'/lib/workspace.php';
 
-const SUITES = ['module' => ['unit', 'application', 'integration'], 'service' => ['boot', 'component']];
+const SUITES = ['module' => ['unit', 'application', 'integration'], 'service' => ['boot', 'component'], 'package' => ['pgsql']];
+/** Chassis package suites that need the run-owned database: package => suite => phpunit configuration. */
+const PACKAGE_SUITES = ['runtime' => ['pgsql' => 'phpunit.pgsql.xml'], 'testing' => ['pgsql' => 'phpunit.pgsql.xml']];
 const RUN_ID = '/^[a-z][a-z0-9_]{0,31}$/D';
 const LEDGER = 'architecture/ledger/test-migration.json';
 /** External drivers that module tests must never reach (the same values the legacy harness pinned). */
 const FAKE_DRIVERS = ['MESSENGER_DRIVER' => 'fake', 'SOCIAL_DRIVER' => 'fake', 'BILLING_PAYMENT_DRIVER' => 'fake',
     'AICORE_LLM_DRIVER' => 'fake', 'AICORE_VOICE_DRIVER' => 'fake'];
 const TEST_APP_KEY = 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+const TENANT_PROBE = 'edufy_tenant_probe'; // runner-owned school carrier of component runs (review A F1)
 const COMPONENT_LOCK = 4_106_041; // cluster advisory lock serializing component suites (roles are cluster-global)
 
 /** A refusal unwinds through the cleanup of the resources this run created (exit() would skip `finally`). */
@@ -67,6 +70,7 @@ function usage(): never
 {
     fwrite(STDERR, "Usage: tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]\n"
         ."       tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]\n"
+        ."       tools/bin/test package runtime|testing --suite pgsql [--keep] [--out=<file>]\n"
         ."       tools/bin/test ledger [--out=<file>]\n");
     exit(64);
 }
@@ -870,8 +874,16 @@ function serviceCommand(string $service, string $suite, array $opts): never
                 }
             }
             $runtime = $schema.'_runtime';
+            // Review A F1 / owner decision R1: a runner-owned school carrier in the run database only, so the component
+            // contour of EVERY schema service proves its own tenant SQL guard on a real table (the runtime LOGIN has no
+            // DDL; some services own no school_id table yet). Dropped with the run database.
+            $probe = pdo($db, databaseName());
+            $probe->exec('CREATE TABLE '.quoteIdent($schema).'.'.TENANT_PROBE.' (id uuid PRIMARY KEY, school_id uuid)');
+            $probe->exec('GRANT SELECT, INSERT, UPDATE, DELETE ON '.quoteIdent($schema).'.'.TENANT_PROBE.' TO '.quoteIdent($runtime));
+            $probe = null;
             $env = array_merge($env, ['DB_HOST' => $db['host'], 'DB_PORT' => $db['port'], 'DB_USERNAME' => $runtime,
-                'DB_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)], 'EDUFY_TEST_DB_OWNER' => $db['user']]);
+                'DB_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)], 'EDUFY_TEST_DB_OWNER' => $db['user'],
+                'EDUFY_TEST_TENANT_PROBE' => TENANT_PROBE]);
         }
         $command = [PHP_BINARY, $appDir.'/vendor/bin/phpunit', '--configuration', $appDir.'/phpunit.xml', '--testsuite', ucfirst($suite),
             '--log-junit', $storage['root'].'/junit.xml', '--colors=never'];
@@ -887,6 +899,44 @@ function serviceCommand(string $service, string $suite, array $opts): never
             removeStorage($storage);
         }
         $server?->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
+    }
+    $summary['runner_exit'] = $exit;
+    $summary['status'] = classify($result, $exit);
+    finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+/**
+ * Database suite of a chassis package (packages/testing tests-pgsql): the same run-owned storage and marked database a
+ * module suite gets, so the guarded ModuleTestCase path (TestResourceGuard::configure/assertSafe) runs in CI.
+ */
+function packageCommand(string $package, string $suite, array $opts): never
+{
+    $config = PACKAGE_SUITES[$package][$suite] ?? fail("test: package {$package} has no {$suite} suite", 64);
+    $dir = root().'/packages/'.$package;
+    if (! is_file($dir.'/vendor/bin/phpunit') || ! is_file($dir.'/'.$config)) {
+        refuse("packages/{$package}/vendor (with dev dependencies) is missing: composer -d packages/{$package} install");
+    }
+    $summary = ['kind' => 'package', 'target' => $package, 'suite' => $suite, 'run_id' => runId()];
+    $db = dbSettings();
+    $storage = createStorage($dir);
+    $exit = 1;
+    $result = null;
+    $dbCreated = false;
+    try {
+        createDatabase($db, 'public', $package, false);
+        $dbCreated = true;
+        $junit = $storage['root'].'/harness/junit.xml';
+        $env = childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
+            'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']]);
+        $exit = runProcess([PHP_BINARY, $dir.'/vendor/bin/phpunit', '-c', $dir.'/'.$config, '--log-junit', $junit, '--colors=never'], $dir, $env);
+        $result = junit($junit);
+    } finally {
+        if (! isset($opts['keep'])) {
+            if ($dbCreated) {
+                dropDatabase($db);
+            }
+            removeStorage($storage);
+        }
     }
     $summary['runner_exit'] = $exit;
     $summary['status'] = classify($result, $exit);
@@ -909,6 +959,9 @@ try {
             usage();
         }
         moduleCommand($args[1], $opts['suite'], $opts);
+    }
+    if ($command === 'package') {
+        packageCommand($args[1], $opts['suite'], $opts);
     }
     if (preg_match(SERVICE_ID, $args[1]) !== 1) {
         usage();

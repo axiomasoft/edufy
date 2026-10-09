@@ -439,10 +439,18 @@
         "202": "intents.submit.response.schema.json",
         "error": "../../../_shared/error.schema.json"
       },
-      "source": "catalog",
+      "source": "catalog+consumer_port",
       "status": "draft",
       "implemented_in": "B5.1",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Contracts\\TransferNotifier",
+          "method": "notifyRecipients",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\NotificationsTransferNotifier"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

@@ -62,6 +62,7 @@ use Billing\Infrastructure\Payments\InvoiceNumberGenerator;
 use Billing\Infrastructure\Payments\ManualPaymentProvider;
 use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
+use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Billing\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Billing\Infrastructure\Unavailable\PlatformSettingsPort;
@@ -76,6 +77,7 @@ use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -140,6 +142,8 @@ final class BillingServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new BillingTenantSqlExemption);
         if (! $this->app->bound(CreditGate::class)) {
             throw new LogicException('Billing CreditGate binding is required for AI runs.');
         }

@@ -3,7 +3,9 @@
 namespace SchoolOrg;
 
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +49,7 @@ use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
 use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
+use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Infrastructure\Unavailable\GovernmentTerritoryReader;
 use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
 use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
@@ -81,6 +84,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlCarrierPolicies::class)->rule(new SchoolOrgTenantSqlCarrierRule);
+        $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_schools', 'school', ['country_id', 'region_id', 'network_id', 'type_id']);
         if ($this->app->runningInConsole()) {
             $this->commands([Presentation\Console\OnboardSchoolCommand::class]);
         }

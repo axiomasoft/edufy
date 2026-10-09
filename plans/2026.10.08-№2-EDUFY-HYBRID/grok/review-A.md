@@ -35,16 +35,16 @@
 | Полная разметка связей, provides/consumes | A5.1 | `php tools/bin/contracts check`, `contracts doubles`, `contracts-negatives.sh` | 0 ошибок (215 ops, 43 events, 5763 ledger-ссылки размечены + 1 client call = 5764); doubles 1582 вызова 0 ошибок; negatives 20/20 |
 | Блокирующий impact CI | A5.2 + A-review-fix | `tools/tests/ci-negatives.sh` | 45/45 (B1 чужой импорт + позитивный контроль + 6 негативов isolation-gate, B2…B7, B8 container sweep, B9 ci-gate) |
 | A2.5 (отложенный) | A2.5 | `tools/bin/isolation` ×15 + `isolation-gate.php`; `tools/bin/image build/inventory` | на чистом clone было 14/15 (F3, school); после A-review-fix 15/15 на свежем clone; образы 15/15 и роли 55/56 — A2.5; school перепроверен в A-review-fix |
-| Container sweep (F2d) | A-review-fix | `tools/tests/container-sweep.php <s>` ×15 (в `service-suites.sh`) | 15/15 OK; school 16 и public 12 классов — blocked:R2 (StateMachinePort) |
+| Container sweep (F2d) | A-review-fix | `tools/tests/container-sweep.php <s>` ×15 (в `service-suites.sh`) | 15/15 OK, binding 0; `container-sweep.known.json` пуст (R2 выполнено) |
 
 Прочие прогоны A5.2: workspace check OK, manifest --check OK, workspace negatives 15/15, compat vs 144bf02e 215/215 ops + 43/43 events 0 breaking,
-deptrac 0 нарушений (1673 в baseline), static-arch 8 правил 0 failed, wire phpunit 13 тестов/819 assertions, ledger violations 0, pint на изменённых PHP — PASS.
+deptrac 0 нарушений (1673 в baseline), static-arch 8 правил 0 failed, wire phpunit 13 тестов/819 assertions, ledger violations 0, pint на всём коде — PASS (после коммита массового форматирования).
 
 ## 3. Не выполнено / blocked
 
 - GitHub Actions: workflow не запускался ни разу (триггеры не включают feature-ветку) — решение A5.2-5.
 - Образы: полный цикл 15 образов + 56 ролей не повторялся после A2.5; в A5.2 — только school: inventory 0 нарушений, роли 4/4, контракты в образе.
-- A-review-fix: T5 (tenant guard, F1) не выполнялась — нет ответа владельца R1; перенос `NamedStateMachine` (R2) не выполнялся; draft PR и прогон Actions (T7) не выполнены — нет решения COMMIT/push.
+- A-review-fix раунд 2: R1/R2/pint/PR решены владельцем 2026-10-09; T5 и T3a выполнены; draft PR и прогон Actions — `results/A-review-fix.json` → `actions`.
 - db-clean-install в A5.2 не перезапускался (изменений БД нет); последний — A3.2 36/36.
 - Ни один межсервисный endpoint не привязан; бизнес-сценарии — B/C. Ревью Codex по A2.3 не было (принято владельцем).
 
@@ -52,7 +52,7 @@ deptrac 0 нарушений (1673 в baseline), static-arch 8 правил 0 fa
 
 15 apps: workspace OK, isolation 0, boot/component зелёные; авторизация identity/school/government fail-closed (B2.1); community без chatom,
 роль realtime не стартует (C5.2); **межсервисные** порты → `Unavailable` (fail-closed). Kernel-порты после A-review-fix: `EventBus`/`EventRegistry`/`AuditPort` → runtime `Unavailable` (`pending:B1.1`),
-`StateMachinePort` вне platform **не привязан** (R2): 28 классов school/public в `tools/tests/container-sweep.known.json`. Tenant/FSM/settings SQL guards действуют только в platform (F1, R1/T5 не выполнялись).
+`StateMachinePort` → `Edufy\Runtime\StateMachine\NamedStateMachine` во всех 15 сервисах (R2), sweep known = 0. Tenant/FSM/ancestry SQL guards — chassis (`packages/runtime`), действуют в каждом сервисе со схемой (14; R1/T5), доменные исключения у владельцев.
 `structure_ready` = false ×15 до приёмки.
 
 ## 5. Ledger

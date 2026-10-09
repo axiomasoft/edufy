@@ -5,6 +5,7 @@ namespace Notifications;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Notifications\Application\Categories\DatabaseCategoryRegistry;
@@ -41,6 +42,7 @@ use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
+use Notifications\Infrastructure\Tenancy\NotificationsTenantSqlExemption;
 use Notifications\Infrastructure\Unavailable\AcademyClubVettingAudienceReader;
 use Notifications\Infrastructure\Unavailable\IdentityAccountReader;
 use Notifications\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
@@ -108,6 +110,8 @@ final class NotificationsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new NotificationsTenantSqlExemption);
         $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
         if ($this->app->runningInConsole()) {
             $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class]);

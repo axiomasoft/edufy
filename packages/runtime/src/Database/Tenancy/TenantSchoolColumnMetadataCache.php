@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Platform\Infrastructure\Tenancy;
+namespace Edufy\Runtime\Database\Tenancy;
 
 use Illuminate\Database\Connection;
 use LogicException;

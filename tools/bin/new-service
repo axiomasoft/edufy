@@ -170,6 +170,14 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $require += $thirdParty;
     $require['edufy/kernel'] = INTERNAL_VERSION;
     $require['edufy/runtime'] = INTERNAL_VERSION;
+    // Chassis packages (packages/*) a module requires are required by the app too (A5.1: edufy/wire for SchoolOrg).
+    foreach ($declared as $module) {
+        foreach (array_keys($modules[$module]['composer']['require'] ?? []) as $package) {
+            if (isset($chassis[$package])) {
+                $require[$package] = INTERNAL_VERSION;
+            }
+        }
+    }
     foreach ($declared as $module) {
         $require[$modules[$module]['name']] = INTERNAL_VERSION;
     }

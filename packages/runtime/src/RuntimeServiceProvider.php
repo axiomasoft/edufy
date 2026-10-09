@@ -7,16 +7,30 @@ namespace Edufy\Runtime;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\KernelServiceProvider;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContextResolver;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Auth\UnavailablePrincipalResolver;
 use Edufy\Runtime\Database\ConnectionHygiene;
+use Edufy\Runtime\Database\ScopeAncestrySqlGuard;
+use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
+use Edufy\Runtime\Database\Tenancy\TenantSqlGuard;
 use Edufy\Runtime\Http\HealthController;
+use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Runtime\Unavailable\UnavailableAuditPort;
 use Edufy\Runtime\Unavailable\UnavailableEventBus;
 use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
 use Illuminate\Contracts\Foundation\CachesRoutes;
+use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +38,9 @@ use Illuminate\Support\ServiceProvider;
 
 final class RuntimeServiceProvider extends ServiceProvider
 {
+    /** True between MigrationsStarted and MigrationsEnded of this application (see registerSqlGuards). */
+    private bool $migrating = false;
+
     /**
      * Service-prefixed defaults: config key => [env override, default with {id}].
      * The env variable, when set, wins; otherwise the service default is applied.
@@ -51,6 +68,11 @@ final class RuntimeServiceProvider extends ServiceProvider
             // (database.connections.pgsql.search_path is hard-coded to 'public' there).
             $config->set($key, $override === false || $override === '' ? str_replace(['{id}', '{schema}'], [$id, $schema ?? $id], $value) : $override);
         }
+        if ($schema !== null) {
+            // The SQL guards below read the kernel registries (owner exemptions, write owners, carrier policies); a
+            // service with a schema always has them, whatever its provider list says (registering twice is a no-op).
+            $this->app->register(KernelServiceProvider::class);
+        }
         if (! $this->app->bound(PrincipalResolver::class)) {
             $this->app->singleton(PrincipalResolver::class, UnavailablePrincipalResolver::class);
         }
@@ -59,6 +81,14 @@ final class RuntimeServiceProvider extends ServiceProvider
         $this->app->bindIf(EventBus::class, UnavailableEventBus::class);
         $this->app->bindIf(EventRegistry::class, UnavailableEventRegistry::class);
         $this->app->bindIf(AuditPort::class, UnavailableAuditPort::class);
+        // Review F2 / owner decision R2 (2026-10-09): the named state machine is chassis, bound in every service.
+        // The in-process tenant context holder its edges need (KernelServiceProvider binds the same class in owner
+        // services; a schema-less BFF has no kernel provider).
+        $this->app->scopedIf(TenantContext::class, TenantContextResolver::class);
+        $this->app->scopedIf(StateMachinePort::class, NamedStateMachine::class);
+        // Review F1 / owner decision R1 (2026-10-09): the generic SQL guards run in every service with a schema.
+        $this->app->singleton(TenantSchoolColumnMetadataCache::class);
+        $this->app->singleton(TenantSqlGuard::class);
     }
 
     /**
@@ -83,6 +113,7 @@ final class RuntimeServiceProvider extends ServiceProvider
         // a service without a schema (admin) gets no migrations at all.
         if ($this->schema($this->app->make(ServiceIdentity::class)->id) !== null) {
             $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+            $this->registerSqlGuards();
         }
         // A3.2: every queued job starts on a clean PostgreSQL session (no settings/advisory locks of the previous job).
         $this->app['events']->listen(JobProcessing::class, function (): void {
@@ -98,5 +129,49 @@ final class RuntimeServiceProvider extends ServiceProvider
         } else {
             Route::get('/up', HealthController::class)->name('runtime.health');
         }
+    }
+
+    /**
+     * Review F1 / owner decision R1: the generic SQL guards of every service with its own schema, in this order:
+     * scope-ancestry lease (owners register their ancestry tables), state-machine status writes (registered
+     * subjects), tenant school carrier (owner exemptions, write owners and carrier policies from the kernel
+     * registries). Domain rules live in the owning modules; this method names none.
+     */
+    private function registerSqlGuards(): void
+    {
+        $this->app->make(TenantSqlWriteOwnerRegistry::class)->register(NamedStateMachine::class, 'writeStatus', 'writeState');
+        $this->app['events']->listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
+            $connectionName = $event->connection->getName();
+            if ($connectionName !== null) {
+                $this->app->make(TenantSchoolColumnMetadataCache::class)->forgetConnection($connectionName);
+            }
+            $event->connection->beforeExecuting(function (string $sql, array $bindings, Connection $connection): void {
+                if (TenantSchoolColumnMetadataCache::isDdl(sql: $sql)) {
+                    $connectionName = $connection->getName();
+                    $cache = $this->app->make(TenantSchoolColumnMetadataCache::class);
+                    if (is_string($connectionName) && $connectionName !== '') {
+                        $cache->forgetConnection(connectionName: $connectionName);
+                    } else {
+                        $cache->flush();
+                    }
+                }
+                // Schema migrations (the migrator login, Migrator events) backfill owner data across schools; the
+                // tenant/FSM/ancestry rules govern runtime statements, so they are suspended only while it runs.
+                if ($this->migrating) {
+                    return;
+                }
+                /** @var array<int, mixed> $bindings */
+                $this->app->make(ScopeAncestrySqlGuard::class)->check(sql: $sql, bindings: $bindings, connection: $connection);
+                $this->app->make(StateMachineSqlGuard::class)->check($sql);
+                $this->app->make(TenantSqlGuard::class)->check(sql: $sql, bindings: array_values($bindings), connection: $connection);
+            });
+        });
+        $this->app['events']->listen(MigrationsStarted::class, function (): void {
+            $this->migrating = true;
+        });
+        $this->app['events']->listen(MigrationsEnded::class, function (): void {
+            $this->migrating = false;
+            $this->app->make(TenantSchoolColumnMetadataCache::class)->flush();
+        });
     }
 }

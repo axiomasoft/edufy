@@ -156,6 +156,21 @@ function check(string $root): array
         }
     }
     $nsPattern = '/^\s*(?:namespace|use)\s+\\\\?(?:'.implode('|', array_map(static fn (string $n): string => preg_quote($n, '/'), array_unique($namespaces))).')\\\\/m';
+    // Review A F1 (owner decision R1): the generic SQL guards live in packages/*; domain rules stay with their owners,
+    // so chassis sources name neither a module namespace in a string/class literal nor an owned (prefixed) table.
+    $literalPattern = '/(?<![A-Za-z0-9_\\\\])(?:'.implode('|', array_map(static fn (string $n): string => preg_quote($n, '/'), array_unique($namespaces))).')\\\\{1,2}[A-Z]/';
+    $ownedTables = [];
+    $ownership = $root.'/architecture/manifests/data-ownership.json';
+    if (! is_file($ownership)) {
+        $errors[] = 'W3 architecture/manifests/data-ownership.json is missing (owned-table rule cannot run)';
+    }
+    foreach ((is_file($ownership) ? json_decode((string) file_get_contents($ownership), true)['objects'] ?? [] : []) as $object) {
+        $name = (string) ($object['name'] ?? '');
+        if (! in_array($object['owner_service'] ?? null, [null, 'runtime'], true) && preg_match('/^[a-z][a-z0-9]*_[a-z0-9_]+$/', $name) === 1) {
+            $ownedTables[$name] = true;
+        }
+    }
+    $tablePattern = $ownedTables === [] ? null : '/\b('.implode('|', array_map(static fn (string $t): string => preg_quote($t, '/'), array_keys($ownedTables))).')\b/';
     foreach ($chassis as $p) {
         foreach (['require', 'require-dev'] as $section) {
             foreach (array_keys($p['composer'][$section] ?? []) as $package) {
@@ -167,8 +182,18 @@ function check(string $root): array
         $src = $root.'/'.$p['dir'].'/src';
         if (is_dir($src)) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS)) as $file) {
-                if ($file->getExtension() === 'php' && preg_match($nsPattern, (string) file_get_contents($file->getPathname()), $hit) === 1) {
-                    $errors[] = 'W3 '.substr($file->getPathname(), strlen($root) + 1).': names module namespace ('.trim($hit[0]).')';
+                if ($file->getExtension() !== 'php') {
+                    continue;
+                }
+                $rel = substr($file->getPathname(), strlen($root) + 1);
+                $code = (string) file_get_contents($file->getPathname());
+                if (preg_match($nsPattern, $code, $hit) === 1) {
+                    $errors[] = 'W3 '.$rel.': names module namespace ('.trim($hit[0]).')';
+                } elseif (preg_match($literalPattern, $code, $hit) === 1) {
+                    $errors[] = 'W3 '.$rel.': names module class in a literal ('.trim($hit[0]).')';
+                }
+                if ($tablePattern !== null && preg_match($tablePattern, $code, $hit) === 1) {
+                    $errors[] = 'W3 '.$rel.": names owned table '{$hit[1]}' (domain rules belong to the owning module)";
                 }
             }
         }

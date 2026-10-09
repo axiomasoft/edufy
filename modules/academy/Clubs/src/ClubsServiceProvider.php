@@ -33,6 +33,7 @@ use Clubs\Domain\Models\ClubStaff;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
 use Clubs\Infrastructure\Erasure\ClubRetainHandler;
+use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
 use Clubs\Infrastructure\Unavailable\FilesReplaceAttachments;
 use Clubs\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
@@ -52,6 +53,8 @@ use Clubs\Infrastructure\Unavailable\SchoolTeachingSanctionReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -85,6 +88,9 @@ final class ClubsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new ClubsTenantSqlExemption);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'org_clubs', 'org_club_staff', 'org_club_members', 'org_club_schedules', 'org_club_sessions', 'org_club_attendance', 'org_club_staff_verifications');
         if ($this->app->runningInConsole()) {
             $this->commands([
                 Presentation\Console\MaterializeClubSessionsCommand::class,

@@ -63,19 +63,18 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 
 ### Находки ревью (A-review-fix) — что закрыто, что открыто
 
-- **F1 (блокер, ОТКРЫТ).** `TenantSqlGuard`, `StateMachineSqlGuard`, `SettingsAncestrySqlGuard` регистрируются только в `PlatformServiceProvider`
-  (`apps/platform`). В остальных 13 сервисах raw SQL к таблицам со `school_id` больше никто не проверяет, а `TenantSqlOwnerExemptionRegistry`
-  модулей никем не читается. Это регрессия защиты тенантности относительно монолита; в первой редакции сводки и в `registration_compare` A2.5 она не
-  была записана (compare фильтрует по модулям сервиса и не видит чужой cross-cutting hook). Способ закрытия — T5 (generic guard в `packages/runtime`,
-  доменные ветки в модули-владельцы) по решению **R1**; ответа владельца нет, T5 не выполнялась. До R1 + T5 tenant guard действует **только** в platform.
-- **F2 (блокер, закрыт частично).** Use cases падали сырым `BindingResolutionException`, а не `CapabilityUnavailable`. Закрыто: `EventBus`/`EventRegistry`/`AuditPort`
-  по умолчанию → fail-closed `Edufy\Runtime\Unavailable\*` (`pending:B1.1`, `bindIf`, сервис со своей реализацией её сохраняет); `AccountRetentionClock` и
-  `LifecycleSchoolDirectory` в platform → `Platform\Infrastructure\Unavailable\*`; новый gate «container sweep» (`tools/tests/container-sweep.php`, suite
-  `service <s> container`). **Открыто:** `StateMachinePort` вне platform не привязан (решение **R2**): 28 классов (school 16, public 12) перечислены в
-  shrink-only `tools/tests/container-sweep.known.json`; без R2 цель «0 BindingResolutionException» не достигнута. `NotificationChannel` из списка ревьюера — enum
-  (value type), а не порт: привязывать нечего.
+- **F1 (блокер, закрыт в раунде 2 по R1).** Раньше `TenantSqlGuard`, `StateMachineSqlGuard`, `SettingsAncestrySqlGuard` регистрировались только в
+  `PlatformServiceProvider`; в 13 сервисах raw SQL к таблицам со `school_id` никто не проверял, реестры исключений модулей никто не читал (регрессия
+  относительно монолита, в первой редакции сводки не записана). Теперь generic guard, metadata cache, generic ancestry-lease guard и регистрация FSM-guard
+  живут в `packages/runtime` и включаются `RuntimeServiceProvider` в каждом сервисе со схемой (14; на время `MigrationsStarted…MigrationsEnded` приостановлены).
+  Доменные ветки — в модулях-владельцах (exemptions / carrier rules / nullable scope / ancestry leases), реестры читаются guard-ом; W3 и static-arch запрещают
+  доменные имена в chassis. Негативы: component suite всех 15 сервисов, SchoolOrg `RawSchoolSqlGuardTest` (без guard 3/3 красные), runtime tests-pgsql 9 тестов.
+- **F2 (блокер, закрыт).** `EventBus`/`EventRegistry`/`AuditPort` → fail-closed `Edufy\Runtime\Unavailable\*` (`pending:B1.1`); platform `AccountRetentionClock`/
+  `LifecycleSchoolDirectory` → `Unavailable` (`pending:B4.2`); по R2 `NamedStateMachine` в `packages/runtime`, `StateMachinePort` привязан во всех 15 сервисах;
+  sweep нашёл ещё 2 настоящих пробела school (PrescreenPort → `pending:C1.1`, TransferNotifier → `pending:B5.1`). Container sweep 15/15, binding 0,
+  `container-sweep.known.json` пуст (непустой список = FAIL). `NotificationChannel` — enum, привязывать нечего.
 - **F3 (закрыт).** Пустые маппинги `Database\Seeders` удалены в SchoolOrg и ContentStudio; на свежем clone isolation 15/15.
-- **F4 (частично).** Job `ci-gate` (единственный required check) добавлен и покрыт негативами; реальный прогон Actions **не выполнен** (нет push/PR по решению COMMIT).
+- **F4.** Job `ci-gate` (единственный required check) добавлен и покрыт негативами; draft PR в `main` и прогон Actions — см. `results/A-review-fix.json` → `actions`.
 - **F5/F6/F7 (закрыты).** isolation-gate берёт модули из `apps/<s>/service.json`; B1 имеет позитивный контроль и узкий регекс; пустой discovery не-skeleton модуля = failed
   (кроме `suites_absent`).
 
@@ -85,7 +84,7 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 - Ни одна межсервисная операция не привязана к endpoint → все кросс-сервисные вызовы в runtime fail-closed; контракты draft (из сигнатур портов).
 - Бизнес-поведение модулей слабо покрыто: service-suites 93 suite → 50 passed, 37 no-tests, 6 skeleton (A4.2: в 44 из 63 suite все файлы отложены на B/C).
 - Образы после A2.5 не пересобирались, кроме school в A5.2 (§5); роли из образов не перезапускались после A3.x.
-- 870 legacy-файлов не проходят pint; 1673 legacy-нарушения слоёв в deptrac baseline.
+- pint: весь код отформатирован одним коммитом (решение владельца 2026-10-09); 1673 legacy-нарушения слоёв в deptrac baseline.
 - Root `compose.yaml`, `compose.prod.yaml`, `Makefile`, `docker/Makefile` описывают удалённое root-приложение (A2.5-2).
 - Миграция данных существующих установок (всё в `public`, один суперпользователь) — нет плана (A3.1-7, A3.2-6, A4.2-1). Dev .env и dev DB не трогались.
 - Нагрузочные/fault/сквозные проверки (`tests/System`) — фаза B/C/D. Ревью Codex по A2.3 не проводилось (только владелец).
@@ -96,8 +95,7 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
   - образы и роли подтверждены только для identity (ревью) и school (A5.2, перепроверено в A-review-fix: inventory 85 пакетов/5388 классов/0 нарушений, роли 4/4); роли стартуют без БД
     (`--network none`), worker с очередью по умолчанию (sync) завершается тривиально, а `schedule:list` без `CACHE_STORE=array` падает (мьютекс `azguard:grants:prune` идёт в БД) (F9; роли с БД под runtime LOGIN — B1.1/D3.1);
   - deptrac: uncovered ≈5,2 тыс. зависимостей при allowed ≈4,8 тыс. — слои покрывают меньше половины зависимостей, ratchet по 1673 мало что гарантирует (F10; покрытие — D1.1);
-  - pint на **полном** diff PR против `main` (3126 PHP-файлов) даёт 957 файлов с замечаниями: job `quality` на draft PR будет красным, пока нет `pint.json` под фактический стиль
-    или baseline (decision_needed, не закрыто);
+  - pint: по решению владельца один коммит массового форматирования (laravel preset, корневой `pint.json`), CI проверяет весь код;
   - GitHub Actions не запускались; `ci-gate` проверен только фикстурами.
 
 ## 5. Инфраструктура
@@ -136,7 +134,7 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 - A2.1-1 — ModuleTestSelection → [закрыто] заменён `tools/bin/test` (A4.1); файл в root `tests/Support` — только источник ledger → **удалить вместе с root tests (D1.1/D2.1)**.
 - A2.1-2 — StateMachineSqlGuard на любой StateMachinePort → **принять**.
 - A2.1-3 — необязательные admission-замыкания реестров → **принять** (legacy composition удалён).
-- A2.4-2 — где FSM-движок → **перенести NamedStateMachine в packages/runtime** (решение **R2**, блокер F2: без него 28 классов school/public не резолвятся; ответа владельца нет — не выполнено).
+- A2.4-2 — где FSM-движок → **перенесён NamedStateMachine в packages/runtime** (решение **R2** принято владельцем 2026-10-09 и выполнено; закрывает блокер F2, sweep known = 0).
 
 **Модули / workspace / манифесты**
 - A2.2-5 — пути в modules.json → [закрыто] генерируется `manifest --write` (A2.3).
@@ -193,21 +191,21 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 - A5.1-12 — генератор → [закрыто] **не коммитить** (см. `contracts/README.md` → Provenance).
 
 **CI / качество (A5.2)**
-- A5.2-1 — pint только на изменённых PHP, долг 870 файлов → **принять**; массовое форматирование — отдельный коммит владельца.
+- A5.2-1 — pint: **заменено решением владельца 2026-10-09** — массовое форматирование отдельным коммитом, pint на всём коде в CI.
 - A5.2-2 — deptrac ratchet 1673 → **принять**; baseline только сокращается.
 - A5.2-3 — правила impact (architecture/**, packages, tools → все; docs/plans → ничего; неизвестное → все) → **принять**.
 - A5.2-4 — no-tests не валит job только при `discovered == deferred > 0` или объявлении в `service.json` `suites_absent`; пустой discovery иначе = failed (F7, закрыто); skeleton не считается passed.
-- A5.2-5 — Actions: условие приёмки волны A — draft PR в `main` + один зелёный прогон `ci-gate` (не выполнено: нет решения COMMIT/push; см. pint выше).
+- A5.2-5 — Actions: условие приёмки волны A — draft PR в `main` + один зелёный прогон `ci-gate` (PR разрешён владельцем 2026-10-09; ссылка на run — `results/A-review-fix.json` → `actions`).
 - A5.2-6 — TenantBypass baseline (4) → **принять как shrink-only; EnsureTaskPartitions перевести на явный контекст в B4.1**.
 - A5.2-7 — ModuleBoundary/TableOwnership правила → перенести в **B1.1** (grants ловят чужой SQL только в runtime; статический gate нужен до C-волны).
 - A5.2-8 — строгость compat (новое поле ответа в закрытом объекте = breaking) → **принять**.
 - A5.2-9 — `structure_ready` остаётся false до приёмки волны → **владелец выставляет после ревью**.
 
 **Решения владельца после ревью (новые)**
-- **R1** — generic tenant SQL guard (`TenantSqlGuard`, `StateMachineSqlGuard`, metadata cache) → `packages/runtime`, доменные исключения (`org_school_events`, `idt_student_transfers`, `org_club_staff*`, Clubs/Moderation классы, outbox/retention Platform) → модули-владельцы. Рекомендация ревьюера: **принять**. Статус: **НЕТ ОТВЕТА**, T5 не выполнялась, F1 открыт.
-- **R2** — `NamedStateMachine` → `packages/runtime` + fail-closed заглушки EventBus/EventRegistry/AuditPort до B1.1. Рекомендация ревьюера: **принять**. Статус: **НЕТ ОТВЕТА**; заглушки (часть b) сделаны как безопасное временное решение внутри README §2, перенос `NamedStateMachine` (часть a) не выполнялся.
+- **R1** — generic tenant SQL guard → `packages/runtime`, доменные исключения → модули-владельцы. **ПРИНЯТО владельцем (Дмитрий, 2026-10-09)**, включая generic-части FSM/settings guards; выполнено (T5, F1 закрыт).
+- **R2** — `NamedStateMachine` → `packages/runtime`, `StateMachinePort` во всех сервисах, `container-sweep.known.json` = 0. **ПРИНЯТО (2026-10-09)**; выполнено (T3a).
 - **Новое (T3c)** — порты `AccountRetentionClock` (данные identity) и `LifecycleSchoolDirectory` (данные school) у platform не имеют объявленного межсервисного контракта; сейчас named Unavailable `pending:B4.2`. Нужен контракт (README §2.4) — решение владельца.
-- **Новое (pint)** — формат кода: 957 из 3126 файлов PR не проходят Laravel preset; принять `pint.json`/baseline или массовое форматирование.
+- **Pint** — **решено владельцем (2026-10-09)**: отдельный коммит массового форматирования всего кода, далее pint проверяет весь код в CI. Draft PR в `main` разрешён (не мержить, не переводить в ready).
 
 **Инфраструктура / окружение**
 - A2.3-7 — локальная база по id → **registry digest в D**.

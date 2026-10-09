@@ -125,6 +125,7 @@ use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
+use AiCore\Infrastructure\Tenancy\AiCoreTenantSqlExemption;
 use AiCore\Infrastructure\Unavailable\CommerceBillingMetrics;
 use AiCore\Infrastructure\Unavailable\CommerceCreditGate;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedger;
@@ -162,6 +163,8 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -245,6 +248,9 @@ final class AiCoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
+        $this->app->make(TenantSqlOwnerExemptions::class)->register(new AiCoreTenantSqlExemption);
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations', 'ai_sessions');
         $this->app->extend(abstract: ConsentService::class, closure: function (ConsentService $inner, Application $app): ConsentService {
             OwnerAdmission::require('ai.identity.consent_ceiling');
 
