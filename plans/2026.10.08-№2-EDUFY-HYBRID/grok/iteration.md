@@ -1,24 +1,31 @@
-# A4.1 — тестовые контуры модуля и сервиса, tools/bin/test, завершение ledger
-iteration: A4.1  base: a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55  head: (commit A4.1, см. status.json iterations["A4.1"] / git log)  status: ready_for_review
-previous: A3.2 ready_for_review (head a9fff49b записан в status.json). A2.5 gate по-прежнему отложен владельцем (DEVIATION).
+# A4.2 — доказать независимую работу модулей
+iteration: A4.2  base: 71a1ab0074b346562b5cbf795a53da8a8c373501  head: (commit A4.2, см. status.json iterations["A4.2"] / git log)  status: ready_for_review
+previous: A4.1 ready_for_review (head 71a1ab00 записан в status.json). A2.5 gate по-прежнему отложен владельцем (DEVIATION).
 paths:
-  tools/bin/test (module unit|application|integration, service boot|component, ledger), tools/bin/lib/test-ledger.php,
-  tools/tests/test-runner.sh (N1–N12 негативы, P1–P4); packages/testing/src/{ServiceTestCase.php, ServiceComponentTestCase.php,
-  TestResourceGuard.php (режим без БД 127.0.0.1:1, service-role identity, bootstrap caches в run storage)}, packages/testing/tests;
-  tools/bin/new-service (mockery/faker dev, Component suite, tests/Component) → apps/*/{composer.json,composer.lock,phpunit.xml,tests/Component};
-  docker/compose.tools.yaml (service `test`), docker/Makefile, .github/workflows/tests.yml (job test-contours), docs/03_Dev/Test_Strategy.md;
-  architecture/ledger/test-migration.json (a4_1.files, 427); grok/{iteration.md,results/A4.1.json}; status.json; handoff.md
-resources: БД edufy_<TEST_RUN_ID>_test (COMMENT edufy-test-run:<id>, владелец = login запуска), storage apps/<s>/storage/framework/testing/runs/<id>
-  с маркером под flock; cleanup удаляет только ресурсы с маркером своего запуска. Отказ (exit 2): DB_URL/DATABASE_URL, не pgsql:5432,
-  чужой DB_DATABASE, БД без маркера запуска, чужой/живой маркер storage, модуль с зависимостью на модуль другого сервиса,
-  component на кластере с не-тестовыми БД. Пустой discovery = no-tests (exit 3), --allow-empty только для skeleton.
-suites: unit = tests/Unit без БД; application = apps/<s> с providers = chassis + модуль + его closure того же сервиса; integration = весь сервис
-  (все миграции, FK как установлены); boot = phpunit Boot; component = provision + migrate + приложение под <schema>_runtime (6 тестов:
-  providers, чужие модули не загружаемы, роль/схема, установленные таблицы читаются, DDL/migrations → 42501, /up).
-ledger: test-migration a4_1 — 451 legacy файлов: moved 12, pending 410, replaced_by 10, obsolete 19; `tools/bin/test ledger` 0 violations.
-  Файлы со статусом pending:*/blocked исключаются из module suites и выводятся как deferred (не считаются passing).
-checks (exit/counts): test-runner.sh 0 (16/16, a41neg4); service boot ×15 0 (15/15); service component ×15 0 (15/15); module r6 (moved) 0 (9 suites,
-  43 tests) + SchoolOrg integration 3 (no-tests, всё deferred); module r5 63 suites: 15 passed / 4 failed / 44 no-tests; ledger 0;
-  packages/testing 11 + pgsql 1; runtime 11; isolation ×15 0; workspace check/manifest --check/negatives 0 (14 pass); php -l, pint 0.
-not run: module suites в CI (A5.2, A4.1-5); job test-contours на GitHub (только push); полный повтор 63 suites после финального ledger.
-decisions: A4.1-1…7 в results/A4.1.json. next: A4.2.
+  modules/school/{SchoolOrg/database/migrations/2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table.php (новая, колонка),
+  Contingent/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php (перенесена из SchoolOrg, только FK),
+  Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php (перенесена из SchoolOrg)} — A4.1-3, только внутри school;
+  architecture/manifests/data-ownership.json + apps/*/bootstrap/catalog/data-ownership.json (manifest --write);
+  tools/bin/workspace (W9), tools/tests/workspace-negatives.sh (+W9); tools/bin/test (trace, junit class map, empty selection = no-tests);
+  tools/bin/lib/test-ledger.php (результат в любой поздней секции); packages/testing/src/{AssertsRunIsolation.php (новый), ServiceTestCase.php (trace)};
+  modules/school/Journal/tests/Feature/Isolation/JournalRunsAloneTest.php, modules/government/Government/tests/Feature/Isolation/GovernmentRunsAloneTest.php;
+  tools/tests/module-independence.sh (новый); .github/workflows/tests.yml (шаг в test-contours); docs/03_Dev/Test_Strategy.md;
+  architecture/ledger/{hybrid-progress.json (runtime_links.a4_2), test-migration.json (a4_2)}; grok/{iteration.md,commands.md,results/A4.2.json}; status.json; handoff.md
+ledger: hybrid-progress a4_2 — 8 data links school→school (FK migrations) → local по новым путям; test-migration a4_2 — 2 новых теста (moved, с результатом),
+  4 файла Contingent/Timetable зелёные и в application, module-independence.sh, workspace-negatives.sh. `test ledger` 0 violations (453 файла).
+checks:
+  | команда | exit | counts |
+  | tools/tests/module-independence.sh (a42ind2) | 0 | 42/42 (P1–P4, N1–N5) |
+  | module batch b1 (21×3) | mixed | 19 passed, 0 failed, 44 no-tests (всё deferred); 97/97 tests |
+  | scratch-проба замыканий SchoolOrg/Timetable/Contingent/Analytics (application) | 0 | 4/4 мигрируют одни |
+  | tools/tests/test-runner.sh | 0 | 16/16 |
+  | tools/tests/db-clean-install.sh | 0 | 36/36 (fks 215, matrix 824/0) |
+  | service school/government boot, component | 0 | 3/3, 3/3, 6/6, 6/6 |
+  | isolation ×15 | 0 | 15/15 |
+  | workspace check / manifest --check / negatives | 0 | OK / no changes / 15 pass |
+  | packages/testing; php -l; pint | 0 | 11 tests; 0; 0 |
+not_run: CI на GitHub (только push); история миграций существующих установок (A3.1-7).
+blocked: —
+decisions_needed: A4.2-1 (split 020140: имя FK-миграции сохранено в Contingent, колонка — новая 020139), A4.2-2 (W9 постоянное правило),
+  A4.2-3 (новые module-тесты в ledger как moved с результатом в поздней секции) — results/A4.2.json.
+rollback: git revert коммита A4.2; `tools/bin/workspace manifest --write` восстанавливает каталоги.

@@ -39,6 +39,7 @@ docker compose -f docker/compose.tools.yaml run --rm tools ...   # tooling-ко�
 | `php tools/bin/db provision\|matrix` | A3.1/A3.2 | disposable PostgreSQL, роли, матрица grants |
 | `TEST_RUN_ID=<id> php tools/bin/test module <Module> --suite unit\|application\|integration` | A4.1 | тесты модуля в контексте его сервиса |
 | `TEST_RUN_ID=<id> php tools/bin/test service <s> --suite boot\|component` | A4.1 | тесты сервиса |
+| `tools/tests/module-independence.sh` (в compose `test`) | A4.2 | Journal ∥ Government, 2× Journal, trace, negatives |
 | `php tools/bin/test contract <owner> [--previous]` | A5.1 | схемы vN/vN−1, doubles, provider/consumer |
 | `php tools/bin/impact <base-sha>` | A5.2 | выбор jobs CI по путям |
 | `php tools/bin/install` | A2.5/D4.1 | идемпотентная установка: migrate + reference data + bootstrap владельцев |

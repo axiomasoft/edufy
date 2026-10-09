@@ -502,7 +502,29 @@ function runProcess(array $command, string $cwd, array $env): int
 }
 
 /** @return array{tests: int, passed: int, failed: int, errors: int, skipped: int, assertions: int, files: array<string, array<string, int>>} */
-function junit(string $file): ?array
+/**
+ * Class-based tests report a display name instead of their file in Pest's junit: map FQCN => workspace file.
+ *
+ * @param  list<string>  $files
+ * @return array<string, string>
+ */
+function testClassMap(array $files): array
+{
+    $map = [];
+    foreach ($files as $file) {
+        $source = (string) file_get_contents(root().'/'.$file);
+        if (preg_match('/^namespace\s+([^;]+);/m', $source, $ns) === 1 && preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*class\s+(\w+)/m', $source, $classes) > 0) {
+            foreach ($classes[1] as $class) {
+                $map[$ns[1].'\\'.$class] = $file;
+            }
+        }
+    }
+
+    return $map;
+}
+
+/** @param array<string, string> $classMap FQCN => file (testClassMap) */
+function junit(string $file, array $classMap = []): ?array
 {
     if (! is_file($file) || filesize($file) === 0) {
         return null;
@@ -516,6 +538,9 @@ function junit(string $file): ?array
         $file = (string) ($case['file'] ?? '');
         $file = str_starts_with($file, root().'/') ? substr($file, strlen(root()) + 1) : $file;
         $file = preg_replace('/::.*$/', '', $file) ?? $file;
+        if (! str_ends_with($file, '.php') && isset($classMap[(string) ($case['class'] ?? '')])) {
+            $file = $classMap[(string) $case['class']];
+        }
         $kind = isset($case->failure) ? 'failed' : (isset($case->error) ? 'errors' : (isset($case->skipped) ? 'skipped' : 'passed'));
         $sum['tests']++;
         $sum[$kind]++;
@@ -541,7 +566,13 @@ function classify(?array $result, int $exit): string
     if ($result === null) {
         return 'failed';
     }
-    if ($result['failed'] + $result['errors'] > 0 || $exit !== 0 && $result['skipped'] === 0) {
+    if ($result['failed'] + $result['errors'] > 0) {
+        return 'failed';
+    }
+    if ($result['tests'] === 0) {
+        return 'no-tests'; // PHPUnit's failOnEmptyTestSuite exit is the runner's no-tests (exit 3), never passed
+    }
+    if ($exit !== 0 && $result['skipped'] === 0) {
         return 'failed';
     }
     if ($result['skipped'] > 0) {
@@ -650,7 +681,9 @@ function moduleCommand(string $module, string $suite, array $opts): never
             $command[] = '--filter='.$opts['filter'];
         }
         $exit = runProcess($command, $harness, $env);
-        $result = junit($harness.'/junit.xml');
+        $result = junit($harness.'/junit.xml', testClassMap($files));
+        $summary['trace'] = collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
+            array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
     } finally {
         if (! isset($opts['keep'])) {
             if ($dbCreated) {
@@ -662,6 +695,87 @@ function moduleCommand(string $module, string $suite, array $opts): never
     $summary['runner_exit'] = $exit;
     $summary['status'] = classify($result, $exit);
     finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+/** Commit of the checkout from .git (no git binary in the image); null outside a work tree. */
+function revision(): ?string
+{
+    $git = root().'/.git';
+    $head = is_file($git.'/HEAD') ? trim((string) file_get_contents($git.'/HEAD')) : '';
+    if (preg_match('/^[0-9a-f]{40}$/', $head) === 1) {
+        return $head;
+    }
+    if (! str_starts_with($head, 'ref: ')) {
+        return null;
+    }
+    $ref = substr($head, 5);
+    if (is_file($git.'/'.$ref)) {
+        return trim((string) file_get_contents($git.'/'.$ref));
+    }
+    foreach (is_file($git.'/packed-refs') ? (file($git.'/packed-refs', FILE_IGNORE_NEW_LINES) ?: []) : [] as $line) {
+        if (str_ends_with($line, ' '.$ref)) {
+            return substr($line, 0, 40);
+        }
+    }
+
+    return null;
+}
+
+/**
+ * Digest of the inputs a run actually used (the checked-out tree may be dirty): every file under the given
+ * workspace-relative directories except vendor/, storage/, bootstrap/cache/, node_modules/.
+ *
+ * @param  list<string>  $dirs
+ * @return array{sha256: string, files: int, dirs: list<string>}
+ */
+function inputDigest(array $dirs): array
+{
+    $lines = [];
+    foreach ($dirs as $dir) {
+        if (! is_dir(root().'/'.$dir)) {
+            continue;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator(root().'/'.$dir, \FilesystemIterator::SKIP_DOTS),
+            static fn (\SplFileInfo $f): bool => ! ($f->isDir() && in_array($f->getFilename(), ['vendor', 'storage', 'node_modules', '.phpunit.cache'], true))
+                && ! str_ends_with($f->getPathname(), '/bootstrap/cache')));
+        foreach ($it as $file) {
+            if ($file->isFile()) {
+                $lines[] = substr($file->getPathname(), strlen(root()) + 1).' '.hash_file('sha256', $file->getPathname());
+            }
+        }
+    }
+    sort($lines);
+
+    return ['sha256' => hash('sha256', implode("\n", $lines)), 'files' => count($lines), 'dirs' => $dirs];
+}
+
+/**
+ * Run trace (testing-and-agents.md: revision/input digest, actual providers, migrations/schema, role and endpoint,
+ * fake adapters, contracts, discovery). The application part is written by ServiceTestCase into the run storage.
+ */
+function collectTrace(array $storage, ?array $db, ?string $schema, string $login, array $inputs): array
+{
+    $trace = ['window' => ['started' => $GLOBALS['runStarted'] ?? null, 'finished' => microtime(true)], 'revision' => revision(), 'inputs' => inputDigest($inputs), 'storage' => substr($storage['root'], strlen(root()) + 1),
+        'fake_drivers' => FAKE_DRIVERS, 'contracts' => 'none: contract doubles arrive in A5.1'];
+    $app = $storage['root'].'/trace/application.json';
+    $trace['application'] = is_file($app) ? json_decode((string) file_get_contents($app), true) : null;
+    if ($db !== null) {
+        $trace['database'] = ['endpoint' => $db['host'].':'.$db['port'].'/'.databaseName(), 'login' => $login, 'schema' => $schema];
+        try {
+            $pdo = pdo($db, databaseName());
+            $trace['database']['schemas_with_tables'] = $pdo->query("SELECT DISTINCT schemaname FROM pg_tables
+                WHERE schemaname NOT IN ('pg_catalog', 'information_schema') ORDER BY 1")->fetchAll(\PDO::FETCH_COLUMN);
+            $exists = $pdo->query('SELECT to_regclass('.$pdo->quote($schema.'.migrations').') IS NOT NULL')->fetchColumn();
+            $migrations = $exists ? $pdo->query('SELECT migration FROM '.quoteIdent((string) $schema).'.migrations ORDER BY id')->fetchAll(\PDO::FETCH_COLUMN) : [];
+            $trace['database']['migrations'] = ['count' => count($migrations), 'sha256' => hash('sha256', implode("\n", $migrations)), 'names' => $migrations];
+            $pdo = null;
+        } catch (\PDOException $e) {
+            $trace['database']['error'] = $e->getMessage();
+        }
+    }
+
+    return $trace;
 }
 
 /** Every non-template database of the cluster must be a marked test database (roles are cluster-global). */
@@ -744,6 +858,8 @@ function serviceCommand(string $service, string $suite, array $opts): never
             '--log-junit', $storage['root'].'/junit.xml', '--colors=never'];
         $exit = runProcess($command, $appDir, childEnv($env));
         $result = junit($storage['root'].'/junit.xml');
+        $summary['trace'] = collectTrace($storage, $db, $withDatabase ? $schema : null, $withDatabase ? $schema.'_runtime' : 'none',
+            array_merge(array_map(static fn (string $m): string => modules()[$m]['dir'], array_values(serviceModules($service))), ['apps/'.$service, 'packages']));
     } finally {
         if (! isset($opts['keep'])) {
             if ($dbCreated) {
@@ -758,6 +874,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
     finish($summary + ($result ?? ['tests' => 0]), $opts);
 }
 
+$runStarted = microtime(true);
 [$args, $opts] = args($argv);
 $command = $args[0] ?? usage();
 if ($command === 'ledger') {

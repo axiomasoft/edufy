@@ -210,6 +210,16 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
 - CI job `test-contours` (runner, ledger, boot/component ×15; no continue-on-error); module suites join CI in A5.2. Decisions A4.1-1…7
   in results/A4.1.json. Next: **A4.2**.
 
+## A4.2 — ready_for_review (2026-10-09)
+
+- Base 71a1ab00 (A4.1 head, recorded). A4.1-3 resolved inside school: the FK to Contingent's idt_school_staff now lives in Contingent
+  (020140, name kept; the column stays in SchoolOrg as new 020139), the FK to Journal's jrn_grade_scales in Journal (040109). Every
+  school module closure migrates alone; new workspace rule W9 (+ negative) keeps it that way.
+- `tools/tests/module-independence.sh` 42/42: Journal and Government in parallel and two parallel Journal runs, each on its own
+  database/storage (trace), no government/commerce/ai code in Journal, no school code in Government, Journal integration on the real
+  school schema with local FKs, nothing written outside run storage, negatives N1–N5. `tools/bin/test --out` now carries a run trace.
+- Module batch: 19 passed / 0 failed / 44 no-tests (A4.1: 4 failed). db-clean-install 36/36. Decisions A4.2-1…3. Next: **A5.1**.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -276,3 +286,8 @@ Running list of problems, open decisions and attention points:
   The box resolver answers `*.invalid` with a proxy IP (198.18.0.1): "disabled" hosts hang instead of failing — DB moved to 127.0.0.1:1,
   REDIS_HOST still `.invalid` (attention). Platform TenantSqlGuard throws on raw SQL without explicit context (component probe uses PDO).
   Component suites need a test-only cluster (cluster-global roles, A4.1-6).
+- **A4.2 additions:** 020140 split (column 020139 in SchoolOrg, FK 020140 in Contingent) changes the migration history of any
+  installation that already ran 020140 — part of the A3.1-7 data-migration plan (A4.2-1). Pest junit names class-based tests by a
+  display name; the runner now maps them to files (before, results of class-based tests could not be attributed). An empty selection
+  was reported `failed` (PHPUnit failOnEmptyTestSuite) — now `no-tests`. Module suites still prove little business behaviour: 44 of 63
+  suites have every file deferred to B/C owners.

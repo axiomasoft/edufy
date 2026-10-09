@@ -143,6 +143,12 @@ exit 0; destroy B → exit 0. Это доказывает изоляцию дв�
 > PostgreSQL `edufy_<TEST_RUN_ID>_test`, итог passed/failed/skipped/no-tests/skeleton). Контейнерный вход:
 > `TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-test-<id> --profile db run --rm test module Journal --suite application`.
 > Описание ниже (`scripts/test-module.php`, root `phpunit.xml`) — историческое; root harness выведен в A2.5.
+>
+> **A4.2:** каждый запуск пишет trace в `--out` JSON (`trace`: revision + digest входов, фактические providers и
+> composition, endpoint/login/schema, список миграций, драйверы, окно времени). Миграции модуля ссылаются только на
+> таблицы своих объявленных зависимостей (`tools/bin/workspace check` W9): FK к таблице соседа ставит модуль, который
+> видит обе таблицы. Доказательство независимости — `tools/tests/module-independence.sh` (Journal и Government
+> параллельно, два запуска Journal, negatives). Тест-хелпер `Edufy\Testing\AssertsRunIsolation`.
 
 После `make test-env-create TEST_RUN_ID=<id>` используйте
 `TEST_RUN_ID=<id> make test-module MODULE=<Name>`. Имя принимается только из

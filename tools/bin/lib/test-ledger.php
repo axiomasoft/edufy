@@ -6,7 +6,8 @@ declare(strict_types=1);
  * `tools/bin/test ledger` (A4.1): completeness of architecture/ledger/test-migration.json.
  * Every legacy test file — everything under the root tests/ and every modules/<s>/<M>/tests/**\/*Test.php — has a latest
  * status (sections in file order, later sections override) that is one of:
- *   moved                       the file exists; module tests additionally carry an A4.1 run result (a4_1.files)
+ *   moved                       the file exists; module tests additionally carry a runner result (a4_1.files or a later
+ *                               section's new_or_changed, e.g. tests added in A4.2)
  *   pending:<iteration>         a known iteration after A4.1
  *   replaced_by:<test>          non-empty
  *   obsolete:<requirement>      non-empty
@@ -48,10 +49,16 @@ function ledgerCheck(array $opts): int
 {
     $statuses = ledgerStatuses();
     $ledger = readJson(root().'/'.LEDGER);
+    // A module test is verified by a recorded runner result in a4_1 or any later section (new tests, A4.2+).
     $verified = [];
-    foreach ($ledger['a4_1']['files'] ?? [] as $entry) {
-        if (isset($entry['result'])) {
-            $verified[$entry['file']] = true;
+    foreach ($ledger as $section => $value) {
+        if (! is_array($value) || array_is_list($value)) {
+            continue;
+        }
+        foreach ($value['files'] ?? $value['new_or_changed'] ?? [] as $entry) {
+            if (is_array($entry) && isset($entry['result'], $entry['file'])) {
+                $verified[$entry['file']] = true;
+            }
         }
     }
     $after = array_slice(ITERATIONS, array_search('A4.1', ITERATIONS, true) + 1);
@@ -63,7 +70,7 @@ function ledgerCheck(array $opts): int
         $counts[$kind] = ($counts[$kind] ?? 0) + 1;
         $problem = match (true) {
             $status === null => 'no ledger status',
-            $status === 'moved' => str_starts_with($file, 'modules/') && ! isset($verified[$file]) ? 'moved module test without an A4.1 run result' : null,
+            $status === 'moved' => str_starts_with($file, 'modules/') && ! isset($verified[$file]) ? 'moved module test without a runner result' : null,
             str_starts_with($status, 'pending:') => in_array(substr($status, 8), $after, true) ? null : "pending on '".substr($status, 8)."' (not an iteration after A4.1)",
             str_starts_with($status, 'replaced_by:'), str_starts_with($status, 'obsolete:') => trim(explode(':', $status, 2)[1]) === '' ? 'empty target/requirement' : null,
             default => "unknown status '{$status}'",

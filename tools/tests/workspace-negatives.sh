@@ -16,6 +16,7 @@ copy() {
     && find apps -path 'apps/*/bootstrap/catalog/*.json' -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && find modules -mindepth 3 -maxdepth 3 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && find packages -mindepth 2 -maxdepth 2 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
+    && find modules -path 'modules/*/*/database/migrations/*.php' -print0 | xargs -0 -I{} cp --parents {} "$d"/ \
     && cp -r --parents packages/kernel/src packages/runtime/src packages/testing/src "$d"/ \
     && cp --parents architecture/manifests/private-packages.json architecture/manifests/profiles.json architecture/manifests/modules.json architecture/manifests/capabilities.json architecture/manifests/data-ownership.json "$d"/ \
     && { [ -f architecture/manifests/version-exceptions.json ] && cp --parents architecture/manifests/version-exceptions.json "$d"/ || true; } \
@@ -75,6 +76,9 @@ expect "third-party version mismatch across apps" 1 "W7 nesbot/carbon versions d
 
 d=$(copy); jq_edit "$d/apps/admin/service.json" '$j["modules"]=["Journal"];'
 expect "bff owning a module" 1 "W1 apps/admin: kind bff must not own modules" "$d"
+
+d=$(copy); mv "$d/modules/school/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php" "$d/modules/school/SchoolOrg/database/migrations/"
+expect "migration references a table of a module it does not require (A4.1-3 layout)" 1 "W9 modules/school/SchoolOrg/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php: references jrn_grade_scales created by Journal" "$d"
 
 d=$(copy); jq_edit "$d/apps/government/service.json" 'unset($j["processes"]["scheduler"]);'
 expect "generated manifest drift after service.json change" 1 "W8 architecture/manifests/profiles.json is out of date" "$d"

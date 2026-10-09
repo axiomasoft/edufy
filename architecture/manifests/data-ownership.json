@@ -14525,8 +14525,8 @@
           "sha256": "2dafcd99910b490659bf45f2d3284ab2ff8c58227350e00916ab260a0d488a63"
         },
         {
-          "path": "Modules/SchoolOrg/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
-          "sha256": "88e4feb5c9beec16cda000c077e2672d6208f0312bd1e401c605b494485ca3b4"
+          "path": "Modules/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+          "sha256": "35a63c90346f4cab6b0de5f065b3b695357b7d761362e21d7cb69319528d3ed3"
         }
       ],
       "models": [
@@ -18572,8 +18572,12 @@
       ],
       "altering_migrations": [
         {
-          "path": "Modules/SchoolOrg/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
-          "sha256": "e7b035ab7c0d06c652eafcb8f9b941b1ae394a714860dd6c202a413ba0f17b27"
+          "path": "Modules/SchoolOrg/database/migrations/2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table.php",
+          "sha256": "ad3e8ddceabca7ca234ede1b72973d458212545ab62dae63fc797a6b35856f3e"
+        },
+        {
+          "path": "Modules/Contingent/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
+          "sha256": "b64ae06a9fb4200e2b008d844296dacc28a9e8e2475c55c2c659a6a041455024"
         }
       ],
       "models": [
@@ -29988,9 +29992,27 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/SchoolOrg/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
-      "sha256": "e7b035ab7c0d06c652eafcb8f9b941b1ae394a714860dd6c202a413ba0f17b27",
+      "path": "Modules/SchoolOrg/database/migrations/2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table.php",
+      "sha256": "ad3e8ddceabca7ca234ede1b72973d458212545ab62dae63fc797a6b35856f3e",
       "module": "SchoolOrg",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [],
+      "alters": [
+        "table:org_classes"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "Modules/Contingent/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
+      "sha256": "b64ae06a9fb4200e2b008d844296dacc28a9e8e2475c55c2c659a6a041455024",
+      "module": "Contingent",
       "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
@@ -30113,9 +30135,9 @@
       "effect": "schema"
     },
     {
-      "path": "Modules/SchoolOrg/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
-      "sha256": "88e4feb5c9beec16cda000c077e2672d6208f0312bd1e401c605b494485ca3b4",
-      "module": "SchoolOrg",
+      "path": "Modules/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+      "sha256": "35a63c90346f4cab6b0de5f065b3b695357b7d761362e21d7cb69319528d3ed3",
+      "module": "Journal",
       "service": "school",
       "origin": "module",
       "load_state": "module_or_root_discovery",
@@ -31137,5 +31159,9 @@
       "btree_gist: database-level technical extension in public (provisioning)",
       "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
     ]
+  },
+  "a4_2": {
+    "iteration": "A4.2",
+    "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
   }
 }

@@ -65,6 +65,7 @@ abstract class ServiceTestCase extends TestCase
         $owner = getenv('EDUFY_TEST_DB_OWNER');
         TestResourceGuard::assertSafe($app, [], TestResourceGuard::DEFAULT_DISKS, $withDatabase,
             is_string($owner) && $owner !== '' ? $owner : null);
+        self::writeTrace($app, $storage);
 
         return $app;
     }
@@ -89,6 +90,31 @@ abstract class ServiceTestCase extends TestCase
         if (in_array(DatabaseMigrations::class, class_uses_recursive($this), true)) {
             RefreshDatabaseState::$migrated = false;
         }
+    }
+
+    /** What this run actually composed, for the runner's trace (tools/bin/test reads it before cleanup). */
+    private static function writeTrace(Application $app, string $storage): void
+    {
+        $file = $storage.'/trace/application.json';
+        if (is_file($file)) {
+            return;
+        }
+        $connection = $app['config']->get('database.connections.'.$app['config']->get('database.default'), []);
+        $trace = [
+            'service' => basename($app->basePath()),
+            'providers' => array_keys($app->getLoadedProviders()),
+            'composition' => (getenv('EDUFY_TEST_PROVIDERS') ?: '') !== '' ? 'narrowed' : 'whole application',
+            'database' => ['host' => $connection['host'] ?? null, 'port' => $connection['port'] ?? null,
+                'database' => $connection['database'] ?? null, 'username' => $connection['username'] ?? null,
+                'search_path' => $connection['search_path'] ?? null],
+            'drivers' => ['cache' => $app['config']->get('cache.default'), 'queue' => $app['config']->get('queue.default'),
+                'session' => $app['config']->get('session.driver'), 'mail' => $app['config']->get('mail.default'),
+                'filesystem' => $app['config']->get('filesystems.default')],
+        ];
+        if (! is_dir(dirname($file))) {
+            mkdir(dirname($file), 0o700, true);
+        }
+        file_put_contents($file, json_encode($trace, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
     }
 
     private static function requiredEnv(string $name): string

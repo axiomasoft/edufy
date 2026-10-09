@@ -7181,7 +7181,7 @@
    }
   }
  },
- "updated_in": "A3.2",
+ "updated_in": "A4.2",
  "runtime_links": {
   "iteration": "A2.4",
   "scope": "code-links.json links with execution_context in runtime_source|composition|migration (test_fixture excluded: owned by test-migration ledger)",
@@ -31173,6 +31173,63 @@
      "via": "NEW (A3.2): the finalized-statement purge exemption trusted a transaction-local setting any runtime session can set; the trigger now also requires the session LOGIN to be school_maintenance (superuser only where no role model exists). Retention purge therefore needs the maintenance credential (decision A3.2-2).",
      "path": "modules/school/Journal/database/migrations/2026_10_09_000100_bind_statement_purge_to_maintenance_role.php",
      "test": "tools/tests/db-clean-install.sh C7 actor"
+    }
+   ]
+  },
+  "a4_2": {
+   "iteration": "A4.2",
+   "rule": "same-service foreign keys are installed by the module that may see both tables (owner of the referenced table, which requires the referencing module); enforced by tools/bin/workspace check W9; proven by module application suites migrating each closure alone and tools/tests/module-independence.sh",
+   "counts": {
+    "local": 8
+   },
+   "links": [
+    {
+     "id": "data-9c07f9b773e4bf7a",
+     "disposition": "local",
+     "path": "modules/school/Contingent/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
+     "via": "FK org_classes.homeroom_staff_id -> idt_school_staff installed by Contingent (owner of the referenced table, requires SchoolOrg)"
+    },
+    {
+     "id": "data-b6500195ff055e17",
+     "disposition": "local",
+     "path": "modules/school/Contingent/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
+     "via": "same FK, table token idt_school_staff now in Contingent"
+    },
+    {
+     "id": "data-68996156f709c8ce",
+     "disposition": "local",
+     "path": "modules/school/Contingent/database/migrations/2026_09_13_020140_add_homeroom_staff_fk_to_org_classes_table.php",
+     "via": "org_classes token of the FK migration (now Contingent)"
+    },
+    {
+     "id": "data-73dc6295f4b790bf",
+     "disposition": "local",
+     "path": "modules/school/SchoolOrg/database/migrations/2026_09_13_020139_add_homeroom_staff_id_to_org_classes_table.php",
+     "via": "org_classes column homeroom_staff_id stays a SchoolOrg migration"
+    },
+    {
+     "id": "data-5ac0c0ae211d0381",
+     "disposition": "local",
+     "path": "modules/school/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+     "via": "FK idt_class_subjects.scale_id -> jrn_grade_scales installed by Journal (owner of the referenced table, requires SchoolOrg)"
+    },
+    {
+     "id": "data-d11b38558b9d056a",
+     "disposition": "local",
+     "path": "modules/school/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+     "via": "same FK, table token jrn_grade_scales now in Journal"
+    },
+    {
+     "id": "data-71cd57118ee27ee5",
+     "disposition": "local",
+     "path": "modules/school/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+     "via": "idt_class_subjects token of the FK migration (now Journal)"
+    },
+    {
+     "id": "data-ce79228a776c318f",
+     "disposition": "local",
+     "path": "modules/school/Journal/database/migrations/2026_09_13_040109_add_scale_fk_to_idt_class_subjects_table.php",
+     "via": "idt_class_subjects token of the FK migration down() (now Journal)"
     }
    ]
   }

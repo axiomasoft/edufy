@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A4.2",
+  "step": "grok_A5.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -14,7 +14,7 @@
     "A1": "done",
     "A2": "ready_for_review",
     "A3": "ready_for_review",
-    "A4": "in_progress",
+    "A4": "ready_for_review",
     "A5": "planned",
     "B1": "planned",
     "B2": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A4.2",
+  "next_iteration": "A5.1",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -255,11 +255,20 @@
     "A4.1": {
       "status": "ready_for_review",
       "base": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
-      "head": null,
+      "head": "71a1ab0074b346562b5cbf795a53da8a8c373501",
       "commit_subject": "feat(hybrid): A4.1 module/service test contours, tools/bin/test, ledger completion",
       "result": "grok/results/A4.1.json",
       "review_gate": false,
       "summary": "tools/bin/test module unit/application/integration + service boot/component + ledger; ServiceTestCase/ServiceComponentTestCase; run-owned DB/storage with markers and refusals; component 15/15 + boot 15/15; runner 16/16; ledger 451 files, 0 violations (moved 12, pending 410); CI job test-contours"
+    },
+    "A4.2": {
+      "status": "ready_for_review",
+      "base": "71a1ab0074b346562b5cbf795a53da8a8c373501",
+      "head": null,
+      "review_gate": false,
+      "commit_subject": "feat(hybrid): A4.2 independent module runs, run trace, same-service FK migration placement",
+      "result": "grok/results/A4.2.json",
+      "summary": "FK migrations moved inside school (A4.1-3) + W9 rule; AssertsRunIsolation + Journal/Government isolation tests; run trace; module-independence 42/42; batch 19 passed/0 failed/44 no-tests; db-clean-install 36/36"
     }
   },
   "wave_A_review": {
@@ -272,6 +281,7 @@
     "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)",
     "a3_1_status": "ready_for_review",
     "a3_2_status": "ready_for_review",
-    "a4_1_status": "ready_for_review"
+    "a4_1_status": "ready_for_review",
+    "a4_2_status": "ready_for_review"
   }
 }
