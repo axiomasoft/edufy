@@ -3,15 +3,14 @@
 ## Текущий bounded checkpoint — 2026-10-09
 
 Актуально: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md),
-[дешёвые задания](execution/cheap-models/README.md). A1 accepted; A2 in_progress;
-A3–D4 planned. Runtime correctness independent PASS b01d/2c24, root readback:
-62 evidence/33 source hashes,5 exact cleanup; приёмка только runtime mechanism.
-Source14 и related2 witness refresh завершены, source peer review LIVE с двумя
-воспроизведёнными замечаниями; далее narrow repair + independent recheck.
-Native unbuilt recipe independent review LIVE; build lease held. Helper50326
-сохраняется. All15 source/native authority/112boots/fullA2 pending. Не повторять
-baseline, runtime recheck, завершённый refresh или live reviews.
-Ниже сохранён исторический handoff; текущие dependencies — в status/checkpoint.
+[дешёвые задания](execution/cheap-models/README.md). Runtime bounded independent
+PASS integrated/pushed671eb28c, remote equality. Source peer RED CDS-R1/R2 →
+exact4path repair00t LIVE; native peer detail RED LA2-D1/D2 → new detail-only
+repair00u LIVE, originals preserved. Fresh independent rechecks required;
+native build lease HELD, root projection waits source acceptance. A1 accepted;
+A2 in_progress; A3–D4 planned; all15source/native/112boots/fullA2 pending.
+Не повторять completed runtime/helper/baseline, не дублировать live tasks.
+Ниже история; актуальные leases/dependencies — в status/checkpoint.
 
 Новая команда владельца возобновила **всю** программу A → B → C → D.
 Swiss Knife Man workflows/commands/protocols не использовать; Insiders не

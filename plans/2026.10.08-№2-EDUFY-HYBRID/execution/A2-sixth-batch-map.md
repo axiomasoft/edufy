@@ -8,9 +8,9 @@ helper and artifact projection. Fresh cheap tasks have distinct exact leases.
 | Academy | independent implementation PASS, 33 paths/22 records integrated/pushed | preserved; whole source pending |
 | Common helper | exact50326 reviewed and postapply PASS, 25 actual calls | preserved; no reimplementation |
 | Contextual DI detail | corrected detail independently PASS4c9317 | preserved |
-| DI runtime | repair independently PASS b01d/2c24; root62 evidence/33 source hashes and5 cleanup | bounded exact source integration |
-| DI source | author14 +2 witness refresh complete, unaccepted | peer review LIVE; two reproduced findings, narrow repair then independent recheck |
-| Native authority | author detail64d02/e0b9, unbuilt8442 recipe | independent native recipe review LIVE; exact build lease held |
+| DI runtime | repair independently PASS b01d/2c24; root62 evidence/33 source hashes and5 cleanup | bounded source integrated/pushed671eb28c |
+| DI source | author14 +2 witness refresh complete, unaccepted | peer review RED CDS-R1/R2; exact4path repair LIVE, then independent recheck |
+| Native authority | author detail64d02/e0b9, unbuilt8442 recipe | peer detail RED LA2-D1/D2; new detail-only repair LIVE, then independent recheck; build held |
 | Artifact projection | root/integrator only | accepted runtime/source join, then actual staged replay |
 | Remaining source owners | held common dependency | source/native readiness then owner closures |
 | Whole A2 | all15 source/15trees/56compositions/112boots pending | integrate and independently verify |

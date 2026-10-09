@@ -1,0 +1,171 @@
+{
+  "status": "BOUNDED_RED_SOURCE_IMPLEMENTATION_NOT_ACCEPTED",
+  "findings": [
+    "CDS-R1",
+    "CDS-R2"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "git_root": "/home/vostrikov/projects/edufy",
+  "report": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-implementation-review.md",
+    "sha256": "1ebeb4ab7f81aaa6ae4468847698dabdd827a2c84b95348d3d4dd942a7d418db"
+  },
+  "reviewed_inputs": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-admission-detail.md": "328f95e022d78d77146db4b12e40b9e03eb2281bbfb5fe76e740097e0afcb7cd",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/terminal-result.json": "4c9317c2b4e9f9b6b858868fc1dd9b7b1f900cc6c85acb89f07cd2a88f60926f",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-implementation-seam.json": "4a082eba1a1da6ade864ff6617742f68b250bb407186c4d95aa598513a0f18ed",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-existing-url-extender-amendment.json": "f20ab04f4bf14768e292e31b79cebce937e72088940d216ee20165fc868fa3c5",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-lease.json": "ec1e0059afc321c185eeccbc18ce0b40622f9ce0e68d4977480ec7efae273067",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-implementation.md": "43cc2dd0762332646e1aaf3cb6c4d5bb0c71481cb1aa33e096475142de85050d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation/terminal-result.json": "8a8504fc05a3207f304453fe65edc114201f0a9afe30cfd4a9880d784e11c260",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-witness-refresh.md": "bba98865298043110ea0a9ce4a56e03ab29d4ccd1d65754aaa8e0d3237a0ab91",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/terminal-result.json": "67e4412751a11bc0425a288b3a56cc3b257c84b29962b32d4ef917800ffbe2a1"
+  },
+  "immutable_current_source_hashes": {
+    "app/Runtime/BindingAdmission.php": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+    "app/Runtime/ContextualAdmission.php": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "app/Runtime/RegistrationScope.php": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+    "app/Runtime/RuntimeApplication.php": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "app/Runtime/SourceDIAdmission.php": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+    "architecture/composition/runtime-di-bindings.json": "59068236f9724b805385c43d18de40269652ce4cffdffd0adfb222906906fe13",
+    "scripts/hybrid/artifacts.py": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+    "scripts/hybrid/composition.py": "9eacb5f98e70a2398133050181128f37638d750ae5107f456697159f149acea7",
+    "scripts/hybrid/composition.schema.json": "d679c5b428759831e573d46de7474141a53d7cb542ea443bf632027b25c924fc",
+    "scripts/hybrid/runtime-di-bindings.schema.json": "902a6216bdfaacaf8c45d324ec3cfa5ebb9c82f7f362e2920df902a25f6fb3be",
+    "scripts/hybrid/source-coverage.py": "795d9651678b6b3b72a77c80d78d27163730b4e7c59b6c094a5f3b408d50e2ea",
+    "scripts/hybrid/source-coverage.schema.json": "b1e8152632cbd14d095f266f693558e28f675101a5f9b1c40d39d5ef32426f6f",
+    "scripts/hybrid/source-di.php": "d4f608ee627546059618ef26948475f9c0b38f4f9b4b939c11f67948332c2e8a",
+    "scripts/hybrid/source-di.py": "ce79973ca9788047121e27b210ebeb80a2fd914eb14ec65e2a2b2726edefb1ac",
+    "scripts/hybrid/source-di.schema.json": "c101c9cc5d7cae3b68f859aaea11f3cb6556fbf3fe4a4facb6309fab69a396ae",
+    "scripts/hybrid/source-scan.php": "c7108d05374fd301c206a2837a606d9107c13ec4edfc8b3c595e0124e736d507",
+    "scripts/hybrid/source-symbols.php": "57e450169036a36bc272bbf8dc43290f5616f2697b5d7f61e4a38ce38f461f1d",
+    "scripts/hybrid/test-composition.py": "d0e9f85770554982aead0d66dd50721f49a0bc97b43c9bd0e6ad3e3352c0889b",
+    "scripts/hybrid/test-source-coverage.py": "6beecc72c51a91ef29d39c2825d1c32129323e0db9332e16d962360999d0672d",
+    "scripts/hybrid/test-source-di.py": "8ef373b2140d115ccc287dd39146d88a36532156f1901d1a17a631b93a58100d",
+    "scripts/hybrid/test-staged-source-gate.py": "66007ed511b96f6c6788097bcc32d54fb9e897990b3e6eca2e7ede7050bb6e49",
+    "vendor/laravel/framework/src/Illuminate/Container/Container.php": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8"
+  },
+  "source_symbols_v1_head_byte_identical": true,
+  "cases": {
+    "initial": 46,
+    "followup": 18,
+    "reviewer_fixture_failure_retained_and_corrected": true,
+    "target_invocations": 1,
+    "target_php": "8.5.8",
+    "target_exit": 0,
+    "host_php": "8.4.1 pure AST/consumer fixtures only"
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/review.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/followup.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/finish.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "pwd"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "--show-toplevel"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "show",
+        "HEAD:scripts/hybrid/source-symbols.php"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "d623e46c26b655692a47e0f63c35c4398ac7520c74ee403751db7b3d1ac82852"
+      ],
+      "exit": 1,
+      "expected": "exact owned ID absent"
+    }
+  ],
+  "cleanup": {
+    "absent": true,
+    "compose_down_exit": 0,
+    "container": "d623e46c26b655692a47e0f63c35c4398ac7520c74ee403751db7b3d1ac82852"
+  },
+  "final_exact_id_absence": true,
+  "evidence_hashes": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/actual-target-analysis.json": "22326f0b476763d37828ccf5c53a0097863018f844811908bf04a40793dc0ffa",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/final-exact-id-absence.json": "4267d86dbfdca2d6e551b245ca738027f35f4e389ba57f1a2620243d1bc0d9d2",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/finish.py": "9d29319ff3d19bdf2760effde493af21339cad0f2a020dcdced5b4352cf6ade5",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/first-actual-stage-offender.json": "dd8753119ff8350e966f0e546db913eb7b97491ce62e5de8dd34124304d7f16a",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/fixture-target-members.json": "b2db7761a43a256017eb79e66cfd0f32e681e82b73e163f8a381609b2532f347",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/focused-results.json": "71e6459d95f9dac7488815b41351d886bf5a2ed85d04adffa25211b4d44671e6",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/followup-results.json": "0e11412efd2fe98684a50913f4f0deda4c835aa9d36ec3a2cf0a8b3babf4dc78",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/followup.py": "384c20cccdd58f7a242b1b0371c53640d6c285bcbb3ac40f0a2357d5f9db7277",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/followup.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/followup.stdout": "43d624431ec8f05581563398378d4827a8678a97d2cd2e1c7d064e3915532fb1",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/immutable-after.json": "0ca5f906d9a5543b2065dee8036dd0391965f0f02b61bf6d2dec7d57361838b5",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/immutable-before.json": "0ca5f906d9a5543b2065dee8036dd0391965f0f02b61bf6d2dec7d57361838b5",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/immutable-final.json": "0ca5f906d9a5543b2065dee8036dd0391965f0f02b61bf6d2dec7d57361838b5",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/iteration1-first-offender-stale-fixture.json": "e36e1bbaee265f156e6d67266591ea5a9d0b9e94b4e589c638b6f903d6e3a830",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/ordinary-array-false-positives.json": "8d199f02c23e11f27787379b4e4178b1732cba7f1cfd060005b06b83d0fe638d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/precreate-isolation.json": "20ecbcfdf34b005914e87fee50c0a3f126a9070705cbb17a55f19acc395c372e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/review.py": "3d62d7b9d116fafb3ebbba9a5565d3155c5e27f98d90c9a8a38e28e6b2479700",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/review.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/review.stdout": "d6f88585be5770925dce5ddea6c59e6edf4d281e38d9cfdec92030a82af7fdaa",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/absence.log": "0bbbf76d5cb4776f4e44464bceffb4874b4c749b101ac292bcf5a63ecffe4d29",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/after-inspect.json": "ecc7e5ece0b581b0aee7c2622d8004d17880a4615438db8f6ab623b67506ad77",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/before-inspect.json": "347eada052ab9bf1caded7e3f3270fa384e63850188e5e5ef57d28d1ef4e19d4",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/cleanup.json": "1ce98809eb5826ccc0501422e3d0a5fc51f108218736f63a51316c9f94bc4e7b",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/cleanup.log": "2cf3b722532f4c8e33fec358d573569963689243c2d3c88f5b36c812ff613f4f",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/commands.json": "2a10eb44f0796d7a120567de578ec250ae9c80315d13967cdb6187bb82c85860",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/compose.json": "61dc15e343b8127329d69996d2a3392c61d29ebab26ad8d0923c8ddefa14859d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/execution.json": "52cff78ed07716a115f6b4c477930c028a2631b033581c33a24d9ed6b969e3a0",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/image-inspect.json": "535c3478424a61599616e4e155bace8b94551c349cb9a0ffc659f4eabf1eb29e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target-invocation/invocation-f1cea6d15424/rendered-config.json": "db6ebae32b2fd9231e4c4d93155fd5e17d272fe44c80d9efc4d5434d69665356",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation-review/target.stdout": "01b7e011f0c1031fa5a3a78732b80d1082b4751fd6dfd9470b5d5a2d7dee92ed"
+  },
+  "suggested_exact_repair_paths": {
+    "scripts/hybrid/source-di.php": "d4f608ee627546059618ef26948475f9c0b38f4f9b4b939c11f67948332c2e8a",
+    "scripts/hybrid/source-di.py": "ce79973ca9788047121e27b210ebeb80a2fd914eb14ec65e2a2b2726edefb1ac",
+    "scripts/hybrid/test-source-di.py": "8ef373b2140d115ccc287dd39146d88a36532156f1901d1a17a631b93a58100d"
+  },
+  "authority_limits": [
+    "No production/source/native acceptance",
+    "Runtime review separate",
+    "Source consumer fixes and independent recheck required",
+    "Root projection/all15 source closures/LA1-LA2/112boots/A2 pending",
+    "No schema change without bounded contract amendment"
+  ]
+}

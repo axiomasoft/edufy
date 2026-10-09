@@ -1,0 +1,495 @@
+{
+  "cases": [
+    {
+      "case": "target_exact_six_field_audit",
+      "outcome": "pass",
+      "result": {
+        "keys": [
+          "attributes",
+          "files",
+          "guard_bridges",
+          "members",
+          "registrations",
+          "schema_version"
+        ]
+      },
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "actual_eighteen_recipes_ast_relays",
+      "outcome": "pass",
+      "result": {
+        "recipes": 18,
+        "replacements": 2
+      },
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "guard_actual_source_pins",
+      "outcome": "pass",
+      "result": null,
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "resolve_build_exact_span",
+      "outcome": "pass",
+      "result": "$this->build($concrete)",
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "literal_public_static_callable_positive",
+      "outcome": "pass",
+      "result": null,
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "private_static_callable_negative",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact public static declaration required"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "instance_static_callable_negative",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact public static declaration required"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_data_array_0",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact shipped class declaration required"
+      },
+      "expected": "denied",
+      "expected_message": "Static callable exact shipped class declaration required",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_data_array_1",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact shipped class declaration required"
+      },
+      "expected": "denied",
+      "expected_message": "Static callable exact shipped class declaration required",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_data_array_2",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact shipped class declaration required"
+      },
+      "expected": "denied",
+      "expected_message": "Static callable exact shipped class declaration required",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_data_array_3",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact shipped class declaration required"
+      },
+      "expected": "denied",
+      "expected_message": "Static callable exact shipped class declaration required",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_data_array_4",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact shipped class declaration required"
+      },
+      "expected": "denied",
+      "expected_message": "Static callable exact shipped class declaration required",
+      "expectation_met": true
+    },
+    {
+      "case": "finite_metadata_positive_Illuminate\\Database\\Eloquent\\Attributes\\Table",
+      "outcome": "pass",
+      "result": null,
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "finite_metadata_parameter_scope_Illuminate\\Database\\Eloquent\\Attributes\\Table",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Unknown/contextual DI attribute unavailable: Illuminate\\Database\\Eloquent\\Attributes\\Table"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "finite_metadata_positive_Platform\\Contracts\\PersonalData",
+      "outcome": "pass",
+      "result": null,
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "finite_metadata_parameter_scope_Platform\\Contracts\\PersonalData",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Unknown/contextual DI attribute unavailable: Platform\\Contracts\\PersonalData"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "unknown_metadata_negative",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Unknown/contextual DI attribute unavailable: Unknown\\Metadata"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "audit_closed_members",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Invalid DI schema unknown fields: source-di.schema.json/members/00389e3c6dff3bbfd5f9c3f2c428fb9fdaec5f82985825d656c6a04cde8b4c65"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "audit_closed_attributes",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Invalid DI schema unknown fields: source-di.schema.json/attributes/60649c583aa9388cde773ffaabdc3e70dbea253417c20abe05c51e8459643a4d"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "audit_closed_registrations",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Invalid DI schema unknown fields: source-di.schema.json/registrations/0be3dad49736ac99ffbac318ede0f0fb238c921b3041713c7033a371e6901033"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "audit_closed_guard_bridges",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Invalid DI schema unknown fields: source-di.schema.json/guard_bridges/01bc077f987619d422e413484619949f6bc239dd53ecd45a8813963df2218ee4"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "role_boolean",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Invalid DI schema unknown fields: runtime-di-bindings.schema.json/recipes/0"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "recipe_omission",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Exact finite technical recipe IDs required"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "closure_capture",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI recipe AST closure_witness differs: di.base.recipe.02"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "relay_omission",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI recipe AST relay_sites differs: di.base.recipe.01"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_fresh_direct_di",
+      "outcome": "pass",
+      "result": {
+        "status": "di_source_verified",
+        "protected_sites": 0
+      },
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_copied_analysis_mint",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Only unchanged internally fresh analysis can mint DI context"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_copied_members",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI fresh source/role/context identity differs"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_copied_attributes",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI fresh source/role/context identity differs"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_partial_tuple_1",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Untrusted supplied staged scan/symbols"
+      },
+      "expected": "denied",
+      "expected_message": "Untrusted supplied staged",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_partial_tuple_3",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Untrusted supplied staged scan/symbols"
+      },
+      "expected": "denied",
+      "expected_message": "Untrusted supplied staged",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_partial_tuple_5",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Untrusted supplied staged scan/symbols"
+      },
+      "expected": "denied",
+      "expected_message": "Untrusted supplied staged",
+      "expectation_met": true
+    },
+    {
+      "case": "ordinary_source_consumer_positive",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Invalid loading classification fields"
+      },
+      "expected": "pass",
+      "expectation_met": false
+    },
+    {
+      "case": "array_fresh_direct_di",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI runtime/role/canonical structural inputs required"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "array_copied_analysis_mint",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Only unchanged internally fresh analysis can mint DI context"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "array_copied_members",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI fresh source/role/context identity differs"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "array_copied_attributes",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI fresh source/role/context identity differs"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "array_partial_tuple_1",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Untrusted supplied staged scan/symbols"
+      },
+      "expected": "denied",
+      "expected_message": "Untrusted supplied staged",
+      "expectation_met": true
+    },
+    {
+      "case": "array_partial_tuple_3",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Untrusted supplied staged scan/symbols"
+      },
+      "expected": "denied",
+      "expected_message": "Untrusted supplied staged",
+      "expectation_met": true
+    },
+    {
+      "case": "array_partial_tuple_5",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Untrusted supplied staged scan/symbols"
+      },
+      "expected": "denied",
+      "expected_message": "Untrusted supplied staged",
+      "expectation_met": true
+    },
+    {
+      "case": "missing_persisted_stage_audit",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Persisted staged DI audit required"
+      },
+      "expected": "denied",
+      "expected_message": "Persisted staged DI audit required",
+      "expectation_met": true
+    },
+    {
+      "case": "missing_canonical_newline",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Persisted DI audit bytes differ"
+      },
+      "expected": "denied",
+      "expected_message": "Persisted DI audit bytes differ",
+      "expectation_met": true
+    },
+    {
+      "case": "authentic_technical_stage_current_consumer",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Static callable exact public static declaration required"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "other_role_context",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI fresh source/role/context identity differs"
+      },
+      "expected": "denied",
+      "expected_message": "context identity differs",
+      "expectation_met": true
+    },
+    {
+      "case": "composer_generated_php_missing_from_audit",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI fresh complete source inventory differs"
+      },
+      "expected": "denied",
+      "expected_message": "fresh complete source inventory differs",
+      "expectation_met": true
+    },
+    {
+      "case": "explicit_pending_draft_compatibility",
+      "outcome": "pass",
+      "result": {
+        "status": "structure_only_pending_runtime_and_source_closure",
+        "profiles": 15,
+        "processes": 56,
+        "source_closure": "pending"
+      },
+      "expected": "pass",
+      "expectation_met": true
+    }
+  ],
+  "target": {
+    "php": "8.5.8",
+    "sapi": "cli",
+    "analysis_sha256": "22326f0b476763d37828ccf5c53a0097863018f844811908bf04a40793dc0ffa",
+    "bytes": 687145,
+    "case_control": "case-insensitive",
+    "product_loaded": false
+  },
+  "target_command": [
+    "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review/probe.php",
+    "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review/request.json",
+    "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review/target-analysis.json",
+    "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+  ],
+  "target_exit": 0,
+  "cleanup": {
+    "absent": true,
+    "compose_down_exit": 0,
+    "container": "d623e46c26b655692a47e0f63c35c4398ac7520c74ee403751db7b3d1ac82852"
+  },
+  "immutable": true,
+  "host_php": "8.4.1 pure AST/consumer fixtures only",
+  "target_invocations": 1
+}

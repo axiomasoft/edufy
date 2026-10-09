@@ -1,0 +1,23 @@
+{
+  "status": "INDEPENDENT_SOURCE_REVIEW_RED_CONFIRMED",
+  "report_sha256": "1ebeb4ab7f81aaa6ae4468847698dabdd827a2c84b95348d3d4dd942a7d418db",
+  "terminal_sha256": "6834284d0bd0ef45d3781296e135083803f12b624406e5f4a9ebbf2bb8e8c616",
+  "input_hashes": 9,
+  "current_source_hashes": 22,
+  "evidence_hashes": 31,
+  "findings": [
+    "CDS-R1",
+    "CDS-R2"
+  ],
+  "cleanup": {
+    "argv": [
+      "docker",
+      "inspect",
+      "d623e46c26b655692a47e0f63c35c4398ac7520c74ee403751db7b3d1ac82852"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d623e46c26b655692a47e0f63c35c4398ac7520c74ee403751db7b3d1ac82852\n"
+  },
+  "source_accepted": false
+}

@@ -1,0 +1,40 @@
+{
+  "status": "GRANTED_FRESH_DETAIL_ONLY_CORRECTION",
+  "owner": "cheap_native_recipe_detail_repair",
+  "original_report_sha256": "64d02e544213d02829d9afda7bf342f492de74b21cd20e490f0c035f10602225",
+  "original_terminal_sha256": "e0b9ed80380c9ea412b9da1aa829b246c528dc4e312fe439f2e11f3de501051c",
+  "review_report_sha256": "60c1697d69b52613b15f7a7dfcfe07a418adc5442a90437059dc0583effc491b",
+  "review_terminal_sha256": "85c634866fa250b87d467b17367871c9d3519dbd2c5a1ac176de34e6b57c2baf",
+  "findings": [
+    "LA2-D1",
+    "LA2-D2"
+  ],
+  "report": "execution/A2-native-startup-authority-detail-correction.md",
+  "artifacts": "artifacts/A2/native-startup-authority-detail-correction/**",
+  "write_scope": [
+    "execution/A2-native-startup-authority-detail-correction.md",
+    "artifacts/A2/native-startup-authority-detail-correction/**",
+    "unique owned ignored storage/hybrid scratch only"
+  ],
+  "original_report_recipe_56_evidence": "READONLY_PRESERVE_EXACT_BYTES",
+  "requirements": [
+    "Create superseding prepare-context.py and Dockerfile.proposed copies in own correction directory; original detail/preparer/recipe/terminal/evidence remain immutable.",
+    "Complete checked relative path/type/SHA inventory covering recipe/four downloads/generated sums/exact16 INIs, reject extras/symlinks/special files, safe exact owned fresh or validated reconstruction, sourcefree derived from checked actual inventory; exact Docker context whitelist and revalidate just before future build.",
+    "Dry checks fresh/repeat preparation, unexpected PHP/17th INI/symlink/type and corrupt archive; pre-build validator must reject contaminated context.",
+    "Save per10 bundled module and Redis configure argv/env/log/status/config.h/Makefile/features before cleanup; hash/name/source/output joins, explicit absent alternatives; future helper export contract. Shell syntax and finite preservation-before-deletion dry checks, no compilation.",
+    "Keep original pins/trust premises/GD+Redis features/12shared/16INI/73package closure/SBOM124/workflow404/nonreproducible upstream facts. Actual Debian package closure still unresolved before separate build.",
+    "Document exact owned --builder identity/proposed later acquisition/network and offline compile commands, no build commands run now."
+  ],
+  "forbidden": [
+    "all production code and schemas",
+    "docker/php/**",
+    "scripts/hybrid/**",
+    "architecture/**",
+    "original author/reviewer evidence",
+    "native build/primary/DB/network/Docker/global operations",
+    "aggregate status/checkpoint edits or commit/push"
+  ],
+  "independent_detail_recheck_required": true,
+  "native_build_lease": "HELD",
+  "native_authority_accepted": false
+}

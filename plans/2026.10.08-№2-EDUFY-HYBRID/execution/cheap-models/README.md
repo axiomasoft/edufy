@@ -1,5 +1,11 @@
 # Cheap-model execution handoff pack
 
+Latest actual state: runtime bounded source integrated/pushed671eb28c. Source
+review1ebeb/6834 RED → exact4path repair00t LIVE; native review60c1/85c6 RED →
+new detail-only repair00u LIVE, original proofs immutable. Each requires fresh
+independent recheck. Earlier queue paragraphs below are historical; use
+status.json and checkpoint for current dispatch. All15/native/112boots pending.
+
 This is ready to dispatch in bounded batches now. Open the coordinator, first-batch queue, and only the selected task prompt plus its required readings. These prompts do not replace the accepted plan or claim a gate has passed.
 
 ## Current state

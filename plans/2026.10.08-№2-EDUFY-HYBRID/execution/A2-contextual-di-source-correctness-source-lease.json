@@ -1,0 +1,43 @@
+{
+  "status": "GRANTED_EXACT_BOUNDED_SOURCE_CORRECTNESS_REPAIR",
+  "review_report_sha256": "1ebeb4ab7f81aaa6ae4468847698dabdd827a2c84b95348d3d4dd942a7d418db",
+  "review_terminal_sha256": "6834284d0bd0ef45d3781296e135083803f12b624406e5f4a9ebbf2bb8e8c616",
+  "paths": {
+    "scripts/hybrid/source-di.php": "d4f608ee627546059618ef26948475f9c0b38f4f9b4b939c11f67948332c2e8a",
+    "scripts/hybrid/source-di.py": "ce79973ca9788047121e27b210ebeb80a2fd914eb14ec65e2a2b2726edefb1ac",
+    "scripts/hybrid/test-source-di.py": "8ef373b2140d115ccc287dd39146d88a36532156f1901d1a17a631b93a58100d",
+    "scripts/hybrid/source-scan.php": "c7108d05374fd301c206a2837a606d9107c13ec4edfc8b3c595e0124e736d507"
+  },
+  "owner": "cheap_source_di_correctness_repair",
+  "findings": [
+    "CDS-R1",
+    "CDS-R2"
+  ],
+  "requirements": [
+    "Use PHP case-insensitive class/method identity for all protected API classification and proof joins, retaining literal source spans and bytes. Include instance DI API case variants.",
+    "Finite AST-backed callable use classification must allow ordinary runtime literal data while retaining executable arrays/strings/first-class callables and unknown dynamic invocation denial. No namespace or data-string allowlist.",
+    "Preserve exact six-field/nine-member-field contract, original source-symbols v1, eighteen recipes/two replacements/full relay and URL extender relations and current runtime hashes.",
+    "Verify actual mandatory consumer using privately issued unchanged fresh analyses on direct/staged/reused paths; uppercase/mixed-case raw BoundMethod denied, controlled Container bridge preserved; authentic technical stage containing all actual runtime sources must pass changed gate.",
+    "Keep raw failed-review evidence immutable. Use pinned PHP8.5.8 pure AST/no productautoload, readonly/noDB/networknone/noports/exact owned writable paths and exact-ID cleanup. Targeted existing tests and compiler/coverage checks only when changed risk requires them.",
+    "If repair requires schema/consumer integration-test extension, write concrete bounded amendment and request root lease extension before mutating extra paths; no user permission needed for routine authorized repair.",
+    "source-scan.php extension limited to case-insensitive identity comparison/index joins in existing DI relays/guards/bridges; no generic site inventory/source-symbols v1/schema change. Snapshot old source-scan before edits."
+  ],
+  "report": "execution/A2-contextual-di-source-correctness-fix.md",
+  "artifacts": "artifacts/A2/contextual-di-source-correctness-fix/**",
+  "forbidden": [
+    "app/**",
+    "bootstrap/**",
+    "Modules/**",
+    "scripts/hybrid/artifacts.py",
+    "scripts/hybrid/source-symbols.php",
+    "all schemas",
+    "architecture/**",
+    "composer*",
+    "config/**",
+    "packages/**",
+    "aggregate pins/manifests"
+  ],
+  "independent_recheck_required": true,
+  "whole_source_native_boot_A2_accepted": false,
+  "exact_extension_reason": "Existing relay/guard descriptors and controlled bridges in source-scan.php use case-sensitive method/symbol joins at lines440–474. Exact comparison/index lookup repair is needed for CDS-R1; preserve literal descriptor/source bytes and closed schemas."
+}

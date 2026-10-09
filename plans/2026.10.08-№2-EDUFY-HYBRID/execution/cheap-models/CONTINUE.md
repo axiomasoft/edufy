@@ -1,5 +1,11 @@
 # Продолжение дешёвыми моделями
 
+Latest actual state: runtime bounded source integrated/pushed671eb28c. Source
+review1ebeb/6834 RED → exact4path repair00t LIVE; native review60c1/85c6 RED →
+new detail-only repair00u LIVE, original proofs immutable. Each requires fresh
+independent recheck. Earlier queue paragraphs below are historical; use
+status.json and checkpoint for current dispatch. All15/native/112boots pending.
+
 Скопируй промпт в новую сессию. Фактические commit/pin/push сведения находятся
 в status.json и текущем checkpoint; вся программа ещё не завершена.
 

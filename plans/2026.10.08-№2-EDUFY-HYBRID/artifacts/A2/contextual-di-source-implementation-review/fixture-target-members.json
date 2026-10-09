@@ -1,0 +1,210 @@
+[
+  {
+    "call_span": [
+      1074,
+      1159
+    ],
+    "dispatch": "instance_di",
+    "enclosing_symbol": "IndependentSourceReview\\register",
+    "member": "singleton",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "94a9c699ba36fc6e179e99a7ff9e5c2911cc5ff54d6a7aa683b4c884362a811f",
+      "af871e896a78afdac70bdfcd5eff8bb1103eaad1baae06e863a786c2cd80c0b1"
+    ],
+    "static_class": null
+  },
+  {
+    "call_span": [
+      947,
+      962
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\unresolved",
+    "member": null,
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [],
+    "static_class": null
+  },
+  {
+    "call_span": [
+      569,
+      600
+    ],
+    "dispatch": "static_call",
+    "enclosing_symbol": "IndependentSourceReview\\reflector",
+    "member": "getCallReflector",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "98b35c3ed5346d0bc0463044c592b6c05b7cabe2f66942f528d34f3bbc336d4b"
+    ],
+    "static_class": "Illuminate\\Container\\BoundMethod"
+  },
+  {
+    "call_span": [
+      683,
+      707
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\callableArray",
+    "member": "okay",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "e2f1c5380971479a82b89eb6eff940c350e95ad43ac2bc2480612a1051d88b42"
+    ],
+    "static_class": "IndependentSourceReview\\Example"
+  },
+  {
+    "call_span": [
+      922,
+      938
+    ],
+    "dispatch": "instance_di",
+    "enclosing_symbol": "IndependentSourceReview\\unresolved",
+    "member": null,
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "16af1391ceaceb8597184b47e1653fa5110cd1e57541ea0b1d287a6c5e1badad"
+    ],
+    "static_class": null
+  },
+  {
+    "call_span": [
+      1006,
+      1036
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "IndependentSourceReview\\dispatcher",
+    "member": null,
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "d3fd7f71a236bc5fb350c969e031a592145e74975b1ea3e14add4330b82f9eee"
+    ],
+    "static_class": null
+  },
+  {
+    "call_span": [
+      889,
+      904
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "IndependentSourceReview\\unresolved",
+    "member": null,
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "613f44de8c7e896baea64461805c8fc0e2a040cca46a70f926585dee3dfe25e9",
+      "8c37c95a901460c4827a5ac26a85c9764b97f80af043c147763f2918019bf4e6"
+    ],
+    "static_class": null
+  },
+  {
+    "call_span": [
+      443,
+      468
+    ],
+    "dispatch": "static_call",
+    "enclosing_symbol": "IndependentSourceReview\\lowercase",
+    "member": "call",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "ad0dc48c17d3f0b9f64cfca3261b5249d3952d5d6821a0440b05b5e9004f1223"
+    ],
+    "static_class": "Illuminate\\Container\\BoundMethod"
+  },
+  {
+    "call_span": [
+      629,
+      645
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\data",
+    "member": "php",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [],
+    "static_class": "blade"
+  },
+  {
+    "call_span": [
+      906,
+      920
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "IndependentSourceReview\\unresolved",
+    "member": "field",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "fe23680a9f62a51c83c11dd5cdabec4074ec5364c164749171262ca2939d7152"
+    ],
+    "static_class": null
+  },
+  {
+    "call_span": [
+      310,
+      325
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\Example::inheritedSpelling",
+    "member": "okay",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "e06503a7c9ed8544c632d62d68053cbf6b957e7a344cb1fb6ab52943079648b9"
+    ],
+    "static_class": "IndependentSourceReview\\Example"
+  },
+  {
+    "call_span": [
+      742,
+      760
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\firstClass",
+    "member": "okay",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "a5df14cd82f44b63a4b026d546229648ea8807c2becd2e0fbd14c412bcb28ada"
+    ],
+    "static_class": "IndependentSourceReview\\Example"
+  },
+  {
+    "call_span": [
+      506,
+      531
+    ],
+    "dispatch": "static_call",
+    "enclosing_symbol": "IndependentSourceReview\\uppercase",
+    "member": "CALL",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "beb39fceb8e4edbd52ef94c89cdefa159ed1b7929736d2767cb4930bf09daa40"
+    ],
+    "static_class": "Illuminate\\Container\\BoundMethod"
+  },
+  {
+    "call_span": [
+      799,
+      839
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\callableString",
+    "member": "okay",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [
+      "ea2680e9617617ff55bcdcfa185a9ffd3dc73f0cddd4d882705d622a9a9993c3"
+    ],
+    "static_class": "IndependentSourceReview\\Example"
+  }
+]

@@ -1,0 +1,585 @@
+{
+  "author_evidence": {
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/Dockerfile.proposed": {
+      "matches": true,
+      "sha256": "8442c1c72463f82433ac368e1b1de5b6bfaa72eeba0b9d173684ad97fa40668b"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/buildx-version.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/buildx-version.stdout": {
+      "matches": true,
+      "sha256": "d6a1fdd95fd9b2615b359b42e82829b1cad6bb22202cff355e55be8242e8c395"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/commands.json": {
+      "matches": true,
+      "sha256": "d5648dcde9db2236d887d873e84f5b4bb2a46fe64c47d622b3414d4da9dab451"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/composer-checksum.source": {
+      "matches": true,
+      "sha256": "88bfa3adfa275da342d1b4917c89ab3264fb41fa03c0c509e8dc85720c0a94bf"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/context-preparation.json": {
+      "matches": true,
+      "sha256": "bf35c830645a31fa63fb22c30f268dfb0011cb174c7adf45017b527499226e32"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/debian-inrelease.source": {
+      "matches": true,
+      "sha256": "98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/finalize-evidence.py": {
+      "matches": true,
+      "sha256": "5ed673141c1f018842d94338d1498f0fd80935fefe52623de77a80b516908cea"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/git-root.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/git-root.stdout": {
+      "matches": true,
+      "sha256": "f86054d01b0facf4de61c266b4ca018a58997bbdc3d3f0e83308a3947fd58e35"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/image-history.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/image-history.stdout": {
+      "matches": true,
+      "sha256": "dc1b2b87a832470cd5426abb44b9fa1b660d4d1c9eac6cb5125e3cf1271edda7"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/image-inspect.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/image-inspect.stdout": {
+      "matches": true,
+      "sha256": "535c3478424a61599616e4e155bace8b94551c349cb9a0ffc659f4eabf1eb29e"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/immutable-downloads.json": {
+      "matches": true,
+      "sha256": "b9a497ba2e844dcd126e5add6d43004f070ab0641b83f78e46a603130c76d70c"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/local-provenance-summary.json": {
+      "matches": true,
+      "sha256": "8bc6958b522206233b8498e22c824c953bb74298f7f5aa4fe999512cec973613"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/module-source-closure.json": {
+      "matches": true,
+      "sha256": "39ef7d6a0f99236fd83a5a83d6b00a53593f5bda8c96ef5417a9a67e997d125c"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-commands.json": {
+      "matches": true,
+      "sha256": "a17eac079c1b37203581c717a141e82829d5afea5adfec680cc42ef20f1d565e"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-dockerfile.source": {
+      "matches": true,
+      "sha256": "69cf09209dc5fc98105bb1f32a2e6962f1d0e96c48d3fac738ff58f99ea516fe"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-git-tag.source": {
+      "matches": true,
+      "sha256": "c27ca70c4df4f33f4ca1e1582c42b938739257045386f2b9947a3b4f2c926a46"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-index.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-index.stdout": {
+      "matches": true,
+      "sha256": "1d0a201d68cd96cf7d328c987386728f0a179453e789280d4353fbe98d7b3efe"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-provenance.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-provenance.stdout": {
+      "matches": true,
+      "sha256": "3fda4dca7256872eb46395c4d56e4d3854ded8c6e7349578dfa7f00897ea5cc7"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-sbom.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/official-php-sbom.stdout": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/parent-index.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/parent-index.stdout": {
+      "matches": true,
+      "sha256": "185968e90401e65990a6f822225c46f1c79658e43bdf602f9cd13188f7af6295"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/parent-provenance.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/parent-provenance.stdout": {
+      "matches": true,
+      "sha256": "3311ba6425c7fb537b83fcc329c2f0b611707acbeb714c86ea17bc5afca75f08"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/parent-sbom.stderr": {
+      "matches": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/parent-sbom.stdout": {
+      "matches": true,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/perplexity.json": {
+      "matches": true,
+      "sha256": "91e3d39cbe4951bab7dd7c9c7720a498668a14b2b51e413e6fa47e9b7d01382e"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/php-cli.source": {
+      "matches": true,
+      "sha256": "d5d00cf2ac2cb2718de12322e827a002ffaf7d0502ae77b95ee4adb6f5a05ac0"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/php-git-tag-object.source": {
+      "matches": true,
+      "sha256": "d351298bd66c42f52fd9a6a0102da1ff68a873e6e816c31763d182d4af6d3062"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/php-ini.source": {
+      "matches": true,
+      "sha256": "2b64deb6af052c04e34b48f14683cf57bf16594e4e68d9d60a17d9b804c092e6"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/php-main.source": {
+      "matches": true,
+      "sha256": "17a807f9cb84516fd5720b349895e21896a1a36c711d201aae1d973386fe982e"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/php-releases.source": {
+      "matches": true,
+      "sha256": "4768275b6c9f86acf6747fcc0bb9e6ee22482df549f3534d1e63426b53928052"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/phpredis-git-tag.source": {
+      "matches": true,
+      "sha256": "328dbb9c88a50273b50dd048a166051615f27783e5153fa11c70a86c2c4209ae"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/phpredis.source": {
+      "matches": true,
+      "sha256": "e30586fc44f6f69d9adf8514812e8733d0c1ef5bc9ba2d077aa9e8b92766a75f"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/pre-review-checks.json": {
+      "matches": true,
+      "sha256": "8ed947ebaa475e5fd89d2a985fa6957cea1fe0ee528bfe70cca81c700b259c1b"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/prepare-build-contract.py": {
+      "matches": true,
+      "sha256": "011434f371258207943225bba0a719bd4de0831e65ff30aa74eb947c8ebb465f"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/prepare-context.py": {
+      "matches": true,
+      "sha256": "12b26632c7652a73ed8f9edf69496a46b196500a81de989a740bb3dddf8252fe"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/primary-sources.json": {
+      "matches": true,
+      "sha256": "bdb010bcf0d8c42e55f96a16a8d86fdaa82346306526406dbe0e39f8730a3a2b"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/probe-provenance.py": {
+      "matches": true,
+      "sha256": "7f69473db04f9014d5a210904529e54a0d6f28f5eac6567e65e3ea906ffc6862"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/recipe-source-downloads.json": {
+      "matches": true,
+      "sha256": "9a5356eaa128c70bc24a5a9b12b66be40751aef26824d9067966c93a1c3e3746"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/redis-git-tag-object.source": {
+      "matches": true,
+      "sha256": "50f25f5a9bef24627feb5041b94d9ffa9857d43d883ed44af52189b9d9bbe107"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/refine-inputs.py": {
+      "matches": true,
+      "sha256": "fc0e1cfef89f6354edc021478746400bcb6346651affee056ce51fc5f02b4ca2"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/remote-commands.json": {
+      "matches": true,
+      "sha256": "9eda1a2403cadac54c8750c1778f04f110efba72ff4e9d9769ec6e70d15a2560"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/research-primary.py": {
+      "matches": true,
+      "sha256": "32352a550c5c04b552122f45dd3c2403df59ac217716237fad99f2be434b2e7d"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/startup-hook-index.json": {
+      "matches": true,
+      "sha256": "67ed5b97cc860e33c4de5f29075add2064101d60d6e08c79b8ddb1e23b034aff"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/terminal-checks.json": {
+      "matches": true,
+      "sha256": "c5a6ec33fc13db36be8d24d334c0186b6c2b02af4beb7727d47cc1732edf55da"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/upstream-build-run.source": {
+      "matches": true,
+      "sha256": "e47a8f09ad34ac5d63711a456740fa2741133d8f8a0c8b66cecabdae60b2e212"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/whitespace-first-attempt.json": {
+      "matches": true,
+      "sha256": "9b7c7091c6634f9ffb4af3c32d33a836b3b2a73e6f97efb6de53ee091754dd46"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/zend-startup.source": {
+      "matches": true,
+      "sha256": "e9f4ee1daec668bb42cc07063b5b247ed8a63fdff293ceaf08d164d4d306d4b6"
+    },
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail.md": {
+      "matches": true,
+      "sha256": "64d02e544213d02829d9afda7bf342f492de74b21cd20e490f0c035f10602225"
+    }
+  },
+  "author_report_sha256": "64d02e544213d02829d9afda7bf342f492de74b21cd20e490f0c035f10602225",
+  "author_terminal_sha256": "e0b9ed80380c9ea412b9da1aa829b246c528dc4e312fe439f2e11f3de501051c",
+  "cleanup": {
+    "builders_created": 0,
+    "containers_created": 0,
+    "containers_started": 0,
+    "database_access": false,
+    "native_builds": 0,
+    "network_calls": 0,
+    "own_scratch_removed": true,
+    "owner_mounts": 0,
+    "ports": 0,
+    "primary_boots": 0
+  },
+  "commands": [
+    {
+      "argv": [
+        "sh",
+        "-n"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdin_sha256": "ef1142aeedd8579f8a2c4075b03c3ee4d20742624e8b76771fdd8ef19b0ad0b2"
+    },
+    {
+      "argv": [
+        "sh",
+        "-n"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdin_sha256": "c506d993e5cca3f1faf1b7044ad764ee0de17048965d282daf967add6b7d30f3"
+    },
+    {
+      "argv": [
+        "sh",
+        "-n"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdin_sha256": "a171081c1b2cb863bec8619053947bb9034c7b63390c06fc6d59b1230eb9c3e3"
+    }
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "defects": [
+    "LA2-D1-preparer-does-not-reject-unlisted-context-inputs-or-INI",
+    "LA2-D2-recipe-deletes-required-generated-configure-evidence"
+  ],
+  "download_bindings": {
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/php-git-tag-object.source": "d351298bd66c42f52fd9a6a0102da1ff68a873e6e816c31763d182d4af6d3062",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail/redis-git-tag-object.source": "50f25f5a9bef24627feb5041b94d9ffa9857d43d883ed44af52189b9d9bbe107",
+    "storage/hybrid/native-startup-authority-detail/composer-2.10.2.source": "5ee7125f8a30a34d246cefdc0bc85b8a783b28f2aec968994118512350d28027",
+    "storage/hybrid/native-startup-authority-detail/php-8.5.8-tar.source": "58910198d19e873048fe87cdfe16bc790025417ede3d1651bfa1c4b533d573f2",
+    "storage/hybrid/native-startup-authority-detail/redis-6.3.0-tar.source": "0d5141f634bd1db6c1ddcda053d25ecf2c4fc1c395430d534fd3f8d51dd7f0b5"
+  },
+  "dry_controls": [
+    {
+      "ini_files": 16,
+      "name": "fresh_expected_context",
+      "source_free_claim": true
+    },
+    {
+      "covered_by_dockerignore_inputs_exception": true,
+      "name": "unlisted_php_input_after_reprepare",
+      "source_free_claim": true,
+      "unexpected_file_present": true
+    },
+    {
+      "actual_ini_files": 17,
+      "name": "unlisted_ini_after_reprepare",
+      "receipt_ini_files": 16,
+      "source_free_claim": true
+    },
+    {
+      "name": "required_archive_hash_mismatch",
+      "rejected": true
+    }
+  ],
+  "gd_options_supported": {
+    "avif": true,
+    "freetype": true,
+    "jpeg": true,
+    "webp": true,
+    "xpm": true
+  },
+  "git_root": "/home/vostrikov/projects/edufy",
+  "held_subjects_after": {
+    "architecture/authority/php-cli-startup-v1.json": "84f4d5c03dd23098f470e34dc681d09eca1ccb8f3f14f5c265d2264f9aeb117c",
+    "architecture/manifests/launches.json": "dea74224672eb7a0069e90b7427187f96de2e436ee907576cbcae09cace8fede",
+    "docker/compose.hybrid-tooling.yaml": "9d6158f06ecec25b34597135257bed2e1f3e0ba90f4b4725796e8d443ec25866",
+    "docker/php/Dockerfile": "3cde09b92119cca156a7d2972ae036cc56a37d980cc7cdb7c30a9672d7b81daa",
+    "scripts/hybrid/artifacts.py": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+    "scripts/hybrid/primary-launch.py": "2283f788a5d9a2646fa3260bc676a6fd6f9c6357d63dfbeea6629b5200a424b8"
+  },
+  "held_subjects_before": {
+    "architecture/authority/php-cli-startup-v1.json": "84f4d5c03dd23098f470e34dc681d09eca1ccb8f3f14f5c265d2264f9aeb117c",
+    "architecture/manifests/launches.json": "dea74224672eb7a0069e90b7427187f96de2e436ee907576cbcae09cace8fede",
+    "docker/compose.hybrid-tooling.yaml": "9d6158f06ecec25b34597135257bed2e1f3e0ba90f4b4725796e8d443ec25866",
+    "docker/php/Dockerfile": "3cde09b92119cca156a7d2972ae036cc56a37d980cc7cdb7c30a9672d7b81daa",
+    "scripts/hybrid/artifacts.py": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+    "scripts/hybrid/primary-launch.py": "2283f788a5d9a2646fa3260bc676a6fd6f9c6357d63dfbeea6629b5200a424b8"
+  },
+  "ini_bindings": {
+    "/usr/local/etc/php/conf.d/docker-fpm.ini": "771ba206ba9f361b40c0712f6d0cd5be4d91283928f570de44cd2567782b153c",
+    "/usr/local/etc/php/conf.d/docker-php-ext-bcmath.ini": "3095196b72df7bc0069cfc110d0d347ef638032699e9b6418a8451f52cf21d4c",
+    "/usr/local/etc/php/conf.d/docker-php-ext-exif.ini": "499a4685ec91a3e16e8d47fd0374951c5d19a2761f48da3f46af559cd1eea181",
+    "/usr/local/etc/php/conf.d/docker-php-ext-gd.ini": "07ffd2ee7f41ac6411e796515acd681c481321174bbe5c572519316d24e276cc",
+    "/usr/local/etc/php/conf.d/docker-php-ext-intl.ini": "a9cc2a38dacbec68659d424b1da6492f9d3b5dad2212eec89652de30a34ba017",
+    "/usr/local/etc/php/conf.d/docker-php-ext-pcntl.ini": "93099d97d237257a925ee62ecf79886c2afa5bfc6731006ac631f2c622db7677",
+    "/usr/local/etc/php/conf.d/docker-php-ext-pdo_mysql.ini": "25772214784650c30ccc267eb382cb2cfb877066a8c80d46d8b0d1662c8ed20f",
+    "/usr/local/etc/php/conf.d/docker-php-ext-pdo_pgsql.ini": "34f2ac62edc48627714858adda8d05fea3ae90acee5632c647be94f5e8ddb36a",
+    "/usr/local/etc/php/conf.d/docker-php-ext-pgsql.ini": "032d3799520d95aa475fc0bc3adc24e418bee93bd8ac2e71ba7f6184da2360eb",
+    "/usr/local/etc/php/conf.d/docker-php-ext-redis.ini": "932a451161a7802d45ef27a76e7b4940780fd6a9b18865c660d9a30526586495",
+    "/usr/local/etc/php/conf.d/docker-php-ext-sockets.ini": "c9d54a1043943f356500835f2d080e1bbd3762d9da05f0191397cc6b477017e0",
+    "/usr/local/etc/php/conf.d/docker-php-ext-sodium.ini": "7abffacf19619858d58d75dc06157a04683b3c1a2dc3235a9bce4518cb06e777",
+    "/usr/local/etc/php/conf.d/docker-php-ext-zip.ini": "ffe57aff143d90ff6dc23436cad00f83e25de8e4fc8c37d267e811a693042db0",
+    "/usr/local/etc/php/conf.d/serversideup-docker-php.ini": "a329922cfcfe10a7dfd6d9680cd104fe956f222b93e6ea78749ecca37635771f",
+    "/usr/local/etc/php/conf.d/zzz-serversideup-docker-php-debug.ini": "981663b3ab0f6bf1ab2f00a7ee39f9129d03c5dcf7e16d377d5555f7821aa2c4",
+    "/usr/local/etc/php/conf.d/zzz-upload.ini": "cb0499f7e10bed44943308d0bac4694255b0b75048e222cf03aec59ba36ea72e"
+  },
+  "package_closure": {
+    "artifact_schema": 0,
+    "artifact_sha256": "fc6eafbde50d97fab9b93a3e17ff9ad1b412a6cf5a38bbbab542ac21bb366697",
+    "composer_sha256": "62f52ce2bb96100f49749581772e4884719f195243a3b74f516afe56aa495f3a",
+    "historical_tree": "storage/hybrid/primary-launch-implementation-review/learning-cold",
+    "image_id": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+    "labels": {
+      "org.opencontainers.image.authors": "Jay Rogers (@jaydrogers)",
+      "org.opencontainers.image.description": "Supercharge your PHP experience. Based off the official PHP images, serversideup/php includes pre-configured PHP extensions and settings for enhanced performance and security. Optimized for Laravel and WordPress.",
+      "org.opencontainers.image.documentation": "https://serversideup.net/open-source/docker-php/docs/",
+      "org.opencontainers.image.licenses": "GPL-3.0-or-later",
+      "org.opencontainers.image.source": "https://github.com/serversideup/docker-php",
+      "org.opencontainers.image.title": "serversideup/php (fpm-nginx)",
+      "org.opencontainers.image.url": "https://serversideup.net/open-source/docker-php/",
+      "org.opencontainers.image.vendor": "ServerSideUp",
+      "org.opencontainers.image.version": "v4.5.0-29319337385"
+    },
+    "lock_sha256": "c5e1a195a2bdcadc4ead7326f4a4dda9b75a68eac490a134c13245470f5066a2",
+    "package_count": 73,
+    "platform": {
+      "Architecture": "amd64",
+      "Os": "linux",
+      "Variant": null
+    },
+    "providers": {
+      "symfony/polyfill-ctype": {
+        "ext-ctype": "*"
+      },
+      "symfony/polyfill-mbstring": {
+        "ext-mbstring": "*"
+      },
+      "symfony/polyfill-uuid": {
+        "ext-uuid": "*"
+      }
+    },
+    "repo_digests": [],
+    "repo_tags": [
+      "edufy/dev:p24-check"
+    ],
+    "required_extensions": {
+      "ext-ctype": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        }
+      ],
+      "ext-dom": [
+        {
+          "constraint": "*",
+          "package": "tijsverkoyen/css-to-inline-styles"
+        }
+      ],
+      "ext-fileinfo": [
+        {
+          "constraint": "*",
+          "package": "league/flysystem-local"
+        },
+        {
+          "constraint": "*",
+          "package": "league/mime-type-detection"
+        }
+      ],
+      "ext-filter": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        },
+        {
+          "constraint": "*",
+          "package": "league/uri-interfaces"
+        }
+      ],
+      "ext-hash": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        }
+      ],
+      "ext-iconv": [
+        {
+          "constraint": "*",
+          "package": "symfony/polyfill-mbstring"
+        }
+      ],
+      "ext-json": [
+        {
+          "constraint": "*",
+          "package": "guzzlehttp/guzzle"
+        },
+        {
+          "constraint": "*",
+          "package": "nesbot/carbon"
+        }
+      ],
+      "ext-libxml": [
+        {
+          "constraint": "*",
+          "package": "tijsverkoyen/css-to-inline-styles"
+        }
+      ],
+      "ext-mbstring": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        },
+        {
+          "constraint": "*",
+          "package": "laravel/prompts"
+        },
+        {
+          "constraint": "*",
+          "package": "league/commonmark"
+        },
+        {
+          "constraint": "*",
+          "package": "nunomaduro/termwind"
+        }
+      ],
+      "ext-openssl": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        }
+      ],
+      "ext-pcre": [
+        {
+          "constraint": "*",
+          "package": "vlucas/phpdotenv"
+        }
+      ],
+      "ext-session": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        }
+      ],
+      "ext-tokenizer": [
+        {
+          "constraint": "*",
+          "package": "laravel/framework"
+        }
+      ]
+    },
+    "safety": {
+      "containers_created": 0,
+      "containers_started": 0,
+      "database_access": false,
+      "native_primary_rerun": false,
+      "networked_product_probes": 0,
+      "owner_mounts": 0,
+      "ports": 0,
+      "reason": "unchanged reviewed evidence reused"
+    }
+  },
+  "php_archive_source_closure": {
+    "file_bindings": 15557,
+    "hook_index_rows": 79,
+    "modules": 45
+  },
+  "redis_minit_followups": {
+    "cluster_library.c": "540e156af571c15fd886f48d97d8cfe165cfb0b197c91be7bf0b4c2052ccdfc0",
+    "library.c": "90af1bfbba2e020e4fe17674d18e593dfafade8de28aaa4e1eca9c04d5c6d9fb",
+    "redis_array.c": "61ba07bceb3d5ecf2bd827deff36c7e988b02323000f7aa9702ec43ade82db8e",
+    "redis_cluster.c": "1042084e3365ef125dd47cac11f09f156598b4fa9da646f2ca0b8b099f164c17",
+    "redis_sentinel.c": "fdfdfb21d6e5ffb186510764e0e7ec2acd9732ddf6058e2e192241ea30377cc1",
+    "redis_session.c": "dc7e17517cc5d3b830088e0464758f4e31ff889a258cb8d6feed9b8300c91c26"
+  },
+  "redis_options_supported": {
+    "liblz4": true,
+    "liblzf": true,
+    "libzstd": true,
+    "redis": true,
+    "redis-igbinary": true,
+    "redis-json": true,
+    "redis-lz4": true,
+    "redis-lzf": true,
+    "redis-msgpack": true,
+    "redis-session": true,
+    "redis-zstd": true
+  },
+  "redis_targeted_source_lines": {
+    "library.c": [],
+    "redis.c": [
+      {
+        "line": 322,
+        "text": "static void redis_random_hex_bytes(char *dst, size_t dstsize) {"
+      },
+      {
+        "line": 332,
+        "text": "    if (php_random_bytes_silent(ZSTR_VAL(s), bytes) == SUCCESS) {"
+      },
+      {
+        "line": 350,
+        "text": " * PHP_MINIT_FUNCTION"
+      },
+      {
+        "line": 352,
+        "text": "PHP_MINIT_FUNCTION(redis)"
+      },
+      {
+        "line": 361,
+        "text": "    redis_random_hex_bytes(REDIS_G(salt), sizeof(REDIS_G(salt)) - 1);"
+      }
+    ],
+    "redis_array.c": [
+      {
+        "line": 47,
+        "text": "PHP_MINIT_FUNCTION(redis_array)"
+      }
+    ],
+    "redis_cluster.c": [
+      {
+        "line": 159,
+        "text": "PHP_MINIT_FUNCTION(redis_cluster)"
+      }
+    ],
+    "redis_sentinel.c": [
+      {
+        "line": 33,
+        "text": "PHP_MINIT_FUNCTION(redis_sentinel)"
+      }
+    ]
+  },
+  "shared_module_names": [
+    "bcmath",
+    "exif",
+    "gd",
+    "intl",
+    "pcntl",
+    "pdo_mysql",
+    "pdo_pgsql",
+    "pgsql",
+    "redis",
+    "sockets",
+    "sodium",
+    "zip"
+  ]
+}

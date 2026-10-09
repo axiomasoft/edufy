@@ -1,0 +1,89 @@
+{
+  "accepted_owner_boots": 0,
+  "author_report_sha256": "64d02e544213d02829d9afda7bf342f492de74b21cd20e490f0c035f10602225",
+  "author_terminal_sha256": "e0b9ed80380c9ea412b9da1aa829b246c528dc4e312fe439f2e11f3de501051c",
+  "build_lease": "HELD_PENDING_DETAIL_REPAIR_AND_INDEPENDENT_RECHECK",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-review/check-detail.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--no-index",
+        "--check",
+        "/dev/null",
+        "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail-review.md"
+      ],
+      "exit": 1,
+      "stderr": "",
+      "stdout": "",
+      "whitespace_pass": true
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--no-index",
+        "--check",
+        "/dev/null",
+        "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-review/check-detail.py"
+      ],
+      "exit": 1,
+      "stderr": "",
+      "stdout": "",
+      "whitespace_pass": true
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--no-index",
+        "--check",
+        "/dev/null",
+        "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-review/checks.json"
+      ],
+      "exit": 1,
+      "stderr": "",
+      "stdout": "",
+      "whitespace_pass": true
+    }
+  ],
+  "evidence": {
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-review/check-detail.py": "7f8186535557fbab9c61325abdc7169311af40dc92fe3bc252bb4f95e11321df",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-review/checks.json": "d99887ea37cd8a3ee1ad38bc25cf38cf0e66831e306e49436d848fd7ab56f2a7",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-review/final-checks.json": "cba43c50086a6d32acf4d87416c793aa3a24759dfbe827e9ea1925bbe39913f9",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail-review.md": "60c1697d69b52613b15f7a7dfcfe07a418adc5442a90437059dc0583effc491b"
+  },
+  "findings": [
+    "LA2-D1",
+    "LA2-D2"
+  ],
+  "held_subjects_unchanged": true,
+  "native_authority": "pending",
+  "next_step": "Fresh detail-only author repairs complete context manifest/whitelist/type checks and generated configure evidence preservation; fresh independent recheck before root build lease.",
+  "proposed_recipe_sha256": "8442c1c72463f82433ac368e1b1de5b6bfaa72eeba0b9d173684ad97fa40668b",
+  "report": "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail-review.md",
+  "report_sha256": "60c1697d69b52613b15f7a7dfcfe07a418adc5442a90437059dc0583effc491b",
+  "safety": {
+    "builders_created": 0,
+    "containers_created": 0,
+    "containers_started": 0,
+    "database_access": false,
+    "native_builds": 0,
+    "network_calls": 0,
+    "own_scratch_removed": true,
+    "owner_mounts": 0,
+    "ports": 0,
+    "primary_boots": 0
+  },
+  "schema_version": 1,
+  "scope": "independent exact native authority DETAIL only",
+  "source_lease": "HELD",
+  "status": "NEEDS_REPAIR_DETAIL"
+}

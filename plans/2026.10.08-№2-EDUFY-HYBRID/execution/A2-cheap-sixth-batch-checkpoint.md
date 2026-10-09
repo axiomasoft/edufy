@@ -1,28 +1,33 @@
 # A2 — проверенный checkpoint и продолжение дешёвыми моделями
 
-## Проверенное текущее состояние — runtime принят в ограниченном объёме
+## Текущий проверенный checkpoint — runtime опубликован, два ремонта LIVE
 
-Последний подтверждённый remote HEAD: `5a820337173cc03e7ad4c97a6c3269e06258420e`.
-Runtime correction независимо PASS: report `b01d0d74`, terminal `2c242301`;
-74 отдельных проверки поведения, 122 AST/declaration checks, повтор author116
-с сохранением original76. Root проверил 62 hashes evidence, 33 текущих source
-hashes и отсутствие всех пяти точных reviewer container IDs. RDI-I1/I2/I3 и
-strict row shape закрыты для этого механизма. Приёмка ограничена runtime repair;
-она не подтверждает исходники всех профилей, native authority или boot.
+Runtime repair независимо PASS и принят bounded; actual source commit/push
+`671eb28c1ea9fe5e1cd010c7764fa4933cfc8139`, remote equality подтверждён.
+74 functional observations,122 AST/declaration checks и author116/original76
+replay; root62 evidence/33 source hashes и5 exact cleanup. См.
+root-runtime-correctness-recheck-readback.json /runtime-source-push-receipt.json.
 
-Двухфайловый refresh source recipes/guard hashes завершён: `59068236` /
-`ce79973c`, report `bba98865`, terminal `67e44127`, root27 hashes и exact cleanup.
-Source14 ещё не принят. Fresh `cheap_source_di_peer_review` выполняет независимое
-review и воспроизвёл false-callable классификацию обычных массивов/строк и пропуск
-`BoundMethod::CALL/CaLl` при case-insensitive PHP dispatch. Дождаться terminal,
-выдать точный narrow repair lease, затем независимый recheck.
+Source peer review RED: report1ebeb4ab/terminal6834284d. Root проверил9 inputs,
+22 current sources,31 evidence hashes иexact cleanup. CDS-R1 — CALL/CaLl обходит
+mandatory consumer; CDS-R2 — обычные data literals блокируют настоящий staged
+runtime как ложные static callables. Fresh cheap_source_di_correctness_repair
+LIVE: exact4paths source-di.php/source-di.py/test-source-di.py/source-scan.php,
+сохранение literal descriptors и case-insensitive identity joins; schemas и
+source-symbols v1 unchanged. После author terminal — независимый recheck.
 
-Fresh `cheap_native_recipe_peer_review` выполняет prompt00n: только native detail
-и unbuilt recipe. Никакого build/admission ещё нет. После PASS — отдельная
-sourcefree build lease, implementation и независимое review. Root projection
-join ждёт принятого source DI. A1 accepted; A2 in_progress; A3–D4 planned;
-all15 source, LA1/LA2 и112 boots pending. Не повторять завершённый runtime recheck,
-helper или baseline; live задачи не дублировать.
+Native recipe peer review RED: report60c1697d/terminal85c63486; root4 evidence,
+56 original author hashes и6 held sources. LA2-D1 — context сохраняет extra PHP /
+17th INI; LA2-D2 — удаляется generated configure evidence. Fresh
+cheap_native_recipe_detail_repair LIVE только new correction report/artifacts
+иown scratch; original56/report/recipe immutable. Nativebuild lease HELD.
+После нового detail terminal — независимый recheck, затем отдельный buildlease.
+
+Helper50326 и ранее принятый Academy сохранены. Root projection ждёт source
+acceptance;1962 pins по-прежнему относятся кprior2ac source. A1 accepted;
+A2 in_progress; A3–D4 planned; all15 source/LA1-LA2/112boots/fullA2 pending.
+Промпты00t/00u сохранены; оставшиеся A3–D4 prompts не удалены. Не дублировать
+live authors ине повторять accepted runtime/helper/baseline.
 
 Ниже сохранена история batch; актуальные leases/live tasks — в status.json.
 

@@ -1,0 +1,17 @@
+{
+  "helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+  "pinned_image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+  "readonly_root": "/home/vostrikov/projects/edufy",
+  "readonly_inputs": [
+    "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review/probe.php",
+    "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review/request.json",
+    "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review/stage"
+  ],
+  "only_writable_task_output": "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation-review",
+  "network": "none",
+  "ports": [],
+  "no_db": true,
+  "no_product_autoload": true,
+  "helper_precreate_render_and_actual_prestart_checks": "artifacts.py:419-440",
+  "exact_owned_cleanup": "artifacts.py:450-467"
+}

@@ -1,0 +1,67 @@
+[
+  {
+    "call_span": [
+      838,
+      878
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "App\\Runtime\\ContextualAdmission::__construct",
+    "member": "registration_source",
+    "path": "app/Runtime/ContextualAdmission.php",
+    "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "site_ids": [],
+    "static_class": "target_source"
+  },
+  {
+    "call_span": [
+      3502,
+      3518
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "closure@60",
+    "member": "php",
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "site_ids": [],
+    "static_class": "blade"
+  },
+  {
+    "call_span": [
+      6240,
+      6262
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "App\\Runtime\\BindingAdmission::checkTables",
+    "member": "shared",
+    "path": "app/Runtime/BindingAdmission.php",
+    "sha256": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+    "site_ids": [],
+    "static_class": "concrete"
+  },
+  {
+    "call_span": [
+      629,
+      645
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "IndependentSourceReview\\data",
+    "member": "php",
+    "path": "review-fixture.php",
+    "sha256": "e2f52cf93112cc04dc41ad551df28cab66a2137c44a1de0ca21cdb16e8d704e1",
+    "site_ids": [],
+    "static_class": "blade"
+  },
+  {
+    "call_span": [
+      3118,
+      3158
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "closure@54",
+    "member": "registration_source",
+    "path": "app/Runtime/ContextualAdmission.php",
+    "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "site_ids": [],
+    "static_class": "target_source"
+  }
+]
