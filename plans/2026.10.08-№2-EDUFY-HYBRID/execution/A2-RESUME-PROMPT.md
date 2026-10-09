@@ -1,16 +1,20 @@
-Я явно возобновляю остановленную работу. Заверши ТОЛЬКО A2:
-plans/2026.10.08-№2-EDUFY-HYBRID/plan.md
+# Текущий стартовый промпт Grok Bot
 
-Рабочая папка /home/vostrikov/projects/edufy; ветка feat/edufy-hybrid-2026-10-08. Проверь pwd/Git root/branch/status/diff/remote. Ничего не сбрасывай; новый baseline/ветка не нужны. Сохранённый WIP commit не означает приёмку A2.
+Продолжи реализацию гибридной системы Edufy в ветке
+feat/edufy-hybrid-2026-10-08. Прочитай AGENTS.md, plans/ACTIVE.md и
+plans/2026.10.08-№2-EDUFY-HYBRID/grok/README.md, затем status.json и
+конкретную итерацию. Начни с P0, потом A2.1. Следуй всему остатку A–D
+по 40 итерациям с указанными paths/steps/tests/rollback; A1 уже done.
 
-Прочитай AGENTS.md, plans/ACTIVE.md, execution/A2-STOP-2026-10-09.md, status.json только актуальные поля/current_resume и execution/A2-PROGRESS.md. execution относится к этому плану. Затем только нужные контракты/код. Старые handoff/LIVE, raw logs и package indexes целиком не читать и не копировать. Insiders/.env не читать/изменять; Swiss Knife Man не использовать.
+Исходный код A2 incomplete: 0/15 closures/artifacts, 0/56 pairs, 0/112 boots.
+Не подменяй actual acceptance планом/синтетическими tests. Старые STOP/LIVE/
+cheap-model leases не текущие инструкции. Raw artifacts/stages очищены;
+входы воспроизводятся P0, unfinished ideas находятся в grok/unfinished-notes.md.
 
-Работай к исполняемому результату, без новых исследовательских фаз, detail/recheck документов и системы доказательств. Native output/fresh repeat уже независимо приняты — не пересобирать. Runtime9, owner guards и root DI builder имеют bounded independent acceptance; не повторять неизменённые suites. Latest full community stage schema0 и его audit stale: пересоздай через текущий builder, не подделывай receipt/schema/источники.
-
-Незакрытые действия: довести compiler/source consumers на настоящем полном stage; адаптировать реальный inert runner к полным аутентичным stage inputs вместо старого synthetic receipt; закончить независимый review native launch/cache controller (REVIEWED_RELEASE пока None). Затем выполнить настоящий selected bootstrap, исправить конкретные ошибки (включая School PermissionLayer replacement), закрыть остальные владельцы. Узких исполнителей разрешаю, свежие контексты/разные файлы/автор не единственный reviewer. Основной агент отвечает за интеграцию и реальные запуски. Приоритет — работающие профили, не число файлов/assertions/отчётов. Если блокер затягивается, меняй способ исполнения в пределах требований, не начинай очередной большой audit.
-
-Не ослабляй failclosed/source gates, не выдавай inner DI или shortened stage за внешние direct/staged/reused consumers. Сохрани18 recipes/2 technical replacements и реальные env assignment/parent ternary Closure/first-class bound environment пути. До mutation проверок докажи изоляцию; соседние сервисы/реальные DB не нужны. Native input/output и текущие package inputs сохранены; очищенные старые scratch paths восстанавливать без конкретной необходимости не надо. Docker — только точные свои IDs, без global prune/default switch/force push. Не накапливай гигабайты stdout; новые результаты сохраняй компактно, неизменённые bytes референсами.
-
-A2 done только после15 закрытых профилей/физических artifacts без foreign executable/model/autoload,56 допустимых process compositions,минимум112 отдельных actual cold/cached boots без соседа, actual registration trace сверки всех категорий, cache identity/digest ДО cached PHP и swap negatives, unknown runtime/process/provider/package/ORM/import negatives, explicit unavailable для B/C и независимого итогового review с исправлениями. Сейчас подтверждено0/15,0/56,0/112; не скрывай это. HTTP проверять его реальным public/index.php/HTTP-kernel primary, не чужим console witness; текущий native CLI scope не является FPM/business acceptance.
-
-Не останавливайся после batch/детализации/промежуточного review. После подтверждённой A2 обнови plan/status/handoff/progress/completion, commit/push, проверь remote hash и остановись. A3–D4 не выполнять. При моей новой команде остановки немедленно прерви исполнителей/процессы, сохрани честный incomplete WIP, commit/push и остановись.
+Только owning modules и declared contracts; no all-provider/foreign ORM/SQL
+fallback, no broad grants. Scoped tests с TestResourceGuard. Generated output
+только ignored storage/hybrid, compact tracked results. Сохраняй unrelated changes,
+отдельный commit/push на итерацию. Перед independent launch activation и в
+конце каждой волны передавай Codex результат по grok/review.md. Не ставь себе
+independently_accepted и не публикуй продукт. Не создавай новый research/recheck
+цикл: исправляй concrete cause и переходи к исполняемому результату.

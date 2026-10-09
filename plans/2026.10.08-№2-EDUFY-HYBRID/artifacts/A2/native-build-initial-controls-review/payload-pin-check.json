@@ -1,8 +1,0 @@
-{
-  "consumed_helper_sha256": "f5f1540fd4b16dda584206f5d16abe38da82169a316d0a3c2e83ed46012e923d",
-  "context_source_free_admitted": true,
-  "expected_helper_pin": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
-  "problem": "preparer verifies REVIEWED helper but expected_files consumes unpinned OUT helper",
-  "scope": "real imported preparer reads copied upstream inputs; only module OUT path redirected to reviewer scratch, no original proof mutation, no Docker/build",
-  "scratch_absent_after_cleanup": "/home/vostrikov/projects/edufy/storage/hybrid/native-build-initial-payload-pin-97d0fa"
-}

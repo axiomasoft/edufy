@@ -1,9 +1,0 @@
-{
-  "finding": "derive_di_metadata truncates fresh analysis then derive_role_policy validate_audit cannot join ordinary sites",
-  "observed_helper": "68a52a91213a93e39717a6c233ce6309f69e12227833c2c8f2d333e9701d726b",
-  "actual_error": "KeyError: 'sites'",
-  "root_fix": "Cache full freshly issued analysis in _DI_ANALYSES",
-  "corrected_helper": "df1176e5ebf7a79d4e2ef806dba6e9db085a9f0147865c5d22e6e3a3ad6c86f6",
-  "author": "root",
-  "independent_recheck": "actual staged source and three rehashed serialized metadata negatives pass before inspection; product/source/boot acceptance false"
-}

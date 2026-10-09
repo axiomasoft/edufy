@@ -1,5 +1,0 @@
-[08-Oct-2026 23:32:32 UTC] PHP Fatal error:  Uncaught RuntimeException: Runtime/process does not match the artifact. in /app/bootstrap/runtime.php:100
-Stack trace:
-#0 /app/artisan(11): edufy_runtime_preflight()
-#1 {main}
-  thrown in /app/bootstrap/runtime.php on line 100

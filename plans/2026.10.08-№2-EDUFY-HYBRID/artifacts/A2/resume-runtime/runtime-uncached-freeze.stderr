@@ -1,9 +1,0 @@
-[09-Oct-2026 04:34:16 UTC] PHP Fatal error:  Uncaught RuntimeException: DI source identity mismatch: storage/cache/config.php in /app/storage/hybrid/a2-resume-runtime-20261009/fixture-uncached/app/Runtime/SourceDIAdmission.php:92
-Stack trace:
-#0 /app/storage/hybrid/a2-resume-runtime-20261009/fixture-uncached/app/Runtime/SourceDIAdmission.php(54): App\Runtime\SourceDIAdmission->verifySource()
-#1 /app/storage/hybrid/a2-resume-runtime-20261009/fixture-uncached/app/Runtime/RuntimeApplication.php(48): App\Runtime\SourceDIAdmission->__construct()
-#2 /app/storage/hybrid/a2-resume-runtime-20261009/fixture-uncached/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(31): App\Runtime\RuntimeApplication->__construct()
-#3 /app/storage/hybrid/a2-resume-runtime-20261009/fixture-uncached/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(35): {closure:RuntimeSourceExpressionTests\run():31}()
-#4 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(225): RuntimeSourceExpressionTests\run()
-#5 {main}
-  thrown in /app/storage/hybrid/a2-resume-runtime-20261009/fixture-uncached/app/Runtime/SourceDIAdmission.php on line 92

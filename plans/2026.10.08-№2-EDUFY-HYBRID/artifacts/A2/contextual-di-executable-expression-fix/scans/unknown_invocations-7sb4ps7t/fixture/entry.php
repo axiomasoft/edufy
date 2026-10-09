@@ -1,1 +1,0 @@
-<?php namespace ExpressionFixture; class Subject { public static function Allowed() {} private static function Hidden() {} } function run($callback,$object,$key) { $callback(); ($object->callback)(); ($object[$key])(); }

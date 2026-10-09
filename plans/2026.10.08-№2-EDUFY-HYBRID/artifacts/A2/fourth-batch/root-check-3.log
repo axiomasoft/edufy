@@ -1,8 +1,0 @@
-{
-  "argv": [
-    "python3",
-    "scripts/hybrid/test-source-symbols.py"
-  ],
-  "stdout": "",
-  "stderr": "............\n----------------------------------------------------------------------\nRan 12 tests in 2.008s\n\nOK\n"
-}

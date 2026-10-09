@@ -1,9 +1,0 @@
-{
-  "argv": [
-    "python3",
-    "scripts/hybrid/catalog.py",
-    "check"
-  ],
-  "stdout": "{\n  \"absent_ecosystem_packages\": 7,\n  \"blocked_behavior_slices\": [\n    \"C5\"\n  ],\n  \"bootstrap_or_behavior_readiness_proven\": false,\n  \"exact_owned_tables\": 168,\n  \"locked_packages\": 137,\n  \"modules\": 21,\n  \"profiles\": 15,\n  \"result\": \"PASS\",\n  \"runtime_process_pairs\": 56,\n  \"schema_version\": 1,\n  \"scope\": \"A1_catalog_consistency_only\",\n  \"skeleton_modules\": [\n    \"Library\",\n    \"Tutoring\"\n  ]\n}\n",
-  "stderr": ""
-}

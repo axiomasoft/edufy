@@ -1,17 +1,19 @@
-# A2 — paused владельцем, incomplete
+# A2 — передано Grok, incomplete
 
-Актуальная точка: [STOP](A2-STOP-2026-10-09.md). [Промпт возобновления](A2-RESUME-PROMPT.md).
+Current instructions: [Grok](../grok/README.md), status.json и handoff.md.
+Старый STOP от 2026-10-09 исторический, текущий scope — весь остаток A–D.
 
-| Результат | Реальная приёмка |
+| Результат | Реальный статус |
 |---|---|
-| Runtime9 source-record/builder/callback | bounded independent99actual PHP8.5.8 PASS; full bootstrap pending |
-| Native output/fresh repeat | independent PASS; rebuild не нужен |
-| Owner guards | independent corrected actual cases PASS; closures pending |
-| Root headers/records/derived DI builder | bounded independent PASS after KeyError fix |
-| Compiler/source consumers | WIP; whole source/outer direct/staged/reused не приняты |
-| Native launch/cache controller | author frozen; independent review/activation/real boot pending |
-| Full closures/final artifacts | 0/15 и0/15 |
-| Process pairs/actual cold+cached boots | 0/56 и0/112 |
-| Whole A2 independent review | не выполнен |
+| A1 ownership/ledger/budgets | done; не повторять |
+| Runtime/owner guards, builder-derived DI | bounded acceptance сохранена |
+| Native output/fresh repeat | bounded acceptance сохранена; bytes не в repo |
+| Compiler/source consumers | WIP; actual whole-source acceptance pending |
+| Launch/cache controller | independent review/activation pending |
+| Source closures / final artifacts | 0/15 / 0/15 |
+| Process pairs / cold+cached boots | 0/56 / 0/112 |
+| A3–D4 | planned, 40 итераций всего остатка включая P0/A2 |
 
-A1 done; A2 не done; A3–D4 не запускались. Все исполнители прерваны, собственные build processes остановлены. После новой команды работать к реальным boot результатам без новых исследовательских batches и повторов неизменённых suites.
+Начать с P0 свежего клона; старые stage3/inputs-8e2ebb и heavyweight scratch удалены.
+Подробные steps/paths/tests/rollback: ../grok/01-A.md. Codex в этой передаче
+только детализирует план и очищает obsolete files; нового implementation PASS нет.

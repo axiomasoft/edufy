@@ -1,5 +1,0 @@
-
-Fatal error: Uncaught Error: Class "Files\Contracts\FileData" not found in /home/vostrikov/projects/edufy/Modules/Files/tests/a2-composition.php:125
-Stack trace:
-#0 {main}
-  thrown in /home/vostrikov/projects/edufy/Modules/Files/tests/a2-composition.php on line 125

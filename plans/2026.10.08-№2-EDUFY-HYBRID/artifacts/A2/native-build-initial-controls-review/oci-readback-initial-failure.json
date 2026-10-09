@@ -1,7 +1,0 @@
-{
-  "command": "python3 -B plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-build-initial-controls-review/oci-readback.py",
-  "exit_code": 1,
-  "failure": "Reviewer diagnostic assumed an in-statement image subject. Actual retained OCI statement subject is empty; attestation descriptor reference digest correctly binds the image manifest. Corrected diagnostic records empty statement subjects explicitly and validates the descriptor wrapper.",
-  "native_build_executed": false,
-  "author_sources_and_evidence_mutated": false
-}

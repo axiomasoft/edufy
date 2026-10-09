@@ -1,9 +1,0 @@
-{
-  "config_sha256": "7aa9c01694e3204e29894f401b1a6e65b4d117471dff40a1e240a6bb53d6a0e2",
-  "container_id": "573e455f9cadf8540ff0e8ab4142f799895f217b8973b1b46e77bbfb75d28cfa",
-  "image": "moby/buildkit@sha256:3eea2ed5d1766c44eb4740853abf56ba85ad40b2c8d4a22e047cbacf15f463c8",
-  "image_id": "sha256:7aa9c01694e3204e29894f401b1a6e65b4d117471dff40a1e240a6bb53d6a0e2",
-  "name": "edufy-native-authority-a2-20261009-repeat-6b4a7d",
-  "platform": "linux/amd64",
-  "volume": "buildx_buildkit_edufy-native-authority-a2-20261009-repeat-6b4a7d0_state"
-}

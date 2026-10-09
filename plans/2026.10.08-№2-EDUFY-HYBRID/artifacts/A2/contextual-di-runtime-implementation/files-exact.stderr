@@ -1,4 +1,0 @@
-[09-Oct-2026 00:51:23 UTC] PHP Fatal error:  Uncaught Error: Class "Files\Contracts\FileData" not found in /app/Modules/Files/tests/a2-composition.php:126
-Stack trace:
-#0 {main}
-  thrown in /app/Modules/Files/tests/a2-composition.php on line 126

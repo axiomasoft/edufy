@@ -1,10 +1,19 @@
 # ACTIVE
 
-Владелец остановил A2 2026-10-09. A2 incomplete; не продолжать автоматически. A3–D4 не выполнять.
+Разработка гибридной системы передана **Grok Bot**, независимая проверка — Codex.
+Текущая передача: детализировать весь остаток A2–D4, перенести незавершённые
+проектные мысли, очистить тяжёлые материалы и commit/push; код не дописывать.
 
-[План](2026.10.08-№2-EDUFY-HYBRID/plan.md) · [Текущий STOP](2026.10.08-№2-EDUFY-HYBRID/execution/A2-STOP-2026-10-09.md) · [Dashboard](2026.10.08-№2-EDUFY-HYBRID/execution/A2-PROGRESS.md) · [Промпт возобновления](2026.10.08-№2-EDUFY-HYBRID/execution/A2-RESUME-PROMPT.md).
+[План](2026.10.08-№2-EDUFY-HYBRID/plan.md) ·
+[Начать Grok здесь](2026.10.08-№2-EDUFY-HYBRID/grok/README.md) ·
+[Статус](2026.10.08-№2-EDUFY-HYBRID/status.json) ·
+[Handoff](2026.10.08-№2-EDUFY-HYBRID/handoff.md).
 
-Native output/repeat и bounded runtime/owner/root integrations приняты; compiler/launch/full source+boots pending. Counts0/15 closures,0/15 accepted artifacts,0/56 pairs,0/112 boots. История LIVE задач не является назначением.
+40 конкретных итераций с путями, шагами, проверками и откатом. A1 done,
+A2 incomplete: 0/15 closures/artifacts, 0/56 pairs, 0/112 actual boots.
+Начать с P0 переносимости, затем остаток A2. Bounded native/runtime/owner
+acceptance сохранена; old local stages удалены, воспроизведение задано в P0.
+Старые STOP/A2-only/LIVE/prompts — история, текущие assignments задаёт Grok README.
 
 ## Исторический контекст FOUNDATION
 

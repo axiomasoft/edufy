@@ -1,9 +1,0 @@
-{
-  "error": "OSError errno28 No space left on device",
-  "exact_path": "storage/hybrid/a2-tooling/invocation-*/output.log and cleanup.log",
-  "available_bytes_now": 23882973184,
-  "free_inodes_now": 16070959,
-  "cause_beyond_output_write_unproven": true,
-  "owned_action": "compressed own duplicate baseline-command.json preserving baseline-command.json.gz",
-  "unrelated_docker_metadata_disclosure": "Global docker ps listed unrelated container names; no further unrelated source/service/metadata reads or mutations."
-}

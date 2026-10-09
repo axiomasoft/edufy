@@ -1,9 +1,0 @@
-{
-  "initial_root_compiler_exit": 1,
-  "initial_root_compiler_error": "Handler needs real class or closure listener, never both",
-  "finding": "Author incorrectly encoded six held JSON metadata entries as symbolic handlers.",
-  "repair": "Removed six unsupported pseudo-handler records; preserved their complete A1 metadata in held-event-integrations.json; unavailable capabilities retain held integration reasons.",
-  "source33_changed": false,
-  "event_registration_claimed": false,
-  "independent_root_recheck": "pending"
-}

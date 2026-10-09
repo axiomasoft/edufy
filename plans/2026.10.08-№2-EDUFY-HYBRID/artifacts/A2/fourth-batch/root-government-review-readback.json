@@ -1,9 +1,0 @@
-{
-  "status": "PASS_government_bounded_independent_evidence_readback",
-  "indexed_files_checked": 38,
-  "report_sha256": "89cfca536fb5d09b380b5fb54ea10852883bbb4ec22070c1dca82ac71bce7a8a",
-  "evidence_index_sha256": "5cb170bacf4048d617558833fbcdea0cf1eaf74996ef5b1244fbe1bda2bbe778",
-  "government_fragment_sha256": "1d9317cb441bb951e6420b588c98e3e982ce51eb0e68de8717d6fcace200facc",
-  "full_A2_acceptance": false,
-  "source_statuses": "pending"
-}

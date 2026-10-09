@@ -1,1 +1,0 @@
-{"php":"8.5.8","case_count":2,"cases":[{"id":"actual.RuntimeApplication.named_real_container","factory_effects":0,"identity_preserved":true},{"id":"prototype.named_real_RuntimeApplication","factory_effects":0,"identity_preserved":true}],"native_boot":false,"product_protection_implemented":false,"db":false,"network":false}

@@ -1,1 +1,0 @@
-{"status":"PASS","php":"8.4.1","assertions":23,"resources":"in_memory_query_compilation_and_pretend_only_no_database","database_resolution_effects":0,"kernel_trio":["Platform\\Domain\\Models\\BelongsToSchool","Platform\\Domain\\Models\\SchoolQueryBuilder","Platform\\Infrastructure\\Tenancy\\BelongsToSchoolScope"],"audit_builder":"Platform\\Domain\\Models\\AuditQueryBuilder"}

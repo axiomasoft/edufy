@@ -1,9 +1,0 @@
-{
-  "original_helper_sha256": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
-  "new_helper_sha256": "645fb6c711a372e46002bc8a546fd75d4b13b7398262a0c58cd62de9502a4ccb",
-  "change": "--with-liblzf=/usr -> --with-liblzf",
-  "reason": "Redis config.m4 selects pkg-config only when PHP_LIBLZF=yes; signed Debian provides /usr/include/liblzf/lzf.h and multiarch liblzf.pc",
-  "source_revision": "df4fab2de7fc327c54c94a13af2b9542e4fbd720",
-  "system_library": true,
-  "original_evidence_preserved": true
-}

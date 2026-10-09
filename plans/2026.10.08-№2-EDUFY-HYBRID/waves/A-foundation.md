@@ -1,5 +1,8 @@
 # A — Границы всех контуров и рабочая среда
 
+Текущие конкретные итерации для Grok: [P0/A2–A5](../grok/01-A.md).
+Историческая детализация ниже сохраняет контракт фазы; scope/передача — Grok README.
+
 Текущий статус — [status.json](../status.json); принятая исполняемая
 [детализация](../execution/A-detail.md) и её независимое
 [ревью](../execution/A-detail-review.md). Вход: [план](../plan.md), [contracts](../contracts.md), [тестирование](../testing-and-agents.md), [FOUNDATION](../foundation-reconciliation.md). Выход: самостоятельная композиция и среда разработки всех 15 profiles. Business readiness проверяется в B/C.

@@ -1,4 +1,0 @@
-[08-Oct-2026 23:31:28 UTC] PHP Fatal error:  Uncaught LogicException: Effect before admission in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php:79
-Stack trace:
-#0 {main}
-  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php on line 79

@@ -1,1 +1,0 @@
-{"Name": "edufy-native-authority-a2-20261009-6b4a7d", "Driver": "docker-container", "Nodes": [{"Name": "edufy-native-authority-a2-20261009-6b4a7d0", "Endpoint": "unix:///var/run/docker.sock", "Platforms": [{"architecture": "amd64", "os": "linux"}], "DriverOpts": {"image": "unlisted"}, "Flags": ["--allow-insecure-entitlement=network.host"], "Files": null}], "Dynamic": false}

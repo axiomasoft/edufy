@@ -1,8 +1,0 @@
-{
-  "path": "/home/vostrikov/projects/edufy/storage/hybrid/a2-resume-runtime-record-review-20261009-b8361e/fixture/vendor/composer/autoload_classmap.php",
-  "before_sha256": "ee0aa7d044c275e0d6b9fdcd7d49bdcaa8f782d764e0674b1199591a8da936f2",
-  "after_sha256": "40a39e6a236e1610f1c5f4b39ba5acdea379bf12bc35a8f9eb2394a84e8079bd",
-  "from": "/app/storage/hybrid/a2-resume-record-bindings-20261009/fixture",
-  "to": "/app/storage/hybrid/a2-resume-runtime-record-review-20261009-b8361e/fixture",
-  "scope": "Generated fixture classmap path relocation only; all vendor/runtime source bytes preserved"
-}

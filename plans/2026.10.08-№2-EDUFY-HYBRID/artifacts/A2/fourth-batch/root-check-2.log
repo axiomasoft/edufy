@@ -1,8 +1,0 @@
-{
-  "argv": [
-    "python3",
-    "scripts/hybrid/test-literal-callbacks.py"
-  ],
-  "stdout": "",
-  "stderr": ".........ss..\n----------------------------------------------------------------------\nRan 13 tests in 5.168s\n\nOK (skipped=2)\n"
-}

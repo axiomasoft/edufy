@@ -1,2 +1,0 @@
-{"status":"bounded_owner_probe_passed_source_acceptance_pending","process":"http","checks":285,"cases":93,"effects":{"constructor":0,"callback":0,"serialize":0,"unserialize":0,"failed":0,"db":0,"network":0,"dispatch":0}}
-{"independent_challenge":"PASS","checks":16}

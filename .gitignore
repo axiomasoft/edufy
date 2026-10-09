@@ -42,3 +42,7 @@ Thumbs.db
 .grok/config.toml
 .claude/settings.local.json
 .claude/agent-pack.lock.json
+
+# Hybrid generated build/scan subjects stay local; keep only curated tracked inputs.
+/storage/hybrid*/
+/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/**

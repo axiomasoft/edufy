@@ -1,5 +1,0 @@
-{
-  "status": "superseded_draft_not_accepted",
-  "reason": "Root discovered full DI audit hashes generated Composer PHP whose bytes change with revision/suffix; draft committed raw di_inputs cannot be treated as final mechanism. Existing helper probes prove only draft helper behavior on synthetic metadata fixtures.",
-  "helper_sha256_at_probe": "98b6ab326987a19922947602c199e73e1b4c0d56ac25acc6586cdcebdfc08837"
-}

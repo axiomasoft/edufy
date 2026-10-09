@@ -1,6 +1,0 @@
-[09-Oct-2026 04:06:50 UTC] PHP Fatal error:  Uncaught LogicException: FAIL queue.envelope.queue in /app/tests/Unit/Runtime/SourceExpressionAdmissionTest.php:17
-Stack trace:
-#0 /app/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(58): {closure:RuntimeSourceExpressionTests\run():16}()
-#1 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(197): RuntimeSourceExpressionTests\run()
-#2 {main}
-  thrown in /app/tests/Unit/Runtime/SourceExpressionAdmissionTest.php on line 17

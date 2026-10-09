@@ -1,8 +1,0 @@
-{
-  "config_digest": "sha256:aa822d8a80c4428946c4d6143f2b7a3500d0b8f3e3b2d6c3c1f46599e08a7102",
-  "config_sha256": "aa822d8a80c4428946c4d6143f2b7a3500d0b8f3e3b2d6c3c1f46599e08a7102",
-  "manifest_sha256": "7004a596b6f59aca4b385ef8b3727964a7275f2482725f292ef47a57ed0c6c82",
-  "manifest_url": "https://registry-1.docker.io/v2/library/php/manifests/sha256:7004a596b6f59aca4b385ef8b3727964a7275f2482725f292ef47a57ed0c6c82",
-  "repository": "library/php",
-  "transport": "public Docker registry TLS; no publication/signature claim"
-}

@@ -1,8 +1,0 @@
-{
-  "owned_python_ast_parse": 2,
-  "owned_json_parse": true,
-  "owned_trailing_whitespace": false,
-  "originals_preserved": true,
-  "new_target_resources": [],
-  "schema_construction_only": true
-}

@@ -1,6 +1,0 @@
-{"status":"small_profile_role_probe_passed_source_gate_pending","runtime":"public","process":"http","assertions":45}
-[08-Oct-2026 20:35:47 UTC] PHP Fatal error:  Uncaught RuntimeException: FAIL all callbacks admit before collaborator resolution in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php:113
-Stack trace:
-#0 /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/small-profiles-review/callbacks.php(27): {closure:/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php:110}()
-#1 {main}
-  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/small-profiles-review/probe.php on line 113

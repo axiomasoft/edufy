@@ -1,1 +1,0 @@
-{"argv": ["docker", "inspect", "a2f0e5ba36227aca9e3f181c44cd7871504a827abb570f3fdc26ecd43573ff7c"], "exit": 1, "stdout": "[]\n", "stderr": "error: no such object: a2f0e5ba36227aca9e3f181c44cd7871504a827abb570f3fdc26ecd43573ff7c\n"}

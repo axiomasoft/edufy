@@ -1,5 +1,0 @@
-[09-Oct-2026 04:13:01 UTC] PHP Fatal error:  Uncaught TypeError: {closure:/app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php:53}(): Argument #2 ($node) must be of type PhpParser\Node, null given, called in /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php on line 167 and defined in /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php:53
-Stack trace:
-#0 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(167): {closure:/app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php:53}()
-#1 {main}
-  thrown in /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php on line 53

@@ -1,7 +1,0 @@
-{
-  "owned_python_ast_parse": 3,
-  "owned_report_and_python_trailing_whitespace": false,
-  "owned_json_parse": true,
-  "protected_input_readback": true,
-  "semantic_php_or_product_execution": false
-}

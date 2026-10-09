@@ -1,1 +1,0 @@
-{"mutation":"callback-stale","rejection":"Foreign or changed local registration callback.","assertions":2,"effects":{"dependency":0,"closure":0,"db":0,"ddl":0,"network":0,"dispatch":0},"foreign":[]}

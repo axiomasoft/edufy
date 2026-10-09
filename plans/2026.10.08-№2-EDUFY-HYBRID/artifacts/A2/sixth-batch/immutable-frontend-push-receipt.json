@@ -1,7 +1,0 @@
-{
-  "status": "PUSH_VERIFIED",
-  "head": "505c96a30eff00d60ae40dbf601e3b37d0f90d35",
-  "remote": "505c96a30eff00d60ae40dbf601e3b37d0f90d35",
-  "scope": "frozen immutable frontend and prerequisite detail; native in-flight snapshots are checkpoint evidence only, no final output/112boots acceptance",
-  "native_root_poll": "write_stdin94511 Unknown process id; session agent-local, exact command/log/status files used, no duplicate launch"
-}
