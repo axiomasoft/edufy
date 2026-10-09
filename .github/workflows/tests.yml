@@ -107,12 +107,14 @@ jobs:
           name: isolation-${{ matrix.service }}
           path: isolation-report/
 
-  # A3.1: clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db):
-  # each app migrates only its own schema as <service>_migrator; catalog vs data-ownership, 0 cross-schema FKs,
-  # school-local FKs kept, re-migrating one service leaves the other schemas byte-identical, negatives fail.
+  # A3.1/A3.2: clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db) with the LOGIN
+  # role model (<schema>_owner NOLOGIN, _migrator, _maintenance, _runtime): each app migrates only its own schema as its
+  # migrator; catalog vs data-ownership (V1-V6), 0 cross-schema FKs, school-local FKs kept, re-migrating one service
+  # leaves the other schemas byte-identical, privilege matrix under the real LOGINs, maintenance-only DDL, worker
+  # connection hygiene; every check has a negative. LOGIN passwords are generated per run by the script (in memory).
   db-clean-install:
     runs-on: ubuntu-latest
-    name: DB clean install (owner schemas)
+    name: DB clean install (owner schemas, roles, grants)
     services:
       pgsql:
         image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
@@ -154,7 +156,6 @@ jobs:
           EDUFY_DB_PORT: '5432'
           EDUFY_DB_ADMIN_USER: edufy_ci_admin
           EDUFY_DB_ADMIN_PASSWORD: disposable-ci-only
-          EDUFY_DB_MIGRATOR_PASSWORD: disposable-ci-migrator
           TEST_RUN_ID: ci_${{ github.run_id }}
           DB_TEST_OUT: db-clean-install
           APP_ENV: production

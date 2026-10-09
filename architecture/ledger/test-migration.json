@@ -6648,5 +6648,31 @@
         "note": "A3.1: +2 tests (schema from service.json, DB_SCHEMA override, framework migrations only for services with a schema); 10 tests OK."
       }
     ]
+  },
+  "a3_2": {
+    "iteration": "A3.2",
+    "new_or_changed": [
+      {
+        "file": "tools/tests/db-clean-install.sh",
+        "kind": "test",
+        "service": null,
+        "status": "moved",
+        "note": "A3.2: + V6 ownership, C7 privilege matrix under real LOGINs (+3 negatives), C8 maintenance-only DDL, C9 worker connection hygiene; 36 checks."
+      },
+      {
+        "file": "tools/tests/db-connection-hygiene.php",
+        "kind": "test",
+        "service": null,
+        "status": "moved",
+        "note": "new in A3.2: boots apps/school as school_runtime, leaves session state, fires JobProcessing, asserts a clean session (7 assertions)."
+      },
+      {
+        "file": "packages/runtime/tests/RuntimeTest.php",
+        "kind": "test",
+        "service": null,
+        "status": "moved",
+        "note": "A3.2: + JobProcessing hygiene listener test; 11 tests."
+      }
+    ]
   }
 }

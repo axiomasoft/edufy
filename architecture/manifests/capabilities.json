@@ -3027,9 +3027,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "ai.console.ensureaipartitionscommand": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "A3.2: owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
     },
     "ai.console.crossborderreportcommand": {
       "available": false,
@@ -3292,14 +3292,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.maintenance.ensuretaskpartitions.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.2: owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
     },
     "ai.application.maintenance.ensuretaskpartitions.partitionExists": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.2: owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
     },
     "identity.business": {
       "available": false,

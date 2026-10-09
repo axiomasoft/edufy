@@ -7,6 +7,7 @@ namespace Edufy\Runtime\Tests;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Service;
 use Edufy\Runtime\ServiceIdentity;
 use Edufy\Runtime\UnavailableAction;
@@ -14,9 +15,11 @@ use Edufy\Runtime\UnavailableCommand;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
@@ -113,6 +116,18 @@ final class RuntimeTest extends TestCase
         file_put_contents($this->base.'/service.json', json_encode(['id' => 'admin', 'db' => ['schema' => null]]));
         $app = $this->app('admin');
         self::assertSame([], $app->make('migrator')->paths());
+    }
+
+    public function test_worker_resets_open_pgsql_sessions_before_each_job_and_skips_other_connections(): void
+    {
+        $app = $this->app('school');
+        self::assertTrue($app['events']->hasListeners(JobProcessing::class));
+        // Without an open pgsql session nothing is touched (the PostgreSQL behaviour itself is proven under a real
+        // runtime LOGIN by tools/tests/db-connection-hygiene.php in tools/tests/db-clean-install.sh, C9).
+        $app['config']->set('database.connections.hygiene_probe', ['driver' => 'sqlite', 'database' => ':memory:']);
+        $db = $app->make(DatabaseManager::class);
+        $db->connection('hygiene_probe')->select('select 1');
+        self::assertSame([], ConnectionHygiene::resetAll($db));
     }
 
     public function test_unavailable_action_renders_503_envelope(): void

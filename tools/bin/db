@@ -4,25 +4,43 @@
 declare(strict_types=1);
 
 /*
- * tools/bin/db — owner schemas on one PostgreSQL 16 (ADR-006, plan A3.1). Runs where pdo_pgsql exists
- * (tools container). Never point it at the dev database: the target comes only from the EDUFY_DB_* env.
+ * tools/bin/db — owner schemas and LOGIN roles on one PostgreSQL 16 (ADR-006, plan A3.1/A3.2). Runs where pdo_pgsql
+ * exists (tools container). Never point it at the dev database: the target comes only from the EDUFY_DB_* env.
  *
- *   db provision                 admin: database, REVOKE CREATE on public, per service schema owned by
- *                                <service>_migrator (LOGIN), extensions in their owner's schema
- *   db migrate <service>|all     php apps/<s>/artisan migrate --force as <service>_migrator (search_path = own schema)
- *   db catalog [--out=<file>]    admin: installed objects of every non-system schema (tables, partitions, sequences,
- *                                functions, triggers, types, extensions, foreign keys) as JSON
+ * Roles per schema <s> (schema of service.json db.schema; public -> public_portal):
+ *   <s>_owner        NOLOGIN; owns the schema and every object in it
+ *   <s>_migrator     LOGIN, CONNECTION LIMIT 1; member of <s>_owner (SET only, NOINHERIT), session role = <s>_owner;
+ *                    used only by the release job `db migrate`
+ *   <s>_maintenance  LOGIN, CONNECTION LIMIT 1; same membership as the migrator; separate credential for DDL/partition
+ *                    maintenance (`db maintenance`), never given to runtime/scheduler processes
+ *   <s>_runtime      LOGIN, CONNECTION LIMIT = sum of the service's process caps in resource-budgets.json; member of no
+ *                    role; USAGE on its schema, SELECT/INSERT/UPDATE/DELETE on its tables (not `migrations`),
+ *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
+ *                    <s>_owner plus `db grants` for objects that already exist
+ *   integration_owner NOLOGIN; owns the technical schema `integration` (empty until B1.1; no grants)
+ * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
+ * service functions, no USAGE on service types (default privileges of every owner revoke them).
+ *
+ *   db provision                 admin: database, roles, schemas, default privileges, revokes, extensions
+ *   db migrate <service>|all     php apps/<s>/artisan migrate --force as <s>_migrator, then `db grants` as the migrator
+ *   db grants <service>|all      as <s>_migrator: grants for existing objects (idempotent), PUBLIC revokes
+ *   db maintenance <service> <artisan command> [args...]
+ *                                php apps/<s>/artisan <command> as <s>_maintenance (DDL/partitions)
+ *   db catalog [--out=<file>]    admin: installed objects of every non-system schema as JSON
  *   db verify --catalog=<file> [--out=<file>]
  *                                V1 every object lives in exactly the schema of its data-ownership owner (framework
  *                                tables: every schema), V2 nothing in public/foreign schemas, V3 zero cross-schema
  *                                foreign keys, V4 every owner schema installed, V5 every installable data-ownership
- *                                table/sequence/function/partition family is installed; exit 1 on any violation
+ *                                object installed, V6 schema and every relation/function owned by <s>_owner
+ *   db matrix [--out=<file>]     privilege matrix under the real LOGIN roles (allowed own CRUD; denied foreign
+ *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes); exit 1 on any miss
+ *   db roles                     planned roles and connection caps (no DB access)
  *   db digest <schema>...        admin: digest of each schema's catalog (used to prove migrate isolation)
  *   db reset <service>           admin, disposable targets only: DROP SCHEMA <schema> CASCADE and provision again
- *                                (refuses unless EDUFY_DB_DISPOSABLE=1)
  *
  * Env: EDUFY_DB_HOST, EDUFY_DB_PORT (5432), EDUFY_DB_DATABASE, EDUFY_DB_ADMIN_USER, EDUFY_DB_ADMIN_PASSWORD,
- *      EDUFY_DB_MIGRATOR_PASSWORD (provision/migrate). Secrets only from env; nothing is written to disk.
+ *      EDUFY_DB_PASSWORD_<ROLE> per LOGIN role (e.g. EDUFY_DB_PASSWORD_SCHOOL_RUNTIME). Secrets only from the
+ *      environment of the run; nothing is written to disk and child processes get only their own credential.
  * Exit: 0 ok, 1 violation/failure, 2 missing env, 64 usage.
  */
 
@@ -32,6 +50,12 @@ require __DIR__.'/lib/workspace.php';
 
 /** Object statuses in data-ownership.json that are deliberately NOT installed (V5 does not expect them). */
 const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_pending_C5.2', 'blocked_missing_implementation'];
+
+const LOGIN_KINDS = ['migrator', 'maintenance', 'runtime'];
+
+const TECHNICAL_SCHEMAS = ['integration'];
+
+const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
 
 function env(string $name, ?string $default = null): string
 {
@@ -81,9 +105,58 @@ function schemas(): array
     return $out;
 }
 
-function migratorRole(string $service): string
+/** Role of a schema: <schema>_owner|_migrator|_maintenance|_runtime. */
+function role(string $schema, string $kind): string
 {
-    return $service.'_migrator';
+    return $schema.'_'.$kind;
+}
+
+function passwordEnv(string $role): string
+{
+    return 'EDUFY_DB_PASSWORD_'.strtoupper($role);
+}
+
+function password(string $role): string
+{
+    return env(passwordEnv($role));
+}
+
+/** LOGIN as a role with its own credential from the environment. */
+function login(string $role): \PDO
+{
+    return pdo($role, password($role));
+}
+
+/** @return array<string, int> service id => runtime connection cap (sum of process caps in resource-budgets.json) */
+function runtimeCaps(): array
+{
+    $caps = [];
+    foreach (readJson(root().'/architecture/manifests/resource-budgets.json')['process_allocations'] as $p) {
+        $caps[$p['runtime']] = ($caps[$p['runtime']] ?? 0) + (int) $p['connection_cap'];
+    }
+
+    return $caps;
+}
+
+/** @return array{roles: list<array{role: string, login: bool, connection_limit: int|null, schema: string}>, sum: int, budget: int, max: int} */
+function plannedRoles(): array
+{
+    $budgets = readJson(root().'/architecture/manifests/resource-budgets.json');
+    $caps = runtimeCaps();
+    $roles = [];
+    $sum = 0;
+    foreach (schemas() as $service => $schema) {
+        $cap = $caps[$service] ?? fail("db: no connection caps for {$service} in resource-budgets.json");
+        foreach (['owner' => null, 'migrator' => 1, 'maintenance' => 1, 'runtime' => $cap] as $kind => $limit) {
+            $roles[] = ['role' => role($schema, $kind), 'login' => $limit !== null, 'connection_limit' => $limit, 'schema' => $schema, 'kind' => $kind, 'service' => $service];
+            $sum += $limit ?? 0;
+        }
+    }
+    foreach (TECHNICAL_SCHEMAS as $schema) {
+        $roles[] = ['role' => role($schema, 'owner'), 'login' => false, 'connection_limit' => null, 'schema' => $schema, 'kind' => 'owner', 'service' => null];
+    }
+
+    return ['roles' => $roles, 'sum' => $sum, 'budget' => (int) $budgets['total_budgeted_connections'], 'max' => (int) $budgets['postgres_max_connections']];
 }
 
 /** @return list<array{name: string, owner_service: string}> extensions from data-ownership */
@@ -95,10 +168,26 @@ function extensions(): array
         array_filter($ownership['objects'], static fn (array $o): bool => $o['kind'] === 'extension')));
 }
 
+function roleExists(\PDO $db, string $role): bool
+{
+    $has = $db->prepare('SELECT 1 FROM pg_roles WHERE rolname = ?');
+    $has->execute([$role]);
+
+    return $has->fetchColumn() !== false;
+}
+
 function provision(): void
 {
     $database = env('EDUFY_DB_DATABASE');
-    $password = env('EDUFY_DB_MIGRATOR_PASSWORD');
+    $plan = plannedRoles();
+    if ($plan['sum'] > $plan['budget'] || $plan['budget'] > $plan['max']) {
+        fail("db: connection caps {$plan['sum']} exceed the budget {$plan['budget']} (max {$plan['max']})");
+    }
+    foreach ($plan['roles'] as $r) {
+        if ($r['login']) {
+            password($r['role']);
+        }
+    }
     $server = admin('postgres');
     $exists = $server->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
     $exists->execute([$database]);
@@ -107,51 +196,159 @@ function provision(): void
         echo "db: created database {$database}\n";
     }
     $db = admin();
-    $db->exec('REVOKE CREATE ON SCHEMA public FROM PUBLIC');
     $db->exec('REVOKE ALL ON DATABASE '.ident($database).' FROM PUBLIC');
-    $schemas = schemas();
-    foreach ($schemas as $service => $schema) {
-        $role = migratorRole($service);
-        $has = $db->prepare('SELECT 1 FROM pg_roles WHERE rolname = ?');
-        $has->execute([$role]);
-        $verb = $has->fetchColumn() === false ? 'CREATE' : 'ALTER';
-        $db->exec("{$verb} ROLE ".ident($role).' LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS PASSWORD '.$db->quote($password));
-        $db->exec('GRANT CONNECT, TEMPORARY ON DATABASE '.ident($database).' TO '.ident($role));
-        $db->exec('CREATE SCHEMA IF NOT EXISTS '.ident($schema).' AUTHORIZATION '.ident($role));
-        $db->exec('ALTER SCHEMA '.ident($schema).' OWNER TO '.ident($role));
-        $db->exec('ALTER ROLE '.ident($role).' SET search_path = '.ident($schema));
-        echo "db: schema {$schema} (owner {$role})\n";
+    $db->exec('REVOKE ALL ON SCHEMA public FROM PUBLIC');
+    foreach ($plan['roles'] as $r) {
+        $role = ident($r['role']);
+        $verb = roleExists($db, $r['role']) ? 'ALTER' : 'CREATE';
+        if (! $r['login']) {
+            $db->exec("{$verb} ROLE {$role} NOLOGIN ".ROLE_ATTRIBUTES);
+
+            continue;
+        }
+        $db->exec("{$verb} ROLE {$role} LOGIN ".ROLE_ATTRIBUTES.' CONNECTION LIMIT '.(int) $r['connection_limit'].' PASSWORD '.$db->quote(password($r['role'])));
+        $db->exec('GRANT CONNECT ON DATABASE '.ident($database).' TO '.$role);
+        $db->exec('ALTER ROLE '.$role.' SET search_path = '.ident($r['schema']));
+        // Exactly the planned memberships: none for runtime, <s>_owner (SET, no INHERIT) for migrator/maintenance.
+        $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+        $members->execute([$r['role']]);
+        $owner = role($r['schema'], 'owner');
+        foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+            if ($r['kind'] === 'runtime' || $granted !== $owner) {
+                $db->exec('REVOKE '.ident($granted).' FROM '.$role.' CASCADE');
+            }
+        }
+        if ($r['kind'] !== 'runtime') {
+            $db->exec('GRANT '.ident($owner).' TO '.$role.' WITH INHERIT FALSE, SET TRUE');
+            // Objects created by the migrator/maintenance belong to the owner: the session starts as <s>_owner.
+            $db->exec('ALTER ROLE '.$role.' SET role = '.ident($owner));
+        } else {
+            $db->exec('ALTER ROLE '.$role.' RESET role');
+        }
+    }
+    foreach (array_merge(array_values(schemas()), TECHNICAL_SCHEMAS) as $schema) {
+        $owner = role($schema, 'owner');
+        $db->exec('CREATE SCHEMA IF NOT EXISTS '.ident($schema).' AUTHORIZATION '.ident($owner));
+        $db->exec('ALTER SCHEMA '.ident($schema).' OWNER TO '.ident($owner));
+        $db->exec('REVOKE ALL ON SCHEMA '.ident($schema).' FROM PUBLIC');
+        // Default privileges of the actual creator (the owner, see `SET role`): PUBLIC gets nothing on new functions/types.
+        $db->exec('ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC');
+        $db->exec('ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' REVOKE USAGE ON TYPES FROM PUBLIC');
+        if (in_array($schema, TECHNICAL_SCHEMAS, true)) {
+            echo "db: technical schema {$schema} (owner {$owner}, no grants)\n";
+
+            continue;
+        }
+        $runtime = ident(role($schema, 'runtime'));
+        $in = 'ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' IN SCHEMA '.ident($schema);
+        $db->exec('GRANT USAGE ON SCHEMA '.ident($schema).' TO '.$runtime);
+        $db->exec("{$in} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {$runtime}");
+        $db->exec("{$in} GRANT USAGE, SELECT, UPDATE ON SEQUENCES TO {$runtime}");
+        $db->exec("{$in} GRANT EXECUTE ON FUNCTIONS TO {$runtime}");
+        $db->exec("{$in} GRANT USAGE ON TYPES TO {$runtime}");
+        // Upgrade path from the A3.1 layout (schema and objects owned by the migrator).
+        $db->exec('REASSIGN OWNED BY '.ident(role($schema, 'migrator')).' TO '.ident($owner));
+        grantsOn($db, $schema);
+        echo "db: schema {$schema} (owner {$owner}; runtime cap ".connectionLimit($plan, role($schema, 'runtime')).")\n";
     }
     foreach (extensions() as $extension) {
         // owner "database": a technical extension used by several owners (btree_gist operator classes); installed
-        // once by provisioning into public (no CREATE for PUBLIC there), migrations only assert it exists.
+        // once by provisioning into public (no USAGE/CREATE for PUBLIC there), migrations only assert it exists.
+        $schemas = schemas();
         $schema = $extension['owner_service'] === 'database' ? 'public'
             : ($schemas[$extension['owner_service']] ?? fail("db: extension {$extension['name']} owner {$extension['owner_service']} has no schema"));
         $db->exec('CREATE EXTENSION IF NOT EXISTS '.ident($extension['name']).' WITH SCHEMA '.ident($schema));
         echo "db: extension {$extension['name']} in {$schema}\n";
     }
+    printf("db: roles %d (login %d), connection caps %d of budget %d (max_connections %d)\n", count($plan['roles']),
+        count(array_filter($plan['roles'], static fn (array $r): bool => $r['login'])), $plan['sum'], $plan['budget'], $plan['max']);
 }
 
-function migrate(string $target): int
+/** @param array{roles: list<array<string, mixed>>} $plan */
+function connectionLimit(array $plan, string $role): ?int
+{
+    foreach ($plan['roles'] as $r) {
+        if ($r['role'] === $role) {
+            return $r['connection_limit'];
+        }
+    }
+
+    return null;
+}
+
+/** Grants for objects that already exist in <schema> (idempotent); runs as admin or as <s>_migrator (session role owner). */
+function grantsOn(\PDO $db, string $schema): void
+{
+    $s = ident($schema);
+    $runtime = ident(role($schema, 'runtime'));
+    $db->exec("REVOKE ALL ON ALL TABLES IN SCHEMA {$s} FROM PUBLIC");
+    $db->exec("REVOKE ALL ON ALL SEQUENCES IN SCHEMA {$s} FROM PUBLIC");
+    $db->exec("REVOKE ALL ON ALL FUNCTIONS IN SCHEMA {$s} FROM PUBLIC");
+    $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {$s} TO {$runtime}");
+    $db->exec("GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA {$s} TO {$runtime}");
+    $db->exec("GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA {$s} TO {$runtime}");
+    $types = $db->prepare("SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+        WHERE n.nspname = ? AND t.typtype IN ('e','d','c','r') AND (t.typrelid = 0 OR (SELECT c.relkind FROM pg_class c WHERE c.oid = t.typrelid) = 'c')");
+    $types->execute([$schema]);
+    foreach ($types->fetchAll(\PDO::FETCH_COLUMN) as $type) {
+        $db->exec("REVOKE ALL ON TYPE {$s}.".ident($type).' FROM PUBLIC');
+        $db->exec("GRANT USAGE ON TYPE {$s}.".ident($type)." TO {$runtime}");
+    }
+    // The runtime never changes the migration history.
+    $migrations = $db->prepare("SELECT CASE WHEN to_regclass(? || '.migrations') IS NULL THEN 0 ELSE 1 END");
+    $migrations->execute([$s]);
+    if ((int) $migrations->fetchColumn() === 1) {
+        $db->exec("REVOKE ALL ON TABLE {$s}.migrations FROM {$runtime}");
+    }
+}
+
+/** Child env for artisan as one LOGIN role: every EDUFY_DB_* secret removed, only that role's credential passed. */
+function artisanEnv(string $service, string $role): array
+{
+    $env = getenv();
+    foreach (array_keys($env) as $key) {
+        if (str_starts_with($key, 'EDUFY_DB_PASSWORD_') || in_array($key, ['EDUFY_DB_ADMIN_USER', 'EDUFY_DB_ADMIN_PASSWORD'], true)) {
+            unset($env[$key]);
+        }
+    }
+
+    return array_merge($env, [
+        'DB_CONNECTION' => 'pgsql', 'DB_HOST' => env('EDUFY_DB_HOST'), 'DB_PORT' => env('EDUFY_DB_PORT', '5432'),
+        'DB_DATABASE' => env('EDUFY_DB_DATABASE'), 'DB_USERNAME' => $role, 'DB_PASSWORD' => password($role),
+        'DB_SCHEMA' => schemas()[$service],
+    ]);
+}
+
+function artisan(string $service, string $role, array $arguments): int
+{
+    $process = proc_open(array_merge(['php', root()."/apps/{$service}/artisan"], $arguments), [1 => STDOUT, 2 => STDERR], $pipes, root()."/apps/{$service}", artisanEnv($service, $role));
+
+    return is_resource($process) ? proc_close($process) : 1;
+}
+
+/** @return list<string> */
+function targets(string $target): array
 {
     $schemas = schemas();
     $targets = $target === 'all' ? array_keys($schemas) : [$target];
-    $rc = 0;
     foreach ($targets as $service) {
         if (! isset($schemas[$service])) {
             fail("db: service '{$service}' has no schema (service.json db.schema)", 64);
         }
-        $env = getenv();
-        foreach (['EDUFY_DB_ADMIN_USER', 'EDUFY_DB_ADMIN_PASSWORD', 'EDUFY_DB_MIGRATOR_PASSWORD'] as $secret) {
-            unset($env[$secret]);
+    }
+
+    return $targets;
+}
+
+function migrate(string $target): int
+{
+    $rc = 0;
+    foreach (targets($target) as $service) {
+        $schema = schemas()[$service];
+        $code = artisan($service, role($schema, 'migrator'), ['migrate', '--force', '--no-interaction']);
+        if ($code === 0) {
+            grantsOn(login(role($schema, 'migrator')), $schema);
         }
-        $env = array_merge($env, [
-            'DB_CONNECTION' => 'pgsql', 'DB_HOST' => env('EDUFY_DB_HOST'), 'DB_PORT' => env('EDUFY_DB_PORT', '5432'),
-            'DB_DATABASE' => env('EDUFY_DB_DATABASE'), 'DB_USERNAME' => migratorRole($service),
-            'DB_PASSWORD' => env('EDUFY_DB_MIGRATOR_PASSWORD'), 'DB_SCHEMA' => $schemas[$service],
-        ]);
-        $process = proc_open(['php', root()."/apps/{$service}/artisan", 'migrate', '--force', '--no-interaction'], [1 => STDOUT, 2 => STDERR], $pipes, root()."/apps/{$service}", $env);
-        $code = is_resource($process) ? proc_close($process) : 1;
         echo "db: migrate {$service} exit={$code}\n";
         $rc = $code !== 0 ? 1 : $rc;
     }
@@ -216,8 +413,12 @@ function verify(array $catalog): array
         return $owner[$kind][$name] ?? null;
     };
     foreach ($catalog['schemas'] as $schema => $_) {
-        if ($schema !== 'public' && ! isset($serviceOf[$schema])) {
+        if ($schema !== 'public' && ! isset($serviceOf[$schema]) && ! in_array($schema, TECHNICAL_SCHEMAS, true)) {
             $add('V2', "schema {$schema}", 'schema without an owning service');
+        }
+        // V6 (A3.2): the schema belongs to <schema>_owner (public stays with the bootstrap superuser).
+        if ($schema !== 'public' && (isset($serviceOf[$schema]) || in_array($schema, TECHNICAL_SCHEMAS, true)) && $catalog['schemas'][$schema] !== role($schema, 'owner')) {
+            $add('V6', "schema {$schema}", "owned by {$catalog['schemas'][$schema]}, expected ".role($schema, 'owner'));
         }
     }
     foreach ($schemas as $service => $schema) {
@@ -232,6 +433,9 @@ function verify(array $catalog): array
         if ($service === null) {
             $add('V2', $where, 'object outside every service schema');
             continue;
+        }
+        if (($r['owner'] ?? null) !== role($r['schema'], 'owner')) {
+            $add('V6', $where, 'owned by '.($r['owner'] ?? '?').', expected '.role($r['schema'], 'owner'));
         }
         if ($r['kind'] === 'S') {
             if ($r['owned_by'] !== null) {
@@ -263,6 +467,9 @@ function verify(array $catalog): array
         $counts['functions']++;
         $service = $serviceOf[$f['schema']] ?? null;
         $owners = $expect('function', $f['name']);
+        if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
+            $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
+        }
         if ($service === null) {
             $add('V2', "{$f['schema']}.{$f['name']}({$f['args']})", 'function outside every service schema');
         } elseif ($owners === null) {
@@ -335,6 +542,221 @@ function verify(array $catalog): array
     return ['ok' => $violations === [], 'counts' => $counts, 'local_foreign_keys_by_schema' => $local, 'violations_by_rule' => array_count_values(array_column($violations, 'rule')), 'violations' => $violations];
 }
 
+/**
+ * Privilege matrix under the real LOGIN roles (A3.2). Denials must fail with the expected SQLSTATE (42501
+ * insufficient_privilege unless stated) — any other error is a miss, so a typo can never pass as "denied".
+ *
+ * @return array{ok: bool, counts: array<string, int>, misses: list<array<string, string>>, checks: list<array<string, string>>}
+ */
+function matrix(): array
+{
+    $schemas = array_values(schemas());
+    $plan = plannedRoles();
+    $db = admin();
+    $db->setAttribute(\PDO::ATTR_EMULATE_PREPARES, true);
+    $database = env('EDUFY_DB_DATABASE');
+    $checks = [];
+    $record = static function (string $group, string $id, bool $ok, string $detail = '') use (&$checks): void {
+        $checks[] = ['group' => $group, 'id' => $id, 'result' => $ok ? 'pass' : 'MISS', 'detail' => $detail];
+    };
+    $state = static fn (\PDOException $e): string => (string) ($e->errorInfo[0] ?? $e->getCode());
+    $denied = static function (\PDO $as, string $sql, string $group, string $id, array $states = ['42501']) use ($record, $state): void {
+        try {
+            $as->exec($sql);
+            $record($group, $id, false, 'allowed: '.$sql);
+        } catch (\PDOException $e) {
+            $record($group, $id, in_array($state($e), $states, true), $state($e).' '.strtok($e->getMessage(), "\n"));
+        }
+    };
+    $allowed = static function (\PDO $as, string $sql, string $group, string $id) use ($record, $state): void {
+        try {
+            $as->exec($sql);
+            $record($group, $id, true);
+        } catch (\PDOException $e) {
+            $record($group, $id, false, $state($e).' '.strtok($e->getMessage(), "\n"));
+        }
+    };
+    $q = static function (string $sql, array $bind = []) use ($db): array {
+        $st = $db->prepare($sql);
+        $st->execute($bind);
+
+        return $st->fetchAll();
+    };
+    $tag = 'a32_'.bin2hex(random_bytes(4));
+
+    // Catalog: attributes, memberships, caps.
+    foreach ($plan['roles'] as $r) {
+        $row = $q('SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls, rolreplication, rolinherit, rolcanlogin, rolconnlimit FROM pg_roles WHERE rolname = ?', [$r['role']])[0] ?? null;
+        if ($row === null) {
+            $record('attributes', $r['role'], false, 'role missing');
+
+            continue;
+        }
+        $bad = array_keys(array_filter(['rolsuper' => $row['rolsuper'], 'rolcreatedb' => $row['rolcreatedb'], 'rolcreaterole' => $row['rolcreaterole'],
+            'rolbypassrls' => $row['rolbypassrls'], 'rolreplication' => $row['rolreplication'], 'rolinherit' => $row['rolinherit']]));
+        $record('attributes', $r['role'].' no SUPERUSER/CREATEDB/CREATEROLE/BYPASSRLS/REPLICATION/INHERIT', $bad === [], implode(',', $bad));
+        $record('attributes', $r['role'].' login='.($r['login'] ? 'yes' : 'no'), (bool) $row['rolcanlogin'] === $r['login']);
+        $record('caps', $r['role'].' connection limit '.($r['connection_limit'] ?? -1), (int) $row['rolconnlimit'] === ($r['connection_limit'] ?? -1), 'actual '.$row['rolconnlimit']);
+        $members = array_column($q('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ? ORDER BY 1', [$r['role']]), 'rolname');
+        $expected = in_array($r['kind'], ['migrator', 'maintenance'], true) ? [role($r['schema'], 'owner')] : [];
+        $record('membership', $r['role'].' member of ['.implode(',', $expected).']', $members === $expected, 'actual ['.implode(',', $members).']');
+    }
+    $record('caps', "sum of LOGIN caps {$plan['sum']} <= budget {$plan['budget']} <= max_connections {$plan['max']}", $plan['sum'] <= $plan['budget'] && $plan['budget'] <= $plan['max']);
+    $max = (int) $q('SHOW max_connections')[0]['max_connections'];
+    $record('caps', "server max_connections {$max} >= sum of LOGIN caps {$plan['sum']}", $max >= $plan['sum']);
+    $super = $q("SELECT rolname FROM pg_roles WHERE (rolsuper OR rolbypassrls) AND rolname NOT LIKE 'pg\\_%' AND rolname <> ?", [env('EDUFY_DB_ADMIN_USER')]);
+    $record('attributes', 'no SUPERUSER/BYPASSRLS role besides the bootstrap admin', $super === [], implode(',', array_column($super, 'rolname')));
+
+    // PUBLIC: no ACL entry for grantee 0 on the database, service/technical/public schemas, service relations and functions.
+    $all = array_merge($schemas, TECHNICAL_SCHEMAS);
+    $in = implode(',', array_map(static fn (string $s): string => $db->quote($s), $all));
+    $publicAcl = $q("SELECT 'database' AS kind, datname AS name FROM pg_database d, aclexplode(COALESCE(d.datacl, acldefault('d', d.datdba))) a WHERE d.datname = ? AND a.grantee = 0
+        UNION ALL SELECT 'schema', n.nspname FROM pg_namespace n, aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner))) a WHERE (n.nspname IN ({$in}) OR n.nspname = 'public') AND a.grantee = 0
+        UNION ALL SELECT 'relation', n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace, aclexplode(COALESCE(c.relacl, acldefault((CASE WHEN c.relkind = 'S' THEN 's' ELSE 'r' END)::\"char\", c.relowner))) a WHERE n.nspname IN ({$in}) AND a.grantee = 0
+        UNION ALL SELECT 'function', n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a WHERE n.nspname IN ({$in}) AND a.grantee = 0", [$database]);
+    $record('public', 'PUBLIC has no privilege on database/schemas/relations/functions', $publicAcl === [], json_encode(array_slice($publicAcl, 0, 5)) ?: '');
+
+    // Every LOGIN role: nothing outside its own schema (schemas, relations, functions); runtime: no CREATE, own CRUD only.
+    foreach ($plan['roles'] as $r) {
+        if (! $r['login']) {
+            continue;
+        }
+        $leak = $q("SELECT n.nspname AS object FROM pg_namespace n WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public')
+                AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE'))
+            UNION ALL SELECT n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public') AND c.relkind IN ('r','p','v','m','S','f')
+                AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
+                AND (CASE WHEN c.relkind = 'S' THEN has_sequence_privilege(:r, c.oid, 'USAGE,SELECT,UPDATE') ELSE has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') END)
+            UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+                WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
+            UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
+            UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
+        $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
+        if ($r['kind'] === 'runtime') {
+            $own = $q("SELECT c.relname, has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE') AS crud, has_table_privilege(:r, c.oid, 'TRUNCATE,REFERENCES,TRIGGER') AS ddlish,
+                    has_table_privilege(:r, c.oid, 'SELECT') OR has_table_privilege(:r, c.oid, 'INSERT') OR has_table_privilege(:r, c.oid, 'UPDATE') OR has_table_privilege(:r, c.oid, 'DELETE') AS any
+                FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = :own AND c.relkind IN ('r','p')", ['own' => $r['schema'], 'r' => $r['role']]);
+            $bad = array_values(array_filter($own, static fn (array $t): bool => $t['ddlish'] || ($t['relname'] === 'migrations' ? $t['any'] : ! $t['crud'])));
+            $record('own', $r['role'].' CRUD on every own table ('.count($own).'), none on migrations, no TRUNCATE/REFERENCES/TRIGGER', $bad === [], json_encode(array_slice(array_column($bad, 'relname'), 0, 5)) ?: '');
+            $create = $q("SELECT has_schema_privilege(:r, :own, 'CREATE') AS c", ['r' => $r['role'], 'own' => $r['schema']])[0]['c'];
+            $record('own', $r['role'].' has no CREATE on '.$r['schema'], ! $create);
+        }
+    }
+
+    // Live statements under the real LOGINs.
+    foreach ($schemas as $i => $s) {
+        $f = $schemas[($i + 1) % count($schemas)];
+        $runtime = login(role($s, 'runtime'));
+        $g = "runtime {$s}";
+        $key = $db->quote($tag);
+        $allowed($runtime, "INSERT INTO cache (key, value, expiration) VALUES ({$key}, 'v', 0)", $g, 'own INSERT');
+        $allowed($runtime, "SELECT * FROM cache WHERE key = {$key}", $g, 'own SELECT');
+        $allowed($runtime, "UPDATE cache SET value = 'w' WHERE key = {$key}", $g, 'own UPDATE');
+        $allowed($runtime, "DELETE FROM cache WHERE key = {$key}", $g, 'own DELETE');
+        $denied($runtime, "SELECT * FROM {$f}.cache", $g, "foreign SELECT {$f}");
+        $denied($runtime, "SELECT * FROM cache a JOIN {$f}.cache b ON a.key = b.key", $g, "foreign JOIN {$f}");
+        $denied($runtime, "INSERT INTO {$f}.cache (key, value, expiration) VALUES ({$key}, 'v', 0)", $g, "foreign INSERT {$f}");
+        $denied($runtime, "UPDATE {$f}.cache SET value = 'x'", $g, "foreign UPDATE {$f}");
+        $denied($runtime, "DELETE FROM {$f}.cache", $g, "foreign DELETE {$f}");
+        $denied($runtime, "CREATE TABLE {$f}.{$tag} (id int)", $g, "foreign DDL {$f}");
+        $denied($runtime, "CREATE TABLE {$s}.{$tag} (id int)", $g, 'own DDL (CREATE)');
+        $denied($runtime, 'ALTER TABLE cache ADD COLUMN x int', $g, 'own DDL (ALTER)');
+        $denied($runtime, 'TRUNCATE cache', $g, 'own TRUNCATE');
+        $denied($runtime, 'DELETE FROM migrations', $g, 'own migrations history');
+        $denied($runtime, "CREATE TABLE public.{$tag} (id int)", $g, 'PUBLIC spoof: CREATE in public');
+        $denied($runtime, "CREATE FUNCTION public.{$tag}() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'PUBLIC spoof: function in public');
+        $denied($runtime, "CREATE TEMP TABLE cache (key text)", $g, 'temp spoof: shadow own table');
+        $denied($runtime, "CREATE SCHEMA {$tag}", $g, 'CREATE SCHEMA');
+        $denied($runtime, "SELECT 1 FROM integration.{$tag}", $g, 'technical schema integration');
+        $denied($runtime, 'SET ROLE '.role($s, 'owner'), $g, 'SET ROLE own owner');
+        $denied($runtime, 'SET ROLE '.role($f, 'runtime'), $g, 'SET ROLE foreign runtime');
+        $denied($runtime, 'SET SESSION AUTHORIZATION '.role($f, 'runtime'), $g, 'SET SESSION AUTHORIZATION');
+        $denied($runtime, 'ALTER ROLE CURRENT_USER BYPASSRLS', $g, 'self BYPASSRLS');
+        $runtime->exec("SET search_path = {$f}");
+        $denied($runtime, 'SELECT * FROM cache', $g, "search_path spoof to {$f}", ['42501', '42P01']);
+        unset($runtime);
+
+        $migrator = login(role($s, 'migrator'));
+        $g = "migrator {$s}";
+        $allowed($migrator, "CREATE TABLE {$tag} (id int)", $g, 'own DDL');
+        $allowed($migrator, "CREATE FUNCTION {$tag}_fn() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'own function');
+        $owner = $q('SELECT pg_get_userbyid(relowner) AS o FROM pg_class WHERE oid = to_regclass(?)', ["{$s}.{$tag}"])[0]['o'] ?? null;
+        $record($g, 'object created by the migrator belongs to '.role($s, 'owner'), $owner === role($s, 'owner'), (string) $owner);
+        $default = $q("SELECT has_table_privilege(:r, to_regclass(:t), 'SELECT,INSERT,UPDATE,DELETE') AS t, has_function_privilege(:r, to_regprocedure(:fn), 'EXECUTE') AS f,
+                EXISTS (SELECT 1 FROM pg_proc p, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a WHERE p.oid = to_regprocedure(:fn) AND a.grantee = 0) AS public_exec",
+            ['r' => role($s, 'runtime'), 't' => "{$s}.{$tag}", 'fn' => "{$s}.{$tag}_fn()"])[0];
+        $record($g, 'default privileges: runtime CRUD + EXECUTE on new objects, PUBLIC no EXECUTE', $default['t'] && $default['f'] && ! $default['public_exec'], json_encode($default) ?: '');
+        $allowed($migrator, "DROP FUNCTION {$tag}_fn(); DROP TABLE {$tag}", $g, 'own DROP');
+        $denied($migrator, "SELECT * FROM {$f}.cache", $g, "foreign SELECT {$f}");
+        $denied($migrator, "CREATE TABLE public.{$tag} (id int)", $g, 'CREATE in public');
+        $denied($migrator, 'SET ROLE '.role($f, 'owner'), $g, 'SET ROLE foreign owner');
+        $denied($migrator, "CREATE TEMP TABLE {$tag} (id int)", $g, 'TEMP');
+        unset($migrator);
+
+        $maintenance = login(role($s, 'maintenance'));
+        $g = "maintenance {$s}";
+        $allowed($maintenance, "CREATE TABLE {$tag}_m (id int); DROP TABLE {$tag}_m", $g, 'own DDL');
+        $denied($maintenance, "SELECT * FROM {$f}.cache", $g, "foreign SELECT {$f}");
+        $denied($maintenance, "CREATE TABLE {$f}.{$tag} (id int)", $g, "foreign DDL {$f}");
+        $denied($maintenance, 'SET ROLE '.role($f, 'owner'), $g, 'SET ROLE foreign owner');
+        unset($maintenance);
+    }
+
+    // Connection cap of the smallest runtime role: cap connections succeed, one more is refused (53300).
+    $smallest = array_values(array_filter($plan['roles'], static fn (array $r): bool => $r['kind'] === 'runtime'));
+    usort($smallest, static fn (array $a, array $b): int => $a['connection_limit'] <=> $b['connection_limit']);
+    $cap = $smallest[0];
+    $open = [];
+    try {
+        for ($n = 0; $n < $cap['connection_limit']; $n++) {
+            $open[] = login($cap['role']);
+        }
+        $record('caps', "{$cap['role']} opens {$cap['connection_limit']} connections", true);
+        try {
+            $open[] = login($cap['role']);
+            $record('caps', "{$cap['role']} connection ".($cap['connection_limit'] + 1).' refused', false, 'allowed');
+        } catch (\PDOException $e) {
+            $record('caps', "{$cap['role']} connection ".($cap['connection_limit'] + 1).' refused', str_contains($e->getMessage(), 'too many connections'), strtok($e->getMessage(), "\n"));
+        }
+    } catch (\PDOException $e) {
+        $record('caps', "{$cap['role']} opens {$cap['connection_limit']} connections", false, strtok($e->getMessage(), "\n"));
+    }
+    $open = [];
+
+    // SET LOCAL does not authenticate an actor: the finalized-statement purge marker works only for <school>_maintenance.
+    $school = schemas()['school'] ?? null;
+    if ($school !== null) {
+        $id = sprintf('%08x-0000-4000-8000-%012x', random_int(0, 0xffffffff), random_int(0, 0xffffffffffff));
+        $u = static fn (): string => sprintf('%08x-%04x-4%03x-8%03x-%012x', random_int(0, 0xffffffff), random_int(0, 0xffff), random_int(0, 0xfff), random_int(0, 0xfff), random_int(0, 0xffffffffffff));
+        $maintenance = login(role($school, 'maintenance'));
+        $maintenance->beginTransaction();
+        $maintenance->prepare("INSERT INTO jrn_finalized_statements (id, school_id, period_id, kind, composition_version, request_hash, idempotency_key, entry_count, finalized_by, finalized_at, archive_kind)
+            VALUES (?, ?, ?, 'term', 'v1', 'h', ?, 1, ?, now(), 'journal')")->execute([$id, $sid = $u(), $u(), $tag, $u()]);
+        $maintenance->prepare("INSERT INTO jrn_finalized_statement_entries (id, school_id, statement_id, student_id, class_subject_id, captured_mark_id, value, scale_id)
+            VALUES (?, ?, ?, ?, ?, ?, '5', ?)")->execute([$u(), $sid, $id, $u(), $u(), $u(), $u()]);
+        $maintenance->commit();
+        $runtime = login(role($school, 'runtime'));
+        $runtime->beginTransaction();
+        $runtime->prepare("SELECT set_config('edufy.statement_purge_id', ?, true)")->execute([$id]);
+        $denied($runtime, 'DELETE FROM jrn_finalized_statement_entries WHERE statement_id = '.$db->quote($id), 'actor', 'runtime + SET LOCAL purge marker cannot delete a finalized statement', ['P0001']);
+        $runtime->rollBack();
+        unset($runtime);
+        $maintenance->beginTransaction();
+        $maintenance->prepare("SELECT set_config('edufy.statement_purge_id', ?, true)")->execute([$id]);
+        $allowed($maintenance, 'DELETE FROM jrn_finalized_statement_entries WHERE statement_id = '.$db->quote($id).'; DELETE FROM jrn_finalized_statements WHERE id = '.$db->quote($id), 'actor', 'school_maintenance with the purge marker deletes it');
+        $maintenance->commit();
+        unset($maintenance);
+    }
+
+    $misses = array_values(array_filter($checks, static fn (array $c): bool => $c['result'] !== 'pass'));
+    $counts = ['checks' => count($checks), 'pass' => count($checks) - count($misses), 'miss' => count($misses)];
+    foreach ($checks as $c) {
+        $counts['group:'.explode(' ', $c['group'])[0]] = ($counts['group:'.explode(' ', $c['group'])[0]] ?? 0) + 1;
+    }
+
+    return ['ok' => $misses === [], 'counts' => $counts, 'misses' => $misses, 'checks' => $checks];
+}
+
 function digest(\PDO $db, string $schema): string
 {
     $catalog = catalog($db);
@@ -359,6 +781,34 @@ try {
             exit(0);
         case 'migrate':
             exit(migrate($args[1] ?? fail('Usage: tools/bin/db migrate <service>|all', 64)));
+        case 'grants':
+            foreach (targets($args[1] ?? fail('Usage: tools/bin/db grants <service>|all', 64)) as $service) {
+                $schema = schemas()[$service];
+                grantsOn(login(role($schema, 'migrator')), $schema);
+                echo "db: grants {$schema}\n";
+            }
+            exit(0);
+        case 'maintenance':
+            $service = $args[1] ?? fail('Usage: tools/bin/db maintenance <service> <artisan command> [args...]', 64);
+            $schema = schemas()[$service] ?? fail("db: service '{$service}' has no schema", 64);
+            $rest = array_slice($argv, array_search($service, $argv, true) + 1);
+            $rest === [] && fail('Usage: tools/bin/db maintenance <service> <artisan command> [args...]', 64);
+            $code = artisan($service, role($schema, 'maintenance'), $rest);
+            echo "db: maintenance {$service} exit={$code}\n";
+            exit($code === 0 ? 0 : 1);
+        case 'matrix':
+            $report = matrix();
+            if (isset($opts['out'])) {
+                writeJson((string) $opts['out'], $report, 1);
+            }
+            foreach ($report['misses'] as $miss) {
+                echo "MISS [{$miss['group']}] {$miss['id']}: {$miss['detail']}\n";
+            }
+            printf("db matrix: %s; %d checks, %d pass, %d miss\n", $report['ok'] ? 'OK' : 'FAIL', $report['counts']['checks'], $report['counts']['pass'], $report['counts']['miss']);
+            exit($report['ok'] ? 0 : 1);
+        case 'roles':
+            print(encodeJson(plannedRoles(), 1));
+            exit(0);
         case 'catalog':
             $catalog = catalog(admin());
             isset($opts['out']) ? writeJson((string) $opts['out'], $catalog, 1) : print(encodeJson($catalog, 1));
@@ -388,7 +838,7 @@ try {
             }
             exit(0);
         default:
-            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | catalog [--out=f] | verify --catalog=f [--out=f] | digest <schema>...\n");
+            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | grants <service>|all | maintenance <service> <command> [args] | catalog [--out=f] | verify --catalog=f [--out=f] | matrix [--out=f] | roles | digest <schema>... | reset <service>\n");
             exit(64);
     }
 } catch (\PDOException $e) {

@@ -7,8 +7,11 @@ namespace Edufy\Runtime;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Auth\UnavailablePrincipalResolver;
+use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Http\HealthController;
 use Illuminate\Contracts\Foundation\CachesRoutes;
+use Illuminate\Database\DatabaseManager;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -70,6 +73,10 @@ final class RuntimeServiceProvider extends ServiceProvider
         if ($this->schema($this->app->make(ServiceIdentity::class)->id) !== null) {
             $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
         }
+        // A3.2: every queued job starts on a clean PostgreSQL session (no settings/advisory locks of the previous job).
+        $this->app['events']->listen(JobProcessing::class, function (): void {
+            ConnectionHygiene::resetAll($this->app->make(DatabaseManager::class));
+        });
         Auth::extend('principal', fn ($app): PrincipalGuard => new PrincipalGuard($app->make(PrincipalResolver::class)));
         if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
             // A2.5: services are built without withRouting(), so no RouteServiceProvider loads the compiled cache

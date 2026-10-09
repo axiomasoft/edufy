@@ -183,6 +183,21 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
   FirstAdminCommandTest runs 3/3 in apps/identity; OnboardSchoolCommandTest blocked (no mockery in apps/school require-dev → A4.1).
 - Decisions: A3.1-1…8 in results/A3.1.json. Next: **A3.2** (LOGIN/owner/runtime roles, grants, REVOKE).
 
+## A3.2 — ready_for_review (2026-10-09)
+
+- Base 6570885d (A3.1 head, recorded). Role model per schema: `<s>_owner` NOLOGIN owns schema + objects; `<s>_migrator` and
+  `<s>_maintenance` LOGIN (limit 1, member of the owner with SET only, session role = owner); `<s>_runtime` LOGIN (limit = sum of process
+  caps from resource-budgets.json, no memberships, own CRUD only, nothing on `migrations`); `integration_owner` for the empty technical
+  schema. 57 roles / 42 LOGIN, caps 96 ≤ 121. PUBLIC has nothing on the database, public or any service schema; owners' default privileges
+  revoke EXECUTE/USAGE from PUBLIC; `db grants` re-applies grants for existing objects after every migrate.
+- **Matrix under real LOGINs** (`tools/bin/db matrix`): 824 checks, 0 miss — own CRUD allowed; foreign SELECT/JOIN/DML/DDL, PUBLIC/temp
+  spoof, SET ROLE/SESSION AUTHORIZATION, self-BYPASSRLS denied (SQLSTATE 42501 required); cap+1 connection refused; default privileges on
+  new objects; 3 injected grants/memberships fail the matrix.
+- **Maintenance credential**: `db maintenance <s> <command>`; ai partitions created only as ai_maintenance (ai_runtime refused by PG).
+- **Security fix**: finalized journal statements could be deleted by any runtime session by setting `edufy.statement_purge_id` — the trigger
+  now also requires the school_maintenance LOGIN (negative proven). Worker connection hygiene (packages/runtime) resets session state per job.
+- db-clean-install 36/36; Boot 15/15, isolation 15/15, runtime 11/11, workspace OK. Decisions A3.2-1…7 in results/A3.2.json. Next: **A4.1**.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -233,3 +248,12 @@ Running list of problems, open decisions and attention points:
   isolation silently did nothing before. Module vendor copies are mirrors — editing modules/ requires re-sync/re-install of apps/*/vendor.
 - EnrollmentWriteGuard exempts its migration by path suffix (fragile). btree_gist lives in `public` as a database-level extension (A3.1-1);
   pgvector not installed (no owner object, A3.1-2).
+- **A3.2 additions:** a session setting was being used as an actor — finalized journal statements were deletable by any runtime session
+  (`set_config('edufy.statement_purge_id', …)`); fixed by binding the purge to the school_maintenance LOGIN. Security relevant; review
+  other `current_setting` guards when they appear.
+- **Maintenance work has no process role yet** (A3.2-2): ai partitions, platform partition retention (scheduler lifecycle), journal purge and
+  billing backfill now need `<s>_maintenance`; under the runtime LOGIN they fail closed. Platform's retention also drops ai/notifications
+  partitions — PostgreSQL now denies that (pending:B4.1).
+- `billing:ledger:backfill-seq` can never run from the CLI (requires a platform context nobody sets) — legacy defect, kept unavailable.
+- Roles are cluster-global; production needs 42 LOGIN secrets (`EDUFY_DB_PASSWORD_<ROLE>`) and max_connections 150 (stock default 100).
+- Workers now `RESET ALL` + release advisory locks before every job (A3.2-7).

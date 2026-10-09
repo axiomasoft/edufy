@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# A3.1 clean install of every owner schema on a NEW disposable PostgreSQL 16 database (run inside the tools container
-# next to a disposable pgsql: docker/compose.tools.yaml profile "db"). Never point it at a dev/prod database.
-# Env: EDUFY_DB_HOST/PORT/ADMIN_USER/ADMIN_PASSWORD, EDUFY_DB_MIGRATOR_PASSWORD, TEST_RUN_ID; apps/*/vendor installed.
-# Checks: C1 provision + migrate of every service (reverse order: no cross-service install order), C2 tools/bin/db verify
-# (V1-V5: catalog vs data-ownership, nothing outside owner schemas, zero cross-schema FKs), C3 school-local FKs kept,
-# C4 resetting + re-migrating one service leaves every other schema byte-identical (catalog digests), C5 a migrator
-# cannot create in / read from another schema, C6 verify really fails on injected V1/V2/V3 violations.
+# A3.1/A3.2 clean install of every owner schema with the LOGIN role model on a NEW disposable PostgreSQL 16 database
+# (run inside the tools container next to a disposable pgsql: docker/compose.tools.yaml profile "db", or the CI service).
+# Never point it at a dev/prod database.
+# Env: EDUFY_DB_HOST/PORT/ADMIN_USER/ADMIN_PASSWORD, TEST_RUN_ID; apps/*/vendor installed. LOGIN passwords
+# (EDUFY_DB_PASSWORD_<ROLE>) are generated per run in memory when not given; they are never written to disk.
+# Checks: C1 provision + migrate of every service (reverse order), C2 tools/bin/db verify (V1-V6), C3 school-local FKs,
+# C4 re-migrating one service leaves every other schema byte-identical, C5 migrator isolation, C6 verify negatives,
+# C7 privilege matrix under the real LOGINs (+ negatives: a broad grant / a membership make it fail),
+# C8 maintenance DDL only with the maintenance credential, C9 worker connection hygiene under the runtime LOGIN.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"
@@ -13,13 +15,23 @@ export EDUFY_DB_DATABASE="edufy_clean_${TEST_RUN_ID//[^a-z0-9_]/_}" EDUFY_DB_DIS
 out=${DB_TEST_OUT:-storage/hybrid/db-clean-install/$TEST_RUN_ID}; mkdir -p "$out"
 pass=0; fail=0
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2"; fi; }
-psql_admin() { php -r '$p=new PDO("pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT")?:5432).";dbname=".getenv("EDUFY_DB_DATABASE"),getenv("EDUFY_DB_ADMIN_USER"),getenv("EDUFY_DB_ADMIN_PASSWORD"));$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$p->exec($argv[1]);' "$1"; }
-as_role() { php -r '$p=new PDO("pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT")?:5432).";dbname=".getenv("EDUFY_DB_DATABASE"),$argv[1],getenv("EDUFY_DB_MIGRATOR_PASSWORD"));$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$p->exec($argv[2]);' "$1" "$2" 2>/dev/null; }
+roles=$(php tools/bin/db roles | php -r '$p=json_decode(stream_get_contents(STDIN),true); foreach ($p["roles"] as $r) if ($r["login"]) echo $r["role"],"\n";') && [ -n "$roles" ] || { echo "db-clean-install: tools/bin/db roles failed"; exit 2; }
+for role in $roles; do
+  var="EDUFY_DB_PASSWORD_${role^^}"; [ -n "${!var:-}" ] || export "$var=$(php -r 'echo bin2hex(random_bytes(18));')"
+done
+pdo_exec() { php -r '$p=new PDO("pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT")?:5432).";dbname=".getenv("EDUFY_DB_DATABASE"),$argv[1],getenv($argv[2]));$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$p->exec($argv[3]);' "$@"; }
+psql_admin() { pdo_exec "$EDUFY_DB_ADMIN_USER" EDUFY_DB_ADMIN_PASSWORD "$1"; }
+as_role() { pdo_exec "$1" "EDUFY_DB_PASSWORD_${1^^}" "$2" 2>/dev/null; }
+# as_runtime <schema> <cmd...>: run a command as the schema's runtime LOGIN (credential only in the child environment)
+as_runtime() { local schema=$1 var="EDUFY_DB_PASSWORD_${1^^}_RUNTIME"; shift
+  ( export DB_CONNECTION=pgsql DB_HOST="$EDUFY_DB_HOST" DB_PORT="${EDUFY_DB_PORT:-5432}" DB_DATABASE="$EDUFY_DB_DATABASE" \
+      DB_USERNAME="${schema}_runtime" DB_PASSWORD="${!var}" DB_SCHEMA="$schema"
+    unset EDUFY_DB_ADMIN_USER EDUFY_DB_ADMIN_PASSWORD $(compgen -v EDUFY_DB_PASSWORD_); "$@" ); }
 services=$(php -r 'foreach (glob("apps/*/service.json") as $f) { $j=json_decode(file_get_contents($f),true); if (($j["db"]["schema"]??null)!==null) echo $j["id"],"\n"; }' | sort -r)
 
-php tools/bin/db provision > "$out/provision.log" 2>&1; ok $? "C1 provision $EDUFY_DB_DATABASE"
-for s in $services; do php tools/bin/db migrate "$s" > "$out/migrate-$s.log" 2>&1; ok $? "C1 migrate $s"; done
-php tools/bin/db catalog --out="$out/catalog.json" && php tools/bin/db verify --catalog="$out/catalog.json" --out="$out/verify.json"; ok $? "C2 verify catalog"
+php tools/bin/db provision > "$out/provision.log" 2>&1; ok $? "C1 provision $EDUFY_DB_DATABASE (roles, schemas, default privileges)"
+for s in $services; do php tools/bin/db migrate "$s" > "$out/migrate-$s.log" 2>&1; ok $? "C1 migrate $s as its migrator"; done
+php tools/bin/db catalog --out="$out/catalog.json" && php tools/bin/db verify --catalog="$out/catalog.json" --out="$out/verify.json"; ok $? "C2 verify catalog (V1-V6)"
 
 php -r '$c=json_decode(file_get_contents($argv[1]),true); $n=0; foreach ($c["foreign_keys"] as $k) { if ($k["schema"]==="school" && $k["ref_schema"]==="school" && $k["table"]==="idt_school_enrollments" && $k["ref_table"]==="org_schools") $n++; } exit($n>0?0:1);' "$out/catalog.json"
 ok $? "C3 school-local FK Contingent idt_school_enrollments -> SchoolOrg org_schools kept"
@@ -35,13 +47,29 @@ as_role school_migrator 'CREATE TABLE identity.a31_probe (id int)'; [ $? -ne 0 ]
 as_role school_migrator 'SELECT 1 FROM identity.users LIMIT 1'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot read identity.users"
 as_role school_migrator 'CREATE TABLE public.a31_probe (id int)'; [ $? -ne 0 ]; ok $? "C5 school_migrator cannot create in public"
 
+# C8 before the matrix: ai partitions — the runtime LOGIN is refused the DDL, the maintenance credential creates them
+as_runtime ai php apps/ai/artisan ai:ensure-partitions > "$out/maintenance-as-runtime.log" 2>&1; rc=$?
+[ $rc -ne 0 ] && grep -qiE 'permission denied|must be owner' "$out/maintenance-as-runtime.log"; ok $? "C8 ai:ensure-partitions as ai_runtime is denied by PostgreSQL"
+php tools/bin/db maintenance ai ai:ensure-partitions > "$out/maintenance-ai.log" 2>&1; ok $? "C8 ai:ensure-partitions via db maintenance (ai_maintenance)"
+
+php tools/bin/db matrix --out="$out/matrix.json" > "$out/matrix.log" 2>&1; rc=$?; tail -1 "$out/matrix.log"; ok $rc "C7 privilege matrix under the real LOGINs"
+matrix_neg() { psql_admin "$1"; php tools/bin/db matrix --out="$out/matrix-neg-$2.json" > /dev/null 2>&1; local rc=$?
+  php -r '$m=json_decode(file_get_contents($argv[1]),true); foreach ($m["misses"] as $x) if ($x["group"]===$argv[2]) exit(0); exit(1);' "$out/matrix-neg-$2.json" "$2"; local hit=$?; psql_admin "$3"; [ $rc -ne 0 ] && [ $hit = 0 ]; }
+matrix_neg 'GRANT USAGE ON SCHEMA identity TO school_runtime; GRANT SELECT ON identity.users TO school_runtime' foreign 'REVOKE SELECT ON identity.users FROM school_runtime; REVOKE USAGE ON SCHEMA identity FROM school_runtime'; ok $? "C7 matrix fails on a broad foreign grant"
+matrix_neg 'GRANT school_owner TO school_runtime' membership 'REVOKE school_owner FROM school_runtime'; ok $? "C7 matrix fails on a runtime role membership"
+matrix_neg 'GRANT USAGE ON SCHEMA school TO PUBLIC' public 'REVOKE USAGE ON SCHEMA school FROM PUBLIC'; ok $? "C7 matrix fails on a PUBLIC grant"
+
+as_runtime school php tools/tests/db-connection-hygiene.php school > "$out/hygiene.log" 2>&1; rc=$?; grep -c '^PASS' "$out/hygiene.log" | sed 's/^/  hygiene assertions passed: /'; ok $rc "C9 worker connection hygiene under school_runtime"
+
 inject() { psql_admin "$1"; php tools/bin/db catalog --out="$out/neg.json" && php tools/bin/db verify --catalog="$out/neg.json" --out="$out/neg-$2.json" > /dev/null; local rc=$?
   php -r '$v=json_decode(file_get_contents($argv[1]),true); exit(isset($v["violations_by_rule"][$argv[2]])?0:1);' "$out/neg-$2.json" "$2"; local hit=$?; psql_admin "$3"; [ $rc -ne 0 ] && [ $hit = 0 ]; }
 inject 'CREATE TABLE content.a31_neg_fk (user_id uuid REFERENCES identity.users(id))' V3 'DROP TABLE content.a31_neg_fk'; ok $? "C6 verify fails on a cross-schema FK (V3)"
 inject 'CREATE TABLE public.a31_neg_stray (id int)' V2 'DROP TABLE public.a31_neg_stray'; ok $? "C6 verify fails on an object outside owner schemas (V2)"
 inject 'CREATE TABLE school.a31_neg_unclassified (id int)' V1 'DROP TABLE school.a31_neg_unclassified'; ok $? "C6 verify fails on an unclassified object (V1)"
-inject 'DROP TABLE platform.cache_locks' V5 'CREATE TABLE platform.cache_locks (key varchar(255) PRIMARY KEY, owner varchar(255) NOT NULL, expiration integer NOT NULL)'; ok $? "C6 verify fails on a missing owner object (V5)"
-php tools/bin/db catalog --out="$out/catalog-final.json" && php tools/bin/db verify --catalog="$out/catalog-final.json" > /dev/null; ok $? "C6 catalog clean again after negatives"
+inject 'DROP TABLE platform.cache_locks' V5 'SET ROLE platform_owner; CREATE TABLE platform.cache_locks (key varchar(255) PRIMARY KEY, owner varchar(255) NOT NULL, expiration integer NOT NULL); RESET ROLE'; ok $? "C6 verify fails on a missing owner object (V5)"
+inject "ALTER TABLE school.cache OWNER TO $EDUFY_DB_ADMIN_USER" V6 'ALTER TABLE school.cache OWNER TO school_owner'; ok $? "C6 verify fails on an object not owned by the schema owner (V6)"
+php tools/bin/db grants platform > /dev/null && php tools/bin/db grants school > /dev/null && php tools/bin/db catalog --out="$out/catalog-final.json" && php tools/bin/db verify --catalog="$out/catalog-final.json" > /dev/null \
+  && php tools/bin/db matrix --out="$out/matrix-final.json" > /dev/null; ok $? "C6/C7 catalog and matrix clean again after negatives"
 
 echo "db-clean-install: $pass passed, $fail failed ($EDUFY_DB_DATABASE)"
 [ "$fail" = 0 ]

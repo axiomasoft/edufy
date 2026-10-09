@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A3.2",
+  "step": "grok_A4.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -13,7 +13,7 @@
   "slices": {
     "A1": "done",
     "A2": "ready_for_review",
-    "A3": "in_progress",
+    "A3": "ready_for_review",
     "A4": "planned",
     "A5": "planned",
     "B1": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A3.2",
+  "next_iteration": "A4.1",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -89,7 +89,9 @@
     ],
     "owner_schemas_installed": 14,
     "cross_schema_foreign_keys": 0,
-    "db_tool": "tools/bin/db (provision/migrate/catalog/verify)"
+    "db_tool": "tools/bin/db (provision/migrate/catalog/verify)",
+    "db_roles": "per schema owner NOLOGIN / migrator / maintenance / runtime LOGIN (tools/bin/db)",
+    "privilege_matrix": "824 checks, 0 miss"
   },
   "evidence": [
     "grok/cleanup.json"
@@ -233,12 +235,21 @@
     "A3.1": {
       "status": "ready_for_review",
       "base": "f280a3ed207e387ae4cabca19a732de5d724166d",
-      "head": null,
+      "head": "6570885d94ba0458800227dc6e692cae1613a75e",
       "commit_subject": "feat(hybrid): A3.1 owner schemas, per-service migrators, cross-service FKs removed, clean install",
       "result": "grok/results/A3.1.json",
       "review_gate": false,
       "dependency_note": "Depends on A2.5 accepted (01-A.md); A2.5 is ready_for_review — proceeding per the owner-authorised DEVIATION (2026-10-09), A2.5 gate deferred to the wave-A review.",
       "summary": "14 owner schemas installed on a fresh PG16 by each app as <service>_migrator; catalog 310 relations / 215 FKs all local, 0 cross-schema FKs, 0 verify violations; db-clean-install 28/28 (CI job added); one-service re-migrate leaves other schemas unchanged; isolation 15/15, Boot 15/15"
+    },
+    "A3.2": {
+      "status": "ready_for_review",
+      "base": "6570885d94ba0458800227dc6e692cae1613a75e",
+      "head": null,
+      "commit_subject": "feat(hybrid): A3.2 LOGIN roles, grants, maintenance credential, privilege matrix",
+      "result": "grok/results/A3.2.json",
+      "review_gate": false,
+      "summary": "per schema owner/migrator/maintenance/runtime roles (57, 42 LOGIN, caps 96<=121); PUBLIC revoked; matrix under real LOGINs 824/0 miss; maintenance-only DDL; worker connection hygiene; journal purge actor fixed; db-clean-install 36/36"
     }
   },
   "wave_A_review": {
@@ -249,6 +260,7 @@
     "a2_5_gate": "deferred to the owner's wave-A review after A5.2 (owner instruction 2026-10-09)",
     "deviation": "DEVIATION authorised by owner (Дмитрий, 2026-10-09): the rule 'A3.1 depends on A2.5 accepted' (01-A.md A3.1) is waived; A3.1+ proceed with A2.5 at ready_for_review; A2.5 gate review happens in the owner's wave-A review after A5.2",
     "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)",
-    "a3_1_status": "ready_for_review"
+    "a3_1_status": "ready_for_review",
+    "a3_2_status": "ready_for_review"
   }
 }

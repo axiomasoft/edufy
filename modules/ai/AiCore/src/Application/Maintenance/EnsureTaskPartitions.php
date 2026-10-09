@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Maintenance;
 
 use AiCore\Domain\Models\AiTaskPayload;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ final class EnsureTaskPartitions
         $weekStart = $now->modify('monday this week')->setTime(0, 0);
         $created = 0;
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.execute');
+        OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.execute');
         for ($offset = 0; $offset <= self::HORIZON_WEEKS; $offset++) {
             $start = $weekStart->modify("+{$offset} weeks");
             $end = $start->modify('+1 week');
@@ -50,10 +51,13 @@ final class EnsureTaskPartitions
 
     private function partitionExists(string $name): bool
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.partitionExists');
+        OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.partitionExists');
+
+        // A3.2: only the service's own schema counts (one database, many owner schemas).
         return DB::table('pg_class')
             ->where('relname', $name)
             ->where('relkind', 'r')
+            ->whereRaw('relnamespace = current_schema()::regnamespace')
             ->exists();
     }
 }

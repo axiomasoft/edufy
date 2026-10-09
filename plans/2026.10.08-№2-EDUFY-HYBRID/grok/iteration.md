@@ -1,41 +1,38 @@
-# A3.1 — схемы владельцев: классификация, migrator на сервис, удаление cross-service FK, clean install
-iteration: A3.1  base: f280a3ed207e387ae4cabca19a732de5d724166d  head: (commit A3.1, см. status.json iterations["A3.1"] / git log)  status: ready_for_review
-previous: A2.5 ready_for_review (gate отложен владельцем до review волны A после A5.2; A3.1 стартовал по санкционированному
-  владельцем **DEVIATION** от «A3.1 зависит от принятого A2.5»).
+# A3.2 — LOGIN-роли, grants, maintenance
+iteration: A3.2  base: 6570885d94ba0458800227dc6e692cae1613a75e  head: (commit A3.2, см. status.json iterations["A3.2"] / git log)  status: ready_for_review
+previous: A3.1 ready_for_review (head 6570885d записан в status.json). A2.5 gate по-прежнему отложен владельцем (DEVIATION).
 paths:
-  packages/runtime/{src/RuntimeServiceProvider.php (search_path = DB_SCHEMA | service.json db.schema; framework-миграции по схеме),
-    database/migrations/* (перенесены из root database/migrations: cache, cache_locks, jobs, job_batches, failed_jobs), tests/RuntimeTest.php};
-  tools/bin/db (provision/migrate/catalog/verify/digest/reset), tools/tests/db-clean-install.sh, .github/workflows/tests.yml (job db-clean-install),
-    docker/compose.tools.yaml (профиль db для pgsql);
-  modules/**/database/migrations: cross-service FK → owner id (лог 201 правок: 170 constrained(), 19 foreign()->on(), 11 SQL, 1 K1 trigger),
-    чужие side effects в миграциях удалены (SettingsCatalogSync/SettingsPort → B4.1, RegisterModuleCategories → B5.1,
-    DataLifecycleRegistry → собственный контекст, ai reverse credit FK → C4.2), 14 AcademyAdmission cross_owner_fk удалены;
-  modules/school/Contingent EnrollmentWriteGuard (исключение миграции по суффиксу пути); modules/identity/Identity/composer.json (+ext-posix),
-    apps/identity/composer.lock; architecture/manifests/{capabilities.json,data-ownership.json} + apps/*/bootstrap/catalog/*;
-  architecture/ledger/{hybrid-progress.json (runtime_links.a3_1), test-migration.json (a3_1)}; grok/{iteration.md,results/A3.1.json}; status.json; handoff.md
-ledger: runtime_links.a3_1 — code links pending:A3.1 139 → removed 110, pending:B2.2 (K1, identity users) 29; pending:A3.1 после = 0.
-  data links (cross-service, источник — миграция) 460 → removed 339, pending:B2.2 (K1) 121. Доказательство: db-clean-install C2 (V3: 0 cross-schema FK)
-  и C5 (migrator без доступа к чужим схемам). test-migration a3_1: FirstAdminCommandTest 3/3 в app context (CI — A4.1);
-  OnboardSchoolCommandTest blocked (нет mockery в apps/school require-dev, A4.1).
-checks (TEST_RUN_ID a31_1791549355; disposable pgvector/pgvector:pg16, tmpfs; tools PHP 8.5.8):
+  tools/bin/db (provision ролей/схем/default privileges/REVOKE/caps, migrate + grants, grants, maintenance, matrix, roles, verify V6);
+  tools/tests/db-clean-install.sh (C7 матрица + 3 негатива, C8 maintenance-only DDL, C9 hygiene, V6 негатив; пароли генерируются в памяти),
+  tools/tests/db-connection-hygiene.php; .github/workflows/tests.yml (db-clean-install без статических паролей);
+  packages/runtime/{src/Database/ConnectionHygiene.php, src/RuntimeServiceProvider.php (JobProcessing), tests/RuntimeTest.php};
+  modules/school/Journal/database/migrations/2026_10_09_000100_bind_statement_purge_to_maintenance_role.php;
+  modules/ai/AiCore/src/Application/Maintenance/EnsureTaskPartitions.php (поиск партиций только в своей схеме);
+  architecture/manifests/capabilities.json + apps/ai/bootstrap/catalog (ai:ensure-partitions available, maintenance-only);
+  architecture/ledger/{hybrid-progress.json (runtime_links.a3_2), test-migration.json (a3_2)}; grok/{iteration.md,results/A3.2.json}; status.json; handoff.md
+roles: на схему <s>: <s>_owner NOLOGIN (владелец схемы и всех объектов), <s>_migrator и <s>_maintenance LOGIN limit 1 (member owner, SET only,
+  session role = owner), <s>_runtime LOGIN limit = сумма caps процессов (resource-budgets), ни в одной роли; integration_owner (схема integration пустая).
+  57 ролей, 42 LOGIN, caps 96 ≤ 121 ≤ 150. Все NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOINHERIT/NOREPLICATION/NOBYPASSRLS. Секреты — EDUFY_DB_PASSWORD_<ROLE> из env запуска.
+ledger: runtime_links.a3_2 — data-DDL-aicore-aicore local (maintenance); data-DDL-platform-platform, -aicore-platform, -notifications-platform pending:B4.1
+  (PostgreSQL запрещает); data-DDL-billing-billing blocked (команда требует platform-контекст); K1 pending:B2.2, K2 ×3 pending:B3.2 (заглушки без доступа);
+  новая связь a32-journal-statement-purge-actor local. test-migration a3_2.
+checks (TEST_RUN_ID a32_1791551530; disposable pgvector/pgvector:pg16, tmpfs):
 | команда | exit | counts |
 |---|---|---|
-| tools/tests/db-clean-install.sh ×2 | 0 | 28/28 оба прогона (C1 provision+14 migrate, C2 verify, C3 school-local FK, C4 reset school → 13 digests неизменны, school воспроизведена, C5 изоляция migrator, C6 4 негатива + чисто) |
-| tools/bin/db verify (catalog) | 0 | relations 310, functions 15, triggers 19, FK 215 все локальные (school 134), framework tables 84 (14×6), 0 violations |
-| packages/runtime phpunit | 0 | 10 tests, 29 assertions |
-| phpunit Boot ×15 | 0 | 15/15 OK |
-| tools/bin/isolation ×15 + isolation-gate | 0 | 15/15 (первый прогон identity: cda shadow ext-posix — дефект A2.5, исправлен) |
-| workspace check / manifest --check / negatives | 0/0/0 | OK / no changes / 15 pass |
+| tools/tests/db-clean-install.sh (final) | 0 | 36/36 (C1–C9, 8 негативов) |
+| tools/bin/db matrix (реальные LOGIN) | 0 | 824 checks, 0 miss |
+| matrix с прежним purge-триггером (негатив) | 1 | 1 miss: actor — runtime удалял финализированную ведомость через SET LOCAL |
+| db-connection-hygiene.php (school_runtime) | 0 | 7/7 |
+| packages/runtime phpunit | 0 | 11 tests |
+| phpunit Boot ×15 / isolation ×15 + gate | 0 | 15/15 / 15/15 |
+| workspace check / manifest --check / negatives | 0 | OK / no changes / 15 pass |
 | install-rerun.sh (host) | 0 | 18/18 |
-| lock-branch-independence government/admin/identity | 0 | 6/6 PASS |
-| php -l + pint (112 PHP + tools/bin/db) | 0 | 0 ошибок |
-| FirstAdminCommandTest (apps/identity, guarded DB) | 0 | 3 passed, 14 assertions, 3 warnings (.env отсутствует) |
-| OnboardSchoolCommandTest (apps/school, guarded DB) | 2 | 3 errors: Class "Mockery" not found — не засчитано |
-not_run: GitHub Actions (новый job db-clean-install удалённо не запускался); image builds (Dockerfile/рантайм образов не менялся);
-  полные module test suites (A4.1); перенос данных существующих инсталляций из public в схемы владельцев (dev DB не трогалась); роли/гранты сверх migrator (A3.2).
-blocked: OnboardSchoolCommandTest — mockery/mockery отсутствует в apps/school require-dev (A4.1).
-decisions_needed: A3.1-1…8 (results/A3.1.json): btree_gist в public; pgvector не ставится; admin без схемы → 14 схем; side effects миграций
-  (settings B4.1, категории уведомлений B5.1); потеря CASCADE/SET NULL удалённых FK до событий B/C; SESSION_DRIVER database вне identity;
-  миграция данных существующих инсталляций; migrator LOGIN + общий пароль до A3.2. Плюс открытые A2.5-1…7, A2.4-1…5, A2.3-1…8, A2.1-1…4.
-rollback: git revert <A3.1 commit>; постоянные БД не затрагивались (все прогоны на tmpfs). Локально: rm -rf storage/hybrid/A3.1 storage/hybrid/module-tests.
-next: A3.2
+| php -l + pint | 0 | 0 ошибок |
+not_run: GitHub Actions; образы (изменён только listener в packages/runtime; Boot/isolation покрывают); module test suites (A4.1); dev compose/dev DB
+  (не трогались); отдельные http/worker LOGIN роли (не потребовались).
+blocked: billing:ledger:backfill-seq — требует platform-контекст, который ни один CLI-путь не задаёт; capability остаётся unavailable.
+decisions_needed: A3.2-1…7 (results/A3.2.json): имена ролей от схемы/кластер на окружение; maintenance-процесс (retention platform, purge journal,
+  партиции ai, backfill billing); один runtime LOGIN на сервис и migrator limit 1 ×14; источник production-секретов; max_connections=150 в деплое;
+  перевод существующих инсталляций (с A3.1-7); RESET ALL перед каждым job. Плюс открытые A3.1-1…8, A2.5-1…7, A2.4-1…5, A2.3-1…8, A2.1-1…4.
+rollback: git revert <A3.2 commit>; только disposable БД. Локально rm -rf storage/hybrid/A3.2.
+next: A4.1
