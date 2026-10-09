@@ -63,3 +63,9 @@ Thumbs.db
 /packages/*/.phpunit.cache/
 /packages/*/storage/
 /tools/deptrac/.deptrac.cache
+
+# Leftovers of the removed legacy root app (A2.5): never part of the repository
+/bootstrap/
+/scripts/hybrid/
+__pycache__/
+*.pyc
