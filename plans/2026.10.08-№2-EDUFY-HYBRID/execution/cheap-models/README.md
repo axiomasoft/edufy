@@ -19,16 +19,17 @@ Held Academy event/schema and framework migrate integrations remain explicit.
 
 Next tasks, with distinct leases and authors/reviewers:
 
-1. Native candidate controller/observed facts passed independent review.
-   Proposed common hook failed PL-H1 (extra process and forged generated classmap).
-   Finish the live [finite build-subject correction](prompts/00f-build-subject-provenance-correction.md),
-   then separate recheck before common source lease. Follow [native integration](prompts/00e-native-launch-integration.md).
-   Separate queued [LA2 known build/startup authority detail](prompts/00g-native-startup-build-authority.md)
-   resolves exact runtime/module/pre-main provenance. Empty production authority
-   and schema0 quarantine remain; no source/boot acceptance is implied.
-2. Finish the live [Notifications ND-D1 detail correction](prompts/a2-notifications-detail-correction.md),
-   then allocate a fresh independent detail reviewer and exact owner source lease.
-   Seven pure common exports are accepted; owner45 PHP until implementation.
+1. Native candidate passed bounded review. V2 build-subject role/Composer
+   provenance separately passed; production helper controls remain BS-R1.
+   Finish live [exact helper v3 correction](prompts/00i-target-helper-production-controls.md),
+   then independent recheck before common source lease. Original PL-H1 retained.
+2. Notifications exact maps passed1011 independent consistency checks, but
+   ND-R1 parameter-name factory path remains held. Contextual DI detail review
+   CDA-R1/R2 requires [source verifier and Closure permit correction](prompts/00j-contextual-di-detail-correction.md),
+   then separate recheck. No Notifications owner source lease yet. Historical
+   [00h task](prompts/00h-closed-contextual-di-admission.md) has a finished detail,
+   do not restart it. LA2 [known build/startup detail](prompts/00g-native-startup-build-authority.md)
+   remains queued. Empty production authority/schema0 quarantine remain.
 3. Dispatch disjoint remaining owner operations and source continuation lanes.
    Contextual verifier work follows native launch acceptance. Actual source
    acceptance precedes15 final trees/56 compositions/112 cold+cached boots.

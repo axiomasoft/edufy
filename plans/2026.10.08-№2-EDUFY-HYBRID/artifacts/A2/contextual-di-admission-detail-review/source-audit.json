@@ -1,0 +1,44 @@
+{
+  "argv": [
+    "python3",
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review/audit.py"
+  ],
+  "exit_code": 0,
+  "detail_sha256": "fc4f41d210323baa1db86521ed3a06eac3dfabf1dbc3505d9d68bd9eb1576aed",
+  "author_artifact_hashes_verified": 21,
+  "source_input_hashes_verified": 28,
+  "original_nine_preserved": true,
+  "source_scan": {
+    "argv": [
+      "rg",
+      "-n",
+      "(->needs\\(|addContextualBinding\\(|whenHasAttribute\\(|BoundMethod::call)",
+      "app",
+      "bootstrap",
+      "Modules",
+      "packages"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "",
+    "meaning": "no queried current application declarations; no active business bug claimed"
+  },
+  "framework_kernel_binding_records": {
+    "architecture/composition/framework.json": 0,
+    "architecture/composition/kernel.json": 0
+  },
+  "release_gap": {
+    "scanner": "scripts/hybrid/source-scan.php:194",
+    "consumer": "scripts/hybrid/source-coverage.py:368",
+    "per_role_entry": "scripts/hybrid/source-coverage.py:215",
+    "schema": "scripts/hybrid/source-proof.schema.json",
+    "existing_classmap_acceptance": "scripts/hybrid/source-coverage.py:493",
+    "claimed_envelope_missing_consumer": true
+  },
+  "closure_gap": {
+    "events_registration": "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php:17",
+    "runtime_registration": "app/Runtime/RuntimeApplication.php:23",
+    "trace_only_reflection": "app/Runtime/CompositionTrace.php:77",
+    "missing_exact_binding_registration_ledger": true
+  }
+}

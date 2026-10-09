@@ -1,0 +1,222 @@
+{
+  "status": "MAJOR",
+  "finding": "ND-R1",
+  "finding_summary": "Parameter-name contextual factories run before planned array/union defaults during direct Container::build; exact default make gate and later method admission are bypassed.",
+  "review_scope": "fresh independent ND-D1 material DETAIL recheck, zero product source implementations",
+  "subject": {
+    "detail": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail.md",
+    "detail_sha256": "74d23695ec6d41d0492ac522f1d15e6ba0b4825da13c6d5f5bada2582e21fecf",
+    "author_terminal_sha256": "b4aa27bfb3aef4feaa55924c60ce5eb0c29e8649f2299642cfd72e471556b32e",
+    "author_implementation_envelope_sha256": "5f50e3adf0edff46740aee359c91a05c7db62231d327279a03f530c419fd4a30"
+  },
+  "checks": [
+    {
+      "name": "independent source/report/finite-map audit",
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.py"
+      ],
+      "exit_code": 0,
+      "checks": 1011,
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.json",
+      "sha256": "02ceccbbabba846ea321d7e1122c0e472e503837395876f65fcf110318132715"
+    },
+    {
+      "name": "independent actual-target adversarial mechanisms",
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/run-probe.py"
+      ],
+      "requested_php_argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/mechanism-probe.php"
+      ],
+      "exit_code": 0,
+      "case_count": 9,
+      "confirmed_counterexamples": 3,
+      "positive_controls": 6,
+      "php": "8.5.8",
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/target-receipt.json",
+      "sha256": "66c52fcbf57f1f748c8b261dd1de3b01ddafba7abbef3c0cd207c6c85bf4dd89"
+    },
+    {
+      "name": "two own Python scripts AST parse",
+      "argv_mechanism": "stdlib ast.parse, read only, no imports/execution",
+      "exit_code": 0
+    },
+    {
+      "name": "scoped diff whitespace check",
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail-recheck.md",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "coverage": {
+    "capabilities": 30,
+    "defaults": 22,
+    "methods": 24,
+    "parameters": 47,
+    "owner_php": 45,
+    "specified_cases": 369,
+    "author_actual_mechanism_cases": 118,
+    "author_audit_checks": 572,
+    "product_implementation_cases": 0
+  },
+  "isolation": {
+    "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+    "services": [
+      "tooling"
+    ],
+    "network_mode": "none",
+    "read_only": true,
+    "ports": [],
+    "volumes": [
+      {
+        "type": "bind",
+        "source": "/home/vostrikov/projects/edufy",
+        "target": "/app",
+        "read_only": true
+      },
+      {
+        "type": "bind",
+        "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-650e33fd9e8a",
+        "target": "/app/storage/hybrid/a2-tooling"
+      },
+      {
+        "type": "bind",
+        "source": "/home/vostrikov/projects/edufy/storage/hybrid/notifications-detail-recheck/probes",
+        "target": "/app/storage/hybrid/notifications-detail-recheck/probes"
+      }
+    ],
+    "tmpfs": [
+      "/tmp:mode=1777"
+    ],
+    "database_service": false
+  },
+  "cleanup": {
+    "owned_compose_down_argv": [
+      "docker",
+      "compose",
+      "-p",
+      "edufy_hybrid_a2_invocation_650e33fd9e8a",
+      "-f",
+      "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+      "-f",
+      "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-650e33fd9e8a/compose.json",
+      "down"
+    ],
+    "exit_code": 0,
+    "preserved_bounded_helper_control_files_sha256": {
+      "storage/hybrid/a2-tooling/invocation-650e33fd9e8a/compose.json": "21a29c97b1e4abc45c0f095e12123ce05e13f843f902099437cfece62149b7cb",
+      "storage/hybrid/a2-tooling/invocation-650e33fd9e8a/output.log": "2077cc28d8b0ce81f88f890dd8f9f94744457e7a71925a61b185cb0537fa487e",
+      "storage/hybrid/a2-tooling/invocation-650e33fd9e8a/cleanup.log": "a8e4baaacdcfdcfe0fac12f5b62b761e30b152585e56ff1e9ccb48db92a89202"
+    },
+    "task_scratch": "storage/hybrid/notifications-detail-recheck/probes",
+    "product_resources_created": false
+  },
+  "helper": {
+    "path": "scripts/hybrid/artifacts.py",
+    "sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+    "unchanged": true
+  },
+  "framework_sha256": {
+    "vendor/laravel/framework/src/Illuminate/Container/Container.php": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "vendor/laravel/framework/src/Illuminate/Container/BoundMethod.php": "c724232bb1a549e29bab1c87baaf750b3f04df906e0978459df089d31b5b61d3",
+    "vendor/laravel/framework/src/Illuminate/Container/Util.php": "61762b6832c5da1434e6ca6472688c4aa934fd0af130a2fc967ff0401f43ef5b"
+  },
+  "review_source_grant": "NONE_HELD_ND_R1",
+  "exact_prospective_source_envelope": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-grant-envelope.json",
+    "sha256": "5721244688677edd8a1afa4dd5d7cabab13e84685d2b83ca7122afa66e44dae4",
+    "counts": {
+      "existing": 25,
+      "new": 2,
+      "fragment": 1,
+      "total": 28
+    },
+    "existing_fragment_sha256": "03a30e86e39e29285acb1f5af7d6e7a722d24abc2ba4ff96a07562dfcd789e2b"
+  },
+  "remaining_dependencies": [
+    {
+      "id": "ND-H1",
+      "owner": "root/B1",
+      "requirement": "Reviewed owner-local consumer registration and event document loader; no such existing API found. events-registry JSON and direct handle are not registration."
+    },
+    {
+      "id": "ND-H2",
+      "owner": "root/A3",
+      "requirement": "Framework migrate admission before DatabaseManager/migrator repository connection, distinct from direct owner migration bodies."
+    },
+    {
+      "id": "ND-H3",
+      "owner": "root/source-v3/native-launch",
+      "requirement": "Accepted process-bound native startup, source index/AST harness and fresh closed Composer owner projection; do not borrow tooling context as process startup authority."
+    },
+    {
+      "id": "ND-H4",
+      "owner": "B5",
+      "requirement": "Existing unsupported club audience for clubs.sessions.materialized, real external drivers and unknown external send outcomes remain explicit gaps."
+    }
+  ],
+  "source_product_DB_network_provider_boot_commit_push": false,
+  "whole_A2_all15source_B5": "pending",
+  "harness_errors_not_findings": [
+    {
+      "attempt": 1,
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.py"
+      ],
+      "exit_code": 1,
+      "reason": "Review script treated planned optional command collaborator as required input; corrected."
+    },
+    {
+      "attempt": 2,
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.py"
+      ],
+      "exit_code": 1,
+      "reason": "Review script assumed separately counted existing fragment was absent; corrected."
+    }
+  ],
+  "files_sha256": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/mechanism-probe.php": "1aa91687a5fadb1042dc114183144127b83c3e782f39f9439b765da8a485e72e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/run-probe.py": "eaa86a4b55b3f6fb9fbaaf66a2fa97498bb62231260da6cce952c4f8cd7e7cd6",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.json": "02ceccbbabba846ea321d7e1122c0e472e503837395876f65fcf110318132715",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.py": "9b7a39259e08f49e1376c2fb1283776a45590e2b46a6422545291430bf9acfab",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-grant-envelope.json": "5721244688677edd8a1afa4dd5d7cabab13e84685d2b83ca7122afa66e44dae4",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/target-receipt.json": "66c52fcbf57f1f748c8b261dd1de3b01ddafba7abbef3c0cd207c6c85bf4dd89",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/target.stdout": "2077cc28d8b0ce81f88f890dd8f9f94744457e7a71925a61b185cb0537fa487e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail-recheck.md": "f4b0c7bb0dffdc36d7e8c675896de1cc6529d97d5d5a27ffb4987d6370116a15"
+  },
+  "runtime_applicability": {
+    "executed": "plain Illuminate\\Container\\Container, nine cases",
+    "actual_product": "RuntimeApplication inherits Foundation Application inherits Container; source-only applicability, no runtime boot receipt",
+    "current_product_contextual_declarations_scan": {
+      "argv": [
+        "rg",
+        "-n",
+        "--",
+        "->needs\\(|addContextualBinding\\(",
+        "app",
+        "bootstrap",
+        "Modules",
+        "packages"
+      ],
+      "exit_code": 1,
+      "meaning": "no matches; no claim of existing active business behavior"
+    },
+    "source_sha256": {
+      "app/Runtime/RuntimeApplication.php": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+      "vendor/laravel/framework/src/Illuminate/Foundation/Application.php": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba"
+    }
+  },
+  "minimum_common_detail_task": "Specify closed contextual-binding/DI admission with immutable factory attribution; unknown parameter-name factories reject before registration/execution; actual RuntimeApplication/plain Container boundary explicit, supplied named/default/local branches preserved. Common source-closure dependency, no Notifications product lease."
+}

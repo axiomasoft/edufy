@@ -1,0 +1,322 @@
+{
+  "requested_php_argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review/probe.php"
+  ],
+  "exit_code": 0,
+  "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "helper_unchanged": true,
+  "probe_sha256": "e8e3b4b6ebffa21c0149edc966bbd31426f00bbabb6c5ca6758b41a2ed471fa6",
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_da3ee710131f",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f/compose.json",
+        "config",
+        "--format",
+        "json"
+      ],
+      "exit_code": 0,
+      "effective_config": {
+        "name": "edufy_hybrid_a2_invocation_da3ee710131f",
+        "services": {
+          "tooling": {
+            "command": [
+              "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review/probe.php"
+            ],
+            "entrypoint": [
+              "php"
+            ],
+            "environment": {
+              "APP_ENV": "testing",
+              "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+              "COMPOSER_DISABLE_NETWORK": "1",
+              "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+            },
+            "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+            "labels": {
+              "net.edufy.purpose": "hybrid-a2-tooling"
+            },
+            "network_mode": "none",
+            "pull_policy": "never",
+            "read_only": true,
+            "tmpfs": [
+              "/tmp:mode=1777"
+            ],
+            "user": "1000:1000",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "/home/vostrikov/projects/edufy",
+                "target": "/app",
+                "read_only": true
+              },
+              {
+                "type": "bind",
+                "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f",
+                "target": "/app/storage/hybrid/a2-tooling"
+              },
+              {
+                "type": "bind",
+                "source": "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-admission-detail-review/probes",
+                "target": "/app/storage/hybrid/contextual-di-admission-detail-review/probes"
+              }
+            ],
+            "working_dir": "/app"
+          }
+        }
+      }
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_da3ee710131f",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f/compose.json",
+        "up",
+        "--abort-on-container-exit",
+        "--exit-code-from",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_da3ee710131f",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "logs",
+        "405b22f36c0323b9b60354644d7dd32d4c9343964a0c97abb71d952e8845acb0"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_da3ee710131f",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f/compose.json",
+        "down"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "cleanup": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_da3ee710131f",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f/compose.json",
+        "ps",
+        "-a",
+        "-q"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "resources_absent": true
+    }
+  ],
+  "result": {
+    "php": "8.5.8",
+    "case_count": 30,
+    "main_cases": 22,
+    "owner_cases": 6,
+    "named_real_cases": 2,
+    "cases": [
+      {
+        "id": "main01.actual_RuntimeApplication_RED",
+        "factory_effects": 1,
+        "outcome": "current product name factory before default"
+      },
+      {
+        "id": "main02.plain_Container_RED",
+        "factory_effects": 1,
+        "outcome": "outside runtime contract"
+      },
+      {
+        "id": "main03.raw_when",
+        "factory_effects": 0,
+        "outcome": "raw"
+      },
+      {
+        "id": "main04.raw_add",
+        "factory_effects": 0,
+        "outcome": "raw"
+      },
+      {
+        "id": "main05.direct_table",
+        "factory_effects": 0,
+        "outcome": "map"
+      },
+      {
+        "id": "main06.unrelated_table",
+        "factory_effects": 0,
+        "outcome": "map"
+      },
+      {
+        "id": "main07.attribute_table",
+        "factory_effects": 0,
+        "outcome": "map"
+      },
+      {
+        "id": "main08.provider_mismatch",
+        "factory_effects": 0,
+        "outcome": "record"
+      },
+      {
+        "id": "main09.hash_mismatch",
+        "factory_effects": 0,
+        "outcome": "record"
+      },
+      {
+        "id": "main10.duplicate",
+        "factory_effects": 0,
+        "outcome": "record"
+      },
+      {
+        "id": "main11.pending_build",
+        "factory_effects": 0,
+        "outcome": "pending"
+      },
+      {
+        "id": "main12.pending_makeWith",
+        "factory_effects": 0,
+        "outcome": "pending"
+      },
+      {
+        "id": "main13.legitimate_factory",
+        "factory_effects": 1,
+        "outcome": "admitted"
+      },
+      {
+        "id": "main14.per_invocation",
+        "factory_effects": 1,
+        "outcome": "pending"
+      },
+      {
+        "id": "main15.local_default",
+        "factory_effects": 0,
+        "outcome": "null"
+      },
+      {
+        "id": "main16.constructible_helper",
+        "factory_effects": 0,
+        "outcome": "helper"
+      },
+      {
+        "id": "main17.named_default_override",
+        "factory_effects": 0,
+        "outcome": "identity/value preserved"
+      },
+      {
+        "id": "main18.late_replacement",
+        "factory_effects": 0,
+        "outcome": "map"
+      },
+      {
+        "id": "main19.alias",
+        "factory_effects": 0,
+        "outcome": "alias"
+      },
+      {
+        "id": "main20.attribute_build_before_autoload",
+        "factory_effects": 0,
+        "outcome": "unsupported attribute PeerUnknownAttribute"
+      },
+      {
+        "id": "main21.call_before_attribute_autoload",
+        "factory_effects": 0,
+        "outcome": "unsupported attribute PeerUnknownAttribute"
+      },
+      {
+        "id": "main22.direct_static_BoundMethod_autoload_RED",
+        "factory_effects": 0,
+        "outcome": "IS_INSTANCEOF autoload precedes virtual denial; raw static source must be rejected"
+      },
+      {
+        "id": "academy.actual_default",
+        "factory_effects": 0,
+        "outcome": "null, no owner method"
+      },
+      {
+        "id": "academy.actual_name_RED",
+        "factory_effects": 1,
+        "outcome": "factory before owner method"
+      },
+      {
+        "id": "academy.prototype_raw_reject",
+        "factory_effects": 0,
+        "outcome": "raw"
+      },
+      {
+        "id": "government.actual_default",
+        "factory_effects": 0,
+        "outcome": "null, no owner method"
+      },
+      {
+        "id": "government.actual_name_RED",
+        "factory_effects": 1,
+        "outcome": "factory before owner method"
+      },
+      {
+        "id": "government.prototype_raw_reject",
+        "factory_effects": 0,
+        "outcome": "raw"
+      },
+      {
+        "id": "named01.actual_real_Container",
+        "factory_effects": 0,
+        "outcome": "real RuntimeApplication preserved"
+      },
+      {
+        "id": "named02.prototype_real_Container",
+        "factory_effects": 0,
+        "outcome": "real RuntimeApplication preserved"
+      }
+    ],
+    "base_provider_registered_Closure": {
+      "class": "Illuminate\\Events\\Dispatcher",
+      "source": "/app/vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php",
+      "line": 17,
+      "binding_record_count": 0
+    },
+    "attribute_autoload_effects": 1,
+    "attribute_constructor_effects": 0,
+    "native_boot": false,
+    "product_protection_implemented": false
+  }
+}

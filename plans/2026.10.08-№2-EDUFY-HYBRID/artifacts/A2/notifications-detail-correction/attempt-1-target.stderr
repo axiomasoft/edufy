@@ -1,0 +1,4 @@
+[08-Oct-2026 23:30:21 UTC] PHP Fatal error:  Uncaught LogicException: Eager real-type resolution/autoload in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php:43
+Stack trace:
+#0 {main}
+  thrown in /app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php on line 43

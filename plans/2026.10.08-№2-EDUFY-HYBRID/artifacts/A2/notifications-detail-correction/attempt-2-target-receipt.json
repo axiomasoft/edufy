@@ -1,0 +1,439 @@
+{
+  "helper": "scripts/hybrid/artifacts.py::target_php",
+  "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "helper_unchanged": true,
+  "runner": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php",
+  "runner_sha256": "51c0131431485d6595e9ae54fdbef4709f44840968f67569a6101cdbe35ac77b",
+  "requested_php_argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php"
+  ],
+  "exit_code": 0,
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_f559e68fa056",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-f559e68fa056/compose.json",
+        "config",
+        "--format",
+        "json"
+      ],
+      "exit_code": 0,
+      "effective_isolation": {
+        "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+        "services": [
+          "tooling"
+        ],
+        "network_mode": "none",
+        "read_only": true,
+        "ports": [],
+        "volumes": [
+          {
+            "type": "bind",
+            "source": "/home/vostrikov/projects/edufy",
+            "target": "/app",
+            "read_only": true
+          },
+          {
+            "type": "bind",
+            "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-f559e68fa056",
+            "target": "/app/storage/hybrid/a2-tooling"
+          },
+          {
+            "type": "bind",
+            "source": "/home/vostrikov/projects/edufy/storage/hybrid/notifications-detail-correction/probes",
+            "target": "/app/storage/hybrid/notifications-detail-correction/probes"
+          }
+        ],
+        "tmpfs": [
+          "/tmp:mode=1777"
+        ],
+        "database_service": false
+      }
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_f559e68fa056",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-f559e68fa056/compose.json",
+        "up",
+        "--abort-on-container-exit",
+        "--exit-code-from",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_f559e68fa056",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-f559e68fa056/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "logs",
+        "25d4b962af95c519b8ba56def7f779be898ad7f2b5f2a1a7f8879f6ed970d789"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_f559e68fa056",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-f559e68fa056/compose.json",
+        "down"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "result": {
+    "status": "exact_real_type_signature_mechanism_only_not_owner_execution",
+    "php": "8.5.8",
+    "case_count": 52,
+    "cases": [
+      {
+        "case": "NDCorrectionDatabaseCategoryRegistry.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [
+          "Illuminate\\Container\\Util",
+          "Illuminate\\Contracts\\Container\\ContextualAttribute"
+        ],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionDatabaseCategoryRegistry.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionDatabaseCategoryRegistry.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [
+          "Illuminate\\Container\\ContextualBindingBuilder",
+          "Illuminate\\Contracts\\Container\\ContextualBindingBuilder"
+        ],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionModuleIdentity.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionModuleIdentity.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionModuleIdentity.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRegisterModuleCategories.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRegisterModuleCategories.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRegisterModuleCategories.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionTrustedNotificationProducer.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionTrustedNotificationProducer.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionTrustedNotificationProducer.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionDigestJob.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionDigestJob.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionDigestJob.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotify.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotify.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotify.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRecipientSettings.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRecipientSettings.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRecipientSettings.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionResolveCrisisRecipients.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionResolveCrisisRecipients.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionResolveCrisisRecipients.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionResolveRecipients.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionResolveRecipients.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionResolveRecipients.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotificationErasureHandler.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotificationErasureHandler.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotificationErasureHandler.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotificationRetentionPolicy.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotificationRetentionPolicy.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionNotificationRetentionPolicy.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRouteDomainEventListener.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRouteDomainEventListener.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRouteDomainEventListener.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionChannelAllowlist.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionChannelAllowlist.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionChannelAllowlist.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionTransferNotifier.build.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionTransferNotifier.build.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionTransferNotifier.build.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "default_values_preserved": true
+      },
+      {
+        "case": "NDCorrectionRelayNotificationDeliveryIntentsCommand.BoundMethod.unbound",
+        "effects": 0,
+        "autoload_attempts": [
+          "Illuminate\\Container\\BoundMethod"
+        ],
+        "envelope": "body_admission"
+      },
+      {
+        "case": "NDCorrectionRelayNotificationDeliveryIntentsCommand.BoundMethod.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "envelope": "body_admission"
+      },
+      {
+        "case": "NDCorrectionRelayNotificationDeliveryIntentsCommand.BoundMethod.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "envelope": "body_admission"
+      },
+      {
+        "case": "NDCorrectionSendDigestCommand.BoundMethod.unbound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "envelope": "body_admission"
+      },
+      {
+        "case": "NDCorrectionSendDigestCommand.BoundMethod.bound",
+        "effects": 0,
+        "autoload_attempts": [],
+        "envelope": "body_admission"
+      },
+      {
+        "case": "NDCorrectionSendDigestCommand.BoundMethod.contextual",
+        "effects": 0,
+        "autoload_attempts": [],
+        "envelope": "body_admission"
+      },
+      {
+        "case": "DigestJob.named_real_jitter",
+        "identity_preserved": true
+      },
+      {
+        "case": "Notify.named_real_driver_map",
+        "identity_preserved": true
+      },
+      {
+        "case": "TransferNotifier.named_real_container",
+        "identity_preserved": true
+      },
+      {
+        "case": "SendDigestCommand.named_actual_DigestJob",
+        "identity_accepted": true
+      }
+    ],
+    "database": false,
+    "network": false,
+    "provider_invoked": false
+  },
+  "owner_boot_or_business_proof": false
+}

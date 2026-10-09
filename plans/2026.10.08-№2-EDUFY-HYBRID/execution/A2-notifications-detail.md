@@ -1,10 +1,13 @@
 # A2 Notifications — owner detail for independent review
 
-2026-10-09. **Detail ready; no production implementation grant.** Current lease
-is this document, `artifacts/A2/notifications-detail/**`, and ignored scratch
-`storage/hybrid/notifications-detail/**`. Future source lease, only after
-independent review and root grant: `Modules/Notifications/**` and
-`architecture/composition/notifications.json`. Common exports, Composer,
+2026-10-09. **ND-D1 corrected detail ready for separate independent recheck;
+no production implementation grant.** Current correction lease is this document,
+`artifacts/A2/notifications-detail-correction/**`, and ignored scratch
+`storage/hybrid/notifications-detail-correction/**`. Prior detail/review snapshots
+and RED/framework prototypes remain unchanged. Future source lease, only after
+independent material recheck and root grant: the exact25 existing owner paths,
+two new owner paths and one fragment in notifications-detail-correction/
+implementation-envelope.json; no whole-directory source lease is implied. Common exports, Composer,
 Kernel, bootstrap and aggregate manifests belong to root. No source edits,
 commit/push, `.env`, DB, other project, skills, or global Docker operations.
 Cwd/Git root both verified `/home/vostrikov/projects/edufy`; unrelated changes
@@ -19,8 +22,10 @@ No foreign provider, foreign ORM, or copied producer rules may enter this tree.
 
 ## Current source facts
 
-`capture.py` records **51 Notifications PHP files**:42 src,8 database (six
-migrations/two factories),one event-routing resource. It preserves exact byte
+`notifications-detail-correction/source-inventory.json` records **45 current
+Notifications PHP files**:36 src,8 database (six migrations/two factories),one
+event-routing resource. Historical `capture.py` recorded 51 before six exact
+declarations moved; that snapshot is retained. It preserves exact byte
 hashes and lexical imports/method names plus owner-scoped **55 A1 registration
 candidates,250 code links,103 data links** with original IDs/source hashes.
 These are planning candidates, not complete AST coverage or runtime receipts.
@@ -243,7 +248,7 @@ not an actual invocation receipt. No fictitious shared ORM adapter fulfills
 any entry. Default collaborator maps distinguish published
 SchoolMembershipReader (school owner although Identity FQN) from Identity ports.
 
-## Exact common declaration requests — root only
+## Accepted exact common declarations — root integration retained
 
 `common-dependency-request.json` records source/destination/type/SHA, source
 consumer sites/hashes and dependency closure for six Notifications declarations:
@@ -265,17 +270,19 @@ Community/Moderation/Public category helpers (11 actual helper classes).
 NotificationCategory's direct qualified imports are Notifications/tests, but
 it is part of CategoryRegistry's exact signature closure for every consumer.
 Transitive consumers must be added to metadata; lexical direct consumers alone
-would understate compatibility. Root may move only after separate peer review.
+would understate compatibility. Root already moved the exact seven declarations after separate peer review;
+see fifth-batch/exact-common-extraction.json and the independent common-extraction
+receipt. contracts23/Kernel49 are current, all seven wire_ready=false.
 No DatabaseCategoryRegistry/ModuleIdentity/producer helper/provider extraction.
 
-Second distinct request: scalar-only Contingent\Contracts\TransferNotifier,
+The second accepted exact move is scalar-only Contingent\Contracts\TransferNotifier,
 SHA `b9e14116acc111332079965976316c382b1748908ca460286446e1fac8f4e59a`,
 from Modules/Contingent/src/Contracts/TransferNotifier.php to
 packages/contracts/school/src/TransferNotifier.php, unchanged bytes/FQN,
 owner school, consumers school+notifications, empty dependencies,
 wire_ready=false. Actual two local implementations require this interface
 at declaration load. Contingent TransferProcessHandler and provider binding
-also consume it. This is an additional root/School owner review request,
+also consume it. This was a distinct root/School owner review request,
 not authorization to alter Contingent or load it in Notifications.
 
 No ModuleCatalog/DataLifecycleRegistry/PartitionRetentionPort export is needed
@@ -321,7 +328,8 @@ requirements, including zero-site files. Subject fingerprint hashes source/
 classmap/package/process before proof; final receipt hashes proof separately.
 Root owns cold/cached comparison,15 trees/56 pairs/112 boots and final acceptance.
 
-Actually executed: cwd/Git root/read-only targeted inspections; capture.py
+Historical original author checks (not repeated by correction):
+cwd/Git root/read-only targeted inspections; capture.py
 initial run exit1 (profiles are a list), corrected rerun exit0; standalone
 run-probe.py target exit0, PHP8.5.8 CLI/image
 `sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad`.
@@ -336,10 +344,134 @@ ledger registration path, CompositionCompiler) returned errors and were
 corrected with rg; they are not successful checks. No projection/provider
 probe/role matrix/application tests/DB checks have run in this detail lane.
 
-Independent review request: challenge exact six export purity/closure/all
-consumers and separate TransferNotifier declaration gap; lifecycle and
+Historical initial independent review request (Common decision now accepted):
+challenge exact six export purity/closure/all consumers and separate
+TransferNotifier declaration gap; lifecycle and
 command role preservation; earliest effect for direct build/new/injected
 methods and real commands; producer scanning/attestation and category guard;
 local versus pending branch behavior; broad catches; real event subscriber
 and framework migration integration dependencies. Source remains held until
 that review and root's exact grant.
+
+
+## ND-D1 exact correction and independent recheck envelope
+
+The review's 14-case counterexample remains unchanged. `?RealType $arg = null`
+is not the correction: Container/BoundMethod may resolve it before the body
+when bound/contextual. All **47 actual arguments** across **14 constructors
+and two command handles** are now listed with old type/name/default, exact
+real FQN, new union/default, argument order, admission and first invocation in
+[parameter-table.md](../artifacts/A2/notifications-detail-correction/parameter-table.md)
+and [parameter-map.json](../artifacts/A2/notifications-detail-correction/parameter-map.json).
+Use `RealType|false|null $sameName = null` for each collaborator, including
+previous nullable collaborators; use `array $drivers = []` for Notify. Original
+named real collaborator injection and supplied driver maps retain identity.
+The real type is retained; `false` and `null` only represent lazy defaults.
+There are no new interfaces or renamed collaborator arguments.
+
+Constructors remain inert. After the exact method/branch admission, use the
+supplied collaborator if present, otherwise resolve its exact real type through
+the existing container, in the original business order. Keep readonly properties
+unchanged; use local resolved variables or local accessors. Do not resolve every
+argument eagerly at method entry. In particular, allowlist false/crisis-InApp,
+seven potentialParentIds empty branches, retention metadata, and already
+attested producer.module need no pending foreign collaborator. Non-attested
+module() must reach ModuleIdentity admission before catalog lookup. Caller denial
+in forEvent stays ahead of event admission; nested eventOwner restoration stays
+in finally. NotificationProducer is optional in the old source but still eager
+if bound as a NamedType; its new union follows the same rule.
+
+The finite maps are joined by stable local audit record IDs:
+
+- [capability-map.json](../artifacts/A2/notifications-detail-correction/capability-map.json):
+  all30 exact unavailable capability/owner/reason envelopes, with executable
+  case/default/method/surface joins. notifications.files is metadata only.
+- [default-map.json](../artifacts/A2/notifications-detail-correction/default-map.json):
+  all22 exact abstract/concrete/foreign defaults, with exact/alias/contextual
+  make cases, parameter joins and local operation/admission IDs.
+- [method-map.json](../artifacts/A2/notifications-detail-correction/method-map.json):
+  all24 public seams with current source SHA/line/range, exact first effect,
+  concrete named valid input fixtures, method capability, A1 IDs and case IDs.
+- [case-map.json](../artifacts/A2/notifications-detail-correction/case-map.json):
+  186 finite required cases for direct new, build bound/contextual, supplied
+  collaborators, BoundMethod named inputs, default targets and both genuine
+  registered/scheduled commands. Each has an exact named unavailable envelope
+  and an earliest-effect trap. These are required future owner tests, not
+  claimed execution receipts.
+- [surface-map.json](../artifacts/A2/notifications-detail-correction/surface-map.json):
+  12 actual migration bodies, three external drivers, two exact production
+  factory exclusions, and one separately HELD framework migrate case.
+- [branch-map.json](../artifacts/A2/notifications-detail-correction/branch-map.json):
+  48 local/alternate scenarios, including all11 concrete producer helpers,
+  catches, initial erasure delete, metadata/InApp and real local query traps.
+- [preservation-map.json](../artifacts/A2/notifications-detail-correction/preservation-map.json):
+  117 additional named validation, recipient/context, routing, preference/cast,
+  digest, durable delivery, retry/visibility, retention and erasure scenarios.
+  Query-bearing success requires future isolated PostgreSQL acceptance; this
+  no-DB detail never substitutes successful ORM rows.
+
+`nd.operation.*`/`nd.admission.*`/ND record IDs are explicit **local audit joins**,
+not invented composition record kinds or framework registrations. Actual
+fragment registration IDs must correspond only to the real seven bindings,
+provider, commands, schedules, lifecycle declarations, migration path and local
+resource sites under the existing schema/A1 attribution. No held event-consumer
+record is reported installed. HTTP and queued-job surfaces are explicitly absent;
+DigestJob::run is a direct local service call. Event direct-handle cases do not
+prove delivery through the dispatcher. The unsupported club audience stays B5.
+
+Default resolution has a global exact string-key gate before Laravel's typed
+beforeResolving is_subclass_of loop. Normalize aliases using the actual container
+alias map; no namespace scan/class_exists/Reflection membership check. build/new
+bypass that hook, so lazy unions plus first method checks are required. Bus factory
+checks delivery.send before constructing drivers or resolving collaborators;
+transfer default checks delivery.transfer and its body checks again before the
+injected container's bus make. The finite default map also gives SettingsPort
+its general settings.resolve gate, while recipient/crisis/channel method seams
+retain their more specific capabilities. Do not blanket-guard local CategoryRegistry
+or PreferenceResolver: their SQL/query semantics remain active.
+
+Scanner admission precedes ModuleCatalog::modules and RegisterModuleCategories
+line19 is_subclass_of for all11 actual helpers; exact current helper byte hashes
+and historical A1 attribution are retained in branch-map. Erasure admission is
+outside catches/callbacks before line21 initial preference delete. Both broad
+catch alternatives rethrow the same CapabilityUnavailable before retry/update/log/
+continued success. Owner up/down guards deny before models/FKs/Schema/DDL; framework
+connection creation is a distinct held root requirement. Keep migrations' CHECKs,
+two trigger functions/triggers and rollback history guards; do not redesign FKs
+or make foreign model factories a namespace exemption.
+
+The task ran the existing target_php helper read-only. Its effective Compose
+configuration was checked before every probe: pinned PHP image, only tooling
+service, network none, root filesystem read-only, no DB/ports, bounded task/helper
+invocation bind mounts, /tmp tmpfs. Owned compose down exited0. The final exact
+real-type prototypes passed **118 cases, PHP8.5.8, exit0**: 48 unbound/bound/contextual
+build/BoundMethod defaults, four named real injection cases, and 66 exact/alias/
+actual contextual default-gate cases using the existing CompositionManifest and
+CapabilityUnavailable envelope. Collaborator factory effects and foreign
+collaborator autoload attempts were0. Laravel support class loads are recorded
+separately. Prototypes retain real type names and original argument order; fixture
+properties are public for observation and do not claim rewritten owner bodies.
+No owner provider, application boot, product SQL, network or shell scanner ran.
+
+Final argv, per-subprocess exits, effective mounts, helper/runner SHA256 and
+all118 results are in
+[target-receipt.json](../artifacts/A2/notifications-detail-correction/target-receipt.json).
+The original14 negative cases were read, not rerun. Correction attempt1 rejected
+its overly broad autoload counter (exit255); attempt2 had invalid regex warnings
+and is unaccepted despite exit0; attempt3 counted first-load CapabilityUnavailable
+as an effect (exit255). Their source/output/receipts are preserved as attempt-1/2/3
+artifacts. The final counter distinguishes framework loads by exact namespace,
+preloads the legitimate App exception and has no stderr/warnings. A subsequent
+material change made the default contextual case a real typed-host build before
+its contextual factory; final118 receipt is that stronger case set.
+
+[implementation-envelope.json](../artifacts/A2/notifications-detail-correction/implementation-envelope.json)
+contains exact prospective existing/new owner paths and initial hashes, local
+helper signatures, role rules and named held dependencies. A fresh independent
+reviewer must re-read actual source/argument tables and challenge this finite map,
+including current45 source, accepted contracts23/Kernel49, drivers=[], named injection,
+first scan/erasure effects, catches and preserved local branches. Root may issue
+an exact source lease only after that separate material recheck. Common consumer/event
+loader, framework migrate preconnection and accepted native process/source harness
+remain root dependencies; no unreviewed common API or source-ready flag is fabricated.
+A2/all15 whole-source gates and B5 remain pending.

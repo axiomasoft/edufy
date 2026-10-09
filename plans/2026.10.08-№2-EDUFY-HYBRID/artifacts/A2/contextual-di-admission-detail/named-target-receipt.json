@@ -1,0 +1,134 @@
+{
+  "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "helper_unchanged": true,
+  "runner_sha256": "e7bd91cdfe83a38568c0064926ea2bab2d87f6a93c61ee2e4e21eb907a0da0d3",
+  "requested_php_argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail/named-probe.php"
+  ],
+  "exit_code": 0,
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_036e16d799ef",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-036e16d799ef/compose.json",
+        "config",
+        "--format",
+        "json"
+      ],
+      "exit_code": 0,
+      "effective_isolation": {
+        "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+        "services": [
+          "tooling"
+        ],
+        "network_mode": "none",
+        "read_only": true,
+        "ports": [],
+        "volumes": [
+          {
+            "type": "bind",
+            "source": "/home/vostrikov/projects/edufy",
+            "target": "/app",
+            "read_only": true
+          },
+          {
+            "type": "bind",
+            "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-036e16d799ef",
+            "target": "/app/storage/hybrid/a2-tooling"
+          },
+          {
+            "type": "bind",
+            "source": "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-admission-detail/probes",
+            "target": "/app/storage/hybrid/contextual-di-admission-detail/probes"
+          }
+        ],
+        "tmpfs": [
+          "/tmp:mode=1777"
+        ],
+        "database_service": false
+      }
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_036e16d799ef",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-036e16d799ef/compose.json",
+        "up",
+        "--abort-on-container-exit",
+        "--exit-code-from",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_036e16d799ef",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-036e16d799ef/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "logs",
+        "a6adf70c9e81e9f6e0e56664c1916cb3ebe583274a3d6de370285b477a75082d"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_036e16d799ef",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-036e16d799ef/compose.json",
+        "down"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "result": {
+    "php": "8.5.8",
+    "case_count": 2,
+    "cases": [
+      {
+        "id": "actual.RuntimeApplication.named_real_container",
+        "factory_effects": 0,
+        "identity_preserved": true
+      },
+      {
+        "id": "prototype.named_real_RuntimeApplication",
+        "factory_effects": 0,
+        "identity_preserved": true
+      }
+    ],
+    "native_boot": false,
+    "product_protection_implemented": false,
+    "db": false,
+    "network": false
+  }
+}

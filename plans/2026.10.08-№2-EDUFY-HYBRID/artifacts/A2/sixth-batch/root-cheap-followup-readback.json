@@ -1,0 +1,37 @@
+{
+  "notifications-detail-correction": {
+    "terminal_sha256": "b4aa27bfb3aef4feaa55924c60ce5eb0c29e8649f2299642cfd72e471556b32e",
+    "checked_artifact_hashes": 33,
+    "status": "ND-D1_correction_ready_for_fresh_independent_material_recheck"
+  },
+  "notifications-detail-recheck": {
+    "terminal_sha256": "e16cfd1e960d0bbd5c0ba1aa8d7556bef8be73ee6d645fa293660dbdce538b43",
+    "checked_artifact_hashes": 9,
+    "status": "MAJOR"
+  },
+  "build-subject-provenance-correction": {
+    "terminal_sha256": "c5625fdf4a7d735cffd4981f6c4787265de3fe784bf60211d5d1197ad1d74972",
+    "checked_artifact_hashes": 231,
+    "decision": "HELD_V2_READY_FOR_FRESH_INDEPENDENT_CORRECTION_RECHECK",
+    "cases": 37,
+    "common_applied": false
+  },
+  "build-subject-provenance-recheck": {
+    "terminal_sha256": "d7e68d5b032733271fe2fc4d4cd0d6f8edb5982305ba3c9f943cc871f40be1ff",
+    "checked_artifact_hashes": 84,
+    "decision": "MAJOR_BS_R1_PRODUCTION_TARGET_PRESTART_CONTROLS_MISSING",
+    "cases": 22,
+    "common_applied": false
+  },
+  "contextual-di-admission-detail": {
+    "terminal_sha256": "07bdf7d8d745c034c772adc8b34f85621ec846572de4fe9747ac603cf62abb8a",
+    "detail_sha256": "fc4f41d210323baa1db86521ed3a06eac3dfabf1dbc3505d9d68bd9eb1576aed",
+    "status": "READY_NOT_ACCEPTED_independent_review_live"
+  },
+  "contextual-di-admission-detail-review": {
+    "terminal_sha256": "5a9da6b266a7609ce6ab22cac7473213fd5e500e6583ed1d1386aec16869358c",
+    "report_sha256": "47644e21e3587f2db00a0d508117242d57dfa321dfc7dd5ffa77ce4b1f4af1f6",
+    "result": "MAJOR CDA-R1/CDA-R2",
+    "source_lease": "HELD"
+  }
+}

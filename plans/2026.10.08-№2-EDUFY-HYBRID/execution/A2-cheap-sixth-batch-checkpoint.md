@@ -80,3 +80,39 @@ Pin/checkpoint commit и remote equality проверить перед след�
 Pin checkpoint `cc439f5699b9854c0f1616456e9a12060714c192` успешно опубликован; git ls-remote равен HEAD.
 Push receipt: artifacts/A2/sixth-batch/push-receipt.json. Независимые native
 launch review и Notifications detail correction продолжаются дешёвыми моделями.
+
+Native code/evidence сохранены отдельным commit. Общий staged whitespace check
+вернул2 на исходных raw Docker/PHP outputs и context lines unapplied diff.
+Root продолжил commit прежде чем отдельно зафиксировать этот scope; это ошибка
+порядка проверки. Повторный check всех source/docs/structured evidence exit0;
+raw bytes сохранены с SHA-linked receipts. Hooks/config не отключались.
+Точные argv/scope: artifacts/A2/sixth-batch/whitespace-check-scope.json.
+
+## Последняя дешёвая проверка и следующие точные задачи
+
+Native candidate code/evidence опубликованы отдельным4158b6c. Root сохранил
+и сверил следующие результаты; они не дают новых production source leases:
+
+- Notifications correction:30/22/24 maps,47parameters,369specifiedcases,
+ 118mechanism/572audit; peer1011consistency+9targetcases. ND-R1 доказал три
+ parameter-name factory bypass; default/FQN positives остаются narrower proof.
+- Build subject v2:37+6authorcases/34safeactualcalls; independent22cases/12calls
+ подтверждают PL-H1 исправление. BS-R1: production helper не содержит проверок
+ из harness. Пять unsafe mutations stub-only, actual_execution=false. V2 held.
+- Contextual DI detail:30targetcases и exact grammar; peer CDA-R1/R2 требует
+ concrete source-coverage verifier/member-schema/role-cache joins и finite
+ existingClosure registration ledger/permit API. Source grants zero.
+
+Точные readback hashes: artifacts/A2/sixth-batch/root-cheap-followup-readback.json.
+Common artifacts.py неизменён d109365c...; owner Notifications source untouched.
+
+Следующие fresh cheap tasks:00i production helper v3 (live)→independent recheck;
+00j DI detail correction→independent recheck. Затем exact common source leases
+и postapply regression, Notifications owner lease после common readiness.
+LA2 build/startup detail00g и contextual availability00e остаются отдельными.
+Не возвращаться к старым00d/v2 proposals или выполнять live task дважды.
+
+Target helper v3 author terminal:36 cases,10 direct production safe calls,
+original5unsafe configs stub-only reject-before-create. Patch9b2ddde53...
+не применён; fresh independent recheck live. Далее exactsinglefile source
+lease/postapply checks только после PASS. DI CDA-R1/R2 correction00j queued.

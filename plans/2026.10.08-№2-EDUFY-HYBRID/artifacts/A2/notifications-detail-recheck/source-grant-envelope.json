@@ -1,0 +1,145 @@
+{
+  "status": "HELD_ND_R1_no_source_grant",
+  "reviewed_author_envelope": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/implementation-envelope.json",
+  "reviewed_author_envelope_sha256": "5f50e3adf0edff46740aee359c91a05c7db62231d327279a03f530c419fd4a30",
+  "existing_owner_paths": [
+    {
+      "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+      "sha256": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847"
+    },
+    {
+      "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
+      "sha256": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7"
+    },
+    {
+      "path": "Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
+      "sha256": "56eb1d57f038ae941f5df6fa03105217a41bf97b15d0bbe5f2dc4d1c75f7c4f1"
+    },
+    {
+      "path": "Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
+      "sha256": "5d9bbe9a75fb640c34a167454d9a27e485ec5cb683946564672408ccf6370bd0"
+    },
+    {
+      "path": "Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
+      "sha256": "770cb10c57688ee383a8f32998a3d3f28264e0cd94a387fc2f7d523e38ea6bd3"
+    },
+    {
+      "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+      "sha256": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php",
+      "sha256": "49e0133d2cc8cba124a14fe5cc095bb29206febd81c783b84bf8c023ddc3f256"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+      "sha256": "9d14d62e7d3b499b25add9aea0ce1b78a25c9babd7a5554e1cd27067964341ba"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+      "sha256": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+      "sha256": "a6d3df477ac0b97f799534279a428bae494970b9f288f4f312945fc5468f4ce0"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "sha256": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Notify.php",
+      "sha256": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+      "sha256": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/ResolveCrisisRecipients.php",
+      "sha256": "d25fcd360a205783508d706f9e33fcb84c6e65703f21f3559f4f81801ccbcb7d"
+    },
+    {
+      "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "sha256": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php",
+      "sha256": "4555900ab24fc6bbc5068271db14561a0ef8f62d712d413af69c3b20d3874be2"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php",
+      "sha256": "ae9460836eb01ffd96e90f2e8ef3438946696d7d0c3a15d3dceff75ed589ede3"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "sha256": "0e05c780983e10d35310583d56b7184a44c6cc6174233ec8a6e0fa25d4c02a3a"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "sha256": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+      "sha256": "5a2657ab0acfbf14d15ad2ed3f80df8592dc3dc101d08c99e33d2a88ef974b87"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php",
+      "sha256": "0372bf3f57009c096095b1a78f77c1cae0124e2d1213b8fa44033a37c423c3ed"
+    },
+    {
+      "path": "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+      "sha256": "b472733e8f5b20f248e253dd2d578f77cc58790e053557f1e0e895564467b083"
+    },
+    {
+      "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+      "sha256": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4"
+    },
+    {
+      "path": "Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php",
+      "sha256": "beb06e370640dd7370f99d4147b8431b0a15aa5d6553bae2e32da1c469adbc16"
+    },
+    {
+      "path": "Modules/Notifications/src/Presentation/Console/SendDigestCommand.php",
+      "sha256": "93ee46890e3aba7e9fc0eed859a920ad9e11de5ee31fa19584b86e5d4f670280"
+    }
+  ],
+  "new_owner_paths": [
+    "Modules/Notifications/src/Infrastructure/Composition/NotificationsAdmission.php",
+    "Modules/Notifications/src/Infrastructure/Composition/NotificationsOperations.php"
+  ],
+  "fragment": {
+    "path": "architecture/composition/notifications.json",
+    "current_sha256": "03a30e86e39e29285acb1f5af7d6e7a722d24abc2ba4ff96a07562dfcd789e2b",
+    "classification": "existing fragment, separately counted from25existingownerPHP"
+  },
+  "counts": {
+    "existing": 25,
+    "new": 2,
+    "fragment": 1,
+    "total": 28
+  },
+  "dependencies": [
+    {
+      "id": "ND-H1",
+      "owner": "root/B1",
+      "requirement": "Reviewed owner-local consumer registration and event document loader; no such existing API found. events-registry JSON and direct handle are not registration."
+    },
+    {
+      "id": "ND-H2",
+      "owner": "root/A3",
+      "requirement": "Framework migrate admission before DatabaseManager/migrator repository connection, distinct from direct owner migration bodies."
+    },
+    {
+      "id": "ND-H3",
+      "owner": "root/source-v3/native-launch",
+      "requirement": "Accepted process-bound native startup, source index/AST harness and fresh closed Composer owner projection; do not borrow tooling context as process startup authority."
+    },
+    {
+      "id": "ND-H4",
+      "owner": "B5",
+      "requirement": "Existing unsupported club audience for clubs.sessions.materialized, real external drivers and unknown external send outcomes remain explicit gaps."
+    }
+  ],
+  "grant_rule": "Fresh separate material recheck PASS then root exact source lease. This MAJOR review grants zero product paths."
+}

@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_academy_published_native_candidate_reviewed_hook_correction_and_notifications_detail",
+  "step": "A2_reviewed_checkpoint_cheap_controls_and_contextual_DI_corrections",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -112,7 +112,16 @@
     "execution/A2-primary-launch-implementation-review.md",
     "artifacts/A2/primary-launch-implementation/terminal-result.json",
     "artifacts/A2/primary-launch-implementation-review/terminal-result.json",
-    "artifacts/A2/sixth-batch/root-primary-launch-review-readback.json"
+    "artifacts/A2/sixth-batch/root-primary-launch-review-readback.json",
+    "execution/A2-notifications-detail-recheck.md",
+    "execution/A2-build-subject-provenance-correction.md",
+    "execution/A2-build-subject-provenance-recheck.md",
+    "execution/A2-contextual-di-admission-detail.md",
+    "execution/A2-contextual-di-admission-detail-review.md",
+    "artifacts/A2/sixth-batch/root-cheap-followup-readback.json",
+    "artifacts/A2/sixth-batch/whitespace-check-scope.json",
+    "execution/A2-target-helper-controls-correction.md",
+    "artifacts/A2/target-helper-controls-correction/terminal-result.json"
   ],
   "open_findings": [
     "V1",
@@ -126,7 +135,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Принятый Academy source/pins опубликован (2ac606d/cc439f5, remote equality). Native diagnostic controller и observed startup отдельно проверены; root сверил 72 evidence и 12 tool hashes. PL-H1: proposed common hook принимает лишний process и forged generated classmap; patch не применён. Fresh cheap_build_subject_provenance_fix готовит точный held correction patch/реальные probes по00f, затем independent recheck. Cheap Notifications ND-D1 detail correction завершает 30/22/24 maps, затем fresh separate detail recheck. LA2 trusted build/startup detail queued по00g. Сохранить bounded native code/evidence/checkpoint, push. Все15 source pending, полный A2/A3–D4 незавершены.",
+  "next_step": "Academy иbounded native candidate опубликованы. Exacttarget-helperv3 author36cases/10directsafeactualcalls готов; fresh independent cheap_target_helper_controls_recheck live, patchunapplied, commonSHA d109365 unchanged. ПослеPASS exactartifacts.py lease/postapply scopedverify/promotionchecks. CDA-R1/R2 DI detail correction queuedfreshauthor00j, thenfreshreview; Notifications owner25existing+2new+fragment heldND-R1/commonreadiness. LA2 build/startup00g queued; contextualavailability/all15source/15trees112boots/wholeA2/A3–D4 pending. Не повторять completedowner/declarations/native unchangedtests; continuecheapcycles.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -151,5 +160,31 @@
   "native_candidate_accepted_scope": "diagnostic_controller_and_observed_startup_only",
   "native_authority": "pending",
   "native_hook_finding": "PL-H1",
-  "native_hook_applied": false
+  "native_hook_applied": false,
+  "build_subject_finding": "BS-R1",
+  "notifications_detail_finding": "ND-R1",
+  "contextual_di_detail_findings": [
+    "CDA-R1",
+    "CDA-R2"
+  ],
+  "native_candidate_commit": "4158b6c",
+  "common_helper_source_lease": "HELD",
+  "live_tasks": [
+    {
+      "agent": "cheap_target_helper_controls_recheck",
+      "scope": "fresh exact held v3 independent recheck; common source HOLD",
+      "report": "execution/A2-target-helper-controls-recheck.md"
+    }
+  ],
+  "queued_tasks": [
+    {
+      "task": "contextual DI detail CDA-R1/R2 correction",
+      "prompt": "execution/cheap-models/prompts/00j-contextual-di-detail-correction.md"
+    },
+    {
+      "task": "LA2 admitted build/startup authority detail",
+      "prompt": "execution/cheap-models/prompts/00g-native-startup-build-authority.md"
+    }
+  ],
+  "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md"
 }

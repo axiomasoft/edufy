@@ -27,13 +27,15 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 Проверь live tasks, не запускай их дубликаты. Ближайшие задачи:
 1. Принятые source bytes →immutable pins сверить с Git blobs →commit/push.
 2. Native candidate прошёл отдельное review; common hook MAJOR PL-H1.
-   Live correction по00f →fresh independent recheck →точный common lease.
+   V2roles/Composer исправлены; BS-R1 helper safety требует00i v3 correction
+   →fresh independent recheck →точный common lease.
    Отдельный LA2 trusted build/startup detail по00g; integration по00e.
    Sourcev3 detail уже принят. Реальный artisan exit255 только schema0:
    runtime learning/process console совпадают. Это не успешный boot.
    Proposed artifacts.py hook не применять без review и exact integratorlease.
-3. NotificationsND-D1 exact detail correction →fresh separate recheck →
-   narrow owner implementation и independent review. Common7exports done.
+3. Notifications exact detail maps проверены, но ND-R1 DI factory held.
+   Contextual DI detail CDA-R1/R2 correction по00j →fresh independent recheck.
+   Owner lease после common readiness; common7exports done.
 4. Remaining owners/source closure →15 trees/56 compositions/112actual
    cold/cached boots →A3–D4 по зависимостям README и плана.
 

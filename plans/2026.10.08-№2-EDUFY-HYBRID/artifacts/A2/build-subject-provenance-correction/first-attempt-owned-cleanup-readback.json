@@ -1,0 +1,1 @@
+[{"argv":["docker","inspect","edufy_hybrid_a2_invocation_695910384feb-tooling-1"],"exit":1,"owned_compose_down_exit":0,"stderr":"error: no such object: edufy_hybrid_a2_invocation_695910384feb-tooling-1\n","stdout":"[]\n"}]

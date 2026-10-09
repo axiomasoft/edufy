@@ -1,0 +1,183 @@
+{
+  "cases": [
+    {
+      "id": "prototype.raw_registration.drivers",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "raw_contextual_registration_unavailable"
+    },
+    {
+      "id": "prototype.raw_registration.accounts",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "raw_contextual_registration_unavailable"
+    },
+    {
+      "id": "prototype.raw_registration.container",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "raw_contextual_registration_unavailable"
+    },
+    {
+      "id": "prototype.raw_add",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "raw_contextual_registration_unavailable"
+    },
+    {
+      "id": "prototype.direct_table",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "contextual_table_changed"
+    },
+    {
+      "id": "prototype.provider_mismatch",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "invalid_record_or_provider"
+    },
+    {
+      "id": "prototype.stale_source",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "invalid_record_or_provider"
+    },
+    {
+      "id": "prototype.pending_build",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "di_factory_capability_unavailable"
+    },
+    {
+      "id": "prototype.pending_makeWith",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "di_factory_capability_unavailable"
+    },
+    {
+      "id": "prototype.admitted_factory",
+      "factory_effects": 1,
+      "attribute_effects": 0,
+      "outcome": "admitted"
+    },
+    {
+      "id": "prototype.repeated_factory",
+      "factory_effects": 2,
+      "attribute_effects": 0,
+      "outcome": "two fresh invocations"
+    },
+    {
+      "id": "prototype.named_supplied",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "named-real"
+    },
+    {
+      "id": "prototype.default_local_branch",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "local"
+    },
+    {
+      "id": "prototype.constructible_helper",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "real helper"
+    },
+    {
+      "id": "prototype.late_substitution",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "contextual_table_changed"
+    },
+    {
+      "id": "prototype.alias_changed",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "contextual_identity_changed"
+    },
+    {
+      "id": "prototype.duplicate",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "invalid_record_or_provider"
+    },
+    {
+      "id": "prototype.attribute_constructor",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "contextual_attribute_unavailable"
+    },
+    {
+      "id": "prototype.BoundMethod_attribute",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "contextual_attribute_unavailable"
+    },
+    {
+      "id": "prototype.BoundMethod_default",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "local"
+    },
+    {
+      "id": "prototype.direct_closure_build",
+      "factory_effects": 0,
+      "attribute_effects": 0,
+      "outcome": "direct_closure_build_unavailable"
+    },
+    {
+      "id": "actual.RuntimeApplication.inherited_name_factory_RED",
+      "factory_effects": 1,
+      "class": "App\\Runtime\\RuntimeApplication",
+      "method_declared_by": "Illuminate\\Container\\Container",
+      "native_boot": false,
+      "outcome": "current source executes name factory before default"
+    },
+    {
+      "id": "academy.actual.defaults",
+      "factory_effects": 0,
+      "owner_body_invoked": false
+    },
+    {
+      "id": "academy.actual.contextual_name_RED",
+      "parameter": "schools",
+      "factory_effects": 1,
+      "owner_body_invoked": false
+    },
+    {
+      "id": "academy.prototype.raw_context_rejected",
+      "factory_effects": 0,
+      "owner_body_invoked": false
+    },
+    {
+      "id": "government.actual.defaults",
+      "factory_effects": 0,
+      "owner_body_invoked": false
+    },
+    {
+      "id": "government.actual.contextual_name_RED",
+      "parameter": "events",
+      "factory_effects": 1,
+      "owner_body_invoked": false
+    },
+    {
+      "id": "government.prototype.raw_context_rejected",
+      "factory_effects": 0,
+      "owner_body_invoked": false
+    },
+    {
+      "id": "actual.RuntimeApplication.named_real_container",
+      "factory_effects": 0,
+      "identity_preserved": true
+    },
+    {
+      "id": "prototype.named_real_RuntimeApplication",
+      "factory_effects": 0,
+      "identity_preserved": true
+    }
+  ],
+  "own_case_count": 30,
+  "original_nine": 9,
+  "prototype_product_authority": false
+}

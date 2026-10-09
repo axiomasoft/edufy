@@ -1,0 +1,68 @@
+{
+  "name": "edufy_hybrid_a2_invocation_ae8c64f277be",
+  "services": {
+    "tooling": {
+      "command": [
+        "/app/scripts/hybrid/composer-projection.php",
+        "--mode",
+        "plan",
+        "--project",
+        "/app",
+        "--input",
+        "/app/storage/hybrid/build-subject-provenance-correction/replays/replay-6fa3814f66334fc18f29124070769a46/original/input.json",
+        "--output",
+        "/app/storage/hybrid/build-subject-provenance-correction/replays/replay-6fa3814f66334fc18f29124070769a46/plan",
+        "--composer",
+        "/usr/bin/composer"
+      ],
+      "entrypoint": [
+        "php"
+      ],
+      "environment": {
+        "APP_ENV": "testing",
+        "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+        "COMPOSER_DISABLE_NETWORK": "1",
+        "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+      },
+      "healthcheck": {
+        "disable": true
+      },
+      "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "labels": {
+        "net.edufy.purpose": "hybrid-a2-tooling"
+      },
+      "network_mode": "none",
+      "pull_policy": "never",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:mode=1777"
+      ],
+      "user": "1000:1000",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "/home/vostrikov/projects/edufy",
+          "target": "/app",
+          "read_only": true
+        },
+        {
+          "type": "bind",
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/build-subject-provenance-correction/tooling/invocation-ae8c64f277be",
+          "target": "/app/storage/hybrid/a2-tooling"
+        },
+        {
+          "type": "bind",
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/build-subject-provenance-correction/replays/replay-6fa3814f66334fc18f29124070769a46",
+          "target": "/app/storage/hybrid/build-subject-provenance-correction/replays/replay-6fa3814f66334fc18f29124070769a46"
+        },
+        {
+          "type": "bind",
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/build-subject-provenance-correction/replays/replay-6fa3814f66334fc18f29124070769a46/original",
+          "target": "/app/storage/hybrid/build-subject-provenance-correction/replays/replay-6fa3814f66334fc18f29124070769a46/original",
+          "read_only": true
+        }
+      ],
+      "working_dir": "/app"
+    }
+  }
+}

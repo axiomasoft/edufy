@@ -24,7 +24,9 @@ Academy 33 пути и 22 записи независимо приняты; root
 Полная source closure, 15 деревьев и 112 boots ещё не приняты.
 Native candidate/observed startup отдельно проверены. Proposed common hook
 MAJOR PL-H1: extra process и forged classmap; artifacts.py не менялся.
-Live cheap correction по00f, затем independent recheck. LA2 build/startup
+V2provenance исправлен; BS-R1 production controls v3 готов, fresh recheck live.
+CDA-R1/R2 DI detail correction по00j queued; common/Notifications source held.
+LA2 build/startup
 authority отдельной cheap detail задачей по00g; production authority pending.
 Notifications ND-D1 исправляет дешёвая модель, затем отдельный detail recheck.
 Точные commit/pin/push сведения находятся в status.json и текущем checkpoint.

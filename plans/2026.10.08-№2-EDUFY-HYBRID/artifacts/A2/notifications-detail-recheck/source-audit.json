@@ -1,0 +1,4115 @@
+{
+  "status": "source_and_report_consistency_PASS_mechanism_ND_R1_MAJOR_separately",
+  "argv": [
+    "python3",
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-recheck/source-audit.py"
+  ],
+  "exit_code": 0,
+  "check_count": 1011,
+  "checks": [
+    {
+      "id": "Edufy cwd/Gitroot",
+      "pass": true
+    },
+    {
+      "id": "exact detail subject",
+      "pass": true
+    },
+    {
+      "id": "exact author terminal subject",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-1-signature-probe.php",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-1-target-receipt.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-1-target.stderr",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-1-target.stdout",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-2-signature-probe.php",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-2-target-receipt.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-2-target.stderr",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-2-target.stdout",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-3-signature-probe.php",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-3-target-receipt.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-3-target.stderr",
+      "pass": true
+    },
+    {
+      "id": "author artifact attempt-3-target.stdout",
+      "pass": true
+    },
+    {
+      "id": "author artifact audit.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact audit.py",
+      "pass": true
+    },
+    {
+      "id": "author artifact author.py",
+      "pass": true
+    },
+    {
+      "id": "author artifact branch-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact capability-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact case-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact default-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact finalize.py",
+      "pass": true
+    },
+    {
+      "id": "author artifact implementation-envelope.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact method-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact parameter-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact parameter-table.md",
+      "pass": true
+    },
+    {
+      "id": "author artifact preservation-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact preservation.py",
+      "pass": true
+    },
+    {
+      "id": "author artifact run-probes.py",
+      "pass": true
+    },
+    {
+      "id": "author artifact signature-probe.php",
+      "pass": true
+    },
+    {
+      "id": "author artifact source-inventory.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact surface-map.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact target-receipt.json",
+      "pass": true
+    },
+    {
+      "id": "author artifact target.stderr",
+      "pass": true
+    },
+    {
+      "id": "author artifact target.stdout",
+      "pass": true
+    },
+    {
+      "id": "author receipt finite_audit",
+      "pass": true
+    },
+    {
+      "id": "author receipt real_target",
+      "pass": true
+    },
+    {
+      "id": "exact45ownerPHP",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/factories/NotificationFactory.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/factories/NotificationPreferenceFactory.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/resources/event-routing.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Digest/DeterministicJitter.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Digest/DigestWindow.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Notify.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/RecipientSettings.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/ResolveCrisisRecipients.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/ResolvePreferences.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Routing/EventRoutingRegistry.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Contracts/ChannelDriver.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Contracts/NotificationBus.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Contracts/NotificationData.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Contracts/NotificationDeliveryData.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Contracts/NotificationProducer.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Contracts/PreferenceResolver.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Domain/Detectors/CrisisFloorBreachDetector.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Domain/Models/Notification.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Domain/Models/NotificationCategoryRecord.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Domain/Models/NotificationPreference.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Casts/CategoryCast.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Channels/InAppChannelDriver.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/NotificationsServiceProvider.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php",
+      "pass": true
+    },
+    {
+      "id": "current source Modules/Notifications/src/Presentation/Console/SendDigestCommand.php",
+      "pass": true
+    },
+    {
+      "id": "47arguments16signatures",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Categories\\DatabaseCategoryRegistry",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Categories\\DatabaseCategoryRegistry",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P001",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P001",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Categories\\ModuleIdentity",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Categories\\ModuleIdentity",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P002",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P002",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Categories\\RegisterModuleCategories",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Categories\\RegisterModuleCategories",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P003",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P003",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P004",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P004",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Categories\\TrustedNotificationProducer",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Categories\\TrustedNotificationProducer",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P005",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P005",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P006",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P006",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Digest\\DigestJob",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Digest\\DigestJob",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P007",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P007",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P008",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P008",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P009",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P009",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P010",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P010",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P011",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P011",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P012",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P012",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P013",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P013",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P014",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P014",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Notify",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Notify",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P015",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P015",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P016",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P016",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P017",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P017",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P018",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P018",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P019",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P019",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P020",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P020",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P021",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P021",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P022",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P022",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P023",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P023",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\RecipientSettings",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\RecipientSettings",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P024",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P024",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P025",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P025",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P026",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P026",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\ResolveCrisisRecipients",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\ResolveCrisisRecipients",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P027",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P027",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Application\\Routing\\ResolveRecipients",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Application\\Routing\\ResolveRecipients",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P028",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P028",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P029",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P029",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P030",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P030",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P031",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P031",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P032",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P032",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P033",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P033",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P034",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P034",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P035",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P035",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Infrastructure\\Erasure\\NotificationErasureHandler",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Infrastructure\\Erasure\\NotificationErasureHandler",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P036",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P036",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Infrastructure\\Lifecycle\\NotificationRetentionPolicy",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Infrastructure\\Lifecycle\\NotificationRetentionPolicy",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P037",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P037",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P038",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P038",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P039",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P039",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P040",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P040",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P041",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P041",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P042",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P042",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P043",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P043",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Infrastructure\\Policy\\ChannelAllowlist",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Infrastructure\\Policy\\ChannelAllowlist",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P044",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P044",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Infrastructure\\TransferNotifier",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Infrastructure\\TransferNotifier",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P045",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P045",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Presentation\\Console\\RelayNotificationDeliveryIntentsCommand",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Presentation\\Console\\RelayNotificationDeliveryIntentsCommand",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P046",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P046",
+      "pass": true
+    },
+    {
+      "id": "actual signature Notifications\\Presentation\\Console\\SendDigestCommand",
+      "pass": true
+    },
+    {
+      "id": "argument count/order Notifications\\Presentation\\Console\\SendDigestCommand",
+      "pass": true
+    },
+    {
+      "id": "actual argument ND-P047",
+      "pass": true
+    },
+    {
+      "id": "planned argument ND-P047",
+      "pass": true
+    },
+    {
+      "id": "30/22/24/369",
+      "pass": true
+    },
+    {
+      "id": "unique finite cases",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.delivery.send",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.delivery.send",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.delivery.transfer",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.delivery.transfer",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.delivery.parent",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.delivery.parent",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.digest.prepare",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.digest.prepare",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.digest.enqueue",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.digest.enqueue",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.digest.relay",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.digest.relay",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.recipients.resolve",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.recipients.resolve",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.events.route",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.events.route",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.categories.synchronize",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.categories.synchronize",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.recipients.identity",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.recipients.identity",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.recipients.school_audience",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.recipients.school_audience",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.recipients.visibility",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.recipients.visibility",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.recipients.school_membership",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.recipients.school_membership",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.recipients.academy_audience",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.recipients.academy_audience",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.settings.resolve",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.settings.resolve",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.settings.recipient",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.settings.recipient",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.settings.crisis",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.settings.crisis",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.settings.channel",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.settings.channel",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.categories.producer_identity",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.categories.producer_identity",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.events.attest",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.events.attest",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.lifecycle.contexts",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.lifecycle.contexts",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.lifecycle.purge",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.lifecycle.purge",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.lifecycle.erase",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.lifecycle.erase",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.lifecycle.retention",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.lifecycle.retention",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.channels.push",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.channels.push",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.channels.email",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.channels.email",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.channels.sms",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.channels.sms",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.detectors.source_audit",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.detectors.source_audit",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.migrations.execute",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.migrations.execute",
+      "pass": true
+    },
+    {
+      "id": "capability joins notifications.files",
+      "pass": true
+    },
+    {
+      "id": "capability metadata distinction notifications.files",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M01",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M01",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M01",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M01",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M02",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M02",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M02",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M02",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M03",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M03",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M03",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M03",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M04",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M04",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M04",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M04",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M05",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M05",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M05",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M05",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M06",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M06",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M06",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M06",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M07",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M07",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M07",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M07",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M08",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M08",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M08",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M08",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M09",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M09",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M09",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M09",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M10",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M10",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M10",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M10",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M11",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M11",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M11",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M11",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M12",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M12",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M12",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M12",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M13",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M13",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M13",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M13",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M14",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M14",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M14",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M14",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M15",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M15",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M15",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M15",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M16",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M16",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M16",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M16",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M17",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M17",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M17",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M17",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M18",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M18",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M18",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M18",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M19",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M19",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M19",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M19",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M20",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M20",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M20",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M20",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M21",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M21",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M21",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M21",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M22",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M22",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M22",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M22",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M23",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M23",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M23",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M23",
+      "pass": true
+    },
+    {
+      "id": "method args ND-M24",
+      "pass": true
+    },
+    {
+      "id": "method exact first source span ND-M24",
+      "pass": true
+    },
+    {
+      "id": "finite required named inputs ND-M24",
+      "pass": true
+    },
+    {
+      "id": "method local audit joins ND-M24",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M01.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M01.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M01.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M01.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M01.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M02.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M02.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M02.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M02.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M02.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M03.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M03.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M03.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M03.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M03.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M04.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M04.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M04.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M04.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M04.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M05.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M05.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M05.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M05.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M05.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M06.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M06.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M06.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M06.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M06.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M07.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M07.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M07.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M07.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M07.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M08.actual_BoundMethod_bound_defaults",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M08.actual_BoundMethod_contextual_defaults",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M08.actual_BoundMethod_named_dependency",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M08.registered_console_command",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M08.scheduler_command",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M09.actual_BoundMethod_bound_defaults",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M09.actual_BoundMethod_contextual_defaults",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M09.actual_BoundMethod_named_dependency",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M09.registered_console_command",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M09.scheduler_command",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M10.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M10.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M10.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M10.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M10.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M11.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M11.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M11.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M11.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M11.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M12.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M12.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M12.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M12.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M12.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M13.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M13.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M13.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M13.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M13.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M14.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M14.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M14.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M14.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M14.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M15.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M15.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M15.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M15.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M15.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M16.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M16.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M16.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M16.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M16.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M17.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M17.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M17.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M17.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M17.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M18.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M18.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M18.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M18.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M18.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M19.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M19.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M19.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M19.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M19.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M20.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M20.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M20.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M20.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M20.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M21.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M21.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M21.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M21.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M21.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M22.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M22.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M22.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M22.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M22.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M23.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M23.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M23.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M23.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M23.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M24.direct_new_defaults_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M24.build_bound_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M24.build_contextual_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M24.injected_dependencies_then_method",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-M24.BoundMethod_named_arguments",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D01.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D01.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D01.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D02.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D02.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D02.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D03.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D03.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D03.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D04.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D04.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D04.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D05.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D05.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D05.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D06.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D06.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D06.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D07.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D07.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D07.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D08.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D08.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D08.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D09.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D09.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D09.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D10.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D10.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D10.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D11.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D11.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D11.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D12.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D12.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D12.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D13.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D13.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D13.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D14.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D14.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D14.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D15.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D15.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D15.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D16.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D16.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D16.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D17.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D17.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D17.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D18.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D18.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D18.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D19.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D19.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D19.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D20.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D20.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D20.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D21.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D21.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D21.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D22.make_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D22.make_alias_to_exact",
+      "pass": true
+    },
+    {
+      "id": "case named envelope ND-D22.make_contextual_exact",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D01",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D02",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D03",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D04",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D05",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D06",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D07",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D08",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D09",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D10",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D11",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D12",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D13",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D14",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D15",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D16",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D17",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D18",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D19",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D20",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D21",
+      "pass": true
+    },
+    {
+      "id": "default joined finite modes ND-D22",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M01 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M01 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M01 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M02 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M02 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M02 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M03 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M03 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M03 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M04 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M04 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M04 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M05 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M05 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M05 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M06 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M06 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M06 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M07 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M07 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M07 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M08 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M08 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M08 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M09 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M09 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M09 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M10 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M10 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M10 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M11 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M11 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M11 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M12 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M12 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M12 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M13 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M13 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M13 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M14 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M14 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M14 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M15 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M15 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M15 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M16 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M16 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M16 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M17 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M17 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M17 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M18 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M18 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M18 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M19 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M19 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M19 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M20 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M20 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M20 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M21 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M21 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M21 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M22 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M22 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M22 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M23 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M23 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M23 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M24 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M24 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-M24 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.01.up a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.01.up a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.01.up a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.01.down a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.01.down a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.01.down a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.02.up a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.02.up a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.02.up a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.02.down a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.02.down a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.02.down a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.03.up a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.03.up a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.03.up a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.03.down a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.03.down a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.03.down a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.04.up a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.04.up a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.04.up a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.04.down a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.04.down a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.04.down a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.05.up a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.05.up a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.05.up a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.05.down a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.05.down a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.05.down a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.06.up a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.06.up a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.06.up a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.06.down a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.06.down a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.migration.06.down a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.push a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.push a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.push a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.email a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.email a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.email a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.sms a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.sms a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.channel.sms a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.factory.NotificationFactory a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.factory.NotificationFactory a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.factory.NotificationFactory a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.factory.NotificationPreferenceFactory a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.factory.NotificationPreferenceFactory a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-S.factory.NotificationPreferenceFactory a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.user a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.user a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.user a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.user_if_present a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.user_if_present a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.user_if_present a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.club_vetting a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.club_vetting a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.club_vetting a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.crisis a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.crisis a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.crisis a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.billing a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.billing a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.billing a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.school_admin a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.school_admin a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.school_admin a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.enrollment_decision a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.enrollment_decision a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-empty.enrollment_decision a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.student a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.student a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.student a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.lesson a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.lesson a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.lesson a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.assignment a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.assignment a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.parent-pending.assignment a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.user a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.user a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.user a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.user_if_present a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.user_if_present a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.user_if_present a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.billing a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.billing a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.billing a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.school_admin a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.school_admin a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.school_admin a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.enrollment_decision a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.enrollment_decision a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.enrollment_decision a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.student a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.student a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.student a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.lesson a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.lesson a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.lesson a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.assignment a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.assignment a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.assignment a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.club_vetting a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.club_vetting a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.club_vetting a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.crisis a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.crisis a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.resolve-pending.crisis a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.club-gap a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.club-gap a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.club-gap a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.allowlist.not-allowed a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.allowlist.not-allowed a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.allowlist.not-allowed a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.allowlist.crisis-inapp a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.allowlist.crisis-inapp a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.allowlist.crisis-inapp a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.model a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.model a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.model a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.mechanism a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.mechanism a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.mechanism a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.settingKey a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.settingKey a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.settingKey a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.guards a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.guards a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.retention.guards a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.categories.definition a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.categories.definition a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.categories.definition a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.categories.assertEmitter a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.categories.assertEmitter a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.categories.assertEmitter a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.preferences a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.preferences a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.preferences a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.inapp a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.inapp a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.inapp a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.driver-channel a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.driver-channel a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.driver-channel a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.producer-denial a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.producer-denial a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.producer-denial a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.producer-attested a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.producer-attested a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-L.producer-attested a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.catch.relay a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.catch.relay a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.catch.relay a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.catch.digest a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.catch.digest a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.catch.digest a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.erasure-initial a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.erasure-initial a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.erasure-initial a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.01 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.01 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.01 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.02 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.02 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.02 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.03 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.03 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.03 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.04 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.04 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.04 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.05 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.05 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.05 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.06 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.06 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.06 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.07 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.07 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.07 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.08 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.08 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.08 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.09 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.09 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.09 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.10 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.10 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.10 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.11 a1-code",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.11 a1-data",
+      "pass": true
+    },
+    {
+      "id": "historical A1 ids ND-A.foreign-helper.11 a1-registrations",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.01",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.02",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.03",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.04",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.05",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.06",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.07",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.08",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.09",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.10",
+      "pass": true
+    },
+    {
+      "id": "actual helper bytes ND-A.foreign-helper.11",
+      "pass": true
+    },
+    {
+      "id": "11 scanner helper cases",
+      "pass": true
+    },
+    {
+      "id": "12migration2factory3channel1held",
+      "pass": true
+    },
+    {
+      "id": "erasure first delete retained",
+      "pass": true
+    },
+    {
+      "id": "Notify catches pending rethrow specified",
+      "pass": true
+    },
+    {
+      "id": "local category lookup not blanket guarded",
+      "pass": true
+    },
+    {
+      "id": "existing unsupported club preserved",
+      "pass": true
+    },
+    {
+      "id": "held dependencies exact",
+      "pass": true
+    },
+    {
+      "id": "no owner source lease",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Digest/DigestJob.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Notify.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/RecipientSettings.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/ResolveCrisisRecipients.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/NotificationsServiceProvider.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php",
+      "pass": true
+    },
+    {
+      "id": "prospective source hash Modules/Notifications/src/Presentation/Console/SendDigestCommand.php",
+      "pass": true
+    },
+    {
+      "id": "prospective path absent Modules/Notifications/src/Infrastructure/Composition/NotificationsAdmission.php",
+      "pass": true
+    },
+    {
+      "id": "prospective path absent Modules/Notifications/src/Infrastructure/Composition/NotificationsOperations.php",
+      "pass": true
+    },
+    {
+      "id": "contracts23/Kernel49",
+      "pass": true
+    },
+    {
+      "id": "original14negativecases preserved",
+      "pass": true
+    },
+    {
+      "id": "author572/118 explicitly mechanisms",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionDatabaseCategoryRegistry.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionDatabaseCategoryRegistry.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionDatabaseCategoryRegistry.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionModuleIdentity.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionModuleIdentity.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionModuleIdentity.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRegisterModuleCategories.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRegisterModuleCategories.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRegisterModuleCategories.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionTrustedNotificationProducer.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionTrustedNotificationProducer.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionTrustedNotificationProducer.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionDigestJob.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionDigestJob.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionDigestJob.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotify.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotify.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotify.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRecipientSettings.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRecipientSettings.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRecipientSettings.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionResolveCrisisRecipients.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionResolveCrisisRecipients.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionResolveCrisisRecipients.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionResolveRecipients.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionResolveRecipients.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionResolveRecipients.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotificationErasureHandler.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotificationErasureHandler.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotificationErasureHandler.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotificationRetentionPolicy.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotificationRetentionPolicy.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionNotificationRetentionPolicy.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRouteDomainEventListener.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRouteDomainEventListener.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRouteDomainEventListener.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionChannelAllowlist.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionChannelAllowlist.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionChannelAllowlist.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionTransferNotifier.build.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionTransferNotifier.build.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionTransferNotifier.build.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRelayNotificationDeliveryIntentsCommand.BoundMethod.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRelayNotificationDeliveryIntentsCommand.BoundMethod.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionRelayNotificationDeliveryIntentsCommand.BoundMethod.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionSendDigestCommand.BoundMethod.unbound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionSendDigestCommand.BoundMethod.bound",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories NDCorrectionSendDigestCommand.BoundMethod.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories DigestJob.named_real_jitter",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories Notify.named_real_driver_map",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories TransferNotifier.named_real_container",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories SendDigestCommand.named_actual_DigestJob",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D01.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D01.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D01.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D02.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D02.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D02.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D03.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D03.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D03.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D04.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D04.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D04.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D05.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D05.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D05.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D06.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D06.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D06.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D07.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D07.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D07.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D08.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D08.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D08.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D09.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D09.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D09.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D10.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D10.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D10.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D11.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D11.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D11.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D12.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D12.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D12.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D13.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D13.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D13.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D14.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D14.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D14.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D15.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D15.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D15.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D16.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D16.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D16.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D17.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D17.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D17.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D18.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D18.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D18.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D19.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D19.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D19.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D20.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D20.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D20.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D21.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D21.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D21.guard.contextual",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D22.guard.exact",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D22.guard.alias",
+      "pass": true
+    },
+    {
+      "id": "recorded target zero factories ND-D22.guard.contextual",
+      "pass": true
+    }
+  ],
+  "detail_sha256": "74d23695ec6d41d0492ac522f1d15e6ba0b4825da13c6d5f5bada2582e21fecf",
+  "author_terminal_sha256": "b4aa27bfb3aef4feaa55924c60ce5eb0c29e8649f2299642cfd72e471556b32e",
+  "owner_source_sha256": {
+    "Modules/Notifications/database/factories/NotificationFactory.php": "5b18beb1c8606829a1d5d517723d55245551d41b3b1cb0eb8d418dcd707c661b",
+    "Modules/Notifications/database/factories/NotificationPreferenceFactory.php": "104d52c82cd8998dbed9df34334daacfa597b601edf11a417c271f157888ac0f",
+    "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php": "89a7c5f89918343d2640c428bd1f801844b9edbc36b2d0022bf3f3ef6eacd847",
+    "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php": "9c249cf8c8fc8a0680eedaab8e680edfd33e1ff506ff442e961e85a69e2ea3e7",
+    "Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php": "56eb1d57f038ae941f5df6fa03105217a41bf97b15d0bbe5f2dc4d1c75f7c4f1",
+    "Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php": "5d9bbe9a75fb640c34a167454d9a27e485ec5cb683946564672408ccf6370bd0",
+    "Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php": "770cb10c57688ee383a8f32998a3d3f28264e0cd94a387fc2f7d523e38ea6bd3",
+    "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php": "99faedc2752524e72ad29805d3721b8bf98359cb0f39fdb29638f8232d5dd286",
+    "Modules/Notifications/resources/event-routing.php": "19ee8aae0457127942c26edc9890c5434220d17e0fbd38d1d0a3ed98b8ec5107",
+    "Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php": "49e0133d2cc8cba124a14fe5cc095bb29206febd81c783b84bf8c023ddc3f256",
+    "Modules/Notifications/src/Application/Categories/ModuleIdentity.php": "9d14d62e7d3b499b25add9aea0ce1b78a25c9babd7a5554e1cd27067964341ba",
+    "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php": "f827cb587262acaea3b1fc2a9aa04319756fc774c1fc79a48002ffa075785fb3",
+    "Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php": "a6d3df477ac0b97f799534279a428bae494970b9f288f4f312945fc5468f4ce0",
+    "Modules/Notifications/src/Application/Digest/DeterministicJitter.php": "600785c5582791ccfe74f25d983c09c39c786398e2872fccaff64a8bfc1c33f3",
+    "Modules/Notifications/src/Application/Digest/DigestJob.php": "c1625a422e65a5af305cf7a81b630ed867b74294b4e8192ea9abc5b4ed95ed5e",
+    "Modules/Notifications/src/Application/Digest/DigestWindow.php": "1d08f80ecbace37cf63885120e92b32b50f197cb58ac720f0f8e7ac2064e1622",
+    "Modules/Notifications/src/Application/Notify.php": "9f6e4fd06141dadc5513293aa72978e899b3cb59ddece607828d1435585be859",
+    "Modules/Notifications/src/Application/RecipientSettings.php": "1e09e046e470ac56ff02d829d93cbbb6d635a23ec6acd3df14de8e0dabccfeea",
+    "Modules/Notifications/src/Application/ResolveCrisisRecipients.php": "d25fcd360a205783508d706f9e33fcb84c6e65703f21f3559f4f81801ccbcb7d",
+    "Modules/Notifications/src/Application/ResolvePreferences.php": "fbe26f1a6890fd9d04469893eefab87c22defe4071e5368314e6f291e137652e",
+    "Modules/Notifications/src/Application/Routing/EventRoutingRegistry.php": "205e1c2d540a5deefc0f2528306cb70ae6dad5e90f75579922016ebb1fdade67",
+    "Modules/Notifications/src/Application/Routing/ResolveRecipients.php": "5627d0393a35b07181919639405c7f7ba6586e35ce3dc119d21741caff1b3705",
+    "Modules/Notifications/src/Contracts/ChannelDriver.php": "5c1758f5f2160d95f57addddf637023988892f8f3d8e5c2300517605144ef3e1",
+    "Modules/Notifications/src/Contracts/NotificationBus.php": "34d55bf77902909d5b9bc712cc569db23878e6b2bd359a26568a73ede8a31c38",
+    "Modules/Notifications/src/Contracts/NotificationData.php": "9f17d9a12c8a131c6d32b4a0b4274d3ce804c2e5d522446dc58c02d016f789be",
+    "Modules/Notifications/src/Contracts/NotificationDeliveryData.php": "29376edf5b2044d2d1422efb43fe02c7bce22417bdd8a55cfbbafddcaff68e09",
+    "Modules/Notifications/src/Contracts/NotificationProducer.php": "a17587405cf52d682d35224bd8e254ff8a379f80b5272c4c97b99bfa5319816b",
+    "Modules/Notifications/src/Contracts/PreferenceResolver.php": "b7d63a91486b54ea9c8896356255456d55acc0819c67b70cea4e30d1b78b6301",
+    "Modules/Notifications/src/Domain/Detectors/CrisisFloorBreachDetector.php": "7a25887b47adb091b1ffa5d3bbdc3377067275ad512f65ff9557017ea340c06e",
+    "Modules/Notifications/src/Domain/Models/Notification.php": "4f96107927847ea28739526c027f5a109d4a04a61470645ca6a54b9ffd2675a5",
+    "Modules/Notifications/src/Domain/Models/NotificationCategoryRecord.php": "beaf9edc7081348d123fec1b8672814f961c124ed1568b3fe1194de32088dadf",
+    "Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php": "0b251f54f32035a50028ae998e420eebdc79c305e411f25c3d07dfdd4020fbe2",
+    "Modules/Notifications/src/Domain/Models/NotificationPreference.php": "108c444dadf7294f28e200dc385b1db8a84d040235a436143a30293499bd4464",
+    "Modules/Notifications/src/Infrastructure/Casts/CategoryCast.php": "dc029c23ab4af6ea8a2520735714ec7fa42b52696a6e31e358f2c438909f2978",
+    "Modules/Notifications/src/Infrastructure/Channels/InAppChannelDriver.php": "d8f6cd703edc432ded2c8ffaeec3225149d903c8622c8292f1182e14c3cb5b16",
+    "Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php": "4555900ab24fc6bbc5068271db14561a0ef8f62d712d413af69c3b20d3874be2",
+    "Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php": "ae9460836eb01ffd96e90f2e8ef3438946696d7d0c3a15d3dceff75ed589ede3",
+    "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php": "0e05c780983e10d35310583d56b7184a44c6cc6174233ec8a6e0fa25d4c02a3a",
+    "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php": "468f975057845198c092e9143b6e1b66bd973d795e545c85fc198a2cf9162919",
+    "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php": "5a2657ab0acfbf14d15ad2ed3f80df8592dc3dc101d08c99e33d2a88ef974b87",
+    "Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php": "0372bf3f57009c096095b1a78f77c1cae0124e2d1213b8fa44033a37c423c3ed",
+    "Modules/Notifications/src/Infrastructure/TransferNotifier.php": "b472733e8f5b20f248e253dd2d578f77cc58790e053557f1e0e895564467b083",
+    "Modules/Notifications/src/NotificationsServiceProvider.php": "04cca8ad5244164ff98419ec9f866da6bc3968ce2460c87f4c729d83582beba4",
+    "Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php": "beb06e370640dd7370f99d4147b8431b0a15aa5d6553bae2e32da1c469adbc16",
+    "Modules/Notifications/src/Presentation/Console/SendDigestCommand.php": "93ee46890e3aba7e9fc0eed859a920ad9e11de5ee31fa19584b86e5d4f670280"
+  },
+  "coverage": {
+    "capabilities": 30,
+    "defaults": 22,
+    "methods": 24,
+    "parameters": 47,
+    "owner_php": 45,
+    "specified_cases": 369,
+    "author_actual_mechanism_cases": 118,
+    "author_audit_checks": 572,
+    "product_implementation_cases": 0
+  }
+}

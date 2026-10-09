@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "status": "proposed_detail_not_source_authority",
+  "kind": "di_context",
+  "required_common": [
+    "id",
+    "a1_ids",
+    "kind",
+    "processes",
+    "provider",
+    "target",
+    "source",
+    "disposition",
+    "capability",
+    "depends_on"
+  ],
+  "required_new": [
+    "parameter",
+    "selector",
+    "lifetime",
+    "factory",
+    "target_source",
+    "registration_source"
+  ],
+  "selector": "parameter_name",
+  "lifetime": "invocation",
+  "dispositions": [
+    "active",
+    "pending_capability"
+  ],
+  "capability_nonempty": true,
+  "registrar_signature": "RuntimeApplication::registerContextual(string $recordId): void",
+  "registrar_inputs": [
+    "literal record ID only"
+  ],
+  "factory_fields": [
+    "class",
+    "method",
+    "source"
+  ],
+  "factory_signature": "public static method(RuntimeApplication $app): parameter-compatible value",
+  "source_descriptor_fields": [
+    "path",
+    "sha256",
+    "symbol",
+    "start_line",
+    "end_line"
+  ],
+  "pair_uniqueness": [
+    "runtime",
+    "process",
+    "target",
+    "parameter"
+  ],
+  "forbidden": [
+    "raw when/needs/give and addContextualBinding",
+    "FQN contextual selectors",
+    "variadic or SelfBuilding target contexts",
+    "caller closures/objects/config/tagged implementations",
+    "context-target and parameter aliases",
+    "contextual attributes and Bind/BindWhen",
+    "raw static BoundMethod::call release sites",
+    "direct unregistered build(Closure)",
+    "late replacement/removal"
+  ],
+  "control_points": [
+    "resolve",
+    "build",
+    "call",
+    "getContextualConcrete",
+    "findInContextualBindings",
+    "resolveDependencies indexed attribute precheck",
+    "resolveFromAttribute",
+    "fireAfterResolvingAttributeCallbacks",
+    "resolveConcreteFromAttributes"
+  ],
+  "admission_order": [
+    "record/source/provider/role validation",
+    "inert private wrapper registration",
+    "whole map and wrapper identity check",
+    "requireOperation before factory resolution/invocation",
+    "factory invocation",
+    "native PHP parameter type check",
+    "owner method business admission"
+  ],
+  "validation_ids": [
+    "CDA-C01",
+    "CDA-C02",
+    "CDA-C03",
+    "CDA-C04",
+    "CDA-C05",
+    "CDA-C06",
+    "CDA-C07",
+    "CDA-C08"
+  ],
+  "implementation_acceptance_ids": [
+    "CDA-I01",
+    "CDA-I02",
+    "CDA-I03",
+    "CDA-I04",
+    "CDA-I05",
+    "CDA-I06",
+    "CDA-I07",
+    "CDA-I08",
+    "CDA-I09",
+    "CDA-I10",
+    "CDA-I11"
+  ],
+  "prototype_limitations": [
+    "fixture-only provider and availability fields",
+    "no compiler or source-index authority",
+    "strong direct-Closure rejection is not framework-compatible product patch",
+    "raw BoundMethod fixture uses already-declared attribute only"
+  ]
+}

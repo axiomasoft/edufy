@@ -1,0 +1,130 @@
+{
+  "status": "ND-D1_correction_ready_for_fresh_independent_material_recheck",
+  "detail": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail.md",
+  "detail_sha256": "74d23695ec6d41d0492ac522f1d15e6ba0b4825da13c6d5f5bada2582e21fecf",
+  "artifact_directory": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction",
+  "verification": {
+    "finite_audit": {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/audit.py"
+      ],
+      "exit_code": 0,
+      "check_count": 572,
+      "receipt": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/audit.json",
+      "receipt_sha256": "334baeaa05773eafee195565ad776e93d0ee6ff84918b11cf4eb5653e9f9373d"
+    },
+    "real_target": {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/run-probes.py"
+      ],
+      "exit_code": 0,
+      "php_argv": [
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/signature-probe.php"
+      ],
+      "actual_subprocess_argv_exit_isolation": "target-receipt.json/commands",
+      "case_count": 118,
+      "php": "8.5.8",
+      "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+      "runner_sha256": "47ad91f4a30fc1dcd99f1c1b27409259d46d49a03d46bd55f1fcda524cb282fb",
+      "receipt_sha256": "b2bbdb8f3d0ffff842d6002c21f5558dcb01049963eac48016e54a731bd2df71",
+      "cleanup_exit": 0
+    },
+    "python_syntax": {
+      "mechanism": "stdlib ast.parse each five owned .py files, no imports/execution",
+      "script_count": 5,
+      "exit_code": 0
+    },
+    "diff_check": {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-notifications-detail.md",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction"
+      ],
+      "exit_code": 0
+    }
+  },
+  "coverage": {
+    "capabilities": 30,
+    "defaults": 22,
+    "methods": 24,
+    "parameters": 47,
+    "source_php": 45,
+    "required_execution_surface_local_preservation_cases": 369,
+    "actual_target_mechanism_cases": 118,
+    "source_implementation_cases": 0
+  },
+  "implementation_envelope": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/notifications-detail-correction/implementation-envelope.json",
+    "sha256": "5f50e3adf0edff46740aee359c91a05c7db62231d327279a03f530c419fd4a30",
+    "existing_owner_source_paths": 25,
+    "new_owner_source_paths": 2,
+    "fragment_paths": 1,
+    "total_prospective_paths": 28,
+    "current_source_lease": "none"
+  },
+  "dependencies": [
+    {
+      "id": "ND-H1",
+      "owner": "root/B1",
+      "requirement": "Reviewed owner-local consumer registration and event document loader; no such existing API found. events-registry JSON and direct handle are not registration."
+    },
+    {
+      "id": "ND-H2",
+      "owner": "root/A3",
+      "requirement": "Framework migrate admission before DatabaseManager/migrator repository connection, distinct from direct owner migration bodies."
+    },
+    {
+      "id": "ND-H3",
+      "owner": "root/source-v3/native-launch",
+      "requirement": "Accepted process-bound native startup, source index/AST harness and fresh closed Composer owner projection; do not borrow tooling context as process startup authority."
+    },
+    {
+      "id": "ND-H4",
+      "owner": "B5",
+      "requirement": "Existing unsupported club audience for clubs.sessions.materialized, real external drivers and unknown external send outcomes remain explicit gaps."
+    }
+  ],
+  "preserved_original_review_and_negative_artifacts": true,
+  "source_write_commit_push_db_network_provider_boot": false,
+  "all_A2_whole_source_and_B5": "pending",
+  "artifacts_sha256": {
+    "attempt-1-signature-probe.php": "e0fa34aef42fccc417ec93430a4ba114fde2a513e69e1d683def94e5d0708136",
+    "attempt-1-target-receipt.json": "9aef136cfd3247174a4775dada41959034b2e398a2477e3e7bea64c648128676",
+    "attempt-1-target.stderr": "b82f637f94074f66d831b26e3b218bccfb8232967aea845dccb45c55e8b59218",
+    "attempt-1-target.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt-2-signature-probe.php": "51c0131431485d6595e9ae54fdbef4709f44840968f67569a6101cdbe35ac77b",
+    "attempt-2-target-receipt.json": "dfad6955ba0a0b333e9eaf566e8d929ee3e068cc52693ca98360c04367929faa",
+    "attempt-2-target.stderr": "e816ed2af2ff290c19f609f1158342876f6a3ced36467ac66429f2f7f79456e1",
+    "attempt-2-target.stdout": "9260ea35bcf71e31e3699bf66090b982a1818cab7fd18e79c8525887df986916",
+    "attempt-3-signature-probe.php": "dbcb75cc7317ebb881f0f6d11c837ccb36591c7d4b8f7180662aacb8c1de8569",
+    "attempt-3-target-receipt.json": "f8c096f4997b5b74ed8593d0587a7cf4892170872b6e4cb9285d1ae346a56a2d",
+    "attempt-3-target.stderr": "36327920c2f673f7660f3316ea74d872f1640f65ad9caae6ba80dc8140ac9382",
+    "attempt-3-target.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "audit.json": "334baeaa05773eafee195565ad776e93d0ee6ff84918b11cf4eb5653e9f9373d",
+    "audit.py": "e24f2ff8c5e4de56855f482924b6012d475cf7916797a95a760c7c035180c65b",
+    "author.py": "1bb1eacc6bd9ff93d5defb4dadb60a29ea47193d97c590a9a8bd387035e2fe1d",
+    "branch-map.json": "358e4dd8341dc5dc1c7c4a009729f814c8ff639ef3816fd418a2b3acd9a74088",
+    "capability-map.json": "effec2d5394e9732231fe0075af3d987c89d0b5b39835eb51d3b1f2b0878bade",
+    "case-map.json": "a19e51207e6bc0f4c862576670d22ccef96acd890aba3f2470c2cb1caaf4c8eb",
+    "default-map.json": "ad3932b91d3e9b9b3dcbb73a8edd1dbea41de2ae8c5af4b320efa04348940f90",
+    "finalize.py": "955fefdb5ae25d8ed30d067778ff03988910be9dd4f813c45c162d8d99ae1f04",
+    "implementation-envelope.json": "5f50e3adf0edff46740aee359c91a05c7db62231d327279a03f530c419fd4a30",
+    "method-map.json": "5f351f4081d17cffdf27f3dd8b4c4ed9930cad8d008007e70957c08a0051b36e",
+    "parameter-map.json": "9c317e081fa1e96fe784abf1028561b275d9752a70bceb4c20616333bfb21dc7",
+    "parameter-table.md": "94ef48ba0536d2e7449009b42d3702e404b739a75dd2c37b44e43ea0281dc5d2",
+    "preservation-map.json": "d5b2dd1cb273b554a181a4903e438c3a2e3a857782afdf08f8ec3c97814d736a",
+    "preservation.py": "afd6e0e445531ece67fdeda6c8a6759c4c44bf13c086041a2fb0fd90f3d085a3",
+    "run-probes.py": "2d3e844217b40c7ce3dcf9507502a8a4320c372fd1cd4649a3341ffa208e06bd",
+    "signature-probe.php": "47ad91f4a30fc1dcd99f1c1b27409259d46d49a03d46bd55f1fcda524cb282fb",
+    "source-inventory.json": "caa7f47683651f3f35b2e340c323076ad5b8228b3d699568410e238cd0d2a8cf",
+    "surface-map.json": "fa01226ac689200a3956f3b646d48fd38914e3144532971c7732354ebe978fdf",
+    "target-receipt.json": "b2bbdb8f3d0ffff842d6002c21f5558dcb01049963eac48016e54a731bd2df71",
+    "target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target.stdout": "b3a77210f467e751d4f0c1665d67973601d70be0e198ea890dd3a6fac58dadd2"
+  }
+}

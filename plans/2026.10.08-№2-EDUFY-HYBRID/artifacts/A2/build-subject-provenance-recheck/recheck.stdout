@@ -1,0 +1,23 @@
+PASS independent evidence hashes and actual control readback
+PASS independent AST control-flow preservation and raw-before-inspect ordering
+PASS fresh authentic historical candidate replay
+PASS original PL-H1 widened roles
+PASS duplicate roles
+PASS removed role
+PASS role wrong type
+PASS reordered roles
+PASS original PL-H1 forged classmap with receipt self-rehash
+PASS forged root loader payload rejects without candidate PHP effect
+PASS forged closure edge semantics with receipt self-rehash
+PASS forged projected root with receipt self-rehash
+PASS copied subject cannot confer authority
+PASS caller controls cannot confer authority
+PASS fresh current replay redoes all three Composer operations
+PASS schema0 remains rejected by ordinary verify
+PASS MATERIAL validation gap: substituted target image
+PASS MATERIAL validation gap: substituted PHP entrypoint
+PASS MATERIAL validation gap: ambient credential environment
+PASS MATERIAL validation gap: readonly overlay overwrites projection executable
+PASS MATERIAL validation gap: healthcheck reenabled
+PASS escape duplicate overlap missing and symlink inputs reject before tooling
+COMPLETE 22 cases 12 genuine target invocations

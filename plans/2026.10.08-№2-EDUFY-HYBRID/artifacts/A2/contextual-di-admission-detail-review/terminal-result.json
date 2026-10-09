@@ -1,0 +1,165 @@
+{
+  "status": "MAJOR",
+  "findings": [
+    "CDA-R1",
+    "CDA-R2"
+  ],
+  "source_lease": "HELD",
+  "granted_source_paths": [],
+  "detail_sha256": "fc4f41d210323baa1db86521ed3a06eac3dfabf1dbc3505d9d68bd9eb1576aed",
+  "review_sha256": "47644e21e3587f2db00a0d508117242d57dfa321dfc7dd5ffa77ce4b1f4af1f6",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review/run-probe.py"
+      ],
+      "exit_code": 0,
+      "attempt": 1,
+      "case_count": 30,
+      "project": "edufy_hybrid_a2_invocation_0765522febfb",
+      "receipt_location": "retained exact invocation output/config/cleanup logs; first structured receipt overwritten by final run",
+      "cleanup_exit": 0,
+      "post_down_ps_exit": 0,
+      "post_down_ps_stdout": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review/run-probe.py"
+      ],
+      "exit_code": 0,
+      "attempt": 2,
+      "case_count": 30,
+      "new_observation": "current events base-provider Closure resolution",
+      "receipt": "target-receipt.json"
+    },
+    {
+      "argv": [
+        "php",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "request": {
+        "root": "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review",
+        "paths": [
+          "static-fixture.php"
+        ],
+        "mode": "analysis"
+      },
+      "exit_code": 0,
+      "receipt": "scanner-receipt.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-detail-review/audit.py"
+      ],
+      "exit_code": 0,
+      "receipt": "source-audit.json"
+    }
+  ],
+  "discovery_errors": [
+    {
+      "argv": [
+        "rg",
+        "-n",
+        "process_composition_sha256|source_index|source_sha256|composition_sha256",
+        "bootstrap",
+        "app/Runtime",
+        "scripts/hybrid/native-launch.php",
+        "scripts/hybrid/native-launch.py"
+      ],
+      "exit_code": 2,
+      "missing_optional_paths": [
+        "scripts/hybrid/native-launch.php",
+        "scripts/hybrid/native-launch.py"
+      ]
+    },
+    {
+      "argv": [
+        "rg",
+        "-n",
+        "def verify_staged_gate|for role|global|identity|process_composition|BoundMethod",
+        "scripts/hybrid/source-coverage.py",
+        "scripts/hybrid/composition.py",
+        "bootstrap/runtime-preflight.php"
+      ],
+      "exit_code": 2,
+      "missing_optional_paths": [
+        "bootstrap/runtime-preflight.php"
+      ]
+    }
+  ],
+  "cleanup": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_da3ee710131f",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-da3ee710131f/compose.json",
+        "ps",
+        "-a",
+        "-q"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "resources_absent": true
+    }
+  ],
+  "retained_invocation_logs": [
+    {
+      "path": "storage/hybrid/a2-tooling/invocation-0765522febfb",
+      "files": {
+        "compose.json": "c81539a3e1189c43cf357f456a3b18e4ffcd9f2b9ca576910e3f5bfc732e02c9",
+        "output.log": "4ba250c499700b9a50164d52dc240a71b525530133b06bb8a82fe123d2d42bf4",
+        "cleanup.log": "0da6f94413cfa4721acf5442af5bd38f5134ed57409819a99d488bcd3bea1dfd"
+      },
+      "retained": true
+    },
+    {
+      "path": "storage/hybrid/a2-tooling/invocation-da3ee710131f",
+      "files": {
+        "compose.json": "c81539a3e1189c43cf357f456a3b18e4ffcd9f2b9ca576910e3f5bfc732e02c9",
+        "output.log": "a3dc7c6066ac561dcb2f3accfc820f7a7dba60ec03b4be0c61b34036257834fa",
+        "cleanup.log": "577db368be53c7e4da0bb5dccd87e4afb8e6ff689bfc9ffcbd822f4e98ca1653"
+      },
+      "retained": true
+    }
+  ],
+  "task_scratch_empty": true,
+  "original_nine_byte_preserved": true,
+  "source_inputs_unchanged": true,
+  "helper_unchanged": true,
+  "isolation_checked_before_up": true,
+  "product_source_changed": false,
+  "native_boot": false,
+  "db": false,
+  "network": false,
+  "author_implementation_accepted": false,
+  "own_case_count": 30,
+  "case_groups": {
+    "main": 22,
+    "Academy_Government": 6,
+    "named_real": 2
+  },
+  "artifacts": {
+    "cases.json": "4888225bb47d00007b5c6a7cf9c12e4948c2ae454ed333c3670c352a159e4290",
+    "target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target-receipt.json": "57c3668e001df274f821f396a34255705341da62030b65eea3e3eb819620e85c",
+    "source-audit.json": "5dde1467ce9e9c181ff39c8c56590af3dcdd9e0401520eb3ed1cc9999d60ece6",
+    "static-fixture.php": "6deb3fc94363e84944757a946a389b274cf9e12fe8606e2e1ff1f20606f02912",
+    "inputs.json": "d88d202bbc37cc0030031543fd5e437d09d5056f7ac29b3afce245a7a180f37d",
+    "probe.php": "e8e3b4b6ebffa21c0149edc966bbd31426f00bbabb6c5ca6758b41a2ed471fa6",
+    "audit.py": "343a3e1fddfc93101afcaef8b628d914f002b710c6a036748be932a1989a2c65",
+    "run-probe.py": "c99fa78fbee3888d13d386ba243fda7ccb3f7201a6e090c8da4e402a5412bf0b",
+    "scanner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target.stdout": "a3dc7c6066ac561dcb2f3accfc820f7a7dba60ec03b4be0c61b34036257834fa",
+    "scanner.stdout": "64e8dd9d30e4df6925e4252b2fd4243e15a7d9ecac3a86cd20464cceccb26b39",
+    "scanner-receipt.json": "03893c73dc13450dd5d4f2912c381f140cbb4d5d360ae4374cc53945f1c592fa"
+  }
+}

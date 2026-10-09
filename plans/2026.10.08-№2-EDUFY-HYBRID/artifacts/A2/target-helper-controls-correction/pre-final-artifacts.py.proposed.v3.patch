@@ -1,0 +1,394 @@
+--- a/scripts/hybrid/artifacts.py
++++ b/scripts/hybrid/artifacts.py
+@@ -302,51 +302,167 @@
+     return payload
+ 
+ 
+-def target_php(command, writable_root, extra_env=None):
+-    """Run pinned target tooling with an RO checkout and only task output writable."""
++def _target_container(value, container, service, image_config, project, *, created):
++    """Validate actual Docker state, independently of the rendered service."""
++    require(value['Id'] == container and value['Image'] == service['image'], 'Actual tooling ID/image differs')
++    config, host, state = value['Config'], value['HostConfig'], value['State']
++    require(config['Image'] == service['image'] and config['Entrypoint'] == ['php']
++            and config['Cmd'] == service['command'] and value['Path'] == 'php'
++            and value['Args'] == service['command'], 'Actual tooling executable/argv differs')
++    require(config['User'] == service['user'] and config['WorkingDir'] == '/app'
++            and not config.get('Tty') and not config.get('OpenStdin'), 'Actual tooling user/workdir differs')
++    expected_env = dict(item.split('=', 1) for item in image_config['Env'])
++    expected_env.update(service['environment'])
++    actual_env = config['Env']
++    require(len(actual_env) == len(expected_env)
++            and dict(item.split('=', 1) for item in actual_env) == expected_env, 'Actual tooling environment differs')
++    require(config.get('Healthcheck', {}).get('Test') == ['NONE'], 'Actual tooling healthcheck is executable')
++    labels = config.get('Labels', {})
++    require(labels.get('com.docker.compose.project') == project
++            and labels.get('com.docker.compose.service') == 'tooling'
++            and labels.get('com.docker.compose.container-number') == '1'
++            and labels.get('net.edufy.purpose') == 'hybrid-a2-tooling', 'Actual tooling ownership differs')
++    require(host['NetworkMode'] == 'none' and host['ReadonlyRootfs'] is True
++            and not host.get('PortBindings') and not host.get('PublishAllPorts')
++            and not host.get('Privileged'), 'Unsafe actual tooling network/rootfs/ports')
++    for key in ('CapAdd', 'Devices', 'DeviceRequests', 'DeviceCgroupRules', 'VolumesFrom',
++                'Links', 'ExtraHosts', 'GroupAdd', 'SecurityOpt', 'Dns', 'DnsOptions', 'DnsSearch'):
++        require(not host.get(key), 'Unsafe actual tooling host option: ' + key)
++    require(host.get('PidMode', '') == '' and host.get('IpcMode') == 'private'
++            and host.get('UTSMode', '') == '' and host.get('Runtime') == 'runc'
++            and host.get('RestartPolicy', {}).get('Name') == 'no'
++            and not host.get('AutoRemove') and host.get('Tmpfs') == {'/tmp': 'mode=1777'},
++            'Unsafe actual tooling namespaces/restart/tmpfs')
++    want = sorted((m['type'], m['source'], m['target'], bool(m.get('read_only'))) for m in service['volumes'])
++    got = sorted((m['Type'], m['Source'], m['Destination'], not m['RW']) for m in value['Mounts'])
++    require(got == want and all(m.get('Propagation') == 'rprivate' for m in value['Mounts']),
++            'Actual tooling mounts differ')
++    require(set(value['NetworkSettings']['Networks']) == {'none'}
++            and not any(value['NetworkSettings'].get('Ports', {}).values()), 'Actual tooling published network differs')
++    require(not state['Running'] and not state['Paused'] and not state['Restarting']
++            and not state['Dead'] and state['Pid'] == 0, 'Unexpected actual tooling state')
++    if created:
++        require(state['Status'] == 'created' and state['StartedAt'] == '0001-01-01T00:00:00Z'
++                and state['ExitCode'] == 0, 'Tooling executed before validation')
++    else:
++        require(state['Status'] == 'exited' and isinstance(state['ExitCode'], int)
++                and not state.get('Error') and not state['OOMKilled'], 'Tooling did not finish normally')
++
++
++def target_php(command, writable_root, extra_env=None, *, readonly_inputs=()):
++    """Create, authenticate, execute and remove one bounded pinned PHP container."""
+     require(isinstance(command, list) and command and all(isinstance(arg, str) for arg in command), 'PHP argv list required')
+-    extra_env = extra_env or {}
+-    require(all(isinstance(k, str) and isinstance(v, str) for k, v in extra_env.items()), 'String environment required')
++    extra_env = {} if extra_env is None else extra_env
++    require(isinstance(extra_env, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in extra_env.items()),
++            'String environment required')
++    require(set(extra_env) <= {'APP_RUNTIME', 'APP_PROCESS'}, 'Unadmitted tooling environment')
+     output = local(writable_root)
+-    require(output != ROOT and len(output.relative_to(ROOT).parts) >= 3, 'Target tooling needs a bounded task output')
++    require(output.is_dir() and output.is_relative_to(ROOT / 'storage/hybrid')
++            and len(output.relative_to(ROOT / 'storage/hybrid').parts) >= 1, 'Target tooling needs a bounded task output')
++    file_inventory(output)
++    readonly = [local(path) for path in readonly_inputs]
++    require(len(set(readonly)) == len(readonly), 'Duplicate readonly tooling input')
++    for path in readonly:
++        require(path != output and path.is_relative_to(output) and (path.is_file() or path.is_dir()),
++                'Readonly tooling input must be regular and inside owned output')
++        require(not any(path != other and (path.is_relative_to(other) or other.is_relative_to(path)) for other in readonly),
++                'Overlapping readonly tooling inputs')
++        if path.is_dir(): file_inventory(path)
++    recipe = local('docker/compose.hybrid-tooling.yaml')
++    require(digest(recipe.read_bytes()) == '9d6158f06ecec25b34597135257bed2e1f3e0ba90f4b4725796e8d443ec25866',
++            'Fixed tooling recipe differs')
+     control = local('storage/hybrid/a2-tooling', exists=False)
+     control.mkdir(parents=True, exist_ok=True)
++    require(not output.is_relative_to(control) and not control.is_relative_to(output), 'Tooling output/control overlap')
+     invocation = control / ('invocation-' + uuid.uuid4().hex[:12])
+     invocation.mkdir()
++    for name in ('composer-home', 'composer-cache'): (invocation / name).mkdir()
+     target_path = lambda p: '/app/' + local(p).relative_to(ROOT).as_posix()
+     translate = lambda arg: '/app' if arg == str(ROOT) else arg.replace(str(ROOT) + '/', '/app/')
+-    # Compose interpolates JSON string values too; preserve literal PHP/env dollars.
+-    compose_literal = lambda arg: translate(arg).replace('$', '$$')
+-    override = {'services': {'tooling': {
+-        'command': [compose_literal(arg) for arg in command],
+-        'environment': {key: compose_literal(value) for key, value in extra_env.items()},
+-        'volumes': [{'type': 'bind', 'source': str(output), 'target': target_path(output)}]}}}
+-    write_json(invocation / 'compose.json', override)
++    argv = [translate(arg) for arg in command]
++    project = 'edufy_hybrid_a2_' + invocation.name.replace('-', '_')
++    image = 'sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad'
++    service = {'image': image, 'pull_policy': 'never', 'network_mode': 'none',
++        'user': str(os.getuid()) + ':' + str(os.getgid()), 'working_dir': '/app', 'read_only': True,
++        'entrypoint': ['php'], 'command': argv, 'healthcheck': {'disable': True},
++        'labels': {'net.edufy.purpose': 'hybrid-a2-tooling'},
++        'environment': {'APP_ENV': 'testing', 'COMPOSER_DISABLE_NETWORK': '1',
++            'COMPOSER_HOME': '/app/storage/hybrid/a2-tooling/composer-home',
++            'COMPOSER_CACHE_DIR': '/app/storage/hybrid/a2-tooling/composer-cache',
++            **{key: translate(value) for key, value in extra_env.items()}},
++        'volumes': [{'type': 'bind', 'source': str(ROOT), 'target': '/app', 'read_only': True},
++            {'type': 'bind', 'source': str(invocation), 'target': '/app/storage/hybrid/a2-tooling', 'read_only': True},
++            {'type': 'bind', 'source': str(invocation / 'composer-home'), 'target': '/app/storage/hybrid/a2-tooling/composer-home'},
++            {'type': 'bind', 'source': str(invocation / 'composer-cache'), 'target': '/app/storage/hybrid/a2-tooling/composer-cache'},
++            {'type': 'bind', 'source': str(output), 'target': target_path(output)}]
++            + [{'type': 'bind', 'source': str(path), 'target': target_path(path), 'read_only': True} for path in readonly],
++        'tmpfs': ['/tmp:mode=1777']}
++    expected = {'name': project, 'services': {'tooling': service}}
++    # A self-contained authenticated contract avoids re-reading a mutable recipe at create/down.
++    literal = json.loads(json.dumps(expected).replace('$', '$$'))
++    write_json(invocation / 'compose.json', literal)
+     env = {key: value for key, value in os.environ.items() if key in {'PATH', 'HOME', 'DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_CONFIG', 'XDG_RUNTIME_DIR'}}
+-    env.update(EDUFY_A2_UID=str(os.getuid()), EDUFY_A2_GID=str(os.getgid()), EDUFY_A2_OUTPUT=str(invocation))
+-    project = 'edufy_hybrid_a2_' + invocation.name.replace('-', '_')
+-    command = ['docker', 'compose', '-p', project, '-f', str(ROOT / 'docker/compose.hybrid-tooling.yaml'), '-f', str(invocation / 'compose.json')]
+-    config = subprocess.run(command + ['config', '--format', 'json'], env=env, text=True, capture_output=True, check=True)
+-    service = json.loads(config.stdout)['services']['tooling']
+-    require(service['network_mode'] == 'none' and service.get('read_only') is True and not service.get('ports'), 'Unsafe target tooling config')
+-    for mount in service['volumes']:
+-        require(mount['type'] == 'bind', 'Unexpected tooling volume')
+-        local(mount['source'])
+-        require(mount.get('read_only') or mount['source'] in {str(output), str(invocation)}, 'Unbounded writable tooling mount')
++    compose = ['docker', 'compose', '--env-file', '/dev/null', '-p', project, '-f', str(invocation / 'compose.json')]
++    commands = []
++    def run(args, *, check=False):
++        result = subprocess.run(args, env=env, text=True, capture_output=True)
++        commands.append({'argv': args, 'exit': result.returncode, 'stdout_sha256': digest(result.stdout.encode()),
++                         'stderr_sha256': digest(result.stderr.encode())})
++        write_json(invocation / 'commands.json', commands)
++        if check: require(result.returncode == 0, 'Target tooling command failed: ' + result.stderr[-1000:])
++        return result
++    def owned_id():
++        value = run(compose + ['ps', '-a', '-q', 'tooling'], check=True).stdout.strip()
++        require(not value or re.fullmatch('[0-9a-f]{64}', value), 'Expected exactly one owned tooling container')
++        return value
++    def inspect(container, name):
++        value = run(['docker', 'inspect', container], check=True)
++        (invocation / name).write_text(value.stdout)
++        values = json.loads(value.stdout)
++        require(len(values) == 1, 'Expected exactly one actual tooling inspection')
++        return values[0]
++    container = None
++    create_attempted = False
+     try:
+-        result = subprocess.run(command + ['up', '--abort-on-container-exit', '--exit-code-from', 'tooling'], env=env, text=True, capture_output=True)
+-        container = subprocess.run(command + ['ps', '-a', '-q', 'tooling'], env=env, text=True, capture_output=True, check=True).stdout.strip()
+-        require(re.fullmatch('[0-9a-f]{12,64}', container), 'Expected exactly one owned tooling container')
+-        # Direct Docker logs preserve a final unterminated stdout chunk; Compose
+-        # line formatting can drop that chunk even after a successful exit.
+-        logs = subprocess.run(['docker', 'logs', container], env=env, text=True, capture_output=True, check=True)
++        rendered = run(compose + ['config', '--format', 'json', '--no-interpolate'], check=True)
++        (invocation / 'rendered-config.json').write_text(rendered.stdout)
++        require(json.loads(rendered.stdout) == literal, 'Rendered tooling contract differs')
++        image_result = run(['docker', 'image', 'inspect', image], check=True)
++        (invocation / 'image-inspect.json').write_text(image_result.stdout)
++        images = json.loads(image_result.stdout)
++        require(len(images) == 1 and images[0]['Id'] == image, 'Pinned tooling image differs')
++        require(not owned_id(), 'Tooling project is not fresh')
++        create_attempted = True
++        made = run(compose + ['create', '--no-build', '--pull', 'never', 'tooling'])
++        container = owned_id()
++        require(made.returncode == 0 and container, 'Target tooling create failed')
++        before = inspect(container, 'before-inspect.json')
++        _target_container(before, container, service, images[0]['Config'], project, created=True)
++        run(['docker', 'start', '--attach', container])
++        after = inspect(container, 'after-inspect.json')
++        _target_container(after, container, service, images[0]['Config'], project, created=False)
++        require(before['Config'] == after['Config'] and before['Mounts'] == after['Mounts'], 'Tooling configuration changed during execution')
++        logs = run(['docker', 'logs', container], check=True)
+         (invocation / 'output.log').write_text(logs.stdout + logs.stderr)
+-        return subprocess.CompletedProcess(command, result.returncode, logs.stdout, logs.stderr)
++        write_json(invocation / 'execution.json', {'container': container, 'exit': after['State']['ExitCode'], 'pre_start_validated': True})
++        return subprocess.CompletedProcess(compose, after['State']['ExitCode'], logs.stdout, logs.stderr)
+     finally:
+-        cleanup = subprocess.run(command + ['down'], env=env, text=True, capture_output=True)
+-        (invocation / 'cleanup.log').write_text(cleanup.stdout + cleanup.stderr)
+-        require(cleanup.returncode == 0, 'Target tooling cleanup failed; inspect ' + str(invocation))
+-
++        if create_attempted:
++            # Creation can fail after making a container; discover only this exact project.
++            if not container: container = owned_id()
++            cleanup = run(compose + ['down'])
++            (invocation / 'cleanup.log').write_text(cleanup.stdout + cleanup.stderr)
++            if container:
++                absent = run(['docker', 'inspect', container])
++                if absent.returncode == 0:
++                    run(['docker', 'rm', '--force', container], check=True)
++                    absent = run(['docker', 'inspect', container])
++                (invocation / 'absence.log').write_text(absent.stdout + absent.stderr)
++                require(absent.returncode != 0 and ('no such object: ' + container) in absent.stderr.lower(),
++                        'Exact tooling container cleanup absence unproven')
++            require(not owned_id(), 'Owned tooling project cleanup incomplete')
++            write_json(invocation / 'cleanup.json', {'container': container, 'absent': True, 'compose_down_exit': cleanup.returncode})
++            require(cleanup.returncode == 0, 'Target tooling cleanup failed; inspect ' + str(invocation))
+ 
+ def unpack_package(inputs, record, destination):
+     archive = local(inputs / safe_relative(record['archive']))
+@@ -481,7 +597,7 @@
+     return dict(result, status='materialized_source_verified', artifact_sha256=digest((output / 'artifact.json').read_bytes()))
+ 
+ 
+-def verify(output, composer=None, php=None, *, _candidate=False, _closure=False):
++def _verify_build_integrity(output, composer=None, php=None, *, _candidate=False, _inspection=None):
+     receipt = read_json(output / 'artifact.json')
+     require(receipt['schema_version'] == (0 if _candidate else 1), 'Quarantined candidate is not an accepted artifact' if not _candidate else 'Candidate schema required')
+     if _candidate:
+@@ -544,7 +660,7 @@
+         actual = next(p for p in installed['packages'] if p['name'] == package['name'])
+         for key in ['name', 'version', 'require', 'provide', 'replace', 'conflict', 'autoload', 'extra', 'dist', 'source']:
+             require(actual.get(key) == package.get(key), 'Installed projection metadata differs: ' + package['name'] + ':' + key)
+-    inspection = invoke_projection('inspect', output / 'artifact.json', output, composer or shutil.which('composer'), php or 'target')
++    inspection = _inspection if _inspection is not None else invoke_projection('inspect', output / 'artifact.json', output, composer or shutil.which('composer'), php or 'target')
+     for name, path in inspection['classmap'].items():
+         require(path in inventory, 'Classmap targets missing/foreign path: ' + name)
+     for path in inspection['autoload_files']:
+@@ -559,6 +675,12 @@
+         expected_versions.update(package.get('replace', {}))
+     expected_versions.difference_update(inspection['platform_virtuals'])
+     require(set(inspection['installed_versions']) == expected_versions, 'InstalledVersions package/virtual set differs')
++    return receipt, inventory, composition, spec, packages, inspection
++
++
++def verify(output, composer=None, php=None, *, _candidate=False, _closure=False):
++    receipt, inventory, composition, spec, packages, inspection = _verify_build_integrity(
++        output, composer, php, _candidate=_candidate)
+     if not _candidate or _closure:
+         pointer = spec.get('source_edges_coverage')
+         require(isinstance(pointer, dict) and set(pointer) == {'path', 'sha256'}, 'Accepted artifact requires exact source coverage pointer')
+@@ -583,6 +705,159 @@
+     return {'runtime': receipt['runtime'], 'artifact_sha256': digest((output / 'artifact.json').read_bytes()),
+         'files': len(inventory), 'packages': len(packages), 'status': 'quarantined_integrity_only_source_pending' if _candidate else 'materialized_source_verified',
+         'runtime_composition_proof': 'required_separately', 'image_layers_proof': 'D3_pending'}
++
++
++# Proposed extension; composed into artifacts.py in memory by make-patch.py.
++_BUILD_SUBJECT_EPOCH = object()
++_BUILD_SUBJECTS = {}
++_BUILD_REPLAY_ROOT = 'storage/hybrid/build-subject-provenance-correction/replays'
++
++
++def _replay_projection(mode, input_path, output, writable_root, readonly_inputs):
++    result = target_php([str(ROOT / 'scripts/hybrid/composer-projection.php'), '--mode', mode,
++        '--project', str(ROOT), '--input', str(input_path), '--output', str(output),
++        '--composer', '/usr/bin/composer'], writable_root, {}, readonly_inputs=readonly_inputs)
++    require(result.returncode == 0, 'Build provenance Composer replay failed: ' + result.stderr[-1000:])
++    payload = json.loads(next(line for line in reversed(result.stdout.splitlines()) if line.startswith('{')))
++    payload['target_image'] = 'sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad'
++    return payload
++
++
++def verified_build_subject(root, *, php='target'):
++    """Private current-epoch integrity subject; grants no source/launch acceptance."""
++    from types import MappingProxyType
++    require(php == 'target', 'Build provenance requires pinned target tooling')
++    root = local(root)
++    receipt_bytes = (root / 'artifact.json').read_bytes()
++    receipt = json.loads(receipt_bytes)
++    schema = receipt.get('schema_version')
++    require(type(schema) is int and schema in {0, 1}, 'Build subject schema')
++    require(receipt.get('source_gate_state') == ('quarantined' if schema == 0 else 'accepted'), 'Build subject gate state')
++    inventory = file_inventory(root)
++    inventory.pop('artifact.json')
++    require(inventory == receipt['files'], 'Artifact file inventory mismatch (extra, missing or changed file)')
++    rev = revision(receipt['revision'])
++    manifests = {name: document(rev, name) for name in INPUT_MANIFESTS}
++    runtime = receipt['runtime']
++    require(runtime in manifests['artifacts']['profiles'], 'Unknown build runtime')
++    expected = manifests['artifacts']['profiles'][runtime]
++    spec = read_json(root / 'runtime/source.json')
++    require(build_projection('source', spec) == build_projection('source', expected), 'Committed source manifest differs')
++    composition = selected_composition(manifests['composition'], runtime)
++    require(read_json(root / 'runtime/composition.json') == composition, 'Committed process composition differs')
++    profile = next((p for p in manifests['profiles']['profiles'] if p['id'] == runtime), None)
++    require(profile and expected['modules'] == profile['modules'], 'Committed runtime module ownership differs')
++    roles = profile['process_roles']
++    require(isinstance(roles, list) and all(isinstance(role, str) for role in roles)
++        and len(set(roles)) == len(roles) and set(roles) == set(composition['profiles'][runtime]['processes']),
++        'Committed process pair drift')
++    require(receipt.get('allowed_processes') == roles, 'Committed allowed processes differ')
++    require(set(receipt['process_composition_sha256']) == set(roles), 'Process hash role set differs')
++    require(set(receipt['input_manifest_sha256']) == set(INPUT_MANIFESTS), 'Build input manifest keys')
++    for name, value in manifests.items():
++        require(receipt['input_manifest_sha256'][name] == digest(canonical(build_projection(name, value))),
++                'Committed build input manifest differs: ' + name)
++    contracts = {'schema_version': 1, 'contracts': [c for c in contracts_entries(manifests['contracts']) if runtime in c['consumers']]}
++    require(read_json(root / 'runtime/contracts.json') == contracts, 'Committed contract provenance differs')
++    require(receipt['root_lock_sha256'] == digest(committed(rev, 'composer.lock')), 'Committed root lock differs')
++    require((ROOT / 'scripts/hybrid/composer-projection.php').read_bytes() == committed(rev, 'scripts/hybrid/composer-projection.php'),
++            'Committed Composer projection tool differs')
++    source_bytes = {}
++    for source in expected['source_files']:
++        path = str(safe_relative(source['path']))
++        require(path not in source_bytes, 'Duplicate committed source path')
++        data = committed(rev, path)
++        require(digest(data) == source['sha256'] and inventory.get(path) == source['sha256'], 'Committed source bytes differ: ' + path)
++        source_bytes[path] = data
++    packages_doc = read_json(root / 'runtime/packages.json')
++    packages = packages_doc['packages']
++    replay_base = local(_BUILD_REPLAY_ROOT, exists=False)
++    replay_base.mkdir(parents=True, exist_ok=True)
++    work = replay_base / ('replay-' + uuid.uuid4().hex)
++    work.mkdir()
++    try:
++        original = work / 'original'
++        plan_root = work / 'plan'
++        fresh = work / 'build'
++        for directory in (original, plan_root, fresh): directory.mkdir()
++        for filename in ('composer.json', 'composer.lock'):
++            (original / filename).write_bytes(committed(rev, filename))
++        classmap = [s['path'] for s in expected['source_files'] if s['path'].endswith('.php')
++            and s['kind'] in {'owner', 'technical', 'contract'} and not s['path'].startswith(('bootstrap/', 'config/'))]
++        recipe = {'runtime': runtime, 'revision': rev,
++            'lock': (original / 'composer.lock').relative_to(ROOT).as_posix(),
++            'composer_json': (original / 'composer.json').relative_to(ROOT).as_posix(),
++            'roots': expected['package_roots'], 'satisfiers': expected['satisfiers'], 'autoload': {'classmap': classmap},
++            'suffix': digest(canonical({'runtime': runtime, 'revision': rev, 'spec': build_projection('source', expected)}))[:32]}
++        write_json(original / 'input.json', recipe)
++        plan = _replay_projection('plan', original / 'input.json', plan_root, work, [original])
++        selected = {p['name']: p for p in plan['packages']}
++        require(set(packages) == set(selected), 'Fresh Composer package closure differs')
++        require(packages_doc.get('edges') == plan['edges'], 'Fresh Composer dependency edges differ')
++        for filename in ('composer.json', 'composer.lock'):
++            require((root / filename).read_bytes() == (plan_root / filename).read_bytes(), 'Fresh projected ' + filename + ' differs')
++            shutil.copyfile(plan_root / filename, fresh / filename)
++        for path, data in source_bytes.items():
++            target = fresh / path
++            target.parent.mkdir(parents=True, exist_ok=True)
++            target.write_bytes(data)
++        package_catalog = {p['composer_name']: p for p in manifests['packages']['packages'] if p['availability'] == 'installed'}
++        readonly = [fresh / path for path in source_bytes] + [fresh / 'composer.json', fresh / 'composer.lock', plan_root]
++        for name, record in selected.items():
++            require(runtime in package_catalog[name]['consumer_profiles'], 'Package not admitted for runtime: ' + name)
++            pin = manifests['artifacts']['package_inputs']['packages'][name]
++            require(packages[name]['record_sha256'] == digest(canonical(record))
++                and {key: packages[name][key] for key in ('record_sha256', 'tree_sha256')} == pin,
++                'Committed package provenance differs: ' + name)
++            package_root = local(root / 'vendor' / name)
++            require(tree_sha256(package_root) == pin['tree_sha256'], 'Committed package bytes differ: ' + name)
++            require(file_inventory(package_root) == packages[name]['files'], 'Package file inventory differs: ' + name)
++            destination = fresh / 'vendor' / name
++            shutil.copytree(package_root, destination)
++            require(tree_sha256(destination) == pin['tree_sha256'], 'Copied immutable package bytes differ: ' + name)
++            readonly.append(destination)
++        # Composer scans files only; fresh locked bytes are mounted RO. No candidate generated PHP is loaded.
++        immutable_files = file_inventory(fresh)
++        tooling = _replay_projection('finalize', plan_root / 'projection.json', fresh, work, readonly)
++        require(receipt['toolchain'] == tooling, 'Fresh Composer toolchain differs')
++        generated = lambda inv: {p: h for p, h in inv.items() if p == 'vendor/autoload.php' or p.startswith('vendor/composer/')}
++        fresh_inventory = file_inventory(fresh)
++        require(all(fresh_inventory.get(path) == value for path, value in immutable_files.items()),
++                'Immutable Composer input changed during replay')
++        fresh_generated = generated(fresh_inventory)
++        require(generated(inventory) == fresh_generated, 'Fresh Composer generated bytes differ')
++        # Inspection loads only trusted freshly generated metadata, after the raw equality check.
++        inspection = _replay_projection('inspect', original / 'input.json', fresh, work, [fresh, original])
++        checked = _verify_build_integrity(root, None, php, _candidate=schema == 0, _inspection=inspection)
++        require(checked[1] == inventory and (root / 'artifact.json').read_bytes() == receipt_bytes,
++                'Build changed during provenance replay')
++        final_inventory = file_inventory(root)
++        final_inventory.pop('artifact.json')
++        require(final_inventory == inventory, 'Build changed during provenance replay')
++        data = canonical({'revision': rev, 'runtime': runtime, 'allowed_processes': roles,
++            'source_manifest_sha256': receipt['source_sha256'], 'root_lock_sha256': receipt['root_lock_sha256'],
++            'projected_lock_sha256': receipt['projected_lock_sha256'], 'projected_root_sha256': inventory['composer.json'],
++            'packages_sha256': receipt['packages_sha256'], 'edges_sha256': digest(canonical(plan['edges'])),
++            'autoload_sha256': digest(canonical(fresh_generated)), 'toolchain_sha256': digest(canonical(tooling)),
++            'process_composition_sha256': receipt['process_composition_sha256'],
++            'classmap_sha256': digest(canonical(inspection['classmap'])), 'inventory_sha256': digest(canonical(inventory)),
++            'artifact_sha256': digest(receipt_bytes)})
++        subject = MappingProxyType({'root': root, 'data': data, 'classmap': canonical(inspection['classmap']),
++            'inventory': canonical(inventory), 'allowed_processes': canonical(roles), 'epoch': _BUILD_SUBJECT_EPOCH})
++        _BUILD_SUBJECTS[id(subject)] = subject
++        return subject
++    finally:
++        shutil.rmtree(work)
++
++
++def assert_current_build_subject(subject, *, php='target'):
++    require(_BUILD_SUBJECTS.get(id(subject)) is subject and subject['epoch'] is _BUILD_SUBJECT_EPOCH,
++            'Foreign or stale build subject')
++    current = verified_build_subject(subject['root'], php=php)
++    require(current['data'] == subject['data'] and current['classmap'] == subject['classmap']
++        and current['inventory'] == subject['inventory'] and current['allowed_processes'] == subject['allowed_processes'],
++        'Current build subject differs')
++    return current
+ 
+ 
+ def promote(output, coverage_path, proof_inputs_path, composer=None, php='target'):

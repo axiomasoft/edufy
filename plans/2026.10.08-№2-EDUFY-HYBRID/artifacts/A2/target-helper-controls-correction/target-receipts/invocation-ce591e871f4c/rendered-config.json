@@ -1,0 +1,79 @@
+{
+  "name": "edufy_hybrid_a2_invocation_ce591e871f4c",
+  "services": {
+    "tooling": {
+      "command": [
+        "/app/scripts/hybrid/composer-projection.php",
+        "--mode",
+        "plan",
+        "--project",
+        "/app",
+        "--input",
+        "/app/storage/hybrid/target-helper-controls-correction/replays/replay-273441bc4a7a42a39ca9cd31c248ebd4/original/input.json",
+        "--output",
+        "/app/storage/hybrid/target-helper-controls-correction/replays/replay-273441bc4a7a42a39ca9cd31c248ebd4/plan",
+        "--composer",
+        "/usr/bin/composer"
+      ],
+      "entrypoint": [
+        "php"
+      ],
+      "environment": {
+        "APP_ENV": "testing",
+        "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+        "COMPOSER_DISABLE_NETWORK": "1",
+        "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+      },
+      "healthcheck": {
+        "disable": true
+      },
+      "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "labels": {
+        "net.edufy.purpose": "hybrid-a2-tooling"
+      },
+      "network_mode": "none",
+      "pull_policy": "never",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:mode=1777"
+      ],
+      "user": "1000:1000",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy",
+          "target": "/app",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/target-helper-controls-correction/tooling/invocation-ce591e871f4c",
+          "target": "/app/storage/hybrid/a2-tooling",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/target-helper-controls-correction/tooling/invocation-ce591e871f4c/composer-home",
+          "target": "/app/storage/hybrid/a2-tooling/composer-home",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/target-helper-controls-correction/tooling/invocation-ce591e871f4c/composer-cache",
+          "target": "/app/storage/hybrid/a2-tooling/composer-cache",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/target-helper-controls-correction/replays/replay-273441bc4a7a42a39ca9cd31c248ebd4",
+          "target": "/app/storage/hybrid/target-helper-controls-correction/replays/replay-273441bc4a7a42a39ca9cd31c248ebd4",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/target-helper-controls-correction/replays/replay-273441bc4a7a42a39ca9cd31c248ebd4/original",
+          "target": "/app/storage/hybrid/target-helper-controls-correction/replays/replay-273441bc4a7a42a39ca9cd31c248ebd4/original",
+          "type": "bind"
+        }
+      ],
+      "working_dir": "/app"
+    }
+  }
+}
