@@ -7,11 +7,11 @@ namespace Clubs\Domain\Models;
 use Carbon\CarbonImmutable;
 use Clubs\Database\Factories\ClubAttendanceFactory;
 use Clubs\Domain\Enums\ClubAttendanceStatus;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

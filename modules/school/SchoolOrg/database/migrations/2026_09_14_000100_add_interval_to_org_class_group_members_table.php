@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 
 return new class extends Migration

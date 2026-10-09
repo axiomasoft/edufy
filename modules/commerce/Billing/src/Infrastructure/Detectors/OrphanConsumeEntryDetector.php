@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Detectors;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class OrphanConsumeEntryDetector
 {
@@ -17,7 +18,8 @@ final readonly class OrphanConsumeEntryDetector
     {
         $taskMorph = self::AI_TASK_REFERENCE_TYPE;
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds');
+
         return ModelSnapshot::stringList(DB::table('bil_credit_entries as entry')
             ->where('entry.entry_type', 'consume')
             ->where('entry.reference_type', $taskMorph)

@@ -7,6 +7,7 @@ namespace AiCore\Application\Registry;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\Enums\AgentAutonomy;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 
 final class AgentRegistryImpl implements AgentRegistry
@@ -49,6 +50,6 @@ final class AgentRegistryImpl implements AgentRegistry
 
     public function effectiveAutonomy(string $code, string $schoolId): AgentAutonomy
     {
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->autonomy, \AiCore\Application\Registry\ResolveEffectiveAutonomy::class)->resolve(definition: $this->get(code: $code), schoolId: $schoolId);
+        return OwnerAdmission::resolve($this->autonomy, ResolveEffectiveAutonomy::class)->resolve(definition: $this->get(code: $code), schoolId: $schoolId);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Interactive;
 
 use AiCore\Domain\Models\AiCrisisEvent;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use Illuminate\Support\Collection;
 
@@ -19,12 +20,12 @@ final readonly class ReadCrisisEvent
         string $eventId,
         ?string $basis = null,
     ): ?AiCrisisEvent {
-        $event = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \AiCore\Infrastructure\Crisis\CrisisAuditReader::class)->readEvent(
+        $event = OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->readEvent(
             actorId: $actorId,
             actorRole: $actorRole,
             schoolId: $schoolId,
             eventId: $eventId,
-            read: fn (): ?AiCrisisEvent => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \AiCore\Infrastructure\Crisis\CrisisAuditReader::class)->find(eventId: $eventId),
+            read: fn (): ?AiCrisisEvent => OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->find(eventId: $eventId),
             basis: $basis,
         );
 
@@ -38,13 +39,13 @@ final readonly class ReadCrisisEvent
         string $eventId,
         ?string $basis = null,
     ): ?string {
-        $fragment = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \AiCore\Infrastructure\Crisis\CrisisAuditReader::class)->readFragment(
+        $fragment = OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->readFragment(
             actorId: $actorId,
             actorRole: $actorRole,
             schoolId: $schoolId,
             eventId: $eventId,
             read: function () use ($eventId): ?string {
-                $event = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \AiCore\Infrastructure\Crisis\CrisisAuditReader::class)->find(eventId: $eventId);
+                $event = OwnerAdmission::resolve($this->audit, CrisisAuditReader::class)->find(eventId: $eventId);
 
                 return $event?->transcript_fragment;
             },
@@ -57,7 +58,7 @@ final readonly class ReadCrisisEvent
     /** @return Collection<int, AiCrisisEvent> */
     public function readReviewQueue(string $actorId, string $actorRole, string $schoolId, int $limit = 100): Collection
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.readcrisisevent.readReviewQueue');
+        OwnerAdmission::require('ai.application.interactive.readcrisisevent.readReviewQueue');
         $ids = AiCrisisEvent::query()
             ->whereNull('reviewed_at')
             ->orderBy('detected_at')

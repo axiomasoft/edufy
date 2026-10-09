@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Identity\Domain\Models;
 
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

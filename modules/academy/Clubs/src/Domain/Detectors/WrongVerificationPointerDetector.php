@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Detectors;
 
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\DB;
 
 final readonly class WrongVerificationPointerDetector
 {

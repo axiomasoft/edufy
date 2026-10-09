@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Detectors;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class AccountBalanceMismatchDetector
 {
     /** @return list<string> */
     public function accountIds(): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds');
+
         return ModelSnapshot::stringList(DB::table('bil_credit_accounts as account')
             ->whereExists(function (Builder $query): void {
                 $query->select(DB::raw('1'))

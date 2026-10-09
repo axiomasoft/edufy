@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Audit\AuditRepository;
 use Platform\Infrastructure\StateMachine\NamedStateMachine;
 use Platform\Infrastructure\Tenancy\TenantSchoolColumnMetadataCache;
-use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

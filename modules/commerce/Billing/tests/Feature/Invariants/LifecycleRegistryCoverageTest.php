@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
+use Billing\Application\Ports\Platform\DataLifecycleRegistry;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Billing\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 
 require_once __DIR__.'/support.php';

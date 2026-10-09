@@ -9,6 +9,7 @@ use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Domain\Voice\VoiceDriverNotConfigured;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class VoiceDriverManager implements VoiceSessionPort
 {
@@ -38,7 +39,7 @@ final readonly class VoiceDriverManager implements VoiceSessionPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \AiCore\Infrastructure\Voice\FakeVoiceSessionDriver::class),
+            'fake' => OwnerAdmission::resolve($this->fake, FakeVoiceSessionDriver::class),
             '' => throw new VoiceDriverNotConfigured($this->emptyDriverMessage()),
             default => throw new VoiceDriverNotConfigured("Голосовой драйвер [{$driverName}] не зарегистрирован."),
         };

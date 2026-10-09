@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Showcase\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Showcase\Database\Factories\SiteFactory;
 
 /**

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Platform\Database\Factories;
 
 use DateTimeImmutable;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Collection;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Collection;
 use Platform\Domain\Models\AuditLog;
 
 /** @extends Factory<AuditLog> */

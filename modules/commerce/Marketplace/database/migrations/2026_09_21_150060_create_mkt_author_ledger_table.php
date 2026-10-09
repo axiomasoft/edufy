@@ -10,12 +10,13 @@ use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('author_profile_id')->constrained(table: (new MktAuthorProfile)->getTable())->restrictOnDelete();
@@ -46,7 +47,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

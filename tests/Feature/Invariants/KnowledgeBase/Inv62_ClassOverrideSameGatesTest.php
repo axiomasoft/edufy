@@ -9,10 +9,10 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutLegalApprovalDetector;
 use Contingent\Contracts\PrescreenPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

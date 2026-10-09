@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
-use Illuminate\Support\Facades\DB;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Inv. 41 partial until P9: credit_entry_id column and bil_credit_entries do not exist yet.
@@ -19,7 +20,8 @@ final readonly class PartialConsumeLedgerDetector
      */
     public function taskIds(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds');
+        OwnerAdmission::require('ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds');
+
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->whereIn('status', AiTaskDetectorSupport::TERMINAL_FAILURE_STATUSES)
             ->where('credits_cost', '>', 0)

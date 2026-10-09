@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Messenger\Domain\Models\ChannelMeta;
 use Moderation\Domain\Models\Report;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Isolation\CommunicationsPerimeterModelList;
 use Social\Domain\Models\PostMeta;
 

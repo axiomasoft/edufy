@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Domain\Market\Actions\SendListingToModeration;
@@ -10,7 +11,6 @@ use Marketplace\Domain\Market\Actions\SuspendAuthor;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Models\MktListing;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/market-helpers.php';
 

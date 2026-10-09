@@ -7,13 +7,13 @@ namespace Contingent\Domain\Models;
 use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StudentEnrollmentFactory;
 use Contingent\Domain\Enums\ClassEnrollmentLeftReason;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string|null $entry_order_id

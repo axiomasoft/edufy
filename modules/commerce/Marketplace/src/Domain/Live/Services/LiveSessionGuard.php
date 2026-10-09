@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Live\Services;
 
-use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use LogicException;
+use Marketplace\Application\Ports\Identity\StudentAgeReader;
+use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Services\LivePurchaseConsentGate;
-use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class LiveSessionGuard
 {
@@ -24,19 +25,19 @@ final readonly class LiveSessionGuard
 
     public function assertCanStart(MktLiveSession $session): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.livesessionguard.assertCanStart');
-        if (! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->standing, \Marketplace\Contracts\AuthorStanding::class)->isVerified(authorProfileId: $session->author_profile_id)) {
+        OwnerAdmission::require('commerce.domain.live.services.livesessionguard.assertCanStart');
+        if (! OwnerAdmission::resolve($this->standing, AuthorStanding::class)->isVerified(authorProfileId: $session->author_profile_id)) {
             throw new LogicException('Author profile is not verified.');
         }
 
         $authorUserId = MktAuthorProfile::query()->whereKey($session->author_profile_id)->value('user_id');
-        if (! is_string($authorUserId) || \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->sanctions, TeachingSanctionLookup::class)->hasBlockingSanction(userId: $authorUserId)) {
+        if (! is_string($authorUserId) || OwnerAdmission::resolve($this->sanctions, TeachingSanctionLookup::class)->hasBlockingSanction(userId: $authorUserId)) {
             throw new LogicException('Author has an active teaching sanction.');
         }
 
-        $studentIds = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->participants, \Marketplace\Domain\Live\Services\LiveParticipantResolver::class)->studentIdsForListing(listingId: $session->listing_id);
+        $studentIds = OwnerAdmission::resolve($this->participants, LiveParticipantResolver::class)->studentIdsForListing(listingId: $session->listing_id);
         foreach ($studentIds as $studentId) {
-            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consent, \Marketplace\Domain\Market\Services\LivePurchaseConsentGate::class)->allows(listingKind: 'live', listingId: $session->listing_id, studentId: $studentId) === false) {
+            if (OwnerAdmission::resolve($this->consent, LivePurchaseConsentGate::class)->allows(listingKind: 'live', listingId: $session->listing_id, studentId: $studentId) === false) {
                 throw new LogicException('Live participation consent is missing for a participant.');
             }
         }
@@ -60,9 +61,9 @@ final readonly class LiveSessionGuard
 
     public function requiresRecording(string $listingId): bool
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.livesessionguard.requiresRecording');
-        foreach (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->participants, \Marketplace\Domain\Live\Services\LiveParticipantResolver::class)->studentIdsForListing(listingId: $listingId) as $studentId) {
-            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \Marketplace\Application\Ports\Identity\StudentAgeReader::class)->isMinor(studentId: $studentId) === true) {
+        OwnerAdmission::require('commerce.domain.live.services.livesessionguard.requiresRecording');
+        foreach (OwnerAdmission::resolve($this->participants, LiveParticipantResolver::class)->studentIdsForListing(listingId: $listingId) as $studentId) {
+            if (OwnerAdmission::resolve($this->ages, StudentAgeReader::class)->isMinor(studentId: $studentId) === true) {
                 return true;
             }
         }

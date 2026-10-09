@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Machines;
 
+use Edufy\Kernel\StateMachine\NamedTransition;
 use Marketplace\Domain\Market\Actions\PublishListing;
 use Marketplace\Domain\Market\Actions\RelistListing;
 use Marketplace\Domain\Market\Actions\RemoveListing;
@@ -11,7 +12,6 @@ use Marketplace\Domain\Market\Actions\SendListingToModeration;
 use Marketplace\Domain\Market\Actions\WithdrawListing;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
 use Marketplace\Domain\Market\Services\ListingPublicationGuard;
-use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class ListingMachine
 {

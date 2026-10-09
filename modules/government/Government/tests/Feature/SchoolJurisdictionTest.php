@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 

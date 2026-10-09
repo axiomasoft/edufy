@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Arch;
 
+use Edufy\Kernel\Support\ModulePath;
 use Files\Contracts\AttachFile;
 use Files\Contracts\FileData;
 use Files\Contracts\Hold;
@@ -33,7 +34,7 @@ final class FoundationContractsSurfaceTest extends TestCase
     {
         $leaks = [];
         foreach (self::FOUNDATION_MODULES as $module) {
-            foreach (File::allFiles(\Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module}/src/Contracts")) as $file) {
+            foreach (File::allFiles(ModulePath::resolve(base_path(), "{$module}/src/Contracts")) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }

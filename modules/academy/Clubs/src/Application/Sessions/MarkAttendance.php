@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Sessions;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubAttendanceWriter;
 use Clubs\Domain\Enums\ClubAttendanceStatus;
 use Clubs\Domain\Events\ClubAttendanceRecorded;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubSession;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Policies\ClubAttendancePolicy;
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class MarkAttendance implements ClubAttendanceWriter
 {

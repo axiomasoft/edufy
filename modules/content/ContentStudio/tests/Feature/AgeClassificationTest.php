@@ -9,13 +9,13 @@ use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Audit\AuditKey;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
 
 require_once __DIR__.'/support/PublicationSupport.php';
 

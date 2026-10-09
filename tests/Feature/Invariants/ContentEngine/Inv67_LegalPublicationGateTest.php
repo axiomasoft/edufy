@@ -12,9 +12,9 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Detectors\PublishedContentWithoutLegalApprovalDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -23,10 +24,10 @@ final readonly class ContentEvents
      */
     public function publish(string $class, array $payload, ?string $actorId): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentevents.publish');
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new $class(
-            tenant: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+        OwnerAdmission::require('content.application.content.pipeline.contentevents.publish');
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new $class(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
             payload: $payload,
             actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId],
         ));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Content\Publication;
 
 use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublishModule
 {
@@ -16,15 +17,15 @@ final readonly class PublishModule
     /** @param array<string, mixed> $payload */
     public function execute(string $moduleId, ?string $actorId = null, array $payload = []): PublicationReport
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->reset();
+        OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->reset();
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(
+        OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(
             edge: 'module.publish',
             moduleId: $moduleId,
             actorId: $actorId,
             payload: $payload,
         );
 
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->report;
+        return OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->report;
     }
 }

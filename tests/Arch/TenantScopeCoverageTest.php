@@ -1,5 +1,6 @@
 <?php
 
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Illuminate\Database\Eloquent\Model;
@@ -8,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\NotificationPreference;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 
 uses(RefreshDatabase::class);
 

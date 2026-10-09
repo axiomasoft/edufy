@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolEvent;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;

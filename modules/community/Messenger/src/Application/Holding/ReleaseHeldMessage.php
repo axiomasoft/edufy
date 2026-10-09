@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Holding;
 
+use Edufy\Kernel\Support\ModelSnapshot;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Domain\Models\HeldMessage;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ReleaseHeldMessage
 {
@@ -16,7 +17,7 @@ final readonly class ReleaseHeldMessage
 
     public function execute(HeldMessage $held): HeldMessage
     {
-        $messageRef = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->gate, \Messenger\Application\Gate\MessengerGate::class)->send(
+        $messageRef = OwnerAdmission::resolve($this->gate, MessengerGate::class)->send(
             channelRef: new MessengerChannelRef(ref: $held->chatom_channel_ref),
             senderId: $held->sender_id,
             body: $held->body,
@@ -24,7 +25,7 @@ final readonly class ReleaseHeldMessage
             clientMessageId: $held->client_message_id,
         );
 
-        return \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \Messenger\Infrastructure\Persistence\HeldMessageStoreRepository::class)->markReleased(held: $held, releasedMessageRef: $messageRef->ref);
+        return OwnerAdmission::resolve($this->store, HeldMessageStoreRepository::class)->markReleased(held: $held, releasedMessageRef: $messageRef->ref);
     }
 
     /**

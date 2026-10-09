@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Machines;
 
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 use Marketplace\Domain\Market\Actions\ConfirmPurchasePayment;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
 use Marketplace\Domain\Market\Actions\RefundPurchase;
@@ -11,8 +13,6 @@ use Marketplace\Domain\Market\Actions\RevokePurchaseAccess;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
-use Edufy\Kernel\StateMachine\NamedCreationTransition;
-use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class PurchaseMachine
 {

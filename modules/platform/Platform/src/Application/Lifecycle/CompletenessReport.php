@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Application\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasurePortResult;
-use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final readonly class CompletenessReport
 {

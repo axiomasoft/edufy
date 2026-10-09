@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Platform\Domain\Models\AuditLog;
-use SchoolOrg\Domain\Models\School;
 use Platform\Tests\Feature\Fixtures\SchoolRecord;
+use SchoolOrg\Domain\Models\School;
 
 beforeEach(function (): void {
     Schema::create('fixture_school_records', function (Blueprint $table): void {

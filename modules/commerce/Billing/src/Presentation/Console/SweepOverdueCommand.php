@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Application\Invoices\SweepOverdueInvoices;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Console\Command;
 
 final class SweepOverdueCommand extends Command
@@ -15,8 +16,8 @@ final class SweepOverdueCommand extends Command
 
     public function handle(SweepOverdueInvoices|false|null $sweep = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.sweepoverduecommand');
-        $sweep = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($sweep, \Billing\Application\Invoices\SweepOverdueInvoices::class);
+        OwnerAdmission::require('commerce.console.sweepoverduecommand');
+        $sweep = OwnerAdmission::resolve($sweep, SweepOverdueInvoices::class);
         $count = $sweep->execute();
         $this->info("Marked {$count} invoice(s) as overdue.");
 

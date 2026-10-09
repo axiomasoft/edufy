@@ -8,12 +8,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Marketplace\Domain\Market\Enums\MktAuthorTaxStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->string('tax_status', 20)->nullable()->after('payout_details');
             $table->timestampTz('tax_status_verified_at')->nullable()->after('tax_status');
@@ -25,7 +26,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->dropColumn(['tax_status', 'tax_status_verified_at']);
         });

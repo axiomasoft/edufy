@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Detectors;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class DuplicatePlanGrantDetector
 {
     /** @return list<string> */
     public function entryIds(): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds');
+
         return ModelSnapshot::stringList(DB::table('bil_credit_entries')
             ->select('id')
             ->where('entry_type', 'plan_grant')

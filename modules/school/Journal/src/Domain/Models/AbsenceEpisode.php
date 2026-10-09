@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Journal\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,8 +16,6 @@ use Journal\Database\Factories\AbsenceEpisodeFactory;
 use Journal\Domain\Enums\AbsenceEpisodeStatus;
 use Journal\Domain\Enums\AbsenceExcuseKind;
 use Journal\Domain\Enums\AbsenceReason;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

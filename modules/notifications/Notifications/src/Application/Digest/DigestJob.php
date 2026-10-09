@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Digest;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use DateTimeImmutable;
-use Notifications\Application\Ports\Identity\AccountReader;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Notifications\Application\Ports\Identity\AccountReader;
+use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class DigestJob
 {
@@ -37,12 +37,12 @@ final readonly class DigestJob
     {
         NotificationsAdmission::require('notifications.digest.prepare');
         $count = 0;
-        foreach (NotificationsAdmission::resolve($this->schools, \Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
-            $delivered = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+        foreach (NotificationsAdmission::resolve($this->schools, LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
+            $delivered = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
             $count += $delivered;
         }
 
-        $platform = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+        $platform = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
 
         return $count + $platform;
     }
@@ -59,13 +59,13 @@ final readonly class DigestJob
             }
             /** @var list<string> $userIds */
             $userIds = $query->distinct()->orderBy('notifiable_id')->limit(100)->pluck('notifiable_id')->all();
-            foreach (NotificationsAdmission::resolve($this->accounts, \Notifications\Application\Ports\Identity\AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $userId) {
+            foreach (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $userId) {
                 try {
                     $count += $this->deliverForUser(userId: $userId, now: $now) ? 1 : 0;
                 } catch (\Throwable $exception) {
-                if ($exception instanceof \Edufy\Runtime\CapabilityUnavailable) {
-                    throw $exception;
-                }
+                    if ($exception instanceof CapabilityUnavailable) {
+                        throw $exception;
+                    }
                     Log::warning('Не удалось подготовить digest; продолжить остальных адресатов.', ['recipient_id' => $userId, 'exception' => $exception::class]);
                 }
             }
@@ -77,19 +77,19 @@ final readonly class DigestJob
 
     private function deliverForUser(string $userId, DateTimeImmutable $now): bool
     {
-        if (NotificationsAdmission::resolve($this->recipientSettings, \Notifications\Application\RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $userId) !== 'daily_digest') {
+        if (NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $userId) !== 'daily_digest') {
             return false;
         }
-        $sendHour = NotificationsAdmission::resolve($this->recipientSettings, \Notifications\Application\RecipientSettings::class)->integer(key: 'ntf.digest_send_hour', recipientId: $userId);
-        $jitter = NotificationsAdmission::resolve($this->recipientSettings, \Notifications\Application\RecipientSettings::class)->integer(key: 'ntf.digest_send_jitter_minutes', recipientId: $userId);
-        if ((int) $now->format('G') !== $sendHour || (int) $now->format('i') !== NotificationsAdmission::resolve($this->jitter, \Notifications\Application\Digest\DeterministicJitter::class)->minutes(userId: $userId, maximum: $jitter)) {
+        $sendHour = NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->integer(key: 'ntf.digest_send_hour', recipientId: $userId);
+        $jitter = NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->integer(key: 'ntf.digest_send_jitter_minutes', recipientId: $userId);
+        if ((int) $now->format('G') !== $sendHour || (int) $now->format('i') !== NotificationsAdmission::resolve($this->jitter, DeterministicJitter::class)->minutes(userId: $userId, maximum: $jitter)) {
             return false;
         }
-        $hours = NotificationsAdmission::resolve($this->recipientSettings, \Notifications\Application\RecipientSettings::class)->integer(key: 'ntf.digest_window_hours', recipientId: $userId);
+        $hours = NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->integer(key: 'ntf.digest_window_hours', recipientId: $userId);
         $window = DigestWindow::endingAt(endsAt: $now->setTime($sendHour, (int) $now->format('i'), 0), hours: $hours);
 
         return DB::transaction(function () use ($userId, $window): bool {
-            $schoolId = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId();
+            $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['digest:'.$userId.':'.($schoolId ?? 'platform').':'.$window->endsAt->getTimestamp()]);
             if (NotificationDeliveryIntent::query()->where('kind', 'digest')->where('recipient_id', $userId)
                 ->where('window_starts_at', $window->startsAt)->where('window_ends_at', $window->endsAt)->exists()) {
@@ -117,8 +117,8 @@ final readonly class DigestJob
                         continue;
                     }
                     $eligible = false;
-                    foreach (NotificationsAdmission::resolve($this->preferences, \Notifications\Contracts\PreferenceResolver::class)->resolve(recipientId: $userId, category: $source->category) as $channel) {
-                        if (NotificationsAdmission::resolve($this->allowlist, \Notifications\Infrastructure\Policy\ChannelAllowlist::class)->allows(category: $source->category, channel: $channel, schoolId: $schoolId)) {
+                    foreach (NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $userId, category: $source->category) as $channel) {
+                        if (NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $source->category, channel: $channel, schoolId: $schoolId)) {
                             $channels[$channel->value] = $channel;
                             $eligible = true;
                         }
@@ -143,7 +143,7 @@ final readonly class DigestJob
                 ],
                 'category' => $selected[0]->category, 'school_id' => $schoolId, 'delivered_in_digest' => true,
             ]);
-            $intents = NotificationsAdmission::resolve($this->notifications, \Notifications\Contracts\NotificationBus::class)->enqueueDigest(recipientId: $userId, schoolId: $schoolId, notificationId: $digest->id,
+            $intents = NotificationsAdmission::resolve($this->notifications, NotificationBus::class)->enqueueDigest(recipientId: $userId, schoolId: $schoolId, notificationId: $digest->id,
                 notificationCreatedAt: $digest->created_at->toDateTimeImmutable(), windowStartsAt: $window->startsAt, windowEndsAt: $window->endsAt, channels: array_values($channels));
             if ($intents === 0) {
                 throw new \LogicException('Digest без durable intent не меняет источники.');

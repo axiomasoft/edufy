@@ -221,7 +221,7 @@ function inventory(string $service, string $tag, array $opts): int
         }
     }
     foreach ($foreign as $owner => $classes) {
-        $violations[] = "I3 classmap has ".count($classes)." class(es) of {$owner}, e.g. {$classes[0]}";
+        $violations[] = 'I3 classmap has '.count($classes)." class(es) of {$owner}, e.g. {$classes[0]}";
     }
     if ($data['classmap'] === null || ! $data['authoritative']) {
         $violations[] = 'I3 classmap missing or not authoritative';
@@ -246,7 +246,7 @@ function inventory(string $service, string $tag, array $opts): int
     ];
     $outFile = $opts['out'] ?? "{$root}/storage/hybrid/image/{$service}/inventory.json";
     writeJson((string) $outFile, $result, 2);
-    fwrite(STDOUT, "image inventory {$service}: ".count($data['packages'])." packages, ".count($data['classmap'] ?? [])." classes, ".count($violations)." violation(s)\n");
+    fwrite(STDOUT, "image inventory {$service}: ".count($data['packages']).' packages, '.count($data['classmap'] ?? []).' classes, '.count($violations)." violation(s)\n");
     foreach ($violations as $v) {
         fwrite(STDOUT, "  {$v}\n");
     }

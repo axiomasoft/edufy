@@ -7,12 +7,12 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

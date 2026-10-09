@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Arch;
 
+use Edufy\Kernel\Support\ModulePath;
 use Files\Contracts\AttachmentRetentionFacts;
 use Illuminate\Support\Facades\File;
 use Messenger\Contracts\ChannelKind;
@@ -20,7 +21,7 @@ final class RemainingContractsSurfaceTest extends TestCase
     {
         $leaks = [];
         foreach (self::CONTRACT_MODULES as $module) {
-            $contractsPath = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module}/src/Contracts");
+            $contractsPath = ModulePath::resolve(base_path(), "{$module}/src/Contracts");
             if (! is_dir($contractsPath)) {
                 continue;
             }

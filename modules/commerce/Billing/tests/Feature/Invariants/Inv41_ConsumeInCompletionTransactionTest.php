@@ -10,10 +10,10 @@ use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\OrphanConsumeEntryDetector;
 use Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

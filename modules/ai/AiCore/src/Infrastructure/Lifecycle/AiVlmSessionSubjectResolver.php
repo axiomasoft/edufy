@@ -6,8 +6,9 @@ namespace AiCore\Infrastructure\Lifecycle;
 
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
-use Illuminate\Database\Eloquent\Model;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver;
+use Illuminate\Database\Eloquent\Model;
 
 final readonly class AiVlmSessionSubjectResolver implements PersonalDataSubjectResolver
 {
@@ -23,7 +24,7 @@ final readonly class AiVlmSessionSubjectResolver implements PersonalDataSubjectR
             return [];
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aivlmsessionsubjectresolver.subjectUserIds');
+        OwnerAdmission::require('ai.infrastructure.lifecycle.aivlmsessionsubjectresolver.subjectUserIds');
         $studentId = AiSession::query()
             ->whereKey($model->ai_session_id)
             ->value('student_id');

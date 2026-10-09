@@ -6,15 +6,16 @@ namespace Billing\Application\Grants;
 
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
-use Illuminate\Support\Facades\DB;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\DB;
 
 final readonly class ComputeGrantRemainder
 {
     /** @return numeric-string */
     public function execute(string $accountId, string $periodKey): string
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.grants.computegrantremainder.execute');
+        OwnerAdmission::require('commerce.application.grants.computegrantremainder.execute');
         $grantEntry = CreditEntry::query()
             ->where('account_id', $accountId)
             ->where('entry_type', CreditEntryType::PlanGrant->value)

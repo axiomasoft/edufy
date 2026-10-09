@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Jobs;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaff;
 use Government\Infrastructure\Composition\GovernmentAdmission;
@@ -12,7 +13,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final class ExpireMinistryMembershipsJob implements ShouldQueue
 {
@@ -30,6 +30,7 @@ final class ExpireMinistryMembershipsJob implements ShouldQueue
     public function __serialize(): array
     {
         GovernmentAdmission::require('government.membership.expire');
+
         return $this->serializeModels();
     }
 

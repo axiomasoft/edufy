@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -9,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         $table = 'bil_credit_entries';
 
         DB::unprepared(<<<'SQL'
@@ -33,7 +34,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         $table = 'bil_credit_entries';
 
         DB::unprepared("DROP TRIGGER IF EXISTS bil_credit_entries_append_only_trigger ON {$table}");

@@ -432,6 +432,7 @@ function verify(array $catalog): array
         $service = $serviceOf[$r['schema']] ?? null;
         if ($service === null) {
             $add('V2', $where, 'object outside every service schema');
+
             continue;
         }
         if (($r['owner'] ?? null) !== role($r['schema'], 'owner')) {
@@ -442,17 +443,20 @@ function verify(array $catalog): array
                 if (explode('.', $r['owned_by'])[0] !== $r['schema']) {
                     $add('V1', $where, "sequence owned by foreign table {$r['owned_by']}");
                 }
+
                 continue;
             }
             $owners = $expect('sequence', $r['name']);
         } elseif (in_array($r['name'], $framework, true)) {
             $counts['framework_tables']++;
+
             continue;
         } elseif ($r['partition']) {
             $counts['partitions']++;
             if ($r['parent'] !== null && explode('.', $r['parent'])[0] !== $r['schema']) {
                 $add('V1', $where, "partition of foreign parent {$r['parent']}");
             }
+
             continue;
         } else {
             $owners = $expect('table', $r['name']) ?? $expect('partition_family', $r['name']);
@@ -665,7 +669,7 @@ function matrix(): array
         $denied($runtime, 'DELETE FROM migrations', $g, 'own migrations history');
         $denied($runtime, "CREATE TABLE public.{$tag} (id int)", $g, 'PUBLIC spoof: CREATE in public');
         $denied($runtime, "CREATE FUNCTION public.{$tag}() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'PUBLIC spoof: function in public');
-        $denied($runtime, "CREATE TEMP TABLE cache (key text)", $g, 'temp spoof: shadow own table');
+        $denied($runtime, 'CREATE TEMP TABLE cache (key text)', $g, 'temp spoof: shadow own table');
         $denied($runtime, "CREATE SCHEMA {$tag}", $g, 'CREATE SCHEMA');
         $denied($runtime, "SELECT 1 FROM integration.{$tag}", $g, 'technical schema integration');
         $denied($runtime, 'SET ROLE '.role($s, 'owner'), $g, 'SET ROLE own owner');
@@ -726,8 +730,8 @@ function matrix(): array
     // SET LOCAL does not authenticate an actor: the finalized-statement purge marker works only for <school>_maintenance.
     $school = schemas()['school'] ?? null;
     if ($school !== null) {
-        $id = sprintf('%08x-0000-4000-8000-%012x', random_int(0, 0xffffffff), random_int(0, 0xffffffffffff));
-        $u = static fn (): string => sprintf('%08x-%04x-4%03x-8%03x-%012x', random_int(0, 0xffffffff), random_int(0, 0xffff), random_int(0, 0xfff), random_int(0, 0xfff), random_int(0, 0xffffffffffff));
+        $id = sprintf('%08x-0000-4000-8000-%012x', random_int(0, 0xFFFFFFFF), random_int(0, 0xFFFFFFFFFFFF));
+        $u = static fn (): string => sprintf('%08x-%04x-4%03x-8%03x-%012x', random_int(0, 0xFFFFFFFF), random_int(0, 0xFFFF), random_int(0, 0xFFF), random_int(0, 0xFFF), random_int(0, 0xFFFFFFFFFFFF));
         $maintenance = login(role($school, 'maintenance'));
         $maintenance->beginTransaction();
         $maintenance->prepare("INSERT INTO jrn_finalized_statements (id, school_id, period_id, kind, composition_version, request_hash, idempotency_key, entry_count, finalized_by, finalized_at, archive_kind)
@@ -807,11 +811,11 @@ try {
             printf("db matrix: %s; %d checks, %d pass, %d miss\n", $report['ok'] ? 'OK' : 'FAIL', $report['counts']['checks'], $report['counts']['pass'], $report['counts']['miss']);
             exit($report['ok'] ? 0 : 1);
         case 'roles':
-            print(encodeJson(plannedRoles(), 1));
+            print encodeJson(plannedRoles(), 1);
             exit(0);
         case 'catalog':
             $catalog = catalog(admin());
-            isset($opts['out']) ? writeJson((string) $opts['out'], $catalog, 1) : print(encodeJson($catalog, 1));
+            isset($opts['out']) ? writeJson((string) $opts['out'], $catalog, 1) : print encodeJson($catalog, 1);
             exit(0);
         case 'verify':
             $report = verify(readJson((string) ($opts['catalog'] ?? fail('Usage: tools/bin/db verify --catalog=<file>', 64))));

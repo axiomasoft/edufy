@@ -6,6 +6,7 @@ namespace AiCore\Application\Crisis;
 
 use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ReportCrisisEvent
 {
@@ -13,6 +14,6 @@ final readonly class ReportCrisisEvent
 
     public function execute(CrisisReportData $data): string
     {
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: $data);
+        return OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: $data);
     }
 }

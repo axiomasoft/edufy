@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Models\AiCrisisEvent;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Moderation\Contracts\PrescreenGate;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

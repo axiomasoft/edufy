@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Platform\Tests\Feature;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Domain\Models\School;

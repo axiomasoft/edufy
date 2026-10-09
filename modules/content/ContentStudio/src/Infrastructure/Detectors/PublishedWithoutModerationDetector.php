@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Infrastructure\Detectors;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -15,7 +16,7 @@ final readonly class PublishedWithoutModerationDetector
     /** @return list<string> */
     public function entryIds(): array
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutmoderationdetector.entryIds');
+        OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutmoderationdetector.entryIds');
         $ids = DB::table('kb_entries')
             ->where('status', KbEntryStatus::Published->value)
             ->where(function (Builder $query): void {

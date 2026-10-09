@@ -6,6 +6,7 @@ namespace Platform\Presentation\Console;
 
 use Illuminate\Console\Command;
 use Platform\Application\Lifecycle\RunRetentionPurge;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 final class RetentionPurgeCommand extends Command
 {
@@ -15,8 +16,8 @@ final class RetentionPurgeCommand extends Command
 
     public function handle(RunRetentionPurge|false|null $runner = null): int
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.console.retentionpurgecommand');
-        $runner = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($runner, \Platform\Application\Lifecycle\RunRetentionPurge::class);
+        OwnerAdmission::require('platform.console.retentionpurgecommand');
+        $runner = OwnerAdmission::resolve($runner, RunRetentionPurge::class);
         $this->line(json_encode($runner->execute(contour: $this->option('contour')), JSON_THROW_ON_ERROR));
 
         return self::SUCCESS;

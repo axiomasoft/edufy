@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Contracts\RecordAuthorPayout;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 6);

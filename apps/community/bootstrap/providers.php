@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 use Edufy\Kernel\KernelServiceProvider;
 use Messenger\MessengerServiceProvider;
 use Social\SocialServiceProvider;

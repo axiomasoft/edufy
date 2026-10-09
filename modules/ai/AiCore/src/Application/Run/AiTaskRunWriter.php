@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Ports\Commerce\CreditLedger;
+use AiCore\Application\Ports\Commerce\CreditReservations;
+use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
-use AiCore\Application\Ports\Commerce\CreditReservations;
-use AiCore\Application\Ports\Commerce\CreditLedger;
-use AiCore\Application\Ports\Identity\ConsentHistory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -28,9 +29,9 @@ final readonly class AiTaskRunWriter
     /** @param array<string, mixed> $payload */
     public function create(array $payload, ?string $actorId): string
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writes, \AiCore\Infrastructure\Persistence\AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'create');
+        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'create');
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.create');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.create');
         $task = AiTask::query()->create([
             'agent_id' => $payload['agent_id'],
             'agent_code' => $payload['agent_code'],
@@ -69,10 +70,10 @@ final readonly class AiTaskRunWriter
      */
     public function writePayload(string $taskId, array $input, ?array $output): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writes, \AiCore\Infrastructure\Persistence\AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'payload');
+        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'payload');
         $now = now();
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.writePayload');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.writePayload');
         DB::table('ai_task_payloads')->insert([
             'id' => (string) Str::uuid7(),
             'ai_task_id' => $taskId,
@@ -85,8 +86,8 @@ final readonly class AiTaskRunWriter
     /** @param array<string, mixed> $output */
     public function writeOutput(string $taskId, array $output): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.writeOutput');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writes, \AiCore\Infrastructure\Persistence\AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'payload');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.writeOutput');
+        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'payload');
         $task = AiTask::query()->findOrFail($taskId);
         if ($task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)) {
             // Called inside the state-machine transaction; serialize output with revoke.
@@ -108,8 +109,8 @@ final readonly class AiTaskRunWriter
 
     public function recordMetering(string $taskId, string $model, int $tokensIn, int $tokensOut, int $latencyMs): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writes, \AiCore\Infrastructure\Persistence\AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'meter');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.recordMetering');
+        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'meter');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.recordMetering');
         AiTask::query()->whereKey($taskId)->update([
             'model' => $model,
             'tokens_in' => $tokensIn,
@@ -124,8 +125,8 @@ final readonly class AiTaskRunWriter
      */
     public function transitionAction(string $edge, array $snapshot, array $payload): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.transitionAction');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writes, \AiCore\Infrastructure\Persistence\AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.transitionAction');
+        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
         $taskId = $this->stringField($snapshot, 'id');
         $agentCode = $this->stringField($snapshot, 'agent_code');
         $updates = match ($edge) {
@@ -165,7 +166,7 @@ final readonly class AiTaskRunWriter
             if (is_string($snapshot['subject_id'] ?? null)) {
                 $eventPayload['subject_id'] = $snapshot['subject_id'];
             }
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \AiCore\Application\Run\AiTaskEvents::class)->publish(
+            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
                 class: AiTaskAwaitingConfirmation::class,
                 payload: $eventPayload,
                 actor: is_string($payload['confirmed_by'] ?? null)
@@ -175,7 +176,7 @@ final readonly class AiTaskRunWriter
         }
 
         if ($edge === 'task.complete') {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \AiCore\Application\Run\AiTaskEvents::class)->publish(
+            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
                 class: AiTaskCompleted::class,
                 payload: [
                     'task_id' => $taskId,
@@ -187,7 +188,7 @@ final readonly class AiTaskRunWriter
 
         if (in_array($edge, ['task.fail', 'task.timeout'], true)) {
             $error = is_string($payload['error'] ?? null) ? $payload['error'] : 'failed';
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \AiCore\Application\Run\AiTaskEvents::class)->publish(
+            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
                 class: AiTaskFailed::class,
                 payload: [
                     'task_id' => $taskId,
@@ -217,7 +218,7 @@ final readonly class AiTaskRunWriter
      */
     private function consumeCreditsOnComplete(string $taskId, array $snapshot, array $payload): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.consumeCreditsOnComplete');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.consumeCreditsOnComplete');
         $creditsCost = is_numeric($snapshot['credits_cost'] ?? null) ? (float) $snapshot['credits_cost'] : 0.0;
         $creditAccountId = is_string($snapshot['credit_account_id'] ?? null) ? $snapshot['credit_account_id'] : null;
 
@@ -245,7 +246,7 @@ final readonly class AiTaskRunWriter
             return;
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskrunwriter.insertSlot');
+        OwnerAdmission::require('ai.application.run.aitaskrunwriter.insertSlot');
         DB::table('ai_task_slots')->insert([
             'task_id' => $taskId,
             'agent_code' => $payload['agent_code'],

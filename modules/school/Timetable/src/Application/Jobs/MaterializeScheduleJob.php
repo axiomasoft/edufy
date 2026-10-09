@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Timetable\Application\Jobs;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Timetable\Application\Materialization\MaterializeSchedule;
 
 final class MaterializeScheduleJob implements ShouldQueue

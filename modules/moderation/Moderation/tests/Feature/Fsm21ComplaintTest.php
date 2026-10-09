@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature;
 
 use Contingent\Domain\Models\SchoolStaff;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\Report;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

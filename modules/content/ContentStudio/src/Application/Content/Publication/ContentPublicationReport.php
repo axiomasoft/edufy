@@ -7,6 +7,7 @@ namespace ContentStudio\Application\Content\Publication;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,8 @@ final readonly class ContentPublicationReport
 {
     public function violatingPublishedModuleCount(): int
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.contentpublicationreport.violatingPublishedModuleCount');
+        OwnerAdmission::require('content.application.content.publication.contentpublicationreport.violatingPublishedModuleCount');
+
         return (int) DB::table('cnt_modules as m')
             ->leftJoin('cnt_qa_reviews as r', 'r.module_id', '=', 'm.id')
             ->join('cnt_courses as c', 'c.id', '=', 'm.course_id')

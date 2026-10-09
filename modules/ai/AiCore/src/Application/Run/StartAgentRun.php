@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Ports\Commerce\CreditGate;
+use AiCore\Application\Ports\Commerce\CreditGateSubject;
+use AiCore\Application\Ports\Commerce\CreditReservations;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunHandle;
@@ -17,16 +21,13 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
-use AiCore\Application\Ports\Commerce\CreditReservations;
-use AiCore\Application\Ports\Commerce\CreditGate;
-use AiCore\Application\Ports\Commerce\CreditGateSubject;
-use AiCore\Application\Ports\Commerce\EntitlementPort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class StartAgentRun implements AgentRunner
 {
@@ -55,15 +56,15 @@ final readonly class StartAgentRun implements AgentRunner
 
     public function run(AgentRunRequest $request): AgentRunHandle
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.startagentrun.run');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($request->schoolId);
-        $definition = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Contracts\AgentRegistry::class)->get(code: $request->agentCode);
+        OwnerAdmission::require('ai.application.run.startagentrun.run');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($request->schoolId);
+        $definition = OwnerAdmission::resolve($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
 
-        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \AiCore\Application\Ports\Commerce\EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {
+        if (! OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {
             throw ValidationException::withMessages(['agent_code' => ['Агент отключён для школы.']]);
         }
 
-        $scope = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->scope, \AiCore\Application\Run\ResolveSubjectScope::class)->resolve(request: $request, definition: $definition);
+        $scope = OwnerAdmission::resolve($this->scope, ResolveSubjectScope::class)->resolve(request: $request, definition: $definition);
 
         if ($scope->studentId !== null && in_array($definition->code, ['lesson_summary', 'recommendations'], true)) {
             app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(
@@ -93,12 +94,12 @@ final readonly class StartAgentRun implements AgentRunner
         try {
             $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject): string {
                 $gate = $request->estimate === null
-                    ? \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
+                    ? OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
                         subject: $subject,
                         agentCode: $definition->code,
                         estimate: $estimate,
                     )
-                    : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->creditGate, \AiCore\Application\Ports\Commerce\CreditGate::class)->reserve(
+                    : OwnerAdmission::resolve($this->creditGate, CreditGate::class)->reserve(
                         subject: $subject,
                         agentCode: $definition->code,
                         estimate: $estimate,
@@ -113,7 +114,7 @@ final readonly class StartAgentRun implements AgentRunner
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
                 $creditAccountId = $gate->accountId;
 
-                return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->create(
+                return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
                     edge: 'task.create',
                     subjectType: 'ai_task',
                     payload: [
@@ -143,7 +144,7 @@ final readonly class StartAgentRun implements AgentRunner
             $this->dispatchLlm(taskId: $taskId, request: $request, definition: $definition);
         } catch (LogicException $exception) {
             if (AiTask::query()->whereKey($taskId)->where('status', AiTaskStatus::Running->value)->exists()) {
-                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+                OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                     edge: 'task.fail',
                     subjectType: 'ai_task',
                     subjectId: $taskId,
@@ -171,8 +172,8 @@ final readonly class StartAgentRun implements AgentRunner
 
     private function dispatchLlm(string $taskId, AgentRunRequest $request, AgentDefinition $definition): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.startagentrun.dispatchLlm');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('ai.application.run.startagentrun.dispatchLlm');
+        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'task.start',
             subjectType: 'ai_task',
             subjectId: $taskId,
@@ -180,8 +181,8 @@ final readonly class StartAgentRun implements AgentRunner
         );
 
         $prompt = $this->buildPrompt(input: $request->input, agentCode: $definition->code);
-        $result = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->llm, \AiCore\Contracts\LlmPort::class)->complete(prompt: $prompt, options: ['agent_code' => $definition->code]);
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->metering, \AiCore\Contracts\MeteringPort::class)->record(taskId: $taskId, result: $result);
+        $result = OwnerAdmission::resolve($this->llm, LlmPort::class)->complete(prompt: $prompt, options: ['agent_code' => $definition->code]);
+        OwnerAdmission::resolve($this->metering, MeteringPort::class)->record(taskId: $taskId, result: $result);
         $decoded = json_decode($result->text, true, flags: JSON_THROW_ON_ERROR);
         if (! is_array($decoded)) {
             throw new LogicException('LLM output must decode to an array.');
@@ -190,7 +191,7 @@ final readonly class StartAgentRun implements AgentRunner
         $output = $decoded;
 
         if ($definition->confirmRequired) {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'task.await_confirmation',
                 subjectType: 'ai_task',
                 subjectId: $taskId,
@@ -202,8 +203,8 @@ final readonly class StartAgentRun implements AgentRunner
         }
 
         DB::transaction(function () use ($taskId, $output, $request): void {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writer, \AiCore\Application\Run\AiTaskRunWriter::class)->writeOutput(taskId: $taskId, output: $output);
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->complete, \AiCore\Application\Run\CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $request->initiatedBy);
+            OwnerAdmission::resolve($this->writer, AiTaskRunWriter::class)->writeOutput(taskId: $taskId, output: $output);
+            OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $request->initiatedBy);
         });
     }
 
@@ -211,11 +212,11 @@ final readonly class StartAgentRun implements AgentRunner
     private function buildPrompt(array $input, string $agentCode): string
     {
         if ($agentCode === AgentCode::HomeworkCheck->value) {
-            return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->homeworkCheck, \AiCore\Infrastructure\Agents\HomeworkCheckAgent::class)->buildPrompt(input: $input);
+            return OwnerAdmission::resolve($this->homeworkCheck, HomeworkCheckAgent::class)->buildPrompt(input: $input);
         }
 
         if ($agentCode === AgentCode::Crisis->value) {
-            return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->crisis, \AiCore\Infrastructure\Agents\CrisisAgent::class)->buildPrompt(input: $input);
+            return OwnerAdmission::resolve($this->crisis, CrisisAgent::class)->buildPrompt(input: $input);
         }
 
         if (isset($input['prompt']) && is_string($input['prompt'])) {
@@ -231,7 +232,8 @@ final readonly class StartAgentRun implements AgentRunner
             return null;
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.startagentrun.findActiveTask');
+        OwnerAdmission::require('ai.application.run.startagentrun.findActiveTask');
+
         return AiTask::query()
             ->where('agent_code', $request->agentCode)
             ->where('subject_type', $request->subjectType)

@@ -12,8 +12,8 @@ use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Identity\Domain\Models\User;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Domain\Models\User;
 
 afterEach(fn () => app(TenantContext::class)->clear());
 

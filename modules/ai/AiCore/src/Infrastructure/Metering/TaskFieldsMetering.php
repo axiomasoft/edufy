@@ -7,6 +7,7 @@ namespace AiCore\Infrastructure\Metering;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Contracts\LlmResult;
 use AiCore\Contracts\MeteringPort;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class TaskFieldsMetering implements MeteringPort
 {
@@ -14,7 +15,7 @@ final readonly class TaskFieldsMetering implements MeteringPort
 
     public function record(string $taskId, LlmResult $result): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->writer, \AiCore\Application\Run\AiTaskRunWriter::class)->recordMetering(
+        OwnerAdmission::resolve($this->writer, AiTaskRunWriter::class)->recordMetering(
             taskId: $taskId,
             model: $result->model,
             tokensIn: $result->tokensIn,

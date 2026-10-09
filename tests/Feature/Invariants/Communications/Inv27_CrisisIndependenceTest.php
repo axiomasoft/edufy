@@ -7,9 +7,9 @@ use AiCore\Contracts\CrisisReporter;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Detectors\CrisisEventWithoutNotificationDetector;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 

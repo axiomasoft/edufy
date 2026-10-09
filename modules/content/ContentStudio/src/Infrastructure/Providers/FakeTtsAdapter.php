@@ -9,6 +9,7 @@ use ContentStudio\Contracts\GenerationResult;
 use ContentStudio\Contracts\ProviderDescriptor;
 use ContentStudio\Contracts\ProviderResidency;
 use ContentStudio\Contracts\TtsAdapter;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class FakeTtsAdapter implements TtsAdapter
 {
@@ -42,7 +43,8 @@ final readonly class FakeTtsAdapter implements TtsAdapter
 
     public function generate(GenerationRequest $request): GenerationResult
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.providers.fakettsadapter.generate');
+        OwnerAdmission::require('content.infrastructure.providers.fakettsadapter.generate');
+
         return new GenerationResult(
             externalRef: 'fake-tts-ref',
             storageRef: null,

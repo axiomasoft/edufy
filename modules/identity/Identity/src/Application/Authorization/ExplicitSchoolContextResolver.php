@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Identity\Application\Authorization;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ExplicitSchoolContextResolver implements SchoolContextResolver
 {
@@ -61,6 +61,7 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
             operation: fn (): mixed => $this->tenant()->runForSchool(schoolId: $schoolId, operation: $operation),
         );
     }
+
     private function memberships(): SchoolMembershipReader
     {
         $dependency = $this->memberships;

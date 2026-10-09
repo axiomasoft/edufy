@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure;
 
+use Edufy\Kernel\Support\ModelSnapshot;
 use Identity\Contracts\ParentRelationshipReader as Reader;
 use Identity\Domain\Models\ParentLink;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentRelationshipReader implements Reader
 {

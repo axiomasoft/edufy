@@ -9,10 +9,10 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 
 require_once __DIR__.'/../Lifecycle/support.php';

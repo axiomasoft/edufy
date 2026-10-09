@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Lifecycle;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ErasureSchoolQuery
 {

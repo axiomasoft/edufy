@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Journal\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\GradeScaleFactory;
 use Journal\Domain\Enums\GradeScaleType;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Crisis;
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 use Moderation\Application\Ports\Ai\CrisisReportData;
 use Moderation\Application\Ports\Ai\CrisisReporter;
 use Moderation\Application\Ports\Ai\CrisisSourceType;
-use LogicException;
 use Moderation\Domain\Enums\ReportReason;
 use Moderation\Domain\Models\Report;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ManualCrisisEscalation
 {
@@ -22,7 +23,7 @@ final readonly class ManualCrisisEscalation
 
     public function fromDangerReport(Report $report, ?string $studentId, ?string $transcript = null): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromDangerReport');
+        OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromDangerReport');
         if ($report->reason !== ReportReason::Danger) {
             return;
         }
@@ -42,7 +43,7 @@ final readonly class ManualCrisisEscalation
 
     public function fromModeratorCrisisDecision(Report $report, ?string $studentId, ?string $transcript, string $actorId): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision');
+        OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision');
         $this->report(
             report: $report,
             studentId: $studentId,
@@ -59,7 +60,7 @@ final readonly class ManualCrisisEscalation
         string $triggerSource,
         CrisisSourceType $sourceType,
     ): void {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.report');
+        OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.report');
         $schoolId = $report->school_id;
         if (! is_string($schoolId) || $schoolId === '') {
             throw new LogicException('Crisis escalation requires a school-bound report.');
@@ -70,8 +71,8 @@ final readonly class ManualCrisisEscalation
             throw new LogicException('Crisis escalation requires a student subject.');
         }
 
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \Moderation\Application\Ports\Ai\CrisisReporter::class)->report(data: new CrisisReportData(
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
+            OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
                 studentId: $resolvedStudentId,
                 schoolId: $schoolId,
                 triggerSource: $triggerSource,
@@ -83,7 +84,7 @@ final readonly class ManualCrisisEscalation
                 sourceId: (string) $report->id,
                 sourceRef: is_string($report->reportable_ref) && $report->reportable_ref !== ''
                     ? $report->reportable_ref
-                    : \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->sources, \Moderation\Application\Crisis\CrisisSourceResolver::class)->resolveRef(request: ['content_ref' => (string) $report->id]),
+                    : OwnerAdmission::resolve($this->sources, CrisisSourceResolver::class)->resolveRef(request: ['content_ref' => (string) $report->id]),
             ));
         });
     }

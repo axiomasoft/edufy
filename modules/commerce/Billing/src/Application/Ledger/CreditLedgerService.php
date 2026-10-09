@@ -8,10 +8,11 @@ use Billing\Contracts\CreditEntryData;
 use Billing\Contracts\CreditEntryDraft;
 use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditLedger;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Closure;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class CreditLedgerService implements CreditLedger
 {
@@ -19,7 +20,7 @@ final readonly class CreditLedgerService implements CreditLedger
 
     public function append(CreditEntryDraft $draft): CreditEntryData
     {
-        return $this->inTransaction(fn (): CreditEntryData => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->append, \Billing\Application\Ledger\AppendEntry::class)->execute(draft: $draft)->toData());
+        return $this->inTransaction(fn (): CreditEntryData => OwnerAdmission::resolve($this->append, AppendEntry::class)->execute(draft: $draft)->toData());
     }
 
     public function consume(
@@ -137,7 +138,7 @@ final readonly class CreditLedgerService implements CreditLedger
      */
     private function inTransaction(Closure $operation): mixed
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.creditledgerservice.inTransaction');
+        OwnerAdmission::require('commerce.application.ledger.creditledgerservice.inTransaction');
         if (DB::transactionLevel() >= 1) {
             return $operation();
         }

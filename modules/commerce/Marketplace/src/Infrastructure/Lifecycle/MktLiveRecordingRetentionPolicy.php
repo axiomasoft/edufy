@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Marketplace\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Marketplace\Application\Ports\Platform\RetentionDays;
 use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Marketplace\Application\Ports\Platform\RetentionDays;
-use Edufy\Kernel\Lifecycle\RetentionPolicy;
-use Edufy\Kernel\Lifecycle\RetentionResult;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
 {
@@ -41,9 +42,9 @@ final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge');
+        OwnerAdmission::require('commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge');
         $result = new RetentionResult;
-        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Marketplace\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey());
+        $days = OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
         $cutoff = $at->subDays($days);
 
         foreach (
@@ -56,7 +57,7 @@ final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
         ) {
             /** @var MktLiveSession $session */
             $result->candidates++;
-            \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->destruction, \Marketplace\Domain\Live\Services\RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: $at);
+            OwnerAdmission::resolve($this->destruction, RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: $at);
             $result->purged++;
         }
 

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Gate;
 
-use Illuminate\Support\Facades\Cache;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\Cache;
 
 final readonly class GateMetrics
 {

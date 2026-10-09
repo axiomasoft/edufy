@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Knowledge;
 
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -20,7 +21,7 @@ final readonly class KbCacheInvalidator
     {
         $topicKey = $this->keys->topic(topicId: $topicId);
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.knowledge.kbcacheinvalidator.touchTopic');
+        OwnerAdmission::require('content.infrastructure.knowledge.kbcacheinvalidator.touchTopic');
         DB::afterCommit(function () use ($topicKey): void {
             $this->bumpGeneration(topicKey: $topicKey);
         });

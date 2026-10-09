@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Lifecycle;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
-use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final class LiveRecordingLifecycleHandler
 {
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         RecordingRetentionHandler::register(registry: $registry);
 
@@ -37,7 +38,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.livesessionerasurehandler.erase');
+        OwnerAdmission::require('commerce.domain.lifecycle.livesessionerasurehandler.erase');
         $listingIds = MktPurchase::query()
             ->where('student_id', $subjectUserId)
             ->pluck('listing_id')
@@ -48,7 +49,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
         $retainedShared = 0;
         foreach (MktLiveSession::query()->whereIn('listing_id', $listingIds)->orderBy('id')->lazyById(50) as $session) {
             /** @var MktLiveSession $session */
-            $subjectIds = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->subjects, \Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver::class)->subjectUserIds(model: $session);
+            $subjectIds = OwnerAdmission::resolve($this->subjects, LiveSessionStudentSubjectResolver::class)->subjectUserIds(model: $session);
             if (! in_array($subjectUserId, $subjectIds, true)) {
                 continue;
             }
@@ -66,7 +67,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
             }
 
             if ($session->recording_file_id !== null && $session->recording_file_id !== '') {
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->recordings, \Marketplace\Domain\Live\Services\RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: CarbonImmutable::now('UTC'));
+                OwnerAdmission::resolve($this->recordings, RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: CarbonImmutable::now('UTC'));
                 $purged++;
             }
         }

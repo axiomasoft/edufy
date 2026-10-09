@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
-use AiCore\Domain\Models\KnowledgeMapEntry;
-use Carbon\CarbonImmutable;
 use AiCore\Application\Ports\Platform\RetentionDays;
+use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final readonly class KnowledgeMapRetentionPolicy implements RetentionPolicy
 {
@@ -39,10 +40,11 @@ final readonly class KnowledgeMapRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge');
+        OwnerAdmission::require('ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge');
+
         return $this->purgeRows(
             modelClass: KnowledgeMapEntry::class,
-            days: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \AiCore\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey()),
+            days: OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey()),
             at: $at,
             timestampColumn: 'updated_at',
         );

@@ -8,11 +8,11 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use AiCore\Infrastructure\Lifecycle\AiSessionRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy;
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 
 final class InteractiveRetentionHandler
 {
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->register(model: AiSession::class, policy: AiSessionRetentionPolicy::class);
         $registry->register(model: AiVlmResult::class, policy: AiVlmResultRetentionPolicy::class);

@@ -6,8 +6,8 @@ use Clubs\Application\Materialization\PlannedSessionReconciliation;
 use Clubs\Application\Materialization\SessionUpsert;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Journal\Application\Jobs;
 
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final class MarkOverdueSubmissionsJob implements ShouldQueue
 {

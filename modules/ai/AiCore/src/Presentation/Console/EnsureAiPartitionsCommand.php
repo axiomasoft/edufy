@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Console\Command;
 
 final class EnsureAiPartitionsCommand extends Command
@@ -15,8 +16,8 @@ final class EnsureAiPartitionsCommand extends Command
 
     public function handle(EnsureTaskPartitions|false|null $maintenance = null): int
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.ensureaipartitionscommand');
-        $maintenance = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($maintenance, \AiCore\Application\Maintenance\EnsureTaskPartitions::class);
+        OwnerAdmission::require('ai.console.ensureaipartitionscommand');
+        $maintenance = OwnerAdmission::resolve($maintenance, EnsureTaskPartitions::class);
         $created = $maintenance->execute();
         $this->line((string) $created);
 

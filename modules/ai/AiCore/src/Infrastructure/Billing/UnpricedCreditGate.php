@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Billing;
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -18,10 +19,10 @@ final readonly class UnpricedCreditGate
 
     public function reserve(?string $accountId, string $estimate): never
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.reserve');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
+        OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.reserve');
+        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'billing.credit_gate.unpriced',
-            schoolId: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
             objectType: 'credit_account',
             objectId: $accountId,
             payload: [
@@ -36,8 +37,8 @@ final readonly class UnpricedCreditGate
 
     public function release(string $reservationId): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.release');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
+        OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.release');
+        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'billing.credit_gate.release_noop',
             objectType: 'credit_reservation',
             objectId: $reservationId,

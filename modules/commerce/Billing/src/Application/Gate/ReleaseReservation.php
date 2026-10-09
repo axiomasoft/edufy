@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Application\Gate;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 
 final readonly class ReleaseReservation
@@ -12,6 +13,6 @@ final readonly class ReleaseReservation
 
     public function execute(string $taskId): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->deleteByTaskId(taskId: $taskId);
+        OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->deleteByTaskId(taskId: $taskId);
     }
 }

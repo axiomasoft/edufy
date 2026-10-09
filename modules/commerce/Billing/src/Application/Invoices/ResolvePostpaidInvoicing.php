@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Billing\Application\Invoices;
 
-use Billing\Domain\LegacyMorphTypes;
 use Billing\Application\Ports\Platform\SettingsPort;
+use Billing\Domain\LegacyMorphTypes;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ResolvePostpaidInvoicing
@@ -18,11 +19,12 @@ final readonly class ResolvePostpaidInvoicing
     /** @return array{postpaid_invoicing: bool} */
     public function payloadForSchool(string $schoolId): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool');
+        OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool');
+
         return [
-            'postpaid_invoicing' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
+            'postpaid_invoicing' => OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                 schoolId: $schoolId,
-                operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(
+                operation: fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
                     key: 'billing.postpaid_invoicing',
                     scopeIds: ['school' => $schoolId],
                 ),
@@ -44,7 +46,7 @@ final readonly class ResolvePostpaidInvoicing
     /** @param array<string, mixed> $snapshot */
     private function schoolIdFromCustomer(array $snapshot): ?string
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer');
+        OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer');
         $customerType = $snapshot['customer_type'] ?? null;
         $customerId = $snapshot['customer_id'] ?? null;
         if (! is_string($customerType) || ! is_string($customerId)) {

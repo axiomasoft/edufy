@@ -6,6 +6,8 @@ namespace Marketplace\Domain\Market\Models;
 
 use Billing\Domain\Models\Payment;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,8 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktPurchaseFactory;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).

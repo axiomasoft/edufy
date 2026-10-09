@@ -12,10 +12,11 @@ use AiCore\Domain\Enums\TchReportStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final readonly class ConfirmDictation
 {
@@ -35,10 +36,10 @@ final readonly class ConfirmDictation
         ?string $kind = null,
         ?string $studentId = null,
     ): void {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.dictation.confirmdictation.confirm');
+        OwnerAdmission::require('ai.application.dictation.confirmdictation.confirm');
         DB::transaction(function () use ($taskId, $actorId, $routeTo, $text, $kind, $studentId): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($task->school_id);
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($task->school_id);
             $payload = AiTaskPayload::query()->where('ai_task_id', $taskId)->firstOrFail();
             $output = is_array($payload->output) ? $payload->output : [];
             $input = $payload->input;
@@ -58,7 +59,7 @@ final readonly class ConfirmDictation
                 throw new DictationRouteUnavailable(route: 'soc_posts');
             }
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
                 subjectId: $taskId,
@@ -82,7 +83,7 @@ final readonly class ConfirmDictation
                 if ($resolvedStudent === null) {
                     throw ValidationException::withMessages(['student_id' => ['Для заметки о поведении нужен ученик.']]);
                 }
-                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->behaviorNotes, \AiCore\Contracts\DictatedBehaviorNotePort::class)->insert(
+                OwnerAdmission::resolve($this->behaviorNotes, DictatedBehaviorNotePort::class)->insert(
                     schoolId: (string) $task->school_id,
                     studentId: $resolvedStudent,
                     authorId: $actorId,
@@ -92,12 +93,12 @@ final readonly class ConfirmDictation
                 );
             }
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->complete, \AiCore\Application\Run\CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
+            OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
         });
     }
 
     public function reject(string $taskId, string $actorId, string $reason): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->confirmation, \AiCore\Contracts\TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
+        OwnerAdmission::resolve($this->confirmation, TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
     }
 }

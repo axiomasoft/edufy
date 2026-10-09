@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Actions;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaff;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class RevokeMinistryMembership
 {
-    public function __construct(private MinistryVettingProcess|\Closure|null $process = null) {
+    public function __construct(private MinistryVettingProcess|\Closure|null $process = null)
+    {
         GovernmentAdmission::require('government.membership.expire');
     }
 

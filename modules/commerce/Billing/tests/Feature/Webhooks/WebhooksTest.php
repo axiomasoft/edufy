@@ -23,10 +23,10 @@ use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
 use Billing\Presentation\Console\ProcessWebhooksCommand;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

@@ -6,6 +6,7 @@ namespace Messenger\Infrastructure\Persistence;
 
 use Messenger\Contracts\ChannelKind;
 use Messenger\Domain\Models\ChannelMeta;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final class ChannelMetaStoreRepository
 {
@@ -18,7 +19,8 @@ final class ChannelMetaStoreRepository
         ?string $clubId = null,
         ?string $provisionedBy = null,
     ): ChannelMeta {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.channelmetastorerepository.create');
+        OwnerAdmission::require('community.infrastructure.persistence.channelmetastorerepository.create');
+
         return ChannelMeta::query()->create([
             'chatom_channel_ref' => $chatomChannelRef,
             'school_id' => $schoolId,
@@ -32,7 +34,8 @@ final class ChannelMetaStoreRepository
 
     public function findByChatomRef(string $chatomChannelRef): ?ChannelMeta
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.channelmetastorerepository.findByChatomRef');
+        OwnerAdmission::require('community.infrastructure.persistence.channelmetastorerepository.findByChatomRef');
+
         return ChannelMeta::query()
             ->where(column: 'chatom_channel_ref', operator: '=', value: $chatomChannelRef)
             ->first();

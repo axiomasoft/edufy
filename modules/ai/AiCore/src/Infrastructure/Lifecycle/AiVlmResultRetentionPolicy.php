@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\Concerns\ReadsPlatformRetentionFloor;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use AiCore\Application\Ports\Platform\SettingsPort;
 
 /** Пол 0 до вердикта P0.13: джоб выполняется и не удаляет строки. */
 final readonly class AiVlmResultRetentionPolicy implements RetentionPolicy
@@ -40,8 +41,8 @@ final readonly class AiVlmResultRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge');
-        $days = $this->floorDays(settings: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class));
+        OwnerAdmission::require('ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge');
+        $days = $this->floorDays(settings: OwnerAdmission::resolve($this->settings, SettingsPort::class));
         $result = new RetentionResult;
         $query = AiVlmResult::query();
 

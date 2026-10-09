@@ -9,14 +9,14 @@ use ContentStudio\Database\Factories\KbEntryFactory;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\ValueObjects\KbContentEnvelope;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

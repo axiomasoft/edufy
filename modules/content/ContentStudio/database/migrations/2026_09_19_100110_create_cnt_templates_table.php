@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ContentStudio\Domain\Content\Models\CntTemplate;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -11,7 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('template_key', 60)->unique();
@@ -27,7 +28,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

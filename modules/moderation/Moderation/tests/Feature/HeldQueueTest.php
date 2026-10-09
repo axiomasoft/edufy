@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Queue\QueueSlaMetric;
 use Moderation\Application\Queue\RescreenHeldJob;
 use Moderation\Application\Queue\ResolveHeldContent;
@@ -14,9 +17,6 @@ use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Events\ModerationProviderUnconfigured;
 use Moderation\Domain\Models\HeldContent;
-use Edufy\Kernel\Events\DomainEvent;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;

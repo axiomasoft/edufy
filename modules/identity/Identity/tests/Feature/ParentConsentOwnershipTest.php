@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Database\Factories\ConsentFactory;
@@ -15,7 +16,6 @@ use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\DataLifecycleRegistry;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

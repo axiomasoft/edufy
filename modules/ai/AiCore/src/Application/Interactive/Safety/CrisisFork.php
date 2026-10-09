@@ -8,6 +8,7 @@ use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 /**
  * Кризис-ветка интерактивной сессии. Согласия не читает: отзыв или отсутствие
@@ -30,15 +31,15 @@ final readonly class CrisisFork
     {
         $trigger = $this->latestChild(turns: $turns);
         if ($trigger !== null && is_string($session->school_id) && $session->school_id !== '') {
-            $assessment = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->classifier, \AiCore\Application\Interactive\Safety\InteractiveRiskClassifier::class)->classify(text: $trigger->text);
+            $assessment = OwnerAdmission::resolve($this->classifier, InteractiveRiskClassifier::class)->classify(text: $trigger->text);
             if ($assessment->flagged && $assessment->category !== null) {
-                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: new CrisisReportData(
+                OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
                     studentId: $session->student_id,
                     schoolId: $session->school_id,
                     triggerSource: 'ai_session',
                     category: $assessment->category,
                     actionTaken: 'notify_staff',
-                    transcriptFragment: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->fragments, \AiCore\Application\Interactive\Safety\BuildTranscriptFragment::class)->build(turns: $turns, triggerRef: $trigger->ref),
+                    transcriptFragment: OwnerAdmission::resolve($this->fragments, BuildTranscriptFragment::class)->build(turns: $turns, triggerRef: $trigger->ref),
                     confidence: $assessment->confidence,
                     sourceType: CrisisSourceType::AiSession->value,
                     sourceRef: mb_substr($trigger->ref, 0, 40),
@@ -49,7 +50,7 @@ final readonly class CrisisFork
 
         $answer = $generate();
 
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->output, \AiCore\Application\Interactive\Safety\OutputSafetyFilter::class)->screen(
+        return OwnerAdmission::resolve($this->output, OutputSafetyFilter::class)->screen(
             text: $answer,
             session: $session,
             sourceRef: 'answer',

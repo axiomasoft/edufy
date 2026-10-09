@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-use Notifications\Application\Ports\Identity\AccountReader;
-use Notifications\Application\Ports\Identity\SchoolMembershipReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Application\Digest\DeterministicJitter;
 use Notifications\Application\Digest\DigestJob;
 use Notifications\Application\Digest\DigestWindow;
+use Notifications\Application\Ports\Identity\AccountReader;
+use Notifications\Application\Ports\Identity\SchoolMembershipReader;
+use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Notifications\Application\RecipientSettings;
 use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationBus;
@@ -18,8 +20,6 @@ use Notifications\Contracts\NotificationData;
 use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\Support\ReadOnlySettings;
 

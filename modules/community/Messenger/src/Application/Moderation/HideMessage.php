@@ -9,6 +9,7 @@ use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
 
@@ -25,17 +26,18 @@ final readonly class HideMessage
         MessengerMessageRef $messageRef,
         string $moderatorUserId,
     ): ModerationRecord {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.moderation.hidemessage.execute');
-        return DB::transaction(callback: function () use ($channelRef, $messageRef, $moderatorUserId): ModerationRecord {
-            $meta = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $channelRef->ref);
+        OwnerAdmission::require('community.application.moderation.hidemessage.execute');
 
-            $record = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->records, \Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository::class)->hideByModerator(
+        return DB::transaction(callback: function () use ($channelRef, $messageRef, $moderatorUserId): ModerationRecord {
+            $meta = OwnerAdmission::resolve($this->channelMeta, ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $channelRef->ref);
+
+            $record = OwnerAdmission::resolve($this->records, ModerationRecordStoreRepository::class)->hideByModerator(
                 chatomMessageRef: $messageRef->ref,
                 moderatorUserId: $moderatorUserId,
                 schoolId: $meta?->school_id,
             );
 
-            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->gate, \Messenger\Application\Gate\MessengerGate::class)->hide(
+            OwnerAdmission::resolve($this->gate, MessengerGate::class)->hide(
                 channelRef: $channelRef,
                 messageRef: $messageRef,
                 moderatorUserId: $moderatorUserId,

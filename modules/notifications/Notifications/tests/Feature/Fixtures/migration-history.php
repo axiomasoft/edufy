@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 6);

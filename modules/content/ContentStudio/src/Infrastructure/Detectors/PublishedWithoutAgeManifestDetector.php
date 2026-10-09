@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Infrastructure\Detectors;
 
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,8 @@ final readonly class PublishedWithoutAgeManifestDetector
 {
     public function violationCount(): int
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount');
+        OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount');
+
         return (int) DB::table('cnt_modules')
             ->where('status', ContentModuleStatus::Published->value)
             ->where(function (Builder $query): void {

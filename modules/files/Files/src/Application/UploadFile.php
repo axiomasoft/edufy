@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
@@ -11,7 +12,6 @@ use Files\Contracts\ScanStatus;
 use Files\Contracts\UploadFile as UploadFileContract;
 use Files\Domain\Models\File;
 use InvalidArgumentException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class UploadFile implements UploadFileContract
 {

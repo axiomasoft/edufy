@@ -7,6 +7,7 @@ namespace ContentStudio\Application\Content\Publication;
 use ContentStudio\Application\Content\Manifest\BuildProductionManifest;
 use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 
 final readonly class ModulePublicationActions
@@ -28,11 +29,11 @@ final readonly class ModulePublicationActions
         if (! is_string($moduleId) || $moduleId === '') {
             throw new \LogicException('Content module snapshot requires an identifier.');
         }
-        $manifest = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->manifestBuilder, \ContentStudio\Application\Content\Manifest\BuildProductionManifest::class)->forModule(moduleId: $moduleId);
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->manifestPayload = $manifest->toArray();
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->report->manifestCapturedAt = $builtAt;
+        $manifest = OwnerAdmission::resolve($this->manifestBuilder, BuildProductionManifest::class)->forModule(moduleId: $moduleId);
+        OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->manifestPayload = $manifest->toArray();
+        OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->report->manifestCapturedAt = $builtAt;
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->pipelineActions, \ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions::class)->afterTransition(
+        OwnerAdmission::resolve($this->pipelineActions, ContentModulePipelineActions::class)->afterTransition(
             snapshot: $snapshot,
             payload: $payload,
             edge: 'module.publish',

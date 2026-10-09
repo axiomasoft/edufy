@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktLiveSessionFactory;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).

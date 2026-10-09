@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Identity\Application\Authorization;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
-use Identity\Contracts\SchoolPermissionReader;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use Identity\Contracts\SchoolPermissionReader;
 
 final readonly class AuditedContingentRead
 {
@@ -32,6 +32,7 @@ final readonly class AuditedContingentRead
 
         return $this->audit()->sensitiveRead(record: new AuditRecord(action: $permission, actorId: $actorId, actorRole: $role, panel: 'app', schoolId: $school, accessKind: 'read', objectType: $objectType, objectId: $objectId), read: $read);
     }
+
     private function tenant(): TenantContext
     {
         $dependency = $this->tenant;

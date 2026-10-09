@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Application\Ledger\BackfillLedgerSeq;
-use Illuminate\Console\Command;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class BackfillLedgerSeqCommand extends Command
 {
@@ -16,9 +17,9 @@ final class BackfillLedgerSeqCommand extends Command
 
     public function handle(BackfillLedgerSeq|false|null $backfill = null, TenantContext|false|null $tenant = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.backfillledgerseqcommand');
-        $backfill = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($backfill, \Billing\Application\Ledger\BackfillLedgerSeq::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('commerce.console.backfillledgerseqcommand');
+        $backfill = OwnerAdmission::resolve($backfill, BackfillLedgerSeq::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

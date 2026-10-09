@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Clubs\Infrastructure\Vetting;
 
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubVettingAudienceReader;
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Infrastructure\Composition\AcademyAdmission;
 use LogicException;
 
 final readonly class ClubVettingAudienceReaderImpl implements ClubVettingAudienceReader

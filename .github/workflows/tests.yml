@@ -367,12 +367,12 @@ jobs:
           name: suites-${{ matrix.service }}
           path: storage/hybrid/ci/
 
-  # A5.2: layer direction inside modules (deptrac ratchet: tools/deptrac/baseline.yaml) and formatting of the changed
-  # PHP files (pint, Laravel preset). PHPStan runs per app in the isolation job.
+  # A5.2: layer direction inside modules (deptrac ratchet: tools/deptrac/baseline.yaml). Owner 2026-10-09: after the
+  # one-time mass reformat, pint checks the whole codebase (root pint.json). PHPStan runs per app in the isolation job.
   quality:
     needs: impact
     runs-on: ubuntu-latest
-    name: Deptrac layers, static architecture rules, pint (changed files)
+    name: Deptrac layers, static architecture rules, pint (whole codebase)
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -392,13 +392,9 @@ jobs:
       - name: Workspace static architecture rules (ported root tests/Arch scans; a missing tree is an error)
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/tests/static-arch/run.php
 
-      - name: Pint on the changed PHP files
-        env:
-          PHP_FILES: ${{ needs.impact.outputs.php_files }}
+      - name: Pint on the whole codebase (root pint.json, laravel preset) and the extensionless tools/bin scripts
         run: |
-          files=$(php -r 'echo implode(" ", array_map("escapeshellarg", json_decode(getenv("PHP_FILES") ?: "[]", true) ?: []));')
-          if [ -z "$files" ]; then echo "no changed PHP files"; exit 0; fi
-          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c "tools/vendor/bin/pint --test $files"
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(grep -l "^<?php" tools/bin/* 2>/dev/null)'
 
   # A5.2 step 4: intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
   # formatting). Independent of the impact selection.

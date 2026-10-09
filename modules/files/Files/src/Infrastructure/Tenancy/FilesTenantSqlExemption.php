@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Tenancy;
 
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Illuminate\Database\Connection;
-use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 
 /** Same narrow Files reads the SQL guard used to name inline. */
 final class FilesTenantSqlExemption implements TenantSqlOwnerExemption

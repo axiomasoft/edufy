@@ -11,6 +11,7 @@ use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ContentModuleGuards
@@ -26,7 +27,8 @@ final readonly class ContentModuleGuards
             return false;
         }
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canScript');
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canScript');
+
         return CntScript::query()
             ->where('module_id', $moduleId)
             ->where('status', 'approved')
@@ -44,7 +46,7 @@ final readonly class ContentModuleGuards
             return false;
         }
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canStoryboard');
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canStoryboard');
         $storyboard = VidStoryboard::query()
             ->where('module_id', $moduleId)
             ->where('status', 'approved')
@@ -72,7 +74,7 @@ final readonly class ContentModuleGuards
             return false;
         }
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canGenerate');
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canGenerate');
         $sceneIds = VidScene::query()
             ->whereIn('storyboard_id', VidStoryboard::query()->where('module_id', $moduleId)->pluck('id'))
             ->pluck('id');
@@ -135,7 +137,8 @@ final readonly class ContentModuleGuards
             return false;
         }
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canSubmitQa');
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.canSubmitQa');
+
         return DB::table('vid_assets')->where('module_id', $moduleId)->exists();
     }
 
@@ -160,7 +163,8 @@ final readonly class ContentModuleGuards
 
     private function hasActiveOrSucceededJob(string $moduleId, string $sceneId, VidJobType $jobType): bool
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob');
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.hasActiveOrSucceededJob');
+
         return VidGenerationJob::query()
             ->where('module_id', $moduleId)
             ->where('scene_id', $sceneId)
@@ -171,7 +175,8 @@ final readonly class ContentModuleGuards
 
     private function hasSucceededModuleJob(string $moduleId, VidJobType $jobType): bool
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.hasSucceededModuleJob');
+        OwnerAdmission::require('content.application.content.pipeline.contentmoduleguards.hasSucceededModuleJob');
+
         return VidGenerationJob::query()
             ->where('module_id', $moduleId)
             ->whereNull('scene_id')

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Listeners;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
 use DateTimeImmutable;
-use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
-use LogicException;
 use Edufy\Kernel\Events\EventEnvelopeData;
+use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
+use Government\Infrastructure\Composition\GovernmentAdmission;
+use LogicException;
 
 final readonly class RecalculateOnJurisdictionChange
 {
-    public function __construct(private RebuildMinistryStatsDailyJob|\Closure|null $job = null) {
+    public function __construct(private RebuildMinistryStatsDailyJob|\Closure|null $job = null)
+    {
         GovernmentAdmission::require('government.school.daily_projection');
     }
 

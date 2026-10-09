@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Presentation\Console;
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Detectors\ActiveSlotEquivalenceDetector;
 use AiCore\Infrastructure\Detectors\AtomicHomeworkMarkDetector;
 use AiCore\Infrastructure\Detectors\AwaitingConfirmationSweepViolationDetector;
@@ -15,8 +16,8 @@ use AiCore\Infrastructure\Detectors\PartialConsumeLedgerDetector;
 use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
-use Illuminate\Console\Command;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class RunAiDetectorsCommand extends Command
 {
@@ -38,19 +39,19 @@ final class RunAiDetectorsCommand extends Command
         PartialConsumeLedgerDetector|false|null $partialConsumeLedger = null,
         TenantContext|false|null $tenant = null,
     ): int {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.runaidetectorscommand');
-        $atomicHomework = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($atomicHomework, \AiCore\Infrastructure\Detectors\AtomicHomeworkMarkDetector::class);
-        $crisisAwaitingConfirmation = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($crisisAwaitingConfirmation, \AiCore\Infrastructure\Detectors\CrisisAwaitingConfirmationDetector::class);
-        $crisisWithoutNotification = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($crisisWithoutNotification, \AiCore\Infrastructure\Detectors\CrisisEventWithoutNotificationDetector::class);
-        $duplicateActiveSubject = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($duplicateActiveSubject, \AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector::class);
-        $slotEquivalence = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($slotEquivalence, \AiCore\Infrastructure\Detectors\ActiveSlotEquivalenceDetector::class);
-        $unconfirmedAttestation = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($unconfirmedAttestation, \AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector::class);
-        $awaitingConfirmationSweep = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($awaitingConfirmationSweep, \AiCore\Infrastructure\Detectors\AwaitingConfirmationSweepViolationDetector::class);
-        $withdrawnSubjectRuns = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($withdrawnSubjectRuns, \AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector::class);
-        $publishedWithoutEntitlement = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($publishedWithoutEntitlement, \AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector::class);
-        $creditAccountXor = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($creditAccountXor, \AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector::class);
-        $partialConsumeLedger = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($partialConsumeLedger, \AiCore\Infrastructure\Detectors\PartialConsumeLedgerDetector::class);
-        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('ai.console.runaidetectorscommand');
+        $atomicHomework = OwnerAdmission::resolve($atomicHomework, AtomicHomeworkMarkDetector::class);
+        $crisisAwaitingConfirmation = OwnerAdmission::resolve($crisisAwaitingConfirmation, CrisisAwaitingConfirmationDetector::class);
+        $crisisWithoutNotification = OwnerAdmission::resolve($crisisWithoutNotification, CrisisEventWithoutNotificationDetector::class);
+        $duplicateActiveSubject = OwnerAdmission::resolve($duplicateActiveSubject, DuplicateActiveSubjectDetector::class);
+        $slotEquivalence = OwnerAdmission::resolve($slotEquivalence, ActiveSlotEquivalenceDetector::class);
+        $unconfirmedAttestation = OwnerAdmission::resolve($unconfirmedAttestation, UnconfirmedDomainAttestationDetector::class);
+        $awaitingConfirmationSweep = OwnerAdmission::resolve($awaitingConfirmationSweep, AwaitingConfirmationSweepViolationDetector::class);
+        $withdrawnSubjectRuns = OwnerAdmission::resolve($withdrawnSubjectRuns, WithdrawnSubjectActiveRunDetector::class);
+        $publishedWithoutEntitlement = OwnerAdmission::resolve($publishedWithoutEntitlement, PublishedWithoutEntitlementDetector::class);
+        $creditAccountXor = OwnerAdmission::resolve($creditAccountXor, CreditAccountXorViolationDetector::class);
+        $partialConsumeLedger = OwnerAdmission::resolve($partialConsumeLedger, PartialConsumeLedgerDetector::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         $findings = $tenant->runPlatform(operation: fn (): array => [
             'atomic_homework_submissions' => $atomicHomework->submissionIds(),
             'atomic_homework_marks' => $atomicHomework->markIds(),

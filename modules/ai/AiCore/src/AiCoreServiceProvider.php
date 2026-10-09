@@ -21,6 +21,30 @@ use AiCore\Application\Jobs\SweepStaleRunsJob;
 use AiCore\Application\Lifecycle\ComplianceRetentionHandler;
 use AiCore\Application\Lifecycle\InteractiveErasureHandler;
 use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
+use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
+use AiCore\Application\Ports\Commerce\AiTaskCreditScan;
+use AiCore\Application\Ports\Commerce\BillingMetrics;
+use AiCore\Application\Ports\Commerce\CreditGate;
+use AiCore\Application\Ports\Commerce\CreditLedger;
+use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
+use AiCore\Application\Ports\Commerce\CreditReservations;
+use AiCore\Application\Ports\Commerce\EntitlementPort;
+use AiCore\Application\Ports\Commerce\SlotReservationRepository;
+use AiCore\Application\Ports\Identity\ConsentHistory;
+use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Ports\Identity\CrisisStakeholderReader;
+use AiCore\Application\Ports\Identity\PrivacyReviewAuthority;
+use AiCore\Application\Ports\Identity\SchoolMembershipReader;
+use AiCore\Application\Ports\Identity\StudentAgeReader;
+use AiCore\Application\Ports\Notifications\CategoryRegistry;
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\ErasureReviewSource;
+use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
+use AiCore\Application\Ports\Platform\PartitionRetentionPort;
+use AiCore\Application\Ports\Platform\RetentionDays;
+use AiCore\Application\Ports\Platform\RetentionHoldFacts;
+use AiCore\Application\Ports\Platform\SettingsCatalogSync;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
 use AiCore\Application\Reconciliation\CreditSpendReport;
@@ -67,6 +91,7 @@ use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
@@ -100,6 +125,27 @@ use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
+use AiCore\Infrastructure\Unavailable\CommerceBillingMetrics;
+use AiCore\Infrastructure\Unavailable\CommerceCreditGate;
+use AiCore\Infrastructure\Unavailable\CommerceCreditLedger;
+use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
+use AiCore\Infrastructure\Unavailable\CommerceCreditReservations;
+use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
+use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
+use AiCore\Infrastructure\Unavailable\IdentityConsentService;
+use AiCore\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
+use AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
+use AiCore\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
+use AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader;
+use AiCore\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use AiCore\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource;
+use AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
+use AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
+use AiCore\Infrastructure\Unavailable\PlatformRetentionDays;
+use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
+use AiCore\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
+use AiCore\Infrastructure\Unavailable\PlatformSettingsPort;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Policies\CrisisEventPolicy;
@@ -112,20 +158,15 @@ use AiCore\Presentation\Console\RunAiDetectorsCommand;
 use AiCore\Presentation\Console\SweepAiSessionsCommand;
 use AiCore\Presentation\Console\SweepAiTasksCommand;
 use BackedEnum;
-use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
-use AiCore\Application\Ports\Commerce\AiTaskCreditScan;
-use AiCore\Application\Ports\Commerce\SlotReservationRepository;
-use AiCore\Application\Ports\Identity\ConsentService;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Edufy\Kernel\StateMachine\NamedStateCarrier;
-use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
-use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -206,6 +247,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     {
         $this->app->extend(abstract: ConsentService::class, closure: function (ConsentService $inner, Application $app): ConsentService {
             OwnerAdmission::require('ai.identity.consent_ceiling');
+
             return new ConsentCeilingRelay(inner: $inner, app: $app);
         });
 
@@ -315,26 +357,26 @@ final class AiCoreServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\AiCore\Application\Ports\Identity\ConsentService::class, \AiCore\Infrastructure\Unavailable\IdentityConsentService::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\SettingsPort::class, \AiCore\Infrastructure\Unavailable\PlatformSettingsPort::class);
-        $this->app->bind(\AiCore\Application\Ports\Identity\SchoolMembershipReader::class, \AiCore\Infrastructure\Unavailable\IdentitySchoolMembershipReader::class);
-        $this->app->bind(\AiCore\Application\Ports\Identity\StudentAgeReader::class, \AiCore\Infrastructure\Unavailable\IdentityStudentAgeReader::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\DataLifecycleRegistry::class, \AiCore\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
-        $this->app->bind(\AiCore\Application\Ports\Identity\ConsentHistory::class, \AiCore\Infrastructure\Unavailable\IdentityConsentHistory::class);
-        $this->app->bind(\AiCore\Application\Ports\Identity\PrivacyReviewAuthority::class, \AiCore\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\ErasureReviewSource::class, \AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\RetentionHoldFacts::class, \AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts::class);
-        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditLedgerQuery::class, \AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery::class);
-        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditLedger::class, \AiCore\Infrastructure\Unavailable\CommerceCreditLedger::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::class, \AiCore\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory::class);
-        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditGate::class, \AiCore\Infrastructure\Unavailable\CommerceCreditGate::class);
-        $this->app->bind(\AiCore\Application\Ports\Commerce\EntitlementPort::class, \AiCore\Infrastructure\Unavailable\CommerceEntitlementPort::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\PartitionRetentionPort::class, \AiCore\Infrastructure\Unavailable\PlatformPartitionRetentionPort::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\RetentionDays::class, \AiCore\Infrastructure\Unavailable\PlatformRetentionDays::class);
-        $this->app->bind(\AiCore\Application\Ports\Notifications\CategoryRegistry::class, \AiCore\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
-        $this->app->bind(\AiCore\Application\Ports\Identity\CrisisStakeholderReader::class, \AiCore\Infrastructure\Unavailable\IdentityCrisisStakeholderReader::class);
-        $this->app->bind(\AiCore\Application\Ports\Commerce\CreditReservations::class, \AiCore\Infrastructure\Unavailable\CommerceCreditReservations::class);
-        $this->app->bind(\AiCore\Application\Ports\Commerce\BillingMetrics::class, \AiCore\Infrastructure\Unavailable\CommerceBillingMetrics::class);
-        $this->app->bind(\AiCore\Application\Ports\Platform\SettingsCatalogSync::class, \AiCore\Infrastructure\Unavailable\PlatformSettingsCatalogSync::class);
+        $this->app->bind(ConsentService::class, IdentityConsentService::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(ConsentHistory::class, IdentityConsentHistory::class);
+        $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(ErasureReviewSource::class, PlatformErasureReviewSource::class);
+        $this->app->bind(RetentionHoldFacts::class, PlatformRetentionHoldFacts::class);
+        $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);
+        $this->app->bind(CreditLedger::class, CommerceCreditLedger::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(CreditGate::class, CommerceCreditGate::class);
+        $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
+        $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
+        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
+        $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
+        $this->app->bind(BillingMetrics::class, CommerceBillingMetrics::class);
+        $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 }

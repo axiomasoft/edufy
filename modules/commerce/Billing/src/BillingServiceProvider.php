@@ -26,6 +26,9 @@ use Billing\Application\Payments\ConfirmPayment;
 use Billing\Application\Payments\PaymentTransitionWriter;
 use Billing\Application\Payments\RefundPayment;
 use Billing\Application\Payments\RegisterPayment;
+use Billing\Application\Ports\Notifications\CategoryRegistry;
+use Billing\Application\Ports\Platform\DataLifecycleRegistry;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Application\Reconciliation\ChainBreakIncident;
 use Billing\Application\Reconciliation\ReconcileChain;
 use Billing\Application\Topup\AutoTopupGuard;
@@ -59,6 +62,9 @@ use Billing\Infrastructure\Payments\InvoiceNumberGenerator;
 use Billing\Infrastructure\Payments\ManualPaymentProvider;
 use Billing\Infrastructure\Payments\NullPaymentProvider;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
+use Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Billing\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Billing\Infrastructure\Unavailable\PlatformSettingsPort;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
@@ -68,12 +74,11 @@ use Billing\Presentation\Console\ResetGrantsCommand;
 use Billing\Presentation\Console\RunBillingDetectorsCommand;
 use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
-use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Support\ServiceProvider;
-use Billing\Infrastructure\Composition\OwnerAdmission;
-use LogicException;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\ServiceProvider;
+use LogicException;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -205,8 +210,8 @@ final class BillingServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\Billing\Application\Ports\Platform\SettingsPort::class, \Billing\Infrastructure\Unavailable\PlatformSettingsPort::class);
-        $this->app->bind(\Billing\Application\Ports\Platform\DataLifecycleRegistry::class, \Billing\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
-        $this->app->bind(\Billing\Application\Ports\Notifications\CategoryRegistry::class, \Billing\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
     }
 }

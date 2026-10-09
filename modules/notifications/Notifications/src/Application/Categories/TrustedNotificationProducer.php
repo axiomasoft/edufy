@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Categories;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
-use Notifications\Contracts\NotificationProducer;
-use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
+use Notifications\Contracts\NotificationProducer;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 
 final class TrustedNotificationProducer implements NotificationProducer
 {
@@ -19,7 +18,7 @@ final class TrustedNotificationProducer implements NotificationProducer
 
     public function module(): string
     {
-        return $this->eventOwner ?? NotificationsAdmission::resolve($this->identity, \Notifications\Application\Categories\ModuleIdentity::class)->caller();
+        return $this->eventOwner ?? NotificationsAdmission::resolve($this->identity, ModuleIdentity::class)->caller();
     }
 
     /** Only the Notifications domain-event adapter attests a validated registry source. */
@@ -30,9 +29,9 @@ final class TrustedNotificationProducer implements NotificationProducer
             throw new \LogicException('Only the domain-event adapter can attest an event producer.');
         }
         NotificationsAdmission::require('notifications.events.attest');
-        $definition = NotificationsAdmission::resolve($this->events, \Edufy\Kernel\Events\EventRegistry::class)->definition(name: $event->name, version: $event->schemaVersion);
+        $definition = NotificationsAdmission::resolve($this->events, EventRegistry::class)->definition(name: $event->name, version: $event->schemaVersion);
         $previous = $this->eventOwner;
-        $this->eventOwner = NotificationsAdmission::resolve($this->identity, \Notifications\Application\Categories\ModuleIdentity::class)->shortFor(name: $definition['owner_module']);
+        $this->eventOwner = NotificationsAdmission::resolve($this->identity, ModuleIdentity::class)->shortFor(name: $definition['owner_module']);
         try {
             $operation();
         } finally {

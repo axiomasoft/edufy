@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Messenger\Application\Policies;
 
 use Illuminate\Validation\ValidationException;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository;
 
 final readonly class StoreSchoolMessagePolicy
@@ -20,7 +21,7 @@ final readonly class StoreSchoolMessagePolicy
         ?string $updatedBy = null,
     ): void {
         try {
-            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository::class)->storeSchoolPolicy(
+            OwnerAdmission::resolve($this->store, MessagePolicyStoreRepository::class)->storeSchoolPolicy(
                 schoolId: $schoolId,
                 actorRole: $actorRole,
                 targetRole: $targetRole,

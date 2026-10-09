@@ -7,13 +7,15 @@ namespace Moderation\Infrastructure\Ports;
 use Illuminate\Support\Facades\DB;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 /** The only authorised cross-school sanction lookup for D246 port adapters. */
 final class ActiveTeachingSanctionLookup
 {
     public function hasBlockingSanction(string $userId): bool
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction');
+        OwnerAdmission::require('moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction');
+
         return DB::table('mod_sanctions')
             ->where('user_id', $userId)
             ->where('status', SanctionStatus::Active->value)

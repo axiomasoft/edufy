@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Agents;
 
 use AiCore\Contracts\CrisisDetectionParser;
 use AiCore\Contracts\CrisisDetectionResult;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class CrisisAgent
 {
@@ -25,6 +26,6 @@ final readonly class CrisisAgent
      */
     public function parseDetection(array $output): CrisisDetectionResult
     {
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->parser, \AiCore\Contracts\CrisisDetectionParser::class)->parse(output: $output);
+        return OwnerAdmission::resolve($this->parser, CrisisDetectionParser::class)->parse(output: $output);
     }
 }

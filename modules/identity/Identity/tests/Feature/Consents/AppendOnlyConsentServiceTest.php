@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature\Consents;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Application\Consents\ConsentAuthorizationException;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
@@ -12,7 +13,6 @@ use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Database\Factories\OrgRecords;
 use Tests\TestCase;
 

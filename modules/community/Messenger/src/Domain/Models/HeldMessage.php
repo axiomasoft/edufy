@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Messenger\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Model;
 use Messenger\Database\Factories\HeldMessageFactory;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

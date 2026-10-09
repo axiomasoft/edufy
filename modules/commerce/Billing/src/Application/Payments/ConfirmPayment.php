@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Application\Payments;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -16,9 +17,9 @@ final readonly class ConfirmPayment
 
     public function execute(string $paymentId, bool $succeeded, ?string $actorId = null): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.confirmpayment.execute');
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
-            fn () => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('commerce.application.payments.confirmpayment.execute');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
+            fn () => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: $succeeded ? 'payment.succeed' : 'payment.fail',
                 subjectType: 'payment',
                 subjectId: $paymentId,

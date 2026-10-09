@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Jobs\SweepIdleSessionsJob;
-use Illuminate\Console\Command;
 use AiCore\Application\Ports\Platform\LifecycleSchoolDirectory;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class SweepAiSessionsCommand extends Command
 {
@@ -17,10 +18,10 @@ final class SweepAiSessionsCommand extends Command
 
     public function handle(SweepIdleSessionsJob|false|null $job = null, LifecycleSchoolDirectory|false|null $schools = null, TenantContext|false|null $tenant = null): int
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.sweepaisessionscommand');
-        $job = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($job, \AiCore\Application\Jobs\SweepIdleSessionsJob::class);
-        $schools = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($schools, \AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::class);
-        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('ai.console.sweepaisessionscommand');
+        $job = OwnerAdmission::resolve($job, SweepIdleSessionsJob::class);
+        $schools = OwnerAdmission::resolve($schools, LifecycleSchoolDirectory::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         $schoolId = $this->argument('schoolId');
         $total = 0;
 

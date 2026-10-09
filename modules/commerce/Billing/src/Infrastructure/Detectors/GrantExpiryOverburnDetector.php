@@ -7,6 +7,7 @@ namespace Billing\Infrastructure\Detectors;
 use Billing\Application\Grants\ComputeGrantRemainder;
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class GrantExpiryOverburnDetector
 {
@@ -17,7 +18,7 @@ final readonly class GrantExpiryOverburnDetector
     {
         $violations = [];
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds');
         CreditEntry::query()
             ->where('entry_type', CreditEntryType::Expiry->value)
             ->whereNotNull('period_key')
@@ -25,7 +26,7 @@ final readonly class GrantExpiryOverburnDetector
             ->chunkById(100, function ($entries) use (&$violations): void {
                 foreach ($entries as $entry) {
                     $periodKey = (string) $entry->period_key;
-                    $remainder = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->remainder, \Billing\Application\Grants\ComputeGrantRemainder::class)->execute(
+                    $remainder = OwnerAdmission::resolve($this->remainder, ComputeGrantRemainder::class)->execute(
                         accountId: (string) $entry->account_id,
                         periodKey: $periodKey,
                     );

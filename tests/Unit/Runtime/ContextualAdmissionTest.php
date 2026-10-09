@@ -4,37 +4,65 @@ declare(strict_types=1);
 
 namespace RuntimeAdmissionTests;
 
-use App\Runtime\CapabilityUnavailable;
 use App\Runtime\RuntimeApplication;
+use Clubs\Application\Sessions\CreateAdHocSession;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Government\Application\Ministry\GovernmentEvents;
+use Identity\Contracts\AccountReader;
+use Illuminate\Container\Attributes\BindWhen;
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
+use Illuminate\Foundation\Bootstrap\SetRequestForConsole;
 use Illuminate\Support\ServiceProvider;
+use Platform\Contracts\PersonalDataExtra;
+use RuntimeAdmissionUnknown\ForeignAttribute;
 
 final class DefaultTarget
 {
     public function __construct(public string|false|null $value = null) {}
-    public function invoke(string|false|null $value = null): mixed { return $value; }
+
+    public function invoke(string|false|null $value = null): mixed
+    {
+        return $value;
+    }
 }
 final class Helper {}
-final class LocalTarget { public function __construct(public Helper $helper) {} }
+final class LocalTarget
+{
+    public function __construct(public Helper $helper) {}
+}
 final class NotifyTarget
 {
-    public function __construct(public array $drivers = [], public \Identity\Contracts\AccountReader|false|null $accounts = null) {}
+    public function __construct(public array $drivers = [], public AccountReader|false|null $accounts = null) {}
 }
 final class TransferTarget
 {
-    public function __construct(public \Illuminate\Contracts\Container\Container|false|null $container = null) {}
+    public function __construct(public Container|false|null $container = null) {}
 }
-final class UnknownAttributeTarget { public function __construct(#[\RuntimeAdmissionUnknown\ForeignAttribute] public string $value = 'default') {} }
-#[\Illuminate\Container\Attributes\BindWhen(\stdClass::class, 'unknown')]
-final class BindTarget {}
-#[\Illuminate\Database\Eloquent\Attributes\Table('runtime_fixture')]
-#[\Edufy\Kernel\Lifecycle\PersonalData(subject: 'subject_id')]
-final class MetadataTarget { public function __construct(public string $value = 'default') {} }
-#[\Platform\Contracts\PersonalDataExtra(subject: 'subject_id')]
-final class MetadataLookalikeTarget {}
-final class WrongMetadataScopeTarget { public function __construct(#[\Edufy\Kernel\Lifecycle\PersonalData(subject: 'subject_id')] public string $value = 'default') {} }
-final class FixtureConfiguration extends \Illuminate\Foundation\Bootstrap\LoadConfiguration
+final class UnknownAttributeTarget
 {
-    protected function loadConfigurationFiles(\Illuminate\Contracts\Foundation\Application $app, \Illuminate\Contracts\Config\Repository $repository)
+    public function __construct(#[ForeignAttribute] public string $value = 'default') {}
+}
+#[BindWhen(\stdClass::class, 'unknown')]
+final class BindTarget {}
+#[Table('runtime_fixture')]
+#[PersonalData(subject: 'subject_id')]
+final class MetadataTarget
+{
+    public function __construct(public string $value = 'default') {}
+}
+#[PersonalDataExtra(subject: 'subject_id')]
+final class MetadataLookalikeTarget {}
+final class WrongMetadataScopeTarget
+{
+    public function __construct(#[PersonalData(subject: 'subject_id')] public string $value = 'default') {}
+}
+final class FixtureConfiguration extends LoadConfiguration
+{
+    protected function loadConfigurationFiles(Application $app, Repository $repository)
     {
         throw new \RuntimeException('fixture stops after real config instances');
     }
@@ -43,30 +71,72 @@ final class FixtureValues
 {
     public static function config(RuntimeApplication $app): void
     {
-        try { (new FixtureConfiguration)->bootstrap($app); }
-        catch (\RuntimeException $error) { if ($error->getMessage() !== 'fixture stops after real config instances') { throw $error; } }
+        try {
+            (new FixtureConfiguration)->bootstrap($app);
+        } catch (\RuntimeException $error) {
+            if ($error->getMessage() !== 'fixture stops after real config instances') {
+                throw $error;
+            }
+        }
     }
-    public static function request(RuntimeApplication $app): void { (new \Illuminate\Foundation\Bootstrap\SetRequestForConsole)->bootstrap($app); }
-    public static function ordinary(RuntimeApplication $app, string $key, mixed $value): void { $app->instance($key, $value); }
+
+    public static function request(RuntimeApplication $app): void
+    {
+        (new SetRequestForConsole)->bootstrap($app);
+    }
+
+    public static function ordinary(RuntimeApplication $app, string $key, mixed $value): void
+    {
+        $app->instance($key, $value);
+    }
 }
 final class Factory
 {
     public static int $effects = 0;
+
     public static bool $corruptCache = false;
-    public static function value(RuntimeApplication $app): string { ++self::$effects; return 'factory'; }
+
+    public static function value(RuntimeApplication $app): string
+    {
+        self::$effects++;
+
+        return 'factory';
+    }
 }
 final class FixtureProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind('test.inner', function () { ++Factory::$effects; return 'inner'; });
-        $this->app->bind('test.outer', function ($app) { ++Factory::$effects; return $app->make('test.inner'); });
-        $this->app->bind('test.throw', function () { ++Factory::$effects; throw new \RuntimeException('fixture exception'); });
-        $this->app->bind('test.self', function ($app) { ++Factory::$effects; return $app->build($app->getBindings()['test.self']['concrete']); });
-        $this->app->bind('test.cross', function ($app) { ++Factory::$effects; return $app->build($app->getBindings()['test.inner']['concrete']); });
+        $this->app->bind('test.inner', function () {
+            Factory::$effects++;
+
+            return 'inner';
+        });
+        $this->app->bind('test.outer', function ($app) {
+            Factory::$effects++;
+
+            return $app->make('test.inner');
+        });
+        $this->app->bind('test.throw', function () {
+            Factory::$effects++;
+            throw new \RuntimeException('fixture exception');
+        });
+        $this->app->bind('test.self', function ($app) {
+            Factory::$effects++;
+
+            return $app->build($app->getBindings()['test.self']['concrete']);
+        });
+        $this->app->bind('test.cross', function ($app) {
+            Factory::$effects++;
+
+            return $app->build($app->getBindings()['test.inner']['concrete']);
+        });
         $this->app->singleton('test.shared', function ($app) {
-            ++Factory::$effects;
-            if (Factory::$corruptCache) { (new \ReflectionProperty($app, 'instances'))->setValue($app, ['test.shared' => new \stdClass]); }
+            Factory::$effects++;
+            if (Factory::$corruptCache) {
+                (new \ReflectionProperty($app, 'instances'))->setValue($app, ['test.shared' => new \stdClass]);
+            }
+
             return new \stdClass;
         });
         $this->app->registerContextual('di.context.notifications.value');
@@ -78,11 +148,13 @@ function contextualCases(callable $fresh, callable $check, callable $denied): vo
     $app = $fresh();
     foreach (['drivers', 'accounts', 'container'] as $name) {
         $before = Factory::$effects;
-        $denied('original.raw_name.'.$name, fn () => $app->when($name === 'container' ? TransferTarget::class : NotifyTarget::class)->needs('$'.$name)->give(function () { ++Factory::$effects; }));
+        $denied('original.raw_name.'.$name, fn () => $app->when($name === 'container' ? TransferTarget::class : NotifyTarget::class)->needs('$'.$name)->give(function () {
+            Factory::$effects++;
+        }));
         $check(Factory::$effects === $before, 'original.zero_effects.'.$name);
     }
     $check($app->build(NotifyTarget::class)->drivers === [], 'original.unbound_default');
-    $denied('original.typed_context', fn () => $app->when(NotifyTarget::class)->needs(\Identity\Contracts\AccountReader::class));
+    $denied('original.typed_context', fn () => $app->when(NotifyTarget::class)->needs(AccountReader::class));
     foreach (['drivers', 'accounts'] as $name) {
         $denied('original.guarded_makeWith.'.$name, fn () => $app->when(NotifyTarget::class)->needs('$'.$name));
     }
@@ -94,7 +166,9 @@ function contextualCases(callable $fresh, callable $check, callable $denied): vo
     $check($app->call([new DefaultTarget, 'invoke']) === null, 'call.default');
     $autoload = [];
     $trap = static function (string $name) use (&$autoload): void {
-        if (str_starts_with($name, 'RuntimeAdmissionUnknown\\') || $name === 'Platform\\Contracts\\PersonalDataExtra') { $autoload[] = $name; }
+        if (str_starts_with($name, 'RuntimeAdmissionUnknown\\') || $name === 'Platform\\Contracts\\PersonalDataExtra') {
+            $autoload[] = $name;
+        }
     };
     spl_autoload_register($trap, true, true);
     try {
@@ -102,15 +176,27 @@ function contextualCases(callable $fresh, callable $check, callable $denied): vo
         $denied('metadata.lookalike_before_autoload', fn () => $app->build(MetadataLookalikeTarget::class));
         $check($autoload === [], 'unknown_attribute.zero_autoload');
         $denied('BindWhen.before_constructor', fn () => $app->build(BindTarget::class));
-    } finally { spl_autoload_unregister($trap); }
-    $denied('raw.addContextual', fn () => $app->addContextualBinding(DefaultTarget::class, '$value', function () { ++Factory::$effects; }));
-    $denied('raw.attribute_handler', fn () => $app->whenHasAttribute('Unknown', function () { ++Factory::$effects; }));
-    $denied('raw.attribute_after', fn () => $app->afterResolvingAttribute('Unknown', function () { ++Factory::$effects; }));
+    } finally {
+        spl_autoload_unregister($trap);
+    }
+    $denied('raw.addContextual', fn () => $app->addContextualBinding(DefaultTarget::class, '$value', function () {
+        Factory::$effects++;
+    }));
+    $denied('raw.attribute_handler', fn () => $app->whenHasAttribute('Unknown', function () {
+        Factory::$effects++;
+    }));
+    $denied('raw.attribute_after', fn () => $app->afterResolvingAttribute('Unknown', function () {
+        Factory::$effects++;
+    }));
     try {
-        $app->registrationScope->run(new \stdClass, FixtureProvider::class, 'register', function () { ++Factory::$effects; });
+        $app->registrationScope->run(new \stdClass, FixtureProvider::class, 'register', function () {
+            Factory::$effects++;
+        });
         throw new \LogicException('Expected writer denial.');
-    } catch (\LogicException $e) { $check(str_contains($e->getMessage(), 'writer'), 'scope.private_writer'); }
-    foreach ([\Clubs\Application\Sessions\CreateAdHocSession::class => 'schools', \Government\Application\Ministry\GovernmentEvents::class => 'events'] as $target => $parameter) {
+    } catch (\LogicException $e) {
+        $check(str_contains($e->getMessage(), 'writer'), 'scope.private_writer');
+    }
+    foreach ([CreateAdHocSession::class => 'schools', GovernmentEvents::class => 'events'] as $target => $parameter) {
         $denied('owner.raw_name.'.$parameter, fn () => $app->when($target)->needs('$'.$parameter));
         $object = $app->make($target);
         $property = new \ReflectionProperty($target, $parameter);

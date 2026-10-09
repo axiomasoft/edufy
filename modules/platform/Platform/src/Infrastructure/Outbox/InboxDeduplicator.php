@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Outbox;
 
+use Edufy\Kernel\Events\EventEnvelopeData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Events\EventEnvelopeData;
 
 final readonly class InboxDeduplicator
 {

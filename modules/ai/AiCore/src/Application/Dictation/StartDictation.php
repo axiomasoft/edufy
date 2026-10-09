@@ -8,6 +8,7 @@ use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class StartDictation
@@ -24,15 +25,15 @@ final readonly class StartDictation
         ?string $topicId = null,
         ?string $moduleId = null,
     ): VoiceSessionHandle {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
-        $handle = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->voice, \AiCore\Contracts\VoiceSessionPort::class)->open(new VoiceSessionRequest(
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        $handle = OwnerAdmission::resolve($this->voice, VoiceSessionPort::class)->open(new VoiceSessionRequest(
             sessionId: $sessionId,
             studentId: $studentId,
             topicId: $topicId,
             moduleId: $moduleId,
         ));
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.dictation.startdictation.execute');
+        OwnerAdmission::require('ai.application.dictation.startdictation.execute');
         AiSession::query()->whereKey($sessionId)->update([
             'external_session_id' => $handle->externalSessionId,
         ]);

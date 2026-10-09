@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class DuplicateActiveSubjectDetector
 {
     /** @return list<string> */
     public function taskIds(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds');
+        OwnerAdmission::require('ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds');
         $duplicates = DB::table('ai_tasks')
             ->select(['agent_code', 'subject_type', 'subject_id'])
             ->whereIn('status', AiTaskDetectorSupport::ACTIVE_STATUSES)

@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Detectors;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class DuplicateWebhookInboxDetector
 {
     /** @return list<string> */
     public function webhookIds(): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds');
+
         return ModelSnapshot::stringList(DB::table('bil_payment_webhooks')
             ->select('id')
             ->whereIn(DB::raw('(provider, external_event_id)'), function (Builder $query): void {

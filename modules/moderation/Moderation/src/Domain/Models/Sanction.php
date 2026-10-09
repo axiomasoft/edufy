@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Moderation\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,9 +15,6 @@ use Illuminate\Database\Eloquent\Model;
 use Moderation\Database\Factories\SanctionFactory;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Support\ModulePath;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 
@@ -19,7 +20,7 @@ describe('CommunicationsInvariants inv 89', function (): void {
         require_once base_path('modules/community/Social/tests/Feature/support.php');
         $matches = [];
         foreach (['Social/src', 'Clubs/src', 'Showcase/src', 'Messenger/src'] as $modulePath) {
-            foreach (File::allFiles(\Edufy\Kernel\Support\ModulePath::resolve(base_path(), $modulePath)) as $file) {
+            foreach (File::allFiles(ModulePath::resolve(base_path(), $modulePath)) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }

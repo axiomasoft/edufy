@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Application\Erasure;
 
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Domain\Erasure\ErasureStatus;
 use Platform\Domain\Models\ErasureRequest;

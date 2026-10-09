@@ -6,6 +6,7 @@ namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter;
 
@@ -25,8 +26,8 @@ final readonly class KbEntryPublicationActions
      */
     public function runSubmitPrescreen(array $snapshot, array $payload): bool
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->submitContext, \ContentStudio\Application\Knowledge\Publication\KbSubmitPrescreenContext::class)->remember(
-            outcome: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter::class)->screen(entryId: $this->requiredString($snapshot, 'id'), snapshot: $snapshot),
+        OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class)->remember(
+            outcome: OwnerAdmission::resolve($this->prescreen, KbPrescreenAdapter::class)->screen(entryId: $this->requiredString($snapshot, 'id'), snapshot: $snapshot),
         );
 
         return true;
@@ -38,7 +39,7 @@ final readonly class KbEntryPublicationActions
      */
     public function submitTarget(array $snapshot, array $payload): string
     {
-        $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->submitContext, \ContentStudio\Application\Knowledge\Publication\KbSubmitPrescreenContext::class)->outcome;
+        $outcome = OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
 
         return $outcome === null ? KbEntryStatus::PendingModeration->value : $outcome->targetStatus;
     }
@@ -58,7 +59,7 @@ final readonly class KbEntryPublicationActions
      */
     public function preparePublish(array $snapshot, array $payload): null
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.kbentrypublicationactions.preparePublish');
+        OwnerAdmission::require('content.application.knowledge.publication.kbentrypublicationactions.preparePublish');
         $scopeQuery = KbEntry::query()
             ->where('topic_id', $snapshot['topic_id'])
             ->where('scope_type', $snapshot['scope_type'])
@@ -73,7 +74,7 @@ final readonly class KbEntryPublicationActions
             ->first();
 
         if ($previous !== null) {
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->archiveEntry, \ContentStudio\Application\Knowledge\Publication\ArchiveEntry::class)->execute(
+            OwnerAdmission::resolve($this->archiveEntry, ArchiveEntry::class)->execute(
                 entryId: $previous->id,
                 actorId: is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null,
             );
@@ -82,11 +83,11 @@ final readonly class KbEntryPublicationActions
         $maxVersion = $this->integerValue((clone $scopeQuery)->max('version'), 0);
 
         if ($previous !== null) {
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->version = $maxVersion + 1;
+            OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version = $maxVersion + 1;
         } else {
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->version = max($this->integerValue($snapshot['version'] ?? null, 1), 1);
+            OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version = max($this->integerValue($snapshot['version'] ?? null, 1), 1);
         }
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->cacheInvalidator, \ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator::class)->touchTopicInTransaction(topicId: $this->requiredString($snapshot, 'topic_id'));
+        OwnerAdmission::resolve($this->cacheInvalidator, KbCacheInvalidator::class)->touchTopicInTransaction(topicId: $this->requiredString($snapshot, 'topic_id'));
 
         return null;
     }
@@ -98,7 +99,7 @@ final readonly class KbEntryPublicationActions
     public function archiveAction(array $snapshot, array $payload): null
     {
         if (($snapshot['status'] ?? null) === KbEntryStatus::Published->value) {
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->cacheInvalidator, \ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator::class)->touchTopicInTransaction(topicId: $this->requiredString($snapshot, 'topic_id'));
+            OwnerAdmission::resolve($this->cacheInvalidator, KbCacheInvalidator::class)->touchTopicInTransaction(topicId: $this->requiredString($snapshot, 'topic_id'));
         }
 
         return null;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

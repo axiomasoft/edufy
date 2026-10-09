@@ -6,16 +6,16 @@ namespace Moderation\Tests\Feature;
 
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
-use Moderation\Application\Ports\Identity\PlatformModerationReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
+use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Application\Processes\SanctionProcess;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;

@@ -6,6 +6,7 @@ namespace Billing\Infrastructure\Detectors;
 
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 
 final readonly class ChainBreakDetector
@@ -17,7 +18,7 @@ final readonly class ChainBreakDetector
     {
         $violations = [];
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.chainbreakdetector.accountIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.chainbreakdetector.accountIds');
         CreditAccount::query()->orderBy('id')->chunkById(100, function ($accounts) use (&$violations): void {
             foreach ($accounts as $account) {
                 if ($this->hasChainBreak(account: $account)) {
@@ -31,7 +32,7 @@ final readonly class ChainBreakDetector
 
     private function hasChainBreak(CreditAccount $account): bool
     {
-        $lastEntry = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tails, \Billing\Infrastructure\Ledger\LedgerTailLocator::class)->tail(accountId: (string) $account->id);
+        $lastEntry = OwnerAdmission::resolve($this->tails, LedgerTailLocator::class)->tail(accountId: (string) $account->id);
 
         $expectedBalance = $lastEntry !== null ? (string) $lastEntry->balance_after : '0.0000';
         if (bccomp((string) $account->balance, $expectedBalance, 4) !== 0) {
@@ -39,7 +40,7 @@ final readonly class ChainBreakDetector
         }
 
         $previousEntryId = null;
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak');
+        OwnerAdmission::require('commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak');
         foreach (CreditEntry::query()->where('account_id', $account->id)->orderBy('seq')->get() as $entry) {
             if ($previousEntryId !== null && $entry->prev_entry_id !== $previousEntryId) {
                 return true;

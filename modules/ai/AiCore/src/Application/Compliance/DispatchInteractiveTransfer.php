@@ -6,6 +6,7 @@ namespace AiCore\Application\Compliance;
 
 use AiCore\Contracts\InteractiveTransferPort;
 use AiCore\Domain\Models\AiPrimaryCollection;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -26,9 +27,9 @@ final readonly class DispatchInteractiveTransfer
         string $body,
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.dispatchinteractivetransfer.execute');
+        OwnerAdmission::require('ai.application.compliance.dispatchinteractivetransfer.execute');
         AiPrimaryCollection::query()->create([
             'student_id' => $studentId,
             'school_id' => $schoolId,
@@ -38,7 +39,7 @@ final readonly class DispatchInteractiveTransfer
             'stored_at' => now(),
         ]);
 
-        $decision = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->gate, \AiCore\Application\Compliance\CrossBorderInteractiveGate::class)->authorize(
+        $decision = OwnerAdmission::resolve($this->gate, CrossBorderInteractiveGate::class)->authorize(
             studentId: $studentId,
             schoolId: $schoolId,
             adapterName: $adapterName,
@@ -47,7 +48,7 @@ final readonly class DispatchInteractiveTransfer
         );
 
         if ($decision->allowed) {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->transfer, \AiCore\Contracts\InteractiveTransferPort::class)->invoke(adapterName: $adapterName, kind: $kind, body: $body);
+            OwnerAdmission::resolve($this->transfer, InteractiveTransferPort::class)->invoke(adapterName: $adapterName, kind: $kind, body: $body);
         }
 
         return $decision;

@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace Social\Tests\Feature;
 
 use Contingent\Domain\Models\SchoolEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Social\Application\Posts\PublishPost;
 use Social\Application\Privacy\ConsentRevocationReview;
 use Social\Contracts\SocialSurface;
 use Social\Domain\Models\ConsentReviewResolution;
 use Social\Infrastructure\Drivers\FakeSocialDriver;
-use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Tests\TestCase;
 
 final class ConsentRevocationReviewTest extends TestCase

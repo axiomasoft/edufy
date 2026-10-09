@@ -9,6 +9,7 @@ use Billing\Application\Gate\ReserveCredits;
 use Billing\Contracts\CreditGate;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Contracts\GateDecision;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class CreditGateService implements CreditGate
@@ -20,7 +21,7 @@ final readonly class CreditGateService implements CreditGate
 
     public function reserve(CreditGateSubject $subject, string $agentCode, string $estimate): GateDecision
     {
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->reserveCredits, \Billing\Application\Gate\ReserveCredits::class)->execute(
+        return OwnerAdmission::resolve($this->reserveCredits, ReserveCredits::class)->execute(
             subject: $subject,
             agentCode: $agentCode,
             estimate: ModelSnapshot::numericFromScalar($estimate),
@@ -29,6 +30,6 @@ final readonly class CreditGateService implements CreditGate
 
     public function release(string $taskId): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->releaseReservation, \Billing\Application\Gate\ReleaseReservation::class)->execute(taskId: $taskId);
+        OwnerAdmission::resolve($this->releaseReservation, ReleaseReservation::class)->execute(taskId: $taskId);
     }
 }

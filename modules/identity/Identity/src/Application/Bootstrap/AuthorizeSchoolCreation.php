@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Identity\Application\Bootstrap;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Contracts\SchoolCreationAuthorizer;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Auth\Access\AuthorizationException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AuthorizeSchoolCreation implements SchoolCreationAuthorizer
 {
@@ -42,13 +42,13 @@ final readonly class AuthorizeSchoolCreation implements SchoolCreationAuthorizer
             throw new AuthorizationException('The actor cannot create a school.');
         }
     }
+
     private function tenant(): TenantContext
     {
         $dependency = $this->tenant;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(TenantContext::class));
     }
-
 
     private function authorization(): AuthorizationEngine
     {

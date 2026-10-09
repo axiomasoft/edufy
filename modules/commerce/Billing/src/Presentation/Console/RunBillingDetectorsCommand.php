@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Console;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Detectors\AccountBalanceMismatchDetector;
 use Billing\Infrastructure\Detectors\B2cBillingHolderExposureDetector;
 use Billing\Infrastructure\Detectors\ChainBreakDetector;
@@ -18,8 +19,8 @@ use Billing\Infrastructure\Detectors\OrphanConsumeEntryDetector;
 use Billing\Infrastructure\Detectors\RefundedPaymentWithoutLedgerDetector;
 use Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector;
 use Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector;
-use Illuminate\Console\Command;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class RunBillingDetectorsCommand extends Command
 {
@@ -44,22 +45,22 @@ final class RunBillingDetectorsCommand extends Command
         B2cBillingHolderExposureDetector|false|null $b2cExposure = null,
         TenantContext|false|null $tenant = null,
     ): int {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.runbillingdetectorscommand');
-        $balanceMismatch = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($balanceMismatch, \Billing\Infrastructure\Detectors\AccountBalanceMismatchDetector::class);
-        $unconsumedCompleted = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($unconsumedCompleted, \Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector::class);
-        $orphanConsume = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($orphanConsume, \Billing\Infrastructure\Detectors\OrphanConsumeEntryDetector::class);
-        $terminalFailureConsume = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($terminalFailureConsume, \Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector::class);
-        $consumeWithoutReference = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($consumeWithoutReference, \Billing\Infrastructure\Detectors\ConsumeWithoutReferenceDetector::class);
-        $grantExpiryOverburn = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($grantExpiryOverburn, \Billing\Infrastructure\Detectors\GrantExpiryOverburnDetector::class);
-        $duplicatePlanGrant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($duplicatePlanGrant, \Billing\Infrastructure\Detectors\DuplicatePlanGrantDetector::class);
-        $issuedPurchaseWhenPrepaid = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($issuedPurchaseWhenPrepaid, \Billing\Infrastructure\Detectors\IssuedPurchaseWhenPrepaidDetector::class);
-        $manualEntryViolation = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($manualEntryViolation, \Billing\Infrastructure\Detectors\ManualEntryViolationDetector::class);
-        $chainBreak = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($chainBreak, \Billing\Infrastructure\Detectors\ChainBreakDetector::class);
-        $refundedWithoutLedger = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($refundedWithoutLedger, \Billing\Infrastructure\Detectors\RefundedPaymentWithoutLedgerDetector::class);
-        $duplicateWebhook = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($duplicateWebhook, \Billing\Infrastructure\Detectors\DuplicateWebhookInboxDetector::class);
-        $equationCWaiver = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($equationCWaiver, \Billing\Infrastructure\Detectors\EquationCWaiverDetector::class);
-        $b2cExposure = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($b2cExposure, \Billing\Infrastructure\Detectors\B2cBillingHolderExposureDetector::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('commerce.console.runbillingdetectorscommand');
+        $balanceMismatch = OwnerAdmission::resolve($balanceMismatch, AccountBalanceMismatchDetector::class);
+        $unconsumedCompleted = OwnerAdmission::resolve($unconsumedCompleted, UnconsumedCompletedTaskDetector::class);
+        $orphanConsume = OwnerAdmission::resolve($orphanConsume, OrphanConsumeEntryDetector::class);
+        $terminalFailureConsume = OwnerAdmission::resolve($terminalFailureConsume, TerminalFailureWithConsumeDetector::class);
+        $consumeWithoutReference = OwnerAdmission::resolve($consumeWithoutReference, ConsumeWithoutReferenceDetector::class);
+        $grantExpiryOverburn = OwnerAdmission::resolve($grantExpiryOverburn, GrantExpiryOverburnDetector::class);
+        $duplicatePlanGrant = OwnerAdmission::resolve($duplicatePlanGrant, DuplicatePlanGrantDetector::class);
+        $issuedPurchaseWhenPrepaid = OwnerAdmission::resolve($issuedPurchaseWhenPrepaid, IssuedPurchaseWhenPrepaidDetector::class);
+        $manualEntryViolation = OwnerAdmission::resolve($manualEntryViolation, ManualEntryViolationDetector::class);
+        $chainBreak = OwnerAdmission::resolve($chainBreak, ChainBreakDetector::class);
+        $refundedWithoutLedger = OwnerAdmission::resolve($refundedWithoutLedger, RefundedPaymentWithoutLedgerDetector::class);
+        $duplicateWebhook = OwnerAdmission::resolve($duplicateWebhook, DuplicateWebhookInboxDetector::class);
+        $equationCWaiver = OwnerAdmission::resolve($equationCWaiver, EquationCWaiverDetector::class);
+        $b2cExposure = OwnerAdmission::resolve($b2cExposure, B2cBillingHolderExposureDetector::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         $findings = $tenant->runPlatform(operation: fn (): array => [
             'account_balance_mismatch' => $balanceMismatch->accountIds(),
             'unconsumed_completed_tasks' => $unconsumedCompleted->taskIds(),

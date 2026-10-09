@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Billing\Application\Grants;
 
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\CreditLedger;
 use Billing\Domain\Events\GrantApplied;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Billing\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 final readonly class ApplyPlanChangeGrant
 {
@@ -32,10 +33,10 @@ final readonly class ApplyPlanChangeGrant
     /** @param numeric-string $delta */
     public function execute(string $accountId, string $delta, string $label, ?string $periodKey = null): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.grants.applyplanchangegrant.execute');
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($accountId, $delta, $label, $periodKey): void {
+        OwnerAdmission::require('commerce.application.grants.applyplanchangegrant.execute');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($accountId, $delta, $label, $periodKey): void {
             $mode = ModelSnapshot::stringValue(
-                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
+                OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
                 'billing.plan_change_grant_mode must be a string.',
             );
             if ($mode !== 'upgrade_immediate_delta') {
@@ -48,21 +49,21 @@ final readonly class ApplyPlanChangeGrant
 
             $periodKey ??= now()->format('Y-m').':plan-change:'.$label;
             $account = CreditAccount::query()->findOrFail($accountId);
-            $schoolId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->schoolIdForAccount(account: $account);
+            $schoolId = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->schoolIdForAccount(account: $account);
 
             $operation = function () use ($accountId, $delta, $periodKey): void {
                 DB::transaction(function () use ($accountId, $delta, $periodKey): void {
-                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->lock, \Billing\Infrastructure\Ledger\AccountRowLock::class)->lock(accountId: $accountId);
+                    OwnerAdmission::resolve($this->lock, AccountRowLock::class)->lock(accountId: $accountId);
 
-                    $entry = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->grant(
+                    $entry = OwnerAdmission::resolve($this->ledger, CreditLedger::class)->grant(
                         accountId: $accountId,
                         amount: $delta,
                         periodKey: $periodKey,
                     );
 
-                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new GrantApplied(
-                        tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                        registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+                    OwnerAdmission::resolve($this->events, EventBus::class)->publish(new GrantApplied(
+                        tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                        registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                         payload: [
                             'account_id' => $accountId,
                             'entry_id' => $entry->id,
@@ -79,7 +80,7 @@ final readonly class ApplyPlanChangeGrant
                 return;
             }
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $operation);
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $operation);
         });
     }
 }

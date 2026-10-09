@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Events\MinistryVettingNotificationRequested;
 use Government\Domain\Ministry\Jobs\ExpireMinistryMembershipsJob;
@@ -15,9 +18,6 @@ use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
-use Edufy\Kernel\Events\EventEnvelopeData;
-use Edufy\Kernel\Events\EventRegistry;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 
 uses(RefreshDatabase::class);

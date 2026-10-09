@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
 
 uses(RefreshDatabase::class)->group('KnowledgeBaseInvariants');

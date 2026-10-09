@@ -6,6 +6,7 @@ namespace ContentStudio\Application\Content\Pipeline;
 
 use ContentStudio\Application\Content\Publication\ModulePublicationContext;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ContentModuleStateChanges
 {
@@ -24,10 +25,10 @@ final readonly class ContentModuleStateChanges
         $changes = ['status' => $target];
 
         if ($target === ContentModuleStatus::Published->value) {
-            if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publicationContext, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->manifestPayload === null) {
+            if (OwnerAdmission::resolve($this->publicationContext, ModulePublicationContext::class)->manifestPayload === null) {
                 throw new \LogicException('Манифест публикации не подготовлен.');
             }
-            $changes['production_manifest'] = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publicationContext, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->manifestPayload;
+            $changes['production_manifest'] = OwnerAdmission::resolve($this->publicationContext, ModulePublicationContext::class)->manifestPayload;
         }
 
         return $changes;

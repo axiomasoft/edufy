@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver;
 use Illuminate\Database\Eloquent\Model;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 /** Resolves paid students for a live session via listing purchases (inv. 101 / erasure contour). */
 final readonly class LiveSessionStudentSubjectResolver implements PersonalDataSubjectResolver
@@ -24,7 +25,8 @@ final readonly class LiveSessionStudentSubjectResolver implements PersonalDataSu
             return [];
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds');
+        OwnerAdmission::require('commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds');
+
         return $this->stringIds(MktPurchase::query()
             ->where('listing_id', $model->listing_id)
             ->whereNotNull('paid_at')

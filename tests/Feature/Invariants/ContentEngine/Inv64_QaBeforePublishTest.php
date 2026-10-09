@@ -5,10 +5,10 @@ declare(strict_types=1);
 use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutApprovedQaDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

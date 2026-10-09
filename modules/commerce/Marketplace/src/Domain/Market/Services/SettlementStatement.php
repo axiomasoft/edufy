@@ -7,6 +7,7 @@ namespace Marketplace\Domain\Market\Services;
 use Carbon\CarbonImmutable;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SettlementStatement
 {
@@ -26,7 +27,7 @@ final readonly class SettlementStatement
         ?CarbonImmutable $from = null,
         ?CarbonImmutable $to = null,
     ): array {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.settlementstatement.entriesForAuthor');
+        OwnerAdmission::require('commerce.domain.market.services.settlementstatement.entriesForAuthor');
         $query = MktAuthorLedgerEntry::query()
             ->where('author_profile_id', $authorProfileId)
             ->where('currency', $currency)
@@ -53,7 +54,7 @@ final readonly class SettlementStatement
 
     public function closingBalance(string $authorProfileId, string $currency): string
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.settlementstatement.closingBalance');
+        OwnerAdmission::require('commerce.domain.market.services.settlementstatement.closingBalance');
         $balance = MktAuthorLedgerEntry::query()
             ->where('author_profile_id', $authorProfileId)
             ->where('currency', $currency)

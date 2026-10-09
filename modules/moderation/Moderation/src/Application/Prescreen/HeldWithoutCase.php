@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Prescreen;
 
-use Illuminate\Support\Str;
-use Moderation\Contracts\ModerationQueue;
-use Moderation\Domain\Events\ModerationProviderUnconfigured;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Str;
+use Moderation\Contracts\ModerationQueue;
+use Moderation\Domain\Events\ModerationProviderUnconfigured;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class HeldWithoutCase
 {
@@ -26,8 +27,8 @@ final readonly class HeldWithoutCase
      */
     public function enqueue(array $request): array
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.prescreen.heldwithoutcase.enqueue');
-        $heldId = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->queue, \Moderation\Contracts\ModerationQueue::class)->enqueueHeldWithoutCase(payload: [
+        OwnerAdmission::require('moderation.application.prescreen.heldwithoutcase.enqueue');
+        $heldId = OwnerAdmission::resolve($this->queue, ModerationQueue::class)->enqueueHeldWithoutCase(payload: [
             'school_id' => $request['school_id'] ?? null,
             'surface' => $request['surface'] ?? 'unknown',
             'content_ref' => $request['content_ref'] ?? $request['request_id'] ?? 'unknown',
@@ -46,9 +47,9 @@ final readonly class HeldWithoutCase
                 $eventPayload['school_id'] = $request['school_id'];
             }
 
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationProviderUnconfigured(
-                tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationProviderUnconfigured(
+                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                 payload: $eventPayload,
             ));
         }

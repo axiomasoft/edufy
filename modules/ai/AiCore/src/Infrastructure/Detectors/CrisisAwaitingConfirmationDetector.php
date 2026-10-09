@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
-use Illuminate\Support\Facades\DB;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\DB;
 
 final readonly class CrisisAwaitingConfirmationDetector
 {
     /** @return list<string> */
     public function taskIds(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.crisisawaitingconfirmationdetector.taskIds');
+        OwnerAdmission::require('ai.infrastructure.detectors.crisisawaitingconfirmationdetector.taskIds');
+
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->where('agent_code', 'crisis')
             ->where('status', 'awaiting_confirmation')

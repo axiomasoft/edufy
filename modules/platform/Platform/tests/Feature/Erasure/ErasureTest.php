@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Platform\Tests\Feature\Erasure;
 
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Contracts\Hold;
 use Files\Contracts\ResolveDownload;
 use Files\Domain\Models\File;
@@ -24,12 +29,7 @@ use Notifications\Domain\Models\NotificationPreference;
 use Platform\Application\Erasure\DetectOverdueRequests;
 use Platform\Application\Erasure\RunErasure;
 use Platform\Application\Erasure\SubmitErasureRequest;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Lifecycle\ErasureReport;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Erasure\ErasureStatus;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\ErasureRequest;

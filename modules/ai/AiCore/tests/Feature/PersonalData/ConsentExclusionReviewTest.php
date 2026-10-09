@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\PersonalData;
 
+use AiCore\Application\Ports\Platform\RetentionHoldFacts;
 use AiCore\Application\Profile\ConsentExclusionReview;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
@@ -14,6 +15,8 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Models\PrivacyReviewResolution;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -21,11 +24,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Platform\Application\Erasure\SubmitErasureRequest;
-use AiCore\Application\Ports\Platform\RetentionHoldFacts;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 use Symfony\Component\Process\Process;
-use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Tests\TestCase;
 
 final class ConsentExclusionReviewTest extends TestCase

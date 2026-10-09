@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Policies;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Messenger\Contracts\GateDecision;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Domain\Enums\MessagePermission;
 use Messenger\Domain\Models\MessagePolicy;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ConnectionPolicyResolver
 {
@@ -31,7 +32,7 @@ final readonly class ConnectionPolicyResolver
 
     public function findPolicy(?string $schoolId, string $actorRole, string $targetRole): ?MessagePolicy
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.policies.connectionpolicyresolver.findPolicy');
+        OwnerAdmission::require('community.application.policies.connectionpolicyresolver.findPolicy');
         if ($schoolId !== null) {
             /** @var MessagePolicy|null $schoolPolicy */
             $schoolPolicy = MessagePolicy::query()
@@ -50,7 +51,8 @@ final readonly class ConnectionPolicyResolver
 
     public function findPlatformPolicy(string $actorRole, string $targetRole): ?MessagePolicy
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.policies.connectionpolicyresolver.findPlatformPolicy');
+        OwnerAdmission::require('community.application.policies.connectionpolicyresolver.findPlatformPolicy');
+
         return $this->tenant->runPlatform(function () use ($actorRole, $targetRole): ?MessagePolicy {
             /** @var MessagePolicy|null $platformPolicy */
             $platformPolicy = MessagePolicy::query()

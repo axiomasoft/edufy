@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Edufy\Testing;
 
 use Illuminate\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
 use Orchestra\Testbench\TestCase;
 
 /**
@@ -15,7 +16,7 @@ use Orchestra\Testbench\TestCase;
  */
 abstract class ModuleTestCase extends TestCase
 {
-    /** @return list<class-string<\Illuminate\Support\ServiceProvider>> */
+    /** @return list<class-string<ServiceProvider>> */
     abstract protected function moduleProviders(): array;
 
     /** Opt in to the guarded run-owned PostgreSQL database. */

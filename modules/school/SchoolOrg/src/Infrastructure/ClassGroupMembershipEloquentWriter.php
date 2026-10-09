@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure;
 
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;

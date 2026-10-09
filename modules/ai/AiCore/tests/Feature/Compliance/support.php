@@ -6,14 +6,14 @@ use AiCore\Application\Compliance\CrossBorderDecision;
 use AiCore\Application\Compliance\CrossBorderInteractiveGate;
 use AiCore\Application\Compliance\RecordRknNotification;
 use AiCore\Application\Compliance\RegisterRecipientAssessment;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
-use AiCore\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 /** @return array{school: School, student: User, actor: User} */

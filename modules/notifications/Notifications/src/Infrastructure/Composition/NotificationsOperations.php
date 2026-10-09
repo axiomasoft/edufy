@@ -4,33 +4,55 @@ declare(strict_types=1);
 
 namespace Notifications\Infrastructure\Composition;
 
+use Edufy\Kernel\Events\EventRegistry;
+use Notifications\Application\Categories\RegisterModuleCategories;
+use Notifications\Application\Digest\DigestJob;
+use Notifications\Application\Notify;
+use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
+use Notifications\Application\Ports\Identity\AccountReader;
+use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
+use Notifications\Application\Ports\Identity\ParentRelationshipReader;
+use Notifications\Application\Ports\Identity\SchoolMembershipReader;
+use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
+use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Notifications\Application\Ports\Platform\ModuleCatalog;
+use Notifications\Application\Ports\Platform\PartitionRetentionPort;
+use Notifications\Application\Ports\Platform\RetentionDays;
+use Notifications\Application\Ports\Platform\SettingsPort;
+use Notifications\Application\Ports\School\NotificationAudienceReader;
+use Notifications\Application\Ports\School\ParentVisibility;
+use Notifications\Application\Routing\ResolveRecipients;
+use Notifications\Contracts\NotificationBus;
+use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
+use Notifications\Infrastructure\TransferNotifier;
+
 final class NotificationsOperations
 {
     public static function pending(): array
     {
         return [
-            \Notifications\Contracts\NotificationBus::class => 'notifications.delivery.send',
-            \Notifications\Application\Notify::class => 'notifications.delivery.send',
+            NotificationBus::class => 'notifications.delivery.send',
+            Notify::class => 'notifications.delivery.send',
             \Notifications\Application\Ports\School\TransferNotifier::class => 'notifications.delivery.transfer',
-            \Notifications\Infrastructure\TransferNotifier::class => 'notifications.delivery.transfer',
-            \Notifications\Application\Digest\DigestJob::class => 'notifications.digest.prepare',
-            \Notifications\Application\Routing\ResolveRecipients::class => 'notifications.recipients.resolve',
-            \Notifications\Infrastructure\Listeners\RouteDomainEventListener::class => 'notifications.events.route',
-            \Notifications\Application\Categories\RegisterModuleCategories::class => 'notifications.categories.synchronize',
-            \Notifications\Application\Ports\Identity\AccountReader::class => 'notifications.recipients.identity',
-            \Notifications\Application\Ports\Identity\ParentRelationshipReader::class => 'notifications.recipients.identity',
-            \Notifications\Application\Ports\Identity\CrisisStakeholderReader::class => 'notifications.recipients.identity',
-            \Notifications\Application\Ports\Identity\SchoolMembershipReader::class => 'notifications.recipients.school_membership',
-            \Notifications\Application\Ports\School\NotificationAudienceReader::class => 'notifications.recipients.school_audience',
-            \Notifications\Application\Ports\School\ParentVisibility::class => 'notifications.recipients.visibility',
-            \Notifications\Application\Ports\Academy\ClubVettingAudienceReader::class => 'notifications.recipients.academy_audience',
-            \Notifications\Application\Ports\Platform\ModuleCatalog::class => 'notifications.categories.producer_identity',
-            \Notifications\Application\Ports\Platform\SettingsPort::class => 'notifications.settings.resolve',
-            \Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::class => 'notifications.lifecycle.contexts',
-            \Notifications\Application\Ports\Platform\DataLifecycleRegistry::class => 'notifications.lifecycle.contexts',
-            \Notifications\Application\Ports\Platform\PartitionRetentionPort::class => 'notifications.lifecycle.purge',
-            \Notifications\Application\Ports\Platform\RetentionDays::class => 'notifications.lifecycle.retention',
-            \Edufy\Kernel\Events\EventRegistry::class => 'notifications.events.attest',
+            TransferNotifier::class => 'notifications.delivery.transfer',
+            DigestJob::class => 'notifications.digest.prepare',
+            ResolveRecipients::class => 'notifications.recipients.resolve',
+            RouteDomainEventListener::class => 'notifications.events.route',
+            RegisterModuleCategories::class => 'notifications.categories.synchronize',
+            AccountReader::class => 'notifications.recipients.identity',
+            ParentRelationshipReader::class => 'notifications.recipients.identity',
+            CrisisStakeholderReader::class => 'notifications.recipients.identity',
+            SchoolMembershipReader::class => 'notifications.recipients.school_membership',
+            NotificationAudienceReader::class => 'notifications.recipients.school_audience',
+            ParentVisibility::class => 'notifications.recipients.visibility',
+            ClubVettingAudienceReader::class => 'notifications.recipients.academy_audience',
+            ModuleCatalog::class => 'notifications.categories.producer_identity',
+            SettingsPort::class => 'notifications.settings.resolve',
+            LifecycleSchoolDirectory::class => 'notifications.lifecycle.contexts',
+            DataLifecycleRegistry::class => 'notifications.lifecycle.contexts',
+            PartitionRetentionPort::class => 'notifications.lifecycle.purge',
+            RetentionDays::class => 'notifications.lifecycle.retention',
+            EventRegistry::class => 'notifications.events.attest',
         ];
     }
 }

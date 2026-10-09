@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Messenger\Application\Gate\GateConnectionContext;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Infrastructure\Detectors\HiddenWithoutModeratorDetector;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

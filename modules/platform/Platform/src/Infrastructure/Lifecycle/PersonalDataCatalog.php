@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Edufy\Kernel\Lifecycle\PersonalData;
 use ReflectionClass;
 
 final class PersonalDataCatalog

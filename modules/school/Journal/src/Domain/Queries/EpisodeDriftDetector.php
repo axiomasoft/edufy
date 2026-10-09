@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Queries;
 
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Attendance;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class EpisodeDriftDetector
 {

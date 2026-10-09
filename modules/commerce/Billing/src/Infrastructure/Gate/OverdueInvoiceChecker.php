@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Gate;
 
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Support\Facades\DB;
-use Billing\Application\Ports\Platform\SettingsPort;
 
 final readonly class OverdueInvoiceChecker
 {
@@ -15,8 +16,8 @@ final readonly class OverdueInvoiceChecker
 
     public function blocksNewAi(string $accountId): bool
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi');
-        if (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.overdue_policy') !== 'block_new_ai') {
+        OwnerAdmission::require('commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi');
+        if (OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.overdue_policy') !== 'block_new_ai') {
             return false;
         }
 

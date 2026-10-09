@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Platform\Tests\Feature\Events;
 
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Support\ModulePath;
 use Illuminate\Support\Facades\File;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
@@ -11,7 +13,6 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use Platform\Application\Events\EventRegistryReader;
-use Edufy\Kernel\Events\DomainEvent;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -37,7 +38,7 @@ final class EventRegistryIntegrityTest extends TestCase
         $previous = array_merge(...array_column($committed, 'events'));
         $documents = [];
         foreach ($modules as $module) {
-            $path = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), $module['name'].'/resources/events-registry.json');
+            $path = ModulePath::resolve(base_path(), $module['name'].'/resources/events-registry.json');
             if (is_file($path)) {
                 $documents[$module['name']] = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
             }

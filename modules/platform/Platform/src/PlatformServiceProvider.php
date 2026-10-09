@@ -2,6 +2,13 @@
 
 namespace Platform;
 
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
+use Edufy\Kernel\Support\ModulePath;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
@@ -17,13 +24,10 @@ use Platform\Application\Events\PublishDomainEvent;
 use Platform\Application\Lifecycle\ResolveEffectiveRetention;
 use Platform\Application\Registry\ModuleRegistryReader;
 use Platform\Application\Settings\SettingsResolver;
-use Edufy\Kernel\Audit\AuditPort;
 use Platform\Contracts\AccountRetentionClock;
 use Platform\Contracts\AuditReadFeed;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureReviewSource;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\ModuleCatalog;
 use Platform\Contracts\PartitionRetentionPort;
@@ -31,7 +35,6 @@ use Platform\Contracts\RetentionDays;
 use Platform\Contracts\RetentionHoldFacts;
 use Platform\Contracts\ScopeLevelRegistry;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\StateMachine\StateMachinePort;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditReadRepository;
@@ -45,13 +48,10 @@ use Platform\Infrastructure\Lifecycle\RegistryImpl;
 use Platform\Infrastructure\Settings\EloquentScopeLevelRegistry;
 use Platform\Infrastructure\Settings\SettingsAncestrySqlGuard;
 use Platform\Infrastructure\StateMachine\NamedStateMachine;
-use Edufy\Kernel\StateMachine\StateMachineRegistry;
-use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
 use Platform\Infrastructure\Tenancy\TenantSchoolColumnMetadataCache;
 use Platform\Infrastructure\Tenancy\TenantSqlGuard;
 use Platform\Infrastructure\Unavailable\UnavailableAccountRetentionClock;
 use Platform\Infrastructure\Unavailable\UnavailableLifecycleSchoolDirectory;
-use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Platform\Presentation\Console\MakeModuleCommand;
 use Platform\Presentation\Console\RelaySweepCommand;
 use Platform\Presentation\Console\RetentionPurgeCommand;
@@ -84,7 +84,7 @@ final class PlatformServiceProvider extends ServiceProvider
                 static fn (array $module): bool => ServiceCatalog::ownsModule($module['name'])));
             $documents = [];
             foreach ($modules as $module) {
-                $path = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), $module['name'].'/resources/events-registry.json');
+                $path = ModulePath::resolve(base_path(), $module['name'].'/resources/events-registry.json');
                 if (is_file($path)) {
                     $contents = file_get_contents($path);
                     if ($contents === false) {

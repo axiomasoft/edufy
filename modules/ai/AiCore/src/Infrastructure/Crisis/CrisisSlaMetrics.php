@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Crisis;
 
-use AiCore\Domain\Models\AiCrisisEvent;
-use Illuminate\Support\Facades\Log;
 use AiCore\Application\Ports\Platform\SettingsPort;
+use AiCore\Domain\Models\AiCrisisEvent;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Illuminate\Support\Facades\Log;
 
 final readonly class CrisisSlaMetrics
 {
@@ -14,8 +15,8 @@ final readonly class CrisisSlaMetrics
 
     public function slaMinutes(string $schoolId): int
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisslametrics.slaMinutes');
-        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'ai.crisis_escalation_sla_minutes', scopeIds: ['school' => $schoolId]);
+        OwnerAdmission::require('ai.infrastructure.crisis.crisisslametrics.slaMinutes');
+        $value = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'ai.crisis_escalation_sla_minutes', scopeIds: ['school' => $schoolId]);
 
         return is_int($value) ? $value : 5;
     }

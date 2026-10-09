@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Finalization\FinalizeTerm;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 6);

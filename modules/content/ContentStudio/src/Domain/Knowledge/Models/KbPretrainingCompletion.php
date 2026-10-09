@@ -7,11 +7,11 @@ namespace ContentStudio\Domain\Knowledge\Models;
 use Carbon\CarbonImmutable;
 use ContentStudio\Database\Factories\KbPretrainingCompletionFactory;
 use ContentStudio\Domain\Content\Models\VidAsset;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

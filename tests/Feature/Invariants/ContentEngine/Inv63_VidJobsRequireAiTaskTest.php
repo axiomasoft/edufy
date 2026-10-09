@@ -7,11 +7,11 @@ use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Infrastructure\Detectors\VidJobsWithoutAiTaskDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

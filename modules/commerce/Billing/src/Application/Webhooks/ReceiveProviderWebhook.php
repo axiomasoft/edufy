@@ -6,10 +6,11 @@ namespace Billing\Application\Webhooks;
 
 use Billing\Domain\Enums\WebhookStatus;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Str;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ReceiveProviderWebhook
 {
@@ -25,15 +26,15 @@ final readonly class ReceiveProviderWebhook
      */
     public function execute(string $provider, array $headers, array $payload): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.billing.receive_webhook');
-        if (! \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->providers, \Billing\Infrastructure\Payments\PaymentProviderManager::class)->acceptsWebhooks()) {
+        OwnerAdmission::require('commerce.billing.receive_webhook');
+        if (! OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->acceptsWebhooks()) {
             throw new LogicException('Payment provider driver is not configured.');
         }
 
         /** @var array{duplicate: bool, webhook_id: ?string} $result */
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.webhooks.receiveproviderwebhook.execute');
-        $result = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($provider, $headers, $payload): array {
-            $verified = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->providers, \Billing\Infrastructure\Payments\PaymentProviderManager::class)->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
+        OwnerAdmission::require('commerce.application.webhooks.receiveproviderwebhook.execute');
+        $result = OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($provider, $headers, $payload): array {
+            $verified = OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
 
             $webhookId = (string) Str::uuid7();
 

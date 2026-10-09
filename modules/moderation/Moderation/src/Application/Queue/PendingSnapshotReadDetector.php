@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
+use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Edufy\Kernel\Audit\AuditKey;
-use Moderation\Application\Ports\Platform\AuditReadFeed;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class PendingSnapshotReadDetector
@@ -21,11 +22,11 @@ final readonly class PendingSnapshotReadDetector
     /** @return list<AuditKey> Actual read events with invalid historical authorization evidence. */
     public function violations(string $actorId, ?string $schoolId): array
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.pendingsnapshotreaddetector.violations');
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Moderation\Application\Ports\Identity\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
+        OwnerAdmission::require('moderation.application.queue.pendingsnapshotreaddetector.violations');
+        OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $inspect = function (): array {
             $invalid = [];
-            foreach (\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->feed, \Moderation\Application\Ports\Platform\AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
+            foreach (OwnerAdmission::resolve($this->feed, AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
                 $record = $entry['record'];
                 $data = $record->payload ?? [];
                 $case = Report::query()->find($record->scopeId);
@@ -60,6 +61,6 @@ final readonly class PendingSnapshotReadDetector
             return $invalid;
         };
 
-        return $schoolId === null ? $inspect() : \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $inspect);
+        return $schoolId === null ? $inspect() : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $inspect);
     }
 }

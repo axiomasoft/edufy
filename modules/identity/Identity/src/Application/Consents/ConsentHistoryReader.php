@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
 use Identity\Domain\Models\Consent;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConsentHistoryReader implements ConsentHistory
 {

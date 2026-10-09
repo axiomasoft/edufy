@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Application\Invoices;
 
 use Billing\Domain\Models\Invoice;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -18,16 +19,16 @@ final readonly class CancelInvoice
 
     public function execute(string $invoiceId, ?string $actorId = null): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.cancelinvoice.execute');
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
+        OwnerAdmission::require('commerce.application.invoices.cancelinvoice.execute');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
             $snapshot = Invoice::query()->whereKey($invoiceId)->firstOrFail()->attributesToArray();
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'invoice.cancel',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->postpaid, \Billing\Application\Invoices\ResolvePostpaidInvoicing::class)->payloadForInvoice(snapshot: $snapshot),
+                payload: OwnerAdmission::resolve($this->postpaid, ResolvePostpaidInvoicing::class)->payloadForInvoice(snapshot: $snapshot),
             );
         });
     }

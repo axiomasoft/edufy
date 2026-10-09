@@ -8,12 +8,12 @@ use AzGuard\Contracts\PermissionResolverInterface;
 use AzGuard\Registry\Values\PermissionSet;
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 

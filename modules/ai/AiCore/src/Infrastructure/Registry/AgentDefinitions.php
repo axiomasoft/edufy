@@ -11,6 +11,7 @@ use AiCore\Contracts\Enums\AgentContour;
 use AiCore\Contracts\Enums\AgentSideEffect;
 use AiCore\Domain\Agents\Definitions\TutorRealtimeMediaAgent;
 use AiCore\Domain\Enums\AgentCode;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class AgentDefinitions
 {
@@ -19,7 +20,7 @@ final readonly class AgentDefinitions
     public function registerAll(): void
     {
         foreach (self::definitions() as $definition) {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Contracts\AgentRegistry::class)->register(definition: $definition);
+            OwnerAdmission::resolve($this->registry, AgentRegistry::class)->register(definition: $definition);
         }
     }
 

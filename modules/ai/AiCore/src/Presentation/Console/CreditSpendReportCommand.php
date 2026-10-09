@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Reconciliation\CreditSpendReport;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
-use Illuminate\Console\Command;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class CreditSpendReportCommand extends Command
 {
@@ -17,9 +18,9 @@ final class CreditSpendReportCommand extends Command
 
     public function handle(CreditSpendReport|false|null $report = null, TenantContext|false|null $tenant = null): int
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.creditspendreportcommand');
-        $report = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($report, \AiCore\Application\Reconciliation\CreditSpendReport::class);
-        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('ai.console.creditspendreportcommand');
+        $report = OwnerAdmission::resolve($report, CreditSpendReport::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

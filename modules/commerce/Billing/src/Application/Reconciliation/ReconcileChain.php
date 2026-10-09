@@ -9,6 +9,7 @@ use Billing\Contracts\CreditEntryData;
 use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use Billing\Infrastructure\Metrics\BillingMetrics;
 use DateTimeImmutable;
@@ -41,7 +42,7 @@ final readonly class ReconcileChain
         $chainBreaks = 0;
         $accountsWithoutCheckpoint = [];
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.reconciliation.reconcilechain.execute');
+        OwnerAdmission::require('commerce.application.reconciliation.reconcilechain.execute');
         CreditAccount::query()->orderBy('id')->chunkById(100, function ($accounts) use (
             $fullReplay,
             &$accountsChecked,
@@ -61,7 +62,7 @@ final readonly class ReconcileChain
             }
         });
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Metrics\BillingMetrics::class)->recordTailRowsRead(count: $tailRowsRead);
+        OwnerAdmission::resolve($this->metrics, BillingMetrics::class)->recordTailRowsRead(count: $tailRowsRead);
 
         return [
             'accounts_checked' => $accountsChecked,
@@ -78,7 +79,7 @@ final readonly class ReconcileChain
      */
     public function reconcileAccount(string $accountId, bool $fullReplay = false): array
     {
-        $checkpoint = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->lastCheckpoint(accountId: $accountId);
+        $checkpoint = OwnerAdmission::resolve($this->query, CreditLedgerQuery::class)->lastCheckpoint(accountId: $accountId);
 
         if ($checkpoint === null && ! $fullReplay) {
             return ['tail_rows' => 0, 'chain_breaks' => 0, 'missing_checkpoint' => true];
@@ -86,14 +87,14 @@ final readonly class ReconcileChain
 
         if ($checkpoint !== null) {
             $ageHours = (new DateTimeImmutable)->getTimestamp() - $checkpoint->asOf->getTimestamp();
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Metrics\BillingMetrics::class)->recordCheckpointAgeHours(hours: $ageHours / 3600);
+            OwnerAdmission::resolve($this->metrics, BillingMetrics::class)->recordCheckpointAgeHours(hours: $ageHours / 3600);
         }
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.reconciliation.reconcilechain.reconcileAccount');
+        OwnerAdmission::require('commerce.application.reconciliation.reconcilechain.reconcileAccount');
         $tail = $fullReplay
             ? CreditEntry::query()->where('account_id', $accountId)->orderBy('seq')->get()
                 ->map(static fn (CreditEntry $entry): CreditEntryData => $entry->toData())
-            : \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->entriesAfterCheckpoint(accountId: $accountId, checkpoint: $checkpoint);
+            : OwnerAdmission::resolve($this->query, CreditLedgerQuery::class)->entriesAfterCheckpoint(accountId: $accountId, checkpoint: $checkpoint);
 
         $account = CreditAccount::query()->findOrFail($accountId);
         $chainBreaks = $this->validateTail(
@@ -157,7 +158,7 @@ final readonly class ReconcileChain
             $previousEntryId = $entry->id;
         }
 
-        $lastEntry = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tails, \Billing\Infrastructure\Ledger\LedgerTailLocator::class)->tail(accountId: $accountId);
+        $lastEntry = OwnerAdmission::resolve($this->tails, LedgerTailLocator::class)->tail(accountId: $accountId);
 
         if ($lastEntry !== null && bccomp($accountBalance, $lastEntry->balance_after, 4) !== 0) {
             $lastData = $lastEntry->toData();
@@ -174,7 +175,7 @@ final readonly class ReconcileChain
 
     private function anchor(string $accountId, BalanceCheckpointData $checkpoint): ?CreditEntryData
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.reconciliation.reconcilechain.anchor');
+        OwnerAdmission::require('commerce.application.reconciliation.reconcilechain.anchor');
         if ($checkpoint->lastEntryId !== null) {
             $byId = CreditEntry::query()
                 ->where('account_id', $accountId)
@@ -204,7 +205,7 @@ final readonly class ReconcileChain
         }
 
         Cache::forever($cacheKey, true);
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->incidents, \Billing\Application\Reconciliation\ChainBreakIncident::class)->record(
+        OwnerAdmission::resolve($this->incidents, ChainBreakIncident::class)->record(
             accountId: $accountId,
             entryId: $entry->id,
             reason: $reason,

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Models\AiTask;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Social\Application\Resolvers\ActorResolver;
 use Social\Domain\Models\PostMeta;

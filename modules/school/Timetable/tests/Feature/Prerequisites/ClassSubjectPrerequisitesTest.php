@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\StudentEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;

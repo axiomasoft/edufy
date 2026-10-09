@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Social\Infrastructure\Detectors;
 
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PromotedWithoutPendingDetector
 {
     /** @return list<string> */
     public function postMetaIds(): array
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.detectors.promotedwithoutpendingdetector.postMetaIds');
+        OwnerAdmission::require('community.infrastructure.detectors.promotedwithoutpendingdetector.postMetaIds');
+
         return ModelSnapshot::stringList(
             DB::table('soc_post_meta as meta')
                 ->whereNotNull('meta.source_post_ref')

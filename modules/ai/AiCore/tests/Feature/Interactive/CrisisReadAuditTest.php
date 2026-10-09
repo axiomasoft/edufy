@@ -9,12 +9,12 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use Database\Seeders\DatabaseSeeder;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Domain\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

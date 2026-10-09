@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 return new class extends Migration
 {

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

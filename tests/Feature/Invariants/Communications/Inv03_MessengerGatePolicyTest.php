@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Messenger\Domain\Models\MessagePolicy;
 use Messenger\Infrastructure\Detectors\SchoolPolicyTooSoftDetector;
 use Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

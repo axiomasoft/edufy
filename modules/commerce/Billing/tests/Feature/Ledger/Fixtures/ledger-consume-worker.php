@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Billing\Contracts\CreditLedger;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 7);

@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime\Tests;
 
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -23,6 +29,7 @@ use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -195,13 +202,13 @@ final class RuntimeTest extends TestCase
     /** @return iterable<string, array{0: class-string, 1: string, 2: list<mixed>, 3: string}> */
     public static function kernelPorts(): iterable
     {
-        yield 'event bus publish' => [\Edufy\Kernel\Events\EventBus::class, 'publish', [], 'runtime.events.publish'];
-        yield 'event registry all' => [\Edufy\Kernel\Events\EventRegistry::class, 'all', [], 'runtime.events.register'];
-        yield 'event registry definition' => [\Edufy\Kernel\Events\EventRegistry::class, 'definition', ['x', 1], 'runtime.events.register'];
-        yield 'event registry subscriber' => [\Edufy\Kernel\Events\EventRegistry::class, 'subscriber', ['k'], 'runtime.events.register'];
-        yield 'audit write' => [\Edufy\Kernel\Audit\AuditPort::class, 'write', [], 'runtime.audit.record'];
-        yield 'audit sensitive read' => [\Edufy\Kernel\Audit\AuditPort::class, 'sensitiveRead', [], 'runtime.audit.record'];
-        yield 'audit find' => [\Edufy\Kernel\Audit\AuditPort::class, 'find', [], 'runtime.audit.record'];
+        yield 'event bus publish' => [EventBus::class, 'publish', [], 'runtime.events.publish'];
+        yield 'event registry all' => [EventRegistry::class, 'all', [], 'runtime.events.register'];
+        yield 'event registry definition' => [EventRegistry::class, 'definition', ['x', 1], 'runtime.events.register'];
+        yield 'event registry subscriber' => [EventRegistry::class, 'subscriber', ['k'], 'runtime.events.register'];
+        yield 'audit write' => [AuditPort::class, 'write', [], 'runtime.audit.record'];
+        yield 'audit sensitive read' => [AuditPort::class, 'sensitiveRead', [], 'runtime.audit.record'];
+        yield 'audit find' => [AuditPort::class, 'find', [], 'runtime.audit.record'];
     }
 
     /**
@@ -211,16 +218,16 @@ final class RuntimeTest extends TestCase
      * @param  class-string  $port
      * @param  list<mixed>  $args
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('kernelPorts')]
+    #[DataProvider('kernelPorts')]
     public function test_kernel_ports_default_to_fail_closed_adapters(string $port, string $method, array $args, string $operation): void
     {
         $app = $this->app();
         $args = match ($port.'::'.$method) {
-            \Edufy\Kernel\Events\EventBus::class.'::publish' => [$this->createStub(\Edufy\Kernel\Events\DomainEvent::class)],
-            \Edufy\Kernel\Events\EventRegistry::class.'::validate' => [$this->createStub(\Edufy\Kernel\Events\DomainEvent::class)],
-            \Edufy\Kernel\Audit\AuditPort::class.'::write' => [new \Edufy\Kernel\Audit\AuditRecord(action: 'x')],
-            \Edufy\Kernel\Audit\AuditPort::class.'::sensitiveRead' => [new \Edufy\Kernel\Audit\AuditRecord(action: 'x'), static fn (): never => throw new RuntimeException('read must not run')],
-            \Edufy\Kernel\Audit\AuditPort::class.'::find' => [new \Edufy\Kernel\Audit\AuditKey(1, new \DateTimeImmutable)],
+            EventBus::class.'::publish' => [$this->createStub(DomainEvent::class)],
+            EventRegistry::class.'::validate' => [$this->createStub(DomainEvent::class)],
+            AuditPort::class.'::write' => [new AuditRecord(action: 'x')],
+            AuditPort::class.'::sensitiveRead' => [new AuditRecord(action: 'x'), static fn (): never => throw new RuntimeException('read must not run')],
+            AuditPort::class.'::find' => [new AuditKey(1, new \DateTimeImmutable)],
             default => $args,
         };
         try {
@@ -234,14 +241,14 @@ final class RuntimeTest extends TestCase
 
     public function test_a_service_binding_wins_over_the_fail_closed_default(): void
     {
-        $own = new class implements \Edufy\Kernel\Events\EventBus
+        $own = new class implements EventBus
         {
-            public function publish(\Edufy\Kernel\Events\DomainEvent $event): void {}
+            public function publish(DomainEvent $event): void {}
         };
         $app = Service::configure(basePath: $this->base, id: 'demo')->create();
-        $app->singleton(\Edufy\Kernel\Events\EventBus::class, static fn () => $own);
+        $app->singleton(EventBus::class, static fn () => $own);
         $app->make(HttpKernel::class)->bootstrap();
-        self::assertSame($own, $app->make(\Edufy\Kernel\Events\EventBus::class));
+        self::assertSame($own, $app->make(EventBus::class));
     }
 
     private function rmTree(string $path): void

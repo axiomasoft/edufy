@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Legal;
 
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class RejectSource
@@ -13,8 +14,8 @@ final readonly class RejectSource
     /** @param array<string, mixed> $payload */
     public function execute(string $sourceId, string $actorId, array $payload): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.legal.rejectsource.execute');
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('content.application.knowledge.legal.rejectsource.execute');
+        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'kb_source.reject',
             subjectType: 'kb_source',
             subjectId: $sourceId,

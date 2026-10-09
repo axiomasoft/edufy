@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Categories;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
+use Edufy\Kernel\Support\ModulePath;
 use Notifications\Application\Ports\Platform\ModuleCatalog;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 final readonly class ModuleIdentity
 {
@@ -17,7 +17,7 @@ final readonly class ModuleIdentity
         NotificationsAdmission::require('notifications.categories.producer_identity');
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $class = $frame['class'] ?? '';
-            foreach (NotificationsAdmission::resolve($this->modules, \Notifications\Application\Ports\Platform\ModuleCatalog::class)->modules() as $module) {
+            foreach (NotificationsAdmission::resolve($this->modules, ModuleCatalog::class)->modules() as $module) {
                 if ($module['name'] === 'Notifications' || ! str_starts_with($class, $module['namespace'])) {
                     continue;
                 }
@@ -27,7 +27,7 @@ final readonly class ModuleIdentity
                 }
                 $file = (new \ReflectionClass($class))->getFileName();
                 // A2.2: physical root modules/<service>/<Module>/src (registry `path` is legacy until A2.3).
-                $root = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), $module['name'].'/src').'/';
+                $root = ModulePath::resolve(base_path(), $module['name'].'/src').'/';
                 if (is_string($file) && str_starts_with($file, $root)) {
                     return $module['module_short'];
                 }
@@ -40,7 +40,7 @@ final readonly class ModuleIdentity
     public function shortFor(string $name): string
     {
         NotificationsAdmission::require('notifications.categories.producer_identity');
-        foreach (NotificationsAdmission::resolve($this->modules, \Notifications\Application\Ports\Platform\ModuleCatalog::class)->modules() as $module) {
+        foreach (NotificationsAdmission::resolve($this->modules, ModuleCatalog::class)->modules() as $module) {
             if ($module['name'] === $name) {
                 return $module['module_short'];
             }

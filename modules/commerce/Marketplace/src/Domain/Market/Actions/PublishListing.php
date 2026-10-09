@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Services\MarketNotice;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublishListing
 {
@@ -21,10 +22,10 @@ final readonly class PublishListing
         if (! is_string($listingId)) {
             return null;
         }
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.publishlisting.recorded');
+        OwnerAdmission::require('commerce.domain.market.actions.publishlisting.recorded');
         MktListing::query()->whereKey($listingId)->update(['published_at' => now()]);
         $submissionId = $payload['_approving_submission_id'] ?? null;
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->listingPublished(listingId: $listingId, submissionId: is_string($submissionId) ? $submissionId : null);
+        OwnerAdmission::resolve($this->notice, MarketNotice::class)->listingPublished(listingId: $listingId, submissionId: is_string($submissionId) ? $submissionId : null);
 
         return null;
     }

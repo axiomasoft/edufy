@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Messenger\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Messenger\Database\Factories\MessagePolicyFactory;
 use Messenger\Domain\Enums\MessagePermission;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

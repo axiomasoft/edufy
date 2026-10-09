@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Ports\Commerce\CreditGate;
+use AiCore\Application\Ports\Commerce\CreditGateSubject;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
-use AiCore\Application\Ports\Commerce\CreditGate;
-use AiCore\Application\Ports\Commerce\CreditGateSubject;
 use Billing\Infrastructure\Gate\CreditGateService;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 

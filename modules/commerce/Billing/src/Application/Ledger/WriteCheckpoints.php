@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Billing\Application\Ledger;
 
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\Models\BalanceCheckpoint;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Ledger\LedgerQueryRepository;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use DateTimeImmutable;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Billing\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class WriteCheckpoints
 {
@@ -26,10 +27,10 @@ final readonly class WriteCheckpoints
     /** @return array{written:int, skipped:int} */
     public function execute(?DateTimeImmutable $asOf = null): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.writecheckpoints.execute');
+        OwnerAdmission::require('commerce.application.ledger.writecheckpoints.execute');
         $asOf ??= new DateTimeImmutable;
         $cadenceHours = ModelSnapshot::intFromScalar(
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
+            OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
         );
         $windowStart = $asOf->modify("-{$cadenceHours} hours");
         $written = 0;
@@ -49,16 +50,17 @@ final readonly class WriteCheckpoints
     /** @return array{written:int, skipped:int} */
     public function writeForAccount(string $accountId, DateTimeImmutable $asOf, DateTimeImmutable $windowStart): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.writecheckpoints.writeForAccount');
+        OwnerAdmission::require('commerce.application.ledger.writecheckpoints.writeForAccount');
+
         return DB::transaction(function () use ($accountId, $asOf, $windowStart): array {
             $account = CreditAccount::query()->whereKey($accountId)->lockForUpdate()->firstOrFail();
-            $lastCheckpoint = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Infrastructure\Ledger\LedgerQueryRepository::class)->lastCheckpoint(accountId: $accountId);
+            $lastCheckpoint = OwnerAdmission::resolve($this->query, LedgerQueryRepository::class)->lastCheckpoint(accountId: $accountId);
 
             if ($lastCheckpoint !== null && $lastCheckpoint->asOf >= $windowStart) {
                 return ['written' => 0, 'skipped' => 1];
             }
 
-            $tail = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tails, \Billing\Infrastructure\Ledger\LedgerTailLocator::class)->tail(accountId: $accountId);
+            $tail = OwnerAdmission::resolve($this->tails, LedgerTailLocator::class)->tail(accountId: $accountId);
             $lastSeq = $tail === null ? 0 : $tail->seq;
 
             if ($lastCheckpoint !== null && $lastCheckpoint->lastSeq === $lastSeq) {

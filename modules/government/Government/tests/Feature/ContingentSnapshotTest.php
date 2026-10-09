@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Tests\Feature;
 
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -17,7 +18,6 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use InvalidArgumentException;
 use Opis\JsonSchema\Validator;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;

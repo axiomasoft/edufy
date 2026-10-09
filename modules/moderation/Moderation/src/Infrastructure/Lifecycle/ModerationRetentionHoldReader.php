@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace Moderation\Infrastructure\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Enums\SanctionStatus;
-use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
-use Edufy\Kernel\Lifecycle\RetentionHoldReader;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class ModerationRetentionHoldReader implements ActiveComplaintReader, RetentionHoldReader
 {
     public function skipReason(string $table, string $rowId): ?string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason');
+        OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason');
         try {
             if ($this->hasActiveSanctionForRow(table: $table, rowId: $rowId)) {
                 return 'active_sanction';
@@ -33,7 +34,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
     public function isActive(string $reportId): bool
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive');
+        OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive');
         try {
             return DB::table('mod_reports')
                 ->where('id', $reportId)
@@ -46,7 +47,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
     private function hasActiveSanctionForRow(string $table, string $rowId): bool
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow');
+        OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow');
         if (Str::isUuid($rowId) && DB::table('mod_sanctions')
             ->where('status', SanctionStatus::Active->value)
             ->where('scope_type', $table)

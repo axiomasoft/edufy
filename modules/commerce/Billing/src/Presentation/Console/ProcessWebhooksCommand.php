@@ -7,9 +7,10 @@ namespace Billing\Presentation\Console;
 use Billing\Application\Webhooks\ProcessWebhookEvent;
 use Billing\Domain\Enums\WebhookStatus;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Throwable;
 
 final class ProcessWebhooksCommand extends Command
@@ -20,9 +21,9 @@ final class ProcessWebhooksCommand extends Command
 
     public function handle(ProcessWebhookEvent|false|null $processor = null, TenantContext|false|null $tenant = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.processwebhookscommand');
-        $processor = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($processor, \Billing\Application\Webhooks\ProcessWebhookEvent::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('commerce.console.processwebhookscommand');
+        $processor = OwnerAdmission::resolve($processor, ProcessWebhookEvent::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         $limit = max(1, (int) $this->option('limit'));
         $processed = 0;
         $failed = 0;

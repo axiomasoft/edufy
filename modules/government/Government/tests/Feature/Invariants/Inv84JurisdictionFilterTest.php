@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class)->group('GovernmentInvariants');

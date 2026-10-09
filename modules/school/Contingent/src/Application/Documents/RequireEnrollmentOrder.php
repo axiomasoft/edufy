@@ -6,8 +6,8 @@ namespace Contingent\Application\Documents;
 
 use Contingent\Contracts\EnrollmentException;
 use Contingent\Domain\Models\EnrollmentOrder;
-use Illuminate\Support\Str;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Str;
 
 final readonly class RequireEnrollmentOrder
 {

@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Actions;
 
 use Carbon\CarbonImmutable;
-use Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
+use Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository;
 
 final readonly class AcceptPartnerAgreement
 {
@@ -17,7 +18,7 @@ final readonly class AcceptPartnerAgreement
 
     public function execute(string $agreementId, string $acceptedBy): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): null => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->agreements, \Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository::class)->recordAcceptance(
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): null => OwnerAdmission::resolve($this->agreements, MktPartnerAgreementStoreRepository::class)->recordAcceptance(
             agreementId: $agreementId,
             acceptedBy: $acceptedBy,
             acceptedAt: CarbonImmutable::now('UTC'),

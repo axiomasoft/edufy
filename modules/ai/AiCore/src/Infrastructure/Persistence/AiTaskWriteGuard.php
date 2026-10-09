@@ -6,10 +6,11 @@ namespace AiCore\Infrastructure\Persistence;
 
 use AiCore\Application\Reconciliation\ReconcileCreditBijection;
 use AiCore\Application\Run\AiTaskRunWriter;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use LogicException;
-use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final class AiTaskWriteGuard
 {
@@ -22,7 +23,7 @@ final class AiTaskWriteGuard
 
     public function assertAllowed(bool $insert, ?string $operation = null): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.aitaskwriteguard.assertAllowed');
+        OwnerAdmission::require('ai.infrastructure.persistence.aitaskwriteguard.assertAllowed');
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $class = $frame['class'] ?? '';
             $method = $frame['function'];

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 require_once __DIR__.'/TimetableInvariantFixtures.php';
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Timetable\Domain\Invariants\SlotOverlapPredicate;
 use Timetable\Domain\Models\BellSchedule;

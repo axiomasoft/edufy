@@ -6,9 +6,26 @@ namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
+use Marketplace\Application\Ports\Identity\AccountReader;
+use Marketplace\Application\Ports\Identity\CanonicalAccountResolver;
+use Marketplace\Application\Ports\Identity\ConsentService;
+use Marketplace\Application\Ports\Identity\ErasureTombstones;
+use Marketplace\Application\Ports\Identity\ParentRelationshipReader;
+use Marketplace\Application\Ports\Identity\PlatformModerationReader;
+use Marketplace\Application\Ports\Identity\StudentAgeReader;
+use Marketplace\Application\Ports\Moderation\ListingReportStatus;
+use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
+use Marketplace\Application\Ports\Notifications\CategoryRegistry;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
+use Marketplace\Application\Ports\Platform\RetentionDays;
+use Marketplace\Application\Ports\Platform\SettingsCatalogSync;
+use Marketplace\Application\Ports\Platform\SettingsPort;
+use Marketplace\Application\Ports\School\PrescreenPort;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Contracts\MarketplaceSettlement;
@@ -29,14 +46,27 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
 use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
-use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Marketplace\Infrastructure\Unavailable\IdentityAccountReader;
+use Marketplace\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
+use Marketplace\Infrastructure\Unavailable\IdentityConsentService;
+use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
+use Marketplace\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Marketplace\Infrastructure\Unavailable\IdentityPlatformModerationReader;
+use Marketplace\Infrastructure\Unavailable\IdentityStudentAgeReader;
+use Marketplace\Infrastructure\Unavailable\ModerationListingReportStatus;
+use Marketplace\Infrastructure\Unavailable\ModerationTeachingSanctionLookup;
+use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Marketplace\Infrastructure\Unavailable\PlatformRetentionDays;
+use Marketplace\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
+use Marketplace\Infrastructure\Unavailable\PlatformSettingsPort;
+use Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -79,6 +109,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
             attachableType: MktLiveSession::class,
             visibility: function () {
                 OwnerAdmission::require('commerce.files.live_recording_visibility');
+
                 return $this->app->make(LiveSessionRecordingVisibility::class);
             },
         );
@@ -114,20 +145,20 @@ final class MarketplaceServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\Marketplace\Application\Ports\Platform\DataLifecycleRegistry::class, \Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
-        $this->app->bind(\Marketplace\Application\Ports\Platform\RetentionDays::class, \Marketplace\Infrastructure\Unavailable\PlatformRetentionDays::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\StudentAgeReader::class, \Marketplace\Infrastructure\Unavailable\IdentityStudentAgeReader::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\AccountReader::class, \Marketplace\Infrastructure\Unavailable\IdentityAccountReader::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\CanonicalAccountResolver::class, \Marketplace\Infrastructure\Unavailable\IdentityCanonicalAccountResolver::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\PlatformModerationReader::class, \Marketplace\Infrastructure\Unavailable\IdentityPlatformModerationReader::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\ConsentService::class, \Marketplace\Infrastructure\Unavailable\IdentityConsentService::class);
-        $this->app->bind(\Marketplace\Application\Ports\School\PrescreenPort::class, \Marketplace\Infrastructure\Unavailable\SchoolPrescreenPort::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\ParentRelationshipReader::class, \Marketplace\Infrastructure\Unavailable\IdentityParentRelationshipReader::class);
-        $this->app->bind(\Marketplace\Application\Ports\Platform\SettingsPort::class, \Marketplace\Infrastructure\Unavailable\PlatformSettingsPort::class);
-        $this->app->bind(\Marketplace\Application\Ports\Notifications\CategoryRegistry::class, \Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
-        $this->app->bind(\Marketplace\Application\Ports\Moderation\ListingReportStatus::class, \Marketplace\Infrastructure\Unavailable\ModerationListingReportStatus::class);
-        $this->app->bind(\Marketplace\Application\Ports\Moderation\TeachingSanctionLookup::class, \Marketplace\Infrastructure\Unavailable\ModerationTeachingSanctionLookup::class);
-        $this->app->bind(\Marketplace\Application\Ports\Identity\ErasureTombstones::class, \Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones::class);
-        $this->app->bind(\Marketplace\Application\Ports\Platform\SettingsCatalogSync::class, \Marketplace\Infrastructure\Unavailable\PlatformSettingsCatalogSync::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
+        $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
+        $this->app->bind(ConsentService::class, IdentityConsentService::class);
+        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(ListingReportStatus::class, ModerationListingReportStatus::class);
+        $this->app->bind(TeachingSanctionLookup::class, ModerationTeachingSanctionLookup::class);
+        $this->app->bind(ErasureTombstones::class, IdentityErasureTombstones::class);
+        $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 }

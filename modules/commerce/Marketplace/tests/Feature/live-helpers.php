@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Domain\Models\User;
 use Marketplace\Application\Ports\Identity\ConsentRequest;
 use Marketplace\Application\Ports\Identity\ConsentScope;
 use Marketplace\Application\Ports\Identity\ConsentService;
 use Marketplace\Application\Ports\Identity\ConsentType;
-use Identity\Domain\Models\User;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Domain\Live\Actions\ScheduleLiveSession;
 use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/market-helpers.php';
 

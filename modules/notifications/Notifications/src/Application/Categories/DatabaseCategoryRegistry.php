@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Categories;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use Notifications\Contracts\CategoryDefinition;
 use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\CategoryRegistry;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationCategoryRecord;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 final readonly class DatabaseCategoryRegistry implements CategoryRegistry
 {
@@ -20,7 +19,7 @@ final readonly class DatabaseCategoryRegistry implements CategoryRegistry
     public function register(CategoryDefinition $definition): void
     {
         NotificationsAdmission::require('notifications.categories.synchronize');
-        $owner = NotificationsAdmission::resolve($this->identity, \Notifications\Application\Categories\ModuleIdentity::class)->caller();
+        $owner = NotificationsAdmission::resolve($this->identity, ModuleIdentity::class)->caller();
         $values = [
             'owner_module' => $owner, 'is_crisis_floor' => $definition->isCrisisFloor,
             'default_enabled' => $definition->defaultEnabled, 'allowed_channels' => array_map(static fn (NotificationChannel $channel): string => $channel->value, $definition->allowedChannels),

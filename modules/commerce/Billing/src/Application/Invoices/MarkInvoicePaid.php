@@ -6,9 +6,10 @@ namespace Billing\Application\Invoices;
 
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
-use LogicException;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class MarkInvoicePaid
 {
@@ -20,8 +21,8 @@ final readonly class MarkInvoicePaid
 
     public function execute(string $invoiceId, ?string $actorId = null): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.markinvoicepaid.execute');
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
+        OwnerAdmission::require('commerce.application.invoices.markinvoicepaid.execute');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
             $invoice = Invoice::query()->whereKey($invoiceId)->firstOrFail();
             $value = $invoice->status->value;
 
@@ -31,12 +32,12 @@ final readonly class MarkInvoicePaid
                 default => throw new LogicException('Invoice must be issued or overdue before marking paid.'),
             };
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->postpaid, \Billing\Application\Invoices\ResolvePostpaidInvoicing::class)->payloadForInvoice(snapshot: $invoice->attributesToArray()),
+                payload: OwnerAdmission::resolve($this->postpaid, ResolvePostpaidInvoicing::class)->payloadForInvoice(snapshot: $invoice->attributesToArray()),
             );
         });
     }

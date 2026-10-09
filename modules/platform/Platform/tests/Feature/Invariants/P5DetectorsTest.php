@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Domain\Models\Notification;
 use Platform\Contracts\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Detectors\OverdueErasureDetector;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 use Platform\Domain\Detectors\UnhandledRetentionDetector;

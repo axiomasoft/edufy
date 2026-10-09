@@ -7,8 +7,9 @@ namespace Billing\Infrastructure\Isolation;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
-use Illuminate\Support\Facades\File;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\PersonalData;
+use Illuminate\Support\Facades\File;
 use ReflectionClass;
 
 /** Explicit isolation perimeter for billing B2C holders and personal-data carriers (inv. 80). */
@@ -36,7 +37,7 @@ final class BillingPerimeterModelList
     /** @return list<class-string> */
     public static function models(): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.isolation.billingperimetermodellist.models');
+        OwnerAdmission::require('commerce.infrastructure.isolation.billingperimetermodellist.models');
         if (self::$cached !== null) {
             return self::$cached;
         }

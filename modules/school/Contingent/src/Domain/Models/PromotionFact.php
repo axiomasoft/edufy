@@ -6,12 +6,12 @@ namespace Contingent\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\PromotionFactFactory;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * An executed edge, not a mutable promotion status.

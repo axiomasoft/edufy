@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Edufy\Kernel\Lifecycle\Concerns;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\RetentionResult;
 
 trait PurgesRowsByRetentionDays
 {

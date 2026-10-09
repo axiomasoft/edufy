@@ -8,6 +8,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MessengerEvents
 {
@@ -19,10 +20,10 @@ final readonly class MessengerEvents
      */
     public function publish(string $class, array $payload, string $actorId): void
     {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.messengerevents.publish');
-        \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new $class(
-            tenant: \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+        OwnerAdmission::require('community.application.messengerevents.publish');
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new $class(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
             payload: $payload,
             actor: ['type' => 'user', 'id' => $actorId],
         ));

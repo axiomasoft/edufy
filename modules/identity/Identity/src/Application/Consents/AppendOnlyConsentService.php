@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Identity\Contracts\CanonicalAccountResolver;
 use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
@@ -16,9 +19,6 @@ use Identity\Contracts\ConsentWriteAuthorizer;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use InvalidArgumentException;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AppendOnlyConsentService implements ConsentService
 {
@@ -171,6 +171,7 @@ final readonly class AppendOnlyConsentService implements ConsentService
             grantedAt: $model->granted_at->toAtomString(),
         );
     }
+
     private function authorizer(): ConsentWriteAuthorizer
     {
         $dependency = $this->authorizer;

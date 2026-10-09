@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Actions;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
 use Government\Application\Ministry\GovernmentEvents;
 use Government\Domain\Ministry\Services\SchoolJurisdictionService;
 use Government\Domain\Models\SchoolMinistryHistory;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ChangeSchoolJurisdiction
@@ -28,6 +27,7 @@ final readonly class ChangeSchoolJurisdiction
         ?string $reason = null,
     ): SchoolMinistryHistory {
         GovernmentAdmission::require('government.jurisdiction.change');
+
         return DB::transaction(function () use ($schoolId, $newMinistryId, $actorId, $effectiveFrom, $reason): SchoolMinistryHistory {
             $history = $this->jurisdiction->transfer(
                 schoolId: $schoolId,

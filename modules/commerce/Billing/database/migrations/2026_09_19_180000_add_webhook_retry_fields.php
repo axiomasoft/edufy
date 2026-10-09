@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Billing\Domain\Enums\WebhookStatus;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->unsignedTinyInteger('attempt_count')->default(0);
             $table->timestampTz('next_retry_at')->nullable();
@@ -27,7 +28,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         DB::table($this->table())->where('status', WebhookStatus::Retryable->value)->update([
             'status' => WebhookStatus::Failed->value,
         ]);

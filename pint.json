@@ -1,0 +1,8 @@
+{
+    "preset": "laravel",
+    "exclude": ["plans", "audits", "docs", "storage", ".private"],
+    "notName": ["*.blade.php"],
+    "rules": {
+        "php_unit_method_casing": false
+    }
+}

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Actions;
 
-use Marketplace\Domain\Market\Models\MktAuthorProfile;
-use Marketplace\Domain\Market\Services\MarketNotice;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Domain\Market\Models\MktAuthorProfile;
+use Marketplace\Domain\Market\Services\MarketNotice;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class VerifyAuthor
 {
@@ -36,20 +37,21 @@ final readonly class VerifyAuthor
         if (! is_string($profileId)) {
             return null;
         }
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.recorded');
+        OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.recorded');
         MktAuthorProfile::query()->whereKey($profileId)->update([
             'verified_by' => $actorId,
             'verified_at' => now(),
         ]);
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->authorVerified(profileId: $profileId, actorId: $actorId);
+        OwnerAdmission::resolve($this->notice, MarketNotice::class)->authorVerified(profileId: $profileId, actorId: $actorId);
 
         return null;
     }
 
     private function transition(string $edge, string $profileId, string $actorId): string
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.transition');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.transition');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Sites;
 
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 use Showcase\Domain\Models\Site;
 
 final readonly class PublicSiteReader

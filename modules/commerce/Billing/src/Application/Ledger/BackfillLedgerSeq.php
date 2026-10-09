@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Billing\Application\Ledger;
 
 use Billing\Domain\Models\CreditAccount;
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 /**
  * Deterministic seq backfill by prev_entry_id walk. Does not sort leftovers by created_at.
@@ -31,7 +32,7 @@ final readonly class BackfillLedgerSeq
         $broken = [];
         $accounts = 0;
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.inspect');
+        OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.inspect');
         CreditAccount::query()->orderBy('id')->chunkById(100, function ($chunk) use (&$assigned, &$matching, &$nullSeq, &$broken, &$accounts): void {
             foreach ($chunk as $account) {
                 $accounts++;
@@ -81,7 +82,7 @@ final readonly class BackfillLedgerSeq
 
         $updated = 0;
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.apply');
+        OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.apply');
         DB::statement('ALTER TABLE bil_credit_entries DISABLE TRIGGER bil_credit_entries_append_only_trigger');
 
         try {
@@ -117,7 +118,7 @@ final readonly class BackfillLedgerSeq
      */
     public function planForAccount(string $accountId): array
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.planForAccount');
+        OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.planForAccount');
         $entries = DB::table('bil_credit_entries')
             ->where('account_id', $accountId)
             ->get(['id', 'prev_entry_id', 'seq']);

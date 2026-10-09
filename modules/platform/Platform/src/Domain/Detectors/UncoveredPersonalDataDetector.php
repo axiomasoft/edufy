@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Detectors;
 
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 final readonly class UncoveredPersonalDataDetector
 {

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
-use Illuminate\Support\Facades\DB;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\DB;
 
 /**
  * D94 (adapted): partial unique index ai_tasks_active_subject_uniq replaces ai_task_slots.
@@ -21,7 +22,8 @@ final readonly class ActiveSlotEquivalenceDetector
      */
     public function taskIdsWithoutSubjectSlot(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot');
+        OwnerAdmission::require('ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot');
+
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->whereIn('status', AiTaskDetectorSupport::ACTIVE_STATUSES)
             ->whereNotIn('agent_code', AiTaskDetectorSupport::PRESCREEN_AGENT_CODES)
@@ -38,7 +40,8 @@ final readonly class ActiveSlotEquivalenceDetector
      */
     public function prescreenTaskIdsHoldingSlot(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot');
+        OwnerAdmission::require('ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot');
+
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->whereIn('agent_code', AiTaskDetectorSupport::PRESCREEN_AGENT_CODES)
             ->whereIn('status', AiTaskDetectorSupport::ACTIVE_STATUSES)
@@ -51,6 +54,6 @@ final readonly class ActiveSlotEquivalenceDetector
     /** @return list<string> */
     public function duplicateActiveSubjectTaskIds(): array
     {
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->duplicateActiveSubject, \AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector::class)->taskIds();
+        return OwnerAdmission::resolve($this->duplicateActiveSubject, DuplicateActiveSubjectDetector::class)->taskIds();
     }
 }

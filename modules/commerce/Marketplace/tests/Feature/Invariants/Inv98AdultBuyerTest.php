@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
 use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Ledger/support.php';
 require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Payments/support.php';

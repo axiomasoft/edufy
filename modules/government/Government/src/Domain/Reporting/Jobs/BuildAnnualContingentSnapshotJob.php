@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Government\Domain\Reporting\Jobs;
 
-use Government\Infrastructure\Composition\GovernmentAdmission;
-
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class BuildAnnualContingentSnapshotJob

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Persistence;
 
+use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
-use AiCore\Application\Ports\Identity\ConsentHistory;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class KnowledgeMapStoreRepository
 {
@@ -19,15 +20,16 @@ final class KnowledgeMapStoreRepository
 
     public function upsert(string $studentId, string $disciplineId, KnowledgeRunDelta $delta, ?string $kbTopicId = null): KnowledgeMapEntry
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.knowledgemapstorerepository.upsert');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \AiCore\Application\Ports\Identity\ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
+        OwnerAdmission::require('ai.infrastructure.persistence.knowledgemapstorerepository.upsert');
+
+        return OwnerAdmission::resolve($this->history, ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
             // Person-level legacy callers have no school origin; scoped callers retain theirs.
             try {
-                $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+                $schoolId = OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
             } catch (\LogicException) {
                 $schoolId = null;
             }
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consent, \AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(studentId: $studentId, schoolId: $schoolId);
+            OwnerAdmission::resolve($this->consent, ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(studentId: $studentId, schoolId: $schoolId);
             $query = KnowledgeMapEntry::query()
                 ->where('student_id', $studentId)
                 ->where('source_school_id', $schoolId)

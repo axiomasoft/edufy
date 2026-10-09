@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Edufy\Kernel\Events;
 
-use Edufy\Kernel\Tenancy\TenantContext;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use JsonSerializable;
 use LogicException;
 

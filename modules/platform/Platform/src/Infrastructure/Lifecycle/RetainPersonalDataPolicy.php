@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Illuminate\Database\Eloquent\Model;
 
 final readonly class RetainPersonalDataPolicy implements RetentionPolicy
 {

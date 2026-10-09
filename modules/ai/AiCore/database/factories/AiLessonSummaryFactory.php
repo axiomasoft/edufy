@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Database\Factories;
 
-use Illuminate\Support\Str;
 use AiCore\Domain\Enums\SummaryVisibility;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiTask;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<AiLessonSummary> */
 final class AiLessonSummaryFactory extends Factory

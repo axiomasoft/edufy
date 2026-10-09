@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Policies;
 
-use Marketplace\Application\Ports\Identity\PlatformModerationReader;
 use Illuminate\Contracts\Container\Container;
+use Marketplace\Application\Ports\Identity\PlatformModerationReader;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MarketPolicy
 {
@@ -29,7 +30,7 @@ final readonly class MarketPolicy
      */
     public function moderator(?string $actorId, array $subject): bool
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.policies.marketpolicy.moderator');
+        OwnerAdmission::require('commerce.domain.market.policies.marketpolicy.moderator');
         $ownerId = $this->ownerId($subject);
 
         return $actorId !== null && $actorId !== 'system' && $ownerId !== $actorId
@@ -55,7 +56,8 @@ final readonly class MarketPolicy
     /** @return list<string> */
     public function moderatorIds(): array
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.policies.marketpolicy.moderatorIds');
+        OwnerAdmission::require('commerce.domain.market.policies.marketpolicy.moderatorIds');
+
         return $this->container->make(PlatformModerationReader::class)->actorIdsForClubVetting();
     }
 
@@ -69,7 +71,7 @@ final readonly class MarketPolicy
         }
 
         $profileId = $subject['author_profile_id'] ?? null;
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.policies.marketpolicy.ownerId');
+        OwnerAdmission::require('commerce.domain.market.policies.marketpolicy.ownerId');
         if (! is_string($profileId) && is_string($subject['listing_id'] ?? null)) {
             $profileId = MktListing::query()->whereKey($subject['listing_id'])->value('author_profile_id');
         }

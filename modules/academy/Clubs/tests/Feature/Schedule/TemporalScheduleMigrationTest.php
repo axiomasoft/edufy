@@ -6,12 +6,12 @@ namespace Clubs\Tests\Feature\Schedule;
 
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSchedule;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

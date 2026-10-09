@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Eloquent\Builder;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/bootstrap.php';
 

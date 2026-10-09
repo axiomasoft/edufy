@@ -6,12 +6,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::create('set_definitions', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('key', 80)->unique();
@@ -30,7 +31,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('set_definitions');
     }
 };

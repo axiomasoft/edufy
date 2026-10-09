@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Social\Application\Posts\PublishPost;
 use Social\Contracts\SocialSurface;

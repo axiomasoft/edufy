@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Billing\Application\Gate;
 
-use Billing\Domain\LegacyMorphTypes;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\SlotReservation;
 use Billing\Domain\Events\ReservationExpired;
+use Billing\Domain\LegacyMorphTypes;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Billing\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 
 final readonly class EscalateExpiredReservations
 {
@@ -32,23 +33,24 @@ final readonly class EscalateExpiredReservations
 
     public function execute(): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.execute');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
-            $ttlMinutes = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
+        OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.execute');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+            $ttlMinutes = ModelSnapshot::intFromScalar(OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
             $escalated = 0;
 
-            foreach (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {
+            foreach (OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {
                 $schoolId = $this->schoolIdForSlot(slot: $slot);
                 if ($schoolId === null) {
                     continue;
                 }
 
-                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
+                OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                     schoolId: $schoolId,
                     operation: function () use ($slot): void {
-                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ReservationExpired(
-                            tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+                        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ReservationExpired(
+                            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                             payload: [
                                 'task_id' => $slot->taskId,
                                 'agent_code' => $slot->agentCode,
@@ -59,8 +61,8 @@ final readonly class EscalateExpiredReservations
                     },
                 );
 
-                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->markEscalated(taskId: $slot->taskId);
-                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Gate\GateMetrics::class)->recordExpiredReservation();
+                OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->markEscalated(taskId: $slot->taskId);
+                OwnerAdmission::resolve($this->metrics, GateMetrics::class)->recordExpiredReservation();
                 $escalated++;
             }
 
@@ -75,7 +77,7 @@ final readonly class EscalateExpiredReservations
             return null;
         }
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.schoolIdForSlot');
+        OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.schoolIdForSlot');
         $schoolId = DB::table('bil_credit_accounts')
             ->where('id', $accountId)
             ->whereIn('holder_type', self::SCHOOL_HOLDER_TYPES)

@@ -8,6 +8,7 @@ use ContentStudio\Contracts\KbContext;
 use ContentStudio\Contracts\KbResolution;
 use ContentStudio\Contracts\KbResolvedEntry;
 use ContentStudio\Contracts\KbResolverPort;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -23,28 +24,28 @@ final readonly class CachedKbResolver implements KbResolverPort
 
     public function resolve(string $topicId, KbContext $context): KbResolution
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.knowledge.cachedkbresolver.resolve');
+        OwnerAdmission::require('content.infrastructure.knowledge.cachedkbresolver.resolve');
         if (DB::transactionLevel() > 0) {
-            return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \ContentStudio\Contracts\KbResolverPort::class)->resolve(topicId: $topicId, context: $context);
+            return OwnerAdmission::resolve($this->inner, KbResolverPort::class)->resolve(topicId: $topicId, context: $context);
         }
 
-        $topicKey = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->keys, KbCacheKey::class)->topic(topicId: $topicId);
+        $topicKey = OwnerAdmission::resolve($this->keys, KbCacheKey::class)->topic(topicId: $topicId);
         $cacheKey = null;
 
         try {
-            $generation = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->cache, Repository::class)->get($topicKey.':generation', '0');
+            $generation = OwnerAdmission::resolve($this->cache, Repository::class)->get($topicKey.':generation', '0');
             if (! is_string($generation)) {
                 throw new LogicException('Invalid KB cache generation.');
             }
 
-            $cacheKey = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->keys, KbCacheKey::class)->resolve(
+            $cacheKey = OwnerAdmission::resolve($this->keys, KbCacheKey::class)->resolve(
                 topicKey: $topicKey,
                 scopeIds: $context->scopeIds,
                 studentAge: $context->studentAge,
                 generation: $generation,
             );
             /** @var array{entries: list<array<string, mixed>>}|null $cached */
-            $cached = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->cache, Repository::class)->get($cacheKey);
+            $cached = OwnerAdmission::resolve($this->cache, Repository::class)->get($cacheKey);
             if ($cached !== null) {
                 return $this->hydrate(payload: $cached);
             }
@@ -52,11 +53,11 @@ final readonly class CachedKbResolver implements KbResolverPort
             $cacheKey = null;
         }
 
-        $resolution = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \ContentStudio\Contracts\KbResolverPort::class)->resolve(topicId: $topicId, context: $context);
+        $resolution = OwnerAdmission::resolve($this->inner, KbResolverPort::class)->resolve(topicId: $topicId, context: $context);
 
         if ($cacheKey !== null) {
             try {
-                \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->cache, Repository::class)->put(key: $cacheKey, value: $this->dehydrate(resolution: $resolution), ttl: KbCacheKey::TTL);
+                OwnerAdmission::resolve($this->cache, Repository::class)->put(key: $cacheKey, value: $this->dehydrate(resolution: $resolution), ttl: KbCacheKey::TTL);
             } catch (Throwable) {
                 // Cache outage: resolver remains authoritative.
             }

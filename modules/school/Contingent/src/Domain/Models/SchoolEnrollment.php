@@ -10,13 +10,13 @@ use Contingent\Domain\Enums\EducationForm;
 use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Enums\SchoolEnrollmentStatus;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string|null $entry_order_id

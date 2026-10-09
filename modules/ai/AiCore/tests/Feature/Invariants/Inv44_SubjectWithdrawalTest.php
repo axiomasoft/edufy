@@ -5,12 +5,12 @@ declare(strict_types=1);
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Journal\Application\Homework\CancelAiCheckForSubmission;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Tests\Feature\Marks\JournalFixture;
 
 require_once __DIR__.'/../Lifecycle/support.php';

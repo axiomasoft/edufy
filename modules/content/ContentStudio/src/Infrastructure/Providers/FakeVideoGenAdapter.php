@@ -9,6 +9,7 @@ use ContentStudio\Contracts\GenerationResult;
 use ContentStudio\Contracts\ProviderDescriptor;
 use ContentStudio\Contracts\ProviderResidency;
 use ContentStudio\Contracts\VideoGenAdapter;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class FakeVideoGenAdapter implements VideoGenAdapter
 {
@@ -28,7 +29,8 @@ final readonly class FakeVideoGenAdapter implements VideoGenAdapter
 
     public function generate(GenerationRequest $request): GenerationResult
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.providers.fakevideogenadapter.generate');
+        OwnerAdmission::require('content.infrastructure.providers.fakevideogenadapter.generate');
+
         return new GenerationResult(
             externalRef: 'fake-video-ref',
             storageRef: null,

@@ -5,10 +5,10 @@ declare(strict_types=1);
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Infrastructure\Detectors\ActiveSlotEquivalenceDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final readonly class RetentionMetrics
 {

@@ -2,16 +2,28 @@
 
 namespace Notifications;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
-use Notifications\Application\Ports\School\TransferNotifier;
-use Notifications\Application\Ports\Identity\AccountReader;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
-use Notifications\Application\Ports\School\ParentVisibility;
 use Notifications\Application\Categories\DatabaseCategoryRegistry;
 use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Notify;
+use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
+use Notifications\Application\Ports\Identity\AccountReader;
+use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
+use Notifications\Application\Ports\Identity\ParentRelationshipReader;
+use Notifications\Application\Ports\Identity\SchoolMembershipReader;
+use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
+use Notifications\Application\Ports\Platform\LifecycleSchoolDirectory;
+use Notifications\Application\Ports\Platform\ModuleCatalog;
+use Notifications\Application\Ports\Platform\PartitionRetentionPort;
+use Notifications\Application\Ports\Platform\RetentionDays;
+use Notifications\Application\Ports\Platform\SettingsPort;
+use Notifications\Application\Ports\School\NotificationAudienceReader;
+use Notifications\Application\Ports\School\ParentVisibility;
+use Notifications\Application\Ports\School\TransferNotifier;
 use Notifications\Application\ResolvePreferences;
 use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Contracts\CategoryRegistry;
@@ -24,15 +36,26 @@ use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
+use Notifications\Infrastructure\Unavailable\AcademyClubVettingAudienceReader;
+use Notifications\Infrastructure\Unavailable\IdentityAccountReader;
+use Notifications\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
+use Notifications\Infrastructure\Unavailable\IdentityParentRelationshipReader;
+use Notifications\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
+use Notifications\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
+use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
+use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
+use Notifications\Infrastructure\Unavailable\PlatformRetentionDays;
+use Notifications\Infrastructure\Unavailable\PlatformSettingsPort;
+use Notifications\Infrastructure\Unavailable\SchoolNotificationAudienceReader;
+use Notifications\Infrastructure\Unavailable\SchoolParentVisibility;
 use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Notifications\Infrastructure\Composition\NotificationsOperations;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -109,18 +132,18 @@ final class NotificationsServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\Notifications\Application\Ports\Platform\ModuleCatalog::class, \Notifications\Infrastructure\Unavailable\PlatformModuleCatalog::class);
-        $this->app->bind(\Notifications\Application\Ports\Identity\AccountReader::class, \Notifications\Infrastructure\Unavailable\IdentityAccountReader::class);
-        $this->app->bind(\Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::class, \Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory::class);
-        $this->app->bind(\Notifications\Application\Ports\School\ParentVisibility::class, \Notifications\Infrastructure\Unavailable\SchoolParentVisibility::class);
-        $this->app->bind(\Notifications\Application\Ports\Platform\DataLifecycleRegistry::class, \Notifications\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
-        $this->app->bind(\Notifications\Application\Ports\Identity\SchoolMembershipReader::class, \Notifications\Infrastructure\Unavailable\IdentitySchoolMembershipReader::class);
-        $this->app->bind(\Notifications\Application\Ports\Platform\SettingsPort::class, \Notifications\Infrastructure\Unavailable\PlatformSettingsPort::class);
-        $this->app->bind(\Notifications\Application\Ports\Academy\ClubVettingAudienceReader::class, \Notifications\Infrastructure\Unavailable\AcademyClubVettingAudienceReader::class);
-        $this->app->bind(\Notifications\Application\Ports\Identity\CrisisStakeholderReader::class, \Notifications\Infrastructure\Unavailable\IdentityCrisisStakeholderReader::class);
-        $this->app->bind(\Notifications\Application\Ports\Identity\ParentRelationshipReader::class, \Notifications\Infrastructure\Unavailable\IdentityParentRelationshipReader::class);
-        $this->app->bind(\Notifications\Application\Ports\School\NotificationAudienceReader::class, \Notifications\Infrastructure\Unavailable\SchoolNotificationAudienceReader::class);
-        $this->app->bind(\Notifications\Application\Ports\Platform\PartitionRetentionPort::class, \Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort::class);
-        $this->app->bind(\Notifications\Application\Ports\Platform\RetentionDays::class, \Notifications\Infrastructure\Unavailable\PlatformRetentionDays::class);
+        $this->app->bind(ModuleCatalog::class, PlatformModuleCatalog::class);
+        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(ParentVisibility::class, SchoolParentVisibility::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(ClubVettingAudienceReader::class, AcademyClubVettingAudienceReader::class);
+        $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
+        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(NotificationAudienceReader::class, SchoolNotificationAudienceReader::class);
+        $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
+        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
     }
 }

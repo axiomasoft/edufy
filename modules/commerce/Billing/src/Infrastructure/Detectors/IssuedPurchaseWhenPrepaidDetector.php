@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Detectors;
 
 use Billing\Domain\Models\Invoice;
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class IssuedPurchaseWhenPrepaidDetector
 {
@@ -16,7 +17,8 @@ final readonly class IssuedPurchaseWhenPrepaidDetector
     {
         $invoiceMorph = (new Invoice)->getMorphClass();
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds');
+
         return ModelSnapshot::stringList(DB::table('bil_invoices as invoice')
             ->join('bil_credit_entries as entry', function (JoinClause $join) use ($invoiceMorph): void {
                 $join->on('entry.reference_id', '=', 'invoice.id')

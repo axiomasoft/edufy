@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Detectors;
 
+use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Query\JoinClause;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Mark;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class FinalizedTermInputDriftDetector
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Journal\Database\Seeders;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 use Journal\Domain\Models\GradeScale;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final class GradeScalePresetSeeder extends Seeder
 {

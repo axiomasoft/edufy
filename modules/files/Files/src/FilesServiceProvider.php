@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Files;
 
-use Edufy\Runtime\ServiceCatalog;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\ServiceCatalog;
+use Files\Application\Ports\Platform\DataLifecycleRegistry;
+use Files\Application\Ports\Platform\RetentionDays;
 use Files\Contracts\AntivirusScanner;
 use Files\Contracts\ArchiveAttachments;
 use Files\Contracts\AttachableRegistry;
@@ -25,9 +28,10 @@ use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Scan\PendingByDefaultScanner;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
+use Files\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Files\Infrastructure\Unavailable\PlatformRetentionDays;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\ServiceProvider;
-use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -86,7 +90,7 @@ final class FilesServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\Files\Application\Ports\Platform\DataLifecycleRegistry::class, \Files\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
-        $this->app->bind(\Files\Application\Ports\Platform\RetentionDays::class, \Files\Infrastructure\Unavailable\PlatformRetentionDays::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
     }
 }

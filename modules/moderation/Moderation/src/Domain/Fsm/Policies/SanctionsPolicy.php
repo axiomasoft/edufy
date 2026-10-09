@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Moderation\Domain\Fsm\Policies;
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Contracts\Container\Container;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Ports\Identity\SchoolPermissionReader;
-use Illuminate\Contracts\Container\Container;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SanctionsPolicy
 {
@@ -36,7 +37,8 @@ final readonly class SanctionsPolicy
      */
     public function platformModerator(?string $actorId, array $subject, array $payload = []): bool
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.platformModerator');
+        OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.platformModerator');
+
         return $actorId !== null && $this->container->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
     }
 
@@ -61,7 +63,7 @@ final readonly class SanctionsPolicy
         if (! is_string($sanctionId)) {
             return false;
         }
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.teacherSubject');
+        OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.teacherSubject');
         $sanction = Sanction::query()->find($sanctionId);
 
         return $sanction !== null && $actorId !== null && $sanction->user_id === $actorId;
@@ -77,7 +79,7 @@ final readonly class SanctionsPolicy
         if (! is_string($appealId)) {
             return false;
         }
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.appealReviewer');
+        OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.appealReviewer');
         $appeal = Appeal::query()->find($appealId);
         if ($appeal === null) {
             return false;
@@ -95,7 +97,8 @@ final readonly class SanctionsPolicy
 
     private function permissions(): SchoolPermissionReader
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.permissions');
+        OwnerAdmission::require('moderation.domain.fsm.policies.sanctionspolicy.permissions');
+
         /** @var SchoolPermissionReader */
         return $this->container->make(SchoolPermissionReader::class);
     }

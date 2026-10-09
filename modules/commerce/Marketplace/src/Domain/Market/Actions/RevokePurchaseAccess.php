@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RevokePurchaseAccess
 {
@@ -13,8 +14,8 @@ final readonly class RevokePurchaseAccess
 
     public function execute(string $purchaseId, string $actorId): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.revokepurchaseaccess.execute');
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('commerce.domain.market.actions.revokepurchaseaccess.execute');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.revoke_access',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,

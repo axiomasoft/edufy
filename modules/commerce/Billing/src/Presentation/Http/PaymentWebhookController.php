@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Billing\Presentation\Http;
 
 use Billing\Application\Webhooks\ReceiveProviderWebhook;
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use LogicException;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class PaymentWebhookController
 {
@@ -16,9 +17,9 @@ final readonly class PaymentWebhookController
 
     public function __invoke(Request $request, string $provider): JsonResponse
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.billing.receive_webhook');
+        OwnerAdmission::require('commerce.billing.receive_webhook');
         try {
-            $result = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->receive, \Billing\Application\Webhooks\ReceiveProviderWebhook::class)->execute(
+            $result = OwnerAdmission::resolve($this->receive, ReceiveProviderWebhook::class)->execute(
                 provider: $provider,
                 headers: $request->headers->all(),
                 payload: ModelSnapshot::assertStringKeys($request->all()),

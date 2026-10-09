@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Identity\Application\Onboarding;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
+use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\OnboardingChannel;
 use Identity\Contracts\OnboardingDecision;
 use Identity\Contracts\SchoolOnboardingService;
 use Identity\Domain\Models\ParentLink;
 use InvalidArgumentException;
 use LogicException;
-use Identity\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SettingsSchoolOnboardingService implements SchoolOnboardingService
 {
@@ -66,6 +66,7 @@ final readonly class SettingsSchoolOnboardingService implements SchoolOnboarding
 
         return $decision;
     }
+
     private function settings(): SettingsPort
     {
         $dependency = $this->settings;

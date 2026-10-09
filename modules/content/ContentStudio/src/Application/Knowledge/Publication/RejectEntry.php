@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Publication;
 
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class RejectEntry
@@ -13,8 +14,9 @@ final readonly class RejectEntry
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, string $actorId, array $payload = []): string
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.rejectentry.execute');
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('content.application.knowledge.publication.rejectentry.execute');
+
+        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'kb_entry.reject',
             subjectType: 'kb_entry',
             subjectId: $entryId,

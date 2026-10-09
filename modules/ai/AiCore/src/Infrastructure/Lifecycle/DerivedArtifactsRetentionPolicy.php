@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
-use Carbon\CarbonImmutable;
 use AiCore\Application\Ports\Platform\RetentionDays;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 abstract readonly class DerivedArtifactsRetentionPolicy implements RetentionPolicy
 {
@@ -33,10 +34,11 @@ abstract readonly class DerivedArtifactsRetentionPolicy implements RetentionPoli
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge');
+        OwnerAdmission::require('ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge');
+
         return $this->purgeRows(
             modelClass: $this->model(),
-            days: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \AiCore\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey()),
+            days: OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey()),
             at: $at,
         );
     }

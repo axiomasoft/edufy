@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Application\Reconciliation\ReconcileChain;
-use Illuminate\Console\Command;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class ReconcileChainCommand extends Command
 {
@@ -16,9 +17,9 @@ final class ReconcileChainCommand extends Command
 
     public function handle(ReconcileChain|false|null $reconciler = null, TenantContext|false|null $tenant = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.reconcilechaincommand');
-        $reconciler = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($reconciler, \Billing\Application\Reconciliation\ReconcileChain::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('commerce.console.reconcilechaincommand');
+        $reconciler = OwnerAdmission::resolve($reconciler, ReconcileChain::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

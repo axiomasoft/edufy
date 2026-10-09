@@ -8,6 +8,7 @@ use AiCore\Contracts\KnowledgeMapEntryData;
 use AiCore\Contracts\KnowledgeProfile;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Contracts\TopicResolutionPort;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 
@@ -21,14 +22,14 @@ final readonly class UpdateKnowledgeMap implements KnowledgeProfile
 
     public function applyRunResult(string $studentId, string $disciplineId, KnowledgeRunDelta $delta): KnowledgeMapEntryData
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consentGate, \AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(studentId: $studentId);
+        OwnerAdmission::resolve($this->consentGate, ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(studentId: $studentId);
 
         $kbTopicId = null;
         if ($delta->catalogTopicKey !== null) {
-            $kbTopicId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->topics, \AiCore\Contracts\TopicResolutionPort::class)->resolveByKey(topicKey: $delta->catalogTopicKey)?->id;
+            $kbTopicId = OwnerAdmission::resolve($this->topics, TopicResolutionPort::class)->resolveByKey(topicKey: $delta->catalogTopicKey)?->id;
         }
 
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository::class)->upsert(
+        return OwnerAdmission::resolve($this->store, KnowledgeMapStoreRepository::class)->upsert(
             studentId: $studentId,
             disciplineId: $disciplineId,
             delta: $delta,

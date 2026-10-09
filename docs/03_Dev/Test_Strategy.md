@@ -214,7 +214,8 @@ relationships остаются явным limitation с fallback на полны
 > job красный). По выбранным сервисам — blocking `isolation` и `service-suites` (`tools/tests/service-suites.sh`: boot +
 > component + каждый модуль × unit/application/integration; `no-tests`/`skeleton` видны отдельно и никогда не считаются
 > passed); всегда — `workspace`, `contracts` (+ `contracts compat` против N−1 из базы diff), `quality` (deptrac-ratchet
-> `tools/deptrac/baseline.yaml`, правила `tools/tests/static-arch/`, pint на изменённых PHP), `db-clean-install`,
+> `tools/deptrac/baseline.yaml`, правила `tools/tests/static-arch/`, pint всего кода по корневому `pint.json` — после
+> разового массового форматирования, решение владельца 2026-10-09), `db-clean-install`,
 > `ci-negatives` (`tools/tests/ci-negatives.sh`: каждая намеренная поломка краснит свой gate). Никакого
 > `continue-on-error` в обязательных шагах. Абзац ниже — исторический (до гибридного плана).
 

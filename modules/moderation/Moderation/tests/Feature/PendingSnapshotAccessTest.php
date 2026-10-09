@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -14,11 +18,7 @@ use Moderation\Application\Queue\PendingSnapshotReadDetector;
 use Moderation\Application\Queue\ReadPendingSnapshot;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
-use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Tests\TestCase;
 
 final class PendingSnapshotAccessTest extends TestCase

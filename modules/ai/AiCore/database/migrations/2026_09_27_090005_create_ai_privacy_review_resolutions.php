@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Models\PrivacyReviewResolution;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         /** @var literal-string $tableName */
         $tableName = (new PrivacyReviewResolution)->getTable();
         Schema::create($tableName, function (Blueprint $table): void {
@@ -36,7 +37,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists((new PrivacyReviewResolution)->getTable());
         DB::statement('DROP FUNCTION IF EXISTS ai_privacy_review_resolutions_immutable()');
     }

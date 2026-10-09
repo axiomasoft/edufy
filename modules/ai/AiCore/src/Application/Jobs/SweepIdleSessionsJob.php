@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Jobs;
 
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Application\Ports\Platform\SettingsPort;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -20,9 +21,10 @@ final readonly class SweepIdleSessionsJob
 
     public function sweep(string $schoolId): int
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.jobs.sweepidlesessionsjob.sweep');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): int {
-            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
+        OwnerAdmission::require('ai.application.jobs.sweepidlesessionsjob.sweep');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): int {
+            $minutes = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
                 key: 'ai.session_idle_timeout_minutes',
                 scopeIds: ['school' => $schoolId],
             );
@@ -42,7 +44,7 @@ final readonly class SweepIdleSessionsJob
                             continue;
                         }
 
-                        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+                        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                             edge: 'session.expire',
                             subjectType: 'ai_session',
                             subjectId: (string) $current->id,

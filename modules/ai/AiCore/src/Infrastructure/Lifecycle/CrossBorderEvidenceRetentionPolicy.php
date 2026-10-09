@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Model;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Illuminate\Database\Eloquent\Model;
 
 /** Доказательная база проверки трансграничной передачи удерживается, а не вычищается джобом. */
 final readonly class CrossBorderEvidenceRetentionPolicy implements RetentionPolicy

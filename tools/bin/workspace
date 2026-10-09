@@ -55,8 +55,8 @@ if ($command === 'manifest' && ($flags === ['--write'] || $flags === ['--check']
         if ($current !== $contents) {
             $drift[] = $path;
             if ($flags === ['--write']) {
-                is_dir(dirname($root."/".$path)) || mkdir(dirname($root."/".$path), 0777, true);
-                file_put_contents($root."/".$path, $contents);
+                is_dir(dirname($root.'/'.$path)) || mkdir(dirname($root.'/'.$path), 0777, true);
+                file_put_contents($root.'/'.$path, $contents);
             }
         }
     }
@@ -180,6 +180,7 @@ function check(string $root): array
         $file = $root.'/apps/'.$id.'/composer.json';
         if (! is_file($file)) {
             $errors[] = "W4 apps/{$id}: composer.json missing";
+
             continue;
         }
         $composer = readJson($file);
@@ -199,6 +200,7 @@ function check(string $root): array
             $url = (string) ($repo['url'] ?? '');
             if (($repo['type'] ?? null) !== 'path') {
                 $errors[] = "W4 apps/{$id}: repositories[{$i}] type '".($repo['type'] ?? '?')."' (only path repositories of own directories)";
+
                 continue;
             }
             if ($url !== '../../packages/*' && $url !== '../../modules/'.$id.'/*' && ! isset($allowedPrivate[$url])) {
@@ -252,6 +254,7 @@ function check(string $root): array
         }
         if (! is_file($app.'/composer.lock')) {
             $errors[] = "W6 apps/{$id}: composer.lock missing";
+
             continue;
         }
         $composerRaw = (string) file_get_contents($app.'/composer.json');
@@ -273,6 +276,7 @@ function check(string $root): array
                 $dir = realpath($app.'/'.$package['dist']['url']);
                 if ($dir === false || ! is_file($dir.'/composer.json')) {
                     $errors[] = "W6 apps/{$id}: locked {$package['name']} path {$package['dist']['url']} does not exist";
+
                     continue;
                 }
                 $options = ($repoOptions[$dir] ?? []) + ['relative' => true];
@@ -468,7 +472,7 @@ function manifests(string $root): array
         ksort($caps);
         $out["apps/{$id}/bootstrap/catalog/capabilities.json"] = pyJson(['schema_version' => $capabilities['schema_version'],
             'generated_by' => 'tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service '.$id.')',
-            'capabilities' => $caps === [] ? new \stdClass() : $caps]);
+            'capabilities' => $caps === [] ? new \stdClass : $caps]);
         $out["apps/{$id}/bootstrap/catalog/modules.json"] = pyJson($doc);
         $out["apps/{$id}/bootstrap/catalog/data-ownership.json"] = pyJson($slice);
     }

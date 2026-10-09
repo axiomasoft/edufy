@@ -8,11 +8,12 @@ use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Domain\Events\CrisisDetected;
 use AiCore\Domain\Models\AiCrisisEvent;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final readonly class CrisisReporterImpl implements CrisisReporter
 {
@@ -27,7 +28,7 @@ final readonly class CrisisReporterImpl implements CrisisReporter
 
     public function report(CrisisReportData $data): string
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisreporterimpl.report');
+        OwnerAdmission::require('ai.infrastructure.crisis.crisisreporterimpl.report');
         $this->tenant->assertSchool($data->schoolId);
 
         return DB::transaction(function () use ($data): string {
@@ -48,9 +49,9 @@ final readonly class CrisisReporterImpl implements CrisisReporter
                 'ai_session_id' => $data->aiSessionId,
             ]);
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new CrisisDetected(
+            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CrisisDetected(
                 tenant: $this->tenant,
-                registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                 payload: [
                     'crisis_event_id' => (string) $event->id,
                     'student_id' => $data->studentId,
@@ -58,7 +59,7 @@ final readonly class CrisisReporterImpl implements CrisisReporter
             ));
 
             $event->update(['parent_notified_at' => now()]);
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->sla, \AiCore\Infrastructure\Crisis\CrisisSlaMetrics::class)->alertIfBreached(event: $event->refresh(), schoolId: $data->schoolId);
+            OwnerAdmission::resolve($this->sla, CrisisSlaMetrics::class)->alertIfBreached(event: $event->refresh(), schoolId: $data->schoolId);
 
             return (string) $event->id;
         });

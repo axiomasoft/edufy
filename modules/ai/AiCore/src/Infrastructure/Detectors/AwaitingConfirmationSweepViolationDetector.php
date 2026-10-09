@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class AwaitingConfirmationSweepViolationDetector
 {
@@ -17,7 +18,8 @@ final readonly class AwaitingConfirmationSweepViolationDetector
      */
     public function taskIds(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds');
+        OwnerAdmission::require('ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds');
+
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->where('status', 'awaiting_confirmation')
             ->where(function (Builder $query): void {

@@ -7,11 +7,11 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 

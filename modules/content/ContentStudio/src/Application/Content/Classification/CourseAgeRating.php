@@ -7,12 +7,13 @@ namespace ContentStudio\Application\Content\Classification;
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class CourseAgeRating
 {
     public function of(string $courseId): ?AgeRating
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.classification.courseagerating.of');
+        OwnerAdmission::require('content.application.content.classification.courseagerating.of');
         $ratings = CntModule::query()
             ->where('course_id', $courseId)
             ->where('status', ContentModuleStatus::Published->value)

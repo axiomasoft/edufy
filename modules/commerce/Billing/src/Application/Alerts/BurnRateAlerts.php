@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Billing\Application\Alerts;
 
 use Billing\Application\Grants\ComputeGrantRemainder;
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Events\CreditBurnRateAlert;
 use Billing\Domain\Models\CreditEntry;
-use Illuminate\Support\Facades\Cache;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
-use Billing\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\Cache;
 
 final readonly class BurnRateAlerts
 {
@@ -26,7 +27,7 @@ final readonly class BurnRateAlerts
 
     public function afterConsume(string $accountId): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.alerts.burnratealerts.afterConsume');
+        OwnerAdmission::require('commerce.application.alerts.burnratealerts.afterConsume');
         $periodKey = now()->format('Y-m');
         $grantEntry = CreditEntry::query()
             ->where('account_id', $accountId)
@@ -43,11 +44,11 @@ final readonly class BurnRateAlerts
             return;
         }
 
-        $remainder = (float) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->grantRemainder, \Billing\Application\Grants\ComputeGrantRemainder::class)->execute(accountId: $accountId, periodKey: $periodKey);
+        $remainder = (float) OwnerAdmission::resolve($this->grantRemainder, ComputeGrantRemainder::class)->execute(accountId: $accountId, periodKey: $periodKey);
         $consumed = max(0.0, $grantAmount - $remainder);
         $percentUsed = ($consumed / $grantAmount) * 100;
 
-        $thresholds = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Billing\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
+        $thresholds = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
         if (! is_array($thresholds)) {
             return;
         }
@@ -69,9 +70,9 @@ final readonly class BurnRateAlerts
 
             Cache::put($cacheKey, true, now()->addDays(40));
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new CreditBurnRateAlert(
-                tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CreditBurnRateAlert(
+                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                 payload: [
                     'account_id' => $accountId,
                     'period_start' => $periodKey.'-01',

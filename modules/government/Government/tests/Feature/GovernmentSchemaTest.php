@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
@@ -14,9 +17,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

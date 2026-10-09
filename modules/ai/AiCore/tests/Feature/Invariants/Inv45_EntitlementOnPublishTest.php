@@ -9,9 +9,9 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 

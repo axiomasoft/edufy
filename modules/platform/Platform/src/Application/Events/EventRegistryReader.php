@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Platform\Application\Events;
 
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventRegistry;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Platform\Contracts\Cancellable;
-use Edufy\Kernel\Events\DomainEvent;
-use Edufy\Kernel\Events\EventRegistry;
 
 /**
  * Компилятор объявлений modules/<service>/<Owner>/resources/events-registry.json.

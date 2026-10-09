@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Platform\Database\Factories;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Platform\Domain\Models\DomainEventOutbox;
 
 /** @extends Factory<DomainEventOutbox> */

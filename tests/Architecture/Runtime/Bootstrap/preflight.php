@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Runtime\CacheIdentity;
 
 // Standalone, no Laravel/Pest bootstrap, no DB or external I/O.
 define('EDUFY_RUNTIME_CONTEXT', 'test');
@@ -97,12 +98,12 @@ try {
     $reject(fn () => edufy_runtime_preflight($base), 'Foreign revision accepted');
     putenv('APP_REVISION');
     $selection = edufy_runtime_preflight($base);
-    $cache = new App\Runtime\CacheIdentity($selection);
-    foreach (App\Runtime\CacheIdentity::FILES as $kind => $filename) {
+    $cache = new CacheIdentity($selection);
+    foreach (CacheIdentity::FILES as $kind => $filename) {
         $cache->write($kind, '<?php return '.var_export(['kind' => $kind], true).';');
         $assert((require $cache->path($kind)) === ['kind' => $kind], 'Generated cache roundtrip failed');
     }
-    foreach (App\Runtime\CacheIdentity::FILES as $kind => $filename) {
+    foreach (CacheIdentity::FILES as $kind => $filename) {
         $path = $cache->root().'/'.$filename;
         $old = file_get_contents($path);
         file_put_contents($path, '<?php file_put_contents(__DIR__."/sentinel", "executed"); return [];');
@@ -145,7 +146,8 @@ try {
         $pipes = [];
         $process = proc_open([PHP_BINARY, $entrypoint], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         $output = stream_get_contents($pipes[1]).stream_get_contents($pipes[2]);
-        fclose($pipes[1]); fclose($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
         $assert(proc_close($process) !== 0 && str_contains($output, 'APP_RUNTIME is required'), 'Entrypoint did not reject missing selector first');
     }
     $assert(! file_exists($base.'/vendor/autoload-ran'), 'Entrypoint executed Composer before preflight');

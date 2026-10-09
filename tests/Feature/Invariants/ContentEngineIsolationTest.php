@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 
 require_once __DIR__.'/ContentEngine/support.php';

@@ -14,8 +14,8 @@ use Contingent\Domain\Detectors\MultipleOpenLeavesDetector;
 use Contingent\Domain\Detectors\OrphanClassEnrollmentsDetector;
 use Contingent\Domain\Detectors\StatusFlagMismatchDetector;
 use Contingent\Domain\Detectors\UnverifiedActiveStaffDetector;
-use Illuminate\Console\Command;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class RunTransitionDetectorsCommand extends Command
 {

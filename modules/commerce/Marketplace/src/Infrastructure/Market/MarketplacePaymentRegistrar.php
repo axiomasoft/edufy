@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Market;
 
-use Billing\Domain\LegacyMorphTypes;
 use Billing\Application\Payments\RegisterPayment;
+use Billing\Domain\LegacyMorphTypes;
 use Illuminate\Support\Str;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MarketplacePaymentRegistrar
 {
@@ -18,10 +19,10 @@ final readonly class MarketplacePaymentRegistrar
         string $currency,
         ?string $externalId = null,
     ): string {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.marketplacepaymentregistrar.registerPending');
+        OwnerAdmission::require('commerce.infrastructure.market.marketplacepaymentregistrar.registerPending');
         $externalId ??= (string) Str::uuid7();
 
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->payments, \Billing\Application\Payments\RegisterPayment::class)->executeForBuyer(
+        return OwnerAdmission::resolve($this->payments, RegisterPayment::class)->executeForBuyer(
             buyerId: $buyerId,
             customerType: LegacyMorphTypes::USER,
             amount: $amount,

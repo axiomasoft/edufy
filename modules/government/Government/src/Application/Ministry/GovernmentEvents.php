@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Government\Application\Ministry;
 
-use Government\Domain\Ministry\Events\SchoolJurisdictionChanged;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Domain\Ministry\Events\SchoolJurisdictionChanged;
+use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class GovernmentEvents
 {

@@ -68,6 +68,10 @@ $composer = [
     'config' => ['sort-packages' => true],
 ];
 
+// Pint-clean test imports (laravel preset ordered_imports: case-insensitive alphabetical).
+$testUses = ['Illuminate\\Support\\ServiceProvider', "{$name}\\{$name}ServiceProvider", 'PHPUnit\\Framework\\TestCase'];
+usort($testUses, static fn (string $a, string $b): int => strcasecmp($a, $b));
+$testImports = implode("\n", array_map(static fn (string $use): string => "use {$use};", $testUses));
 $files = [
     'composer.json' => encodeJson($composer),
     "src/{$name}ServiceProvider.php" => <<<PHP
@@ -107,9 +111,7 @@ $files = [
 
         namespace {$name}\\Tests\\Unit;
 
-        use Illuminate\\Support\\ServiceProvider;
-        use {$name}\\{$name}ServiceProvider;
-        use PHPUnit\\Framework\\TestCase;
+        {$testImports}
 
         final class {$name}ServiceProviderTest extends TestCase
         {
@@ -155,7 +157,7 @@ foreach (['Contracts', 'Application', 'Domain', 'Infrastructure', 'Presentation'
 foreach ($files as $rel => $content) {
     $path = "{$dir}/{$rel}";
     if (! is_dir(dirname($path)) && ! mkdir(dirname($path), 0777, true)) {
-        fail("new-module: cannot create ".dirname($path));
+        fail('new-module: cannot create '.dirname($path));
     }
     file_put_contents($path, $content);
 }

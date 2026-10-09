@@ -8,6 +8,7 @@ use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class OutputSafetyFilter
 {
@@ -21,19 +22,19 @@ final readonly class OutputSafetyFilter
 
     public function screen(string $text, AiSession $session, string $sourceRef, bool $report = true): string
     {
-        $assessment = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->classifier, \AiCore\Application\Interactive\Safety\InteractiveRiskClassifier::class)->classify(text: $text);
+        $assessment = OwnerAdmission::resolve($this->classifier, InteractiveRiskClassifier::class)->classify(text: $text);
         if (! $assessment->flagged || $assessment->category === null) {
             return $text;
         }
 
         if ($report && is_string($session->school_id) && $session->school_id !== '') {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: new CrisisReportData(
+            OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
                 studentId: $session->student_id,
                 schoolId: $session->school_id,
                 triggerSource: 'output_filter',
                 category: $assessment->category,
                 actionTaken: 'notify_staff',
-                transcriptFragment: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->fragments, \AiCore\Application\Interactive\Safety\BuildTranscriptFragment::class)->build(
+                transcriptFragment: OwnerAdmission::resolve($this->fragments, BuildTranscriptFragment::class)->build(
                     turns: [new SessionUtterance(ref: $sourceRef, role: 'tutor', text: $text)],
                     triggerRef: $sourceRef,
                 ),

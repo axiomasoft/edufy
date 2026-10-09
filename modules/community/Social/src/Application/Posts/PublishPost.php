@@ -18,6 +18,7 @@ use Social\Domain\Enums\PostMetaKind;
 use Social\Domain\Events\PostPublished;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PostMeta;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublishPost
 {
@@ -50,8 +51,8 @@ final readonly class PublishPost
         ?array $pollOptions = null,
         bool $pollMultiple = false,
     ): PostMeta {
-        $actor = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \Social\Application\Resolvers\ActorResolver::class)->resolve(userId: $authorUserId, schoolId: $schoolId, asServiceActor: $asServiceActor);
-        $privacy = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->projector, \Social\Application\Privacy\ScopeProjector::class)->project(
+        $actor = OwnerAdmission::resolve($this->actors, ActorResolver::class)->resolve(userId: $authorUserId, schoolId: $schoolId, asServiceActor: $asServiceActor);
+        $privacy = OwnerAdmission::resolve($this->projector, ScopeProjector::class)->project(
             surface: $surface,
             ageBand: $actor->ageBand,
             requestedScope: $requestedScope,
@@ -61,7 +62,8 @@ final readonly class PublishPost
 
         $this->assertMinorSurfacePolicy(actor: $actor, surface: $surface);
 
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.publishpost.handle');
+        OwnerAdmission::require('community.application.posts.publishpost.handle');
+
         return DB::transaction(function () use (
             $authorUserId,
             $surface,
@@ -76,12 +78,12 @@ final readonly class PublishPost
             $pollOptions,
             $pollMultiple,
         ): PostMeta {
-            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->meta, \Social\Application\Posts\PostMetaService::class)->assertPublicationMetadata(
+            OwnerAdmission::resolve($this->meta, PostMetaService::class)->assertPublicationMetadata(
                 schoolId: $schoolId, aboutStudentId: $aboutStudentId,
                 depictedStudentIds: $depictedStudentIds,
                 isPublic: $privacy->scope === SocialScope::Public,
             );
-            $postRef = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->social, \Social\Contracts\SocialPort::class)->publish(
+            $postRef = OwnerAdmission::resolve($this->social, SocialPort::class)->publish(
                 authorUserId: $authorUserId,
                 surface: $surface,
                 privacy: $privacy,
@@ -89,7 +91,7 @@ final readonly class PublishPost
                 status: PostPublicationStatus::Published,
             );
 
-            $meta = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->meta, \Social\Application\Posts\PostMetaService::class)->createWithPost(
+            $meta = OwnerAdmission::resolve($this->meta, PostMetaService::class)->createWithPost(
                 sockitPostRef: $postRef->ref,
                 schoolId: $schoolId,
                 kind: $kind,
@@ -107,7 +109,7 @@ final readonly class PublishPost
                 ]);
             }
 
-            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Social\Application\SocialEvents::class)->publish(
+            OwnerAdmission::resolve($this->events, SocialEvents::class)->publish(
                 class: PostPublished::class,
                 payload: [
                     'post_ref' => $postRef->ref,

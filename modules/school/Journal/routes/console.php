@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
-use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Contracts\ScheduleSource;
 use Journal\Application\Jobs\MarkOverdueSubmissionsJob;
+use SchoolOrg\Contracts\ScheduleSource;
 
 Artisan::command('journal:mark-overdue', function (): void {
     $tenant = app(TenantContext::class);

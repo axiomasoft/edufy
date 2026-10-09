@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Outbox;
 
 use DateTimeImmutable;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LogicException;
-use Edufy\Kernel\Events\EventEnvelopeData;
-use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\SetDefinition;
 use Throwable;
 

@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PurchaseListing
 {
@@ -13,8 +14,9 @@ final readonly class PurchaseListing
 
     public function execute(string $listingId, string $buyerId, string $studentId, ?string $externalPaymentId = null): string
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.purchaselisting.execute');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->create(
+        OwnerAdmission::require('commerce.domain.market.actions.purchaselisting.execute');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
             edge: 'course.purchase',
             subjectType: 'mkt_purchase',
             payload: [

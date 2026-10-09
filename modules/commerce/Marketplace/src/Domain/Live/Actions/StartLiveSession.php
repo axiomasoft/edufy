@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Live\Actions;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Domain\Live\Services\LiveSessionGuard;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class StartLiveSession
 {
@@ -22,9 +23,9 @@ final readonly class StartLiveSession
 
     public function handle(string $sessionId): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.actions.startlivesession.handle');
+        OwnerAdmission::require('commerce.domain.live.actions.startlivesession.handle');
         $this->tenant->runPlatform(function () use ($sessionId): void {
-            if (! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->conference, \Marketplace\Contracts\LiveConferenceProvider::class)->isConfigured()) {
+            if (! OwnerAdmission::resolve($this->conference, LiveConferenceProvider::class)->isConfigured()) {
                 throw new LogicException('Live conference provider is not configured.');
             }
 
@@ -43,7 +44,7 @@ final readonly class StartLiveSession
                     throw new LogicException('Live session is not scheduled.');
                 }
 
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->assertCanStart(session: $session);
+                OwnerAdmission::resolve($this->guard, LiveSessionGuard::class)->assertCanStart(session: $session);
 
                 $session->forceFill(['status' => MktLiveSessionStatus::Live])->save();
             });

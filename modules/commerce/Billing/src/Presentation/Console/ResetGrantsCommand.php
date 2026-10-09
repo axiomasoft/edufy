@@ -6,6 +6,7 @@ namespace Billing\Presentation\Console;
 
 use Billing\Application\Grants\GrantsEscalationException;
 use Billing\Application\Grants\ResetGrants;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Console\Command;
 
 final class ResetGrantsCommand extends Command
@@ -16,8 +17,8 @@ final class ResetGrantsCommand extends Command
 
     public function handle(ResetGrants|false|null $reset = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.resetgrantscommand');
-        $reset = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($reset, \Billing\Application\Grants\ResetGrants::class);
+        OwnerAdmission::require('commerce.console.resetgrantscommand');
+        $reset = OwnerAdmission::resolve($reset, ResetGrants::class);
         try {
             $period = $this->option('period');
             $periodKey = is_string($period) && $period !== '' ? $period : null;

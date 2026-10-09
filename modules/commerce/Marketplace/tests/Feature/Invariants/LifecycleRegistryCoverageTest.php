@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
+use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 
 require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Ledger/support.php';

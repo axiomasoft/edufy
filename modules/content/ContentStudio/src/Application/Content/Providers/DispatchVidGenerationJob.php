@@ -12,6 +12,7 @@ use ContentStudio\Contracts\ProviderGateDecision;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 
 final readonly class DispatchVidGenerationJob
@@ -30,12 +31,12 @@ final readonly class DispatchVidGenerationJob
             return ProviderGateDecision::allow();
         }
 
-        $resolved = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->resolveProvider, \ContentStudio\Application\Content\Providers\ResolveProvider::class)->resolveDescriptor(jobType: $jobType, scopeIds: $scopeIds);
+        $resolved = OwnerAdmission::resolve($this->resolveProvider, ResolveProvider::class)->resolveDescriptor(jobType: $jobType, scopeIds: $scopeIds);
         if ($resolved instanceof ProviderGateDecision) {
             return $resolved;
         }
 
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->crossBorderGate, \ContentStudio\Application\Content\Providers\CrossBorderTransferGate::class)->authorize(descriptor: $resolved, scopeIds: $scopeIds);
+        return OwnerAdmission::resolve($this->crossBorderGate, CrossBorderTransferGate::class)->authorize(descriptor: $resolved, scopeIds: $scopeIds);
     }
 
     /**
@@ -62,7 +63,7 @@ final readonly class DispatchVidGenerationJob
             ? 'aicore_agent'
             : $this->resolvedAdapterName(jobType: $jobType, scopeIds: $scopeIds);
 
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.providers.dispatchvidgenerationjob.execute');
+        OwnerAdmission::require('content.application.content.providers.dispatchvidgenerationjob.execute');
         $job = VidGenerationJob::query()->create([
             'module_id' => $moduleId,
             'scene_id' => $sceneId,
@@ -86,7 +87,7 @@ final readonly class DispatchVidGenerationJob
      */
     private function resolvedAdapterName(VidJobType $jobType, array $scopeIds): string
     {
-        $resolved = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->resolveProvider, \ContentStudio\Application\Content\Providers\ResolveProvider::class)->resolveDescriptor(jobType: $jobType, scopeIds: $scopeIds);
+        $resolved = OwnerAdmission::resolve($this->resolveProvider, ResolveProvider::class)->resolveDescriptor(jobType: $jobType, scopeIds: $scopeIds);
         if ($resolved instanceof ProviderGateDecision) {
             throw new LogicException($resolved->message ?? 'Провайдер недоступен.');
         }

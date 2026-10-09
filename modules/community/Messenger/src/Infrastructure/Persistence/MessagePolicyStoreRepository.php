@@ -9,6 +9,7 @@ use Messenger\Application\Policies\PlatformPolicyCatalog;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Domain\Enums\MessagePermission;
 use Messenger\Domain\Models\MessagePolicy;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final class MessagePolicyStoreRepository
 {
@@ -39,7 +40,7 @@ final class MessagePolicyStoreRepository
         }
 
         /** @var MessagePolicy $policy */
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.messagepolicystorerepository.storeSchoolPolicy');
+        OwnerAdmission::require('community.infrastructure.persistence.messagepolicystorerepository.storeSchoolPolicy');
         $policy = MessagePolicy::query()->updateOrCreate(
             attributes: [
                 'school_id' => $schoolId,

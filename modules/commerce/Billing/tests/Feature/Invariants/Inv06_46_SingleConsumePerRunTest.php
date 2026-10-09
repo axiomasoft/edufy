@@ -8,11 +8,11 @@ use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\CreditLedger;
 use Billing\Infrastructure\Detectors\ConsumeWithoutReferenceDetector;
 use Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

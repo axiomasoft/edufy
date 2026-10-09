@@ -7,11 +7,11 @@ namespace AiCore\Domain\Models;
 use AiCore\Database\Factories\AiCrisisEventFactory;
 use AiCore\Domain\Enums\CrisisReviewVerdict;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

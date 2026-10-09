@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Moderation\Application\Ports\School\SanctionGate;
-use Moderation\Application\Ports\School\TeachingSanctionReader;
-use Moderation\Application\Ports\Identity\PlatformModerationReader;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Moderation\Application\Ports\Identity\PlatformModerationReader;
+use Moderation\Application\Ports\School\SanctionGate;
+use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

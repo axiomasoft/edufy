@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ContentStudio\Domain\Knowledge\Enums\KbEditionKind;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         DB::statement("ALTER TABLE {$this->table()} ALTER COLUMN source_type TYPE varchar(30)");
 
         Schema::table($this->table(), function (Blueprint $table): void {
@@ -33,7 +34,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT IF EXISTS kb_sources_edition_kind_domain");
 
         Schema::table($this->table(), function (Blueprint $table): void {

@@ -5,11 +5,11 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\StudentEnrollment;
 use Journal\Domain\Queries\ActiveTeachingsQuery;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\Support\EnrollmentFixture;
 
 it('Inv23 includes a teaching attached to a group when membership overlapped the term', function (): void {

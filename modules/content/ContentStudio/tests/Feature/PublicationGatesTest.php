@@ -13,12 +13,12 @@ use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Domain\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 require_once __DIR__.'/support/PublicationSupport.php';
 

@@ -6,8 +6,8 @@ use Contingent\Contracts\LeaveProcess;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use Illuminate\Database\QueryException;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Database\QueryException;
 use Tests\Support\EnrollmentOrderFixture;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';

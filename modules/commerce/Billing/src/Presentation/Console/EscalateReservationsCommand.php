@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Application\Gate\EscalateExpiredReservations;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Console\Command;
 
 final class EscalateReservationsCommand extends Command
@@ -15,8 +16,8 @@ final class EscalateReservationsCommand extends Command
 
     public function handle(EscalateExpiredReservations|false|null $escalate = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.escalatereservationscommand');
-        $escalate = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($escalate, \Billing\Application\Gate\EscalateExpiredReservations::class);
+        OwnerAdmission::require('commerce.console.escalatereservationscommand');
+        $escalate = OwnerAdmission::resolve($escalate, EscalateExpiredReservations::class);
         $count = $escalate->execute();
         $this->components->info("Escalated {$count} expired reservation(s).");
 

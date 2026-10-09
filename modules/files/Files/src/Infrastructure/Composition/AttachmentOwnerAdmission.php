@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Composition;
 
-use Edufy\Runtime\CapabilityUnavailable;
-use Edufy\Runtime\Capabilities;
 use Closure;
+use Edufy\Runtime\Capabilities;
+use Edufy\Runtime\CapabilityUnavailable;
 use ReflectionClass;
 use ReflectionFunction;
 

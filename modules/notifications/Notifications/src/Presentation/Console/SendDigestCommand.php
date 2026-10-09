@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Notifications\Presentation\Console;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use Illuminate\Console\Command;
 use Notifications\Application\Digest\DigestJob;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 final class SendDigestCommand extends Command
 {

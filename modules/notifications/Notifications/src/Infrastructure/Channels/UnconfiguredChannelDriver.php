@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Notifications\Infrastructure\Channels;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use LogicException;
 use Notifications\Contracts\ChannelDriver;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationDeliveryData;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 final readonly class UnconfiguredChannelDriver implements ChannelDriver
 {

@@ -11,11 +11,11 @@ use Contingent\Domain\Events\LeaveGranted;
 use Contingent\Domain\Events\LeaveReturned;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\StudentEnrollment;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class LeaveProcessHandler implements LeaveProcess
 {

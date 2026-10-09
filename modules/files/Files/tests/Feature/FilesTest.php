@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Contracts\AttachFile;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileData;
@@ -20,10 +21,9 @@ use Journal\Contracts\AbsenceInput;
 use Journal\Contracts\AttendanceWriter;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\AbsenceEpisode;
-use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use SchoolOrg\Domain\Models\School;
 use Journal\Tests\Feature\Marks\JournalFixture;
+use Platform\Contracts\SettingsPort;
+use SchoolOrg\Domain\Models\School;
 
 function uploadedFile(array $fixture): FileData
 {

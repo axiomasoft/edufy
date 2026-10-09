@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Infrastructure\Detectors\IllegalModuleStatusTransitionDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

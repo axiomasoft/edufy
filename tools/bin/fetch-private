@@ -162,7 +162,7 @@ foreach ($repositories as $repository) {
     }
 }
 if ($missing !== []) {
-    fail("missing token env: ".implode('; ', $missing).'. Nothing was fetched.', 2);
+    fail('missing token env: '.implode('; ', $missing).'. Nothing was fetched.', 2);
 }
 
 if (! is_dir($checkoutRoot) && ! mkdir($checkoutRoot, 0o755, true)) {
@@ -181,6 +181,7 @@ foreach ($repositories as $index => $repository) {
         if ($code !== 0 || preg_match('/^([0-9a-f]{40})\tHEAD$/m', $out, $head) !== 1) {
             fwrite(STDERR, "fetch-private: {$repository['id']}: cannot resolve default branch HEAD of {$repository['url']} (exit {$code}): {$err}\n");
             $failed = true;
+
             continue;
         }
         preg_match('#^ref: refs/heads/(\S+)\tHEAD$#m', $out, $branch);
@@ -196,6 +197,7 @@ foreach ($repositories as $index => $repository) {
             [, $date] = git(['log', '-1', '--format=%cI', 'HEAD'], $dir);
             $bumped[$index] += ['commit' => $repository['commit'], 'date' => $date];
         }
+
         continue;
     }
     // Only the named token authenticates (anonymous for public repos): ignore global/system credential helpers.
@@ -208,6 +210,7 @@ foreach ($repositories as $index => $repository) {
         fwrite(STDERR, "fetch-private: {$repository['id']}: fetch of {$repository['commit']} from {$repository['url']} failed (exit {$code}): {$err}\n");
         exec('rm -rf '.escapeshellarg($tmp));
         $failed = true;
+
         continue;
     }
     [$code, , $err] = git(['-c', 'advice.detachedHead=false', 'checkout', '-q', '--detach', 'FETCH_HEAD'], $tmp);
@@ -216,6 +219,7 @@ foreach ($repositories as $index => $repository) {
         fwrite(STDERR, 'fetch-private: '.implode("\n  ", $problems)."\n");
         exec('rm -rf '.escapeshellarg($tmp));
         $failed = true;
+
         continue;
     }
     if (is_dir($dir)) {
@@ -240,7 +244,7 @@ foreach ($bumped as $index => $bump) {
             $entry['commit'] = $bump['commit'];
             $entry['commit_date'] = $bump['date'];
             $entry['commit_note'] = 'default-branch HEAD ('.($bump['branch'] ?? 'HEAD').') pinned by fetch-private --bump on '.gmdate('Y-m-d').'; previous pin '.$bump['from'];
-            ++$written;
+            $written++;
         }
     }
     unset($entry);

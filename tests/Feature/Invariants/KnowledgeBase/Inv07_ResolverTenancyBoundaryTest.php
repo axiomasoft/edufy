@@ -5,10 +5,10 @@ declare(strict_types=1);
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 
 require_once __DIR__.'/support.php';

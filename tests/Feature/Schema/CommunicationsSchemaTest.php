@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Analytics\Domain\Models\ParentDigest;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Contracts\AttachableRegistry;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
@@ -20,9 +22,7 @@ use Messenger\Domain\Models\ModerationRecord;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Lifecycle\PersonalData;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 use SchoolOrg\Domain\Models\School;

@@ -8,6 +8,7 @@ use Social\Contracts\PrivacyDescriptor;
 use Social\Contracts\SocialScope;
 use Social\Contracts\SocialSurface;
 use Social\Domain\Enums\AgeBand;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ScopeProjector
 {
@@ -21,7 +22,7 @@ final readonly class ScopeProjector
         ?string $groupId = null,
         ?PolicyFloor $schoolFloor = null,
     ): PrivacyDescriptor {
-        $floor = $schoolFloor ?? \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->floors, \Social\Application\Privacy\FloorMatrix::class)->platformFloor(surface: $surface);
+        $floor = $schoolFloor ?? OwnerAdmission::resolve($this->floors, FloorMatrix::class)->platformFloor(surface: $surface);
         $effectiveScope = $requestedScope ?? ($ageBand->isMinor() ? $floor->minorDefaultScope : $floor->defaultScope);
 
         if ($ageBand->isMinor()) {

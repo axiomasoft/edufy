@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Billing\Database\Factories;
 
-use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\Payment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;

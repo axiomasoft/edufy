@@ -7,15 +7,15 @@ namespace Clubs\Domain\Models;
 use Carbon\CarbonImmutable;
 use Clubs\Database\Factories\ClubStaffVerificationFactory;
 use Clubs\Domain\Enums\ClubStaffVerificationStatus;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

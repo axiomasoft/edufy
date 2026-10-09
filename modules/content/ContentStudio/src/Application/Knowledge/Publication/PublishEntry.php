@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Publication;
 
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class PublishEntry
@@ -16,10 +17,10 @@ final readonly class PublishEntry
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, string $actorId, array $payload): string
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.publishentry.execute');
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->reset();
+        OwnerAdmission::require('content.application.knowledge.publication.publishentry.execute');
+        OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->reset();
 
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'kb_entry.publish',
             subjectType: 'kb_entry',
             subjectId: $entryId,

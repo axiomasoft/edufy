@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Identity\Application\Users;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
 use DomainException;
-use Identity\Domain\Models\User;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
+use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MergeDuplicateAccounts
 {
@@ -68,6 +68,7 @@ final readonly class MergeDuplicateAccounts
             return $targetId;
         }, attempts: 3);
     }
+
     private function tenant(): TenantContext
     {
         $dependency = $this->tenant;

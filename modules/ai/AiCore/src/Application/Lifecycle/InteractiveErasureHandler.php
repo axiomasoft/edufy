@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Lifecycle;
 
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
-use LogicException;
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use LogicException;
 
 /** Стирает person-level производные сессии и сохраняет агрегат расхода в ai_tasks (D108). */
 final readonly class InteractiveErasureHandler implements ErasureHandler
 {
     public function __construct(private DataLifecycleRegistry|false|null $registry = null) {}
 
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'ai_interactive',
@@ -28,14 +30,14 @@ final readonly class InteractiveErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.lifecycle.interactiveerasurehandler.erase');
+        OwnerAdmission::require('ai.application.lifecycle.interactiveerasurehandler.erase');
         $counts = [
             'sessions_anonymized' => 0,
             'vlm_derivatives_anonymized' => 0,
             'tasks_retained' => 0,
         ];
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(function () use ($subjectUserId, $deadline, &$counts): void {
+        OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }

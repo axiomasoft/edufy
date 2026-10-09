@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Marketplace\Domain\Live\Actions\StartLiveSession;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../live-helpers.php';
 

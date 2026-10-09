@@ -5,9 +5,9 @@ declare(strict_types=1);
 use AiCore\Application\Interactive\StartSession;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 /** @return array{school: School, student: User, actor: User, topic: KbTopic} */

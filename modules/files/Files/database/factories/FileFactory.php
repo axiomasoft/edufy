@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Files\Database\Factories;
 
-use Illuminate\Support\Str;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileVisibility;
 use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<File> */
 final class FileFactory extends Factory

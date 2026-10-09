@@ -8,11 +8,11 @@ use AiCore\Contracts\KnowledgeMapEntryData;
 use AiCore\Database\Factories\KnowledgeMapEntryFactory;
 use AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property bool $excluded_from_aggregate

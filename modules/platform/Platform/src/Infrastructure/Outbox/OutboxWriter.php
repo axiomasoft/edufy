@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Outbox;
 
-use Illuminate\Support\Facades\DB;
-use LogicException;
-use Platform\Contracts\Cancellable;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+use Platform\Contracts\Cancellable;
 use Platform\Domain\Models\DomainEventOutbox;
 
 final readonly class OutboxWriter

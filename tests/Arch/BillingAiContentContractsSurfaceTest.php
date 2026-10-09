@@ -15,6 +15,7 @@ use Billing\Contracts\CreditLedgerQuery;
 use ContentStudio\Contracts\ProviderDispatchJobRef;
 use ContentStudio\Contracts\ProviderDispatchOutcome;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
+use Edufy\Kernel\Support\ModulePath;
 use Illuminate\Support\Facades\File;
 use ReflectionNamedType;
 use Tests\TestCase;
@@ -28,7 +29,7 @@ final class BillingAiContentContractsSurfaceTest extends TestCase
     {
         $leaks = [];
         foreach (self::CONTRACT_MODULES as $module) {
-            $contractsPath = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module}/src/Contracts");
+            $contractsPath = ModulePath::resolve(base_path(), "{$module}/src/Contracts");
             if (! is_dir($contractsPath)) {
                 continue;
             }

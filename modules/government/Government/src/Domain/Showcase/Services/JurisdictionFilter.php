@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Government\Domain\Showcase\Services;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Illuminate\Database\Eloquent\Builder;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * Active history row for a date (inv. 84) — history table only, no denorm, no JOIN.

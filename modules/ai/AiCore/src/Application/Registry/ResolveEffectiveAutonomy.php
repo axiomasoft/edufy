@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Registry;
 
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\Enums\AgentAutonomy;
-use AiCore\Application\Ports\Platform\SettingsPort;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ResolveEffectiveAutonomy
 {
@@ -14,8 +15,8 @@ final readonly class ResolveEffectiveAutonomy
 
     public function resolve(AgentDefinition $definition, string $schoolId): AgentAutonomy
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.registry.resolveeffectiveautonomy.resolve');
-        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
+        OwnerAdmission::require('ai.application.registry.resolveeffectiveautonomy.resolve');
+        $value = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
             key: $this->autonomyKey(code: $definition->code),
             scopeIds: ['school' => $schoolId],
         );

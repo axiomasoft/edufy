@@ -7,11 +7,11 @@ namespace Billing\Domain\Models;
 use Billing\Contracts\BalanceCheckpointData;
 use Billing\Database\Factories\BalanceCheckpointFactory;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 /**
  * @property string $id

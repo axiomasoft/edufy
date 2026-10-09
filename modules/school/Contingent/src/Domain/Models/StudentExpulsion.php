@@ -8,13 +8,13 @@ use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StudentExpulsionFactory;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Enums\ExpulsionStatus;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

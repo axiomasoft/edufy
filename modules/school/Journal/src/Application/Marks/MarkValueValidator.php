@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Journal\Application\Marks;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\GradeScale;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MarkValueValidator
 {

@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Queue;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Mark;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Platform\Domain\Models\DomainEventOutbox;
 use Journal\Tests\Feature\Marks\JournalFixture;
+use Platform\Domain\Models\DomainEventOutbox;
 use Tests\Support\TestResourceGuard;
 
 // Standalone proof: two committed-fixture connections wait at one real PostgreSQL barrier.

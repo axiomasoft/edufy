@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use Messenger\Domain\Enums\BridgeEventStatus;
 use Messenger\Domain\Models\BridgeEvent;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class BridgeInbox
 {
@@ -22,7 +23,7 @@ final readonly class BridgeInbox
         string $scope,
     ): BridgeEvent {
         /** @var BridgeEvent|null $existing */
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.bridge.bridgeinbox.ingest');
+        OwnerAdmission::require('community.application.bridge.bridgeinbox.ingest');
         $existing = BridgeEvent::query()->find($eventId);
 
         if ($existing !== null) {

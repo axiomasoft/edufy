@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Messenger\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Messenger\Database\Factories\BridgeEventFactory;
 use Messenger\Domain\Enums\BridgeEventStatus;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $event_id

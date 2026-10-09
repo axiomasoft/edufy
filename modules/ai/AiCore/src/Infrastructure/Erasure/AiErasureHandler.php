@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Erasure;
 
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiPrimaryCollection;
@@ -12,13 +14,12 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Models\PrivacyReviewResolution;
-use LogicException;
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
-use AiCore\Application\Ports\Platform\ErasureReviewSource;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class AiErasureHandler implements ErasureHandler
 {
@@ -26,8 +27,8 @@ final readonly class AiErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.erasure.aierasurehandler.erase');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId): void {
+        OwnerAdmission::require('ai.infrastructure.erasure.aierasurehandler.erase');
+        OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId): void {
             $school = app(TenantContext::class)->schoolId();
             $requests = app(ErasureReviewSource::class)->requests(studentId: $subjectUserId);
             if ($school !== null) {
@@ -63,7 +64,7 @@ final readonly class AiErasureHandler implements ErasureHandler
             'primary_collections_deleted' => 0,
         ];
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
+        OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }

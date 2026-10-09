@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Actions;
 
 use DomainException;
-use Marketplace\Application\Ports\Identity\AccountReader;
-use Marketplace\Application\Ports\Identity\CanonicalAccountResolver;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\DB;
-use Marketplace\Contracts\RecordAuthorPayout as RecordAuthorPayoutContract;
-use Marketplace\Domain\Market\Models\MktAuthorProfile;
-use Marketplace\Domain\Market\Services\AuthorLedger;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use Marketplace\Application\Ports\Identity\AccountReader;
+use Marketplace\Application\Ports\Identity\CanonicalAccountResolver;
+use Marketplace\Contracts\RecordAuthorPayout as RecordAuthorPayoutContract;
+use Marketplace\Domain\Market\Models\MktAuthorProfile;
+use Marketplace\Domain\Market\Services\AuthorLedger;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
 {
@@ -35,8 +36,8 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
         string $currency,
         string $amount,
     ): string {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.recordauthorpayout.recordConfirmed');
-        if (! $this->tenant->isPlatform() || ! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->accounts, \Marketplace\Application\Ports\Identity\AccountReader::class)->isPlatformAdministrator(userId: $actorId)) {
+        OwnerAdmission::require('commerce.domain.market.actions.recordauthorpayout.recordConfirmed');
+        if (! $this->tenant->isPlatform() || ! OwnerAdmission::resolve($this->accounts, AccountReader::class)->isPlatformAdministrator(userId: $actorId)) {
             throw new AuthorizationException('Only a trusted platform finance actor may record a payout.');
         }
 
@@ -44,9 +45,9 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             $subjects = array_values(array_unique([$actorId, $authorId]));
             sort($subjects);
             foreach ($subjects as $subjectId) {
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Marketplace\Application\Ports\Identity\CanonicalAccountResolver::class)->assertWritable(userId: $subjectId);
+                OwnerAdmission::resolve($this->canonical, CanonicalAccountResolver::class)->assertWritable(userId: $subjectId);
             }
-            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Marketplace\Application\Ports\Identity\CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
+            if (OwnerAdmission::resolve($this->canonical, CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
                 throw new DomainException('Payout receiver must be a canonical account.');
             }
 
@@ -54,7 +55,7 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             // profile row lock first would invert that order against sale/refund
             // inserts, whose FK check runs after the ledger lock.
             $profile = MktAuthorProfile::query()->where('user_id', $authorId)->firstOrFail();
-            $outcome = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Marketplace\Domain\Market\Services\AuthorLedger::class)->recordPayout(
+            $outcome = OwnerAdmission::resolve($this->ledger, AuthorLedger::class)->recordPayout(
                 authorProfileId: $profile->id,
                 currency: $currency,
                 amount: $amount,
@@ -63,7 +64,7 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             );
             $entry = $outcome['entry'];
             if ($outcome['created']) {
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
+                OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
                     action: 'marketplace.author_payout.recorded',
                     actorId: $actorId,
                     actorRole: 'platform_admin',

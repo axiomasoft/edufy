@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Presentation\Console;
 
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Console\Command;
 use RuntimeException;
 
@@ -16,8 +17,8 @@ final class EvalTutorCommand extends Command
 
     public function handle(SocraticOutputGuard|false|null $guard = null): int
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.evaltutorcommand');
-        $guard = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($guard, \AiCore\Domain\Sessions\Guards\SocraticOutputGuard::class);
+        OwnerAdmission::require('ai.console.evaltutorcommand');
+        $guard = OwnerAdmission::resolve($guard, SocraticOutputGuard::class);
         $path = $this->option('fixtures');
         if (! is_string($path) || ! is_dir(base_path($path))) {
             $this->error('Tutor eval fixtures directory not found.');

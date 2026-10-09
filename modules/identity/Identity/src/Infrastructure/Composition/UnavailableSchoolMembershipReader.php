@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Identity\Infrastructure\Composition;
 
 use Edufy\Runtime\CapabilityUnavailable;
-use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolMembershipData;
+use Identity\Contracts\SchoolMembershipReader;
 
 /** Admission for the school-owned protocol; B2/C1 implementation is pending. */
 final readonly class UnavailableSchoolMembershipReader implements SchoolMembershipReader

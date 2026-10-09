@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Application\Entitlements;
 
 use Billing\Domain\Models\Entitlement;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
@@ -26,8 +27,9 @@ final readonly class AssignEntitlement
         ?string $resetInterval = null,
         ?string $actorId = null,
     ): Entitlement {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.entitlements.assignentitlement.execute');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use (
+        OwnerAdmission::require('commerce.application.entitlements.assignentitlement.execute');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use (
             $accountId,
             $featureCode,
             $enabled,
@@ -35,7 +37,7 @@ final readonly class AssignEntitlement
             $resetInterval,
             $actorId,
         ): Entitlement {
-            $entitlement = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->upsert(
+            $entitlement = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->upsert(
                 accountId: $accountId,
                 featureCode: $featureCode,
                 enabled: $enabled,
@@ -43,7 +45,7 @@ final readonly class AssignEntitlement
                 resetInterval: $resetInterval,
             );
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
+            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'billing.entitlement.assigned',
                 actorId: $actorId,
                 objectType: 'credit_entitlement',

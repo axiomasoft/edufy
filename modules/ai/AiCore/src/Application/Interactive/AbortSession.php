@@ -7,6 +7,7 @@ namespace AiCore\Application\Interactive;
 use AiCore\Domain\Events\AiSessionClosed;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
@@ -23,13 +24,13 @@ final readonly class AbortSession
 
     public function execute(string $sessionId, ?string $actorId = null, string $reason = 'aborted'): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.abortsession.execute');
+        OwnerAdmission::require('ai.application.interactive.abortsession.execute');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if ($session->status === AiSessionStatus::Aborted) {
             return;
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'session.abort',
             subjectType: 'ai_session',
             subjectId: $sessionId,
@@ -44,16 +45,16 @@ final readonly class AbortSession
      */
     public function transitionAction(array $snapshot, array $payload): null
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.abortsession.transitionAction');
+        OwnerAdmission::require('ai.application.interactive.abortsession.transitionAction');
         $session = AiSession::query()->whereKey($this->sessionId(snapshot: $snapshot))->firstOrFail();
         $session->forceFill([
             'ended_at' => now(),
             'duration_sec' => (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0),
         ])->save();
         $actorId = is_string($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new AiSessionClosed(
-            tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Edufy\Kernel\Events\EventRegistry::class),
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new AiSessionClosed(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->eventRegistry, EventRegistry::class),
             payload: ['session_id' => $session->id, 'status' => 'aborted'],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

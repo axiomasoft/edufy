@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Settings;
 
-use Closure;
 use Edufy\Kernel\Settings\LocalSettingsScopeRegistry;
-use Illuminate\Support\Facades\DB;
-use LogicException;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 /** Владелец носителя регистрирует проверку доступа до активации ступени. */
 final class SettingsScopeRegistry implements SettingsScopeRegistrar

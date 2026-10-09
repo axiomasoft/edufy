@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Notifications\Application;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
+use Edufy\Kernel\Tenancy\TenantContext;
 use Notifications\Application\Ports\Identity\SchoolMembershipReader;
 use Notifications\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 /** Исторический адресат получает системные defaults; чужой user scope не обходится. */
 final readonly class RecipientSettings
@@ -33,11 +32,11 @@ final readonly class RecipientSettings
     public function resolve(string $key, string $recipientId): mixed
     {
         NotificationsAdmission::require('notifications.settings.recipient');
-        $schoolId = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId();
-        if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, \Notifications\Application\Ports\Identity\SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
-            return NotificationsAdmission::resolve($this->settings, \Notifications\Application\Ports\Platform\SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
+        $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+        if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
+            return NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
         }
 
-        return NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, \Notifications\Application\Ports\Platform\SettingsPort::class)->resolve(key: $key));
+        return NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key));
     }
 }

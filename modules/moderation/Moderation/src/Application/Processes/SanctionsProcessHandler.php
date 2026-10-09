@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Processes;
 
-use Moderation\Application\Ports\School\PlatformBanStaffMembership;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
+use Moderation\Application\Ports\School\PlatformBanStaffMembership;
 use Moderation\Domain\Enums\AppealStatus;
 use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\ReportStatus;
@@ -18,10 +22,7 @@ use Moderation\Domain\Events\ModerationSanctionIssued;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SanctionsProcessHandler
 {
@@ -37,7 +38,7 @@ final readonly class SanctionsProcessHandler
     /** @param array<string, mixed> $payload */
     public function reportAction(array $payload, ?string $actorId): string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.reportAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.reportAction');
         $report = Report::query()->create([
             'school_id' => $payload['school_id'] ?? null,
             'reporter_id' => $actorId,
@@ -48,13 +49,13 @@ final readonly class SanctionsProcessHandler
             'comment' => $payload['comment'] ?? null,
             'status' => ReportStatus::Open,
         ]);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationComplaintReported(
-            tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationComplaintReported(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
             payload: ['report_id' => $report->id, 'school_id' => $report->school_id, 'reportable_id' => $report->reportable_id],
             actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId],
         ));
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->crisisEscalation, \Moderation\Application\Crisis\ManualCrisisEscalation::class)->fromDangerReport(
+        OwnerAdmission::resolve($this->crisisEscalation, ManualCrisisEscalation::class)->fromDangerReport(
             report: $report,
             studentId: is_string($payload['student_id'] ?? null) ? $payload['student_id'] : (is_string($payload['reportable_id'] ?? null) ? $payload['reportable_id'] : null),
             transcript: is_string($payload['transcript'] ?? null) ? $payload['transcript'] : (is_string($payload['comment'] ?? null) ? $payload['comment'] : null),
@@ -69,7 +70,7 @@ final readonly class SanctionsProcessHandler
      */
     public function dismissAction(array $subject, array $payload): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.dismissAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.dismissAction');
         Report::query()->whereKey($subject['id'])->update([
             'resolved_at' => now('UTC'),
             'resolved_by' => $payload['_actor_id'] ?? null,
@@ -84,7 +85,7 @@ final readonly class SanctionsProcessHandler
      */
     public function resolveNoSanctionAction(array $subject, array $payload): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction');
         Report::query()->whereKey($subject['id'])->update([
             'resolved_at' => now('UTC'),
             'resolved_by' => $payload['_actor_id'] ?? null,
@@ -99,14 +100,14 @@ final readonly class SanctionsProcessHandler
      */
     public function resolveWithSanctionAction(array $subject, array $payload): string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction');
         Report::query()->whereKey($subject['id'])->update([
             'resolved_at' => now('UTC'),
             'resolved_by' => $payload['_actor_id'] ?? null,
             'resolution' => ReportResolution::Sanction,
         ]);
 
-        $sanctionId = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->create(
+        $sanctionId = OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
             edge: 'sanctions.issue',
             subjectType: 'mod_sanction',
             payload: [
@@ -129,7 +130,7 @@ final readonly class SanctionsProcessHandler
     /** @param array<string, mixed> $payload */
     public function issueAction(array $payload, ?string $actorId): string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.issueAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.issueAction');
         $kindValue = $payload['kind'] ?? SanctionKind::Warning->value;
         if (! is_string($kindValue) && ! is_int($kindValue)) {
             $kindValue = SanctionKind::Warning->value;
@@ -151,16 +152,16 @@ final readonly class SanctionsProcessHandler
             ]);
 
             if ($kind === SanctionKind::TeachingSuspension && is_string($schoolId)) {
-                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateForSchool(userId: $userId, schoolId: $schoolId);
+                OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateForSchool(userId: $userId, schoolId: $schoolId);
             }
 
             if ($kind === SanctionKind::PlatformBan) {
-                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateAllForUser(userId: $userId);
+                OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->deactivateAllForUser(userId: $userId);
             }
 
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationSanctionIssued(
-                tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationSanctionIssued(
+                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
                 payload: array_filter([
                     'sanction_id' => $sanction->id,
                     'user_id' => $sanction->user_id,
@@ -174,7 +175,7 @@ final readonly class SanctionsProcessHandler
         });
 
         return $kind === SanctionKind::PlatformBan
-            ? \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: $issue)
+            ? OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: $issue)
             : $issue();
     }
 
@@ -194,7 +195,7 @@ final readonly class SanctionsProcessHandler
     public function revokeAction(array $subject, array $payload): void
     {
         $sanctionId = $this->stringField(data: $subject, key: 'id');
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.revokeAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.revokeAction');
         Sanction::query()->whereKey($sanctionId)->update(['revoked_at' => now('UTC')]);
         $this->restoreMembershipIfAllowed(sanction: $this->requireSanction(subject: $subject));
     }
@@ -202,7 +203,8 @@ final readonly class SanctionsProcessHandler
     /** @param array<string, mixed> $payload */
     public function appealSubmit(array $payload, ?string $actorId): string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealSubmit');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealSubmit');
+
         return Appeal::query()->create([
             'sanction_id' => $payload['sanction_id'],
             'submitted_by' => $actorId,
@@ -216,16 +218,16 @@ final readonly class SanctionsProcessHandler
      */
     public function appealResolveAction(array $subject, array $payload, AppealStatus $status): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealResolveAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealResolveAction');
         $sanction = Sanction::query()->findOrFail($this->stringField(data: $subject, key: 'sanction_id'));
         Appeal::query()->whereKey($subject['id'])->update([
             'reviewed_by' => $payload['_actor_id'] ?? null,
             'resolution_notes' => $payload['resolution_notes'] ?? null,
             'resolved_at' => now('UTC'),
         ]);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationAppealResolved(
-            tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
+        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationAppealResolved(
+            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
             payload: ['appeal_id' => $subject['id'], 'sanction_id' => $subject['sanction_id'], 'user_id' => $sanction->user_id, 'status' => $status->value],
             actor: ['type' => ($payload['_actor_id'] ?? null) === null ? 'system' : 'user', 'id' => $payload['_actor_id'] ?? null],
         ));
@@ -237,9 +239,9 @@ final readonly class SanctionsProcessHandler
      */
     public function appealOverturnAction(array $subject, array $payload): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealOverturnAction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealOverturnAction');
         $this->appealResolveAction(subject: $subject, payload: $payload, status: AppealStatus::Overturned);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'sanctions.revoke',
             subjectType: 'mod_sanction',
             subjectId: $this->stringField(data: $subject, key: 'sanction_id'),
@@ -265,7 +267,7 @@ final readonly class SanctionsProcessHandler
 
         $report = $this->requireReport(subject: $subject);
         $actorId = is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : 'system';
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->crisisEscalation, \Moderation\Application\Crisis\ManualCrisisEscalation::class)->fromModeratorCrisisDecision(
+        OwnerAdmission::resolve($this->crisisEscalation, ManualCrisisEscalation::class)->fromModeratorCrisisDecision(
             report: $report,
             studentId: is_string($payload['student_id'] ?? null) ? $payload['student_id'] : (is_string($subject['reportable_id'] ?? null) ? $subject['reportable_id'] : null),
             transcript: is_string($payload['transcript'] ?? null) ? $payload['transcript'] : null,
@@ -278,7 +280,8 @@ final readonly class SanctionsProcessHandler
      */
     private function requireSanction(array $subject): Sanction
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.requireSanction');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.requireSanction');
+
         return Sanction::query()->whereKey($this->stringField(data: $subject, key: 'id'))->firstOrFail();
     }
 
@@ -287,7 +290,8 @@ final readonly class SanctionsProcessHandler
      */
     private function requireReport(array $subject): Report
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.requireReport');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.requireReport');
+
         return Report::query()->whereKey($this->stringField(data: $subject, key: 'id'))->firstOrFail();
     }
 
@@ -320,7 +324,7 @@ final readonly class SanctionsProcessHandler
 
     private function restoreMembershipIfAllowed(Sanction $sanction): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed');
+        OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed');
         if ($sanction->kind === SanctionKind::PlatformBan) {
             if (! Sanction::query()
                 ->where('user_id', $sanction->user_id)
@@ -328,7 +332,7 @@ final readonly class SanctionsProcessHandler
                 ->where('kind', SanctionKind::PlatformBan)
                 ->whereKeyNot($sanction->id)
                 ->exists()) {
-                \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreAllForUser(userId: $sanction->user_id);
+                OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreAllForUser(userId: $sanction->user_id);
             }
 
             return;
@@ -353,7 +357,7 @@ final readonly class SanctionsProcessHandler
                 ->exists();
 
         if (! $hasBlocker) {
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
+            OwnerAdmission::resolve($this->platformBanStaffMembership, PlatformBanStaffMembership::class)->restoreForSchool(userId: $sanction->user_id, schoolId: $sanction->school_id);
         }
     }
 }

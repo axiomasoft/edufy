@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Detectors;
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class WithdrawnSubjectActiveRunDetector
 {
@@ -17,7 +18,8 @@ final readonly class WithdrawnSubjectActiveRunDetector
      */
     public function taskIds(): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds');
+        OwnerAdmission::require('ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds');
+
         return ModelSnapshot::stringList(DB::table('ai_tasks as task')
             ->whereIn('task.status', AiTaskDetectorSupport::ACTIVE_STATUSES)
             ->where('task.subject_type', 'jrn_submissions')

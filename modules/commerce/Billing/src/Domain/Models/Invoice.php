@@ -7,12 +7,12 @@ namespace Billing\Domain\Models;
 use Billing\Database\Factories\InvoiceFactory;
 use Billing\Domain\Enums\InvoiceStatus;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

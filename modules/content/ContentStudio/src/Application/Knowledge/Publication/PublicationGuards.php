@@ -6,6 +6,7 @@ namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublicationGuards
 {
@@ -18,14 +19,14 @@ final readonly class PublicationGuards
     public function canPublish(array $snapshot, array $payload): bool
     {
         /** @var KbEntry|null $entry */
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.publicationguards.canPublish');
+        OwnerAdmission::require('content.application.knowledge.publication.publicationguards.canPublish');
         $entry = KbEntry::query()->with('source')->find($snapshot['id']);
         if ($entry === null) {
             return false;
         }
 
         $entryId = $entry->getKey();
-        if (! is_string($entryId) || ! \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->legalGate, \ContentStudio\Contracts\LegalPublicationGate::class)->isCleared(kbEntryId: $entryId)->cleared) {
+        if (! is_string($entryId) || ! OwnerAdmission::resolve($this->legalGate, LegalPublicationGate::class)->isCleared(kbEntryId: $entryId)->cleared) {
             return false;
         }
 

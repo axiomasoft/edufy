@@ -6,6 +6,7 @@ namespace Billing\Infrastructure\Gate;
 
 use Billing\Contracts\CreditAccountResolver;
 use Billing\Contracts\CreditGateSubject;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class CreditAccountResolverImpl implements CreditAccountResolver
@@ -32,7 +33,7 @@ final readonly class CreditAccountResolverImpl implements CreditAccountResolver
     /** @param list<string> $holderTypes */
     private function accountId(array $holderTypes, string $holderId): ?string
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.gate.creditaccountresolverimpl.accountId');
+        OwnerAdmission::require('commerce.infrastructure.gate.creditaccountresolverimpl.accountId');
         $accountId = DB::table('bil_credit_accounts')
             ->whereIn('holder_type', $holderTypes)
             ->where('holder_id', $holderId)

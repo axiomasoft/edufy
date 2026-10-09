@@ -9,11 +9,11 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Erasure\BillingRetainHandler;
-use Billing\Application\Ports\Platform\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 
 final class BillingLifecycleHandlers
 {
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'bil_credit_entries',

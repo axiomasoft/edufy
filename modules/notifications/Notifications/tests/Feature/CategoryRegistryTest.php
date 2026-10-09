@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,7 +19,6 @@ use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once dirname(__DIR__, 5).'/tests/Support/NotificationFixtures.php';
 

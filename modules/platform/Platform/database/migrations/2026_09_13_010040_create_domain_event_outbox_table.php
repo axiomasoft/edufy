@@ -6,12 +6,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         // Замороженные имена §3.20; FK school_id/actor_id добавляет P2.2 (D235).
         Schema::create('domain_event_outbox', function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -47,7 +48,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('domain_event_outbox');
     }
 };

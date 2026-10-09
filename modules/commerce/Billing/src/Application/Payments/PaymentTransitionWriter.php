@@ -9,6 +9,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 
 final readonly class PaymentTransitionWriter
@@ -23,7 +24,7 @@ final readonly class PaymentTransitionWriter
     {
         $paymentId = $this->stringField(snapshot: $snapshot, field: 'id');
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.transitionAction');
+        OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.transitionAction');
         match ($edge) {
             'payment.succeed' => Payment::query()->whereKey($paymentId)->update(['paid_at' => now()]),
             'payment.fail' => null,
@@ -38,7 +39,7 @@ final readonly class PaymentTransitionWriter
         $account = $this->resolveAccount(snapshot: $snapshot);
         $credits = $this->resolveCreditsForPayment(snapshot: $snapshot);
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->refund(
+        OwnerAdmission::resolve($this->ledger, CreditLedger::class)->refund(
             accountId: $account->id,
             amount: $credits,
             referenceType: (new Payment)->getMorphClass(),
@@ -51,7 +52,7 @@ final readonly class PaymentTransitionWriter
     {
         $customerType = $this->stringField(snapshot: $snapshot, field: 'customer_type');
         $customerId = $this->stringField(snapshot: $snapshot, field: 'customer_id');
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.resolveAccount');
+        OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.resolveAccount');
         $account = CreditAccount::query()
             ->where('holder_type', $customerType)
             ->where('holder_id', $customerId)
@@ -72,7 +73,7 @@ final readonly class PaymentTransitionWriter
             throw new LogicException('Payment refund requires a linked invoice.');
         }
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment');
+        OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment');
         $purchase = CreditEntry::query()
             ->where('reference_type', (new Invoice)->getMorphClass())
             ->where('reference_id', $invoiceId)

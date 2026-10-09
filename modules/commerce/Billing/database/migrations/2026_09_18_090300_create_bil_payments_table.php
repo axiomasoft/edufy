@@ -6,6 +6,7 @@ use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('invoice_id')->nullable()->constrained(table: (new Invoice)->getTable())->nullOnDelete();
@@ -42,7 +43,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

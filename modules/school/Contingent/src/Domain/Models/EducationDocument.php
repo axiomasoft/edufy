@@ -9,12 +9,12 @@ use Contingent\Database\Factories\EducationDocumentFactory;
 use Contingent\Domain\Enums\DocumentReceiptKind;
 use Contingent\Domain\Enums\EducationDocumentKind;
 use Contingent\Domain\Enums\EducationLevel;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

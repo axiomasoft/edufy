@@ -7,12 +7,13 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Social\Domain\Models\ConsentReviewResolution;
+use Social\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         /** @var literal-string $tableName */
         $tableName = (new ConsentReviewResolution)->getTable();
         Schema::create($tableName, function (Blueprint $table): void {
@@ -36,7 +37,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
+        OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists((new ConsentReviewResolution)->getTable());
         DB::statement('DROP FUNCTION IF EXISTS soc_consent_review_resolutions_immutable()');
     }

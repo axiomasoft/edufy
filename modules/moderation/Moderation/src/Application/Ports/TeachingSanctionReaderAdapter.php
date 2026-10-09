@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Application\Ports;
 
 use Moderation\Application\Ports\School\TeachingSanctionReader;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 
 final readonly class TeachingSanctionReaderAdapter implements TeachingSanctionReader
@@ -13,7 +14,7 @@ final readonly class TeachingSanctionReaderAdapter implements TeachingSanctionRe
 
     public function hasNoActiveTeachingSanction(string $userId): bool
     {
-        if (\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->lookup, \Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup::class)->hasBlockingSanction(userId: $userId)) {
+        if (OwnerAdmission::resolve($this->lookup, ActiveTeachingSanctionLookup::class)->hasBlockingSanction(userId: $userId)) {
             return false;
         }
 

@@ -1,5 +1,6 @@
 <?php
 
+use Edufy\Kernel\Support\ModulePath;
 use Illuminate\Support\Facades\File;
 use Platform\Application\Registry\ModuleRegistryReader;
 use Platform\Application\Registry\ModuleTreeConsistency;
@@ -31,7 +32,7 @@ it('keeps the module registry, PSR-4 entries, directories and Deptrac module lay
         // A2.2: modules are path packages in modules/<service>/<Module>; their PSR-4 lives in the
         // module composer.json. Registry `path` stays legacy until A2.3 updates modules.json.
         expect($psr4)->not->toHaveKey($module['namespace']);
-        $packageComposer = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module['name']}/composer.json");
+        $packageComposer = ModulePath::resolve(base_path(), "{$module['name']}/composer.json");
         $package = json_decode(File::get($packageComposer), true, flags: JSON_THROW_ON_ERROR);
         expect($package['autoload']['psr-4'][$module['namespace']] ?? null)->toBe('src/');
         expect(File::isDirectory(dirname($packageComposer).'/src'))->toBeTrue();
@@ -71,7 +72,7 @@ it('keeps one registry-bound context passport for every module', function (): vo
     ];
 
     foreach ($modules as $module) {
-        $path = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module['name']}/CONTEXT.md");
+        $path = ModulePath::resolve(base_path(), "{$module['name']}/CONTEXT.md");
         expect(File::isFile($path))->toBeTrue("Missing module passport: {$path}");
         $contents = File::get($path);
         $dependencies = $module['depends_on'] === []

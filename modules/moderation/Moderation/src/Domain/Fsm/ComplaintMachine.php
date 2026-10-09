@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Moderation\Domain\Fsm;
 
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 use Moderation\Application\Processes\SanctionsProcessHandler;
 use Moderation\Domain\Fsm\Guards\SanctionsGuard;
 use Moderation\Domain\Fsm\Policies\SanctionsPolicy;
-use Edufy\Kernel\StateMachine\NamedCreationTransition;
-use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class ComplaintMachine
 {

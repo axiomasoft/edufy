@@ -7,10 +7,10 @@ namespace Contingent\Infrastructure\Tenancy;
 use Contingent\Infrastructure\Moderation\PlatformBanStaffMembershipWriter;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 use ReflectionClass;
 
 /** Same narrow Contingent exceptions the SQL guard used to name inline. */

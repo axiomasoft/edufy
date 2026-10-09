@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Billing;
 
-use AiCore\Domain\Models\AiTask;
-use AiCore\Domain\Models\AiTaskSlot;
 use AiCore\Application\Ports\Commerce\SlotReservation;
 use AiCore\Application\Ports\Commerce\SlotReservationRepository;
-use Illuminate\Support\Facades\DB;
+use AiCore\Domain\Models\AiTask;
+use AiCore\Domain\Models\AiTaskSlot;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Support\Facades\DB;
 
 final readonly class EloquentSlotReservationRepository implements SlotReservationRepository
 {
@@ -18,7 +19,7 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
     {
         $cutoff = now()->subMinutes($ttlMinutes);
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.sumActiveEstimates');
+        OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.sumActiveEstimates');
         $tasks = AiTask::query()->where('credit_account_id', $accountId);
         $active = ModelSnapshot::numericFromScalar((clone $tasks)->whereIn('status', ['queued', 'running'])->sum('estimate'));
         $confirming = ModelSnapshot::numericFromScalar($tasks->where('status', 'awaiting_confirmation')->where('created_at', '>', $cutoff)->sum('estimate'));
@@ -40,7 +41,7 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
      */
     public function insert(array $slot): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.insert');
+        OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.insert');
         AiTaskSlot::query()->insert([
             'task_id' => $slot['task_id'],
             'agent_code' => $slot['agent_code'],
@@ -55,14 +56,14 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
 
     public function deleteByTaskId(string $taskId): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.deleteByTaskId');
+        OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.deleteByTaskId');
         AiTaskSlot::query()->where('task_id', $taskId)->delete();
     }
 
     /** @return list<SlotReservation> */
     public function expiredWithoutEscalation(int $ttlMinutes): array
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation');
+        OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation');
         $cutoff = now()->subMinutes($ttlMinutes);
 
         return array_values(AiTaskSlot::query()
@@ -81,7 +82,7 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
 
     public function markEscalated(string $taskId): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.markEscalated');
+        OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.markEscalated');
         AiTaskSlot::query()
             ->where('task_id', $taskId)
             ->whereNull('reservation_escalated_at')
@@ -92,7 +93,7 @@ final readonly class EloquentSlotReservationRepository implements SlotReservatio
     {
         $cutoff = now()->subMinutes($ttlMinutes);
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.explainAggregatePlan');
+        OwnerAdmission::require('ai.infrastructure.billing.eloquentslotreservationrepository.explainAggregatePlan');
         $plan = DB::select("EXPLAIN SELECT COALESCE(SUM(estimate), 0) FROM ai_tasks WHERE credit_account_id = ? AND status IN ('queued','running','awaiting_confirmation') AND (status <> 'awaiting_confirmation' OR created_at > ?)", [$accountId, $cutoff]);
 
         return json_encode($plan, JSON_THROW_ON_ERROR);

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure\Erasure;
 
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Identity\Domain\Models\AuthSession;
 use Identity\Domain\Models\PasswordResetToken;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final readonly class IdentityErasureHandler implements ErasureHandler
 {

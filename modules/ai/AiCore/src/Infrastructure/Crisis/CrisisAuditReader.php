@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Crisis;
 
 use AiCore\Domain\Models\AiCrisisEvent;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 
@@ -21,8 +22,9 @@ final readonly class CrisisAuditReader
         ?string $basis = null,
         ?string $sourceType = null,
     ): mixed {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readEvent');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->sensitiveRead(
+        OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readEvent');
+
+        return OwnerAdmission::resolve($this->audit, AuditPort::class)->sensitiveRead(
             record: new AuditRecord(
                 action: 'aicore.crisis_event.read',
                 actorId: $actorId,
@@ -50,8 +52,9 @@ final readonly class CrisisAuditReader
         ?string $basis = null,
         ?string $sourceType = null,
     ): mixed {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readFragment');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->sensitiveRead(
+        OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readFragment');
+
+        return OwnerAdmission::resolve($this->audit, AuditPort::class)->sensitiveRead(
             record: new AuditRecord(
                 action: 'aicore.crisis_event.transcript.read',
                 actorId: $actorId,
@@ -73,7 +76,8 @@ final readonly class CrisisAuditReader
 
     public function find(string $eventId): ?AiCrisisEvent
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.find');
+        OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.find');
+
         return AiCrisisEvent::query()->whereKey($eventId)->first();
     }
 }

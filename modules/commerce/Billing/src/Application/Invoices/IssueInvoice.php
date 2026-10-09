@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Billing\Application\Invoices;
 
-use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\InvoiceStatus;
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\Invoice;
-use LogicException;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class IssueInvoice
 {
@@ -29,8 +30,9 @@ final readonly class IssueInvoice
         ?string $dueAt = null,
         ?string $actorId = null,
     ): string {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.issueinvoice.execute');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
+        OwnerAdmission::require('commerce.application.invoices.issueinvoice.execute');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
             $invoice = Invoice::query()->create([
                 'customer_type' => LegacyMorphTypes::SCHOOL,
                 'customer_id' => $schoolId,
@@ -45,12 +47,12 @@ final readonly class IssueInvoice
                 throw new LogicException('Invoice identifier must be a UUID string.');
             }
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'invoice.issue',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->postpaid, \Billing\Application\Invoices\ResolvePostpaidInvoicing::class)->payloadForSchool(schoolId: $schoolId),
+                payload: OwnerAdmission::resolve($this->postpaid, ResolvePostpaidInvoicing::class)->payloadForSchool(schoolId: $schoolId),
             );
 
             return $invoiceId;

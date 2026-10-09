@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Detectors;
 
 use Billing\Contracts\AiTaskCreditScan;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class UnconsumedCompletedTaskDetector
 {
@@ -13,6 +14,6 @@ final readonly class UnconsumedCompletedTaskDetector
     /** @return list<string> */
     public function taskIds(): array
     {
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->scan, \Billing\Contracts\AiTaskCreditScan::class)->unconsumedCompletedTaskIds();
+        return OwnerAdmission::resolve($this->scan, AiTaskCreditScan::class)->unconsumedCompletedTaskIds();
     }
 }

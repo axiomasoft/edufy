@@ -7,12 +7,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Moderation\Domain\Models\ReportableType;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         if (Schema::hasTable('crs_courses')) {
             throw new LogicException('crs_courses exists: apply crs_courses.scope author_marketplace delta in the owning crs_ wave (P0.15), not here.');
         }
@@ -40,7 +41,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         if (Schema::hasTable((new ReportableType)->getTable())) {
             DB::table((new ReportableType)->getTable())->where('type', 'mkt_listings')->delete();
         }

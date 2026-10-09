@@ -12,11 +12,11 @@ use Contingent\Domain\Events\ClassEnrollmentReassigned;
 use Contingent\Domain\Models\ClassTransfer;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class ClassTransferProcessHandler implements ClassTransferProcess

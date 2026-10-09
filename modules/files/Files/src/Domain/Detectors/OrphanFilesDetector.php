@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Files\Domain\Detectors;
 
 use Carbon\CarbonImmutable;
-use Files\Domain\Models\File;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Files\Domain\Models\File;
 
 final readonly class OrphanFilesDetector
 {

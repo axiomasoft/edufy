@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Infrastructure\Detectors\AtomicHomeworkMarkDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Tests\Feature\Marks\JournalFixture;
 
 require_once __DIR__.'/../Lifecycle/support.php';

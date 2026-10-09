@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Analytics\Application\Digest;
 
-use LogicException;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class DigestSubscriber
 {

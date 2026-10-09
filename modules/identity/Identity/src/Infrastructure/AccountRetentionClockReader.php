@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Identity\Infrastructure;
 
 use Carbon\CarbonImmutable;
-use Identity\Domain\Models\User;
 use Identity\Contracts\AccountRetentionClock;
+use Identity\Domain\Models\User;
 
 final readonly class AccountRetentionClockReader implements AccountRetentionClock
 {

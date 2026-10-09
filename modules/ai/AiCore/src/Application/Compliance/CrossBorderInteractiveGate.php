@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Compliance;
 
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
+use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Enums\CrossBorderDenyReason;
 use AiCore\Domain\Compliance\Enums\InteractiveResidency;
@@ -11,12 +14,10 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
-use AiCore\Application\Ports\Identity\ConsentScope;
-use AiCore\Application\Ports\Identity\ConsentService;
-use LogicException;
-use AiCore\Application\Ports\Platform\SettingsPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 /**
  * Иностранный интерактивный вызов проходит только при четырёх раздельных фактах
@@ -44,9 +45,9 @@ final readonly class CrossBorderInteractiveGate
         string $kind,
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.authorize');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
-        $adapter = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->adapters, \AiCore\Application\Compliance\InteractiveAdapterCatalog::class)->find(adapterName: $adapterName);
+        OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.authorize');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        $adapter = OwnerAdmission::resolve($this->adapters, InteractiveAdapterCatalog::class)->find(adapterName: $adapterName);
 
         if ($adapter === null || ! in_array($kind, $adapter->kinds, true)) {
             return CrossBorderDecision::deny(reason: CrossBorderDenyReason::UnknownResidency);
@@ -81,7 +82,7 @@ final readonly class CrossBorderInteractiveGate
 
         if ($strictCountry) {
             try {
-                $legalDeadline = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->calendar, \AiCore\Domain\Compliance\RussianProductionCalendar::class)->addWorkingDays(submittedAt: $notification->submitted_at, workingDays: 10);
+                $legalDeadline = OwnerAdmission::resolve($this->calendar, RussianProductionCalendar::class)->addWorkingDays(submittedAt: $notification->submitted_at, workingDays: 10);
             } catch (LogicException) {
                 return CrossBorderDecision::deny(reason: CrossBorderDenyReason::CalendarUnavailable);
             }
@@ -105,7 +106,7 @@ final readonly class CrossBorderInteractiveGate
             return CrossBorderDecision::deny(reason: CrossBorderDenyReason::MissingConsent);
         }
 
-        $enabled = (bool) \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \AiCore\Application\Ports\Platform\SettingsPort::class)->resolve(
+        $enabled = (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
             key: self::SWITCH_KEY,
             scopeIds: ['school' => $schoolId],
         );
@@ -119,8 +120,8 @@ final readonly class CrossBorderInteractiveGate
 
     private function representativeConsented(string $studentId, string $schoolId): bool
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.representativeConsented');
-        $consent = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \AiCore\Application\Ports\Identity\ConsentService::class)->current(
+        OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.representativeConsented');
+        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
             studentId: $studentId,
             type: self::CONSENT_TYPE,
             scope: ConsentScope::School,

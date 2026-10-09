@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Journal\Contracts\ParentVisibility;
@@ -13,11 +17,7 @@ use Notifications\Contracts\NotificationChannel;
 use Notifications\Contracts\NotificationDeliveryData;
 use Notifications\Contracts\NotificationProducer;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Edufy\Kernel\Audit\AuditKey;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\ReadOnlySettings;
 
 function notificationSettings(array $allowlist, string $digestMode): SettingsPort

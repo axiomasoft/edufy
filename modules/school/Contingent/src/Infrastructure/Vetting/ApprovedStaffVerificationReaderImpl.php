@@ -8,9 +8,9 @@ use Contingent\Contracts\ApprovedStaffVerificationData;
 use Contingent\Contracts\ApprovedStaffVerificationReader;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ApprovedStaffVerificationReaderImpl implements ApprovedStaffVerificationReader
 {

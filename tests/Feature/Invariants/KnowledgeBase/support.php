@@ -6,8 +6,8 @@ use ContentStudio\Application\Knowledge\Publication\PublishEntry;
 use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use Identity\Domain\Models\User;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Domain\Models\User;
 
 function kbRunDetector(callable $operation): mixed
 {

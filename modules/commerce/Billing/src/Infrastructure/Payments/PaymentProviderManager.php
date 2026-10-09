@@ -6,6 +6,7 @@ namespace Billing\Infrastructure\Payments;
 
 use Billing\Contracts\PaymentProviderPort;
 use Billing\Domain\Enums\PaymentProvider;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 
 final readonly class PaymentProviderManager implements PaymentProviderPort
@@ -64,10 +65,10 @@ final readonly class PaymentProviderManager implements PaymentProviderPort
         $driver = is_string($configured) ? $configured : '';
 
         return match ($driver) {
-            'manual' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->manual, \Billing\Infrastructure\Payments\ManualPaymentProvider::class),
-            'bank_transfer' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->manual, \Billing\Infrastructure\Payments\ManualPaymentProvider::class),
-            'fake' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \Billing\Infrastructure\Payments\FakePaymentProvider::class),
-            '' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->null, \Billing\Infrastructure\Payments\NullPaymentProvider::class),
+            'manual' => OwnerAdmission::resolve($this->manual, ManualPaymentProvider::class),
+            'bank_transfer' => OwnerAdmission::resolve($this->manual, ManualPaymentProvider::class),
+            'fake' => OwnerAdmission::resolve($this->fake, FakePaymentProvider::class),
+            '' => OwnerAdmission::resolve($this->null, NullPaymentProvider::class),
             default => throw new LogicException("Payment provider driver [{$driver}] is not registered."),
         };
     }

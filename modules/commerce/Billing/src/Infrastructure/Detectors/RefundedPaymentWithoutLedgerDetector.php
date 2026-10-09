@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Detectors;
 
 use Billing\Domain\Models\Payment;
+use Billing\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class RefundedPaymentWithoutLedgerDetector
 {
@@ -16,7 +17,8 @@ final readonly class RefundedPaymentWithoutLedgerDetector
     {
         $paymentMorph = (new Payment)->getMorphClass();
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds');
+        OwnerAdmission::require('commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds');
+
         return ModelSnapshot::stringList(DB::table('bil_payments as payment')
             ->where('payment.status', 'refunded')
             ->whereNotExists(function (Builder $query) use ($paymentMorph): void {

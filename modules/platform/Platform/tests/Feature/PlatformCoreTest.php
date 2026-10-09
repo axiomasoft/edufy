@@ -4,6 +4,11 @@ namespace Platform\Tests\Feature;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\User;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
@@ -15,12 +20,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\StateMachine\NamedTransition;
 use Platform\Contracts\SettingsPort;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\SetDefinition;
@@ -28,8 +28,8 @@ use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Models\SetValue;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Settings\SettingsCacheKey;
-use SchoolOrg\Domain\Models\School;
 use Platform\Tests\Feature\Fixtures\SchoolRecord;
+use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
 final class PlatformCoreTest extends TestCase

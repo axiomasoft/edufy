@@ -22,7 +22,9 @@ declare(strict_types=1);
  */
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Container\BindingResolutionException;
+use Illuminate\Foundation\Application;
 
 $root = dirname(__DIR__, 2);
 $args = array_values(array_filter(array_slice($argv, 1), static fn (string $a): bool => ! str_starts_with($a, '--')));
@@ -57,9 +59,9 @@ $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'testing';
 chdir($app);
 require $app.'/vendor/autoload.php';
 
-/** @var Illuminate\Foundation\Application $laravel */
+/** @var Application $laravel */
 $laravel = require $app.'/bootstrap/app.php';
-$laravel->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$laravel->make(Kernel::class)->bootstrap();
 
 // source roots: [namespace prefix, dir] of every module of the service (its composer.json psr-4, as installed in the app vendor), else the chassis
 $roots = [];

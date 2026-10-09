@@ -6,6 +6,7 @@ namespace Marketplace\Infrastructure\Market;
 
 use Carbon\CarbonImmutable;
 use Marketplace\Domain\Market\Models\MktPartnerAgreement;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MktPartnerAgreementStoreRepository
 {
@@ -30,7 +31,7 @@ final readonly class MktPartnerAgreementStoreRepository
         CarbonImmutable $effectiveFrom,
         ?CarbonImmutable $effectiveTo = null,
     ): array {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.mktpartneragreementstorerepository.insert');
+        OwnerAdmission::require('commerce.infrastructure.market.mktpartneragreementstorerepository.insert');
         $agreement = MktPartnerAgreement::query()->create([
             'author_profile_id' => $authorProfileId,
             'version' => $version,
@@ -45,7 +46,7 @@ final readonly class MktPartnerAgreementStoreRepository
 
     public function recordAcceptance(string $agreementId, string $acceptedBy, CarbonImmutable $acceptedAt): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance');
+        OwnerAdmission::require('commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance');
         MktPartnerAgreement::query()->whereKey($agreementId)->update([
             'accepted_at' => $acceptedAt,
             'accepted_by' => $acceptedBy,
@@ -67,7 +68,7 @@ final readonly class MktPartnerAgreementStoreRepository
      */
     public function findVersion(string $authorProfileId, int $version): ?array
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion');
+        OwnerAdmission::require('commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion');
         $agreement = MktPartnerAgreement::query()
             ->where('author_profile_id', $authorProfileId)
             ->where('version', $version)

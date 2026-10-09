@@ -4,14 +4,30 @@ declare(strict_types=1);
 
 namespace Moderation;
 
-use Moderation\Application\Ports\School\PrescreenPort;
-use Moderation\Application\Ports\School\SanctionGate;
-use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Illuminate\Support\ServiceProvider;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
+use Moderation\Application\Ports\Ai\AgentRunner;
+use Moderation\Application\Ports\Ai\AgentTaskReader;
+use Moderation\Application\Ports\Ai\CrisisDetectionParser;
+use Moderation\Application\Ports\Ai\CrisisReporter;
+use Moderation\Application\Ports\Commerce\EntitlementPort;
+use Moderation\Application\Ports\Identity\PlatformModerationReader;
+use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
+use Moderation\Application\Ports\Identity\SchoolPermissionReader;
+use Moderation\Application\Ports\Notifications\CategoryRegistry;
+use Moderation\Application\Ports\Platform\AuditReadFeed;
+use Moderation\Application\Ports\Platform\DataLifecycleRegistry;
+use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Application\Ports\PrescreenPortAdapter;
 use Moderation\Application\Ports\SanctionGateAdapter;
+use Moderation\Application\Ports\School\PlatformBanStaffMembership;
+use Moderation\Application\Ports\School\PrescreenPort;
+use Moderation\Application\Ports\School\SanctionGate;
+use Moderation\Application\Ports\School\SchoolStaffDirectory;
+use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Moderation\Application\Ports\TeachingSanctionReaderAdapter;
 use Moderation\Application\Prescreen\PrescreenAdapter;
 use Moderation\Application\Queue\ModerationQueueService;
@@ -25,12 +41,24 @@ use Moderation\Domain\Fsm\SanctionMachine;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Moderation\Infrastructure\Erasure\ModerationErasureHandler;
 use Moderation\Infrastructure\Files\ReportAttachmentVisibility;
 use Moderation\Infrastructure\Lifecycle\ModerationRetentionHoldReader;
-use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
-use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Moderation\Infrastructure\Unavailable\AiAgentRunner;
+use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
+use Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser;
+use Moderation\Infrastructure\Unavailable\AiCrisisReporter;
+use Moderation\Infrastructure\Unavailable\CommerceEntitlementPort;
+use Moderation\Infrastructure\Unavailable\IdentityPlatformModerationReader;
+use Moderation\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
+use Moderation\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
+use Moderation\Infrastructure\Unavailable\NotificationsCategoryRegistry;
+use Moderation\Infrastructure\Unavailable\PlatformAuditReadFeed;
+use Moderation\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
+use Moderation\Infrastructure\Unavailable\PlatformSettingsPort;
+use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
+use Moderation\Infrastructure\Unavailable\SchoolSchoolStaffDirectory;
 
 final class ModerationServiceProvider extends ServiceProvider
 {
@@ -52,6 +80,7 @@ final class ModerationServiceProvider extends ServiceProvider
             attachableType: Report::class,
             visibility: function () {
                 OwnerAdmission::require('moderation.files.report_visibility');
+
                 return $this->app->make(ReportAttachmentVisibility::class);
             },
         );
@@ -87,19 +116,19 @@ final class ModerationServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(\Moderation\Application\Ports\Ai\AgentRunner::class, \Moderation\Infrastructure\Unavailable\AiAgentRunner::class);
-        $this->app->bind(\Moderation\Application\Ports\Ai\AgentTaskReader::class, \Moderation\Infrastructure\Unavailable\AiAgentTaskReader::class);
-        $this->app->bind(\Moderation\Application\Ports\Ai\CrisisDetectionParser::class, \Moderation\Infrastructure\Unavailable\AiCrisisDetectionParser::class);
-        $this->app->bind(\Moderation\Application\Ports\Ai\CrisisReporter::class, \Moderation\Infrastructure\Unavailable\AiCrisisReporter::class);
-        $this->app->bind(\Moderation\Application\Ports\Commerce\EntitlementPort::class, \Moderation\Infrastructure\Unavailable\CommerceEntitlementPort::class);
-        $this->app->bind(\Moderation\Application\Ports\Identity\PrivacyReviewAuthority::class, \Moderation\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority::class);
-        $this->app->bind(\Moderation\Application\Ports\Platform\AuditReadFeed::class, \Moderation\Infrastructure\Unavailable\PlatformAuditReadFeed::class);
-        $this->app->bind(\Moderation\Application\Ports\Platform\SettingsPort::class, \Moderation\Infrastructure\Unavailable\PlatformSettingsPort::class);
-        $this->app->bind(\Moderation\Application\Ports\Identity\SchoolPermissionReader::class, \Moderation\Infrastructure\Unavailable\IdentitySchoolPermissionReader::class);
-        $this->app->bind(\Moderation\Application\Ports\Platform\DataLifecycleRegistry::class, \Moderation\Infrastructure\Unavailable\PlatformDataLifecycleRegistry::class);
-        $this->app->bind(\Moderation\Application\Ports\Notifications\CategoryRegistry::class, \Moderation\Infrastructure\Unavailable\NotificationsCategoryRegistry::class);
-        $this->app->bind(\Moderation\Application\Ports\School\PlatformBanStaffMembership::class, \Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership::class);
-        $this->app->bind(\Moderation\Application\Ports\School\SchoolStaffDirectory::class, \Moderation\Infrastructure\Unavailable\SchoolSchoolStaffDirectory::class);
-        $this->app->bind(\Moderation\Application\Ports\Identity\PlatformModerationReader::class, \Moderation\Infrastructure\Unavailable\IdentityPlatformModerationReader::class);
+        $this->app->bind(AgentRunner::class, AiAgentRunner::class);
+        $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
+        $this->app->bind(CrisisDetectionParser::class, AiCrisisDetectionParser::class);
+        $this->app->bind(CrisisReporter::class, AiCrisisReporter::class);
+        $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
+        $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(AuditReadFeed::class, PlatformAuditReadFeed::class);
+        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
+        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+        $this->app->bind(PlatformBanStaffMembership::class, SchoolPlatformBanStaffMembership::class);
+        $this->app->bind(SchoolStaffDirectory::class, SchoolSchoolStaffDirectory::class);
+        $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
     }
 }

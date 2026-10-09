@@ -9,12 +9,13 @@ use AiCore\Contracts\ParentDigestArtifactReader;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ParentDigestArtifactReaderImpl implements ParentDigestArtifactReader
 {
     public function forTask(string $taskId, string $agentCode): ParentDigestArtifactData
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask');
+        OwnerAdmission::require('ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask');
         $task = AiTask::query()->find($taskId);
         if ($task === null) {
             return new ParentDigestArtifactData(studentId: null, latestSummaryId: null, latestRecommendationId: null);

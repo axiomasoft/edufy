@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Isolation;
 
-use Illuminate\Support\Facades\File;
 use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Support\ModulePath;
+use Illuminate\Support\Facades\File;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 use ReflectionClass;
 
 /** Explicit isolation perimeter for communications invariant 80 (D101). */
@@ -36,14 +38,14 @@ final class CommunicationsPerimeterModelList
     /** @return list<class-string> */
     public static function models(): array
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.isolation.source_audit');
+        OwnerAdmission::require('platform.isolation.source_audit');
         if (self::$cached !== null) {
             return self::$cached;
         }
 
         $discovered = [];
         foreach (['Messenger', 'Social', 'Moderation', 'Showcase', 'Analytics'] as $module) {
-            foreach (File::allFiles(\Edufy\Kernel\Support\ModulePath::resolve(base_path(), $module)) as $file) {
+            foreach (File::allFiles(ModulePath::resolve(base_path(), $module)) as $file) {
                 if (! str_contains($file->getPathname(), '/src/Domain/Models/') || $file->getExtension() !== 'php') {
                     continue;
                 }

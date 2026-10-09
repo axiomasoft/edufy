@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Actions;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
@@ -12,10 +14,9 @@ use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
 use Marketplace\Domain\Market\Services\CommissionResolver;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Market\MktPurchaseReadRepository;
 use Marketplace\Infrastructure\Market\MktPurchaseStoreRepository;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConfirmPurchasePayment
 {
@@ -27,8 +28,8 @@ final readonly class ConfirmPurchasePayment
 
     public function handleByPaymentId(string $paymentId): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId');
-        $purchaseId = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->purchases, \Marketplace\Infrastructure\Market\MktPurchaseReadRepository::class)->idForPayment(paymentId: $paymentId);
+        OwnerAdmission::require('commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId');
+        $purchaseId = OwnerAdmission::resolve($this->purchases, MktPurchaseReadRepository::class)->idForPayment(paymentId: $paymentId);
         if ($purchaseId === null) {
             return;
         }
@@ -38,7 +39,7 @@ final readonly class ConfirmPurchasePayment
             return;
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.confirm_payment',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,
@@ -55,7 +56,7 @@ final readonly class ConfirmPurchasePayment
             return null;
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.confirmpurchasepayment.recorded');
+        OwnerAdmission::require('commerce.domain.market.actions.confirmpurchasepayment.recorded');
         DB::transaction(function () use ($purchaseId): void {
             $purchase = MktPurchase::query()->lockForUpdate()->findOrFail($purchaseId);
             if ($purchase->status === MktPurchaseStatus::Paid) {

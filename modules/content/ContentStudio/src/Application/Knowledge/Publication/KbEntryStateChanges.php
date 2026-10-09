@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Support\Carbon;
 
 final readonly class KbEntryStateChanges
@@ -26,8 +27,8 @@ final readonly class KbEntryStateChanges
             }
             $changes['moderated_by'] = $moderatedBy;
             $changes['moderated_at'] = $this->moderatedAt($payload['moderated_at'] ?? null);
-            if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->version !== null) {
-                $changes['version'] = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->version;
+            if (OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version !== null) {
+                $changes['version'] = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version;
             }
         }
 

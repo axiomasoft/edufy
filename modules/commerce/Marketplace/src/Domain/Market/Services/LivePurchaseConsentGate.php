@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Services;
 
 use Marketplace\Application\Ports\Identity\ConsentService;
 use Marketplace\Application\Ports\Identity\ConsentType;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class LivePurchaseConsentGate
 {
@@ -13,7 +14,7 @@ final readonly class LivePurchaseConsentGate
 
     public function allows(string $listingKind, string $listingId, string $studentId): bool
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.livepurchaseconsentgate.allows');
+        OwnerAdmission::require('commerce.domain.market.services.livepurchaseconsentgate.allows');
         if ($listingKind === 'recorded') {
             return true;
         }
@@ -22,7 +23,7 @@ final readonly class LivePurchaseConsentGate
             return false;
         }
 
-        $consent = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Marketplace\Application\Ports\Identity\ConsentService::class)->currentScoped(
+        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->currentScoped(
             studentId: $studentId,
             type: ConsentType::MarketplaceLiveParticipation->value,
             scopeType: 'mkt_listings',

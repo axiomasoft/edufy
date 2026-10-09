@@ -6,6 +6,7 @@ namespace ContentStudio\Infrastructure\Detectors;
 
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -16,7 +17,7 @@ final readonly class PublishedWithoutApprovedQaDetector
     /** @return list<string> */
     public function moduleIds(): array
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutapprovedqadetector.moduleIds');
+        OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutapprovedqadetector.moduleIds');
         $ids = DB::table('cnt_modules as m')
             ->leftJoin('cnt_qa_reviews as r', 'r.module_id', '=', 'm.id')
             ->where('m.status', ContentModuleStatus::Published->value)

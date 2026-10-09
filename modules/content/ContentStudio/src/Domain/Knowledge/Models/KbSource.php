@@ -11,13 +11,13 @@ use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\ValueObjects\ExtractionChecklist;
 use ContentStudio\Domain\Knowledge\ValueObjects\SourceAuthors;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

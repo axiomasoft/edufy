@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Journal\Application\Sessions;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\PlannedSession;
 use Journal\Contracts\SessionWriteResult;
 use Journal\Domain\Models\ClassSession;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use Timetable\Contracts\ScheduleSlots;
 

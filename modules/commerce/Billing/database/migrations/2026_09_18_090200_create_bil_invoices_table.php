@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         DB::statement('CREATE SEQUENCE IF NOT EXISTS bil_invoice_number_seq START WITH 1 INCREMENT BY 1');
 
         Schema::create($this->table(), function (Blueprint $table): void {
@@ -54,7 +55,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         DB::statement("DROP TRIGGER IF EXISTS bil_invoices_number_trg ON {$this->table()}");
         DB::statement('DROP FUNCTION IF EXISTS bil_generate_invoice_number()');
         Schema::dropIfExists($this->table());

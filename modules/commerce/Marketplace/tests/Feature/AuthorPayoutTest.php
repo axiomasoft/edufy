@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Domain\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -16,8 +18,6 @@ use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 
 /** @return array{User, User, MktAuthorProfile} */

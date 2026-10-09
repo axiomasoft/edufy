@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Carbon\CarbonImmutable;
-use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
+use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Moderation\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ReadPendingSnapshot
 {
@@ -26,8 +27,8 @@ final readonly class ReadPendingSnapshot
 
     public function execute(string $snapshotId, string $caseId, string $actorId, ?string $schoolId): string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.execute');
-        $role = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Moderation\Application\Ports\Identity\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
+        OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.execute');
+        $role = OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $read = function () use ($snapshotId, $caseId, $actorId, $role, $schoolId): string {
             $readAt = CarbonImmutable::now();
             $case = $this->validate(snapshotId: $snapshotId, caseId: $caseId);
@@ -40,7 +41,7 @@ final readonly class ReadPendingSnapshot
                     'contour' => 'platform', 'ttl_hours' => $hours], createdAt: $readAt->toDateTimeImmutable());
 
             // AuditPort commits the event before the callback; a caller transaction is rejected.
-            $result = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->sensitiveRead(record: $record, read: function () use ($snapshotId, $caseId): string {
+            $result = OwnerAdmission::resolve($this->audit, AuditPort::class)->sensitiveRead(record: $record, read: function () use ($snapshotId, $caseId): string {
                 return DB::transaction(function () use ($snapshotId, $caseId): string {
                     Report::query()->whereKey($caseId)->lockForUpdate()->firstOrFail();
                     $this->validate(snapshotId: $snapshotId, caseId: $caseId);
@@ -55,15 +56,15 @@ final readonly class ReadPendingSnapshot
             return $result;
         };
 
-        return $schoolId === null ? $read() : \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $read);
+        return $schoolId === null ? $read() : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $read);
     }
 
     private function validate(string $snapshotId, string $caseId): Report
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.validate');
+        OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.validate');
         $case = Report::query()->whereKey($caseId)->firstOrFail();
         $snapshot = HeldContent::query()->whereKey($snapshotId)->firstOrFail(['id', 'case_id', 'content_ref', 'school_id', 'status']);
-        if ($case->school_id !== \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId() || $snapshot->case_id !== $case->id || $snapshot->school_id !== $case->school_id
+        if ($case->school_id !== OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId() || $snapshot->case_id !== $case->id || $snapshot->school_id !== $case->school_id
             || $snapshot->content_ref !== ($case->reportable_ref ?? $case->reportable_id)
             || $snapshot->status !== HeldContentStatus::Held
             || ! in_array($case->status, [ReportStatus::Open, ReportStatus::InReview], true)
@@ -77,8 +78,8 @@ final readonly class ReadPendingSnapshot
 
     private function ttlHours(): int
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.ttlHours');
-        $value = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Moderation\Application\Ports\Platform\SettingsPort::class)->resolve(key: 'mod.pending_snapshot_ttl_hours');
+        OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.ttlHours');
+        $value = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'mod.pending_snapshot_ttl_hours');
 
         return is_numeric($value) ? (int) $value : 72;
     }

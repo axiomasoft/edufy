@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Moderation\Infrastructure\Erasure;
 
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Moderation\Application\Ports\Platform\DataLifecycleRegistry;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Moderation\Application\Ports\Platform\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Lifecycle\ErasureReport;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ModerationErasureHandler implements ErasureHandler
 {
@@ -17,10 +18,10 @@ final readonly class ModerationErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.erasure.moderationerasurehandler.erase');
+        OwnerAdmission::require('moderation.infrastructure.erasure.moderationerasurehandler.erase');
         $counts = ['anonymized' => 0, 'retained' => 0];
 
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Moderation\Application\Ports\Platform\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, &$counts): void {
+        OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, &$counts): void {
             $counts['anonymized'] += ErasureSchoolQuery::scoped(Report::class)
                 ->where('reporter_id', $subjectUserId)
                 ->update(['reporter_id' => null, 'comment' => null]);

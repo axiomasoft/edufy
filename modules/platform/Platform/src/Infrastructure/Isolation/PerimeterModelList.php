@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Isolation;
 
-use Illuminate\Support\Facades\File;
 use Edufy\Kernel\Lifecycle\PersonalData;
+use Illuminate\Support\Facades\File;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 use ReflectionClass;
 
 /** Explicit isolation perimeter for invariant 80 (inv. 77/80, P8.6). */
@@ -40,7 +41,7 @@ final class PerimeterModelList
     /** @return list<class-string> */
     public static function models(): array
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.isolation.source_audit');
+        OwnerAdmission::require('platform.isolation.source_audit');
         if (self::$cached !== null) {
             return self::$cached;
         }

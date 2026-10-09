@@ -6,6 +6,7 @@ namespace Billing\Application\Invoices;
 
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 
@@ -18,8 +19,9 @@ final readonly class SweepOverdueInvoices
 
     public function execute(): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.sweepoverdueinvoices.execute');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+        OwnerAdmission::require('commerce.application.invoices.sweepoverdueinvoices.execute');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
             $count = 0;
             $today = now()->toDateString();
 
@@ -34,7 +36,7 @@ final readonly class SweepOverdueInvoices
                         return;
                     }
 
-                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+                    OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                         edge: 'invoice.overdue',
                         subjectType: 'invoice',
                         subjectId: $invoiceId,

@@ -6,9 +6,9 @@ use ContentStudio\Application\Content\Publication\ContentAcceptanceCheck;
 use ContentStudio\Application\Content\Publication\ContentPublicationReport;
 use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutAgeManifestDetector;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime;
 
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Auth\UnavailablePrincipalResolver;
 use Edufy\Runtime\Database\ConnectionHygiene;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Runtime\Http\HealthController;
 use Edufy\Runtime\Unavailable\UnavailableAuditPort;
 use Edufy\Runtime\Unavailable\UnavailableEventBus;

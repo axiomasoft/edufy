@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Actions;
 
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RefundPurchase
 {
@@ -18,8 +19,8 @@ final readonly class RefundPurchase
 
     public function execute(string $purchaseId, ?string $actorId = null): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.execute');
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.execute');
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.refund',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,
@@ -35,7 +36,7 @@ final readonly class RefundPurchase
             return null;
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.recorded');
+        OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.recorded');
         DB::transaction(function () use ($purchaseId): void {
             $purchase = MktPurchase::query()->lockForUpdate()->findOrFail($purchaseId);
             if ($purchase->status === MktPurchaseStatus::Refunded) {

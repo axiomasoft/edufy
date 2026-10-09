@@ -7,6 +7,7 @@ namespace Messenger\Infrastructure\Persistence;
 use Messenger\Domain\Enums\ModerationRecordStatus;
 use Messenger\Domain\Enums\ModerationVerdict;
 use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 class ModerationRecordStoreRepository
 {
@@ -17,7 +18,8 @@ class ModerationRecordStoreRepository
         ?string $aiTaskId = null,
         ?string $reportId = null,
     ): ModerationRecord {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.moderationrecordstorerepository.createForMessage');
+        OwnerAdmission::require('community.infrastructure.persistence.moderationrecordstorerepository.createForMessage');
+
         return ModerationRecord::query()->create([
             'chatom_message_ref' => $chatomMessageRef,
             'school_id' => $schoolId,
@@ -33,7 +35,7 @@ class ModerationRecordStoreRepository
         string $moderatorUserId,
         ?string $schoolId = null,
     ): ModerationRecord {
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator');
+        OwnerAdmission::require('community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator');
         $record = ModerationRecord::query()
             ->where(column: 'chatom_message_ref', operator: '=', value: $chatomMessageRef)
             ->first();
@@ -70,7 +72,7 @@ class ModerationRecordStoreRepository
         /** @var array<string, ModerationRecord> $hidden */
         $hidden = [];
 
-        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.moderationrecordstorerepository.hiddenByMessageRefs');
+        OwnerAdmission::require('community.infrastructure.persistence.moderationrecordstorerepository.hiddenByMessageRefs');
         foreach (ModerationRecord::query()
             ->whereIn(column: 'chatom_message_ref', values: $chatomMessageRefs)
             ->where(column: 'status', operator: '=', value: ModerationRecordStatus::Hidden)

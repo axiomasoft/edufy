@@ -6,11 +6,12 @@ namespace Marketplace\Domain\Market\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Marketplace\Application\Ports\Moderation\ListingReportStatus;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 /** Инв. 100: публикация только из approved-заявки, созданной последней подачей на модерацию. */
 final readonly class ListingPublicationGuard
@@ -33,7 +34,8 @@ final readonly class ListingPublicationGuard
             return false;
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.readyForModeration');
+        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.readyForModeration');
+
         return ! MktSubmission::query()->where('listing_id', $listingId)->whereIn('status', self::OPEN)->exists();
     }
 
@@ -65,13 +67,15 @@ final readonly class ListingPublicationGuard
 
     public function hasOpenReport(string $listingId): bool
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasOpenReport');
+        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasOpenReport');
+
         return app(ListingReportStatus::class)->hasOpenReport(listingId: $listingId);
     }
 
     public function hasConfirmedViolation(string $listingId): bool
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation');
+        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation');
+
         return app(ListingReportStatus::class)->hasConfirmedViolation(listingId: $listingId);
     }
 
@@ -90,7 +94,7 @@ final readonly class ListingPublicationGuard
         if (! is_string($courseId) || ! Schema::hasTable('crs_courses')) {
             return true;
         }
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
+        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
         if (! DB::table('crs_courses')->where('id', $courseId)->exists()) {
             return true;
         }
@@ -112,7 +116,7 @@ final readonly class ListingPublicationGuard
             return false;
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.authorVerified');
+        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.authorVerified');
         $status = MktAuthorProfile::query()->whereKey($profileId)->value('status');
         $raw = $status instanceof MktAuthorStatus ? $status->value : $status;
 
@@ -121,7 +125,8 @@ final readonly class ListingPublicationGuard
 
     private function latest(string $listingId): ?MktSubmission
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.latest');
+        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.latest');
+
         return MktSubmission::query()
             ->where('listing_id', $listingId)
             ->orderByDesc('created_at')

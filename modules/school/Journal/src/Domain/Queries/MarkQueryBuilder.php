@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Journal\Domain\Queries;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Journal\Domain\Models\Mark;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 /** @extends Builder<Mark> */
 final class MarkQueryBuilder extends Builder

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 
 require_once __DIR__.'/../Lifecycle/support.php';

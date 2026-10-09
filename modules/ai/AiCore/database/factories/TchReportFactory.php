@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Database\Factories;
 
-use Illuminate\Support\Str;
 use AiCore\Domain\Enums\TchReportStatus;
 use AiCore\Domain\Models\TchReport;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<TchReport> */
 final class TchReportFactory extends Factory

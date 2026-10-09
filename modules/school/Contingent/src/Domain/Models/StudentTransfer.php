@@ -7,17 +7,17 @@ namespace Contingent\Domain\Models;
 use Carbon\CarbonImmutable;
 use Contingent\Database\Factories\StudentTransferFactory;
 use Contingent\Domain\Enums\StudentTransferStatus;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
+use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
+use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
-use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
-use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

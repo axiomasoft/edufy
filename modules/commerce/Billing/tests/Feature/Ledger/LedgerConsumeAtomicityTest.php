@@ -9,10 +9,10 @@ use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\CreditLedger;
 use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\CreditEntry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 require_once dirname(__DIR__, 6).'/modules/ai/AiCore/tests/Feature/Lifecycle/support.php';

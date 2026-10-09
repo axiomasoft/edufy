@@ -1,9 +1,13 @@
 <?php
+
 declare(strict_types=1);
+
 namespace SourceGateFixture;
 
+use Illuminate\Support\ServiceProvider;
+
 // Real registration of original owner targets; unavailable substitution belongs to runtime.
-final class OwnerProvider extends \Illuminate\Support\ServiceProvider
+final class OwnerProvider extends ServiceProvider
 {
     public function boot(): void
     {

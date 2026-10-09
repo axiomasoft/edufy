@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Timetable\Application\Materialization;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use LogicException;
-use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleCalendarDay;
 use SchoolOrg\Contracts\ScheduleSource;

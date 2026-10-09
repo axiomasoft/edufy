@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
-use Notifications\Application\Ports\Identity\ParentRelationshipReader;
+use Edufy\Kernel\Events\EventEnvelopeData;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
+use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 use Notifications\Application\Ports\School\NotificationAudienceReader;
 use Notifications\Application\Ports\School\ParentVisibility;
 use Notifications\Application\ResolveCrisisRecipients;
@@ -14,7 +15,6 @@ use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
-use Edufy\Kernel\Events\EventEnvelopeData;
 use Tests\Support\ReadOnlySettings;
 
 uses(RefreshDatabase::class);

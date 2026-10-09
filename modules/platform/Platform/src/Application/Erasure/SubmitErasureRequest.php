@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Application\Erasure;
 
-use Illuminate\Support\Facades\DB;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 use Platform\Domain\Models\ErasureRequest;
 
 final readonly class SubmitErasureRequest

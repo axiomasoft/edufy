@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Platform\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Factories\SetValueFactory;
 use Platform\Domain\Settings\SettingsJsonCast;
 

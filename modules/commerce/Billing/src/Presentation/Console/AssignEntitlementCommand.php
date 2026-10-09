@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Application\Entitlements\AssignEntitlement;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Console\Command;
 
 final class AssignEntitlementCommand extends Command
@@ -21,8 +22,8 @@ final class AssignEntitlementCommand extends Command
 
     public function handle(AssignEntitlement|false|null $assign = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.assignentitlementcommand');
-        $assign = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($assign, \Billing\Application\Entitlements\AssignEntitlement::class);
+        OwnerAdmission::require('commerce.console.assignentitlementcommand');
+        $assign = OwnerAdmission::resolve($assign, AssignEntitlement::class);
         $enabled = filter_var($this->option('enabled'), FILTER_VALIDATE_BOOL);
         $value = $this->option('value');
         $resetInterval = $this->option('reset-interval');

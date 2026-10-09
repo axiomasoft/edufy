@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\Enums\EntitlementFeature;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\WebhookStatus;
@@ -13,6 +14,7 @@ use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
 use Database\Seeders\SetDefinitionsSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,8 +22,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Billing\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
 use SchoolOrg\Domain\Models\School;

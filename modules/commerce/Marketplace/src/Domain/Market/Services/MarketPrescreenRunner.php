@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
-use Marketplace\Application\Ports\School\PrescreenPort;
-use Illuminate\Database\QueryException;
-use Illuminate\Support\Str;
-use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
-use Marketplace\Domain\Market\Models\MktSubmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
+use Marketplace\Application\Ports\School\PrescreenPort;
+use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
+use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class MarketPrescreenRunner
@@ -23,21 +24,22 @@ final readonly class MarketPrescreenRunner
 
     public function run(string $submissionId): string
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.run');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($submissionId): string {
+        OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.run');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($submissionId): string {
             $submission = MktSubmission::query()->findOrFail($submissionId);
             if ($submission->status === MktSubmissionStatus::InReview) {
                 return $submission->status->value;
             }
             if ($submission->status === MktSubmissionStatus::Submitted) {
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
+                OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
                 $submission->refresh();
             }
             if ($submission->status !== MktSubmissionStatus::Prescreen) {
                 return $submission->status->value;
             }
 
-            return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+            return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'course.queue_for_review',
                 subjectType: 'mkt_submission',
                 subjectId: $submissionId,
@@ -52,14 +54,14 @@ final readonly class MarketPrescreenRunner
      */
     public function recordStart(array $subject): null
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.recordStart');
+        OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.recordStart');
         $id = $subject['id'] ?? null;
         if (! is_string($id)) {
             return null;
         }
         $submission = MktSubmission::query()->findOrFail($id);
         try {
-            $result = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Marketplace\Application\Ports\School\PrescreenPort::class)->start(verification: [
+            $result = OwnerAdmission::resolve($this->prescreen, PrescreenPort::class)->start(verification: [
                 'id' => $submission->id,
                 'listing_id' => $submission->listing_id,
                 'subject_type' => 'mkt_submissions',

@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Notifications\Infrastructure;
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
-use Notifications\Application\Ports\School\TransferNotifier as TransferNotifierPort;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
+use Notifications\Application\Ports\School\TransferNotifier as TransferNotifierPort;
 use Notifications\Contracts\NotificationBus;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 /** Resolve scoped notification dependencies when an edge runs, after provider boot. */
 final readonly class TransferNotifier implements TransferNotifierPort
@@ -24,7 +23,7 @@ final readonly class TransferNotifier implements TransferNotifierPort
     {
         NotificationsAdmission::require('notifications.delivery.transfer');
         /** @var NotificationBus $bus */
-        $bus = NotificationsAdmission::resolve($this->container, \Illuminate\Contracts\Container\Container::class)->make(NotificationBus::class);
+        $bus = NotificationsAdmission::resolve($this->container, Container::class)->make(NotificationBus::class);
         if (! $bus instanceof TransferNotifierPort) {
             throw new LogicException('NotificationBus must support transactional transfer notifications.');
         }

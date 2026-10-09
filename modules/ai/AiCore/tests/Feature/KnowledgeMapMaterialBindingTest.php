@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 require_once __DIR__.'/Lifecycle/support.php';
 
+use AiCore\Application\Ports\Identity\ConsentRequest;
+use AiCore\Application\Ports\Identity\ConsentScope;
+use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use AiCore\Application\Ports\Identity\ConsentRequest;
-use AiCore\Application\Ports\Identity\ConsentScope;
-use AiCore\Application\Ports\Identity\ConsentService;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 
 uses(RefreshDatabase::class);

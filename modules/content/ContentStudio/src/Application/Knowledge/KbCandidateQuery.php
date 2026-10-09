@@ -6,6 +6,7 @@ namespace ContentStudio\Application\Knowledge;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -14,7 +15,8 @@ final class KbCandidateQuery
     /** @return Collection<int, KbEntry> */
     public function publishedForTopic(string $topicId, ?int $studentAge): Collection
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
+        OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
+
         return KbEntry::query()
             ->where('topic_id', $topicId)
             ->where('status', KbEntryStatus::Published)

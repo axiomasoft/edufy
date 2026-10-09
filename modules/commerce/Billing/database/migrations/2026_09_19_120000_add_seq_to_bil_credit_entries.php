@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Billing\Application\Ledger\BackfillLedgerSeq;
 use Billing\Domain\Models\BalanceCheckpoint;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->entries(), function (Blueprint $table): void {
             $table->unsignedBigInteger('seq')->nullable();
         });
@@ -47,7 +48,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         DB::statement("ALTER TABLE {$this->checkpoints()} DROP CONSTRAINT IF EXISTS bil_balance_checkpoints_last_entry_id_foreign");
 
         Schema::table($this->checkpoints(), function (Blueprint $table): void {

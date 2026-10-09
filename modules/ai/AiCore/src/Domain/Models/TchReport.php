@@ -7,11 +7,11 @@ namespace AiCore\Domain\Models;
 use AiCore\Database\Factories\TchReportFactory;
 use AiCore\Domain\Enums\TchReportStatus;
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPartnerAgreement;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
-use Edufy\Kernel\Lifecycle\ErasureHandler;
-use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final class LedgerRetentionVerdict
 {
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'mkt_author_ledger',

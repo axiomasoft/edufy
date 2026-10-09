@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Notifications\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,6 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Database\Factories\NotificationPreferenceFactory;
 use Notifications\Infrastructure\Casts\CategoryCast;
-use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

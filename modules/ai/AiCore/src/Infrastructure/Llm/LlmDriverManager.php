@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Llm;
 
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 
 final readonly class LlmDriverManager implements LlmPort
@@ -21,7 +22,7 @@ final readonly class LlmDriverManager implements LlmPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \AiCore\Infrastructure\Llm\FakeLlmDriver::class)->complete(prompt: $prompt, options: $options),
+            'fake' => OwnerAdmission::resolve($this->fake, FakeLlmDriver::class)->complete(prompt: $prompt, options: $options),
             '' => throw new LogicException('LLM driver is not configured.'),
             default => throw new LogicException("LLM driver [{$driverName}] is not registered."),
         };

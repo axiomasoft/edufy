@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Moderation\Domain\Models;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Moderation\Domain\Enums\HeldContentStatus;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

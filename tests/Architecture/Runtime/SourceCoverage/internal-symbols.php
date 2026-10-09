@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 // No Composer or product autoload: only symbols actually internal to this target PHP.

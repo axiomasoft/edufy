@@ -7,12 +7,13 @@ namespace Moderation\Application\Reports;
 use Moderation\Domain\Enums\ReportReason;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\Report;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class HeldMessageReportWriter
 {
     public function open(?string $schoolId, string $senderId): string
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.reports.heldmessagereportwriter.open');
+        OwnerAdmission::require('moderation.application.reports.heldmessagereportwriter.open');
         $report = Report::query()->create([
             'school_id' => $schoolId,
             'reporter_id' => $senderId,

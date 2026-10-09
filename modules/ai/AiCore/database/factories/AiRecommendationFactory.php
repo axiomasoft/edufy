@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Database\Factories;
 
-use Illuminate\Support\Str;
 use AiCore\Domain\Enums\RecommendationStatus;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /** @extends Factory<AiRecommendation> */
 final class AiRecommendationFactory extends Factory

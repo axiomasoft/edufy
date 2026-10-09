@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Commerce;
 
-use AiCore\Application\Ports\Commerce\SlotReservation;
-
 /** Local consumer copy of Billing/Infrastructure/Gate/SlotReservationRepository (owner: commerce); disposition pending:C4.1 (A2.4). */
 interface SlotReservationRepository
 {

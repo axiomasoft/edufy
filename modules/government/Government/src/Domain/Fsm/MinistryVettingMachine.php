@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Government\Domain\Fsm;
 
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\StateMachine\NamedTransition;
 use Government\Application\Vetting\MinistryVettingProcessHandler;
 use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Edufy\Kernel\StateMachine\NamedCreationTransition;
-use Edufy\Kernel\StateMachine\NamedStateCarrier;
-use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class MinistryVettingMachine
 {
@@ -97,18 +97,21 @@ final readonly class MinistryVettingMachine
     private function creationGuard(): MinistryVettingGuard
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return app(MinistryVettingGuard::class);
     }
 
     private function pendingPolicy(): MinistryVettingPolicy
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return app(MinistryVettingPolicy::class);
     }
 
     private function process(): MinistryVettingProcessHandler
     {
         GovernmentAdmission::require('government.vetting.execute');
+
         return app(MinistryVettingProcessHandler::class);
     }
 }

@@ -6,6 +6,8 @@ namespace Government\Tests\Feature;
 
 use AzGuard\Contracts\PermissionResolverInterface;
 use Contingent\Domain\Models\SchoolStaff;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Application\Ministry\MinistryContextRunner;
 use Government\Application\Ministry\MinistrySchoolDashboardReader;
 use Government\Authorization\GovPermission;
@@ -31,8 +33,6 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use RuntimeException;
 use SchoolOrg\Domain\Models\AcademicYear;

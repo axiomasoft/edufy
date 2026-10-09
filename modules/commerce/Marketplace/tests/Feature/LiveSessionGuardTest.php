@@ -3,12 +3,13 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Files\Domain\Models\File;
-use Marketplace\Application\Ports\Identity\ConsentService;
-use Marketplace\Application\Ports\Identity\ConsentType;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Marketplace\Application\Ports\Identity\ConsentService;
+use Marketplace\Application\Ports\Identity\ConsentType;
 use Marketplace\Domain\Live\Actions\CompleteLiveSession;
 use Marketplace\Domain\Live\Actions\ScheduleLiveSession;
 use Marketplace\Domain\Live\Actions\StartLiveSession;
@@ -21,7 +22,6 @@ use Marketplace\Domain\Market\Models\MktLiveSession;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Sanction;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/live-helpers.php';

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Journal\Domain\Detectors;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Mark;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class CorrectionChainBranchDetector
 {

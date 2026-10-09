@@ -6,8 +6,9 @@ namespace AiCore\Application\Run;
 
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
-use Illuminate\Validation\ValidationException;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Illuminate\Validation\ValidationException;
 
 final readonly class CancelAgentRun
 {
@@ -21,13 +22,13 @@ final readonly class CancelAgentRun
 
     public function execute(string $taskId, ?string $actorId = null): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.cancelagentrun.execute');
+        OwnerAdmission::require('ai.application.run.cancelagentrun.execute');
         $task = AiTask::query()->whereKey($taskId)->firstOrFail();
         if (! in_array($task->status, self::CANCELLABLE, true)) {
             throw ValidationException::withMessages(['task_id' => ['Отмена недоступна из текущего статуса.']]);
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'task.cancel',
             subjectType: 'ai_task',
             subjectId: $taskId,

@@ -12,11 +12,11 @@ use Contingent\Domain\Events\PromotionApplied;
 use Contingent\Domain\Fsm\PromotionState;
 use Contingent\Domain\Models\PromotionFact;
 use Contingent\Domain\Models\SchoolEnrollment;
-use LogicException;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 use SchoolOrg\Contracts\SchoolClassReader;
 
 final readonly class PromotionProcessHandler implements PromotionProcess

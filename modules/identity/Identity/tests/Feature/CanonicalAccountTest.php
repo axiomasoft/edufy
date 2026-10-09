@@ -12,6 +12,8 @@ use Contingent\Contracts\StudentEducationLifecycle;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
 use DomainException;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\CanonicalAccountResolver;
@@ -26,11 +28,9 @@ use Illuminate\Support\Facades\DB;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Domain\Models\AcademicDebt;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Journal\Tests\Feature\Marks\JournalFixture;
 use Platform\Domain\Models\AuditLog;
 use SchoolOrg\Domain\Models\School;
-use Journal\Tests\Feature\Marks\JournalFixture;
 use Tests\TestCase;
 
 final class CanonicalAccountTest extends TestCase

@@ -5,12 +5,13 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::create('domain_event_inbox', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             // Нет FK: inbox живёт дольше outbox и сохраняет защиту от дублей.
@@ -24,7 +25,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('domain_event_inbox');
     }
 };

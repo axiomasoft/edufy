@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Marketplace\Contracts\MarketplaceSettlement;
 use Marketplace\Domain\Market\Services\SettlementStatement;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SettlementStatementReader implements MarketplaceSettlement
 {
@@ -19,7 +20,7 @@ final readonly class SettlementStatementReader implements MarketplaceSettlement
         ?DateTimeInterface $from = null,
         ?DateTimeInterface $to = null,
     ): array {
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->statement, \Marketplace\Domain\Market\Services\SettlementStatement::class)->entriesForAuthor(
+        return OwnerAdmission::resolve($this->statement, SettlementStatement::class)->entriesForAuthor(
             authorProfileId: $authorProfileId,
             currency: $currency,
             from: $from === null ? null : CarbonImmutable::instance($from),
@@ -29,6 +30,6 @@ final readonly class SettlementStatementReader implements MarketplaceSettlement
 
     public function closingBalance(string $authorProfileId, string $currency): string
     {
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->statement, \Marketplace\Domain\Market\Services\SettlementStatement::class)->closingBalance(authorProfileId: $authorProfileId, currency: $currency);
+        return OwnerAdmission::resolve($this->statement, SettlementStatement::class)->closingBalance(authorProfileId: $authorProfileId, currency: $currency);
     }
 }

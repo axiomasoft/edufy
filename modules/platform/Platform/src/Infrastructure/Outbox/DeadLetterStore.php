@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Outbox;
 
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LogicException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class DeadLetterStore
 {

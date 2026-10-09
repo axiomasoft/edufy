@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Actions;
 
-use Marketplace\Domain\Market\Models\MktSubmission;
-use Marketplace\Domain\Market\Services\MarketNotice;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Domain\Market\Services\MarketNotice;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RelistListing
 {
@@ -19,8 +20,9 @@ final readonly class RelistListing
 
     public function handle(string $listingId, string $actorId): string
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.relistlisting.handle');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
+        OwnerAdmission::require('commerce.domain.market.actions.relistlisting.handle');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.relist',
             subjectType: 'mkt_listing',
             subjectId: $listingId,
@@ -38,13 +40,13 @@ final readonly class RelistListing
         if (! is_string($listingId) || ! is_string($actorId)) {
             return null;
         }
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.relistlisting.openSubmission');
+        OwnerAdmission::require('commerce.domain.market.actions.relistlisting.openSubmission');
         $submission = MktSubmission::query()->create([
             'listing_id' => $listingId,
             'submitted_by' => $actorId,
             'status' => 'submitted',
         ]);
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->moderators(subject: $submission->attributesToArray(), status: 'submitted');
+        OwnerAdmission::resolve($this->notice, MarketNotice::class)->moderators(subject: $submission->attributesToArray(), status: 'submitted');
 
         return null;
     }

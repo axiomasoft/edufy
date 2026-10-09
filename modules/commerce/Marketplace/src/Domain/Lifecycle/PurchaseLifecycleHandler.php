@@ -5,19 +5,20 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Lifecycle;
 
 use Carbon\CarbonImmutable;
-use Marketplace\Application\Ports\Identity\ErasureTombstones;
-use Marketplace\Domain\Market\Models\MktPurchase;
-use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Marketplace\Application\Ports\Identity\ErasureTombstones;
+use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final class PurchaseLifecycleHandler
 {
     public const RETENTION_BASIS = 'P0.13 pending: marketplace purchase facts; financial ledger rows retained separately (inv. 99).';
 
-    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
+    public static function register(LifecycleRegistrar $registry): void
     {
         $registry->register(model: MktPurchase::class, policy: PurchaseRetentionPolicy::class);
         $registry->registerErasure(
@@ -63,7 +64,7 @@ final readonly class PurchaseErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.erase');
+        OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.erase');
         $asStudent = MktPurchase::query()->where('student_id', $subjectUserId)->count();
         $asBuyer = MktPurchase::query()->where('buyer_id', $subjectUserId)->count();
         if ($asStudent === 0 && $asBuyer === 0) {
@@ -102,7 +103,7 @@ final readonly class PurchaseErasureHandler implements ErasureHandler
 
     private function ensureTombstone(string $tombstoneId): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone');
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->users, ErasureTombstones::class)->ensureErasureTombstone($tombstoneId);
+        OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone');
+        OwnerAdmission::resolve($this->users, ErasureTombstones::class)->ensureErasureTombstone($tombstoneId);
     }
 }

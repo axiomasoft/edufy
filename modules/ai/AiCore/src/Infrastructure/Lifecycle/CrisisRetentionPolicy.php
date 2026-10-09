@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
-use AiCore\Domain\Models\AiCrisisEvent;
-use Carbon\CarbonImmutable;
 use AiCore\Application\Ports\Platform\RetentionDays;
+use AiCore\Domain\Models\AiCrisisEvent;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Carbon\CarbonImmutable;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
-use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final readonly class CrisisRetentionPolicy implements RetentionPolicy
 {
@@ -39,8 +40,8 @@ final readonly class CrisisRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.crisisretentionpolicy.purge');
-        $years = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \AiCore\Application\Ports\Platform\RetentionDays::class)->days(key: $this->settingKey());
+        OwnerAdmission::require('ai.infrastructure.lifecycle.crisisretentionpolicy.purge');
+        $years = OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
 
         return $this->purgeRows(
             modelClass: AiCrisisEvent::class,

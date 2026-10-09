@@ -9,6 +9,7 @@ use Platform\Application\Erasure\DetectOverdueRequests;
 use Platform\Application\Erasure\RunErasure;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Domain\Models\ErasureRequest;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 final class RunErasureCommand extends Command
 {
@@ -18,10 +19,10 @@ final class RunErasureCommand extends Command
 
     public function handle(RunErasure|false|null $run = null, DataLifecycleRegistry|false|null $registry = null, DetectOverdueRequests|false|null $overdue = null): int
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.console.runerasurecommand');
-        $run = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($run, \Platform\Application\Erasure\RunErasure::class);
-        $registry = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($registry, \Platform\Contracts\DataLifecycleRegistry::class);
-        $overdue = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($overdue, \Platform\Application\Erasure\DetectOverdueRequests::class);
+        OwnerAdmission::require('platform.console.runerasurecommand');
+        $run = OwnerAdmission::resolve($run, RunErasure::class);
+        $registry = OwnerAdmission::resolve($registry, DataLifecycleRegistry::class);
+        $overdue = OwnerAdmission::resolve($overdue, DetectOverdueRequests::class);
         $limit = filter_var($this->option('limit'), FILTER_VALIDATE_INT);
         if ($limit === false || $limit < 1 || $limit > 1000) {
             $this->error('Limit must be between 1 and 1000.');

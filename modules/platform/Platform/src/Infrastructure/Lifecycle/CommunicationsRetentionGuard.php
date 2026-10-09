@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Lifecycle;
 
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\RetentionHoldFacts;
-use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Throwable;
 
 final class CommunicationsRetentionGuard implements RetentionHoldFacts

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Billing\Domain\Models\Payment;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +14,6 @@ use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 
 uses(RefreshDatabase::class);
 

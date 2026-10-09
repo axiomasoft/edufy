@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Platform\Domain\Detectors;
 
 use Carbon\CarbonImmutable;
-use Platform\Domain\Models\ErasureRequest;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Platform\Domain\Models\ErasureRequest;
 
 final readonly class OverdueErasureDetector
 {

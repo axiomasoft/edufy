@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\Isolation;
 
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Support\ModulePath;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
-use Edufy\Kernel\Lifecycle\PersonalData;
 use ReflectionClass;
 
 /**
@@ -69,7 +70,7 @@ final class GovernmentPerimeterModelList
     {
         $discovered = [];
         foreach ($modules as $module) {
-            $root = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), $module);
+            $root = ModulePath::resolve(base_path(), $module);
             if (! is_dir($root)) {
                 continue;
             }

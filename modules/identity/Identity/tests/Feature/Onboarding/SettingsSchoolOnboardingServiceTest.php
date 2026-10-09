@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Identity\Tests\Feature\Onboarding;
 
 use Database\Seeders\DatabaseSeeder;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\OnboardingChannel;
 use Identity\Contracts\SchoolOnboardingService;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use LogicException;
-use Identity\Application\Ports\Platform\SettingsPort;
-use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Database\Factories\OrgRecords;
 use Tests\TestCase;
 

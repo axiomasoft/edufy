@@ -67,7 +67,7 @@ $T run --rm -T -e TEST_RUN_ID=$ID --entrypoint php tools tools/bin/contracts dou
 
 # 5. Слои и стиль
 $T run --rm -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
-$T run --rm -T --entrypoint bash tools -c "tools/vendor/bin/pint --test $(git diff --name-only origin/main -- '*.php' | tr '\n' ' ')"
+$T run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(grep -l "^<?php" tools/bin/*)'   # весь код (pint.json)
 
 # 6. Если затронуты миграции/роли: чистая установка всех схем (одноразовая БД)
 #    bash tools/tests/db-clean-install.sh   (см. .github/workflows/tests.yml job db-clean-install)
@@ -77,8 +77,8 @@ $T -p edufy-task --profile db down -v
 ```
 
 Те же проверки выполняет CI (`.github/workflows/tests.yml`): `impact` выбирает сервисы, `isolation`/`service-suites`
-— только выбранные, `workspace`, `contracts` (check + compat N/N-1 + doubles), `quality` (deptrac + pint изменённых
-файлов), `test-contours` (resource guard), `ci-negatives` — всегда. Ни один обязательный job не имеет
+— только выбранные, `workspace`, `contracts` (check + compat N/N-1 + doubles), `quality` (deptrac + static-arch + pint
+всего кода), `test-contours` (resource guard), `ci-negatives` — всегда. Ни один обязательный job не имеет
 `continue-on-error`.
 
 ## 3. Отчёт агента

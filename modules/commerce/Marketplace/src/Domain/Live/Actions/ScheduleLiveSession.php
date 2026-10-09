@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Live\Actions;
 
 use Carbon\CarbonImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Domain\Live\Services\LiveSessionGuard;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ScheduleLiveSession
 {
@@ -28,7 +29,8 @@ final readonly class ScheduleLiveSession
         ?string $title = null,
         ?bool $recordingRequired = null,
     ): string {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.actions.schedulelivesession.handle');
+        OwnerAdmission::require('commerce.domain.live.actions.schedulelivesession.handle');
+
         return $this->tenant->runPlatform(function () use (
             $listingId,
             $authorProfileId,
@@ -60,9 +62,9 @@ final readonly class ScheduleLiveSession
                     'status' => MktLiveSessionStatus::Scheduled,
                 ]);
 
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->assertRecordingRequiredIsValid(session: $session, recordingRequired: $required);
+                OwnerAdmission::resolve($this->guard, LiveSessionGuard::class)->assertRecordingRequiredIsValid(session: $session, recordingRequired: $required);
 
-                if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->requiresRecording(listingId: $listingId)) {
+                if (OwnerAdmission::resolve($this->guard, LiveSessionGuard::class)->requiresRecording(listingId: $listingId)) {
                     $session->recording_required = true;
                 }
 

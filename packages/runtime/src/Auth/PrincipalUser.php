@@ -16,17 +16,38 @@ final class PrincipalUser implements Authenticatable, AuthorizableContract
 
     public function __construct(private readonly string $id) {}
 
-    public function getAuthIdentifierName(): string { return 'id'; }
+    public function getAuthIdentifierName(): string
+    {
+        return 'id';
+    }
 
-    public function getAuthIdentifier(): string { return $this->id; }
+    public function getAuthIdentifier(): string
+    {
+        return $this->id;
+    }
 
-    public function getAuthPasswordName(): string { return ''; }
+    public function getAuthPasswordName(): string
+    {
+        return '';
+    }
 
-    public function getAuthPassword(): string { return ''; }
+    public function getAuthPassword(): string
+    {
+        return '';
+    }
 
-    public function getRememberToken(): ?string { return null; }
+    public function getRememberToken(): ?string
+    {
+        return null;
+    }
 
-    public function setRememberToken($value): void { throw new LogicException('Sessions belong to the identity owner.'); }
+    public function setRememberToken($value): void
+    {
+        throw new LogicException('Sessions belong to the identity owner.');
+    }
 
-    public function getRememberTokenName(): string { return ''; }
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
 }

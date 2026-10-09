@@ -92,8 +92,8 @@ if ($paths !== []) {
     // implements an interface of another service. The bootstrap shim loads the app autoloader without the module
     // prefixes/classmap entries, so third-party and chassis classes come from the app vendor exactly as installed.
     $shim = "<?php\n\$loader = require ".var_export($app.'/vendor/autoload.php', true).";\n"
-        ."\$skip = ".var_export(array_values(array_unique(array_map(static fn (string $m): string => $app.'/vendor/'.$modules[$m]['name'].'/', $service['modules']))), true).";\n"
-        ."\$clean = new Composer\\Autoload\\ClassLoader(".var_export($app.'/vendor', true).");\n"
+        .'$skip = '.var_export(array_values(array_unique(array_map(static fn (string $m): string => $app.'/vendor/'.$modules[$m]['name'].'/', $service['modules']))), true).";\n"
+        .'$clean = new Composer\\Autoload\\ClassLoader('.var_export($app.'/vendor', true).");\n"
         ."\$keep = static fn (string \$f): bool => ! array_filter(\$skip, static fn (string \$s): bool => str_starts_with(realpath(\$f) ?: \$f, \$s) || str_starts_with(\$f, \$s));\n"
         ."\$clean->addClassMap(array_filter(\$loader->getClassMap(), \$keep));\n"
         ."foreach (\$loader->getPrefixesPsr4() as \$prefix => \$dirs) { \$dirs = array_values(array_filter(\$dirs, \$keep)); if (\$dirs !== []) { \$clean->setPsr4(\$prefix, \$dirs); } }\n"
@@ -175,7 +175,7 @@ foreach ($service['modules'] as $module) {
     // A2.5: the self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
     // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
     $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())"
-        .($self ? "->ignoreErrorsOnPackage(".var_export($m['name'], true).", [ErrorType::SHADOW_DEPENDENCY])" : '').";\n";
+        .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";
     $cmd = 'php -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
         .' --config='.escapeshellarg($tmp.'/config.php')
         .' --format=junit 2>'.escapeshellarg($tmp.'/stderr.txt');

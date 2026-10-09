@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Application\Attendance;
 
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Contracts\JournalException;
@@ -12,7 +13,6 @@ use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ApplyAbsenceEpisode
 {

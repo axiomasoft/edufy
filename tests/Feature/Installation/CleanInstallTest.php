@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AzGuard\Context\AuthorizationContext;
 use AzGuard\Context\AuthorizationContextManager;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -13,7 +14,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Contracts\SchoolOnboarder;

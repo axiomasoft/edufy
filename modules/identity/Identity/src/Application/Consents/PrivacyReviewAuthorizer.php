@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Identity\Application\Consents;
 
-use Edufy\Runtime\ServiceCatalog;
 use Closure;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\ServiceCatalog;
 use Identity\Contracts\PlatformModerationReader;
 use Identity\Contracts\PrivacyReviewAuthority;
 use Identity\Contracts\SchoolPermissionReader;
 use Illuminate\Auth\Access\AuthorizationException;
-use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class PrivacyReviewAuthorizer implements PrivacyReviewAuthority
 {
@@ -38,6 +38,7 @@ final readonly class PrivacyReviewAuthorizer implements PrivacyReviewAuthority
 
         throw new AuthorizationException('Privacy review is not allowed in this contour.');
     }
+
     private function tenant(): TenantContext
     {
         $dependency = $this->tenant;

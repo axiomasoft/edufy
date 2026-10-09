@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Clubs\Domain\Detectors;
 
+use Edufy\Kernel\Support\ModelSnapshot;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
-use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class DuplicateSessionDetector
 {

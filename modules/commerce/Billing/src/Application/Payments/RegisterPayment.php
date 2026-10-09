@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Billing\Application\Payments;
 
-use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
+use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
-use LogicException;
 use Edufy\Kernel\Tenancy\TenantContext;
+use LogicException;
 
 final readonly class RegisterPayment
 {
@@ -27,8 +28,9 @@ final readonly class RegisterPayment
         ?string $actorId = null,
         bool $autoTopup = false,
     ): string {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.registerpayment.execute');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $provider, $externalId, $autoTopup): string {
+        OwnerAdmission::require('commerce.application.payments.registerpayment.execute');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $provider, $externalId, $autoTopup): string {
             $invoice = Invoice::query()->findOrFail($invoiceId);
             $customerType = $invoice->getAttribute('customer_type');
             $customerId = $invoice->getAttribute('customer_id');
@@ -40,7 +42,7 @@ final readonly class RegisterPayment
             }
 
             if ($externalId === null && in_array($provider, [PaymentProvider::Manual, PaymentProvider::BankTransfer], true)) {
-                $created = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->providers, \Billing\Infrastructure\Payments\PaymentProviderManager::class)->createPayment(
+                $created = OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->createPayment(
                     invoiceId: $invoiceId,
                     amount: $amount,
                     currency: $currency,
@@ -76,8 +78,9 @@ final readonly class RegisterPayment
         ?string $invoiceId = null,
         ?string $externalId = null,
     ): string {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.registerpayment.executeForSchool');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $provider, $invoiceId, $externalId): string {
+        OwnerAdmission::require('commerce.application.payments.registerpayment.executeForSchool');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $provider, $invoiceId, $externalId): string {
             $payment = Payment::query()->create([
                 'invoice_id' => $invoiceId,
                 'customer_type' => LegacyMorphTypes::SCHOOL,
@@ -105,8 +108,9 @@ final readonly class RegisterPayment
         string $currency,
         ?string $externalId = null,
     ): string {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.registerpayment.executeForBuyer');
-        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($buyerId, $customerType, $amount, $currency, $externalId): string {
+        OwnerAdmission::require('commerce.application.payments.registerpayment.executeForBuyer');
+
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($buyerId, $customerType, $amount, $currency, $externalId): string {
             $payment = Payment::query()->create([
                 'invoice_id' => null,
                 'customer_type' => $customerType,

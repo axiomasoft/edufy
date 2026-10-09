@@ -5,8 +5,8 @@ declare(strict_types=1);
 use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Contracts\TtsAdapter;
 use ContentStudio\Contracts\VideoGenAdapter;
-use Illuminate\Support\Facades\File;
 use Edufy\Kernel\Lifecycle\PersonalData;
+use Illuminate\Support\Facades\File;
 
 it('forbids provider SDK imports outside ContentStudio Infrastructure/Providers', function (): void {
     $allowPrefix = 'modules/content/ContentStudio/src/Infrastructure/Providers/';

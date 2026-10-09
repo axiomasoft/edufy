@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Application\Ledger\WriteCheckpoints;
-use Illuminate\Console\Command;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Console\Command;
 
 final class WriteBalanceCheckpointsCommand extends Command
 {
@@ -16,9 +17,9 @@ final class WriteBalanceCheckpointsCommand extends Command
 
     public function handle(WriteCheckpoints|false|null $writer = null, TenantContext|false|null $tenant = null): int
     {
-        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.writebalancecheckpointscommand');
-        $writer = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($writer, \Billing\Application\Ledger\WriteCheckpoints::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
+        OwnerAdmission::require('commerce.console.writebalancecheckpointscommand');
+        $writer = OwnerAdmission::resolve($writer, WriteCheckpoints::class);
+        $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

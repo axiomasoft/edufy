@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Enums\AiTaskStatus;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Detectors\AiConfirmedMarkDetector;
 use Journal\Domain\Models\Mark;
-use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Tests\Feature\Marks\JournalFixture;
 
 require_once __DIR__.'/../Lifecycle/support.php';
