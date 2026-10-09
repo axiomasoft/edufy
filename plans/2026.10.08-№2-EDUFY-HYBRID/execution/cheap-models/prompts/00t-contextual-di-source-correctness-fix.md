@@ -12,7 +12,7 @@ ordinary data from executable callable arrays/strings. Preserve unknown dispatch
 denial, raw BoundMethod guard, bridge, eighteen recipes, relays and source pins.
 Report concrete AST decisions before interpreting results. No allowlist or schema
 extension without exact root amendment. Actual direct/staged/reused consumers
-must deny call/CALL/CaLl and allow authentic current technical-stage data.
+must deny call/CALL/CaLl and allow real data rows formerly misclassified. Full authentic technical-stage RED is retained for genuine unsupported callback/late-static execution, separately evidenced and assigned as availability dependencies. No broad allowlist/guard/schema expansion.
 
 Use focused tests/pinned PHP8.5.8 readonly immutable source tooling, no DB/network
 /ports/productautoload; inspect before start, cleanup exact owned IDs. Preserve

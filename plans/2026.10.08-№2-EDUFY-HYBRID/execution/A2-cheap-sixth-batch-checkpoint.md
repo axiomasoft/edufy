@@ -23,6 +23,11 @@ cheap_native_recipe_detail_repair LIVE только new correction report/artifa
 иown scratch; original56/report/recipe immutable. Nativebuild lease HELD.
 После нового detail terminal — независимый recheck, затем отдельный buildlease.
 
+Новый diagnostic dependency source repair: после ложных data rows настоящий
+framework callback/late-static остаётся unsupported. Это отдельная source
+availability задача; unknown execution deny сохраняется. Bounded CDS-R1/R2
+приёмка не заменяет whole source14 approval. Recheck prompts00v/00w сохранены.
+
 Helper50326 и ранее принятый Academy сохранены. Root projection ждёт source
 acceptance;1962 pins по-прежнему относятся кprior2ac source. A1 accepted;
 A2 in_progress; A3–D4 planned; all15 source/LA1-LA2/112boots/fullA2 pending.
