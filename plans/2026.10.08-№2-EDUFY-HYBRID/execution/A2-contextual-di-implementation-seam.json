@@ -54,5 +54,16 @@
   "class_to_path_runtime_lookup": "Freeze authenticated Composer autoload_classmap under artifact; mapping/relative path must join audit.files and actual bytes before local Reflection/autoload. Runtime consistency only; release AST proof remains mandatory.",
   "resolve_build_bridge": "callee descriptor path/hash/symbol Illuminate\\Container\\Container::resolve, byte_span exact $this->build($concrete) call, not method-wide. Immediate caller path/line+frame/Closure identity and consumed-before-parent mandatory.",
   "existing_url_extender_amendment": "execution/A2-contextual-di-existing-url-extender-amendment.json",
-  "existing_url_extender_semantics": "api=extend exactone source-backed Routing registerURL callback;18factoryrecipes unchanged, protectedextenderledger exactidentity checked"
+  "existing_url_extender_semantics": "api=extend exactone source-backed Routing registerURL callback;18factoryrecipes unchanged, protectedextenderledger exactidentity checked",
+  "staged_audit_projection": {
+    "inventory": "exact fresh ALL staged PHP incl generatedComposer bytes, not repo-only draft",
+    "pure_compile_api": "compile_structure_inputs may take explicitstagedsubject/runtime/freshanalysis structural inputs; no admissionauthority frompurecompiler result",
+    "consumer_authority": "canonical source-pinned records/roles independently joined with actual fresh _analysis by mandatory consumers before private perrolecontext mint; calleranalysis/selfrehash notauthority",
+    "ordering": "Composer finalization→freshstageaudit→selectedrolepolicy/processhash→artifactinventory; audit excludes process/cache/buildreceipt JSON",
+    "repo_default": "explicit source-input draft/allpending",
+    "required_negatives": [
+      "repo-audit versus actualstageaudit mismatch",
+      "caller forgedanalysis cannot gainconsumer admission"
+    ]
+  }
 }
