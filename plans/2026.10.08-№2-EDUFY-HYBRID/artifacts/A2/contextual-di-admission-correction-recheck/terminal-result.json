@@ -1,0 +1,291 @@
+{
+  "status": "PASS_CORRECTED_SIGNIFICANT_DETAIL_ONLY",
+  "original_findings": {
+    "CDA-R1": "addressed in corrected detail",
+    "CDA-R2": "addressed in corrected detail",
+    "ND-R1": "common detail dependency specified; actual implementation and owner followup HELD"
+  },
+  "source_lease": "HELD",
+  "source_grants": [],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "git_root": "/home/vostrikov/projects/edufy",
+  "report": {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-admission-correction-recheck.md",
+    "sha256": "3408ab0c03d6f242c33060a8ffd4c4e3c55883810e873b66ddde233ac32b130b"
+  },
+  "reviewed_inputs": {
+    "detail_sha256": "328f95e022d78d77146db4b12e40b9e03eb2281bbfb5fe76e740097e0afcb7cd",
+    "correction_terminal_sha256": "34cc1c8c30377b096d779dead74d04bd6b0f7ec112f80ef4fb3e56b539dde2b2",
+    "actual_helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431"
+  },
+  "counts": {
+    "author_cases": 148,
+    "author_ledger_cases": 81,
+    "author_source_verifier_cases": 67,
+    "independent_cases": 20,
+    "independent_evidence_checks": 287,
+    "retained_inputs": 62
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/run.py"
+      ],
+      "iteration": 1,
+      "exit_code": 1,
+      "target_exit_code": 255,
+      "failure": "fixture override signature; corrected before final target",
+      "receipt": "iteration1-receipt.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/run.py"
+      ],
+      "iteration": 2,
+      "exit_code": 0,
+      "target_exit_code": 0,
+      "receipt": "target-receipt.json"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/audit.py"
+      ],
+      "iteration": 1,
+      "exit_code": 1,
+      "failure": "audit expected flat staged result; corrected to exact role-keyed shape"
+    },
+    {
+      "argv": [
+        "python3",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/audit.py"
+      ],
+      "iteration": 2,
+      "exit_code": 0,
+      "checks": 287
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-admission-correction-recheck.md",
+        "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "target_commands": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_6430ade77651",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6430ade77651/compose.json",
+        "config",
+        "--format",
+        "json",
+        "--no-interpolate"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_6430ade77651",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6430ade77651/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_6430ade77651",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6430ade77651/compose.json",
+        "create",
+        "--no-build",
+        "--pull",
+        "never",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_6430ade77651",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6430ade77651/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "a5cd8952a1aae4756cac8e75bc3d9a407846541ee79b629336a21d2fe9d01d99"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "start",
+        "--attach",
+        "a5cd8952a1aae4756cac8e75bc3d9a407846541ee79b629336a21d2fe9d01d99"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "a5cd8952a1aae4756cac8e75bc3d9a407846541ee79b629336a21d2fe9d01d99"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "logs",
+        "a5cd8952a1aae4756cac8e75bc3d9a407846541ee79b629336a21d2fe9d01d99"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_6430ade77651",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6430ade77651/compose.json",
+        "down"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "a5cd8952a1aae4756cac8e75bc3d9a407846541ee79b629336a21d2fe9d01d99"
+      ],
+      "exit_code": 1
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_6430ade77651",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6430ade77651/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "owned_invocations": [
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae",
+    "storage/hybrid/a2-tooling/invocation-6430ade77651"
+  ],
+  "cleanup": [
+    {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+    },
+    {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "a5cd8952a1aae4756cac8e75bc3d9a407846541ee79b629336a21d2fe9d01d99"
+    }
+  ],
+  "scratch_files": [],
+  "protected_source_hashes": {
+    "app/Runtime/RuntimeApplication.php": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+    "app/Runtime/RegistrationScope.php": "8e54a3a307a591fcd7fe921aec81ad4a1536ff266130f040694c278edcbe3e8e",
+    "app/Runtime/CompositionManifest.php": "8ef97ecb40cb06f804ea50bf23dc10c515d383f0a0648179d3e3f6e59856e5d2",
+    "app/Runtime/CompositionTrace.php": "84741f8b591c1733ecd925ca56d1645fa8112f6e56e797dc8a24fc24338256e3",
+    "app/Runtime/CacheIdentity.php": "d7f7a06694f0ece6ef2fa667de2bb77e8351406201c9741a5782cf06e66d8c26",
+    "bootstrap/runtime.php": "ccc8e89fbca8ce02dc1eb61141011b214cef80b7a68f819ce9f9b18317639b90",
+    "scripts/hybrid/composition.py": "82e8213ec0ec8fee69f2831d6f0da9291196328c929b7fb594abdcccdcc65f18",
+    "scripts/hybrid/composition.schema.json": "9db84adca723b8e52908371f3016c169ebae8af4457c79d873264da81cdd766b",
+    "scripts/hybrid/source-scan.php": "28408f6a2cd726a54c07cd2ff5989df916e90227dce1bb06ad19278b6ca74848",
+    "scripts/hybrid/source-coverage.py": "deb28950042ea434ab599e416e3089c239c4ca3c6a0de2cf44c1b0c2474d1d6a",
+    "scripts/hybrid/source-coverage.schema.json": "815a155e09fa1513542e4d718908948c692794d6908e9729b0b858711d679459",
+    "Modules/Files/tests/a2-composition.php": "b353aea2a05c15f1bd0c155bfdd80faf802ba33a995e24aa3324e9fb2c78c10c",
+    "architecture/composition/framework.json": "06b3dcbcfe8015f0ac03362dcfe8bee0d88523bd14c013fa2c80dbd523c7c0b3",
+    "architecture/composition/kernel.json": "26f7363101dc8c3642cd88f61c24ea90f976019ef2dffe0edd77ceb79b971464",
+    "scripts/hybrid/artifacts.py": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431"
+  },
+  "protected_sources_unchanged_at_final": true,
+  "artifact_hashes": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/audit-result.json": "82861d4036459e09ce6aaab435be7a0dd1c15f40fe0983f16cbeb8b47ea2c80a",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/audit.py": "a10631365cabd61246c00efb8123ec4bf1c91578398666e908ad6a7dbc719644",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/iteration1-precreate-isolation.json": "af09534f57b3d3d53e422f5821d01907a81d290ef16cbc04b1ac09998f8d5b54",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/iteration1-receipt.json": "1403bb0a98b09e985c4d4e8b534de2ccd64d5979f857b9b4aacc7683bfa58bed",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/iteration1-target.stderr": "701e1e52e264ecc3f6b4d8c7cfe7325f006a66261577d002f5d47d214ce8c344",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/iteration1-target.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/precreate-isolation.json": "f34023c8aad04310d953c34e4a45cf9517c37c55c081e48595b6b1bf798b816b",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/probe.php": "399d3a9997b55787a09ab320c291bb731880c6a6494c9ff47f594d9861a8ea1e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/run.py": "a8add4c453e303bcaf8ecd5f0dff72ff8a9c4421ea1c1c3721ae2bacd9adcc29",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/target-receipt.json": "ce40957b00cf5048796816a1359d7cc13bec77c85b7fbfe698ff3e7d8f30a677",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction-recheck/target.stdout": "8708824345c48774ff99f6bb186c3b1397bdb2e2f60db3243d156d18fabe1909"
+  },
+  "limits": [
+    "detail PASS not product acceptance",
+    "RegistrationScope current API still unchanged/spoofable; specified key correction accepted only",
+    "recipe inventory reduced witness/empty relays not production schema",
+    "coldcached author cases are structural not native boots",
+    "exact separate source leases including Files test-only adaptation HELD",
+    "original nine/prior passed suites not rerun",
+    "Notifications/ND-H1-H4/LA1-LA2/B5/preconnection/all15/112boots/A2/A3-D4 open"
+  ]
+}

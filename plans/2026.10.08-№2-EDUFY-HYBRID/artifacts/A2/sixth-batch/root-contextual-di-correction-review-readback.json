@@ -1,0 +1,15 @@
+{
+  "status": "PASS_CORRECTED_DETAIL_ONLY",
+  "review_terminal_sha256": "4c9317c2b4e9f9b6b858868fc1dd9b7b1f900cc6c85acb89f07cd2a88f60926f",
+  "review_report_sha256": "3408ab0c03d6f242c33060a8ffd4c4e3c55883810e873b66ddde233ac32b130b",
+  "artifact_hashes_verified": 12,
+  "protected_sources_verified": 15,
+  "author_cases": 148,
+  "independent_cases": 20,
+  "independent_evidence_checks": 287,
+  "retained_inputs": 62,
+  "cleanup_verified": true,
+  "runtime_source_implemented": false,
+  "ND_R1_closed": false,
+  "full_A2_accepted": false
+}

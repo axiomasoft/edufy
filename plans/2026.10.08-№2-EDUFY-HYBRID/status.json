@@ -129,7 +129,11 @@
     "artifacts/A2/helper-postapply-checks/terminal-result.json",
     "artifacts/A2/sixth-batch/root-helper-review-readback.json",
     "artifacts/A2/contextual-di-admission-correction/terminal-result.json",
-    "artifacts/A2/sixth-batch/helper-push-receipt.json"
+    "artifacts/A2/sixth-batch/helper-push-receipt.json",
+    "execution/A2-contextual-di-admission-correction-recheck.md",
+    "artifacts/A2/contextual-di-admission-correction-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-contextual-di-correction-review-readback.json",
+    "execution/A2-contextual-di-runtime-source-lease.json"
   ],
   "open_findings": [
     "V1",
@@ -143,7 +147,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Exact helper50326/evidence committed and pushed; receipt helper-push-receipt.json verifies remote21121a6f. Cheap fresh DI correction reviewer checks328f95 detail/34cc1c terminal; common/owner source held until independent PASS and exact integrator lease. Cheap LA2 known native build/startup detail runs separately with source held. Preserve1962 positive PHP pins/all15pending; next bounded common implementation and Notifications lease, remaining owner/source closure,15trees/56compositions/112boots,A3–D4. Do not repeat accepted checks/live tasks.",
+  "next_step": "Runtime actual DI enforcement dispatched with exact11path lease after independentdetailPASS4c9317/root hashreadback. Native LA2 detail live. Next freecheap slot→disjoint compiler/scanner/source consumer lane, then separate implementation reviews and root build-projection integration. Keep15source/LA1-LA2/boots/fullA2pending; preserve helper50326 and all previous accepted work.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -179,24 +183,29 @@
   "common_helper_source_lease": "EXACT_APPLIED_REVIEW_AND_POSTCHECKS_PASS_BOUNDED",
   "live_tasks": [
     {
-      "agent": "cheap_contextual_di_correction_recheck",
-      "scope": "independent recheck corrected DI detail only; common/owner source held",
-      "prompt": "execution/cheap-models/prompts/00k-contextual-di-correction-recheck.md",
-      "report": "execution/A2-contextual-di-admission-correction-recheck.md"
+      "agent": "cheap_contextual_di_runtime_implementation",
+      "scope": "actual runtime guard + exact bootstrap join + Files test-only adaptation; source compiler/owner held",
+      "prompt": "execution/cheap-models/prompts/00l-contextual-di-runtime-implementation.md",
+      "report": "execution/A2-contextual-di-runtime-implementation.md"
     },
     {
       "agent": "cheap_native_startup_authority_detail",
-      "scope": "LA2 immutable known native build/module/startup detail only; source held",
+      "scope": "LA2 known build/module/startup detail only; source held",
       "prompt": "execution/cheap-models/prompts/00g-native-startup-build-authority.md",
       "report": "execution/A2-native-startup-authority-detail.md"
     }
   ],
-  "queued_tasks": [],
+  "queued_tasks": [
+    {
+      "task": "DI compiler/source consumer implementation lane",
+      "dependency": "accepted corrected detail; disjoint exact root lease and free cheap slot"
+    }
+  ],
   "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md",
   "common_helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
   "build_subject_finding_status": "BS-R1_closed_for_exact_applied_helper_only",
   "native_hook_finding_status": "PL-H1_roles_and_Composer_forgery_controls_closed_bounded; native_authority_pending",
-  "contextual_di_correction_status": "AUTHOR_READY_UNACCEPTED_FRESH_RECHECK_LIVE",
+  "contextual_di_correction_status": "INDEPENDENT_DETAIL_PASS_RUNTIME_IMPLEMENTATION_EXACT_LEASE_GRANTED",
   "last_verified_published_head": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
   "common_helper_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
   "common_helper_push_verified": true

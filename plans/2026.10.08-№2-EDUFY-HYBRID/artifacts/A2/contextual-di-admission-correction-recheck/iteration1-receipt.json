@@ -1,0 +1,200 @@
+{
+  "error": "independent fixture method signature omitted actual ReflectionParameter; corrected before iteration2",
+  "exit_code": 255,
+  "runner_exit_code": 1,
+  "invocation": "storage/hybrid/a2-tooling/invocation-258b5c5531ae",
+  "cleanup": {
+    "absent": true,
+    "compose_down_exit": 0,
+    "container": "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+  },
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_258b5c5531ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json",
+        "config",
+        "--format",
+        "json",
+        "--no-interpolate"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "49502fe1d691298e3bec16696135eaa21f491235138d34e7d502555b06cbb9d1"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "535c3478424a61599616e4e155bace8b94551c349cb9a0ffc659f4eabf1eb29e"
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_258b5c5531ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_258b5c5531ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json",
+        "create",
+        "--no-build",
+        "--pull",
+        "never",
+        "tooling"
+      ],
+      "exit": 0,
+      "stderr_sha256": "1952161e5e7e1b4e108bfaf2350f8d0d28e7392ecd4f97e42c8543ef5738aa5b",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_258b5c5531ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "dcb6afb188e7ee453e7152d1fbc0b34f634d2a250a773fba3ac80747c19f805d"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1938b1775433363352ed9af92103a53e020346d37469384582c60e8885d347c8"
+    },
+    {
+      "argv": [
+        "docker",
+        "start",
+        "--attach",
+        "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+      ],
+      "exit": 255,
+      "stderr_sha256": "701e1e52e264ecc3f6b4d8c7cfe7325f006a66261577d002f5d47d214ce8c344",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "9c284e9d282b6c023f51f30797c99a4125daf654061201404b6ef69999928624"
+    },
+    {
+      "argv": [
+        "docker",
+        "logs",
+        "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+      ],
+      "exit": 0,
+      "stderr_sha256": "701e1e52e264ecc3f6b4d8c7cfe7325f006a66261577d002f5d47d214ce8c344",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_258b5c5531ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json",
+        "down"
+      ],
+      "exit": 0,
+      "stderr_sha256": "ffdb2efc282c810d47f9cb1263d80ec3694fe30e4aa3b1cd5b5f8b2ce22a99c2",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "19792d3b3b37282208652cf77e6c944ecb6ab2e4e2490f5f77812b245135eb06"
+      ],
+      "exit": 1,
+      "stderr_sha256": "c2a8a0381c4db1796a64a3e0eacbada3ca3bc941c9dc9ab58fa4cc2207012ea7",
+      "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        "/dev/null",
+        "-p",
+        "edufy_hybrid_a2_invocation_258b5c5531ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "invocation_hashes": {
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/cleanup.json": "78d3154f0a769c79a22bc11941b13f6d38d1ff977ff385f22501beab2340d320",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/commands.json": "ecceae5b5f9624709720d8d8871b702a7487caba7eb2de7a9a15533b7b628c9f",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/before-inspect.json": "1938b1775433363352ed9af92103a53e020346d37469384582c60e8885d347c8",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/after-inspect.json": "9c284e9d282b6c023f51f30797c99a4125daf654061201404b6ef69999928624",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/image-inspect.json": "535c3478424a61599616e4e155bace8b94551c349cb9a0ffc659f4eabf1eb29e",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/compose.json": "a01dacea89332dc6d1fe7e433c4b1bb6e5bd6cf5984d6a0ae29371e703250190",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/execution.json": "6974b9d30e3fe3266a568550161034a09476a7b506f4fe7f505a9528f2e486f8",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/output.log": "701e1e52e264ecc3f6b4d8c7cfe7325f006a66261577d002f5d47d214ce8c344",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/absence.log": "e648c2a53f4d36748c4baed323f9ccaefd57184b4e4ae8082dbe83a420e8a7fd",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/rendered-config.json": "49502fe1d691298e3bec16696135eaa21f491235138d34e7d502555b06cbb9d1",
+    "storage/hybrid/a2-tooling/invocation-258b5c5531ae/cleanup.log": "ffdb2efc282c810d47f9cb1263d80ec3694fe30e4aa3b1cd5b5f8b2ce22a99c2"
+  }
+}
