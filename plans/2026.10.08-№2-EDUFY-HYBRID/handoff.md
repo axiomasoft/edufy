@@ -220,6 +220,38 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
   school schema with local FKs, nothing written outside run storage, negatives N1–N5. `tools/bin/test --out` now carries a run trace.
 - Module batch: 19 passed / 0 failed / 44 no-tests (A4.1: 4 failed). db-clean-install 36/36. Decisions A4.2-1…3. Next: **A5.1**.
 
+## A5.1 — ready_for_review (2026-10-09)
+
+- Base e9de9952 (A4.2 head, recorded). `contracts/`: _shared envelopes/errors + 14 owners http/v1 (215 draft POST ops, 430 schemas
+  with examples) + 43 event schemas. `packages/wire`: WireClient (budgets, outcome mapping), WireKernel (per-pair bearer hash,
+  idempotency (caller, operation_id) + input hash → 409, schema validation, unbound → 501), ContractDouble/DoubleServer.
+- Gate `tools/bin/contracts check` 0 errors (every one of 5764 ledger links marked: removed 3794, api 1641, K1 161, event 43, K2 3,
+  blocked 122) and `doubles` 215 ops × 6 scenarios = 1582 HTTP calls, 0 errors; negatives 11/11; wire phpunit 13/819; CI job `contracts`.
+- service.json provides/consumes for 15 apps. Pilot consumer SchoolOrg → government.territories.read (unbound, 7/7). No owner
+  endpoint bound yet. Decisions A5.1-1…12. Next: **A5.2** (review gate).
+
+Checkpoints (history):
+
+Base e9de9952 (A4.2 head, recorded). Checkpoint 0: started — contracts/_shared + owner http v1 (wire.md minimal catalog) + events,
+packages/wire (client, server middleware, idempotency registry, schema validation, contract double), ledger overlay a5_1 for every
+cross-service link, service.json provides/consumes + workspace rule, pilot consumer/producer pair school→government.
+
+Checkpoint 1 (15:30): contracts/** generated from reflected consumer ports (566 Unavailable methods → 196 owner port methods,
+0 signature conflicts across consumers) + wire.md minimal catalog → 215 ops / 430 request+response schemas over 14 owners;
+43 E1 event schemas from owner events-registry payload_fields; 67 consumer op strings with callables/kernel interfaces
+(registration/iteration callbacks) are not wireable → blocked until their B iteration. packages/wire written (catalog, opis
+2020-12 validator, Guzzle client with outcome mapping, WireKernel, CredentialStore, idempotency registry, ContractDouble +
+php -S DoubleServer); phpunit 13 tests / 819 assertions green. Next: tools/bin/contracts (all ops × 6 scenarios over HTTP),
+ledger overlay a5_1, service.json provides/consumes + W10, pilot SchoolOrg→government territories.read.
+
+Checkpoint 2 (15:50): tools/bin/contracts check = 0 errors (215 ops, 43 events, 5763 ledger links / 5764 marked incl. 1
+synthetic, 557 consumer port ops); doubles = 215 ops × 6 scenarios over php -S, 0 errors; contracts-negatives 11/11.
+hybrid-progress a5_1 written (removed 3794, api 1641, K1 161, event 43, blocked 122, K2 3); service.json provides/consumes
+filled for 15 apps. Pilot HttpTerritoryReader (SchoolOrg Clients/Government, unbound) + unit test 7/7 via tools/bin/test.
+edufy/wire pinned in all 15 apps' packages path repo (W4) → locks: only kernel/runtime/testing references + content-hash;
+school lock adds edufy/wire + opis/{json-schema,string,uri}. Dockerfile/tools/bin/image stage _shared + own + consumed owners.
+Next: CI job, test ledger a5_1, regression checks, docs, commit.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -291,3 +323,11 @@ Running list of problems, open decisions and attention points:
   display name; the runner now maps them to files (before, results of class-based tests could not be attributed). An empty selection
   was reported `failed` (PHPUnit failOnEmptyTestSuite) — now `no-tests`. Module suites still prove little business behaviour: 44 of 63
   suites have every file deferred to B/C owners.
+- **A5.1 additions:** residual foreign SQL left in 12 code sites (19 links, blocked to owners): Clubs detectors; AiCore
+  ReconcileCreditBijection, EloquentAiTaskCreditScan, WithdrawnSubjectActiveRunDetector; Billing OrphanConsumeEntryDetector;
+  Marketplace ListingPublicationGuard (crs_courses); Contingent ContingentTenantSqlExemption (idt_parent_links); Journal
+  AiConfirmedMarkDetector. AzGuard 0.6 keeps 74 identity links blocked (B2.1). 67 consumer port ops pass callables/kernel
+  interfaces (registration/iteration callbacks) and cannot become wire calls — they need events/registries in B4.1/B4.2/C4.1/B2.1.
+  Files inverse visibility callbacks were marked removed; the capability must be designed in B3.1. Contracts are draft and were
+  reflected from consumer ports (loose arrays); no endpoint is bound, so every cross-service runtime call is still fail-closed.
+  edufy/wire pin caused lock churn in all 15 apps (A5.1-10).

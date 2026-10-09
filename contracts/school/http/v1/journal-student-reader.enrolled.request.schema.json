@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/journal-student-reader.enrolled.request.schema.json",
+  "title": "school.journal_student_reader.enrolled request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "student_id",
+        "date"
+      ],
+      "properties": {
+        "student_id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "class_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/event-outbox-reader.payloads-by-name.request.schema.json",
+  "title": "platform.event_outbox_reader.payloads_by_name request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "event_name"
+      ],
+      "properties": {
+        "event_name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3e44b612f78c42f41e811c447d853272",
+    "content-hash": "12df04eb370ca8e557549d9f0e90c836",
     "packages": [
         {
             "name": "brick/math",
@@ -517,7 +517,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/kernel",
-                "reference": "a90df56e4cc0c3717f6e84d6d7f1240432ac3eb0"
+                "reference": "a3dd48480bfbeb4ce61d9c88b33ac435e33951fd"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -559,7 +559,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "05354d3d192d092bc7e04f7570683bdb0168ab28"
+                "reference": "f63cc62fa5921abf98c31a8478e6cca5403f0c2a"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -6207,7 +6207,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "e9398457fbc8e0c6814d3570f32a1e436e23fba2"
+                "reference": "116afb599c228f86994ccf41d11e302fb688d672"
             },
             "require": {
                 "laravel/framework": "^13.8",

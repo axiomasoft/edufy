@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/platform-moderation-reader.actor-ids-for-club-vetting.request.schema.json",
+  "title": "identity.platform_moderation_reader.actor_ids_for_club_vetting request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

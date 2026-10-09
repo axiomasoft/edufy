@@ -230,6 +230,10 @@ endpoint/publisher — в модуле владельца (`Presentation/Interna
 ошибки) — `packages/wire`. До реализации владельца consumer возвращает
 `CapabilityUnavailable`, а не читает чужие таблицы.
 
+A5.1: схемы — `contracts/README.md`; `service.json` `provides` = операции/события владельца, `consumes` ⊆ `provides`
+владельцев; каждая межсервисная связь ledger размечена (`hybrid-progress.json` → `runtime_links.a5_1`). Gate —
+`php tools/bin/contracts check` и `doubles` (CI job `contracts`); неизвестная/неразмеченная связь — ошибка CI.
+
 ## 10. Проверки (обязательны в CI, без `continue-on-error`)
 
 | Проверка | Что ловит |

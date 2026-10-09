@@ -19,11 +19,52 @@
     "console": {}
   },
   "provides": {
-    "http": [],
-    "events": []
+    "http": [
+      "public.enrollment_funnel_reader.pending_request_count",
+      "public.projections.read"
+    ],
+    "events": [
+      "showcase.enrollment_request.created",
+      "showcase.enrollment_request.decided"
+    ]
   },
   "consumes": {
-    "http": [],
+    "http": [
+      "community.news_feed.news_post_refs",
+      "community.social_port.erase",
+      "community.social_port.hide",
+      "community.social_port.hydrate",
+      "community.social_port.join_group",
+      "community.social_port.leave_group",
+      "community.social_port.public_post_refs",
+      "community.social_port.publish",
+      "community.social_port.restore",
+      "identity.parent_relationship_reader.children_among",
+      "identity.parent_relationship_reader.links_parent_to_student",
+      "identity.parent_relationship_reader.parents_for_students",
+      "identity.parent_relationship_reader.student_ids_for_parent",
+      "identity.school_membership_reader.active_staff_user_ids",
+      "identity.school_membership_reader.admin_director_staff_user_ids",
+      "identity.school_membership_reader.in_school",
+      "identity.school_membership_reader.school_ids",
+      "notifications.category_registry.assert_emitter",
+      "notifications.category_registry.definition",
+      "notifications.category_registry.register",
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "school.enrollment_service.activate",
+      "school.enrollment_service.change_education_form",
+      "school.enrollment_service.close_class_enrollment",
+      "school.enrollment_service.close_leave_episode",
+      "school.enrollment_service.close_school_episode",
+      "school.enrollment_service.extend_leave_episode",
+      "school.enrollment_service.mark_school_status",
+      "school.enrollment_service.open_class_enrollment",
+      "school.enrollment_service.open_leave_episode",
+      "school.enrollment_service.open_school_episode"
+    ],
     "events": []
   }
 }

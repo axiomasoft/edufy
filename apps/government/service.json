@@ -20,11 +20,45 @@
     "console": {}
   },
   "provides": {
-    "http": [],
-    "events": []
+    "http": [
+      "government.jurisdictions.change",
+      "government.jurisdictions.read",
+      "government.reports.request",
+      "government.reports.status",
+      "government.territories.read"
+    ],
+    "events": [
+      "gov.vetting_notification.requested"
+    ]
   },
   "consumes": {
-    "http": [],
+    "http": [
+      "files.downloads.authorize",
+      "files.replace_attachments.replace",
+      "identity.account_reader.exists",
+      "identity.account_reader.is_platform_administrator",
+      "identity.account_reader.notification_recipient_ids",
+      "identity.ministry_authorization.grants",
+      "identity.ministry_authorization.is_platform_admin",
+      "identity.platform_administrator_directory.administrator_ids",
+      "notifications.category_registry.assert_emitter",
+      "notifications.category_registry.definition",
+      "notifications.category_registry.register",
+      "platform.lifecycle_school_directory.school_ids",
+      "platform.retention_days.days",
+      "platform.settings_port.explain",
+      "platform.settings_port.forget",
+      "platform.settings_port.put",
+      "platform.settings_port.resolve",
+      "platform.settings_port.resolve_many",
+      "school.government_school_facts.academic_year_on",
+      "school.government_school_facts.contingent_counts",
+      "school.government_school_facts.daily_facts",
+      "school.government_school_facts.report_counts",
+      "school.prescreen_port.start",
+      "school.school_attestation_counts_reader.counts",
+      "school.school_ministry_denorm_writer.update_ministry"
+    ],
     "events": []
   }
 }

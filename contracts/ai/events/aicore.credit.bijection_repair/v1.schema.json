@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/events/aicore.credit.bijection_repair/v1.schema.json",
+  "title": "aicore.credit.bijection_repair",
+  "$comment": "E1 event; payload from AiCore events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "aicore.credit.bijection_repair"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "ai"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "kind",
+        "account_id",
+        "task_id",
+        "entry_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "task_backfill",
+            "orphan_adjustment"
+          ]
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "entry_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "aicore.credit.bijection_repair",
+      "version": 1,
+      "producer": "ai",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "ai",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "kind": "task_backfill",
+        "account_id": "01920000-0000-7000-8000-000000000001",
+        "task_id": "01920000-0000-7000-8000-000000000001",
+        "entry_id": "01920000-0000-7000-8000-000000000001"
+      }
+    }
+  ]
+}

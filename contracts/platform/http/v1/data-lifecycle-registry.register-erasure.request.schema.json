@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/data-lifecycle-registry.register-erasure.request.schema.json",
+  "title": "platform.data_lifecycle_registry.register_erasure request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "contour",
+        "handler",
+        "models"
+      ],
+      "properties": {
+        "contour": {
+          "type": "string"
+        },
+        "handler": {
+          "type": "string"
+        },
+        "models": {
+          "type": "array",
+          "items": {}
+        },
+        "retention_basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

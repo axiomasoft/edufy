@@ -1,0 +1,480 @@
+{
+  "$comment": "Owner-controlled wire contract (A5.1, grok/wire.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; exact semantics and the producer endpoint land in implemented_in.",
+  "owner": "notifications",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "notifications.category_registry.assert_emitter",
+      "method": "POST",
+      "path": "/internal/v1/category-registry/assert-emitter",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "category-registry.assert-emitter.request.schema.json",
+      "responses": {
+        "200": "category-registry.assert-emitter.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "B5.1",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "assertEmitter",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "notifications",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "category_registry.assert_emitter"
+          },
+          "reason": null,
+          "payload": {
+            "category": "grades",
+            "module_short": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "notifications.category_registry.definition",
+      "method": "POST",
+      "path": "/internal/v1/category-registry/definition",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "category-registry.definition.request.schema.json",
+      "responses": {
+        "200": "category-registry.definition.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "B5.1",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "definition",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "notifications",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "category_registry.definition"
+          },
+          "reason": null,
+          "payload": {
+            "category": "grades"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "key": {
+                "value": "example"
+              },
+              "allowed_channels": [],
+              "description": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "notifications.category_registry.register",
+      "method": "POST",
+      "path": "/internal/v1/category-registry/register",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "category-registry.register.request.schema.json",
+      "responses": {
+        "200": "category-registry.register.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "B5.1",
+      "ports": [
+        {
+          "consumer_service": "academy",
+          "consumer_module": "Clubs",
+          "port": "Clubs\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Billing",
+          "port": "Billing\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Billing\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Social",
+          "port": "Social\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "moderation",
+          "consumer_module": "Moderation",
+          "port": "Moderation\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Moderation\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Contingent",
+          "port": "Contingent\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        },
+        {
+          "consumer_service": "school",
+          "consumer_module": "Journal",
+          "port": "Journal\\Application\\Ports\\Notifications\\CategoryRegistry",
+          "method": "register",
+          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\NotificationsCategoryRegistry"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "notifications",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "category_registry.register"
+          },
+          "reason": null,
+          "payload": {
+            "definition": {
+              "key": {
+                "value": "example"
+              },
+              "allowed_channels": [],
+              "description": "example"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "notifications.intents.status",
+      "method": "POST",
+      "path": "/internal/v1/intents/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "intents.status.request.schema.json",
+      "responses": {
+        "200": "intents.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "B5.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "notifications",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "intents.status"
+          },
+          "reason": null,
+          "payload": {
+            "intent_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "intent_id": "01920000-0000-7000-8000-000000000001",
+              "state": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "notifications.intents.submit",
+      "method": "POST",
+      "path": "/internal/v1/intents/submit",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "intents.submit.request.schema.json",
+      "responses": {
+        "202": "intents.submit.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "B5.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "notifications",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "intents.submit"
+          },
+          "reason": null,
+          "payload": {
+            "category": "example",
+            "audience_ref": "example",
+            "visibility_revision": 1,
+            "purpose": "example"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "pending",
+          "revision": null,
+          "data": {
+            "result": {
+              "intent_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/schedule-source.term-starts-on.request.schema.json",
+  "title": "school.schedule_source.term_starts_on request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "audience",
+        "date"
+      ],
+      "properties": {
+        "audience": {
+          "type": "object",
+          "title": "ScheduleAudience",
+          "properties": {
+            "subject_id": {
+              "type": "string"
+            },
+            "class_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "group_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "teacher_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "academic_year_id": {
+              "type": "string"
+            },
+            "grade": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "calendar_class_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "subject_id",
+            "class_id",
+            "group_id",
+            "teacher_id",
+            "academic_year_id",
+            "grade",
+            "active"
+          ],
+          "additionalProperties": false
+        },
+        "date": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

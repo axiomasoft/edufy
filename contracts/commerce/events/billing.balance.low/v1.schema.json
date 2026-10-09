@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/billing.balance.low/v1.schema.json",
+  "title": "billing.balance.low",
+  "$comment": "E1 event; payload from Billing events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "billing.balance.low"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "balance_after",
+        "threshold"
+      ],
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "balance_after": {
+          "type": "number"
+        },
+        "threshold": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "billing.balance.low",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "account_id": "01920000-0000-7000-8000-000000000001",
+        "balance_after": 1,
+        "threshold": 1
+      }
+    }
+  ]
+}

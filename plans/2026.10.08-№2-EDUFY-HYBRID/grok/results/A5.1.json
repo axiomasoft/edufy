@@ -1,0 +1,172 @@
+{
+  "id": "A5.1",
+  "title": "Wire contracts, packages/wire, contract doubles, full cross-service link marking",
+  "status": "ready_for_review",
+  "review_gate": false,
+  "base": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
+  "head": "see status.json iterations[\"A5.1\"].head / git log",
+  "test_run_id": "a51-1540 (+ per-run php -S doubles in /tmp, removed)",
+  "environment": "tools image PHP 8.5.8; disposable PostgreSQL 16 compose project edufy-a51-db; dev .env/DB untouched",
+  "approach": {
+    "contracts": "contracts/_shared (command/success/error/event/scope/money + errors.json) + 14 owners http/v1 operations.json (215 ops, 430 schemas, examples, implemented_in, ports, idempotency retention, timeout class) + 43 event schemas from events-registry payload_fields; README",
+    "wire": "packages/wire (edufy/wire): ContractCatalog + opis 2020-12 SchemaValidator; WireClient (Guzzle, budgets 500/2000/8000ms, ConnectException→not_applied, other→unknown); WireKernel (bearer per pair, sha256 hash_equals, current/previous, idempotency (caller, operation_id) with input hash → 409, schema validation in/out, unbound→501); ContractDouble 6 scenarios + DoubleServer",
+    "gate": "tools/bin/contracts check|doubles, tools/tests/contracts-negatives.sh, CI job `contracts` (no continue-on-error)",
+    "ledger": "hybrid-progress runtime_links.a5_1 marks every cross-service link (removed/api/K1/K2/event/blocked); A1 ledgers untouched",
+    "service_json": "provides/consumes for 15 apps; consumes ⊆ owner provides",
+    "pilot": "SchoolOrg Infrastructure/Clients/Government/HttpTerritoryReader → government.territories.read (unbound; failures → CapabilityUnavailable 'wire:<code>:<outcome>'), Pest unit 7 tests over a real DoubleServer",
+    "images": "app.Dockerfile copies contracts; tools/bin/image stages _shared + own + consumed owners"
+  },
+  "checks": [
+    {
+      "cmd": "php tools/bin/contracts check",
+      "exit": 0,
+      "counts": "215 ops, 14 owners, 43 events, 5763 ledger links all marked (5764 incl. 1 client call), 557 consumer port ops, client_calls 1, errors 0"
+    },
+    {
+      "cmd": "TEST_RUN_ID=a51-1540 php tools/bin/contracts doubles",
+      "exit": 0,
+      "counts": "215 ops × 6 scenarios (success/reject/unavailable/timeout/stale/duplicate), 1582 HTTP calls via php -S, errors 0, ~2m20s"
+    },
+    {
+      "cmd": "bash tools/tests/contracts-negatives.sh",
+      "exit": 0,
+      "counts": "11/11"
+    },
+    {
+      "cmd": "packages/wire vendor/bin/phpunit",
+      "exit": 0,
+      "counts": "13 tests / 819 assertions"
+    },
+    {
+      "cmd": "php tools/bin/test module SchoolOrg --suite unit",
+      "exit": 0,
+      "counts": "7/7 passed (pilot HttpTerritoryReaderTest, also without DB)"
+    },
+    {
+      "cmd": "php tools/bin/test module SchoolOrg --suite application",
+      "exit": 3,
+      "counts": "no-tests (4 deferred) — not counted as pass"
+    },
+    {
+      "cmd": "php tools/bin/test service school --suite boot / government --suite boot",
+      "exit": 0,
+      "counts": "3/3 and 3/3"
+    },
+    {
+      "cmd": "php tools/bin/test service school --suite component",
+      "exit": 0,
+      "counts": "6/6 (85 assertions)"
+    },
+    {
+      "cmd": "php tools/bin/workspace check; workspace manifest --check",
+      "exit": 0,
+      "counts": "OK / OK"
+    },
+    {
+      "cmd": "tools/tests/workspace-negatives.sh",
+      "exit": 0,
+      "counts": "15/15"
+    },
+    {
+      "cmd": "php tools/bin/isolation school",
+      "exit": 0,
+      "counts": "gate OK"
+    },
+    {
+      "cmd": "tools/tests/test-runner.sh",
+      "exit": 0,
+      "counts": "16/16"
+    },
+    {
+      "cmd": "tools/tests/module-independence.sh",
+      "exit": 0,
+      "counts": "42/42"
+    },
+    {
+      "cmd": "php tools/bin/test ledger",
+      "exit": 0,
+      "counts": "0 violations"
+    },
+    {
+      "cmd": "php -l (all new PHP) / pint on packages/wire",
+      "exit": 0,
+      "counts": "clean (tools/bin/image pint findings pre-existing at HEAD)"
+    }
+  ],
+  "ledger": {
+    "hybrid_progress": "runtime_links.a5_1: total 5764; removed 3794 (134 name_only), api 1641, K1 161, event 43, blocked 122, K2 3; ports contract 398 / blocked 67",
+    "test_migration": "a5_1: HttpTerritoryReaderTest (moved, unit 7 passed) + packages/wire tests; 0 violations"
+  },
+  "not_run": [
+    "GitHub Actions job `contracts` (pushed only)",
+    "image rebuild with the contracts subset",
+    "db-clean-install (no new DB objects in A5.1)",
+    "module suites of apps other than school/government",
+    "producer handler for government.territories.read (C2.1) — pilot is consumer side over a ContractDouble",
+    "phpstan / composer-dependency-analyser on packages/wire",
+    "N−1 compatibility (A5.2)"
+  ],
+  "blocked": [
+    "122 ledger links blocked: AzGuard 0.6 inside identity 74 (B2.1), callback/registration ports 27 (B4.1/B4.2/C4.1/B2.1), residual foreign SQL 19 at 12 sites (owner iterations), owner run-retention API 2",
+    "67 consumer port ops not wireable (callables/kernel interfaces)"
+  ],
+  "decisions_needed": [
+    {
+      "id": "A5.1-1",
+      "q": "Port-derived operation ids/paths are `<owner>.<port_snake>.<method_snake>` → `/internal/v1/<port>/<method>`; six aliases map onto the wire.md minimal catalog (territories/read, downloads/authorize, runs/request, runs/status, entitlements/check, prescreen/request). May the owner rename ops in its owning B/C iteration (status draft)?"
+    },
+    {
+      "id": "A5.1-2",
+      "q": "All operations are POST (reads too) so every call carries the command envelope (scope, actor_credential, correlation). Accept, or split reads to GET in v2?"
+    },
+    {
+      "id": "A5.1-3",
+      "q": "Draft schemas are reflected from consumer port signatures: generic PHP arrays stay untyped objects/arrays, decimal money stays string. Owners tighten them when binding; is draft-with-loose-arrays acceptable for A5.2 compatibility checks?"
+    },
+    {
+      "id": "A5.1-4",
+      "q": "Idempotency registry: packages/wire defines the port + in-memory/file implementations; the DB table and migration are deferred to the first bound endpoint (B1.1) in the owner's schema. OK?"
+    },
+    {
+      "id": "A5.1-5",
+      "q": "67 consumer port ops take callables/kernel interfaces (registration and iteration callbacks) and cannot be wire calls → blocked until B4.1/B4.2/C4.1/B2.1 to be redesigned as events/registries."
+    },
+    {
+      "id": "A5.1-6",
+      "q": "19 residual foreign-SQL data links (12 code sites) marked blocked to their owner iterations; 134 links whose only residue is a table/class name string marked removed (name_only). Confirm the name-only rule."
+    },
+    {
+      "id": "A5.1-7",
+      "q": "AzGuard package links: 74 inside identity blocked (0.6 rewrite, B2.1); package links from other services mapped to identity authorization ops."
+    },
+    {
+      "id": "A5.1-8",
+      "q": "Typed consumer adapters are written in the owning iterations; only the pilot HttpTerritoryReader exists (unbound). Unavailable adapters stay bound until the owner endpoint exists (no fallback)."
+    },
+    {
+      "id": "A5.1-9",
+      "q": "The contract gate is tools/bin/contracts (check + doubles) + CI job `contracts`, not a new workspace W-rule. OK?"
+    },
+    {
+      "id": "A5.1-10",
+      "q": "edufy/wire is pinned in every app's packages path repo (W4) → lock churn in all 15 apps (only kernel/runtime/testing reference + content-hash); opis/json-schema/string/uri added to school's lock."
+    },
+    {
+      "id": "A5.1-11",
+      "q": "Images stage contracts/_shared + own + consumed owners (service.json consumes); images were not rebuilt in A5.1 (next image cycle / A5.2)."
+    },
+    {
+      "id": "A5.1-12",
+      "q": "The contracts generator (gen_contracts.py) stayed in ignored scratch: contracts are now the source of truth, edited by owners. Should a generator be committed instead?"
+    }
+  ],
+  "attention": [
+    "Residual foreign SQL (blocked, 12 sites): Clubs detectors; AiCore ReconcileCreditBijection, EloquentAiTaskCreditScan, WithdrawnSubjectActiveRunDetector; Billing OrphanConsumeEntryDetector; Marketplace ListingPublicationGuard (crs_courses); Contingent ContingentTenantSqlExemption (idt_parent_links); Journal AiConfirmedMarkDetector.",
+    "Files inverse visibility callbacks were marked removed: that capability has to be designed in B3.1.",
+    "No owner endpoint is bound yet — every runtime cross-service call still answers CapabilityUnavailable (fail closed).",
+    "Schemas are draft; A5.2 adds N/N−1 compatibility checks."
+  ],
+  "cleanup": "compose projects edufy-a51-db/-tools/-iso removed; /tmp edufy-wire-*/edufy-contracts-* removed; scratch kept in ignored storage/hybrid/A5.1",
+  "rollback": "git revert of the A5.1 commit (contracts/, packages/wire, tools/bin/contracts, pilot adapter, service.json provides/consumes, app locks return to A4.2)",
+  "secrets_in_diff": 0
+}

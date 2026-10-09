@@ -8,7 +8,7 @@ declare(strict_types=1);
  * tools/bin/image inventory <service> [--tag=<ref>] [--out=<file>]
  *
  * build: stages a build context under storage/hybrid/image/<service>/context that contains ONLY
- *   packages/<chassis>/ (directories with composer.json), contracts/<service>/, modules/<service>/,
+ *   packages/<chassis>/ (directories with composer.json), contracts/{_shared,<service>,<owners in service.json consumes>}/, modules/<service>/,
  *   apps/<service>/ and the pinned .private checkouts referenced by apps/<service>/composer.json;
  *   no vendor, tests, .env, storage content or .git. Then builds docker/app.Dockerfile (§7).
  *   Without --base the source-free base (docker/php/Dockerfile target runtime, itself pinned by
@@ -89,8 +89,22 @@ function build(string $service, string $tag, array $opts): int
     foreach (chassis() as $package) {
         $copy($package['dir']);
     }
-    if (is_dir("{$root}/contracts/{$service}")) {
-        $copy("contracts/{$service}");
+    // A5.1: the wire client validates against the OWNER schemas, so the image carries _shared, its own contract and the
+    // contracts of every owner named in service.json consumes — never the whole contracts/ tree.
+    $svcJson = readJson("{$root}/apps/{$service}/service.json");
+    $owners = [$service];
+    foreach ($svcJson['consumes']['http'] ?? [] as $ref) {
+        $owners[] = explode('.', (string) $ref, 2)[0];
+    }
+    foreach ($svcJson['consumes']['events'] ?? [] as $event) {
+        foreach (glob("{$root}/contracts/*/events/{$event}", GLOB_ONLYDIR) ?: [] as $dir) {
+            $owners[] = basename(dirname($dir, 2));
+        }
+    }
+    foreach (array_unique(array_filter(['_shared', ...$owners])) as $owner) {
+        if (is_dir("{$root}/contracts/{$owner}")) {
+            $copy("contracts/{$owner}");
+        }
     }
     if (is_dir("{$root}/modules/{$service}")) {
         $copy("modules/{$service}");

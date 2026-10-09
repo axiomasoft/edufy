@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/school-creation-authorizer.assert-allowed.response.schema.json",
+  "title": "identity.school_creation_authorizer.assert_allowed response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  }
+}

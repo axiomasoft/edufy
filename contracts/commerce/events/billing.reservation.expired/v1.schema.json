@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/billing.reservation.expired/v1.schema.json",
+  "title": "billing.reservation.expired",
+  "$comment": "E1 event; payload from Billing events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "billing.reservation.expired"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "agent_code"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "agent_code": {
+          "enum": [
+            "homework_check",
+            "lesson_summary",
+            "report_dictation",
+            "recommendations",
+            "moderation",
+            "crisis",
+            "tutor",
+            "school_copilot"
+          ]
+        },
+        "credit_account_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "initiated_by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "billing.reservation.expired",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "task_id": "01920000-0000-7000-8000-000000000001",
+        "agent_code": "homework_check"
+      }
+    }
+  ]
+}

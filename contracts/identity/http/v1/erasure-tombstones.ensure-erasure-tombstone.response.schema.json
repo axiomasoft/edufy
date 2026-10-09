@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/erasure-tombstones.ensure-erasure-tombstone.response.schema.json",
+  "title": "identity.erasure_tombstones.ensure_erasure_tombstone response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  }
+}

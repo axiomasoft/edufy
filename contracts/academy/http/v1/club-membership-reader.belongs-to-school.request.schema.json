@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/academy/http/v1/club-membership-reader.belongs-to-school.request.schema.json",
+  "title": "academy.club_membership_reader.belongs_to_school request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "club_id",
+        "school_id"
+      ],
+      "properties": {
+        "club_id": {
+          "type": "string"
+        },
+        "school_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

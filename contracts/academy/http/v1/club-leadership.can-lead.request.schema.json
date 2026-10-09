@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/academy/http/v1/club-leadership.can-lead.request.schema.json",
+  "title": "academy.club_leadership.can_lead request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "club_id"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string"
+        },
+        "club_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

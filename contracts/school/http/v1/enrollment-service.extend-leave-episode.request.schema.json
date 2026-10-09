@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/enrollment-service.extend-leave-episode.request.schema.json",
+  "title": "school.enrollment_service.extend_leave_episode request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "leave_id",
+        "planned_until"
+      ],
+      "properties": {
+        "leave_id": {
+          "type": "string"
+        },
+        "planned_until": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

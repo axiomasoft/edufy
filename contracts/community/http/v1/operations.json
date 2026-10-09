@@ -1,0 +1,499 @@
+{
+  "$comment": "Owner-controlled wire contract (A5.1, grok/wire.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; exact semantics and the producer endpoint land in implemented_in.",
+  "owner": "community",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "community.news_feed.news_post_refs",
+      "method": "POST",
+      "path": "/internal/v1/news-feed/news-post-refs",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "news-feed.news-post-refs.request.schema.json",
+      "responses": {
+        "200": "news-feed.news-post-refs.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\NewsFeed",
+          "method": "newsPostRefs",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunityNewsFeed"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "news_feed.news_post_refs"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "community.social_port.erase",
+      "method": "POST",
+      "path": "/internal/v1/social-port/erase",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.erase.request.schema.json",
+      "responses": {
+        "200": "social-port.erase.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "erase",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.erase"
+          },
+          "reason": null,
+          "payload": {
+            "subject_user_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "implemented": true,
+              "success": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "community.social_port.hide",
+      "method": "POST",
+      "path": "/internal/v1/social-port/hide",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.hide.request.schema.json",
+      "responses": {
+        "200": "social-port.hide.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "hide",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.hide"
+          },
+          "reason": null,
+          "payload": {
+            "post_ref": {
+              "ref": "example"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "community.social_port.hydrate",
+      "method": "POST",
+      "path": "/internal/v1/social-port/hydrate",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.hydrate.request.schema.json",
+      "responses": {
+        "200": "social-port.hydrate.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "hydrate",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.hydrate"
+          },
+          "reason": null,
+          "payload": {
+            "post_refs": [],
+            "viewer_user_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "community.social_port.join_group",
+      "method": "POST",
+      "path": "/internal/v1/social-port/join-group",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.join-group.request.schema.json",
+      "responses": {
+        "200": "social-port.join-group.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "joinGroup",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.join_group"
+          },
+          "reason": null,
+          "payload": {
+            "group_ref": {
+              "ref": "example"
+            },
+            "user_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "community.social_port.leave_group",
+      "method": "POST",
+      "path": "/internal/v1/social-port/leave-group",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.leave-group.request.schema.json",
+      "responses": {
+        "200": "social-port.leave-group.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "leaveGroup",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.leave_group"
+          },
+          "reason": null,
+          "payload": {
+            "group_ref": {
+              "ref": "example"
+            },
+            "user_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    },
+    {
+      "id": "community.social_port.public_post_refs",
+      "method": "POST",
+      "path": "/internal/v1/social-port/public-post-refs",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.public-post-refs.request.schema.json",
+      "responses": {
+        "200": "social-port.public-post-refs.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "publicPostRefs",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.public_post_refs"
+          },
+          "reason": null,
+          "payload": {
+            "post_refs": []
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "community.social_port.publish",
+      "method": "POST",
+      "path": "/internal/v1/social-port/publish",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.publish.request.schema.json",
+      "responses": {
+        "200": "social-port.publish.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "publish",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.publish"
+          },
+          "reason": null,
+          "payload": {
+            "author_user_id": "01920000-0000-7000-8000-000000000001",
+            "surface": "tenant_default",
+            "privacy": {
+              "scope": "direct",
+              "allowed_scopes": [],
+              "default_scope": "direct",
+              "max_scope": "direct",
+              "minor_max_scope": "direct",
+              "minor_default_scope": "direct",
+              "contour_levels": []
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "ref": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "community.social_port.restore",
+      "method": "POST",
+      "path": "/internal/v1/social-port/restore",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "social-port.restore.request.schema.json",
+      "responses": {
+        "200": "social-port.restore.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.2",
+      "ports": [
+        {
+          "consumer_service": "public",
+          "consumer_module": "Showcase",
+          "port": "Showcase\\Application\\Ports\\Community\\SocialPort",
+          "method": "restore",
+          "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\CommunitySocialPort"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "community",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "social_port.restore"
+          },
+          "reason": null,
+          "payload": {
+            "post_ref": {
+              "ref": "example"
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {}
+        }
+      }
+    }
+  ]
+}

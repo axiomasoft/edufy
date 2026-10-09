@@ -13532,5 +13532,40 @@
         "note": "A4.2: + W9 negative (FK migration placed in a module that does not require the referenced table owner); 15 checks."
       }
     ]
+  },
+  "a5_1": {
+    "iteration": "A5.1",
+    "new_or_changed": [
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/Clients/Government/HttpTerritoryReaderTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "new in A5.1: pilot consumer contract test — SchoolOrg HttpTerritoryReader → Edufy\\Wire client → php -S ContractDouble of government.territories.read (owner schema enforced); success/null, reject, unavailable, stale, timeout, duplicate, consumer drift refused before sending (7 tests).",
+        "result": {
+          "unit": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ],
+    "packages": {
+      "packages/wire/tests": {
+        "files": [
+          "ContractsTest.php",
+          "KernelTest.php",
+          "ClientOverHttpTest.php",
+          "WireTestCase.php"
+        ],
+        "runner": "cd packages/wire && TEST_RUN_ID=<id> vendor/bin/phpunit",
+        "result": {
+          "tests": 13,
+          "failed": 0
+        }
+      }
+    }
   }
 }

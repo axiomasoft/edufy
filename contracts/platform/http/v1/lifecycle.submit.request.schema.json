@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/platform/http/v1/lifecycle.submit.request.schema.json",
+  "title": "platform.lifecycle.submit request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "request_type",
+        "subject_id"
+      ],
+      "properties": {
+        "request_type": {
+          "enum": [
+            "erasure",
+            "retention"
+          ]
+        },
+        "subject_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

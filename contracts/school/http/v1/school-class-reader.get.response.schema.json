@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/school-class-reader.get.response.schema.json",
+  "title": "school.school_class_reader.get response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "title": "SchoolClassData",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "school_id": {
+              "type": "string"
+            },
+            "academic_year_id": {
+              "type": "string"
+            },
+            "grade": {
+              "type": "integer"
+            },
+            "is_active": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "school_id",
+            "academic_year_id",
+            "grade",
+            "is_active"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

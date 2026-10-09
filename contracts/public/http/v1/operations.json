@@ -1,0 +1,108 @@
+{
+  "$comment": "Owner-controlled wire contract (A5.1, grok/wire.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; exact semantics and the producer endpoint land in implemented_in.",
+  "owner": "public",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "public.enrollment_funnel_reader.pending_request_count",
+      "method": "POST",
+      "path": "/internal/v1/enrollment-funnel-reader/pending-request-count",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "enrollment-funnel-reader.pending-request-count.request.schema.json",
+      "responses": {
+        "200": "enrollment-funnel-reader.pending-request-count.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C6.1",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Public\\EnrollmentFunnelReader",
+          "method": "pendingRequestCount",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PublicEnrollmentFunnelReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "public",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "enrollment_funnel_reader.pending_request_count"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "public.projections.read",
+      "method": "POST",
+      "path": "/internal/v1/projections/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "projections.read.request.schema.json",
+      "responses": {
+        "200": "projections.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "C6.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "public",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "projections.read"
+          },
+          "reason": null,
+          "payload": {
+            "projection": "example",
+            "key": "example"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "revision": 1,
+              "published_at": "2026-10-09T00:00:00Z",
+              "data": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

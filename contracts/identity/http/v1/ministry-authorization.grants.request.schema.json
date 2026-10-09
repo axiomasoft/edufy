@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/ministry-authorization.grants.request.schema.json",
+  "title": "identity.ministry_authorization.grants request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "panel_id",
+        "permission"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string"
+        },
+        "panel_id": {
+          "type": "string"
+        },
+        "permission": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

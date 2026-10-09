@@ -13,6 +13,7 @@
         "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
         "edufy/timetable": "dev-main",
+        "edufy/wire": "dev-main",
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-mbstring": "*",
@@ -41,7 +42,8 @@
                 "versions": {
                     "edufy/kernel": "dev-main",
                     "edufy/runtime": "dev-main",
-                    "edufy/testing": "dev-main"
+                    "edufy/testing": "dev-main",
+                    "edufy/wire": "dev-main"
                 }
             }
         },

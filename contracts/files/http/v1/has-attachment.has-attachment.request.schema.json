@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/has-attachment.has-attachment.request.schema.json",
+  "title": "files.has_attachment.has_attachment request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "attachable_type",
+        "attachable_id"
+      ],
+      "properties": {
+        "attachable_type": {
+          "type": "string"
+        },
+        "attachable_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

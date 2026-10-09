@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/http/v1/prescreen.status.response.schema.json",
+  "title": "moderation.prescreen.status response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "prescreen_id",
+            "verdict",
+            "policy_revision"
+          ],
+          "properties": {
+            "prescreen_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "verdict": {
+              "enum": [
+                "pending",
+                "allowed",
+                "held",
+                "rejected"
+              ]
+            },
+            "policy_revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

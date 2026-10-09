@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/notifications/http/v1/category-registry.register.request.schema.json",
+  "title": "notifications.category_registry.register request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "definition"
+      ],
+      "properties": {
+        "definition": {
+          "type": "object",
+          "title": "CategoryDefinition",
+          "properties": {
+            "key": {
+              "type": "object",
+              "title": "CategoryKey",
+              "properties": {
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "allowed_channels": {
+              "type": "array",
+              "items": {}
+            },
+            "description": {
+              "type": "string"
+            },
+            "is_crisis_floor": {
+              "type": "boolean"
+            },
+            "default_enabled": {
+              "type": "boolean"
+            },
+            "is_active": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "key",
+            "allowed_channels",
+            "description"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Service image per Service_Monorepo_Standard §7 (A2.3). Build with tools/bin/image build <service>:
-# the build context is a staged copy that contains ONLY packages/ (chassis), contracts/<service>/,
+# the build context is a staged copy that contains ONLY packages/ (chassis), contracts/{_shared,<service>,<consumed owners>}/,
 # modules/<service>/, apps/<service>/ and the .private/ checkouts pinned for <service>.
 # BASE_IMAGE must be pinned by digest (registry digest or local image id); there is no default on purpose.
 ARG BASE_IMAGE
@@ -14,7 +14,8 @@ ARG BOOT_PROBE=strict
 USER root
 WORKDIR /repo
 COPY packages/ packages/
-COPY contracts/${SERVICE}/ contracts/${SERVICE}/
+# contracts subset staged by tools/bin/image: _shared + own + owners named in service.json consumes (A5.1)
+COPY contracts/ contracts/
 COPY modules/${SERVICE}/ modules/${SERVICE}/
 COPY apps/${SERVICE}/ apps/${SERVICE}/
 COPY .private/ .private/
@@ -35,7 +36,7 @@ ARG GIT_SHA=unknown
 ARG LOCK_HASH=unknown
 ARG BASE_DIGEST=unknown
 COPY --from=build --chown=www-data:www-data /repo/apps/${SERVICE}/ /var/www/html/
-COPY --from=build --chown=www-data:www-data /repo/contracts/${SERVICE}/ /var/www/html/contracts/
+COPY --from=build --chown=www-data:www-data /repo/contracts/ /var/www/html/contracts/
 COPY --from=build --chown=www-data:www-data /repo/build-report/ /var/www/html/storage/edufy-build/
 ENV APP_ENV=production APP_DEBUG=false PHP_OPCACHE_ENABLE=1 AUTORUN_ENABLED=false
 LABEL net.edufy.service="${SERVICE}" \

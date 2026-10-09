@@ -223,3 +223,40 @@ jobs:
             done
           done
           exit $rc
+
+  contracts:
+    runs-on: ubuntu-latest
+    name: Wire contracts (A5.1 — schemas, service.json provides/consumes, ledger marking, doubles × 6 scenarios)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Fetch pinned AzGuard (apps/school for the pilot consumer test)
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Build the tools image (PHP 8.5, pinned base)
+        run: |
+          echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
+          EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml build tools
+
+      - name: Install tools, packages/wire and apps/school (own locks)
+        run: |
+          for d in tools packages/wire apps/school; do
+            docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d $d install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Contract check (unknown/unmarked link, provides/consumes drift, invalid schema or example = failure)
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint php tools tools/bin/contracts check
+
+      - name: Contract check negatives
+        run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/contracts-negatives.sh
+
+      - name: packages/wire unit + HTTP tests
+        run: docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_wire --entrypoint bash tools -c 'cd packages/wire && vendor/bin/phpunit'
+
+      - name: Every owner operation × 6 scenarios through the real client against owner-schema doubles
+        run: docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_doubles --entrypoint php tools tools/bin/contracts doubles
+
+      - name: Pilot consumer adapter (SchoolOrg → government.territories.read) over HTTP
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-contracts --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pilot test module SchoolOrg --suite unit

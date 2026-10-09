@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.provider.unconfigured/v1.schema.json",
+  "title": "moderation.provider.unconfigured",
+  "$comment": "E1 event; payload from Moderation events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.provider.unconfigured"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "held_id",
+        "surface"
+      ],
+      "properties": {
+        "held_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "surface": {
+          "enum": [
+            "tenant_default",
+            "class_community",
+            "school_community",
+            "club",
+            "subject",
+            "school_public",
+            "platform_announcements",
+            "unknown"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.provider.unconfigured",
+      "version": 1,
+      "producer": "moderation",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "held_id": "01920000-0000-7000-8000-000000000001",
+        "surface": "tenant_default"
+      }
+    }
+  ]
+}

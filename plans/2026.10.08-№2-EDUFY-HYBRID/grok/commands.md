@@ -57,6 +57,16 @@ php tools/bin/test module Journal --suite integration   # V3: схема school 
 php tools/bin/test service school --suite component
 ```
 
+## Wire-контракты (после A5.1)
+
+```bash
+php tools/bin/contracts check                       # схемы/примеры, provides/consumes, разметка ledger a5_1, Clients-вызовы
+TEST_RUN_ID=<id> php tools/bin/contracts doubles    # все операции × 6 сценариев через WireClient → DoubleServer (php -S)
+bash tools/tests/contracts-negatives.sh             # 11 negatives
+(cd packages/wire && TEST_RUN_ID=<id> vendor/bin/phpunit)
+php tools/bin/test module SchoolOrg --suite unit    # пилот consumer-adapter → government.territories.read
+```
+
 ## Пример проверки образа (после A2.5)
 
 ```bash

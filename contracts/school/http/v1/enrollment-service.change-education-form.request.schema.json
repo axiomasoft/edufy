@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/enrollment-service.change-education-form.request.schema.json",
+  "title": "school.enrollment_service.change_education_form request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "enrollment_id",
+        "education_form"
+      ],
+      "properties": {
+        "enrollment_id": {
+          "type": "string"
+        },
+        "education_form": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

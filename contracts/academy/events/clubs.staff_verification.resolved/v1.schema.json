@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/academy/events/clubs.staff_verification.resolved/v1.schema.json",
+  "title": "clubs.staff_verification.resolved",
+  "$comment": "E1 event; payload from Clubs events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "clubs.staff_verification.resolved"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "academy"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "club_id",
+        "club_staff_id",
+        "verification_id",
+        "status",
+        "resolution_kind"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "club_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "club_staff_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "verification_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "rejected",
+            "withdrawn"
+          ]
+        },
+        "resolution_kind": {
+          "enum": [
+            "approved",
+            "rejected",
+            "revoked",
+            "withdrawn"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "clubs.staff_verification.resolved",
+      "version": 1,
+      "producer": "academy",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "academy",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "club_id": "01920000-0000-7000-8000-000000000001",
+        "club_staff_id": "01920000-0000-7000-8000-000000000001",
+        "verification_id": "01920000-0000-7000-8000-000000000001",
+        "status": "approved",
+        "resolution_kind": "approved"
+      }
+    }
+  ]
+}

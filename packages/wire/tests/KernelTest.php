@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Edufy\Wire\Tests;
+
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\WireKernel;
+use Edufy\Wire\Server\WireResponse;
+use Edufy\Wire\WireConfigurationError;
+use Edufy\Wire\WireException;
+use InvalidArgumentException;
+use RuntimeException;
+
+final class KernelTest extends WireTestCase
+{
+    private const SECRET = 'k3rnel-test-credential-0123456789abcdef-current';
+
+    private const PREVIOUS = 'k3rnel-test-credential-0123456789abcdef-previous';
+
+    private int $calls = 0;
+
+    /** @var list<string> */
+    private array $reports = [];
+
+    private function kernel(?callable $handler = null, string $bind = 'commerce.reservations.reserve'): WireKernel
+    {
+        $catalog = self::catalog();
+        $creds = new CredentialStore('commerce', [
+            ['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => ['commerce.reservations.reserve', 'commerce.reservations.status', 'commerce.reservations.release']],
+            ['caller' => 'ai', 'sha256' => hash('sha256', self::PREVIOUS), 'slot' => 'previous', 'operations' => ['commerce.reservations.reserve']],
+        ], production: true);
+        $handlers = new HandlerRegistry($catalog, 'commerce');
+        $handlers->bind($bind, $handler ?? function (OperationRequest $r): HandlerResult {
+            $this->calls++;
+
+            return new HandlerResult(['result' => ['reservation_id' => self::uuid(77), 'lease_expires_at' => '2026-10-09T00:10:00Z']], revision: 1);
+        });
+
+        return new WireKernel($catalog, 'commerce', $creds, $handlers, new InMemoryIdempotencyRegistry, function (string $e, array $ctx): void {
+            $this->reports[] = $e.' '.json_encode($ctx);
+        });
+    }
+
+    /** @return array<string, mixed> */
+    private function envelope(int $op = 1, int $amount = 1000): array
+    {
+        return ['operation_id' => self::uuid($op), 'correlation_id' => self::uuid(900), 'causation_id' => null, 'actor_credential' => 'opaque-actor-secret',
+            'scope' => ['type' => 'school', 'owner' => 'commerce', 'id' => self::uuid(5), 'purpose' => 'ai.run'], 'expected_revision' => null, 'reason' => null,
+            'payload' => ['account_ref' => 'acct-1', 'amount' => ['amount' => $amount, 'currency' => 'RUB'], 'purpose' => 'ai.run', 'lease_seconds' => 600]];
+    }
+
+    private function post(WireKernel $k, array $env, string $secret = self::SECRET, string $path = '/internal/v1/reservations/reserve'): WireResponse
+    {
+        return $k->handle('POST', $path, ['authorization' => 'Bearer '.$secret], (string) json_encode($env));
+    }
+
+    public function test_success_replay_and_idempotency_conflict(): void
+    {
+        $k = $this->kernel();
+        $first = $this->post($k, $this->envelope());
+        self::assertSame(200, $first->status);
+        self::assertSame('done', $first->body['status']);
+        $replay = $this->post($k, ['correlation_id' => self::uuid(901), 'actor_credential' => 'another-short-lived'] + $this->envelope());
+        self::assertSame(200, $replay->status);
+        self::assertSame('true', $replay->headers['Edufy-Idempotent-Replay'] ?? null);
+        self::assertSame($first->body, $replay->body);
+        self::assertSame(1, $this->calls, 'replay does not re-run the effect');
+        $conflict = $this->post($k, $this->envelope(1, 2000));
+        self::assertSame([409, 'idempotency_conflict', 'not_applied'], [$conflict->status, $conflict->body['code'], $conflict->body['outcome']]);
+        self::assertSame(1, $this->calls);
+    }
+
+    public function test_previous_rotation_slot_is_accepted_and_unknown_or_short_credentials_are_refused(): void
+    {
+        $k = $this->kernel();
+        self::assertSame(200, $this->post($k, $this->envelope(2), self::PREVIOUS)->status);
+        self::assertSame(401, $this->post($k, $this->envelope(3), 'k3rnel-test-credential-0123456789abcdef-revoked')->status);
+        self::assertSame(401, $this->post($k, $this->envelope(3), 'short')->status);
+        self::assertSame(401, $k->handle('POST', '/internal/v1/reservations/reserve', [], (string) json_encode($this->envelope(3)))->status);
+    }
+
+    public function test_allowlist_unknown_path_invalid_input_and_unbound_operation(): void
+    {
+        $k = $this->kernel();
+        self::assertSame(403, $this->post($k, $this->envelope(4), self::PREVIOUS, '/internal/v1/reservations/status')->status, 'previous slot only allows reserve');
+        self::assertSame(404, $this->post($k, $this->envelope(4), self::SECRET, '/internal/v1/Billing/CreditLedger')->status, 'no RPC by class/method');
+        self::assertSame(404, $k->handle('GET', '/internal/v1/reservations/reserve', ['authorization' => 'Bearer '.self::SECRET], '')->status);
+        $bad = $this->envelope(5);
+        $bad['payload']['amount']['amount'] = '10.50';
+        $r = $this->post($k, $bad);
+        self::assertSame([422, 'invalid', 'not_applied'], [$r->status, $r->body['code'], $r->body['outcome']]);
+        self::assertStringNotContainsString('10.50', $r->json());
+        self::assertStringNotContainsString('opaque-actor-secret', $r->json());
+        $unbound = $this->post($k, ['payload' => ['reservation_id' => self::uuid(6)]] + $this->envelope(6), self::SECRET, '/internal/v1/reservations/release');
+        self::assertSame([501, 'not_implemented'], [$unbound->status, $unbound->body['code']]);
+        self::assertSame(422, $k->handle('POST', '/internal/v1/reservations/reserve', ['authorization' => 'Bearer '.self::SECRET], '{not json')->status);
+    }
+
+    public function test_handler_errors_map_to_catalogued_codes_and_unknown_outcome(): void
+    {
+        $k = $this->kernel(static fn (): HandlerResult => throw new WireException(ErrorCode::StaleRevision, [['pointer' => '/expected_revision', 'reason' => 'stale']]));
+        $r = $this->post($k, $this->envelope(7));
+        self::assertSame([409, 'stale_revision', 'not_applied', false], [$r->status, $r->body['code'], $r->body['outcome'], $r->body['retryable']]);
+
+        $k = $this->kernel(static fn (): HandlerResult => throw new RuntimeException('SQLSTATE secret detail'));
+        $r = $this->post($k, $this->envelope(8));
+        self::assertSame([503, 'unavailable', 'unknown', true], [$r->status, $r->body['code'], $r->body['outcome'], $r->body['retryable']]);
+        self::assertStringNotContainsString('SQLSTATE', $r->json());
+        self::assertStringNotContainsString('opaque-actor-secret', implode("\n", $this->reports));
+
+        $k = $this->kernel(static fn (): HandlerResult => new HandlerResult(['result' => ['reservation_id' => 'not-a-uuid']]));
+        $r = $this->post($k, $this->envelope(9));
+        self::assertSame([503, 'unknown'], [$r->status, $r->body['outcome']], 'owner cannot answer outside its own response schema');
+    }
+
+    public function test_handlers_can_only_be_bound_to_declared_operations(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        (new HandlerRegistry(self::catalog(), 'commerce'))->bind('commerce.Billing\\CreditLedger::append', static fn () => null);
+    }
+
+    public function test_credential_store_refuses_plaintext_and_testing_entries_in_production(): void
+    {
+        try {
+            new CredentialStore('commerce', [['caller' => 'ai', 'sha256' => self::SECRET, 'operations' => []]], production: false);
+            self::fail('plaintext accepted');
+        } catch (WireConfigurationError $e) {
+            self::assertStringNotContainsString(self::SECRET, $e->getMessage());
+        }
+        $this->expectException(WireConfigurationError::class);
+        new CredentialStore('commerce', [['caller' => 'ai', 'sha256' => hash('sha256', self::SECRET), 'operations' => [], 'testing' => true]], production: true);
+    }
+}

@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A5.1",
+  "step": "grok_A5.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -15,7 +15,7 @@
     "A2": "ready_for_review",
     "A3": "ready_for_review",
     "A4": "ready_for_review",
-    "A5": "planned",
+    "A5": "in_progress",
     "B1": "planned",
     "B2": "planned",
     "B3": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A5.1",
+  "next_iteration": "A5.2",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -92,7 +92,11 @@
     "db_tool": "tools/bin/db (provision/migrate/catalog/verify)",
     "db_roles": "per schema owner NOLOGIN / migrator / maintenance / runtime LOGIN (tools/bin/db)",
     "privilege_matrix": "824 checks, 0 miss",
-    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component, ledger); legacy tests: 451 files, moved 12, pending 410, replaced_by 10, obsolete 19"
+    "test_runner": "tools/bin/test (module unit|application|integration, service boot|component, ledger); legacy tests: 451 files, moved 12, pending 410, replaced_by 10, obsolete 19",
+    "contracts": "contracts/: 215 http ops (draft) + 43 event schemas over 14 owners; tools/bin/contracts check|doubles (CI job contracts)",
+    "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
+    "wire_endpoints_bound": 0,
+    "wire_consumer_adapters": 1
   },
   "evidence": [
     "grok/cleanup.json"
@@ -264,11 +268,20 @@
     "A4.2": {
       "status": "ready_for_review",
       "base": "71a1ab0074b346562b5cbf795a53da8a8c373501",
-      "head": null,
+      "head": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
       "review_gate": false,
       "commit_subject": "feat(hybrid): A4.2 independent module runs, run trace, same-service FK migration placement",
       "result": "grok/results/A4.2.json",
       "summary": "FK migrations moved inside school (A4.1-3) + W9 rule; AssertsRunIsolation + Journal/Government isolation tests; run trace; module-independence 42/42; batch 19 passed/0 failed/44 no-tests; db-clean-install 36/36"
+    },
+    "A5.1": {
+      "status": "ready_for_review",
+      "base": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
+      "head": null,
+      "review_gate": false,
+      "commit_subject": "feat(hybrid): A5.1 contracts, packages/wire, doubles, full link marking",
+      "result": "grok/results/A5.1.json",
+      "summary": "contracts 215 ops/43 events over 14 owners; packages/wire (client, kernel, idempotency, validator, doubles); contracts check 0 errors, doubles 215×6 = 1582 calls 0 errors, negatives 11/11, wire phpunit 13/819; ledger a5_1 marks all 5764 links (blocked 122); pilot SchoolOrg→government.territories.read 7/7"
     }
   },
   "wave_A_review": {
@@ -282,6 +295,7 @@
     "a3_1_status": "ready_for_review",
     "a3_2_status": "ready_for_review",
     "a4_1_status": "ready_for_review",
-    "a4_2_status": "ready_for_review"
+    "a4_2_status": "ready_for_review",
+    "a5_1_status": "ready_for_review"
   }
 }

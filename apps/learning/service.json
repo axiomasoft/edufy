@@ -16,7 +16,9 @@
     "console": {}
   },
   "provides": {
-    "http": [],
+    "http": [
+      "learning.capabilities.discover"
+    ],
     "events": []
   },
   "consumes": {

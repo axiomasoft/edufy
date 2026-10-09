@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/events/contingent.staff_verification.resolved/v1.schema.json",
+  "title": "contingent.staff_verification.resolved",
+  "$comment": "E1 event; payload from Contingent events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "contingent.staff_verification.resolved"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "school"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "school_staff_id",
+        "verification_id",
+        "status"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_staff_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "verification_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "rejected",
+            "withdrawn"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "contingent.staff_verification.resolved",
+      "version": 1,
+      "producer": "school",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "school",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "school_staff_id": "01920000-0000-7000-8000-000000000001",
+        "verification_id": "01920000-0000-7000-8000-000000000001",
+        "status": "approved"
+      }
+    }
+  ]
+}

@@ -149,6 +149,13 @@ exit 0; destroy B → exit 0. Это доказывает изоляцию дв�
 > таблицы своих объявленных зависимостей (`tools/bin/workspace check` W9): FK к таблице соседа ставит модуль, который
 > видит обе таблицы. Доказательство независимости — `tools/tests/module-independence.sh` (Journal и Government
 > параллельно, два запуска Journal, negatives). Тест-хелпер `Edufy\Testing\AssertsRunIsolation`.
+>
+> **A5.1 (wire):** consumer-тест межсервисного порта идёт через настоящий HTTP adapter модуля
+> (`Infrastructure/Clients/<Owner>/`) → `Edufy\Wire\Client\WireClient` → `Edufy\Wire\Testing\DoubleServer` (php -S,
+> `ContractDouble` = настоящий `WireKernel` владельца со схемами `contracts/<owner>`): шесть сценариев success, reject,
+> unavailable, timeout, stale, duplicate. Double не может «пропустить» обмен вне схемы владельца (422/503). Все операции
+> владельцев × 6 сценариев — `php tools/bin/contracts doubles`; разметка ledger/`service.json` — `php tools/bin/contracts check`
+> (+ `tools/tests/contracts-negatives.sh`). Пилот: `modules/school/SchoolOrg/tests/Unit/Clients/Government/HttpTerritoryReaderTest.php`.
 
 После `make test-env-create TEST_RUN_ID=<id>` используйте
 `TEST_RUN_ID=<id> make test-module MODULE=<Name>`. Имя принимается только из

@@ -1,0 +1,314 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/contracts check [--out=<file>]
+ * tools/bin/contracts doubles [--owner=<s>] [--out=<file>]
+ *
+ * A5.1 wire-contract gate (grok/wire.md, 01-A.md A5.1):
+ *  check   — contracts/_shared + every contracts/<owner>/http/v1/operations.json and events schema compile (JSON Schema 2020-12,
+ *            opis), ids/paths/files/examples are consistent; apps/<s>/service.json provides == owner contract, consumes ⊆ owners'
+ *            provides; EVERY cross-service ledger link (code-links without test_fixture, data-links, A3.2 synthetic) is marked in
+ *            hybrid-progress runtime_links.a5_1 with kind api|event|K1|K2|removed|blocked and existing contract ids; every
+ *            consumer CapabilityUnavailable operation and every Infrastructure/Clients call names a declared contract op.
+ *            An unknown/unmarked link is an error.
+ *  doubles — every owner operation × 6 scenarios (success, reject, unavailable, timeout, stale, duplicate) through the real
+ *            Edufy\Wire client over HTTP against a ContractDouble (php -S) that validates against the owner schema.
+ * Exit: 0 ok, 1 findings, 64 usage. Runs in the tools container (PHP 8.5) or CI; needs composer -d tools install.
+ */
+
+namespace EdufyTools;
+
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Contracts\SchemaValidator;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Outcome;
+use Edufy\Wire\Testing\DoubleServer;
+
+require __DIR__.'/lib/workspace.php';
+require __DIR__.'/lib/wire-autoload.php';
+
+[$args, $opts] = parseArgs($argv);
+$cmd = $args[0] ?? '';
+if (! in_array($cmd, ['check', 'doubles'], true) || count($args) !== 1) {
+    fwrite(STDERR, "Usage: tools/bin/contracts check|doubles [--owner=<s>] [--out=<file>]\n");
+    exit(64);
+}
+$root = root();
+$contracts = $root.'/contracts';
+const KINDS = ['api', 'event', 'K1', 'K2', 'removed', 'blocked'];
+
+$errors = [];
+$err = static function (string $m) use (&$errors): void {
+    $errors[] = $m;
+};
+$catalog = new ContractCatalog($contracts);
+$validator = $catalog->validator();
+$report = ['command' => $cmd];
+
+if ($cmd === 'check') {
+    $services = services();
+    // 1. shared + owners
+    foreach (['command', 'success', 'error', 'event', 'scope', 'money'] as $s) {
+        is_file("{$contracts}/_shared/{$s}.schema.json") || $err("_shared/{$s}.schema.json missing");
+    }
+    $errorsDoc = readJson("{$contracts}/_shared/errors.json");
+    $codes = array_column($errorsDoc['errors'], 'code');
+    sort($codes);
+    $enum = array_map(static fn (ErrorCode $c): string => $c->value, ErrorCode::cases());
+    sort($enum);
+    $codes === $enum || $err('_shared/errors.json codes differ from Edufy\\Wire\\ErrorCode');
+    foreach (glob("{$contracts}/*", GLOB_ONLYDIR) ?: [] as $dir) {
+        $o = basename($dir);
+        if ($o !== '_shared' && ! isset($services[$o])) {
+            $err("contracts/{$o}: not a service");
+        }
+    }
+    $opsByOwner = [];
+    $opCount = 0;
+    foreach ($catalog->owners() as $owner) {
+        $raw = readJson("{$contracts}/{$owner}/http/v1/operations.json");
+        $paths = [];
+        $files = [];
+        try {
+            $ops = $catalog->operations($owner);
+        } catch (\Throwable $e) {
+            $err("{$owner}: ".$e->getMessage());
+
+            continue;
+        }
+        count($ops) === count($raw['operations']) || $err("{$owner}: duplicate operation ids");
+        foreach ($raw['operations'] as $i => $o) {
+            $id = (string) $o['id'];
+            $op = $ops[$id];
+            $opCount++;
+            preg_match('#^/internal/v1/[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$#D', $op->path) === 1 || $err("{$id}: path {$op->path} outside /internal/v1/<resource>/<operation>");
+            isset($paths[$op->path]) && $err("{$id}: duplicate path {$op->path}");
+            $paths[$op->path] = true;
+            $op->method === 'POST' || $err("{$id}: method must be POST (envelope carries actor credential/scope)");
+            in_array($op->kind, ['query', 'command'], true) || $err("{$id}: kind");
+            in_array($op->timeoutClass, ['default', 'sensitive'], true) || $err("{$id}: timeout_class");
+            in_array($op->retentionDays, [7, 30], true) || $err("{$id}: idempotency_retention_days must be 7 or 30");
+            preg_match('/^[BC]\d\.\d$/D', $op->implementedIn) === 1 || $err("{$id}: implemented_in must name a B/C iteration");
+            ($o['idempotent'] ?? null) === true || $err("{$id}: idempotent must be true");
+            foreach ([$o['request'], ...array_values(array_filter($o['responses'], static fn ($k): bool => $k !== 'error', ARRAY_FILTER_USE_KEY))] as $f) {
+                $path = "{$contracts}/{$owner}/http/v1/{$f}";
+                if (! is_file($path)) {
+                    $err("{$id}: missing {$f}");
+
+                    continue;
+                }
+                $files[$f] = true;
+                $schema = readJson($path);
+                ($schema['$id'] ?? null) === SchemaValidator::BASE."{$owner}/http/v1/{$f}" || $err("{$f}: \$id mismatch");
+                ($schema['$schema'] ?? null) === 'https://json-schema.org/draft/2020-12/schema' || $err("{$f}: not draft 2020-12");
+                str_contains((string) json_encode($schema), '\\\\') && $err("{$f}: PHP class names / backslashes are not allowed in wire schemas");
+            }
+            ($o['responses']['error'] ?? null) === '../../../_shared/error.schema.json' || $err("{$id}: error response must be _shared/error.schema.json");
+            try {
+                $validator->validate($op->examples['request'] ?? null, $op->requestSchemaId) === [] || $err("{$id}: request example invalid");
+                $validator->validate($op->examples['response'] ?? null, $op->responseSchemaId) === [] || $err("{$id}: response example invalid");
+            } catch (\Throwable $e) {
+                $err("{$id}: schema does not compile: ".$e->getMessage());
+            }
+        }
+        foreach (glob("{$contracts}/{$owner}/http/v1/*.schema.json") ?: [] as $f) {
+            isset($files[basename($f)]) || $err("{$owner}: orphan schema ".basename($f));
+        }
+        $opsByOwner[$owner] = array_keys($ops);
+    }
+    // 2. events
+    $eventsByOwner = [];
+    $eventCount = 0;
+    foreach (glob("{$contracts}/*/events/*/v*.schema.json") ?: [] as $file) {
+        $rel = substr($file, strlen($contracts) + 1);
+        [$owner, , $name] = explode('/', $rel);
+        $schema = json_decode((string) file_get_contents($file), false);
+        $eventCount++;
+        ($schema->{'$id'} ?? null) === SchemaValidator::BASE.$rel || $err("{$rel}: \$id mismatch");
+        ($schema->properties->name->const ?? null) === $name || $err("{$rel}: name const");
+        ($schema->properties->producer->const ?? null) === $owner || $err("{$rel}: producer const");
+        foreach ($schema->examples ?? [] as $ex) {
+            $validator->validate($ex, $schema->{'$id'}) === [] || $err("{$rel}: example invalid");
+        }
+        ($schema->examples ?? []) !== [] || $err("{$rel}: needs an example");
+        $eventsByOwner[$owner][] = $name;
+    }
+    // 3. service.json
+    foreach ($services as $s => $svc) {
+        $prov = $svc['provides']['http'] ?? null;
+        $mine = $opsByOwner[$s] ?? [];
+        sort($mine);
+        $prov === $mine || $err("apps/{$s}/service.json provides.http differs from contracts/{$s}/http/v1/operations.json");
+        $pe = $eventsByOwner[$s] ?? [];
+        sort($pe);
+        ($svc['provides']['events'] ?? null) === array_values(array_unique($pe)) || $err("apps/{$s}/service.json provides.events differs from contracts/{$s}/events");
+        foreach ($svc['consumes']['http'] ?? [] as $c) {
+            $o = explode('.', $c)[0];
+            $o === $s && $err("apps/{$s}: consumes its own op {$c}");
+            in_array($c, $services[$o]['provides']['http'] ?? [], true) || $err("apps/{$s}: consumes {$c} which {$o} does not provide");
+        }
+        foreach ($svc['consumes']['events'] ?? [] as $e) {
+            $found = false;
+            foreach ($eventsByOwner as $o => $names) {
+                $found = $found || ($o !== $s && in_array($e, $names, true));
+            }
+            $found || $err("apps/{$s}: consumes event {$e} that no other owner publishes");
+        }
+    }
+    // 4. ledger
+    $hp = readJson($root.'/architecture/ledger/hybrid-progress.json')['runtime_links']['a5_1'] ?? null;
+    if ($hp === null) {
+        $err('hybrid-progress runtime_links.a5_1 missing');
+        $hp = ['links' => [], 'ports' => ['by_operation' => []]];
+    }
+    $marked = [];
+    foreach ($hp['links'] as $l) {
+        $marked[$l['id']] = $l;
+        in_array($l['kind'], KINDS, true) || $err("ledger {$l['id']}: kind {$l['kind']}");
+        if ($l['kind'] === 'api') {
+            $caller = ($l['direction'] ?? null) === 'producer_calls_notifications' ? $l['owner_service'] : $l['consumer_service'];
+            foreach ($l['contract'] ?? [] as $c) {
+                $o = explode('.', $c)[0];
+                in_array($c, $opsByOwner[$o] ?? [], true) || $err("ledger {$l['id']}: unknown contract op {$c}");
+                isset($services[$caller]) && ! in_array($c, $services[$caller]['consumes']['http'] ?? [], true) && $err("ledger {$l['id']}: {$c} not in apps/{$caller} consumes");
+            }
+            ($l['contract'] ?? []) !== [] || $err("ledger {$l['id']}: api without contract");
+            preg_match('/^[BC]\d\.\d$/D', (string) $l['iteration']) === 1 || $err("ledger {$l['id']}: api without B/C iteration");
+        }
+        if ($l['kind'] === 'event') {
+            foreach ($l['contract'] ?? [] as $c) {
+                is_file($root.'/'.$c) || $err("ledger {$l['id']}: missing event contract {$c}");
+            }
+        }
+        if (in_array($l['kind'], ['blocked', 'K1', 'K2'], true) && ($l['iteration'] ?? null) === null && $l['kind'] !== 'blocked') {
+            $err("ledger {$l['id']}: {$l['kind']} without iteration");
+        }
+    }
+    $expected = [];
+    $code = readJson($root.'/architecture/ledger/code-links.json')['links'];
+    foreach ($code as $l) {
+        if ($l['consumer_service'] !== $l['owner_service'] && ($l['execution_context'] ?? null) !== 'test_fixture') {
+            $expected[$l['id']] = true;
+        }
+    }
+    foreach (readJson($root.'/architecture/ledger/data-links.json')['links'] as $l) {
+        if ($l['consumer_service'] !== $l['owner_service']) {
+            $expected[$l['id']] = true;
+        }
+    }
+    $unmarked = array_diff_key($expected, $marked);
+    foreach (array_slice(array_keys($unmarked), 0, 20) as $id) {
+        $err("ledger link {$id} is not marked in a5_1");
+    }
+    count($unmarked) > 20 && $err('... '.(count($unmarked) - 20).' more unmarked ledger links');
+    // 5. ports: every consumer Unavailable op is marked, client calls are declared
+    $ports = $hp['ports']['by_operation'] ?? [];
+    $portCount = 0;
+    foreach (glob($root.'/modules/*/*/src/Infrastructure/Unavailable/*.php') ?: [] as $file) {
+        $svc = explode('/', substr($file, strlen($root) + 1))[1];
+        preg_match_all("/new CapabilityUnavailable\\('([^']+)', '([a-z_]+)', '([^']+)'\\)/", (string) file_get_contents($file), $m, PREG_SET_ORDER);
+        foreach ($m as [, $op, $owner]) {
+            if ($owner === $svc) {
+                continue;
+            }
+            $portCount++;
+            $p = $ports[$op] ?? null;
+            if ($p === null) {
+                $err("unmarked consumer port {$op} (".substr($file, strlen($root) + 1).')');
+            } elseif (isset($p['contract']) && ! in_array($p['contract'], $services[$svc]['consumes']['http'] ?? [], true)) {
+                $err("port {$op}: {$p['contract']} not in apps/{$svc} consumes");
+            }
+        }
+    }
+    $clientCalls = 0;
+    foreach (glob($root.'/modules/*/*/src/Infrastructure/Clients/*/*.php') ?: [] as $file) {
+        $rel = substr($file, strlen($root) + 1);
+        $svc = explode('/', $rel)[1];
+        $ownerDir = strtolower(basename(dirname($file)));
+        preg_match_all("/'((?:".implode('|', array_keys($services)).")\\.[a-z0-9_]+\\.[a-z0-9_]+)'/", (string) file_get_contents($file), $m);
+        foreach (array_unique($m[1]) as $op) {
+            $clientCalls++;
+            explode('.', $op)[0] === $ownerDir || $err("{$rel}: calls {$op} from the Clients/".basename(dirname($file)).' directory of another owner');
+            in_array($op, $services[$svc]['consumes']['http'] ?? [], true) || $err("{$rel}: calls {$op} which apps/{$svc} does not declare in consumes");
+        }
+    }
+    $report += ['operations' => $opCount, 'owners' => count($opsByOwner), 'events' => $eventCount, 'ledger_links' => count($expected),
+        'ledger_marked' => count($marked), 'unmarked' => count($unmarked), 'consumer_port_operations' => $portCount, 'client_calls' => $clientCalls,
+        'kinds' => array_count_values(array_column($hp['links'], 'kind'))];
+}
+
+if ($cmd === 'doubles') {
+    $run = getenv('TEST_RUN_ID') ?: 'contracts_'.bin2hex(random_bytes(3));
+    $owners = isset($opts['owner']) ? [(string) $opts['owner']] : $catalog->owners();
+    $fast = ['default' => 0.4, 'sensitive' => 0.4];   // timeout scenario only (double sleeps 900ms)
+    $scenarios = array_fill_keys(['success', 'reject', 'unavailable', 'timeout', 'stale', 'duplicate'], 0);
+    $calls = 0;
+    foreach ($owners as $owner) {
+        $server = (new DoubleServer($contracts, $owner, 'contracts_probe', sys_get_temp_dir()."/edufy-contracts-{$run}/{$owner}", __DIR__.'/lib/wire-autoload.php'))->start();
+        try {
+            $client = new WireClient($catalog, $server->endpoint());
+            $impatient = new WireClient($catalog, $server->endpoint(), $fast);
+            $n = 0;
+            foreach ($catalog->operations($owner) as $op) {
+                $req = json_decode((string) json_encode($op->examples['request']), true);
+                $payload = (array) $op->examples['request']->payload; // keep nested JSON objects as objects
+                $ctx = static fn (int $k, ?array $scope = null): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), $scope ?? $req['scope'], null);
+                $expect = static function (bool $cond, string $scenario) use ($op, $err): void {
+                    $cond || $err("{$op->id}: scenario {$scenario} mismatch");
+                };
+                $server->plan([$op->id => ['scenario' => 'success']]);
+                $r = $client->call($op->id, $payload, $ctx(1));
+                $expect($r->ok() && $r->httpStatus === $op->successStatus && $r->status === ($op->examples['response']->status ?? 'done'), 'success');
+                $server->plan([$op->id => ['scenario' => 'reject']]);
+                $r = $client->call($op->id, $payload, $ctx(2));
+                $expect($r->error === ErrorCode::Invalid && $r->outcome === Outcome::NotApplied && ! $r->retryable, 'reject');
+                $server->plan([$op->id => ['scenario' => 'unavailable']]);
+                $r = $client->call($op->id, $payload, $ctx(3));
+                $expect($r->error === ErrorCode::Unavailable && $r->outcome === Outcome::NotApplied && $r->retryable, 'unavailable');
+                $server->plan([$op->id => ['scenario' => 'stale']]);
+                $r = $client->call($op->id, $payload, $ctx(4));
+                $expect($r->error === ErrorCode::StaleRevision && $r->httpStatus === 409, 'stale');
+                $server->plan([$op->id => ['scenario' => 'timeout', 'delay_ms' => 900]]);
+                $r = $impatient->call($op->id, $payload, $ctx(5));
+                $expect($r->error === ErrorCode::Timeout && $r->outcome === Outcome::Unknown && $r->mustReconcile(), 'timeout');
+                $server->plan([$op->id => ['scenario' => 'duplicate']]);
+                $c = $ctx(6);
+                $a = $client->call($op->id, $payload, $c);
+                $b = $client->call($op->id, $payload, $c);
+                if ($op->isCommand()) {
+                    $other = new CallContext($c->operationId, CallContext::uuid(), ['purpose' => 'probe.changed'] + $c->scope);
+                    $x = $client->call($op->id, $payload, $other);
+                    $expect($a->ok() && $b->ok() && $b->replayed && $a->data == $b->data && $x->error === ErrorCode::IdempotencyConflict, 'duplicate');
+                } else {
+                    $expect($a->ok() && $b->ok() && ! $b->replayed && $a->data == $b->data, 'duplicate');
+                }
+                $calls += 8 + ($op->isCommand() ? 1 : 0) - 1;
+                foreach ($scenarios as $k => $_) {
+                    $scenarios[$k]++;
+                }
+                $n++;
+            }
+            $report['owners'][$owner] = $n;
+        } finally {
+            $server->stop();
+        }
+    }
+    $report += ['scenarios' => $scenarios, 'http_calls' => $calls];
+}
+
+$report['errors'] = count($errors);
+$report['findings'] = array_slice($errors, 0, 200);
+if (isset($opts['out'])) {
+    writeJson((string) $opts['out'], $report, 1);
+}
+foreach (array_slice($errors, 0, 50) as $e) {
+    fwrite(STDERR, "contracts: {$e}\n");
+}
+unset($report['findings']);
+echo json_encode($report, JSON_UNESCAPED_SLASHES)."\n";
+exit($errors === [] ? 0 : 1);

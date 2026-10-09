@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/government/events/gov.vetting_notification.requested/v1.schema.json",
+  "title": "gov.vetting_notification.requested",
+  "$comment": "E1 event; payload from Government events-registry (A5.1); transport/outbox in B1.1, consumer in B5.1.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "gov.vetting_notification.requested"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "government"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "user_id",
+        "ministry_id",
+        "verification_id",
+        "status"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ministry_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "verification_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "enum": [
+            "submitted",
+            "prescreen",
+            "prescreen_hold",
+            "in_review",
+            "changes_requested",
+            "approved",
+            "rejected",
+            "withdrawn",
+            "appointed",
+            "revoked",
+            "expired"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "gov.vetting_notification.requested",
+      "version": 1,
+      "producer": "government",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "government",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "user_id": "01920000-0000-7000-8000-000000000001",
+        "ministry_id": "01920000-0000-7000-8000-000000000001",
+        "verification_id": "01920000-0000-7000-8000-000000000001",
+        "status": "submitted"
+      }
+    }
+  ]
+}

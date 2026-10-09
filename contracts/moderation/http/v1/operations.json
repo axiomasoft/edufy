@@ -1,0 +1,625 @@
+{
+  "$comment": "Owner-controlled wire contract (A5.1, grok/wire.md). status=draft: shape derived from the existing consumer ports/DTOs or the minimal catalog; exact semantics and the producer endpoint land in implemented_in.",
+  "owner": "moderation",
+  "version": "v1",
+  "operations": [
+    {
+      "id": "moderation.active_complaint_reader.is_active",
+      "method": "POST",
+      "path": "/internal/v1/active-complaint-reader/is-active",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "active-complaint-reader.is-active.request.schema.json",
+      "responses": {
+        "200": "active-complaint-reader.is-active.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader",
+          "method": "isActive",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationActiveComplaintReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "active_complaint_reader.is_active"
+          },
+          "reason": null,
+          "payload": {
+            "report_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.held_message_reports.open",
+      "method": "POST",
+      "path": "/internal/v1/held-message-reports/open",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "held-message-reports.open.request.schema.json",
+      "responses": {
+        "200": "held-message-reports.open.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Moderation\\HeldMessageReports",
+          "method": "open",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationHeldMessageReports"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "held_message_reports.open"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "sender_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "example"
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.held_prescreen_queue.enqueue",
+      "method": "POST",
+      "path": "/internal/v1/held-prescreen-queue/enqueue",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "held-prescreen-queue.enqueue.request.schema.json",
+      "responses": {
+        "200": "held-prescreen-queue.enqueue.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "content",
+          "consumer_module": "ContentStudio",
+          "port": "ContentStudio\\Application\\Ports\\Moderation\\HeldPrescreenQueue",
+          "method": "enqueue",
+          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\ModerationHeldPrescreenQueue"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "held_prescreen_queue.enqueue"
+          },
+          "reason": null,
+          "payload": {
+            "request": []
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.listing_report_status.has_confirmed_violation",
+      "method": "POST",
+      "path": "/internal/v1/listing-report-status/has-confirmed-violation",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "listing-report-status.has-confirmed-violation.request.schema.json",
+      "responses": {
+        "200": "listing-report-status.has-confirmed-violation.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
+          "method": "hasConfirmedViolation",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\ModerationListingReportStatus"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "listing_report_status.has_confirmed_violation"
+          },
+          "reason": null,
+          "payload": {
+            "listing_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.listing_report_status.has_open_report",
+      "method": "POST",
+      "path": "/internal/v1/listing-report-status/has-open-report",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "listing-report-status.has-open-report.request.schema.json",
+      "responses": {
+        "200": "listing-report-status.has-open-report.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
+          "method": "hasOpenReport",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\ModerationListingReportStatus"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "listing_report_status.has_open_report"
+          },
+          "reason": null,
+          "payload": {
+            "listing_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.prescreen.request",
+      "method": "POST",
+      "path": "/internal/v1/prescreen/request",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "prescreen.request.request.schema.json",
+      "responses": {
+        "202": "prescreen.request.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog+consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate",
+          "method": "screen",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationPrescreenGate"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "prescreen.request"
+          },
+          "reason": null,
+          "payload": {
+            "request": []
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "pending",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.prescreen.status",
+      "method": "POST",
+      "path": "/internal/v1/prescreen/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "prescreen.status.request.schema.json",
+      "responses": {
+        "200": "prescreen.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "prescreen.status"
+          },
+          "reason": null,
+          "payload": {
+            "prescreen_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "prescreen_id": "01920000-0000-7000-8000-000000000001",
+              "verdict": "pending",
+              "policy_revision": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.prescreen_gate.resolve_held",
+      "method": "POST",
+      "path": "/internal/v1/prescreen-gate/resolve-held",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "prescreen-gate.resolve-held.request.schema.json",
+      "responses": {
+        "200": "prescreen-gate.resolve-held.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "community",
+          "consumer_module": "Messenger",
+          "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate",
+          "method": "resolveHeld",
+          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationPrescreenGate"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "prescreen_gate.resolve_held"
+          },
+          "reason": null,
+          "payload": {
+            "resolution": []
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.reports.submit",
+      "method": "POST",
+      "path": "/internal/v1/reports/submit",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "reports.submit.request.schema.json",
+      "responses": {
+        "200": "reports.submit.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "reports.submit"
+          },
+          "reason": null,
+          "payload": {
+            "subject_type": "example",
+            "subject_id": "01920000-0000-7000-8000-000000000001",
+            "content_hash": "example",
+            "reason_code": "example"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "report_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.school_moderation_analytics_reader.open_report_count",
+      "method": "POST",
+      "path": "/internal/v1/school-moderation-analytics-reader/open-report-count",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-moderation-analytics-reader.open-report-count.request.schema.json",
+      "responses": {
+        "200": "school-moderation-analytics-reader.open-report-count.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "school",
+          "consumer_module": "Analytics",
+          "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader",
+          "method": "openReportCount",
+          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\ModerationSchoolModerationAnalyticsReader"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "school_moderation_analytics_reader.open_report_count"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.teaching_sanction_lookup.has_blocking_sanction",
+      "method": "POST",
+      "path": "/internal/v1/teaching-sanction-lookup/has-blocking-sanction",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "teaching-sanction-lookup.has-blocking-sanction.request.schema.json",
+      "responses": {
+        "200": "teaching-sanction-lookup.has-blocking-sanction.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "consumer_port",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [
+        {
+          "consumer_service": "commerce",
+          "consumer_module": "Marketplace",
+          "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup",
+          "method": "hasBlockingSanction",
+          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\ModerationTeachingSanctionLookup"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "teaching_sanction_lookup.has_blocking_sanction"
+          },
+          "reason": null,
+          "payload": {
+            "user_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": true
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.verdicts.revoke",
+      "method": "POST",
+      "path": "/internal/v1/verdicts/revoke",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "verdicts.revoke.request.schema.json",
+      "responses": {
+        "200": "verdicts.revoke.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "C5.1",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "verdicts.revoke"
+          },
+          "reason": null,
+          "payload": {
+            "verdict_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "revision": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

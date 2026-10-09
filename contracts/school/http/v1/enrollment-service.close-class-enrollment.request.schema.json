@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/enrollment-service.close-class-enrollment.request.schema.json",
+  "title": "school.enrollment_service.close_class_enrollment request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "class_enrollment_id",
+        "left_at",
+        "left_reason"
+      ],
+      "properties": {
+        "class_enrollment_id": {
+          "type": "string"
+        },
+        "left_at": {
+          "type": "string"
+        },
+        "left_reason": {
+          "type": "string"
+        },
+        "exit_order_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

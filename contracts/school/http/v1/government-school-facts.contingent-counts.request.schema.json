@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/government-school-facts.contingent-counts.request.schema.json",
+  "title": "school.government_school_facts.contingent_counts request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "snapshot_date",
+        "year_start"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string"
+        },
+        "snapshot_date": {
+          "type": "string"
+        },
+        "year_start": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

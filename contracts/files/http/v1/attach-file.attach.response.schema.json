@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/attach-file.attach.response.schema.json",
+  "title": "files.attach_file.attach response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "title": "FileData",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "school_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uploaded_by": {
+              "type": "string"
+            },
+            "disk": {
+              "type": "string"
+            },
+            "storage_key": {
+              "type": "string"
+            },
+            "original_name": {
+              "type": "string"
+            },
+            "mime": {
+              "type": "string"
+            },
+            "size_bytes": {
+              "type": "integer"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video",
+                "audio",
+                "document",
+                "other"
+              ],
+              "title": "AttachmentKind"
+            },
+            "scan_status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "clean",
+                "infected",
+                "skipped"
+              ],
+              "title": "ScanStatus"
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "private",
+                "participants",
+                "school",
+                "public"
+              ],
+              "title": "FileVisibility"
+            },
+            "attachable_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attachable_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "expires_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "retention_hold_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "retention_hold_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "school_id",
+            "uploaded_by",
+            "disk",
+            "storage_key",
+            "original_name",
+            "mime",
+            "size_bytes",
+            "kind",
+            "scan_status",
+            "visibility",
+            "attachable_type",
+            "attachable_id",
+            "expires_at",
+            "retention_hold_until",
+            "retention_hold_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
