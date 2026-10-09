@@ -29,7 +29,7 @@ def rejected(name, action):
 class PreflightControls(unittest.TestCase):
     def test_exact_context_rejects_extra_corrupt_and_link(self):
         build.context(prepare=True)
-        context = build.SCRATCH / 'build-context'
+        context = build.FRONTEND_CONTEXT
         extra = context / 'inputs/owner.php'
         extra.write_bytes(b'inert owner-source contamination fixture')
         try:
@@ -299,7 +299,8 @@ class AcquisitionControls(unittest.TestCase):
             rejected('unbound-live-cache-output', lambda: build.verify_consumed_cache(consumed, metadata, 'control-cache-output'))
 
     def test_10_real_signed_acquisition_cannot_compile_without_consumption(self):
-        self.assertFalse((build.SCRATCH / 'offline-cache-probe').exists())
+        missing_probe = self.fixtures / 'absent-import-proof'
+        self.assertFalse(missing_probe.exists())
         command = build.command
         compile_calls = []
         def compile_sentinel(label, argv, **kwargs):
@@ -307,7 +308,7 @@ class AcquisitionControls(unittest.TestCase):
                 compile_calls.append(argv)
                 raise AssertionError('compile command reached')
             return command(label, argv, **kwargs)
-        with mock.patch.object(build, 'command', side_effect=compile_sentinel):
+        with mock.patch.object(build, 'command', side_effect=compile_sentinel), mock.patch.object(build, 'FRONTEND_PROBE', missing_probe):
             rejected('genuine-signed-acquisition-missing-consumption',
                      lambda: build.build('control-real-no-cache-proof-' + self.fixtures.name, 'cli-candidate', 'none'))
         self.assertEqual([], compile_calls)
@@ -327,6 +328,127 @@ class AcquisitionControls(unittest.TestCase):
             with mock.patch.object(build, 'ENV', dict(build.ENV, BUILDX_CONFIG=str(fixture))), mock.patch.object(build, 'command') as sentinel:
                 rejected(name, lambda: build.verify_builder('control-' + name))
                 sentinel.assert_not_called()
+
+
+class FrontendControls(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        build.context(prepare=True)
+        cls.fixtures = build.SCRATCH / ('frontend-controls-' + str(time.time_ns()))
+        build.owned(cls.fixtures).mkdir()
+        cls.binding = build.oci(build.FRONTEND_PROBE / 'oci')
+        cls.projected = build.layer_inventory(build.FRONTEND_PROBE / 'oci', cls.binding['manifest'])
+        cls.local_raw = build.read(build.FRONTEND_PROBE / 'rootfs/provenance.json')
+        cls.consumed = build.parse_json(build.read(build.ART / 'frontend-positive-2/verified-acquisition.json'))
+        cls.metadata = build.parse_json(build.read(build.FRONTEND_PROBE / 'metadata.json'))
+        cls.history = build.parse_json(build.read(build.ART / 'commands/frontend-positive-frontend-history/stdout'))
+
+    def test_00_actual_import_identity_and_strict_provenance_positive(self):
+        self.assertEqual(build.ACQUISITION_MANIFEST, self.binding['oci_manifest_sha256'])
+        self.assertEqual(build.ACQUISITION_CONFIG, self.binding['oci_config_sha256'])
+        self.assertEqual(18, len(self.binding['computed_diff_ids']))
+        result = build.local_provenance(self.local_raw, self.projected, self.binding, import_only=True)
+        self.assertEqual(9192, result['subject_count'])
+        self.assertIsNone(result['derived_only_difference'])
+        RESULTS.append({'control': 'actual-import-same-manifest-config18layers9192subjects', 'result': 'verified',
+                        'scope': 'actual import-only output; no native compile'})
+
+    def test_01_immutable_source_protocol_manifest_platform_and_store_substitutions(self):
+        for name, mutate in [
+            ('frontend-source-mutable-protocol', lambda x: x.update(identifier='docker-image://php:latest')),
+            ('frontend-source-manifest', lambda x: x.update(identifier='oci-layout://docker.io/library/acquisition-input@sha256:' + '0' * 64)),
+            ('frontend-source-store', lambda x: x['attrs'].update({'oci.store': '../unowned'})),
+        ]:
+            binding = copy.deepcopy(self.binding)
+            op = binding['attestation']['predicate']['buildDefinition']['internalParameters']['buildConfig']['llbDefinition'][0]
+            mutate(op['op']['Op']['source'])
+            rejected(name, lambda binding=binding: build.frontend_source(binding))
+        binding = copy.deepcopy(self.binding)
+        binding['attestation']['predicate']['buildDefinition']['internalParameters']['buildConfig']['llbDefinition'][0]['op']['platform']['Architecture'] = 'arm64'
+        rejected('frontend-source-platform', lambda: build.frontend_source(binding))
+
+    def test_02_forwarding_network_target_material_and_extra_exec_substitutions(self):
+        for name, key, value in [('frontend-forwarding-network', 'force-network-mode', 'default'),
+                                 ('frontend-forwarding-target', 'target', 'native-build'),
+                                 ('frontend-forwarding-context', 'context:acquisition-input', 'docker-image://php:latest')]:
+            binding = copy.deepcopy(self.binding)
+            binding['attestation']['predicate']['buildDefinition']['externalParameters']['request']['args'][key] = value
+            rejected(name, lambda binding=binding: build.frontend_source(binding))
+        binding = copy.deepcopy(self.binding)
+        binding['attestation']['predicate']['buildDefinition']['resolvedDependencies'][0]['digest']['sha256'] = '0' * 64
+        rejected('frontend-material-digest', lambda: build.frontend_source(binding))
+        binding = copy.deepcopy(self.binding)
+        binding['attestation']['predicate']['buildDefinition']['internalParameters']['buildConfig']['llbDefinition'].append({'id': 'unreviewed', 'op': {'Op': {'exec': {}}}})
+        rejected('frontend-extra-exec', lambda: build.frontend_source(binding))
+
+    def test_03_import_mode_has_no_predicate_difference_exemption(self):
+        local = build.parse_json(self.local_raw)
+        del local['predicate']['runDetails']['metadata']['buildkit_metadata']['layers']['step0:0']
+        rejected('frontend-extra-predicate-exemption', lambda: build.local_provenance(json.dumps(local).encode(), self.projected, self.binding, import_only=True))
+
+    def test_04_original_acquisition_and_consumer_context_remain_distinct(self):
+        original, consumer = build.context(original=True), build.context()
+        self.assertNotEqual(original['context'], consumer['context'])
+        old_files = {r['path']: r for r in original['inventory']}
+        new_files = {r['path']: r for r in consumer['inventory']}
+        self.assertEqual(set(old_files), set(new_files))
+        self.assertEqual(['Dockerfile'], [p for p in old_files if old_files[p] != new_files[p]])
+        with mock.patch.object(build, 'command') as sentinel:
+            rejected('frontend-context-cannot-masquerade-as-acquired-context',
+                     lambda: build.validate_acquisition('acquisition', 'control-frontend-context', consumer))
+            sentinel.assert_not_called()
+        fake_recipe = self.fixtures / 'Dockerfile'
+        fake_recipe.write_bytes(build.frontend_recipe() + b'\nRUN echo unreviewed\n')
+        with mock.patch.object(build, 'RECIPE', fake_recipe), mock.patch.object(build, 'command') as sentinel:
+            rejected('frontend-unreviewed-recipe', lambda: build.build('control-recipe', 'cli-candidate', 'none'))
+            sentinel.assert_not_called()
+
+    def test_05_frontend_history_substitutions(self):
+        for name, mutate in [
+            ('frontend-history-network', lambda h: h.update(Config={})),
+            ('frontend-history-target', lambda h: h.update(Target='cli-candidate')),
+            ('frontend-history-context', lambda h: h.update(Context='unowned')),
+            ('frontend-history-named-input', lambda h: h['NamedContexts'][0].update(Value='oci-layout://unowned@sha256:' + '0' * 64)),
+            ('frontend-history-material', lambda h: h['Materials'][0].update(Digests=['sha256:' + '0' * 64])),
+            ('frontend-history-wrapper', lambda h: h['Attachments'][0].update(Digest='sha256:' + '0' * 64)),
+        ]:
+            history = copy.deepcopy(self.history)
+            mutate(history)
+            with mock.patch.object(build, 'command', return_value=(0, json.dumps(history).encode())):
+                rejected(name, lambda: build.verify_frontend_consumption(self.consumed, self.metadata, 'control-history'))
+        metadata = copy.deepcopy(self.metadata)
+        metadata['containerimage.descriptor']['digest'] = 'sha256:' + '0' * 64
+        with mock.patch.object(build, 'command') as sentinel:
+            rejected('frontend-export-metadata-digest', lambda: build.verify_frontend_consumption(self.consumed, metadata, 'control-digest'))
+            sentinel.assert_not_called()
+        consumed = copy.deepcopy(self.consumed)
+        consumed['acquisition_exec_networks'] = {'step0': 2}
+        with mock.patch.object(build, 'command') as sentinel:
+            rejected('frontend-import-with-run', lambda: build.verify_frontend_consumption(consumed, self.metadata, 'control-run'))
+            sentinel.assert_not_called()
+
+    def test_06_native_argv_and_gate_order_inert_only(self):
+        events = []
+        def gate(label, receipt):
+            events.append('gate')
+        def command(label, argv, **kwargs):
+            events.append('command')
+            self.assertEqual(build.BUILDER, argv[argv.index('--builder') + 1])
+            self.assertEqual('cli-candidate', argv[argv.index('--target') + 1])
+            self.assertIn('--network=none', argv)
+            self.assertEqual(build.FRONTEND_INPUT, argv[argv.index('--build-context') + 1])
+            self.assertEqual('native-build,cli-candidate', argv[argv.index('--no-cache-filter') + 1])
+            self.assertEqual(str(build.FRONTEND_CONTEXT), argv[-1])
+            return 0, b''
+        label = 'frontend-inert-native-' + self.fixtures.name
+        with mock.patch.object(build, 'native_gate', side_effect=gate), mock.patch.object(build, 'command', side_effect=command):
+            self.assertEqual(0, build.build(label, 'cli-candidate', 'none'))
+        self.assertEqual(['gate', 'command'], events)
+        RESULTS.append({'control': 'inert-native-argv-after-gate', 'result': 'verified',
+                        'scope': 'conditional control flow only; native command replaced and NOT executed'})
+        with mock.patch.object(build, 'command') as sentinel:
+            rejected('frontend-caller-context-override', lambda: build.build('control-context-override', 'cli-candidate', 'none', extra=['--build-context', 'acquisition-input=docker-image://php:latest']))
+            sentinel.assert_not_called()
 
 
 if __name__ == '__main__':

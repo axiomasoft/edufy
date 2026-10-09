@@ -1,0 +1,12 @@
+test_00_actual_import_identity_and_strict_provenance_positive (__main__.FrontendControls.test_00_actual_import_identity_and_strict_provenance_positive) ... ok
+test_01_immutable_source_protocol_manifest_platform_and_store_substitutions (__main__.FrontendControls.test_01_immutable_source_protocol_manifest_platform_and_store_substitutions) ... ok
+test_02_forwarding_network_target_material_and_extra_exec_substitutions (__main__.FrontendControls.test_02_forwarding_network_target_material_and_extra_exec_substitutions) ... ok
+test_03_import_mode_has_no_predicate_difference_exemption (__main__.FrontendControls.test_03_import_mode_has_no_predicate_difference_exemption) ... ok
+test_04_original_acquisition_and_consumer_context_remain_distinct (__main__.FrontendControls.test_04_original_acquisition_and_consumer_context_remain_distinct) ... ok
+test_05_frontend_history_substitutions (__main__.FrontendControls.test_05_frontend_history_substitutions) ... ok
+test_06_native_argv_and_gate_order_inert_only (__main__.FrontendControls.test_06_native_argv_and_gate_order_inert_only) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.280s
+
+OK

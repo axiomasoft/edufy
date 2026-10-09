@@ -1,36 +1,8 @@
-# Source-free build candidate; confers no startup authority.
-# Official PHP 8.5.8 amd64 manifest; index/provenance retained beside this file.
-FROM --platform=linux/amd64 php@sha256:7004a596b6f59aca4b385ef8b3727964a7275f2482725f292ef47a57ed0c6c82 AS acquisition
-USER root
-COPY inputs/php-8.5.8.tar.xz /inputs/php-8.5.8.tar.xz
-COPY inputs/redis-6.3.0.tgz /inputs/redis-6.3.0.tgz
-COPY inputs/composer.phar /inputs/composer.phar
-COPY inputs/InRelease /inputs/InRelease
-COPY inputs/sha256sums /inputs/sha256sums
-RUN --network=none cd /inputs && sha256sum -c sha256sums
-# Acquisition is source-free and has no owner mount, credentials, services or DB.
-# The pinned base provides the trusted Debian archive keyring and apt solver.
-# Only the historical date-expiry check is disabled; signature checking remains.
-RUN set -eu; \
-    rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; \
-    printf '%s\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260716T000000Z/ trixie main' > /etc/apt/sources.list; \
-    apt-get update; \
-    test "$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*_InRelease' | wc -l)" = 1; \
-    sha256sum /var/lib/apt/lists/*_InRelease | cut -d ' ' -f 1 | \
-        grep -Fx '98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed'; \
-    apt-get -y --download-only --no-install-recommends install \
-        libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev \
-        libfreetype6-dev libwebp-dev libavif-dev libxpm-dev \
-        liblzf-dev libzstd-dev liblz4-dev; \
-    mkdir -p /usr/local/share/edufy-native-authority; \
-    cp -a /var/lib/apt/lists /usr/local/share/edufy-native-authority/apt-lists; \
-    cp /usr/share/keyrings/debian-archive-keyring.gpg /usr/local/share/edufy-native-authority/debian-archive-keyring.gpg; \
-    cd /var/cache/apt/archives; \
-    sha256sum ./*.deb > /usr/local/share/edufy-native-authority/deb-sha256sums; \
-    for package in ./*.deb; do dpkg-deb -f "$package" Package Version Architecture; done \
-        > /usr/local/share/edufy-native-authority/deb-packages
+# Immutable source-free acquisition OCI; confers no startup authority.
+# build-native-authority.py binds acquisition-input to the verified local manifest.
+FROM --platform=linux/amd64 acquisition-input AS acquisition-import
 
-FROM acquisition AS native-build
+FROM acquisition-import AS native-build
 ENV SOURCE_DATE_EPOCH=1784073600
 COPY inputs/build-extensions.sh /usr/local/share/edufy-native-authority/build-extensions.sh
 # This installation and every native compilation are offline.

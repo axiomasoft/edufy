@@ -1,0 +1,62 @@
+{
+  "pure_check": {
+    "argv": [
+      "python3",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/recheck.py"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "actual_runs": 2,
+    "exit_codes": [
+      0,
+      0
+    ],
+    "result": {
+      "status": "DETAIL_CHECKS_PASS_INTEGRATION_HELD",
+      "protected_inputs": 630,
+      "correction_index": 21,
+      "original_detail_index": 28,
+      "review_index": 12,
+      "source14": 14,
+      "proposed_disjoint_leases": 23,
+      "recipes": 18,
+      "replacements": 2,
+      "seed_paths": 192,
+      "source_spans_verified": 119,
+      "primary_source_fragments": 34,
+      "new_AST_checks": 0,
+      "new_mandatory_consumer_checks": 0,
+      "new_runtime_checks": 0,
+      "product_boots": 0,
+      "native_builds": 0,
+      "resources_created": [],
+      "resource_cleanup": [],
+      "actual_execution_acceptance": false,
+      "integration_publication": "HELD"
+    }
+  },
+  "seal": {
+    "argv": [
+      "python3",
+      "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/seal.py"
+    ],
+    "environment": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "exit_code": 0
+  },
+  "inspection_errors": [
+    {
+      "operation": "readonly context read requested nonexistent plan status.md; corrected to actual status.json",
+      "cat_exit_code": 1,
+      "enclosing_batched_shell_exit_code": 0
+    },
+    {
+      "operation": "owned reviewer script initially named wrong fourth native exclusion; corrected to docker/php/Dockerfile.cli-authority before final seal",
+      "protected_hash_failures": 0
+    }
+  ],
+  "executed_AST_runtime_mandatory_consumers": 0,
+  "executed_product_native_DB": 0
+}

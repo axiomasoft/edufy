@@ -1,0 +1,38 @@
+# Immutable source-free acquisition OCI; confers no startup authority.
+# build-native-authority.py binds acquisition-input to the verified local manifest.
+FROM --platform=linux/amd64 acquisition-input AS acquisition-import
+
+FROM acquisition-import AS native-build
+ENV SOURCE_DATE_EPOCH=1784073600
+COPY inputs/build-extensions.sh /usr/local/share/edufy-native-authority/build-extensions.sh
+# This installation and every native compilation are offline.
+RUN --network=none set -eu; \
+    apt-get -y --no-download --no-install-recommends install \
+        libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev \
+        libfreetype6-dev libwebp-dev libavif-dev libxpm-dev \
+        liblzf-dev libzstd-dev liblz4-dev; \
+    /bin/sh /usr/local/share/edufy-native-authority/build-extensions.sh run
+
+FROM native-build AS cli-candidate
+# These are the EXACT old observed INI bytes, not a new clean startup.
+COPY inputs/conf.d/docker-fpm.ini /usr/local/etc/php/conf.d/docker-fpm.ini
+COPY inputs/conf.d/docker-php-ext-bcmath.ini /usr/local/etc/php/conf.d/docker-php-ext-bcmath.ini
+COPY inputs/conf.d/docker-php-ext-exif.ini /usr/local/etc/php/conf.d/docker-php-ext-exif.ini
+COPY inputs/conf.d/docker-php-ext-gd.ini /usr/local/etc/php/conf.d/docker-php-ext-gd.ini
+COPY inputs/conf.d/docker-php-ext-intl.ini /usr/local/etc/php/conf.d/docker-php-ext-intl.ini
+COPY inputs/conf.d/docker-php-ext-pcntl.ini /usr/local/etc/php/conf.d/docker-php-ext-pcntl.ini
+COPY inputs/conf.d/docker-php-ext-pdo_mysql.ini /usr/local/etc/php/conf.d/docker-php-ext-pdo_mysql.ini
+COPY inputs/conf.d/docker-php-ext-pdo_pgsql.ini /usr/local/etc/php/conf.d/docker-php-ext-pdo_pgsql.ini
+COPY inputs/conf.d/docker-php-ext-pgsql.ini /usr/local/etc/php/conf.d/docker-php-ext-pgsql.ini
+COPY inputs/conf.d/docker-php-ext-redis.ini /usr/local/etc/php/conf.d/docker-php-ext-redis.ini
+COPY inputs/conf.d/docker-php-ext-sockets.ini /usr/local/etc/php/conf.d/docker-php-ext-sockets.ini
+COPY inputs/conf.d/docker-php-ext-sodium.ini /usr/local/etc/php/conf.d/docker-php-ext-sodium.ini
+COPY inputs/conf.d/docker-php-ext-zip.ini /usr/local/etc/php/conf.d/docker-php-ext-zip.ini
+COPY inputs/conf.d/serversideup-docker-php.ini /usr/local/etc/php/conf.d/serversideup-docker-php.ini
+COPY inputs/conf.d/zzz-serversideup-docker-php-debug.ini /usr/local/etc/php/conf.d/zzz-serversideup-docker-php-debug.ini
+COPY inputs/conf.d/zzz-upload.ini /usr/local/etc/php/conf.d/zzz-upload.ini
+WORKDIR /app
+ENTRYPOINT ["/usr/local/bin/php"]
+CMD ["/app/artisan", "list", "--raw"]
+# No owner/business/application sources are copied by this recipe.
+# FPM remains an unadmitted executable; HTTP/FPM authority is explicitly absent.

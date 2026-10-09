@@ -1,5 +1,14 @@
 # Handoff — исполнение, 2026-10-09
 
+Актуально: только A2, затем commit/push/STOP. Native immutable frontend independently PASS
+58409a03/228fc253, root818 verified. Actual native compile dispatched to same author
+cheap_native_sourcefree_build, frozen4 fe2a308e/1b4111c2/11586171/a3a1ba08.
+Await actual background session checkpoint; root polls exact session.
+Runtime8 implementation LIVE; fresh real mechanism checks underway. Source+compiler
+exact12 lease/prompt00ak saved, dispatch after native background yields worker slot.
+API seam/status.json current. No native-output/sourceclosure/112boots acceptance.
+
+
 **Последняя команда владельца: завершить только A2, всё зафиксировать и остановиться.**
 **A3–D4 не запускать. Текущая готовность: execution/A2-PROGRESS.md и status.json.**
 

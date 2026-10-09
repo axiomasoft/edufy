@@ -1,0 +1,15 @@
+{
+  "status": "ROOT_ACCEPTED_BOUNDED_IMMUTABLE_LOCAL_OCI_FRONTEND",
+  "report_sha256": "58409a03b28877fab58d0a14405ed3711c7528620579ce428a73b20d9e13a47f",
+  "terminal_sha256": "228fc253640cb91a491b619939d31fecdc212949c5b52ec8847830a1a50ae862",
+  "index_sha256": "f5fe8246ced45f2d46c04e842f7d8028c5f202a82c6e321832f90bbcbcf56d93",
+  "evidence818_verified": true,
+  "current4_frozen": {
+    "docker/php/Dockerfile.cli-authority": "fe2a308e1bfdb401b86f541defceabe44e460ac5174ee0efc1f0cc8d9e14f913",
+    "scripts/hybrid/build-native-authority.py": "1b4111c2b6f412707e8a8c2d60783abac54afa17008c71cc13bc2d6ce8cf2ea5",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "a3a1ba085b2ec80d7786858ad03cf95e31ac4cdc39a58727b9d16c56a6039dd3"
+  },
+  "native_compile_output_source_A2_accepted": false,
+  "next_action": "Same-author actual gated native-first build from frozen frontend; background session checkpoint to free source writer slot, then output/schema/ELF/features/repeat/final independent review"
+}

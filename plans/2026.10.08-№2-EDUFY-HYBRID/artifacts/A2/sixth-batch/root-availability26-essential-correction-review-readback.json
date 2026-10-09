@@ -1,0 +1,10 @@
+{
+  "status": "ROOT_ACCEPTED_FINITE_PREREQUISITE_DETAIL_ONLY",
+  "report_sha256": "b5e0a46807cfc1b1273e92359e17334a09197765ddee57877369468ea2bb2118",
+  "terminal_sha256": "744d7b7e2eacce1ad951fe11bffe0f5028a890a2adcef120ec4628d1d2dd78ed",
+  "index_sha256": "6ea42f41fb177c219b29bd58b4c012359919f02c0018225c6655475ba89d6ac9",
+  "evidence11_verified": true,
+  "protected630_current_verified": true,
+  "full_integration_granted": false,
+  "next": "Exact8 runtime prerequisite implementation, disjoint extraction/compiler preparation, actual isolated runtime and OUTER consumers then independent review"
+}

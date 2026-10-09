@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "docker",
+    "container",
+    "inspect",
+    "7c573a8f2eac76a6994c4292da59ed6dcd2f9679476a30e870caba65b0f718f2"
+  ],
+  "mode": "authenticated retained exact-owned inspection replay",
+  "original_command_sha256": "7524ce694442616ec13a48969a19c267596ea78712b291cb2e27d9b707e1f01d",
+  "stdout_sha256": "ee63168290c3d8866b4ec6a83254e6caf26e5891c86744e1edfa65b57f920317"
+}

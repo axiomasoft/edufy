@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "docker",
+    "buildx",
+    "inspect",
+    "--builder",
+    "edufy-native-authority-a2-20261009-6b4a7d"
+  ],
+  "mode": "authenticated retained exact-owned inspection replay",
+  "original_command_sha256": "9ab6ba973531c713208fe0bc558b8df4b940d8adfbe1595ba1a8dd450c77919d",
+  "stdout_sha256": "553dfd98ddb43003ff490a62d49fa0348a7226850162ad8a1ab16db6a53978de"
+}

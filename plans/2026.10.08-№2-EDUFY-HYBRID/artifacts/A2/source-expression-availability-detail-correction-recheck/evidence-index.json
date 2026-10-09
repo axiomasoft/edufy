@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "files": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-source-expression-availability-detail-correction-recheck.md": "b5e0a46807cfc1b1273e92359e17334a09197765ddee57877369468ea2bb2118",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/authentication.json": "4fbd1141bc30c8afd01322b7b1d2667cdc2d2094b7c6e6efa8404bcecd2623f9",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/check-result.json": "2407fe62c4996e83c3354e42e1e3c3bc9db24e1c78a56292c35b98d611831811",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/final-protected-readback.json": "f0088abfdc0054ae70fa4c1ed76b6a137f8322e96d3f2e90bba14b28e232cd02",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/literal-command-exits.json": "7a7838e4cbc0115d9a7c4d17c57f0da999bb2e4e3cd2530867d4c5988e5f226f",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/primary-source-fragments.json": "de9b690580f6e2ac7140212878c8fdff17da9bd8f458dcdc508fffe2a8632fa6",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/protected-after.json": "0bd9671f65a4fdd7ff1a4c8453f07c81c81bc2558521547d8bbfd0252bac4229",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/protected-before.json": "0bd9671f65a4fdd7ff1a4c8453f07c81c81bc2558521547d8bbfd0252bac4229",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/recheck.py": "47c6a76993c7f3ffafc01b8c5249b37d201f5501b527490e147d80f377a5e7e6",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/seal.py": "75f4006feb3e21ba38b92fca0b07a4c07c901b28c29c4b2f5230cb5f28462f4f",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/source-expression-availability-detail-correction-recheck/terminal-result.json": "744d7b7e2eacce1ad951fe11bffe0f5028a890a2adcef120ec4628d1d2dd78ed"
+  }
+}

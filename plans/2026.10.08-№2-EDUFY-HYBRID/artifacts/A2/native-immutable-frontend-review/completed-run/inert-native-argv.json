@@ -1,0 +1,34 @@
+{
+  "argv": [
+    "docker",
+    "buildx",
+    "build",
+    "--builder",
+    "edufy-native-authority-a2-20261009-6b4a7d",
+    "--platform",
+    "linux/amd64",
+    "--progress=plain",
+    "--network=none",
+    "--target",
+    "cli-candidate",
+    "--provenance=mode=max",
+    "--output",
+    "type=oci,tar=false,dest=/home/vostrikov/projects/edufy/storage/hybrid/native-immutable-frontend-review-20261009-17fc2e/inert-native-completed-run/oci",
+    "--output",
+    "type=local,dest=/home/vostrikov/projects/edufy/storage/hybrid/native-immutable-frontend-review-20261009-17fc2e/inert-native-completed-run/rootfs",
+    "--metadata-file",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-immutable-frontend-review-20261009-17fc2e/inert-native-completed-run/metadata.json",
+    "--no-cache-filter",
+    "native-build,cli-candidate",
+    "--build-context",
+    "acquisition-input=oci-layout:///home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/acquisition/oci@sha256:645765e56aa072b735e9cdc61f202cc103ae341e718536c423b38b2e9caa6225",
+    "-f",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/frontend/build-context/Dockerfile",
+    "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d/frontend/build-context"
+  ],
+  "events": [
+    "gate",
+    "command"
+  ],
+  "scope": "synthetic gate/command fixture; NO actual native build"
+}

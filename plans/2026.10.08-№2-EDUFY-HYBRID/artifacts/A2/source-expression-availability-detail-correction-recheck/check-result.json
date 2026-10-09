@@ -1,0 +1,23 @@
+{
+  "status": "DETAIL_CHECKS_PASS_INTEGRATION_HELD",
+  "protected_inputs": 630,
+  "correction_index": 21,
+  "original_detail_index": 28,
+  "review_index": 12,
+  "source14": 14,
+  "proposed_disjoint_leases": 23,
+  "recipes": 18,
+  "replacements": 2,
+  "seed_paths": 192,
+  "source_spans_verified": 119,
+  "primary_source_fragments": 34,
+  "new_AST_checks": 0,
+  "new_mandatory_consumer_checks": 0,
+  "new_runtime_checks": 0,
+  "product_boots": 0,
+  "native_builds": 0,
+  "resources_created": [],
+  "resource_cleanup": [],
+  "actual_execution_acceptance": false,
+  "integration_publication": "HELD"
+}

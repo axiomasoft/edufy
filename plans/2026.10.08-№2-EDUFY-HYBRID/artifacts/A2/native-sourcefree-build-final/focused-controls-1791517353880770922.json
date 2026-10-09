@@ -1,0 +1,146 @@
+{
+  "controls": [
+    {
+      "control": "actual-import-same-manifest-config18layers9192subjects",
+      "result": "verified",
+      "scope": "actual import-only output; no native compile"
+    },
+    {
+      "control": "frontend-source-mutable-protocol",
+      "exception": "ValueError",
+      "reason": "immutable frontend source/protocol/store/platform differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-source-manifest",
+      "exception": "ValueError",
+      "reason": "immutable frontend source/protocol/store/platform differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-source-store",
+      "exception": "ValueError",
+      "reason": "immutable frontend source/protocol/store/platform differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-source-platform",
+      "exception": "ValueError",
+      "reason": "immutable frontend source/protocol/store/platform differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-forwarding-network",
+      "exception": "ValueError",
+      "reason": "immutable frontend context/network/target forwarding differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-forwarding-target",
+      "exception": "ValueError",
+      "reason": "immutable frontend context/network/target forwarding differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-forwarding-context",
+      "exception": "ValueError",
+      "reason": "immutable frontend context/network/target forwarding differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-material-digest",
+      "exception": "ValueError",
+      "reason": "immutable frontend dependency does not bind exact acquisition manifest",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-extra-exec",
+      "exception": "ValueError",
+      "reason": "immutable frontend definition is not exactly source plus terminal output",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-extra-predicate-exemption",
+      "exception": "ValueError",
+      "reason": "import-only local/OCI predicates must match exactly",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-context-cannot-masquerade-as-acquired-context",
+      "exception": "ValueError",
+      "reason": "current context differs from actually acquired context",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-unreviewed-recipe",
+      "exception": "ValueError",
+      "reason": "frontend recipe differs from exact import plus reviewed native suffix",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-history-network",
+      "exception": "ValueError",
+      "reason": "actual immutable frontend build history differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-history-target",
+      "exception": "ValueError",
+      "reason": "actual immutable frontend build history differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-history-context",
+      "exception": "ValueError",
+      "reason": "actual immutable frontend build history differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-history-named-input",
+      "exception": "ValueError",
+      "reason": "actual immutable frontend history selected different named context",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-history-material",
+      "exception": "ValueError",
+      "reason": "actual immutable frontend history selected different material",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-history-wrapper",
+      "exception": "ValueError",
+      "reason": "live frontend history does not bind imported OCI output",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-export-metadata-digest",
+      "exception": "ValueError",
+      "reason": "immutable frontend export metadata/OCI output differs",
+      "result": "rejected"
+    },
+    {
+      "control": "frontend-import-with-run",
+      "exception": "ValueError",
+      "reason": "import-only frontend contains RUN operations",
+      "result": "rejected"
+    },
+    {
+      "control": "inert-native-argv-after-gate",
+      "result": "verified",
+      "scope": "conditional control flow only; native command replaced and NOT executed"
+    },
+    {
+      "control": "frontend-caller-context-override",
+      "exception": "ValueError",
+      "reason": "caller-supplied build arguments/cache/target selectors are forbidden",
+      "result": "rejected"
+    }
+  ],
+  "errors": 0,
+  "failures": 0,
+  "fixture_scope": "/home/vostrikov/projects/edufy/storage/hybrid/native-sourcefree-build-20261009-6b4a7d",
+  "native_builds_performed": 0,
+  "success": true,
+  "tests_run": 7
+}

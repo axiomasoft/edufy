@@ -1,0 +1,342 @@
+[
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      958,
+      985
+    ],
+    "source_bytes": "protected static $instance;",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      1311,
+      1342
+    ],
+    "source_bytes": "protected $methodBindings = [];",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      10707,
+      10752
+    ],
+    "source_bytes": "return isset($this->methodBindings[$method]);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      11624,
+      11688
+    ],
+    "source_bytes": "call_user_func($this->methodBindings[$method], $instance, $this)",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      52276,
+      52348
+    ],
+    "source_bytes": "public static function setInstance(?ContainerContract $container = null)",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      52363,
+      52401
+    ],
+    "source_bytes": "return static::$instance = $container;",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      52088,
+      52128
+    ],
+    "source_bytes": "return static::$instance ??= new static;",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      52985,
+      53060
+    ],
+    "source_bytes": "$this->bind($offset, $value instanceof Closure ? $value : fn () => $value);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "byte_span": [
+      51408,
+      51465
+    ],
+    "source_bytes": "call_user_func($this->environmentResolver, $environments)",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      5764,
+      5822
+    ],
+    "source_bytes": "public static function configure(?string $basePath = null)",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      5987,
+      6041
+    ],
+    "source_bytes": "new static::$applicationBuilder(new static($basePath))",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      7057,
+      7084
+    ],
+    "source_bytes": "static::setInstance($this);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      18162,
+      18207
+    ],
+    "source_bytes": "public function environment(...$environments)",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "byte_span": [
+      19162,
+      19236
+    ],
+    "source_bytes": "return $this['env'] = (new EnvironmentDetector)->detect($callback, $args);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+    "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+    "byte_span": [
+      505,
+      555
+    ],
+    "source_bytes": "protected static ?Closure $alwaysUseConfig = null;",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+    "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+    "byte_span": [
+      6721,
+      6786
+    ],
+    "source_bytes": "public static function alwaysUse(?Closure $alwaysUseConfig): void",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+    "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+    "byte_span": [
+      1716,
+      1776
+    ],
+    "source_bytes": " $app->instance('config', $config = new Repository($items));",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+    "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+    "byte_span": [
+      2148,
+      2220
+    ],
+    "source_bytes": "$app->detectEnvironment(fn () => $config->get('app.env', 'production'));",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php",
+    "sha256": "83d3bafe062f219b207993da2425c94ff5d729b774b05c15904a62e706ba51a7",
+    "byte_span": [
+      2230,
+      2284
+    ],
+    "source_bytes": "$app->resolveEnvironmentUsing($app->environment(...));",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/EnvironmentDetector.php",
+    "sha256": "9d32d84d3c2e488942aed295a69889a8826c80bb310ce40d60b90edddc8bc6cc",
+    "byte_span": [
+      722,
+      741
+    ],
+    "source_bytes": "return $callback();",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/EnvironmentDetector.php",
+    "sha256": "9d32d84d3c2e488942aed295a69889a8826c80bb310ce40d60b90edddc8bc6cc",
+    "byte_span": [
+      1284,
+      1345
+    ],
+    "source_bytes": "if (! is_null($value = $this->getEnvironmentArgument($args)))",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/helpers.php",
+    "sha256": "84a94be4f68fd0f749a87f05a7cb1b78ddc07c7d2121b56c6f05ff6ef80d34c6",
+    "byte_span": [
+      4407,
+      4436
+    ],
+    "source_bytes": "if (! function_exists('app'))",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/helpers.php",
+    "sha256": "84a94be4f68fd0f749a87f05a7cb1b78ddc07c7d2121b56c6f05ff6ef80d34c6",
+    "byte_span": [
+      4845,
+      4877
+    ],
+    "source_bytes": "return Container::getInstance();",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/helpers.php",
+    "sha256": "84a94be4f68fd0f749a87f05a7cb1b78ddc07c7d2121b56c6f05ff6ef80d34c6",
+    "byte_span": [
+      4897,
+      4959
+    ],
+    "source_bytes": "return Container::getInstance()->make($abstract, $parameters);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "byte_span": [
+      196,
+      269
+    ],
+    "source_bytes": "final class RuntimeApplication extends \\Illuminate\\Foundation\\Application",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "byte_span": [
+      1519,
+      1550
+    ],
+    "source_bytes": "parent::__construct($basePath);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "byte_span": [
+      15803,
+      15880
+    ],
+    "source_bytes": "public function offsetSet($offset, $value): void { $this->sourceDI->deny(); }",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "app/Runtime/LoadRuntimeConfiguration.php",
+    "sha256": "d1d1fe87a80f0c1b20b667a204ccdee750c316496f79e9e549358fe8fc7e05ab",
+    "byte_span": [
+      1679,
+      1703
+    ],
+    "source_bytes": "parent::bootstrap($app);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "app/Runtime/RegistrationScope.php",
+    "sha256": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+    "byte_span": [
+      585,
+      650
+    ],
+    "source_bytes": "['base_bindings', 'runtime_init', 'register', 'boot', 'callback']",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "bootstrap/app.php",
+    "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
+    "byte_span": [
+      530,
+      590
+    ],
+    "source_bytes": "$app = new RuntimeApplication(dirname(__DIR__), $selection);",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "bootstrap/app.php",
+    "sha256": "eb29ae4b2850a72499f80f90c691025a2a5dcd2e90297fdedc7c71fa863e60a2",
+    "byte_span": [
+      591,
+      632
+    ],
+    "source_bytes": "$builder = (new ApplicationBuilder($app))",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "scripts/hybrid/source-coverage.py",
+    "sha256": "795d9651678b6b3b72a77c80d78d27163730b4e7c59b6c094a5f3b408d50e2ea",
+    "byte_span": [
+      31833,
+      31914
+    ],
+    "source_bytes": "source_di.verify_di_admission(root, current, selected, recipes, _context=context)",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "scripts/hybrid/source-coverage.py",
+    "sha256": "795d9651678b6b3b72a77c80d78d27163730b4e7c59b6c094a5f3b408d50e2ea",
+    "byte_span": [
+      19648,
+      19680
+    ],
+    "source_bytes": "_scan_authority=_SCANNED_SUBJECT",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  },
+  {
+    "path": "scripts/hybrid/source-symbols.php",
+    "sha256": "57e450169036a36bc272bbf8dc43290f5616f2697b5d7f61e4a38ce38f461f1d",
+    "byte_span": [
+      64,
+      111
+    ],
+    "source_bytes": "No source file or product autoload is executed.",
+    "evidence_kind": "primary source inspection; no AST or execution claim"
+  }
+]

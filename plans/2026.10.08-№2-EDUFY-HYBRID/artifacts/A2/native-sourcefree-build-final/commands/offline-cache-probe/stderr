@@ -1,0 +1,88 @@
+#0 building with "edufy-native-authority-a2-20261009-6b4a7d" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 4.63kB done
+#1 WARN: FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/amd64" (line 3)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/php@sha256:7004a596b6f59aca4b385ef8b3727964a7275f2482725f292ef47a57ed0c6c82
+#2 DONE 3.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 1.83kB done
+#3 DONE 0.0s
+
+#4 [acquisition 1/8] FROM docker.io/library/php@sha256:7004a596b6f59aca4b385ef8b3727964a7275f2482725f292ef47a57ed0c6c82
+#4 resolve docker.io/library/php@sha256:7004a596b6f59aca4b385ef8b3727964a7275f2482725f292ef47a57ed0c6c82 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 745B done
+#5 DONE 0.0s
+
+#6 [acquisition 4/8] COPY inputs/composer.phar /inputs/composer.phar
+#6 CACHED
+
+#7 [acquisition 5/8] COPY inputs/InRelease /inputs/InRelease
+#7 CACHED
+
+#8 [acquisition 6/8] COPY inputs/sha256sums /inputs/sha256sums
+#8 CACHED
+
+#9 [acquisition 2/8] COPY inputs/php-8.5.8.tar.xz /inputs/php-8.5.8.tar.xz
+#9 CACHED
+
+#10 [acquisition 3/8] COPY inputs/redis-6.3.0.tgz /inputs/redis-6.3.0.tgz
+#10 CACHED
+
+#11 [acquisition 7/8] RUN --network=none cd /inputs && sha256sum -c sha256sums
+#11 CACHED
+
+#12 [acquisition 8/8] RUN set -eu;     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources;     printf '%s\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260716T000000Z/ trixie main' > /etc/apt/sources.list;     apt-get update;     test "$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*_InRelease' | wc -l)" = 1;     sha256sum /var/lib/apt/lists/*_InRelease | cut -d ' ' -f 1 |         grep -Fx '98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed';     apt-get -y --download-only --no-install-recommends install         libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev         libfreetype6-dev libwebp-dev libavif-dev libxpm-dev         liblzf-dev libzstd-dev liblz4-dev;     mkdir -p /usr/local/share/edufy-native-authority;     cp -a /var/lib/apt/lists /usr/local/share/edufy-native-authority/apt-lists;     cp /usr/share/keyrings/debian-archive-keyring.gpg /usr/local/share/edufy-native-authority/debian-archive-keyring.gpg;     cd /var/cache/apt/archives;     sha256sum ./*.deb > /usr/local/share/edufy-native-authority/deb-sha256sums;     for package in ./*.deb; do dpkg-deb -f "$package" Package Version Architecture; done         > /usr/local/share/edufy-native-authority/deb-packages
+#12 0.109 Ign:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+#12 1.110 Ign:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+#12 3.111 Ign:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+#12 7.112 Err:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+#12 7.112   Temporary failure resolving 'snapshot.debian.org'
+#12 7.119 Reading package lists...
+#12 7.142 W: Failed to fetch https://snapshot.debian.org/archive/debian/20260716T000000Z/dists/trixie/InRelease  Temporary failure resolving 'snapshot.debian.org'
+#12 7.142 W: Some index files failed to download. They have been ignored, or old ones used instead.
+#12 ERROR: process "/bin/sh -c set -eu;     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources;     printf '%s\\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260716T000000Z/ trixie main' > /etc/apt/sources.list;     apt-get update;     test \"$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*_InRelease' | wc -l)\" = 1;     sha256sum /var/lib/apt/lists/*_InRelease | cut -d ' ' -f 1 |         grep -Fx '98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed';     apt-get -y --download-only --no-install-recommends install         libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev         libfreetype6-dev libwebp-dev libavif-dev libxpm-dev         liblzf-dev libzstd-dev liblz4-dev;     mkdir -p /usr/local/share/edufy-native-authority;     cp -a /var/lib/apt/lists /usr/local/share/edufy-native-authority/apt-lists;     cp /usr/share/keyrings/debian-archive-keyring.gpg /usr/local/share/edufy-native-authority/debian-archive-keyring.gpg;     cd /var/cache/apt/archives;     sha256sum ./*.deb > /usr/local/share/edufy-native-authority/deb-sha256sums;     for package in ./*.deb; do dpkg-deb -f \"$package\" Package Version Architecture; done         > /usr/local/share/edufy-native-authority/deb-packages" did not complete successfully: exit code: 1
+------
+ > [acquisition 8/8] RUN set -eu;     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources;     printf '%s\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260716T000000Z/ trixie main' > /etc/apt/sources.list;     apt-get update;     test "$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*_InRelease' | wc -l)" = 1;     sha256sum /var/lib/apt/lists/*_InRelease | cut -d ' ' -f 1 |         grep -Fx '98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed';     apt-get -y --download-only --no-install-recommends install         libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev         libfreetype6-dev libwebp-dev libavif-dev libxpm-dev         liblzf-dev libzstd-dev liblz4-dev;     mkdir -p /usr/local/share/edufy-native-authority;     cp -a /var/lib/apt/lists /usr/local/share/edufy-native-authority/apt-lists;     cp /usr/share/keyrings/debian-archive-keyring.gpg /usr/local/share/edufy-native-authority/debian-archive-keyring.gpg;     cd /var/cache/apt/archives;     sha256sum ./*.deb > /usr/local/share/edufy-native-authority/deb-sha256sums;     for package in ./*.deb; do dpkg-deb -f "$package" Package Version Architecture; done         > /usr/local/share/edufy-native-authority/deb-packages:
+0.109 Ign:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+1.110 Ign:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+3.111 Ign:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+7.112 Err:1 https://snapshot.debian.org/archive/debian/20260716T000000Z trixie InRelease
+7.112   Temporary failure resolving 'snapshot.debian.org'
+7.119 Reading package lists...
+7.142 W: Failed to fetch https://snapshot.debian.org/archive/debian/20260716T000000Z/dists/trixie/InRelease  Temporary failure resolving 'snapshot.debian.org'
+7.142 W: Some index files failed to download. They have been ignored, or old ones used instead.
+------
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - FromPlatformFlagConstDisallowed: FROM --platform flag should not use constant value "linux/amd64" (line 3)
+Dockerfile:14
+--------------------
+  13 |     # Only the historical date-expiry check is disabled; signature checking remains.
+  14 | >>> RUN set -eu; \
+  15 | >>>     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; \
+  16 | >>>     printf '%s\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260716T000000Z/ trixie main' > /etc/apt/sources.list; \
+  17 | >>>     apt-get update; \
+  18 | >>>     test "$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*_InRelease' | wc -l)" = 1; \
+  19 | >>>     sha256sum /var/lib/apt/lists/*_InRelease | cut -d ' ' -f 1 | \
+  20 | >>>         grep -Fx '98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed'; \
+  21 | >>>     apt-get -y --download-only --no-install-recommends install \
+  22 | >>>         libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev \
+  23 | >>>         libfreetype6-dev libwebp-dev libavif-dev libxpm-dev \
+  24 | >>>         liblzf-dev libzstd-dev liblz4-dev; \
+  25 | >>>     mkdir -p /usr/local/share/edufy-native-authority; \
+  26 | >>>     cp -a /var/lib/apt/lists /usr/local/share/edufy-native-authority/apt-lists; \
+  27 | >>>     cp /usr/share/keyrings/debian-archive-keyring.gpg /usr/local/share/edufy-native-authority/debian-archive-keyring.gpg; \
+  28 | >>>     cd /var/cache/apt/archives; \
+  29 | >>>     sha256sum ./*.deb > /usr/local/share/edufy-native-authority/deb-sha256sums; \
+  30 | >>>     for package in ./*.deb; do dpkg-deb -f "$package" Package Version Architecture; done \
+  31 | >>>         > /usr/local/share/edufy-native-authority/deb-packages
+  32 |     
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c set -eu;     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources;     printf '%s\\n' 'deb [check-valid-until=no] https://snapshot.debian.org/archive/debian/20260716T000000Z/ trixie main' > /etc/apt/sources.list;     apt-get update;     test \"$(find /var/lib/apt/lists -maxdepth 1 -type f -name '*_InRelease' | wc -l)\" = 1;     sha256sum /var/lib/apt/lists/*_InRelease | cut -d ' ' -f 1 |         grep -Fx '98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed';     apt-get -y --download-only --no-install-recommends install         libicu-dev libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev         libfreetype6-dev libwebp-dev libavif-dev libxpm-dev         liblzf-dev libzstd-dev liblz4-dev;     mkdir -p /usr/local/share/edufy-native-authority;     cp -a /var/lib/apt/lists /usr/local/share/edufy-native-authority/apt-lists;     cp /usr/share/keyrings/debian-archive-keyring.gpg /usr/local/share/edufy-native-authority/debian-archive-keyring.gpg;     cd /var/cache/apt/archives;     sha256sum ./*.deb > /usr/local/share/edufy-native-authority/deb-sha256sums;     for package in ./*.deb; do dpkg-deb -f \"$package\" Package Version Architecture; done         > /usr/local/share/edufy-native-authority/deb-packages" did not complete successfully: exit code: 1

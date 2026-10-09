@@ -19,7 +19,7 @@ import urllib.request
 ROOT = Path('/home/vostrikov/projects/edufy')
 PLAN = ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID'
 ACQUISITION_ART = PLAN / 'artifacts/A2/native-sourcefree-build-implementation'
-ART = PLAN / 'artifacts/A2/native-build-controls-correction'
+ART = PLAN / 'artifacts/A2/native-sourcefree-build-final'
 SCRATCH = ROOT / 'storage/hybrid/native-sourcefree-build-20261009-6b4a7d'
 BUILDER = 'edufy-native-authority-a2-20261009-6b4a7d'
 REVIEWED = PLAN / 'artifacts/A2/native-startup-authority-whitelist-correction'
@@ -40,6 +40,11 @@ BUILDER_CONTAINER = '7c573a8f2eac76a6994c4292da59ed6dcd2f9679476a30e870caba65b0f
 BUILDER_VOLUME = 'buildx_buildkit_edufy-native-authority-a2-20261009-6b4a7d0_state'
 MODULES = 'bcmath exif gd intl pcntl pdo_mysql pdo_pgsql pgsql sockets zip redis'.split()
 RECIPE = ROOT / 'docker/php/Dockerfile.cli-authority'
+ORIGINAL_RECIPE = ACQUISITION_ART / 'frozen-source/docker/php/Dockerfile.cli-authority'
+ORIGINAL_RECIPE_SHA = '86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b'
+FRONTEND_CONTEXT = SCRATCH / 'frontend/build-context'
+FRONTEND_PROBE = SCRATCH / 'acquisition-import-probe'
+FRONTEND_INPUT = 'acquisition-input=oci-layout://' + str(SCRATCH / 'acquisition/oci') + '@sha256:' + ACQUISITION_MANIFEST
 ENV = {'PATH': '/usr/bin:/bin', 'HOME': str(SCRATCH / 'home'),
        'DOCKER_CONFIG': str(SCRATCH / 'docker-config'), 'BUILDX_CONFIG': str(SCRATCH / 'buildx'),
        'TMPDIR': str(SCRATCH / 'tmp'), 'LC_ALL': 'C', 'BUILDX_METADATA_PROVENANCE': 'max'}
@@ -145,13 +150,24 @@ def preparer():
     return module
 
 
-def expected_files():
+def frontend_recipe():
+    original = read(ORIGINAL_RECIPE, ORIGINAL_RECIPE_SHA)
+    suffix = original.split(b'FROM acquisition AS native-build\n', 1)[1]
+    return (b'# Immutable source-free acquisition OCI; confers no startup authority.\n'
+            b'# build-native-authority.py binds acquisition-input to the verified local manifest.\n'
+            b'FROM --platform=linux/amd64 acquisition-input AS acquisition-import\n\n'
+            b'FROM acquisition-import AS native-build\n' + suffix)
+
+
+def expected_files(original=False):
     files = preparer().expected_files()
     # The imported preparer reads its original correction directory. Verify the
     # bytes actually returned/consumed, not only the reviewed adjacent copy.
     if sha(files['inputs/build-extensions.sh']) != PINS['build-extensions.sh']:
         raise ValueError('consumed build-extensions.sh pin mismatch')
-    files['Dockerfile'] = read(RECIPE)
+    files['Dockerfile'] = read(ORIGINAL_RECIPE, ORIGINAL_RECIPE_SHA) if original else read(RECIPE)
+    if not original and files['Dockerfile'] != frontend_recipe():
+        raise ValueError('frontend recipe differs from exact import plus reviewed native suffix')
     # Recreate the reviewed exact-file whitelist, including descendant denials.
     patterns = ['**', '!inputs/', 'inputs/**', '!inputs/conf.d/', 'inputs/conf.d/**']
     for name in ['.dockerignore', *sorted(n for n in files if n != '.dockerignore')]:
@@ -160,11 +176,15 @@ def expected_files():
     return files
 
 
-def context(prepare=False):
+def context(prepare=False, original=False):
     init()
     module = preparer()
-    files = expected_files()
+    if not original:
+        module.SCRATCH = FRONTEND_CONTEXT.parent
+        module.CONTEXT = FRONTEND_CONTEXT
+    files = expected_files(original)
     if prepare and not module.CONTEXT.exists():
+        owned(module.CONTEXT.parent).mkdir(mode=0o700, parents=True, exist_ok=True)
         module.CONTEXT.mkdir(mode=0o700)
         for name, raw in sorted(files.items()):
             path = module.CONTEXT / name
@@ -249,12 +269,15 @@ def build(label, target, network, no_cache=False, extra=None):
     receipt = context()  # Caller manifests are never used as whitelist authority.
     if extra:
         raise ValueError('caller-supplied build arguments/cache/target selectors are forbidden')
-    if target != 'acquisition':
+    if target != 'acquisition-import':
         if target != 'cli-candidate' or network != 'none' or no_cache or extra:
             raise ValueError('native invocation differs from finite offline recipe/cache contract')
         native_gate(label + '-prebuild', receipt)
-    elif target == 'acquisition' and network == 'none':
-        validate_acquisition('acquisition', label + '-prebuild', receipt)
+    else:
+        if network != 'none' or no_cache or label != 'acquisition-import-probe':
+            raise ValueError('unsupported frontend probe/network/cache/owned output')
+        validate_acquisition('acquisition', label + '-prebuild', context(original=True))
+        verify_builder(label + '-prebuild')
     save(ART / label / 'context.json', receipt)
     out = SCRATCH / label
     owned(out).mkdir(mode=0o700)
@@ -269,8 +292,8 @@ def build(label, target, network, no_cache=False, extra=None):
         # Fresh native steps, preserving only the independently measured
         # acquisition-only offline cache. No caller cache/image selectors.
         argv.extend(['--no-cache-filter', 'native-build,cli-candidate'])
-    argv.extend(extra or [])
-    argv.extend(['-f', str(SCRATCH / 'build-context/Dockerfile'), str(SCRATCH / 'build-context')])
+    argv.extend(['--build-context', FRONTEND_INPUT])
+    argv.extend(['-f', str(FRONTEND_CONTEXT / 'Dockerfile'), str(FRONTEND_CONTEXT)])
     code, _ = command(label, argv, timeout=3600, allow_failure=True)
     return code
 
@@ -346,7 +369,34 @@ def oci(layout):
             'attestation': attestation}
 
 
-def local_provenance(raw, projected, binding):
+def frontend_source(binding):
+    definition = binding['attestation']['predicate']['buildDefinition']
+    operations = definition['internalParameters']['buildConfig']['llbDefinition']
+    sources = [op for op in operations if 'source' in op['op']['Op']]
+    if len(operations) != 2 or len(sources) != 1:
+        raise ValueError('immutable frontend definition is not exactly source plus terminal output')
+    op = sources[0]
+    source = op['op']['Op']['source']
+    expected_identifier = 'oci-layout://docker.io/library/acquisition-input@sha256:' + ACQUISITION_MANIFEST
+    attrs = source.get('attrs', {})
+    if (source.get('identifier') != expected_identifier or set(attrs) != {'oci.session', 'oci.store'} or
+        any(not re.fullmatch('[a-z0-9]{20,40}', value) for value in attrs.values()) or
+        op['op'].get('platform') != {'Architecture': 'amd64', 'OS': 'linux'}):
+        raise ValueError('immutable frontend source/protocol/store/platform differs')
+    named = 'oci-layout://' + attrs['oci.store'] + '@sha256:' + ACQUISITION_MANIFEST
+    expected_args = {'context:acquisition-input': named, 'force-network-mode': 'none',
+                     'frontend.caps': 'moby.buildkit.frontend.contexts+forward', 'target': 'acquisition-import'}
+    if definition['externalParameters']['request']['args'] != expected_args:
+        raise ValueError('immutable frontend context/network/target forwarding differs')
+    material = {'uri': 'pkg:oci/acquisition-input?digest=sha256:' + ACQUISITION_MANIFEST + '&platform=linux%2Famd64',
+                'digest': {'sha256': ACQUISITION_MANIFEST}}
+    if definition['resolvedDependencies'] != [material]:
+        raise ValueError('immutable frontend dependency does not bind exact acquisition manifest')
+    return {'identifier': expected_identifier, 'named_context': named, 'store': attrs['oci.store'],
+            'session': attrs['oci.session'], 'material': material, 'network': 'none'}
+
+
+def local_provenance(raw, projected, binding, import_only=False):
     statement = parse_json(raw)
     attestation = binding['attestation']
     expected_type = {'_type': 'https://in-toto.io/Statement/v1',
@@ -379,25 +429,35 @@ def local_provenance(raw, projected, binding):
         raise ValueError('ambiguous terminal LLB output')
     output = roots[0]['inputs'][0]
     output_step, output_number = output.split(':')
-    if output != 'step8:0' or output_number != '0':
+    expected_output = 'step0:0' if import_only else 'step8:0'
+    if output != expected_output or output_number != '0':
         raise ValueError('unreviewed acquisition output metadata step')
     steps = [op for op in definition if op['id'] == output_step]
-    if len(steps) != 1 or 'exec' not in steps[0]['op']['Op']:
+    if import_only:
+        frontend_source(binding)
+    elif len(steps) != 1 or 'exec' not in steps[0]['op']['Op']:
         raise ValueError('terminal acquisition step is not the reviewed exec')
     layers = predicate['runDetails']['metadata']['buildkit_metadata']['layers']
     if layers.get(output) != [binding['manifest']['layers']]:
         raise ValueError('terminal exporter layer metadata differs from image layers')
-    local_layers = statement['predicate']['runDetails']['metadata']['buildkit_metadata']['layers']
-    if output in local_layers:
-        raise ValueError('local exporter unexpectedly declares terminal image layers')
-    normalized = parse_json(json.dumps(predicate))
-    del normalized['runDetails']['metadata']['buildkit_metadata']['layers'][output]
-    if statement['predicate'] != normalized:
-        raise ValueError('unexplained local/OCI provenance predicate difference')
+    if import_only:
+        if statement['predicate'] != predicate:
+            raise ValueError('import-only local/OCI predicates must match exactly')
+        difference = None
+    else:
+        local_layers = statement['predicate']['runDetails']['metadata']['buildkit_metadata']['layers']
+        if output in local_layers:
+            raise ValueError('local exporter unexpectedly declares terminal image layers')
+        normalized = parse_json(json.dumps(predicate))
+        del normalized['runDetails']['metadata']['buildkit_metadata']['layers'][output]
+        if statement['predicate'] != normalized:
+            raise ValueError('unexplained local/OCI provenance predicate difference')
+        difference = '/runDetails/metadata/buildkit_metadata/layers/' + output
     return {'sha256': sha(raw), 'subject_count': len(subjects),
             'image_manifest_sha256': binding['oci_manifest_sha256'],
             'attestation_descriptor': binding['attestation_descriptor'],
-            'derived_only_difference': '/runDetails/metadata/buildkit_metadata/layers/' + output,
+            'derived_only_difference': difference,
+            'import_only': import_only,
             'derived_terminal_layers': layers[output]}
 
 
@@ -510,7 +570,8 @@ def verify_rootfs(label, evidence_label=None):
     actual = root_inventory(SCRATCH / label / 'rootfs')
     if 'provenance.json' in projected or actual.get('provenance.json', {}).get('type') != 'regular_file':
         raise ValueError('local exporter provenance is not exactly one separate regular file')
-    provenance = local_provenance(read(SCRATCH / label / 'rootfs/provenance.json'), projected, binding)
+    provenance = local_provenance(read(SCRATCH / label / 'rootfs/provenance.json'), projected, binding,
+                                  import_only=label == 'acquisition-import-probe')
     # Only a completely validated exporter statement is excluded from the image.
     del actual['provenance.json']
     extra = set(actual) - set(projected)
@@ -671,11 +732,11 @@ def verify_builder(evidence_label):
 
 
 def validate_acquisition(label, evidence_label, context_receipt=None):
-    if label not in ['acquisition', 'offline-cache-probe']:
+    if label not in ['acquisition', 'offline-cache-probe', 'acquisition-import-probe']:
         raise ValueError('not an exact owned acquisition export')
     retained_raw = read(ACQUISITION_ART / 'acquisition/debian-lock.json', ACQUISITION_LOCK_SHA)
     retained = parse_json(retained_raw)
-    receipt = context_receipt or context()
+    receipt = context_receipt or context(original=True)
     original_context = parse_json(read(ACQUISITION_ART / 'acquisition/context.json', ACQUISITION_CONTEXT_SHA))
     if receipt != original_context:
         raise ValueError('current context differs from actually acquired context')
@@ -736,26 +797,60 @@ def validate_acquisition(label, evidence_label, context_receipt=None):
                   if 'exec' in op['op']['Op']},
               'context_inventory_sha256': receipt['inventory_sha256'],
               'rootfs_inventory_sha256': sha(json.dumps(inventory, sort_keys=True).encode())}
+    if label == 'acquisition-import-probe':
+        result['frontend_source'] = frontend_source(binding)
     save(ART / evidence_label / 'verified-acquisition.json', result)
     return result
 
 
 def native_gate(evidence_label, receipt):
     # Always rederive the signed original before checking any consumption proof.
-    acquired = validate_acquisition('acquisition', evidence_label + '-signed', receipt)
+    acquired = validate_acquisition('acquisition', evidence_label + '-signed', context(original=True))
     builder = verify_builder(evidence_label)
-    probe = SCRATCH / 'offline-cache-probe'
+    if receipt != context():
+        raise ValueError('current immutable frontend context differs')
+    probe = FRONTEND_PROBE
     if not probe.exists():
-        raise ValueError('offline acquisition consumption is unresolved; acquisition-only cache probe required')
+        raise ValueError('immutable acquisition frontend consumption unresolved; import-only probe required')
     # A caller flag/receipt is insufficient. Rederive the exact actual cached
     # export, signed packages, base, computed layers, context and manifest/config.
-    consumed = validate_acquisition('offline-cache-probe', evidence_label + '-consumed', receipt)
+    consumed = validate_acquisition('acquisition-import-probe', evidence_label + '-consumed', context(original=True))
     metadata = parse_json(read(probe / 'metadata.json'))
-    history, build_ref = verify_consumed_cache(consumed, metadata, evidence_label)
-    save(ART / evidence_label / 'consumed-cache-binding.json', {'original': acquired, 'consumed': consumed,
+    history, build_ref = verify_frontend_consumption(consumed, metadata, evidence_label)
+    save(ART / evidence_label / 'immutable-frontend-binding.json', {'original': acquired, 'consumed': consumed,
          'builder': builder, 'build_ref': build_ref, 'live_history': history, 'native_network': 'none',
          'native_no_cache_filter': ['native-build', 'cli-candidate'],
-         'scope': 'same owned builder/context/network acquisition stage; fresh native stages'})
+         'build_context': FRONTEND_INPUT, 'consumer_context': receipt,
+         'scope': 'exact verified immutable local acquisition OCI; fresh native stages'})
+
+
+def verify_frontend_consumption(consumed, metadata, evidence_label):
+    descriptor = metadata['containerimage.descriptor']
+    if descriptor['digest'] != consumed['wrapper_digest']:
+        raise ValueError('immutable frontend export metadata/OCI output differs')
+    build_ref = metadata.get('buildx.build.ref', '')
+    if not re.fullmatch(re.escape(BUILDER + '/' + BUILDER + '0/') + '[a-z0-9]{20,40}', build_ref):
+        raise ValueError('immutable frontend came from another builder/node')
+    if consumed['acquisition_exec_networks'] != {}:
+        raise ValueError('import-only frontend contains RUN operations')
+    _, raw = command(evidence_label + '-frontend-history', ['docker', 'buildx', 'history', 'inspect',
+        '--builder', BUILDER, '--format', 'json', build_ref.split('/')[-1]])
+    history = parse_json(raw)
+    if (history.get('Ref') != build_ref.split('/')[-1] or history.get('Target') != 'acquisition-import' or
+        history.get('Context') != str(FRONTEND_CONTEXT.relative_to(ROOT)) or history.get('Dockerfile') != 'Dockerfile' or
+        history.get('Platform') != ['linux/amd64'] or history.get('Status') != 'completed' or history.get('Config') != {'Network': 'none'}):
+        raise ValueError('actual immutable frontend build history differs')
+    source = consumed['frontend_source']
+    if history.get('NamedContexts') != [{'Name': 'acquisition-input', 'Value': source['named_context']}]:
+        raise ValueError('actual immutable frontend history selected different named context')
+    material = source['material']
+    if history.get('Materials') != [{'URI': material['uri'], 'Digests': ['sha256:' + ACQUISITION_MANIFEST]}]:
+        raise ValueError('actual immutable frontend history selected different material')
+    for digest, kind in [(consumed['wrapper_digest'], 'application/vnd.oci.image.index.v1+json'),
+                         ('sha256:' + ACQUISITION_MANIFEST, 'application/vnd.oci.image.manifest.v1+json')]:
+        if sum(a.get('Digest') == digest and a.get('Type') == kind for a in history.get('Attachments', [])) != 1:
+            raise ValueError('live frontend history does not bind imported OCI output')
+    return history, build_ref
 
 
 def verify_consumed_cache(consumed, metadata, evidence_label):
@@ -788,7 +883,7 @@ def verify_consumed_cache(consumed, metadata, evidence_label):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('operation', choices=['prepare', 'validate', 'verify-acquisition', 'offline-experiment'])
+    parser.add_argument('operation', choices=['prepare', 'validate', 'verify-acquisition', 'frontend-probe'])
     parser.add_argument('--label', default='controls-positive', help='new immutable revalidation evidence label')
     args = parser.parse_args()
     try:
@@ -800,11 +895,15 @@ def main():
             verify_builder(args.label)
             validate_acquisition('acquisition', args.label)
         else:
-            # Deliberately acquisition-only: this experiment cannot compile.
-            # Native target build() is separately gated on its measured output.
-            code = build('offline-cache-probe', 'acquisition', 'none')
-            save(ART / 'offline-cache-probe/result.json', {'exit_code': code,
-                'scope': 'acquisition-only offline cache compatibility experiment; no native compile'})
+            code = build('acquisition-import-probe', 'acquisition-import', 'none')
+            save(ART / 'acquisition-import-probe/result.json', {'exit_code': code,
+                'scope': 'actual immutable acquisition import only; no native compile'})
+            if code:
+                raise ValueError('immutable acquisition import failed')
+            consumed = validate_acquisition('acquisition-import-probe', 'frontend-positive')
+            history, ref = verify_frontend_consumption(consumed,
+                parse_json(read(SCRATCH / 'acquisition-import-probe/metadata.json')), 'frontend-positive')
+            save(ART / 'frontend-positive/live-history-binding.json', {'history': history, 'build_ref': ref})
     except (ValueError, OSError, KeyError) as error:
         parser.exit(2, f'rejected: {error}\n')
 
