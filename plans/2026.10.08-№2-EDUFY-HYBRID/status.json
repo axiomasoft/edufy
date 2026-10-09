@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_reviewed_checkpoint_cheap_controls_and_contextual_DI_corrections",
+  "step": "A2_bounded_helper_accepted_cheap_DI_recheck_and_LA2_detail",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -121,7 +121,14 @@
     "artifacts/A2/sixth-batch/root-cheap-followup-readback.json",
     "artifacts/A2/sixth-batch/whitespace-check-scope.json",
     "execution/A2-target-helper-controls-correction.md",
-    "artifacts/A2/target-helper-controls-correction/terminal-result.json"
+    "artifacts/A2/target-helper-controls-correction/terminal-result.json",
+    "execution/A2-target-helper-controls-recheck.md",
+    "artifacts/A2/target-helper-controls-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/exact-helper-integration.json",
+    "execution/A2-helper-postapply-checks.md",
+    "artifacts/A2/helper-postapply-checks/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-helper-review-readback.json",
+    "artifacts/A2/contextual-di-admission-correction/terminal-result.json"
   ],
   "open_findings": [
     "V1",
@@ -135,7 +142,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Academy иbounded native candidate опубликованы. Exacttarget-helperv3 author36cases/10directsafeactualcalls готов; fresh independent cheap_target_helper_controls_recheck live, patchunapplied, commonSHA d109365 unchanged. ПослеPASS exactartifacts.py lease/postapply scopedverify/promotionchecks. CDA-R1/R2 DI detail correction queuedfreshauthor00j, thenfreshreview; Notifications owner25existing+2new+fragment heldND-R1/commonreadiness. LA2 build/startup00g queued; contextualavailability/all15source/15trees112boots/wholeA2/A3–D4 pending. Не повторять completedowner/declarations/native unchangedtests; continuecheapcycles.",
+  "next_step": "Commit/push exact helper50326 plus independent review/postapply/root readback evidence. Cheap fresh DI correction reviewer checks328f95 detail/34cc1c terminal; source held until PASS and exact integrator lease. Cheap LA2 known native build/startup detail runs separately with source held. Preserve1962 positive PHP pins/all15pending; then bounded common implementation and Notifications lease, remaining owner/source closure,15trees/56compositions/112boots,A3–D4. Do not repeat accepted checks or live tasks.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -168,23 +175,26 @@
     "CDA-R2"
   ],
   "native_candidate_commit": "4158b6c",
-  "common_helper_source_lease": "HELD",
+  "common_helper_source_lease": "EXACT_APPLIED_REVIEW_AND_POSTCHECKS_PASS_BOUNDED",
   "live_tasks": [
     {
-      "agent": "cheap_target_helper_controls_recheck",
-      "scope": "fresh exact held v3 independent recheck; common source HOLD",
-      "report": "execution/A2-target-helper-controls-recheck.md"
-    }
-  ],
-  "queued_tasks": [
-    {
-      "task": "contextual DI detail CDA-R1/R2 correction",
-      "prompt": "execution/cheap-models/prompts/00j-contextual-di-detail-correction.md"
+      "agent": "cheap_contextual_di_correction_recheck",
+      "scope": "independent recheck corrected DI detail only; common/owner source held",
+      "prompt": "execution/cheap-models/prompts/00k-contextual-di-correction-recheck.md",
+      "report": "execution/A2-contextual-di-admission-correction-recheck.md"
     },
     {
-      "task": "LA2 admitted build/startup authority detail",
-      "prompt": "execution/cheap-models/prompts/00g-native-startup-build-authority.md"
+      "agent": "cheap_native_startup_authority_detail",
+      "scope": "LA2 immutable known native build/module/startup detail only; source held",
+      "prompt": "execution/cheap-models/prompts/00g-native-startup-build-authority.md",
+      "report": "execution/A2-native-startup-authority-detail.md"
     }
   ],
-  "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md"
+  "queued_tasks": [],
+  "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md",
+  "common_helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+  "build_subject_finding_status": "BS-R1_closed_for_exact_applied_helper_only",
+  "native_hook_finding_status": "PL-H1_roles_and_Composer_forgery_controls_closed_bounded; native_authority_pending",
+  "contextual_di_correction_status": "AUTHOR_READY_UNACCEPTED_FRESH_RECHECK_LIVE",
+  "last_verified_published_head": "ed0903e02fd4aaaaaa41c424911e18d2d6480cae"
 }

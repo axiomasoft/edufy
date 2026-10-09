@@ -1,0 +1,15 @@
+{
+  "status": "ACCEPTED_bounded_helper_after_independent_review_and_actual_postapply_PASS",
+  "source": "scripts/hybrid/artifacts.py",
+  "old_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "new_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+  "patch_sha256": "9b2ddde53e3e785eb7887c98755ff79e4516a338a52a10918b8ece23dc4635ba",
+  "independent_terminal_sha256": "c0f0a36f125899941a24aeea8fea64ba1cd05d85affde13a46ab68e97ae2550b",
+  "postapply_checks": "PASS",
+  "full_A2_accepted": false,
+  "postapply_terminal_sha256": "54708963fc4101955d068289f5efe6d6b65acabb468eff8d8543ad92ff798c63",
+  "root_readback": "artifacts/A2/sixth-batch/root-helper-review-readback.json",
+  "root_readback_sha256": "65be7d116dc8d56047db992ac1e630da3660512ebef0d8772db887d7b0b9754b",
+  "accepted_scope": "exact helper safety and authentic Composer build-subject integration only",
+  "LA1_LA2_accepted": false
+}

@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/helper-postapply-checks/run-checks.py", line 144, in <module>
+    case('synthetic schema1 actual verify closes generated and owner sites', lambda: a.verify(SYN, php='target'), kind='synthetic schema1, real scanner and Composer inspection')
+  File "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/helper-postapply-checks/run-checks.py", line 45, in case
+    detail = fn()
+             ^^^^
+  File "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/helper-postapply-checks/run-checks.py", line 144, in <lambda>
+    case('synthetic schema1 actual verify closes generated and owner sites', lambda: a.verify(SYN, php='target'), kind='synthetic schema1, real scanner and Composer inspection')
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 685, in verify
+    receipt, inventory, composition, spec, packages, inspection = _verify_build_integrity(
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 667, in _verify_build_integrity
+    for name, path in inspection['classmap'].items():
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'items'

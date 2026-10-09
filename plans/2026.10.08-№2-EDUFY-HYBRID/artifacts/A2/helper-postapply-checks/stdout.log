@@ -1,0 +1,11 @@
+PASS synthetic schema1 actual verify closes generated and owner sites
+PASS synthetic extra edge rejected by real typed gate
+PASS promotion refuses already accepted schema before tooling
+PASS promotion invalid coverage JSON leaves schema0
+PASS promotion real closure refusal leaves quarantined schema0
+PASS failed promotion remains unavailable to ordinary verify
+PASS unchanged tail typed gate precedes edge provenance rejection
+PASS unchanged tail stale edge rejected after typed gate
+PASS unchanged tail invalid stage rejected after typed gate
+PASS actual source-gate entry has no integrity/factory recursion
+{"status": "PASS", "cases": 18, "actual_target_calls": 25, "source_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431"}

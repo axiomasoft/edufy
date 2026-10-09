@@ -25,19 +25,18 @@ A1 accepted; A2 in_progress; A3–D4 planned; V1–V7 open. Academy 33 source pa
 literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 
 Проверь live tasks, не запускай их дубликаты. Ближайшие задачи:
-1. Принятые source bytes →immutable pins сверить с Git blobs →commit/push.
-2. Native candidate прошёл отдельное review; common hook MAJOR PL-H1.
-   V2roles/Composer исправлены; BS-R1 helper safety требует00i v3 correction
-   →fresh independent recheck →точный common lease.
-   Отдельный LA2 trusted build/startup detail по00g; integration по00e.
-   Sourcev3 detail уже принят. Реальный artisan exit255 только schema0:
-   runtime learning/process console совпадают. Это не успешный boot.
-   Proposed artifacts.py hook не применять без review и exact integratorlease.
-3. Notifications exact detail maps проверены, но ND-R1 DI factory held.
-   Contextual DI detail CDA-R1/R2 correction по00j →fresh independent recheck.
-   Owner lease после common readiness; common7exports done.
-4. Remaining owners/source closure →15 trees/56 compositions/112actual
-   cold/cached boots →A3–D4 по зависимостям README и плана.
+1. Helper50326 уже применён после independent v3 PASS и actual postapply PASS:
+   38peer/18integration/13failure probes/25actualcalls; root560hashes checked.
+   Проверить опубликованный commit поGit/status;00f/00i не повторять.
+2. Fresh cheap DI correction recheck по00k live: detail328f95/terminal34cc1c,
+   author148prototypechecks. CDA-R1/R2 и ND-R1 held до отдельной приёмки.
+   Потом exact common implementation lease→independent review→owner lease.
+   Files fixture writer-key adaptation held, никаких публичных run overloads.
+3. Cheap LA2 knownbuild/startup detail00g live→independent review→exact source
+   authority implementation. Candidate launch/schema0 не успешный boot;
+   production authority empty. Sourcev3 detail принят; contextual00e follows.
+4. Remaining owners/source closure→15trees/56compositions/112actual
+   cold/cached boots→A3–D4 по зависимостям README и плана.
 
 Не копируй бизнес-правила, не подключай чужие ORM/providers и не используй
 общий all-provider fallback или production fake. Government history authority,

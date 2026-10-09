@@ -1,26 +1,21 @@
 # A2 — текущая карта исполнения
 
-2026-10-09. Дорогой root выполняет только сложные решения и интеграцию.
-Все пути находятся в Edufy; авторы и итоговые reviewers различаются.
+2026-10-09. Root — архитектурные решения и интеграция; реализация и независимые
+проверки — свежие дешёвые контексты. Работа только Edufy.
 
-| Задача | Исполнитель | Пути и результат | Проверка / следующий шаг |
-| --- | --- | --- | --- |
-| Academy | author и независимый reviewer завершили | 33 lease paths Modules/Clubs, один 22-record fragment, собственные evidence | PASS: четыре роли, 63 callback +3 factories, 325 source +360 adversarial; root source/pins/push |
-| Native launch | author и independent reviewer завершили | candidate controller/schema/collector/tests/catalog/audit +own evidence | Bounded candidate PASS; LA1/LA2 pending; proposed hook MAJOR PL-H1 |
-| Build subject v2 | author+independent reviewer terminal | Exact committed roles и fresh Composer replay исправлены | BS-R1 helper production controls held |
-| Target helper controls | fresh cheap_target_helper_controls_fix | held v3 patch/own evidence по00i | Production rendered+actual prestart checks, fresh recheck до source lease |
-| Native startup authority | queued fresh cheap detail | по00g, новые own detail/evidence | Known runtime build/module/pre-main provenance, separate detail reviewer |
-| Notifications / common DI | detail/rechecks terminal | exact maps1011PASS; owner source HOLD ND-R1 | CDA-R1/R2 correction по00j: verifier joins и existing Closure permits →fresh recheck |
-| Интеграция | root | common compiled drafts, source pins, status/handoff/prompts | Scope/hash checks, commits без обхода hooks, push и remote equality |
+| Задача | Состояние и владелец | Результат / зависимость |
+| --- | --- | --- |
+| Academy | author + независимый reviewer terminal PASS, root integrated/pushed |33 exact paths/22 fragment records; whole source pending |
+| Native candidate | author + independent reviewer PASS bounded, published |diagnostic only; authority empty, LA1/LA2 pending |
+| Common build helper | root exact50326 source integrated; independent review/postapply PASS |38 peer cases;18 integration/13 failure probes/25 actualcalls;560 hash readbacks; commit/push |
+| Contextual DI correction | author148 prototype checks READY_UNACCEPTED |detail328f95 / terminal34cc1c; source HELD |
+| DI independent recheck | live cheap_contextual_di_correction_recheck |own00k report/evidence; source/member-schema/roles/cache/private permits; exact source lease only after PASS |
+| Native startup authority | live cheap_native_startup_authority_detail |own00g detail/evidence; known immutable build/module/startup premise; then independent detail review |
+| Notifications owner | HELD ND-R1 |exact maps preserved; implementation after common DI readiness |
+| Continuation | cheap coordinator after current reviews |remaining source owners→15trees/56compositions/112boots→A3–D4 |
 
-Текущий structural draft: 592 records /216 A1 mapped /1870 pending.
-Kernel49/contracts23. Все 15 source states остаются pending. Реальный
-quarantined artisan exit255 schema0 — доказательство preflight boundary,
-а не успешный boot или source availability. Event consumer registration и
-framework migrate harness Academy остаются held common dependencies.
-
-Новые source leases выдавать только после separate detail acceptance.
-Не запускать заново Registry/declaration/literal work или принятую Academy
-реализацию. Контекст для новых задач — status/current checkpoint и один
-адресный prompt, без полной истории переписки. Выполнить remaining owners /
-source closure →15 trees/56 compositions/112 boots →A3–D4 по плану.
+Current compiler592 records/216A1mapped/1870pending, Kernel49/contracts23;
+all15 source states pending. Previously accepted source/provenance/exports are
+preserved. No duplicate live tasks or repeat successful unchanged suites.
+Source pins1962 unchanged by Python helper; production boot/product gates open.
+Exact evidence and next step: current checkpoint and status.json.

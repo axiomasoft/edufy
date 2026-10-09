@@ -1,0 +1,39 @@
+PASS v2 provenance factory current replay verify closure promotion byte preservation
+PASS author hash index report command linkage and ten actual production receipts
+PASS original BS-R1 rendered rejection before create: wrong image
+PASS original BS-R1 rendered rejection before create: shell entrypoint
+PASS original BS-R1 rendered rejection before create: credential DB environment
+PASS original BS-R1 rendered rejection before create: RO overlay on executable
+PASS original BS-R1 rendered rejection before create: executable healthcheck
+PASS actual pre-start rejection and owned cleanup: ID
+PASS actual pre-start rejection and owned cleanup: image
+PASS actual pre-start rejection and owned cleanup: entrypoint
+PASS actual pre-start rejection and owned cleanup: argv
+PASS actual pre-start rejection and owned cleanup: environment
+PASS actual pre-start rejection and owned cleanup: healthcheck
+PASS actual pre-start rejection and owned cleanup: foreign owner
+PASS actual pre-start rejection and owned cleanup: writable root
+PASS actual pre-start rejection and owned cleanup: host network
+PASS actual pre-start rejection and owned cleanup: published ports
+PASS actual pre-start rejection and owned cleanup: device
+PASS actual pre-start rejection and owned cleanup: security option
+PASS actual pre-start rejection and owned cleanup: host PID
+PASS actual pre-start rejection and owned cleanup: mount source
+PASS actual pre-start rejection and owned cleanup: mount target
+PASS actual pre-start rejection and owned cleanup: mount RW
+PASS actual pre-start rejection and owned cleanup: mount type
+PASS actual pre-start rejection and owned cleanup: previous start
+PASS failure cleanup and fail-closed outcome: partial-create
+PASS failure cleanup and fail-closed outcome: lookup
+PASS failure cleanup and fail-closed outcome: inspect
+PASS failure cleanup and fail-closed outcome: start
+PASS failure cleanup and fail-closed outcome: logs
+PASS failure cleanup and fail-closed outcome: down-fallback
+PASS failure cleanup and fail-closed outcome: absence-proof
+PASS failure cleanup and fail-closed outcome: cleanup-unavailable
+PASS stub actual exit stdout stderr dollars preserved
+PASS bounded output immutable input and environment rejection before Docker
+PASS genuine direct production pre-start default dollar exit7 tail cleanup
+PASS genuine direct production path translation intended environment cleanup
+PASS fresh actual inspections and exact owned ID absence readback
+INDEPENDENT PASS 38 cases; 2 genuine direct production calls

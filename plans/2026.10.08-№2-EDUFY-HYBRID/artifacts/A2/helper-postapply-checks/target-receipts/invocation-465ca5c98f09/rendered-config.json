@@ -1,0 +1,1105 @@
+{
+  "name": "edufy_hybrid_a2_invocation_465ca5c98f09",
+  "services": {
+    "tooling": {
+      "command": [
+        "/app/scripts/hybrid/composer-projection.php",
+        "--mode",
+        "finalize",
+        "--project",
+        "/app",
+        "--input",
+        "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/plan/projection.json",
+        "--output",
+        "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build",
+        "--composer",
+        "/usr/bin/composer"
+      ],
+      "entrypoint": [
+        "php"
+      ],
+      "environment": {
+        "APP_ENV": "testing",
+        "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+        "COMPOSER_DISABLE_NETWORK": "1",
+        "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+      },
+      "healthcheck": {
+        "disable": true
+      },
+      "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "labels": {
+        "net.edufy.purpose": "hybrid-a2-tooling"
+      },
+      "network_mode": "none",
+      "pull_policy": "never",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:mode=1777"
+      ],
+      "user": "1000:1000",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy",
+          "target": "/app",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/tooling/invocation-465ca5c98f09",
+          "target": "/app/storage/hybrid/a2-tooling",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/tooling/invocation-465ca5c98f09/composer-home",
+          "target": "/app/storage/hybrid/a2-tooling/composer-home",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/tooling/invocation-465ca5c98f09/composer-cache",
+          "target": "/app/storage/hybrid/a2-tooling/composer-cache",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Application/.gitkeep",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Application/.gitkeep",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Contracts/.gitkeep",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Contracts/.gitkeep",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Domain/.gitkeep",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Domain/.gitkeep",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Infrastructure/.gitkeep",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Infrastructure/.gitkeep",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Presentation/.gitkeep",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/Presentation/.gitkeep",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/TutoringServiceProvider.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/Modules/Tutoring/src/TutoringServiceProvider.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Providers/AppServiceProvider.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Providers/AppServiceProvider.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/PrincipalGuard.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/PrincipalGuard.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/PrincipalResolver.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/PrincipalResolver.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/PrincipalUser.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/PrincipalUser.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/UnavailablePrincipalResolver.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/Auth/UnavailablePrincipalResolver.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CacheIdentity.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CacheIdentity.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CapabilityUnavailable.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CapabilityUnavailable.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/ClosedPackageManifest.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/ClosedPackageManifest.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompileConfigCache.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompileConfigCache.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompileEventCache.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompileEventCache.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompileRouteCache.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompileRouteCache.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompositionManifest.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompositionManifest.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompositionTrace.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/CompositionTrace.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/HealthController.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/HealthController.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/LoadRuntimeConfiguration.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/LoadRuntimeConfiguration.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RegistrationScope.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RegistrationScope.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeApplication.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeApplication.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeConsoleApplication.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeConsoleApplication.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeConsoleKernel.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeConsoleKernel.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeRouter.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeRouter.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeSelection.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/RuntimeSelection.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/SealedProviderRepository.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/SealedProviderRepository.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/UnavailableAction.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/UnavailableAction.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/UnavailableCommand.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/UnavailableCommand.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/UnavailableViewEngine.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/app/Runtime/UnavailableViewEngine.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/artisan",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/artisan",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/bootstrap/app.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/bootstrap/app.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/bootstrap/providers.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/bootstrap/providers.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/bootstrap/runtime.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/bootstrap/runtime.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/app.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/app.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/auth.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/auth.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/cache.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/cache.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/database.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/database.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/filesystems.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/filesystems.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/logging.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/logging.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/mail.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/mail.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/queue.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/queue.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/services.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/services.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/session.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/config/session.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Attachments/AttachmentRegistrar.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Attachments/AttachmentRegistrar.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Attachments/LocalAttachmentRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Attachments/LocalAttachmentRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/KernelServiceProvider.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/KernelServiceProvider.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/LifecycleRegistrar.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/LifecycleRegistrar.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/RetentionReaderRegistrar.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Lifecycle/RetentionReaderRegistrar.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/AuditKey.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/AuditKey.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/AuditPort.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/AuditPort.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/AuditRecord.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/AuditRecord.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/DomainEvent.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/DomainEvent.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/ErasureHandler.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/ErasureHandler.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/ErasureReport.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/ErasureReport.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/EventBus.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/EventBus.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/EventEnvelopeData.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/EventEnvelopeData.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/EventRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/EventRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/NamedCreationTransition.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/NamedCreationTransition.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/NamedStateCarrier.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/NamedStateCarrier.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/NamedTransition.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/NamedTransition.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/PersonalData.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/PersonalData.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolver.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolver.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolvers.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolvers.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionHoldLookupFailed.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionHoldLookupFailed.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionHoldReader.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionHoldReader.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionPolicy.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionPolicy.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionResult.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/RetentionResult.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/SettingsScopeRegistrar.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/SettingsScopeRegistrar.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/StateMachinePort.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/StateMachinePort.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/TenantContext.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/TenantContext.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/HasStateMachine.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/HasStateMachine.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/StateMachine/StateMachineRegistrar.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/packages/kernel/src/StateMachine/StateMachineRegistrar.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/public/index.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/public/index.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/routes/health.php",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/routes/health.php",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/composer.json",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/composer.json",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/composer.lock",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/composer.lock",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/plan",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/plan",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/brick/math",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/brick/math",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/carbonphp/carbon-doctrine-types",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/carbonphp/carbon-doctrine-types",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/dflydev/dot-access-data",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/dflydev/dot-access-data",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/doctrine/inflector",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/doctrine/inflector",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/doctrine/lexer",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/doctrine/lexer",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/dragonmantank/cron-expression",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/dragonmantank/cron-expression",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/egulias/email-validator",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/egulias/email-validator",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/fruitcake/php-cors",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/fruitcake/php-cors",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/graham-campbell/result-type",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/graham-campbell/result-type",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/guzzle",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/guzzle",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/promises",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/promises",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/psr7",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/psr7",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/uri-template",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/guzzlehttp/uri-template",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/laravel/framework",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/laravel/framework",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/laravel/prompts",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/laravel/prompts",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/laravel/serializable-closure",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/laravel/serializable-closure",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/commonmark",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/commonmark",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/config",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/config",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/flysystem",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/flysystem",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/flysystem-local",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/flysystem-local",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/mime-type-detection",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/mime-type-detection",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/uri",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/uri",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/uri-interfaces",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/league/uri-interfaces",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/monolog/monolog",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/monolog/monolog",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nesbot/carbon",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nesbot/carbon",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nette/schema",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nette/schema",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nette/utils",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nette/utils",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nunomaduro/termwind",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/nunomaduro/termwind",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/phpoption/phpoption",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/phpoption/phpoption",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/clock",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/clock",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/container",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/container",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/event-dispatcher",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/event-dispatcher",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/http-client",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/http-client",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/http-factory",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/http-factory",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/http-message",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/http-message",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/log",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/log",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/simple-cache",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/psr/simple-cache",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/ramsey/collection",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/ramsey/collection",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/ramsey/uuid",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/ramsey/uuid",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/clock",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/clock",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/console",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/console",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/css-selector",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/css-selector",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/deprecation-contracts",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/deprecation-contracts",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/error-handler",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/error-handler",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/event-dispatcher",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/event-dispatcher",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/event-dispatcher-contracts",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/event-dispatcher-contracts",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/finder",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/finder",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/http-foundation",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/http-foundation",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/http-kernel",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/http-kernel",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/mailer",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/mailer",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/mime",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/mime",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-ctype",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-ctype",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-intl-grapheme",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-intl-grapheme",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-intl-idn",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-intl-idn",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-intl-normalizer",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-intl-normalizer",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-mbstring",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-mbstring",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php80",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php80",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php82",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php82",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php84",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php84",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php85",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php85",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php86",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-php86",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-uuid",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/polyfill-uuid",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/process",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/process",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/routing",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/routing",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/service-contracts",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/service-contracts",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/string",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/string",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/translation",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/translation",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/translation-contracts",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/translation-contracts",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/uid",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/uid",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/var-dumper",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/symfony/var-dumper",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/tijsverkoyen/css-to-inline-styles",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/tijsverkoyen/css-to-inline-styles",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/vlucas/phpdotenv",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/vlucas/phpdotenv",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/voku/portable-ascii",
+          "target": "/app/storage/hybrid/helper-postapply-checks/replays/replay-b7e9a50eed674c3387d62005b1aa2ba5/build/vendor/voku/portable-ascii",
+          "type": "bind"
+        }
+      ],
+      "working_dir": "/app"
+    }
+  }
+}

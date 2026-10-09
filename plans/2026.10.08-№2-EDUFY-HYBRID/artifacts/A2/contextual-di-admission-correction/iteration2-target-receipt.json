@@ -1,0 +1,2160 @@
+{
+  "requested_php_argv": [
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/probe.php"
+  ],
+  "exit_code": 0,
+  "helper_sha256": "d109365cbe449ff4fe25152e728af1398211a5c725a2d3e0fd28d64bea4b84f1",
+  "helper_unchanged": true,
+  "probe_sha256": "46ae3b8f565dc1b66a150acfabcad5bfeb11b71c583e314663ca1eefbdad6c51",
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_9e10994d49ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-9e10994d49ae/compose.json",
+        "config",
+        "--format",
+        "json"
+      ],
+      "exit_code": 0,
+      "effective_config": {
+        "name": "edufy_hybrid_a2_invocation_9e10994d49ae",
+        "services": {
+          "tooling": {
+            "command": [
+              "/app/plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/probe.php"
+            ],
+            "entrypoint": [
+              "php"
+            ],
+            "environment": {
+              "APP_ENV": "testing",
+              "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+              "COMPOSER_DISABLE_NETWORK": "1",
+              "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+            },
+            "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+            "labels": {
+              "net.edufy.purpose": "hybrid-a2-tooling"
+            },
+            "network_mode": "none",
+            "pull_policy": "never",
+            "read_only": true,
+            "tmpfs": [
+              "/tmp:mode=1777"
+            ],
+            "user": "1000:1000",
+            "volumes": [
+              {
+                "type": "bind",
+                "source": "/home/vostrikov/projects/edufy",
+                "target": "/app",
+                "read_only": true
+              },
+              {
+                "type": "bind",
+                "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-9e10994d49ae",
+                "target": "/app/storage/hybrid/a2-tooling"
+              },
+              {
+                "type": "bind",
+                "source": "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-admission-correction/probes",
+                "target": "/app/storage/hybrid/contextual-di-admission-correction/probes"
+              }
+            ],
+            "working_dir": "/app"
+          }
+        }
+      }
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_9e10994d49ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-9e10994d49ae/compose.json",
+        "up",
+        "--abort-on-container-exit",
+        "--exit-code-from",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_9e10994d49ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-9e10994d49ae/compose.json",
+        "ps",
+        "-a",
+        "-q",
+        "tooling"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "logs",
+        "a0f78a7bfae46dbfcba023a0aa24912e897c1e07d49766ee57d47e6a4097e986"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_9e10994d49ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-9e10994d49ae/compose.json",
+        "down"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "cleanup": [
+    {
+      "argv": [
+        "docker",
+        "compose",
+        "-p",
+        "edufy_hybrid_a2_invocation_9e10994d49ae",
+        "-f",
+        "/home/vostrikov/projects/edufy/docker/compose.hybrid-tooling.yaml",
+        "-f",
+        "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-9e10994d49ae/compose.json",
+        "ps",
+        "-a",
+        "-q"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "resources_absent": true
+    }
+  ],
+  "result": {
+    "source_verifier": {
+      "cases": [
+        {
+          "id": "console.cold.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cold.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "e36926a4b88fe5a620952d60ff6d7dbeec782edff5a84bc02917ad9799ac93d8",
+            "role": "console",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cold.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cold.verify_staged_gate.controlled",
+          "result": {
+            "console": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "e36926a4b88fe5a620952d60ff6d7dbeec782edff5a84bc02917ad9799ac93d8",
+              "role": "console",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cold.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cold.reused_symbols.controlled",
+          "result": {
+            "console": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "e36926a4b88fe5a620952d60ff6d7dbeec782edff5a84bc02917ad9799ac93d8",
+              "role": "console",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cached.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cached.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "e36926a4b88fe5a620952d60ff6d7dbeec782edff5a84bc02917ad9799ac93d8",
+            "role": "console",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cached.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cached.verify_staged_gate.controlled",
+          "result": {
+            "console": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "e36926a4b88fe5a620952d60ff6d7dbeec782edff5a84bc02917ad9799ac93d8",
+              "role": "console",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cached.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "console.cached.reused_symbols.controlled",
+          "result": {
+            "console": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "e36926a4b88fe5a620952d60ff6d7dbeec782edff5a84bc02917ad9799ac93d8",
+              "role": "console",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cold.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cold.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "8d27c89f369b46b20745350bb9690eafc01ef71c8384836750b5482b002a59a0",
+            "role": "http",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cold.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cold.verify_staged_gate.controlled",
+          "result": {
+            "http": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "8d27c89f369b46b20745350bb9690eafc01ef71c8384836750b5482b002a59a0",
+              "role": "http",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cold.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cold.reused_symbols.controlled",
+          "result": {
+            "http": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "8d27c89f369b46b20745350bb9690eafc01ef71c8384836750b5482b002a59a0",
+              "role": "http",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cached.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cached.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "8d27c89f369b46b20745350bb9690eafc01ef71c8384836750b5482b002a59a0",
+            "role": "http",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cached.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cached.verify_staged_gate.controlled",
+          "result": {
+            "http": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "8d27c89f369b46b20745350bb9690eafc01ef71c8384836750b5482b002a59a0",
+              "role": "http",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cached.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "http.cached.reused_symbols.controlled",
+          "result": {
+            "http": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "8d27c89f369b46b20745350bb9690eafc01ef71c8384836750b5482b002a59a0",
+              "role": "http",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cold.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cold.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "7e2cb98cd90e6d245ab23323b4e5d9121b8c4857e3bdadad1d4d13aa438a4491",
+            "role": "worker",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cold.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cold.verify_staged_gate.controlled",
+          "result": {
+            "worker": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "7e2cb98cd90e6d245ab23323b4e5d9121b8c4857e3bdadad1d4d13aa438a4491",
+              "role": "worker",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cold.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cold.reused_symbols.controlled",
+          "result": {
+            "worker": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "7e2cb98cd90e6d245ab23323b4e5d9121b8c4857e3bdadad1d4d13aa438a4491",
+              "role": "worker",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cached.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cached.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "7e2cb98cd90e6d245ab23323b4e5d9121b8c4857e3bdadad1d4d13aa438a4491",
+            "role": "worker",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cached.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cached.verify_staged_gate.controlled",
+          "result": {
+            "worker": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "7e2cb98cd90e6d245ab23323b4e5d9121b8c4857e3bdadad1d4d13aa438a4491",
+              "role": "worker",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cached.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "worker.cached.reused_symbols.controlled",
+          "result": {
+            "worker": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "7e2cb98cd90e6d245ab23323b4e5d9121b8c4857e3bdadad1d4d13aa438a4491",
+              "role": "worker",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cold.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cold.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "452708ef4b15855256442814761e033be6eb3254f39f3b894cb419e49dcde635",
+            "role": "scheduler",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cold.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cold.verify_staged_gate.controlled",
+          "result": {
+            "scheduler": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "452708ef4b15855256442814761e033be6eb3254f39f3b894cb419e49dcde635",
+              "role": "scheduler",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cold.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cold.reused_symbols.controlled",
+          "result": {
+            "scheduler": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "452708ef4b15855256442814761e033be6eb3254f39f3b894cb419e49dcde635",
+              "role": "scheduler",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cached.verify_coverage.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cached.verify_coverage.controlled",
+          "result": {
+            "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+            "selected_composition_sha256": "452708ef4b15855256442814761e033be6eb3254f39f3b894cb419e49dcde635",
+            "role": "scheduler",
+            "prototype_only": true
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cached.verify_staged_gate.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cached.verify_staged_gate.controlled",
+          "result": {
+            "scheduler": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "452708ef4b15855256442814761e033be6eb3254f39f3b894cb419e49dcde635",
+              "role": "scheduler",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cached.reused_symbols.raw",
+          "result": "raw static BoundMethod::call unavailable",
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "scheduler.cached.reused_symbols.controlled",
+          "result": {
+            "scheduler": {
+              "audit_sha256": "ad89e4be09644856c76be38d5f4c4960d09ee69f93277ee6ba8a2fe4c2d406c4",
+              "selected_composition_sha256": "452708ef4b15855256442814761e033be6eb3254f39f3b894cb419e49dcde635",
+              "role": "scheduler",
+              "prototype_only": true
+            }
+          },
+          "source_execution": false,
+          "classification_override": false
+        },
+        {
+          "id": "self_rehashed_member_forgery",
+          "result": "staged exact parser/member equality"
+        },
+        {
+          "id": "stale_composition_pointer",
+          "result": "composition DI join"
+        },
+        {
+          "id": "cached_role_mismatch",
+          "result": "cached selected identity"
+        }
+      ],
+      "case_count": 51,
+      "bridge": [
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            20630,
+            20694
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::call",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": "call",
+          "dispatch": "static_call"
+        }
+      ],
+      "raw_members": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            121,
+            146
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\raw",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": "call",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            185,
+            216
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\query",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": "getCallReflector",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            280,
+            312
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\dynamic",
+          "static_class": null,
+          "member": null,
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            367,
+            395
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\member",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": null,
+          "dispatch": "static_call"
+        }
+      ],
+      "production_source_gate": false,
+      "attribute_index": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            401,
+            414
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\Local",
+          "identity": "CDACorrectionFixture\\InertMetadata"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            466,
+            475
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\Local::__construct",
+          "identity": "CDACorrectionFixture\\UnknownDI"
+        }
+      ],
+      "fresh_scan_each_direct_call": true
+    },
+    "php": "8.5.8",
+    "case_count": 63,
+    "cases": [
+      {
+        "id": "console.real_events",
+        "result": "Illuminate\\Events\\Dispatcher",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.real_log",
+        "result": "Illuminate\\Log\\LogManager",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.real_scoped_class",
+        "result": "Illuminate\\Log\\Context\\Repository",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.real_base_manifest",
+        "result": "Illuminate\\Foundation\\PackageManifest",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.nested",
+        "result": "nested separate permits",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "console.shared_alias",
+        "result": "identity",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "console.direct_original_closure",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.unknown_factory",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.duplicate_existing",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.recursive_reuse",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "console.cross_permit",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "console.exception_cleanup",
+        "result": "finally restored",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "console.local_default_named_helper",
+        "result": "default/named/helper",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.controlled_bridge",
+        "result": "actual inherited Container::call",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "console.substitution",
+        "result": "binding substitution",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.real_events",
+        "result": "Illuminate\\Events\\Dispatcher",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.real_log",
+        "result": "Illuminate\\Log\\LogManager",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.real_scoped_class",
+        "result": "Illuminate\\Log\\Context\\Repository",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.real_base_manifest",
+        "result": "Illuminate\\Foundation\\PackageManifest",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.nested",
+        "result": "nested separate permits",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "http.shared_alias",
+        "result": "identity",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "http.direct_original_closure",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.unknown_factory",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.duplicate_existing",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.recursive_reuse",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "http.cross_permit",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "http.exception_cleanup",
+        "result": "finally restored",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "http.local_default_named_helper",
+        "result": "default/named/helper",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.controlled_bridge",
+        "result": "actual inherited Container::call",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "http.substitution",
+        "result": "binding substitution",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.real_events",
+        "result": "Illuminate\\Events\\Dispatcher",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.real_log",
+        "result": "Illuminate\\Log\\LogManager",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.real_scoped_class",
+        "result": "Illuminate\\Log\\Context\\Repository",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.real_base_manifest",
+        "result": "Illuminate\\Foundation\\PackageManifest",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.nested",
+        "result": "nested separate permits",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "worker.shared_alias",
+        "result": "identity",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "worker.direct_original_closure",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.unknown_factory",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.duplicate_existing",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.recursive_reuse",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "worker.cross_permit",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "worker.exception_cleanup",
+        "result": "finally restored",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "worker.local_default_named_helper",
+        "result": "default/named/helper",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.controlled_bridge",
+        "result": "actual inherited Container::call",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "worker.substitution",
+        "result": "binding substitution",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.real_events",
+        "result": "Illuminate\\Events\\Dispatcher",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.real_log",
+        "result": "Illuminate\\Log\\LogManager",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.real_scoped_class",
+        "result": "Illuminate\\Log\\Context\\Repository",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.real_base_manifest",
+        "result": "Illuminate\\Foundation\\PackageManifest",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.nested",
+        "result": "nested separate permits",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "scheduler.shared_alias",
+        "result": "identity",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "scheduler.direct_original_closure",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.unknown_factory",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.duplicate_existing",
+        "result": "unscoped registration",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.recursive_reuse",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "scheduler.cross_permit",
+        "result": "no private single-use permit",
+        "fixture_factory_effects": 1
+      },
+      {
+        "id": "scheduler.exception_cleanup",
+        "result": "finally restored",
+        "fixture_factory_effects": 2
+      },
+      {
+        "id": "scheduler.local_default_named_helper",
+        "result": "default/named/helper",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.controlled_bridge",
+        "result": "actual inherited Container::call",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "scheduler.substitution",
+        "result": "binding substitution",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "stale_audit",
+        "result": "stale immutable audit",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "unknown_role",
+        "result": "role",
+        "fixture_factory_effects": 0
+      },
+      {
+        "id": "actual_RuntimeApplication_real_events_observation",
+        "result": "current unmodified actual RuntimeApplication",
+        "fixture_factory_effects": 0
+      }
+    ],
+    "scan": {
+      "schema_version": 1,
+      "files": {
+        "vendor/laravel/framework/src/Illuminate/Foundation/Application.php": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+        "vendor/laravel/framework/src/Illuminate/Container/Container.php": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+        "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6",
+        "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d",
+        "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+        "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+        "app/Runtime/RuntimeApplication.php": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+        "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9"
+      },
+      "members": [
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            5934,
+            5957
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+          "static_class": "static",
+          "member": "inferBasePath",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            6586,
+            6621
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::inferBasePath",
+          "static_class": "Composer\\Autoload\\ClassLoader",
+          "member": "getRegisteredLoaders",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            7057,
+            7083
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+          "static_class": "static",
+          "member": "setInstance",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            8107,
+            8192
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerLaravelCloudServices",
+          "static_class": "Illuminate\\Foundation\\CloudBootstrapper",
+          "member": "bootstrapping",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            8147,
+            8191
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerLaravelCloudServices",
+          "static_class": "Illuminate\\Support\\Str",
+          "member": "after",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            8303,
+            8386
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerLaravelCloudServices",
+          "static_class": "Illuminate\\Foundation\\CloudBootstrapper",
+          "member": "bootstrapped",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            8342,
+            8385
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerLaravelCloudServices",
+          "static_class": "Illuminate\\Support\\Str",
+          "member": "after",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            18357,
+            18389
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::environment",
+          "static_class": "Illuminate\\Support\\Str",
+          "member": "is",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            19485,
+            19519
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::runningInConsole",
+          "static_class": "Illuminate\\Support\\Env",
+          "member": "get",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            23960,
+            24035
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::getProviders",
+          "static_class": "Illuminate\\Support\\Arr",
+          "member": "where",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            27297,
+            27333
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::make",
+          "static_class": "parent",
+          "member": "make",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            27999,
+            28052
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::resolve",
+          "static_class": "parent",
+          "member": "resolve",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            28711,
+            28735
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::bound",
+          "static_class": "parent",
+          "member": "bound",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            31156,
+            31189
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::handle",
+          "static_class": "Illuminate\\Http\\Request",
+          "member": "createFromBase",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            35414,
+            35428
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::normalizeCachePath",
+          "static_class": "Illuminate\\Support\\Env",
+          "member": "get",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            35510,
+            35565
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::normalizeCachePath",
+          "static_class": "Illuminate\\Support\\Str",
+          "member": "startsWith",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            39535,
+            39578
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::provideFacades",
+          "static_class": "Illuminate\\Foundation\\AliasLoader",
+          "member": "setFacadeNamespace",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            46120,
+            46135
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::flush",
+          "static_class": "parent",
+          "member": "flush",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            4576,
+            4602
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::when",
+          "static_class": "Illuminate\\Container\\Util",
+          "member": "arrayWrap",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            20630,
+            20694
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::call",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": "call",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            36099,
+            36154
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::resolveDependencies",
+          "static_class": "Illuminate\\Container\\Util",
+          "member": "getContextualAttributeFromDependency",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            36550,
+            36590
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::resolveDependencies",
+          "static_class": "Illuminate\\Container\\Util",
+          "member": "getParameterClassName",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            38234,
+            38273
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::resolvePrimitive",
+          "static_class": "Illuminate\\Container\\Util",
+          "member": "unwrapIfClosure",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            38941,
+            38980
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::resolveClass",
+          "static_class": "Illuminate\\Container\\Util",
+          "member": "getParameterClassName",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+          "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+          "call_span": [
+            40311,
+            40350
+          ],
+          "enclosing_symbol": "Illuminate\\Container\\Container::resolveVariadicClass",
+          "static_class": "Illuminate\\Container\\Util",
+          "member": "getParameterClassName",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+          "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+          "call_span": [
+            686,
+            715
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
+          "static_class": "Illuminate\\Support\\Env",
+          "member": "get",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+          "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+          "call_span": [
+            1129,
+            1461
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::boot",
+          "static_class": "Illuminate\\Queue\\Queue",
+          "member": "createPayloadUsing",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+          "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+          "call_span": [
+            1278,
+            1298
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::boot",
+          "static_class": "Illuminate\\Support\\Facades\\Context",
+          "member": "dehydrate",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+          "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+          "call_span": [
+            1604,
+            1678
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::boot",
+          "static_class": "Illuminate\\Support\\Facades\\Context",
+          "member": "hydrate",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            851,
+            881
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+          "static_class": "parent",
+          "member": "__construct",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            2802,
+            2849
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+          "static_class": "App\\Runtime\\UnavailableViewEngine",
+          "member": "reject",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            3196,
+            3231
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::register",
+          "static_class": "parent",
+          "member": "register",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            3560,
+            3591
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::bootProvider",
+          "static_class": "parent",
+          "member": "bootProvider",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            3773,
+            3822
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::booting",
+          "static_class": "parent",
+          "member": "booting",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            3883,
+            3931
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::booted",
+          "static_class": "parent",
+          "member": "booted",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            4089,
+            4145
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::afterResolving",
+          "static_class": "parent",
+          "member": "afterResolving",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            4176,
+            4243
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::afterResolving",
+          "static_class": "parent",
+          "member": "afterResolving",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            4428,
+            4461
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::scopedCallback",
+          "static_class": "Closure",
+          "member": "fromCallable",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            6529,
+            6558
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::handleCommand",
+          "static_class": "parent",
+          "member": "handleCommand",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            928,
+            954
+          ],
+          "enclosing_symbol": "CDALedgerApplication::__construct",
+          "static_class": "parent",
+          "member": "__construct",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            1217,
+            1247
+          ],
+          "enclosing_symbol": "CDALedgerApplication::registerBaseBindings",
+          "static_class": "parent",
+          "member": "registerBaseBindings",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            1500,
+            1534
+          ],
+          "enclosing_symbol": "CDALedgerApplication::register",
+          "static_class": "parent",
+          "member": "register",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            3971,
+            4021
+          ],
+          "enclosing_symbol": "CDALedgerApplication::bind",
+          "static_class": "parent",
+          "member": "getClosure",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            4155,
+            4196
+          ],
+          "enclosing_symbol": "CDALedgerApplication::bind",
+          "static_class": "parent",
+          "member": "bind",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            5005,
+            5056
+          ],
+          "enclosing_symbol": "CDALedgerApplication::resolve",
+          "static_class": "parent",
+          "member": "resolve",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            5733,
+            5757
+          ],
+          "enclosing_symbol": "CDALedgerApplication::build",
+          "static_class": "parent",
+          "member": "build",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            121,
+            146
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\raw",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": "call",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            185,
+            216
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\query",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": "getCallReflector",
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            280,
+            312
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\dynamic",
+          "static_class": null,
+          "member": null,
+          "dispatch": "static_call"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            367,
+            395
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\member",
+          "static_class": "Illuminate\\Container\\BoundMethod",
+          "member": null,
+          "dispatch": "static_call"
+        }
+      ],
+      "registrations": [
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            7184,
+            7212
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+          "api": "singleton",
+          "abstract": "Illuminate\\Foundation\\Mix",
+          "concrete_kind": "class",
+          "concrete": "Illuminate\\Foundation\\Mix",
+          "closure_witness": null
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+          "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+          "call_span": [
+            7223,
+            7382
+          ],
+          "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+          "api": "singleton",
+          "abstract": "Illuminate\\Foundation\\PackageManifest",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              7264,
+              7381
+            ],
+            "start_line": 296,
+            "end_line": 298,
+            "ast_sha256": "70d30372ef58e83ae3312c1cec6c4815350c6f54512d8af5f72219abd146ee6e"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php",
+          "sha256": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6",
+          "call_span": [
+            321,
+            716
+          ],
+          "enclosing_symbol": "Illuminate\\Events\\EventServiceProvider::register",
+          "api": "singleton",
+          "abstract": "events",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              353,
+              715
+            ],
+            "start_line": 17,
+            "end_line": 25,
+            "ast_sha256": "8ce20b6f018343a897c7a74821daf9f7eacc6b9ad8ba3c412de0b138db3920be"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php",
+          "sha256": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d",
+          "call_span": [
+            252,
+            315
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\LogServiceProvider::register",
+          "api": "singleton",
+          "abstract": "log",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              281,
+              314
+            ],
+            "start_line": 16,
+            "end_line": 16,
+            "ast_sha256": "eb1a99a40f9825764d6056971ad60280373e6183d6313611ef7dd88618a8533d"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+          "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+          "call_span": [
+            484,
+            521
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
+          "api": "scoped",
+          "abstract": "Illuminate\\Log\\Context\\Repository",
+          "concrete_kind": "class",
+          "concrete": "Illuminate\\Log\\Context\\Repository",
+          "closure_witness": null
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+          "sha256": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+          "call_span": [
+            910,
+            998
+          ],
+          "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register",
+          "api": "bind",
+          "abstract": "Illuminate\\Contracts\\Log\\ContextLogProcessor",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              963,
+              997
+            ],
+            "start_line": 33,
+            "end_line": 33,
+            "ast_sha256": "7e77429cbe2da39bf979903804df3d6ec7cc91e1264f4b090b8d7cd293b1ef8d"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            1344,
+            1457
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRouter",
+          "api": "singleton",
+          "abstract": "router",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              1376,
+              1456
+            ],
+            "start_line": 43,
+            "end_line": 45,
+            "ast_sha256": "f8aab31edfa8156f98a422568a70730d156a55766a737bcd40a37c541bc28225"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            1612,
+            2221
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerUrlGenerator",
+          "api": "singleton",
+          "abstract": "url",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              1641,
+              2220
+            ],
+            "start_line": 55,
+            "end_line": 68,
+            "ast_sha256": "c97031416618cc9dad73b479ba3d427cb2200a31d7941d4c676d02ead9928d4f"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            3711,
+            4241
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRedirector",
+          "api": "singleton",
+          "abstract": "redirect",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              3745,
+              4240
+            ],
+            "start_line": 114,
+            "end_line": 125,
+            "ast_sha256": "c9e5a27a17628d64fbe2020522eb0fdfdf874d5b7c5b172e2ae97192267d9e31"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            4496,
+            5286
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrRequest",
+          "api": "bind",
+          "abstract": "Psr\\Http\\Message\\ServerRequestInterface",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              4544,
+              5285
+            ],
+            "start_line": 137,
+            "end_line": 152,
+            "ast_sha256": "26b2ee3c214e1286ac187368f22f76833a86c4c7155ae0204d4c95e31c7a0e3a"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            5543,
+            5902
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrResponse",
+          "api": "bind",
+          "abstract": "Psr\\Http\\Message\\ResponseInterface",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              5586,
+              5901
+            ],
+            "start_line": 164,
+            "end_line": 170,
+            "ast_sha256": "267c88cf8fb0b47dc19c890e682e24b35844826372b8e7947a45ab38df59b500"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            6070,
+            6244
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerResponseFactory",
+          "api": "singleton",
+          "abstract": "Illuminate\\Contracts\\Routing\\ResponseFactory",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              6124,
+              6243
+            ],
+            "start_line": 180,
+            "end_line": 182,
+            "ast_sha256": "ed0a50122e2e52ea4f2646867c1a9a40d9e2eaaa54d5a74fed7a43f5cbdf5af8"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            6403,
+            6537
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerCallableDispatcher",
+          "api": "singleton",
+          "abstract": "Illuminate\\Routing\\Contracts\\CallableDispatcher",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              6460,
+              6536
+            ],
+            "start_line": 192,
+            "end_line": 194,
+            "ast_sha256": "0836101c80cef81d549704b6a6c6dce488e4ce87f1c6f10f50150e117728521d"
+          }
+        },
+        {
+          "path": "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php",
+          "sha256": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47",
+          "call_span": [
+            6700,
+            6838
+          ],
+          "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerControllerDispatcher",
+          "api": "singleton",
+          "abstract": "Illuminate\\Routing\\Contracts\\ControllerDispatcher",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              6759,
+              6837
+            ],
+            "start_line": 204,
+            "end_line": 206,
+            "ast_sha256": "c626db7957becfdddea79e9a2a143c5595cca8dc03de74378c52d42e50f58e41"
+          }
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            1332,
+            1450
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+          "api": "singleton",
+          "abstract": "Illuminate\\Foundation\\PackageManifest",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              1373,
+              1449
+            ],
+            "start_line": 31,
+            "end_line": 31,
+            "ast_sha256": "25dcc9b60e08fd7126ea24df17cb141495e78b448a410e56aee371158c472e57"
+          }
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            1460,
+            1540
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+          "api": "singleton",
+          "abstract": "router",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              1487,
+              1539
+            ],
+            "start_line": 32,
+            "end_line": 32,
+            "ast_sha256": "6c56227df5e87f5d345799f4e2e71313660b65f79af8db0cf3138344822a7c83"
+          }
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            1550,
+            1620
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+          "api": "bind",
+          "abstract": "Illuminate\\Foundation\\Bootstrap\\LoadConfiguration",
+          "concrete_kind": "class",
+          "concrete": "App\\Runtime\\LoadRuntimeConfiguration",
+          "closure_witness": null
+        },
+        {
+          "path": "app/Runtime/RuntimeApplication.php",
+          "sha256": "d29cd9c0339a86f18d56223cff2e399aec5a2921e57a1f7fd698d4e5542aab15",
+          "call_span": [
+            1630,
+            1719
+          ],
+          "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct",
+          "api": "singleton",
+          "abstract": "App\\Runtime\\Auth\\PrincipalResolver",
+          "concrete_kind": "class",
+          "concrete": "App\\Runtime\\Auth\\UnavailablePrincipalResolver",
+          "closure_witness": null
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            1814,
+            1883
+          ],
+          "enclosing_symbol": "CDALedgerApplication::installFixtures",
+          "api": "bind",
+          "abstract": "cda.inner",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              1838,
+              1882
+            ],
+            "start_line": 22,
+            "end_line": 22,
+            "ast_sha256": "7143c09111a1921df5dc91b4f3c52953c769e26c0ce47db5aee9ca235e10804c"
+          }
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            1893,
+            1982
+          ],
+          "enclosing_symbol": "CDALedgerApplication::installFixtures",
+          "api": "bind",
+          "abstract": "cda.outer",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              1917,
+              1981
+            ],
+            "start_line": 23,
+            "end_line": 23,
+            "ast_sha256": "4a8c498298ee6957d503e0090d25b287ac9d2776de62057b8dcfeb32505525e4"
+          }
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            1992,
+            2092
+          ],
+          "enclosing_symbol": "CDALedgerApplication::installFixtures",
+          "api": "bind",
+          "abstract": "cda.throw",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              2016,
+              2091
+            ],
+            "start_line": 24,
+            "end_line": 24,
+            "ast_sha256": "498e97ac44e67e8df25c4bab1762a93c5717763143adeb9879554c88d19a0399"
+          }
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            2102,
+            2225
+          ],
+          "enclosing_symbol": "CDALedgerApplication::installFixtures",
+          "api": "bind",
+          "abstract": "cda.reuse",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              2126,
+              2224
+            ],
+            "start_line": 25,
+            "end_line": 25,
+            "ast_sha256": "7ad3928b406121a0453a15928d08dfcd1ca5461ce05cc5507564095ab6881fac"
+          }
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            2235,
+            2358
+          ],
+          "enclosing_symbol": "CDALedgerApplication::installFixtures",
+          "api": "bind",
+          "abstract": "cda.cross",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              2259,
+              2357
+            ],
+            "start_line": 26,
+            "end_line": 26,
+            "ast_sha256": "2a502ceeb11011e40b6196b3de80eb17033a4375d0d057fb13c56d22d6c700ac"
+          }
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/ledger.php",
+          "sha256": "feb9b08ba71902c4664c5245df3e001229b533e3536bb6e89846d6d87f805c6a",
+          "call_span": [
+            2368,
+            2448
+          ],
+          "enclosing_symbol": "CDALedgerApplication::installFixtures",
+          "api": "singleton",
+          "abstract": "cda.shared",
+          "concrete_kind": "closure",
+          "concrete": null,
+          "closure_witness": {
+            "byte_span": [
+              2398,
+              2447
+            ],
+            "start_line": 27,
+            "end_line": 27,
+            "ast_sha256": "41e54167fa0f57023ca21da51e7ee36339d2a35ea4e64f51f4ec473c6096d193"
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            401,
+            414
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\Local",
+          "identity": "CDACorrectionFixture\\InertMetadata"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-admission-correction/source-fixture.php",
+          "sha256": "306f999be6836eec06954df02dd38dfb5765898b16f4dc83e650eba320204ac9",
+          "call_span": [
+            466,
+            475
+          ],
+          "enclosing_symbol": "CDACorrectionFixture\\Local::__construct",
+          "identity": "CDACorrectionFixture\\UnknownDI"
+        }
+      ]
+    },
+    "native_boot": false,
+    "product_implementation": false,
+    "prototype_runningInConsole_override": true,
+    "db": false,
+    "network": false
+  }
+}

@@ -1,5 +1,18 @@
 # Handoff — исполнение, 2026-10-09
 
+## Текущий bounded checkpoint — 2026-10-09
+
+Актуальное состояние: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md),
+[отдельные дешёвые задания](execution/cheap-models/README.md). A1 accepted;
+A2 in_progress; A3–D4 planned. Exact helper50326 independently reviewed,
+postapply PASS (25 actual calls), root560 evidence hashes checked. Whole source /
+boot/product acceptance pending. Два live cheap tasks: corrected DI independent
+recheck00k и LA2 known build/startup detail00g; owner/common source grants held.
+Не повторять baseline, завершённых авторов00f/00h/00i/00j или live задачи.
+Проверить последнее опубликованное состояние поGit; дальнейший порядок и
+точные evidence links находятся в checkpoint. Нижележащие записи исторические.
+
+
 Новая команда владельца возобновила **всю** программу A → B → C → D.
 Swiss Knife Man workflows/commands/protocols не использовать; Insiders не
 читать/изменять. Работать только в `/home/vostrikov/projects/edufy`, проверить

@@ -19,21 +19,22 @@ Held Academy event/schema and framework migrate integrations remain explicit.
 
 Next tasks, with distinct leases and authors/reviewers:
 
-1. Native candidate passed bounded review. V2 build-subject role/Composer
-   provenance separately passed; production helper controls remain BS-R1.
-   Finish live [exact helper v3 correction](prompts/00i-target-helper-production-controls.md),
-   then independent recheck before common source lease. Original PL-H1 retained.
-2. Notifications exact maps passed1011 independent consistency checks, but
-   ND-R1 parameter-name factory path remains held. Contextual DI detail review
-   CDA-R1/R2 requires [source verifier and Closure permit correction](prompts/00j-contextual-di-detail-correction.md),
-   then separate recheck. No Notifications owner source lease yet. Historical
-   [00h task](prompts/00h-closed-contextual-di-admission.md) has a finished detail,
-   do not restart it. LA2 [known build/startup detail](prompts/00g-native-startup-build-authority.md)
-   remains queued. Empty production authority/schema0 quarantine remain.
-3. Dispatch disjoint remaining owner operations and source continuation lanes.
-   Contextual verifier work follows native launch acceptance. Actual source
-   acceptance precedes15 final trees/56 compositions/112 cold+cached boots.
-4. Continue A3–D4 using the phase graph and prompts below.
+1. Exact common helper50326 is applied after independent v3 review and actual
+   postapply PASS:38 peer cases,18 integration cases,13 failure probes,25 genuine
+   target calls; root verified560 evidence hashes. PL-H1 and BS-R1 controls are
+   closed for this bounded helper. Do not restart historical00f/00i corrections.
+   Native candidate remains diagnostic, with empty authority/schema0 quarantine.
+2. Corrected contextual DI detail328f95 / terminal34cc1c is READY_UNACCEPTED;
+   author148 prototype checks are preserved. Fresh independent
+   [DI correction recheck](prompts/00k-contextual-di-correction-recheck.md) is live.
+   Common/Notifications owner source remains held; exact implementation leases
+   follow separate detail acceptance. Historical00h/00j authors are finished.
+3. [Known native build/startup detail](prompts/00g-native-startup-build-authority.md)
+   is live in a separate cheap context. LA2 remains pending until independent
+   review and exact implementation acceptance. Then contextual availability00e.
+4. Dispatch remaining owner/source lanes after common readiness; actual source
+   acceptance precedes15 final trees/56 compositions/112 cold-cached boots.
+   Continue A3–D4 using the phase graph and prompts below.
 
 Current source commits/pins and remote verification are in status/checkpoint.
 Original SL-D1/SL-D2 findings and all genuine failed receipts stay preserved.
