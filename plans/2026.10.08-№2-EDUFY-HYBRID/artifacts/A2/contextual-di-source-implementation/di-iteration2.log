@@ -1,0 +1,26 @@
+.....F..E.
+======================================================================
+ERROR: test_repo_draft_audit_cannot_stand_in_for_staged_generated_php (__main__.SourceDITests.test_repo_draft_audit_cannot_stand_in_for_staged_generated_php)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-di.py", line 163, in test_repo_draft_audit_cannot_stand_in_for_staged_generated_php
+    context=c._mint_context(self.root,actual,self.native,None,None,None)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-coverage.py", line 136, in _mint_context
+    digest(canonical(analysis['scanner'])), digest(canonical(native)), digest(canonical(selected)), runtime, role)
+                     ~~~~~~~~^^^^^^^^^^^
+KeyError: 'scanner'
+
+======================================================================
+FAIL: test_every_actual_role_has_fresh_distinct_context_and_cold_cached_join (__main__.SourceDITests.test_every_actual_role_has_fresh_distinct_context_and_cold_cached_join)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-di.py", line 142, in test_every_actual_role_has_fresh_distinct_context_and_cold_cached_join
+    self.assertEqual(set(roles), {'http','console','worker','scheduler','realtime'})
+AssertionError: Items in the second set but not the first:
+'realtime'
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.921s
+
+FAILED (failures=1, errors=1)

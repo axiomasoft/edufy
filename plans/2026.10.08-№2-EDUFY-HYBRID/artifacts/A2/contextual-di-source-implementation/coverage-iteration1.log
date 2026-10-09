@@ -1,0 +1,60 @@
+..F.F..FE....
+======================================================================
+ERROR: test_positive_floor_exact_recomputation (__main__.CoverageTests.test_positive_floor_exact_recomputation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-coverage.py", line 64, in test_positive_floor_exact_recomputation
+    result = self.verify()
+             ^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-coverage.py", line 59, in verify
+    return coverage_api.verify_coverage(self.root, data or self.good, self.edges if edges is None else edges,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-coverage.py", line 447, in verify_coverage
+    selected, recipes = _canonical_selection(current, runtime, role, process_composition, root)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-coverage.py", line 120, in _canonical_selection
+    require(not source_di._protected(analysis['di']), 'DI runtime/role/canonical structural inputs required')
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 55, in require
+    raise ValueError(message)
+ValueError: DI runtime/role/canonical structural inputs required
+
+======================================================================
+FAIL: test_declaration_cannot_be_inert (__main__.CoverageTests.test_declaration_cannot_be_inert)
+----------------------------------------------------------------------
+ValueError: DI runtime/role/canonical structural inputs required
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-coverage.py", line 94, in test_declaration_cannot_be_inert
+    with self.assertRaisesRegex(ValueError, 'Declaration dependency'):
+AssertionError: "Declaration dependency" does not match "DI runtime/role/canonical structural inputs required"
+
+======================================================================
+FAIL: test_json_inert_proof_cannot_accept_body (__main__.CoverageTests.test_json_inert_proof_cannot_accept_body)
+----------------------------------------------------------------------
+ValueError: DI runtime/role/canonical structural inputs required
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-coverage.py", line 86, in test_json_inert_proof_cannot_accept_body
+    with self.assertRaisesRegex(ValueError, 'actual.*pending|Actual.*pending'):
+AssertionError: "actual.*pending|Actual.*pending" does not match "DI runtime/role/canonical structural inputs required"
+
+======================================================================
+FAIL: test_pending_dynamic_and_parser_uncertainty (__main__.CoverageTests.test_pending_dynamic_and_parser_uncertainty)
+----------------------------------------------------------------------
+ValueError: DI runtime/role/canonical structural inputs required
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-coverage.py", line 206, in test_pending_dynamic_and_parser_uncertainty
+    with self.assertRaisesRegex(ValueError, 'Unresolved dynamic/name target'):
+AssertionError: "Unresolved dynamic/name target" does not match "DI runtime/role/canonical structural inputs required"
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.212s
+
+FAILED (failures=3, errors=1)

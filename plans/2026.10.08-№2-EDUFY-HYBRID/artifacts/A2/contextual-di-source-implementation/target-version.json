@@ -1,0 +1,5 @@
+{
+  "php_version": "8.5.8",
+  "sapi": "cli",
+  "product_class_loaded": false
+}

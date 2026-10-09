@@ -1,0 +1,28 @@
+{
+  "status": "GRANTED_LIMITED_RELATED_SOURCE_WITNESS_REFRESH_PENDING_INDEPENDENT_ACCEPTANCE",
+  "owner": "cheap_contextual_di_source_implementation",
+  "paths": {
+    "architecture/composition/runtime-di-bindings.json": "7e981708e2dc24b9576b3af685f3808185567bca0431ec1024b2b45931b44bae",
+    "scripts/hybrid/source-di.py": "b57848488f4873468a906dec884dbeca7a5c0f5a8f16763ff3a1e0c942d0fa77"
+  },
+  "runtime_source_hashes": {
+    "app/Runtime/RuntimeApplication.php": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "app/Runtime/BindingAdmission.php": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+    "app/Runtime/SourceDIAdmission.php": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215"
+  },
+  "runtime_fix_terminal_sha256": "e2eab8ba9b6d4504e0d6c3da85650875f231b467a67744b4edaa1c37f889189d",
+  "scope": "fresh actual AST regenerate exact4runtime factory recipe source/span/closure witnesses and guarded source hash constants only;18recipes and all semantics/schema unchanged",
+  "allowed_test": "one focused actual18recipe/controlledbridge positive replay and stalepreviouspin refusal; no all143broadrepeat",
+  "forbidden": [
+    "app/**",
+    "bootstrap/**",
+    "Modules/**",
+    "scripts/hybrid/artifacts.py",
+    "generatedmanifests/pins",
+    "original source author report/evidence rewrite"
+  ],
+  "report": "execution/A2-contextual-di-source-witness-refresh.md",
+  "artifacts": "artifacts/A2/contextual-di-source-witness-refresh/**",
+  "acceptance_granted": false,
+  "independent_source_review_required": true
+}

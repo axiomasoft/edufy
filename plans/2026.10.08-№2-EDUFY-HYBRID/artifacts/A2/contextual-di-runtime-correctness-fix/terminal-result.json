@@ -1,0 +1,138 @@
+{
+  "status": "READY_FOR_FRESH_INDEPENDENT_RUNTIME_RECHECK",
+  "acceptance_granted": false,
+  "source_paths": {
+    "app/Runtime/RuntimeApplication.php": {
+      "old_sha256": "f5397c410adc11cd5dd55bb53b286fce5d7bd2e2f7aa918b0f0ea316f18e1bd1",
+      "new_sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08"
+    },
+    "app/Runtime/BindingAdmission.php": {
+      "old_sha256": "b772f8bd33df5900d6d9d8449987a9621b3744b07eff1ed4738be80ae15a5bba",
+      "new_sha256": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f"
+    },
+    "app/Runtime/SourceDIAdmission.php": {
+      "old_sha256": "dcbef54a6c6b34292bfc42f5655e79f686a9f4e013ca057184b1fc34e47fa347",
+      "new_sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215"
+    },
+    "tests/Unit/Runtime/BindingAdmissionTest.php": {
+      "old_sha256": "04f1340e9343904f9b402974ae9fd4eb8a194c82a8a570002839a7c7e492f36d",
+      "new_sha256": "dfe21007a014f2a282eedaf78063750ee0c435ca4844daee4149324ceb9af059"
+    },
+    "tests/Unit/Runtime/ContextualAdmissionTest.php": {
+      "old_sha256": "0a5a86196877dda22b3c801de1a144f2452be0fe39fd25847dfe7dcbfdebd507",
+      "new_sha256": "9cf910c3779656aa1b438fc04376967b8935bc09317b53f3170e325c94d34dcb"
+    }
+  },
+  "helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+  "original76_retained": true,
+  "final_case_count": 116,
+  "final_target_exit": 0,
+  "php": "8.5.8",
+  "immutable": {
+    "files_unchanged": true,
+    "file_count": 16412,
+    "inventory_sha256": "7f741e464c67803a35eb272cfa9c0aeb49134f47f7f32d281067de3a8209e915"
+  },
+  "commands": [
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py config-source-generation",
+      "driver_exit": 0,
+      "target_exit": 0,
+      "receipt": "config-source-generation-receipt.json"
+    },
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py final-generation",
+      "driver_exit": 0,
+      "target_exit": 0,
+      "receipt": "final-generation-receipt.json"
+    },
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py final-readonly-loader-map --reuse-fixture",
+      "driver_exit": 0,
+      "target_exit": 0,
+      "receipt": "final-readonly-loader-map-receipt.json"
+    },
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py final-readonly --reuse-fixture",
+      "driver_exit": 1,
+      "target_exit": 255,
+      "receipt": "final-readonly-receipt.json"
+    },
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py first-generation",
+      "driver_exit": 1,
+      "target_exit": 255,
+      "receipt": "first-generation-receipt.json"
+    },
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py freeze-generation",
+      "driver_exit": 0,
+      "target_exit": 0,
+      "receipt": "freeze-generation-receipt.json"
+    },
+    {
+      "command": "python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/run.py routing-value-fix",
+      "driver_exit": 0,
+      "target_exit": 0,
+      "receipt": "routing-value-fix-receipt.json"
+    }
+  ],
+  "cleanup": [
+    {
+      "container": "d30763b15d54d1c58d6cf76564a7d1fc3c59620928684a9f24ddf58360747ec8",
+      "cleanup": "config-source-generation-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    },
+    {
+      "container": "d7f3400e04c5f4a6b2e35065d1d85f18212de48755e3b20db58682321492f1ff",
+      "cleanup": "final-generation-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    },
+    {
+      "container": "909bc344bc734cf4ec589f675cc636757c59eaa017cdb94a4c59ef26dfdebf33",
+      "cleanup": "final-readonly-loader-map-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    },
+    {
+      "container": "043a2a0c87f1e13dcee4fb017be7178a54ee705f69d6281a4efd220df857e478",
+      "cleanup": "final-readonly-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    },
+    {
+      "container": "8e539ff323463c305b70be7d3773e652ec4e6d1a0ba2ba1040a6b23f3340bd7a",
+      "cleanup": "first-generation-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    },
+    {
+      "container": "aecec10d6907f908933b3ed73b253b76f048ff7fccccf3748c7f9e2370bf2867",
+      "cleanup": "freeze-generation-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    },
+    {
+      "container": "2c1d52ca85256f27cee86d0178cb87f610fb23b1d545b735246d0bec709058dd",
+      "cleanup": "routing-value-fix-cleanup.json",
+      "absent": true,
+      "down_exit": 0
+    }
+  ],
+  "diff_check_exit": 0,
+  "head_at_audit": "e2d85eb41841f0e71fc4f8aff9b643dc325997c2",
+  "original_Files97_evidence_retained_not_rerun": true,
+  "remaining": [
+    "limited source-owner guard/witness refresh",
+    "fresh independent runtime repair recheck",
+    "source implementation review",
+    "root build-projection integration",
+    "all15 source states",
+    "LA1/LA2",
+    "112 cold/cached boots",
+    "Notifications followups",
+    "whole A2"
+  ]
+}

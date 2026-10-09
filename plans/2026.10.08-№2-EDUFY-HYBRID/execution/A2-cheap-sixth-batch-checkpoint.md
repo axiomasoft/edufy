@@ -130,3 +130,24 @@ stageauditbytejoin change is being checked, not inferred from in-memory data.
 Next: fixstablehashes→fresh independent runtime recheck→limited sourcewitness
 refresh and independent source review→rootprojection. Native detail00n reviewer
 stillqueued. All15 source states/nativeauthority/112boots/fullA2 remainpending.
+
+## Latest frozen author results and independent checks
+
+Runtime correctness author terminale2eab8/report2a35d8:116 actualreadonlychecks,
+alloriginal76 retained,7 exactcleanup,16,412fixturefiles unchanged. Stable app
+1bdc10c4 /Binding4b165457 /Source97e87e3f. Root verified5source/74evidencehashes
+and7cleanuprows. Fresh independent runtime recheck00r LIVE; no acceptance yet.
+
+Source author terminal8a8504/report43cc2d:14target+1 exactclassmetadata followup,
+38compiler/13coverage/3staged+1 explicitframeworkskip. 143 exactcleanuprows
+preserved,14frozen source hashes and1478 evidencefiles roothashed. Actualsource
+snapshot: sixth-batch/source-pre-runtime-refresh/index.json; source original
+report/proofs immutable. Table and PersonalData BOTH actualclass-target only.
+
+Related source author continuation00s LIVE underexact2path lease: actualruntime
+fourrecipe source/spans/Closure witnesses and guardhashpins only,18recipes /
+2replacements/schema/consumer semantics unchanged. Refresh is provisional until
+independent runtime/source acceptance. Fresh source reviewer00q spawn returned
+threadlimit; it is QUEUED, not live. Retry only after authoritative terminal frees
+slot. Native detail reviewer00n remains queued. Next rootprojection only after
+current reviewed witnesses; all15source/LA1-LA2/112boots/fullA2 remainpending.

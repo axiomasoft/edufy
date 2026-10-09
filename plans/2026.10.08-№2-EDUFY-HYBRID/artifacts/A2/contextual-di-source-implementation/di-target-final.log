@@ -1,0 +1,21 @@
+........E....
+======================================================================
+ERROR: test_finite_field_metadata_joins_actual_declaration_and_hash (__main__.SourceDITests.test_finite_field_metadata_joins_actual_declaration_and_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-source-di.py", line 240, in test_finite_field_metadata_joins_actual_declaration_and_hash
+    di._verify_attribute(root,analysis,row)
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-di.py", line 409, in _verify_attribute
+    classes = ast_metadata(root, path)['classes']
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 47, in ast_metadata
+    require(result.returncode == 0, 'Offline AST metadata failed: ' + result.stderr.decode(errors='replace'))
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 90, in require
+    raise CompositionError(message)
+composition.CompositionError: Offline AST metadata failed: Could not open input file: /home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-implementation/field-metadata-mhad04az/scripts/hybrid/source-scan.php
+
+
+----------------------------------------------------------------------
+Ran 13 tests in 46.121s
+
+FAILED (errors=1)

@@ -1,0 +1,28 @@
+{
+  "runtime": "community",
+  "roles": [
+    "http",
+    "worker",
+    "realtime",
+    "scheduler",
+    "console"
+  ],
+  "consumer_calls": [
+    "http",
+    "http",
+    "http",
+    "worker",
+    "worker",
+    "worker",
+    "realtime",
+    "realtime",
+    "realtime",
+    "scheduler",
+    "scheduler",
+    "scheduler",
+    "console",
+    "console",
+    "console"
+  ],
+  "outcome": "all15 rejected raw static before proof; no product source acceptance"
+}

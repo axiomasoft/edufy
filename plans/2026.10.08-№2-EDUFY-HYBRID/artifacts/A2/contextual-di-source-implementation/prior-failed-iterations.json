@@ -1,0 +1,28 @@
+{
+  "preserved_failure_logs": [
+    "composition-iteration3.log",
+    "coverage-iteration1.log",
+    "di-iteration1.log",
+    "di-iteration2.log",
+    "staged-iteration1.log"
+  ],
+  "additional_tool_output_failures": [
+    {
+      "operation": "initial actual recipe generation",
+      "failure": "URL singleton and exact extender share abstract/url and lexical method; missing api discriminator; fixed with exact api join"
+    },
+    {
+      "operation": "initial composition tests",
+      "failure": "reduced detail prototype extra top-level recipe fields rejected by installed closed schema; removed before final input"
+    },
+    {
+      "operation": "initial composition tests after runtime live edit",
+      "failure": "runtime source changed between witness generation and test; finalization waited for explicit freeze"
+    },
+    {
+      "operation": "composition source validation",
+      "failure": "router replacement predecessor is provider_register (not base_bindings); finite exact replacement semantic relation preserved and phase check fixed"
+    }
+  ],
+  "evidence_note": "These extra failures were observed in tool output; raw unittest/target iterations available where captured. No fabricated success replacement."
+}

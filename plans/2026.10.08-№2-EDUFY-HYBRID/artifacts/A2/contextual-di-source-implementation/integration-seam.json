@@ -1,0 +1,38 @@
+{
+  "status": "SOURCE_AUTHOR_IMPLEMENTED_PRE_REPAIR_RUNTIME_UNACCEPTED",
+  "audit_exact_keys": [
+    "schema_version",
+    "files",
+    "members",
+    "registrations",
+    "attributes",
+    "guard_bridges"
+  ],
+  "audit_bytes": "source_di.audit_bytes(di) = canonical JSON UTF-8 + one newline; same as artifacts.write_json",
+  "audit_sha256": "hash actual persisted audit bytes including newline",
+  "policy_sha256": "hash canonical JSON WITHOUT newline",
+  "recipe_sha256": "hash actual committed technical recipe file bytes",
+  "compiler_api": "compile_structure_inputs(root=ROOT, strict=False, *, di_subject=(staged_root, fresh_analysis, runtime))",
+  "pure_compiler_authority": "structural draft only; cannot mint fresh SourceAdmissionContext or accepted source authority",
+  "stage_order": [
+    "Finalize Composer generated PHP",
+    "fresh source-coverage _analysis for complete ALL staged PHP",
+    "derive canonical records/roles from pinned repo inputs using di_subject",
+    "persist role neutral audit_bytes at runtime/di-admission.json",
+    "hash selected process+records containing four-key di_admission",
+    "write final artifact inventory/receipt",
+    "mandatory fresh direct/staged/reused consumers before package/classmap/proof acceptance"
+  ],
+  "context": "frozen per-role object registered only from unchanged internal fresh analysis/native; caller copies/self-rehashes/manual context constructors unavailable",
+  "recipe_finalization": "18 actual technical factory recipes, complete parameters/captures AST witness + actual Container relays/getClosure descriptor",
+  "url_amendment": "same12 registration keys; api extend only exact existing RoutingServiceProvider registerUrlGenerator URL Closure; exact18 recipes unchanged",
+  "metadata": "finite exact actual Table and PersonalData declaration/hash + parsed Attribute::TARGET_CLASS flags; class scope only",
+  "runtime_pins": "PRE_REPAIR frozen f5397c410adc/dcbef54a6c6b; independent runtime review NEEDS_REPAIR. Root correctness fixer owns app paths; refresh exact affected recipe/source/guard witnesses after stable corrected source. This source author does not grant runtime acceptance",
+  "acceptance_held": [
+    "all15 sourceclosure",
+    "native LA1/LA2",
+    "112 boots",
+    "whole A2",
+    "runtime repair acceptance"
+  ]
+}

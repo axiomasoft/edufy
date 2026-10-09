@@ -25,13 +25,13 @@ Next tasks, with distinct leases and authors/reviewers:
    closed for this bounded helper. Do not restart historical00f/00i corrections.
    Native candidate remains diagnostic, with empty authority/schema0 quarantine.
 2. Corrected DI detail328f95 independently accepted (reviewterminal4c9317).
-   Actual runtime author76checks/97Files; independent actual reviewd3464ab
-   requires cachedinstance/aliasgraph/finiteordinarymetadata corrections. Fresh
-   [runtime correctness00p](prompts/00p-contextual-di-runtime-correctness-fix.md)
-   is LIVE exact5paths; original11source capsule and actualfailedreview preserved.
-   Source/compiler [00m](prompts/00m-contextual-di-source-implementation.md) LIVE
-   exact14paths, witnesses PRE_REPAIR. Stablefix→freshrecheck→limitedsourcepins
-   refresh→independent source review→rootprojection; no Notifications lease yet.
+   Runtime correctness author116 readonlychecks/7cleanup is ready; fresh
+   [independent recheck00r](prompts/00r-contextual-di-runtime-correctness-recheck.md)
+   LIVE. Source author14target+1metadata/38compiler/13coverage/3staged1skip,
+   143cleanup completed; related [two-path witnessrefresh00s](prompts/00s-contextual-di-source-witness-refresh.md)
+   LIVE with original14source/evidence frozen. [Fresh source review00q](prompts/00q-contextual-di-source-implementation-review.md)
+   queued after threadlimit; not accepted byauthor. Currentwitnesses+separate
+   reviews precede rootprojection and Notifications lease. No00p duplicate.
 3. [Known native build/startup detail](prompts/00g-native-startup-build-authority.md)
    is terminal READY_UNACCEPTED (64d02/e0b9), with an executable unbuilt recipe
    and56 hash-linked files. [Fresh detail review00n](prompts/00n-native-authority-detail-review.md)

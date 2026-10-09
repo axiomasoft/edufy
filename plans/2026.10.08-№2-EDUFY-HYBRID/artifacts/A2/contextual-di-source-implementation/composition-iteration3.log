@@ -1,0 +1,33 @@
+E
+======================================================================
+ERROR: setUpClass (__main__.CompositionTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 525, in compile_structure_inputs
+    recipes, di_analysis, recipe_hash = _di_inputs(root, compiled_profiles)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 415, in _di_inputs
+    api.validate_recipes(recipes, analysis)
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-di.py", line 262, in validate_recipes
+    require(old['abstract'] == recipe['abstract'] and set(recipe['roles']) <= set(old['roles'])
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 55, in require
+    raise ValueError(message)
+ValueError: DI replacement relation differs
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-composition.py", line 16, in setUpClass
+    _, cls.current_baseline = c.compile_documents(strict=False)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 578, in compile_documents
+    documents, report = compile_structure_inputs(root, strict)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/composition.py", line 548, in compile_structure_inputs
+    raise CompositionError('DI structural input failed: ' + str(error)) from error
+composition.CompositionError: DI structural input failed: DI replacement relation differs
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.537s
+
+FAILED (errors=1)

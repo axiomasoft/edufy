@@ -1,0 +1,5 @@
+{
+  "synthetic": true,
+  "outcome": "inherited interface/parent SelfBuilding rejected before product load",
+  "message": "di_context inherited SelfBuilding unavailable"
+}

@@ -28,12 +28,11 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 1. Helper50326 уже применён после independent v3 PASS и actual postapply PASS:
    38peer/18integration/13failure probes/25actualcalls; root560hashes checked.
    Проверить опубликованный commit поGit/status;00f/00i не повторять.
-2. DI detail independentlyPASS4c9317. Actualruntime76/Files97 independently
-   reviewed d3464ab NEEDS_REPAIR (RDI-I1/I2/I3 + bindingrowshape). Fresh runtime
-   correctness00p exact5paths LIVE; source/compiler00m exact14paths LIVE with
-   PRE_REPAIR guardpins. Original11source `.snapshot` capsule/failedproofs saved.
-   Fixstable→freshrecheck→limitedsourcewitnessrefresh→independent source review
-   →rootbuildprojection. Actualsource/native/bootacceptance stillpending.
+2. DI detail4c9317 accepted. Runtimefix116readonlychecks7cleanup ready; fresh
+   recheck00r LIVE. Source14paths complete14target+1metadata/38compiler/13coverage,
+   3staged1skip/143cleanup; related2path witnessrefresh00s LIVE. Source original
+   snapshot/evidence frozen. FreshsourceReview00q queued afterthreadlimit, then
+   currentwitnesses+independentreviews→rootprojection. No duplicate00p/00m.
 3. LA2 detail00g terminal READY_UNACCEPTED64d02/e0b9; freshdetailreview00n queued
    →exact sourcefree buildlease→independent implementationreview→rootauthority. Candidate launch/schema0 не успешный boot;
    production authority empty. Sourcev3 detail принят; contextual00e follows.

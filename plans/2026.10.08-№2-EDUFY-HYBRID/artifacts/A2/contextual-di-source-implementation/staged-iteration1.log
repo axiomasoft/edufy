@@ -1,0 +1,23 @@
+s...E
+======================================================================
+ERROR: test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites (__main__.TypedPipelineTests.test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/test-staged-source-gate.py", line 114, in test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites
+    result = a.verify(root, shutil.which('composer'), self.php)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 694, in verify
+    source_coverage_api().verify_staged_gate(output, read_json(coverage_path), edges, composition, receipt['runtime'], inspection,
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-coverage.py", line 293, in verify_staged_gate
+    canonical_selected, _ = _canonical_selection(rescanned, runtime, role, selected, root)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/source-coverage.py", line 124, in _canonical_selection
+    require(runtime in canon['profiles'] and role in canon['profiles'][runtime]['processes'], 'DI canonical runtime/role required')
+  File "/home/vostrikov/projects/edufy/scripts/hybrid/artifacts.py", line 55, in require
+    raise ValueError(message)
+ValueError: DI canonical runtime/role required
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.892s
+
+FAILED (errors=1, skipped=1)

@@ -1,0 +1,57 @@
+{
+  "status": "SOURCE_AUTHOR_IMPLEMENTED_PRE_REPAIR_RUNTIME_REVIEW_READY",
+  "source_lease": "GRANTED_EXACT_DISJOINT_SOURCE_IMPLEMENTATION_AFTER_INDEPENDENT_DETAIL_PASS",
+  "changed_files": {
+    "scripts/hybrid/composition.py": "9eacb5f98e70a2398133050181128f37638d750ae5107f456697159f149acea7",
+    "scripts/hybrid/composition.schema.json": "d679c5b428759831e573d46de7474141a53d7cb542ea443bf632027b25c924fc",
+    "scripts/hybrid/test-composition.py": "d0e9f85770554982aead0d66dd50721f49a0bc97b43c9bd0e6ad3e3352c0889b",
+    "architecture/composition/runtime-di-bindings.json": "7e981708e2dc24b9576b3af685f3808185567bca0431ec1024b2b45931b44bae",
+    "scripts/hybrid/runtime-di-bindings.schema.json": "902a6216bdfaacaf8c45d324ec3cfa5ebb9c82f7f362e2920df902a25f6fb3be",
+    "scripts/hybrid/source-scan.php": "c7108d05374fd301c206a2837a606d9107c13ec4edfc8b3c595e0124e736d507",
+    "scripts/hybrid/source-di.php": "d4f608ee627546059618ef26948475f9c0b38f4f9b4b939c11f67948332c2e8a",
+    "scripts/hybrid/source-coverage.py": "795d9651678b6b3b72a77c80d78d27163730b4e7c59b6c094a5f3b408d50e2ea",
+    "scripts/hybrid/source-coverage.schema.json": "b1e8152632cbd14d095f266f693558e28f675101a5f9b1c40d39d5ef32426f6f",
+    "scripts/hybrid/source-di.py": "b57848488f4873468a906dec884dbeca7a5c0f5a8f16763ff3a1e0c942d0fa77",
+    "scripts/hybrid/source-di.schema.json": "c101c9cc5d7cae3b68f859aaea11f3cb6556fbf3fe4a4facb6309fab69a396ae",
+    "scripts/hybrid/test-source-coverage.py": "6beecc72c51a91ef29d39c2825d1c32129323e0db9332e16d962360999d0672d",
+    "scripts/hybrid/test-staged-source-gate.py": "66007ed511b96f6c6788097bcc32d54fb9e897990b3e6eca2e7ede7050bb6e49",
+    "scripts/hybrid/test-source-di.py": "8ef373b2140d115ccc287dd39146d88a36532156f1901d1a17a631b93a58100d"
+  },
+  "report": {
+    "path": "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-contextual-di-source-implementation.md",
+    "sha256": "43cc2dd0762332646e1aaf3cb6c4d5bb0c71481cb1aa33e096475142de85050d"
+  },
+  "target_php": "8.5.8",
+  "tests": {
+    "source_di_target": 14,
+    "metadata_class_flags_target": 1,
+    "composition": 38,
+    "coverage": 13,
+    "staged_run": 4,
+    "staged_skipped": 1,
+    "three_api_actual_role_raw_static_negatives": 15,
+    "actual_technical_recipes": 18,
+    "self_building_synthetic_hierarchy": "PASS pure AST"
+  },
+  "helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
+  "cleanup": {
+    "retained_owned_invocations": 143,
+    "all_absent": true
+  },
+  "runtime_pin_status": "PRE_REPAIR f539/dcb; independent correctness review NEEDS_REPAIR, new runtime fixer live. No acceptance; targeted refreshed witnesses required after repair freeze.",
+  "source_symbol_contract": "v1 exact keys unchanged; original five-field sites unchanged",
+  "integrator_paths_touched": false,
+  "peer_app_bootstrap_Files_paths_touched": false,
+  "commit_push": false,
+  "product_acceptance": false,
+  "pending": [
+    "separate source implementation review",
+    "runtime repair/recheck",
+    "targeted source/recipe/guard refresh",
+    "integrator stage projection/replay",
+    "all15 sourceclosure",
+    "native LA1/LA2",
+    "112boots",
+    "wholeA2"
+  ]
+}

@@ -1,0 +1,570 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "members": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "call_span": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "enclosing_symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dispatch": {
+            "enum": [
+              "static_call",
+              "static_callable",
+              "dynamic_static",
+              "instance_di"
+            ]
+          },
+          "static_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "member": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "site_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "call_span",
+          "enclosing_symbol",
+          "dispatch",
+          "static_class",
+          "member",
+          "site_ids"
+        ]
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "registrations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "call_span": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "enclosing_symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "api": {
+            "enum": [
+              "bind",
+              "singleton",
+              "scoped",
+              "registerContextual",
+              "extend"
+            ]
+          },
+          "receiver": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "abstract": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "concrete_kind": {
+            "enum": [
+              "class",
+              "closure",
+              null
+            ]
+          },
+          "concrete": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "closure_witness": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "byte_span": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "start_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "ast_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "parameters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "ordinal": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "type": {},
+                        "default": {},
+                        "variadic": {
+                          "type": "boolean"
+                        },
+                        "by_reference": {
+                          "type": "boolean"
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {}
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "ordinal",
+                        "type",
+                        "default",
+                        "variadic",
+                        "by_reference",
+                        "attributes"
+                      ]
+                    }
+                  },
+                  "captures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "by_reference": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "by_reference"
+                      ]
+                    }
+                  },
+                  "enclosing_symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "byte_span",
+                  "start_line",
+                  "end_line",
+                  "ast_sha256",
+                  "parameters",
+                  "captures",
+                  "enclosing_symbol"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relay_sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "byte_span": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "symbol",
+                "byte_span"
+              ]
+            }
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "call_span",
+          "enclosing_symbol",
+          "api",
+          "receiver",
+          "record_id",
+          "abstract",
+          "concrete_kind",
+          "concrete",
+          "closure_witness",
+          "relay_sites"
+        ]
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "enum": [
+              "class",
+              "method",
+              "parameter",
+              "property"
+            ]
+          },
+          "parameter": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "identity": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attribute_span": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "symbol",
+          "scope",
+          "parameter",
+          "ordinal",
+          "identity",
+          "attribute_span"
+        ]
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "guard_bridges": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "byte_span": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "symbol",
+              "byte_span"
+            ]
+          },
+          "callee": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "byte_span": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "symbol",
+              "byte_span"
+            ]
+          },
+          "static_site_id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "guard_descriptors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "byte_span": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "symbol",
+                "byte_span"
+              ]
+            }
+          }
+        },
+        "required": [
+          "entry",
+          "callee",
+          "static_site_id",
+          "guard_descriptors"
+        ]
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "files",
+    "members",
+    "registrations",
+    "attributes",
+    "guard_bridges"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Exact fresh role neutral source DI audit"
+}

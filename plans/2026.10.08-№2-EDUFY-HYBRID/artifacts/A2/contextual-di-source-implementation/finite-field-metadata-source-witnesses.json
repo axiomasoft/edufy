@@ -1,0 +1,14 @@
+{
+  "Illuminate\\Database\\Eloquent\\Attributes\\Table": {
+    "path": "vendor/laravel/framework/src/Illuminate/Database/Eloquent/Attributes/Table.php",
+    "sha256": "8c413956cc7d3affc6d131078fb186b9372fd6aaea75f9b848be41b395ac911d",
+    "scope": "class",
+    "attribute_flags": "Attribute::TARGET_CLASS"
+  },
+  "Platform\\Contracts\\PersonalData": {
+    "path": "packages/kernel/src/Platform/Contracts/PersonalData.php",
+    "sha256": "51ad7c4201d7a543127d62877e0c5bc1802a695804199bea67344be9b44b045e",
+    "scope": "class",
+    "attribute_flags": "Attribute::TARGET_CLASS"
+  }
+}
