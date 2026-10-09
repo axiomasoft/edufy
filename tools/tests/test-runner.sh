@@ -32,12 +32,27 @@ kill $holder 2>/dev/null; wait $holder 2>/dev/null; rm -rf $run
 run=apps/school/storage/framework/testing/runs/${base}_n8; mkdir -p $run; echo other_run > $run/.edufy-test-run
 check "N8 foreign storage marker refused" 2 "$(t ${base}_n8 module Journal --suite unit)" "$([ "$(cat $run/.edufy-test-run)" = other_run ] && echo 0 || echo 1)"
 rm -rf $run
-# N9: empty discovery of a non-skeleton module is no-tests (exit 3); --allow-empty is refused for it.
+# N9: empty discovery of a non-skeleton module declared in suites_absent is no-tests (exit 3); --allow-empty is refused for it.
 check "N9 empty discovery = no-tests" 3 "$(t ${base}_n9 module Clubs --suite unit)" "$(grep -q 'no-tests' /tmp/out.$$ && echo 0 || echo 1)"
 check "N10 --allow-empty on non-skeleton refused" 64 "$(t ${base}_n10 module Clubs --suite unit --allow-empty)"
+# N10b (review F7): the same empty discovery WITHOUT the `suites_absent` declaration in service.json is a failure
+# (a renamed tests/ directory must not look like "no tests"); the declaration restores no-tests. Disposable copy of
+# the metadata tools/bin/test reads; the app vendor is only linked.
+w=$(mktemp -d)
+mkdir -p $w/apps/academy $w/modules/academy/Clubs $w/architecture/ledger
+mkdir -p $w/tools; cp -r tools/bin $w/tools/
+cp apps/academy/service.json apps/academy/composer.json $w/apps/academy/; ln -s "$PWD/apps/academy/vendor" $w/apps/academy/vendor
+cp modules/academy/Clubs/composer.json $w/modules/academy/Clubs/; mkdir -p $w/modules/academy/Clubs/tests/Feature
+cp architecture/ledger/test-migration.json $w/architecture/ledger/
+php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"]=array_values(array_diff($j["suites_absent"], ["Clubs:unit"])); file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
+rc=$(TEST_RUN_ID=${base}_n10b php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
+check "N10b empty discovery not declared in suites_absent = failed" 1 "$rc" "$(grep -q 'no test files discovered' /tmp/out.$$ && grep -q ': failed' /tmp/out.$$ && echo 0 || echo 1)"
+php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
+rc=$(TEST_RUN_ID=${base}_n10c php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
+check "N10c the same suite declared in suites_absent = no-tests" 3 "$rc" "$(grep -q ': no-tests' /tmp/out.$$ && echo 0 || echo 1)"
 check "P1 skeleton + --allow-empty = skeleton" 0 "$(t ${base}_p1 module Library --suite unit --allow-empty)" "$(grep -q ': skeleton' /tmp/out.$$ && echo 0 || echo 1)"
 # N11: a module requiring another service's module is refused (temporary probe module, removed on exit).
-probe=modules/school/ZzForeignProbe; trap 'rm -rf $probe' EXIT; mkdir -p $probe
+probe=modules/school/ZzForeignProbe; trap 'rm -rf $probe $w' EXIT; mkdir -p $probe
 printf '{"name":"edufy/zz-foreign-probe","require":{"edufy/identity":"dev-main"}}\n' > $probe/composer.json
 check "N11 foreign-service module refused" 2 "$(t ${base}_n11 module ZzForeignProbe --suite unit)" "$(grep -q 'other services are not available' /tmp/out.$$ && echo 0 || echo 1)"
 rm -rf $probe

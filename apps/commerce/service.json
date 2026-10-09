@@ -6,6 +6,10 @@
     "Marketplace"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Billing:unit",
+    "Marketplace:unit"
+  ],
   "db": {
     "schema": "commerce",
     "sql_capabilities": []

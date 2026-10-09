@@ -755,9 +755,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "f63cc62fa5921abf98c31a8478e6cca5403f0c2a"
+                "reference": "b38fc0e912dfdddd72c5c59f5e8580511c7e5f00"
             },
             "require": {
+                "edufy/kernel": "dev-main",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },
@@ -791,7 +792,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "45948ec63f0d8e2d08cf8abbdc7e966fd7d5ff51"
+                "reference": "960738174406fb54dc5ba72f0a9a17011bc5a2ae"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -827,7 +828,6 @@
             "autoload": {
                 "psr-4": {
                     "SchoolOrg\\": "src/",
-                    "SchoolOrg\\Database\\Seeders\\": "database/seeders/",
                     "SchoolOrg\\Database\\Factories\\": "database/factories/"
                 }
             },
@@ -6368,12 +6368,12 @@
             "version": "v5.7.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/vlucas/phpdotenv.git",
+                "url": "https://github.com/phpdotenv/phpdotenv.git",
                 "reference": "301c07936b16d88628b126b01d082ba153cf4c40"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vlucas/phpdotenv/zipball/301c07936b16d88628b126b01d082ba153cf4c40",
+                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/301c07936b16d88628b126b01d082ba153cf4c40",
                 "reference": "301c07936b16d88628b126b01d082ba153cf4c40",
                 "shasum": ""
             },

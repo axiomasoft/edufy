@@ -5,6 +5,9 @@
     "AiCore"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "AiCore:unit"
+  ],
   "db": {
     "schema": "ai",
     "sql_capabilities": []

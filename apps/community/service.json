@@ -6,6 +6,10 @@
     "Messenger"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Social:unit",
+    "Messenger:unit"
+  ],
   "db": {
     "schema": "community",
     "sql_capabilities": []

@@ -5,6 +5,9 @@
     "Notifications"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Notifications:unit"
+  ],
   "db": {
     "schema": "notifications",
     "sql_capabilities": []

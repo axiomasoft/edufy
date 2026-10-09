@@ -94962,5 +94962,55 @@
     }
    }
   }
+ },
+ "runtime_stubs": {
+  "iteration": "A-review-fix",
+  "rule": "Interim fail-closed adapters (throw CapabilityUnavailable before any SQL/IO). Not code-links entries: they are new classes. Each one is replaced by the owner-local implementation named in its disposition; the container sweep (tools/tests/container-sweep.php) guarantees the port resolves meanwhile.",
+  "entries": [
+   {
+    "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableEventBus",
+    "implements": "Edufy\\Kernel\\Events\\EventBus",
+    "path": "packages/runtime/src/Unavailable/UnavailableEventBus.php",
+    "disposition": "pending:B1.1",
+    "note": "bound with bindIf in RuntimeServiceProvider; owner-local outbox bus replaces it in B1.1 (every service with an owner schema)"
+   },
+   {
+    "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableEventRegistry",
+    "implements": "Edufy\\Kernel\\Events\\EventRegistry",
+    "path": "packages/runtime/src/Unavailable/UnavailableEventRegistry.php",
+    "disposition": "pending:B1.1",
+    "note": "bound with bindIf; owner-local event registry replaces it in B1.1"
+   },
+   {
+    "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableAuditPort",
+    "implements": "Edufy\\Kernel\\Audit\\AuditPort",
+    "path": "packages/runtime/src/Unavailable/UnavailableAuditPort.php",
+    "disposition": "pending:B1.1",
+    "note": "bound with bindIf; owner-local audit writer replaces it in B1.1; sensitiveRead never runs the read callback"
+   },
+   {
+    "symbol": "Platform\\Infrastructure\\Unavailable\\UnavailableAccountRetentionClock",
+    "implements": "Platform\\Contracts\\AccountRetentionClock",
+    "path": "modules/platform/Platform/src/Infrastructure/Unavailable/UnavailableAccountRetentionClock.php",
+    "disposition": "pending:B4.2",
+    "note": "data comes from identity over a contract not declared yet (decision_needed)"
+   },
+   {
+    "symbol": "Platform\\Infrastructure\\Unavailable\\UnavailableLifecycleSchoolDirectory",
+    "implements": "Platform\\Contracts\\LifecycleSchoolDirectory",
+    "path": "modules/platform/Platform/src/Infrastructure/Unavailable/UnavailableLifecycleSchoolDirectory.php",
+    "disposition": "pending:B4.2",
+    "note": "data comes from the school service over a contract platform does not consume yet (decision_needed)"
+   }
+  ],
+  "blocked": [
+   {
+    "port": "Edufy\\Kernel\\StateMachine\\StateMachinePort",
+    "disposition": "blocked:R2",
+    "classes": 28,
+    "baseline": "tools/tests/container-sweep.known.json",
+    "note": "NamedStateMachine -> packages/runtime awaits owner decision R2"
+   }
+  ]
  }
 }

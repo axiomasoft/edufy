@@ -1,6 +1,7 @@
 #!/bin/bash
 # A5.2 impact-selected blocking job body: every test contour of ONE service through tools/bin/test —
-#   service boot + component, and unit/application/integration of each module in apps/<s>/service.json.
+#   service boot + component + container sweep (tools/tests/container-sweep.php), and unit/application/integration of
+#   each module in apps/<s>/service.json.
 # Runs in the `test` compose service (profile db) next to a disposable PostgreSQL 16; TEST_RUN_ID = base id.
 #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-ci-<s> --profile db run --rm --no-deps -T \
 #     --entrypoint bash test tools/tests/service-suites.sh <service>
@@ -30,8 +31,18 @@ run() { # label, args...
   [ "$verdict" = failed ] && sed 's/^/    /' "$out/suite-$id.log" | tail -40
   rows+=("{\"suite\":\"$label\",\"exit\":$rc,\"verdict\":\"$verdict\"}")
 }
+sweep() { # review F2d: every instantiable class of the service resolves from its container (OK or CapabilityUnavailable)
+  local label="service $svc container"; n=$((n+1))
+  local id="${base}_${n}"
+  php tools/tests/container-sweep.php "$svc" --out="$out/container-sweep-$svc.json" > "$out/suite-$id.log" 2>&1; local rc=$?
+  local verdict=failed; if [ "$rc" = 0 ]; then verdict=passed; passed=$((passed+1)); else failed=$((failed+1)); fi
+  printf '%-8s %-45s exit=%s %s\n' "$verdict" "$label" "$rc" "$(head -1 "$out/suite-$id.log")"
+  [ "$verdict" = failed ] && sed 's/^/    /' "$out/suite-$id.log" | tail -40
+  rows+=("{\"suite\":\"$label\",\"exit\":$rc,\"verdict\":\"$verdict\"}")
+}
 run "service $svc boot" service "$svc" --suite boot
 run "service $svc component" service "$svc" --suite component
+sweep
 for m in "${modules[@]}"; do
   extra=(); for s in "${skeletons[@]}"; do [ "$s" = "$m" ] && extra=(--allow-empty); done
   for suite in unit application integration; do run "module $m $suite" module "$m" --suite "$suite" "${extra[@]}"; done

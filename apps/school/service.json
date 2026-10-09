@@ -9,6 +9,11 @@
     "Analytics"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Contingent:unit",
+    "Timetable:unit",
+    "Analytics:unit"
+  ],
   "db": {
     "schema": "school",
     "sql_capabilities": []

@@ -5,6 +5,9 @@
     "Clubs"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Clubs:unit"
+  ],
   "db": {
     "schema": "academy",
     "sql_capabilities": []

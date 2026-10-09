@@ -19,7 +19,6 @@
     "autoload": {
         "psr-4": {
             "SchoolOrg\\": "src/",
-            "SchoolOrg\\Database\\Seeders\\": "database/seeders/",
             "SchoolOrg\\Database\\Factories\\": "database/factories/"
         }
     },

@@ -192,6 +192,58 @@ final class RuntimeTest extends TestCase
         new ServiceIdentity('Bad-Id');
     }
 
+    /** @return iterable<string, array{0: class-string, 1: string, 2: list<mixed>, 3: string}> */
+    public static function kernelPorts(): iterable
+    {
+        yield 'event bus publish' => [\Edufy\Kernel\Events\EventBus::class, 'publish', [], 'runtime.events.publish'];
+        yield 'event registry all' => [\Edufy\Kernel\Events\EventRegistry::class, 'all', [], 'runtime.events.register'];
+        yield 'event registry definition' => [\Edufy\Kernel\Events\EventRegistry::class, 'definition', ['x', 1], 'runtime.events.register'];
+        yield 'event registry subscriber' => [\Edufy\Kernel\Events\EventRegistry::class, 'subscriber', ['k'], 'runtime.events.register'];
+        yield 'audit write' => [\Edufy\Kernel\Audit\AuditPort::class, 'write', [], 'runtime.audit.record'];
+        yield 'audit sensitive read' => [\Edufy\Kernel\Audit\AuditPort::class, 'sensitiveRead', [], 'runtime.audit.record'];
+        yield 'audit find' => [\Edufy\Kernel\Audit\AuditPort::class, 'find', [], 'runtime.audit.record'];
+    }
+
+    /**
+     * Review F2: a use case that injects a kernel port gets a named fail-closed adapter, never a raw
+     * BindingResolutionException; the adapter throws before it reads the callback / touches SQL.
+     *
+     * @param  class-string  $port
+     * @param  list<mixed>  $args
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('kernelPorts')]
+    public function test_kernel_ports_default_to_fail_closed_adapters(string $port, string $method, array $args, string $operation): void
+    {
+        $app = $this->app();
+        $args = match ($port.'::'.$method) {
+            \Edufy\Kernel\Events\EventBus::class.'::publish' => [$this->createStub(\Edufy\Kernel\Events\DomainEvent::class)],
+            \Edufy\Kernel\Events\EventRegistry::class.'::validate' => [$this->createStub(\Edufy\Kernel\Events\DomainEvent::class)],
+            \Edufy\Kernel\Audit\AuditPort::class.'::write' => [new \Edufy\Kernel\Audit\AuditRecord(action: 'x')],
+            \Edufy\Kernel\Audit\AuditPort::class.'::sensitiveRead' => [new \Edufy\Kernel\Audit\AuditRecord(action: 'x'), static fn (): never => throw new RuntimeException('read must not run')],
+            \Edufy\Kernel\Audit\AuditPort::class.'::find' => [new \Edufy\Kernel\Audit\AuditKey(1, new \DateTimeImmutable)],
+            default => $args,
+        };
+        try {
+            $app->make($port)->{$method}(...$args);
+            self::fail('expected CapabilityUnavailable');
+        } catch (CapabilityUnavailable $e) {
+            self::assertSame($operation, $e->operation);
+            self::assertSame('pending:B1.1', $e->reason);
+        }
+    }
+
+    public function test_a_service_binding_wins_over_the_fail_closed_default(): void
+    {
+        $own = new class implements \Edufy\Kernel\Events\EventBus
+        {
+            public function publish(\Edufy\Kernel\Events\DomainEvent $event): void {}
+        };
+        $app = Service::configure(basePath: $this->base, id: 'demo')->create();
+        $app->singleton(\Edufy\Kernel\Events\EventBus::class, static fn () => $own);
+        $app->make(HttpKernel::class)->bootstrap();
+        self::assertSame($own, $app->make(\Edufy\Kernel\Events\EventBus::class));
+    }
+
     private function rmTree(string $path): void
     {
         if (! is_dir($path) || ! str_contains($path, '/edufy-runtime-')) {

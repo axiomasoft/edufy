@@ -8,7 +8,13 @@ use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Auth\UnavailablePrincipalResolver;
 use Edufy\Runtime\Database\ConnectionHygiene;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Runtime\Http\HealthController;
+use Edufy\Runtime\Unavailable\UnavailableAuditPort;
+use Edufy\Runtime\Unavailable\UnavailableEventBus;
+use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Queue\Events\JobProcessing;
@@ -48,6 +54,11 @@ final class RuntimeServiceProvider extends ServiceProvider
         if (! $this->app->bound(PrincipalResolver::class)) {
             $this->app->singleton(PrincipalResolver::class, UnavailablePrincipalResolver::class);
         }
+        // Review F2 (interim until B1.1): kernel ports a use case injects resolve to a named fail-closed adapter
+        // instead of a raw BindingResolutionException; a service that binds its own implementation keeps it.
+        $this->app->bindIf(EventBus::class, UnavailableEventBus::class);
+        $this->app->bindIf(EventRegistry::class, UnavailableEventRegistry::class);
+        $this->app->bindIf(AuditPort::class, UnavailableAuditPort::class);
     }
 
     /**

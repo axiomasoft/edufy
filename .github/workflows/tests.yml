@@ -138,7 +138,7 @@ jobs:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
         run: |
           case "${{ matrix.service }}" in
-            identity|school|government|moderation) php tools/bin/fetch-private --only=azguard-private ;;
+            identity|school|government) php tools/bin/fetch-private --only=azguard-private ;;
             *) echo "no private packages" ;;
           esac
 
@@ -426,3 +426,26 @@ jobs:
 
       - name: Breakages
         run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/ci-negatives.sh
+
+  # Review F4: the ONE required check. `skipped` counts as success for branch protection and the matrix jobs have
+  # dynamic names, so protection requires only this job (rules and negatives: tools/tests/ci-gate.php, ci-negatives B9).
+  ci-gate:
+    needs: [impact, workspace, isolation, db-clean-install, test-contours, contracts, service-suites, quality, ci-negatives]
+    if: always()
+    runs-on: ubuntu-latest
+    name: CI gate
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Every blocking job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          IMPACT_ANY: ${{ needs.impact.outputs.any }}
+        run: php tools/tests/ci-gate.php

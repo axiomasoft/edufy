@@ -269,6 +269,16 @@ Next: CI job, test ledger a5_1, regression checks, docs, commit.
 - **Wave A summary: `grok/wave-A-summary.md`; review package: `grok/review-A.md`.** Decisions A5.2-1…10 in results/A5.2.json.
 - Next: **B1.1 only after Codex/owner acceptance of wave A** (incl. the deferred A2.5 gate).
 
+## A-review-fix — ready_for_review (2026-10-09) — fixes for review-A-verdict.md
+
+Working tree only (COMMIT unanswered: no commit, push or PR). Facts: `grok/results/A-review-fix.json`, `grok/iteration.md`.
+
+- **Fixed:** F3 (Seeders mappings, fresh clone isolation 15/15), F5/F6 (isolation-gate from service.json, B1 control), F7 (`suites_absent`), M1/M2/M4, F8 (summary + review-A).
+- **F2 partial:** runtime `Unavailable{EventBus,EventRegistry,AuditPort}` (`pending:B1.1`), platform `Unavailable{AccountRetentionClock,LifecycleSchoolDirectory}` (`pending:B4.2`), gate `tools/tests/container-sweep.php` (suite `service <s> container`). `StateMachinePort` outside platform stays unbound: 28 classes in `tools/tests/container-sweep.known.json` until **R2**.
+- **F4 partial:** job `ci-gate` + `tools/tests/ci-gate.php` + negatives. Draft PR / Actions run not done. Expect red `quality` (pint 957/3126 files on the full PR diff).
+- **Open:** F1 (R1 -> T5), R2 (T3a), COMMIT, pint decision, platform port contracts (AccountRetentionClock, LifecycleSchoolDirectory).
+- Next: owner answers R1/R2/COMMIT -> T5 + T3a -> sweep known file must become empty -> T7 PR + one green run -> reviewer re-review on F1-F7.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.

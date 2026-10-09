@@ -557,9 +557,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "f63cc62fa5921abf98c31a8478e6cca5403f0c2a"
+                "reference": "b38fc0e912dfdddd72c5c59f5e8580511c7e5f00"
             },
             "require": {
+                "edufy/kernel": "dev-main",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },
@@ -5887,12 +5888,12 @@
             "version": "v5.7.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/vlucas/phpdotenv.git",
+                "url": "https://github.com/phpdotenv/phpdotenv.git",
                 "reference": "301c07936b16d88628b126b01d082ba153cf4c40"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vlucas/phpdotenv/zipball/301c07936b16d88628b126b01d082ba153cf4c40",
+                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/301c07936b16d88628b126b01d082ba153cf4c40",
                 "reference": "301c07936b16d88628b126b01d082ba153cf4c40",
                 "shasum": ""
             },

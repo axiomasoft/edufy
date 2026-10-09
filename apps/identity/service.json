@@ -5,6 +5,9 @@
     "Identity"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Identity:unit"
+  ],
   "db": {
     "schema": "identity",
     "sql_capabilities": [

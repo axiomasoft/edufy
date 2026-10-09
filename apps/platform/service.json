@@ -5,6 +5,9 @@
     "Platform"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Platform:unit"
+  ],
   "db": {
     "schema": "platform",
     "sql_capabilities": []

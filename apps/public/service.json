@@ -5,6 +5,9 @@
     "Showcase"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Showcase:unit"
+  ],
   "db": {
     "schema": "public_portal",
     "sql_capabilities": []

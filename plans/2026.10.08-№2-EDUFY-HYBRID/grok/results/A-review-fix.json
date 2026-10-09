@@ -1,0 +1,233 @@
+{
+  "id": "A-review-fix",
+  "title": "Fixes for the independent review of wave A (review-A-verdict.md)",
+  "status": "ready_for_review",
+  "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
+  "head": "this commit (git log -1 feat/edufy-hybrid-2026-10-08; reported with the push)",
+  "owner_decisions": {
+    "R1": "NO ANSWER (T5 not executed)",
+    "R2": "NO ANSWER (T3a not executed; T3b, T3c executed)",
+    "COMMIT": "not filled in the prompt; owner then allowed one commit + push of the branch (no PR, no merge) after the run"
+  },
+  "findings": {
+    "F1": {
+      "status": "not_done",
+      "reason": "T5 requires owner decision R1 (no answer). Tenant/FSM/settings SQL guards still active only in apps/platform; recorded in wave-A-summary §3 and review-A §4."
+    },
+    "F2": {
+      "status": "fixed_partially",
+      "fixed": "EventBus/EventRegistry/AuditPort -> runtime Unavailable (bindIf, pending:B1.1); platform AccountRetentionClock + LifecycleSchoolDirectory -> platform Unavailable (pending:B4.2); container sweep gate in service-suites + 3 negatives (B8). NotificationChannel is an enum, not a port: nothing to bind.",
+      "open": "StateMachinePort outside platform (R2, T3a not done): 28 classes (school 16, public 12) in tools/tests/container-sweep.known.json (shrink-only, fails when a listed class resolves or anything else fails)."
+    },
+    "F3": {
+      "status": "fixed",
+      "evidence": "SchoolOrg + ContentStudio Seeders mappings removed, apps/school + apps/content locks refreshed; fresh git clone: composer install x15, isolation+gate 15/15 (before T1 the school cda failed on the missing database/seeders/: exit 1, reproduced)."
+    },
+    "F4": {
+      "status": "fixed_partially",
+      "fixed": "job ci-gate (needs: all 9 jobs, if: always()) + tools/tests/ci-gate.php + 11 negatives (B9) incl. needs==REQUIRED==jobs of tests.yml",
+      "open": "draft PR and the Actions run were NOT done (COMMIT row unanswered -> no commit/push). Expected red: pint on the full PR diff (957/3126 files fail the Laravel preset, no pint.json) -> quality -> ci-gate."
+    },
+    "F5": {
+      "status": "fixed",
+      "evidence": "isolation-gate takes modules from apps/<s>/service.json, requires report.service == file name, phpstan with scanned_php_files>0; 6 new negatives"
+    },
+    "F6": {
+      "status": "fixed",
+      "evidence": "B1 positive control (isolation+gate school exit 0 before the probe), regex narrowed to unknown_class_refs=[1-9]; control fails without T1 (reproduced on a fresh clone with the old composer.json: gate exit 1)"
+    },
+    "F7": {
+      "status": "fixed",
+      "evidence": "discovered==0 on a non-skeleton target = failed (exit 1) unless service.json suites_absent; suites_absent filled for 12 services (16 module:suite entries); test-runner N10b/N10c"
+    },
+    "M1": {
+      "status": "fixed",
+      "evidence": "moderation removed from private-packages consumers and from the fetch case of the isolation job"
+    },
+    "M2": {
+      "status": "fixed",
+      "evidence": "agent-entrypoint.md updated, scripts/build-agent-docs.sh exit 0 (managed swissknifeman/maind blocks of CLAUDE.md restored by hand after the build: the script drops them; build-agent-docs.sh --check was already failing before this change)"
+    },
+    "M4": {
+      "status": "fixed",
+      "evidence": "LEGACY header in compose.yaml, Makefile (+ default goal legacy), phpunit.xml, phpstan.neon, deptrac.yaml"
+    },
+    "F8": {
+      "status": "fixed",
+      "evidence": "wave-A-summary §2/§3/§4/§7 and review-A §2/§3/§4 corrected to the facts"
+    },
+    "F9": {
+      "status": "limit_recorded",
+      "evidence": "school image roles 4/4 (http /up 200, worker 0, scheduler 0 only with CACHE_STORE=array, console 0), still without DB; limit written to wave-A-summary §4"
+    },
+    "F10": {
+      "status": "limit_recorded",
+      "evidence": "deptrac uncovered 5194 / allowed 4772 recorded in wave-A-summary §4; layer coverage -> D1.1"
+    }
+  },
+  "tasks": {
+    "T1": {
+      "status": "done",
+      "fresh_clone": {
+        "composer_install": "15/15 exit 0",
+        "isolation_gate": "15/15 exit 0",
+        "workspace_check": 0
+      }
+    },
+    "T2": {
+      "status": "done",
+      "ci_negatives": "45/45 (was 24/24): +B1 control, +6 gate negatives, +3 B8, +11 B9"
+    },
+    "T3": {
+      "status": "partial",
+      "a": "not_done (R2)",
+      "b": "done",
+      "c": "done (NotificationChannel is an enum: no binding)"
+    },
+    "T4": {
+      "status": "done_with_known_baseline",
+      "sweep": "15/15 exit 0; school ok150 unavailable1 blocked16 skipped82; public ok15 blocked12 skipped22; platform ok44; binding=0 everywhere; blocked 28 = StateMachinePort (R2)"
+    },
+    "T5": {
+      "status": "not_done",
+      "reason": "R1 unanswered"
+    },
+    "T6": {
+      "status": "done",
+      "test_runner": "18/18 (was 16/16)"
+    },
+    "T7": {
+      "status": "partial",
+      "done": "ci-gate job + script + negatives",
+      "not_done": "draft PR and gh run watch (no commit/push permission)"
+    },
+    "T8": {
+      "status": "done",
+      "workspace_check": 0,
+      "manifest_check": 0,
+      "build_agent_docs": 0
+    },
+    "T9": {
+      "status": "done",
+      "image": "edufy/school:afix built, inventory 85 packages / 5388 classes / 0 violations, roles 4/4 (scheduler needs CACHE_STORE=array), image + base removed by label (0 left)"
+    }
+  },
+  "regression": {
+    "workspace_check": {
+      "exit": 0
+    },
+    "manifest_check": {
+      "exit": 0
+    },
+    "workspace_negatives": {
+      "exit": 0,
+      "pass": 15,
+      "fail": 0
+    },
+    "contracts_check": {
+      "exit": 0,
+      "operations": 215,
+      "events": 43,
+      "ledger_marked": 5764,
+      "errors": 0
+    },
+    "contracts_negatives": {
+      "exit": 0,
+      "pass": 20,
+      "fail": 0
+    },
+    "isolation_gate_fresh_clone": {
+      "exit": 0,
+      "services": "15/15"
+    },
+    "container_sweep_fresh_clone": {
+      "exit": 0,
+      "services": "15/15"
+    },
+    "ci_negatives": {
+      "exit": 0,
+      "pass": 45,
+      "fail": 0,
+      "note": "one earlier run had a transient PHPStan 'Child process error while running parallel worker' in the B1 control (1 fail); the immediate rerun and the isolation reruns passed; cause not isolated (host memory pressure suspected)"
+    },
+    "deptrac": {
+      "exit": 0,
+      "violations": 0,
+      "skipped": 1673,
+      "uncovered": 5194,
+      "allowed": 4772
+    },
+    "static_arch": {
+      "exit": 0,
+      "rules": 8,
+      "failed": 0
+    },
+    "db_clean_install": {
+      "exit": 0,
+      "pass": 36,
+      "fail": 0,
+      "matrix": "824/824, 0 miss"
+    },
+    "test_ledger": {
+      "exit": 0,
+      "legacy_files": 454,
+      "moved": 15,
+      "obsolete": 19,
+      "pending": 399,
+      "replaced_by": 21,
+      "violations": 0
+    },
+    "test_runner": {
+      "exit": 0,
+      "pass": 18,
+      "fail": 0
+    },
+    "module_independence": {
+      "exit": 0,
+      "pass": 42,
+      "fail": 0
+    },
+    "service_suites_x15": {
+      "exit": 0,
+      "suites": 108,
+      "passed": 65,
+      "no_tests": 37,
+      "skeleton": 6,
+      "failed": 0,
+      "note": "93 + 15 new container suites; 50 -> 65 passed = +15 container"
+    },
+    "runtime_package_tests": {
+      "exit": 0,
+      "tests": 19,
+      "assertions": 46,
+      "note": "RuntimeTest run from apps/school vendor (+8 new: 7 provider cases + own-binding-wins)"
+    },
+    "pint_changed_files": "FAIL (pre-existing): PlatformServiceProvider, RuntimeServiceProvider, container-sweep.php keep the repo's `! $x` / import-order style that the default Laravel preset rejects; 957/3126 files of the full PR diff fail"
+  },
+  "digests_sha256_16": {
+    "tools/tests/container-sweep.php": "5727c6af0ae08cf5",
+    "tools/tests/container-sweep.known.json": "49c2aa9885529ef6",
+    "tools/tests/ci-gate.php": "c3862973916dc6c9",
+    "tools/tests/isolation-gate.php": "38fd579d220e4a89",
+    "tools/tests/ci-negatives.sh": "d4b91d2840fd99ea",
+    "tools/bin/test": "f32469883b5d0dd6"
+  },
+  "differences_from_reviewer_expectations": [
+    "service-suites 108 suites / 65 passed / 37 no-tests / 6 skeleton / 0 failed instead of 93/50/37/6/0: +15 container suites (all passed)",
+    "ci-negatives 45/45 instead of 24/24; test-runner 18/18 instead of 16/16: new negatives",
+    "container sweep: school 31+1 reviewer 'binding' -> 16 blocked(R2) + 15 now ok; the 32nd reviewer item (HttpTerritoryReader) is an unwired wire client with a scalar ContractCatalog argument (port bound to Unavailable) -> skipped; notifications 1 (NotificationChannel) is an enum -> skipped",
+    "deptrac uncovered 5194/allowed 4772 vs 5191/4770: small increase, attributable to the 5 new Unavailable classes (not verified per class)"
+  ],
+  "not_run": [
+    "GitHub Actions / draft PR / gh run watch (T7): no commit, no push",
+    "T5 (R1) and T3a (R2): owner decisions missing",
+    "tools/tests/install-rerun.sh, lock-branch-independence.sh, fetch-private-negatives.sh: not part of the regression list",
+    "images/roles of the other 14 services; roles with a database under the runtime LOGIN (B1.1/D3.1)",
+    "pint --test on the full PR diff passes: it does not (957/3126)"
+  ],
+  "decisions_needed": [
+    "R1, R2, COMMIT (see owner_decisions)",
+    "platform ports AccountRetentionClock (identity data) and LifecycleSchoolDirectory (school data) have no declared cross-service contract: new inter-service link -> owner decision (README §2.4)",
+    "pint: 957/3126 PR files fail the Laravel preset; options: pint.json matching the actual style / baseline of failing files / mass reformat"
+  ]
+}

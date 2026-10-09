@@ -293,6 +293,19 @@
       "commit_subject": "feat(hybrid): A5.2 impact-scoped blocking CI, contract N/N-1, task envelope, wave A review package",
       "result": "grok/results/A5.2.json",
       "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package"
+    },
+    "A-review-fix": {
+      "status": "ready_for_review",
+      "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
+      "head": "this commit (reported with the push)",
+      "result": "grok/results/A-review-fix.json",
+      "summary": "F3/F5/F6/F7/M1/M2/M4/F8 fixed; F2 fixed except StateMachinePort (R2): container sweep gate 15/15 with 28 blocked classes; F4 ci-gate job done, Actions run not done; F1 (T5, R1) not done. ci-negatives 45/45, test-runner 18/18, service-suites 108/65/37/6/0, db-clean-install 36/36 + 824/0, fresh clone isolation+gate 15/15.",
+      "open": [
+        "F1 (R1)",
+        "F2/StateMachinePort (R2)",
+        "F4 Actions run",
+        "pint 957/3126"
+      ]
     }
   },
   "wave_A_review": {
@@ -312,6 +325,7 @@
     "summary_doc": "grok/wave-A-summary.md",
     "review_package": "grok/review-A.md",
     "base": "e1fe53d9 (parent of P0; replan 2d14039e)",
-    "head": "A5.2 commit"
+    "head": "A5.2 commit",
+    "post_review_fix": "A-review-fix ready_for_review; re-review by the reviewer on F1-F7 only (review.md: <=2 cycles); owner answers R1/R2/COMMIT first"
   }
 }

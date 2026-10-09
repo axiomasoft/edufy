@@ -9,6 +9,8 @@
 #   B5 formatting            -> pint --test on the changed file fails
 #   B7 test ledger           -> tools/bin/test ledger refuses a pending:<iteration> that already ran
 #   B6 static architecture   -> tools/tests/static-arch/run.php (ported root tests/Arch rules) fails on a forbidden import
+#   B8 container sweep       -> tools/tests/container-sweep.php fails on a class whose port has no binding
+#   B9 ci-gate               -> tools/tests/ci-gate.php (the one required check) fails on failed/cancelled/wrongly skipped jobs
 # Never edits tracked files: mutations go to disposable copies; B1 drops one probe file into the ignored mirror
 # apps/school/vendor/edufy/school-org/src (removed on exit). Needs: tools container (PHP 8.5), tools/vendor,
 # apps/school/vendor. Run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/ci-negatives.sh
@@ -17,7 +19,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 TMP="$(mktemp -d)"
 PROBE=apps/school/vendor/edufy/school-org/src/Infrastructure/A52ForeignProbe.php
-trap 'rm -rf "$TMP"; rm -f "$ROOT/$PROBE"' EXIT
+SWEEP_PORT=apps/school/vendor/edufy/school-org/src/Application/A52UnboundPort.php
+SWEEP_PROBE=apps/school/vendor/edufy/school-org/src/Application/A52UnboundProbe.php
+trap 'rm -rf "$TMP"; rm -f "$ROOT/$PROBE" "$ROOT/$SWEEP_PORT" "$ROOT/$SWEEP_PROBE"' EXIT
 pass=0; fail=0
 ok() { pass=$((pass+1)); echo "PASS $1"; }
 ko() { fail=$((fail+1)); echo "FAIL $1"; [ -n "${2:-}" ] && echo "$2" | head -20; }
@@ -31,6 +35,10 @@ services_of() { php -r '$j=json_decode(stream_get_contents(STDIN),true); echo im
 sel=$(impact modules/school/SchoolOrg/src/Infrastructure/A52ForeignProbe.php | services_of)
 check "B1 impact selects only school" 0 0 '^school$' "$sel"
 [ -d "$(dirname "$PROBE")" ] || { ko "B1 apps/school/vendor missing (composer -d apps/school install)"; }
+# positive control: the same isolation + gate on the untouched tree must pass, otherwise the FAIL below proves nothing
+php tools/bin/isolation school --out="$TMP/iso0" >/dev/null 2>&1
+out=$(php tools/tests/isolation-gate.php "$TMP/iso0/school.json" 2>&1); rc=$?
+check "B1 control: isolation gate (school) passes before the probe" 0 $rc 'isolation-gate school: OK' "$out"
 cat > "$PROBE" <<'PHP'
 <?php
 
@@ -50,9 +58,23 @@ final class A52ForeignProbe
 PHP
 php tools/bin/isolation school --out="$TMP/iso" >/dev/null 2>&1
 out=$(php tools/tests/isolation-gate.php "$TMP/iso/school.json" 2>&1); rc=$?
-check "B1 isolation gate (school) fails on a government class" 1 $rc 'isolation-gate school: FAIL.*|unknown_class_refs=[1-9]' "$out"
+check "B1 isolation gate (school) fails on a government class" 1 $rc 'unknown_class_refs=[1-9]' "$out"
 grep -q 'Government\\\\Domain\\\\Models\\\\Country\|Government\\Domain\\Models\\Country' "$TMP/iso/school.json" && ok "B1 report names Government\\Domain\\Models\\Country (owner government)" || ko "B1 report does not name the foreign class" "$(head -c 1500 "$TMP/iso/school.json")"
 rm -f "$PROBE"
+# gate input is checked against apps/<service>/service.json, not trusted from the report (review F5)
+mkdir -p "$TMP/gate"
+gate_case() { # name, want-exit, regex, php-expression mutating $j (report), [file-name]
+  local f="$TMP/gate/${5:-school}.json"
+  php -r '$j=json_decode(file_get_contents($argv[1]),true); eval($argv[2]); file_put_contents($argv[3], json_encode($j));' "$TMP/iso0/school.json" "$4" "$f"
+  out=$(php tools/tests/isolation-gate.php "$f" 2>&1); rc=$?
+  check "$1" "$2" $rc "$3" "$out"
+}
+gate_case "B1 gate refuses an empty report of a service with modules" 1 'differ from service.json' '$j["modules"]=[]; unset($j["phpstan"]);'
+gate_case "B1 gate refuses a report whose service is not its file" 1 "does not match the report file name" '$j["service"]="identity";'
+gate_case "B1 gate refuses a report that dropped one module" 1 'differ from service.json' 'array_pop($j["modules"]);'
+gate_case "B1 gate refuses a report without a PHPStan run" 1 'phpstan did not run' 'unset($j["phpstan"]);'
+gate_case "B1 gate refuses a PHPStan run that analysed no files" 1 'analysed no PHP files' '$j["phpstan"]["scanned_php_files"]=0;'
+gate_case "B1 gate refuses a report for a file without service manifest" 2 'no apps/nosuch/service.json' '$j["service"]="nosuch";' nosuch
 # deptrac: Domain -> Infrastructure inside a module (copy of every module's src/, so the baseline matches exactly)
 mkdir -p "$TMP/dep/tools/deptrac"
 find modules -mindepth 3 -maxdepth 3 -type d -name src -exec cp -r --parents {} "$TMP/dep"/ \;
@@ -149,6 +171,46 @@ php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["a5_2"]["fil
 out=$(TEST_RUN_ID=ci_neg_ledger php "$TMP/tl/tools/bin/test" ledger 2>&1); rc=$?
 check "B7 pending on an iteration that already ran is a violation" 1 $rc "pending on 'A5.2' \(not an iteration after A5.2\)" "$out"
 
-[ ! -e "$ROOT/$PROBE" ] && ok "probe removed from the vendor mirror" || ko "probe left behind"
+# ---- B8 container sweep: a use case whose port has no binding must fail the sweep, not surface at run time ----------
+out=$(php tools/tests/container-sweep.php school 2>&1); rc=$?
+check "B8 control: container sweep (school) passes on the untouched tree" 0 $rc 'container-sweep school: .* OK' "$out"
+printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace SchoolOrg\\Application;\n\ninterface A52UnboundPort {}\n' > "$ROOT/$SWEEP_PORT"
+printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace SchoolOrg\\Application;\n\nfinal class A52UnboundProbe\n{\n    public function __construct(private A52UnboundPort $port) {}\n}\n' > "$ROOT/$SWEEP_PROBE"
+out=$(php tools/tests/container-sweep.php school 2>&1); rc=$?
+check "B8 container sweep fails on a class whose port is not bound" 1 $rc 'A52UnboundProbe: no binding for SchoolOrg.Application.A52UnboundPort' "$out"
+out=$(php tools/tests/container-sweep.php school --known=/dev/null 2>&1); rc=$?
+check "B8 container sweep fails for the StateMachinePort classes once the owner baseline is gone" 1 $rc 'no binding for Edufy.Kernel.StateMachine.StateMachinePort' "$out"
+rm -f "$ROOT/$SWEEP_PORT" "$ROOT/$SWEEP_PROBE"
+# ---- B9 ci-gate (review F4): the single required check must not pass on a failed, cancelled or wrongly skipped job ----
+gate() { # name, want-exit, regex, impact-any, php-expression mutating $needs (all jobs start as success)
+  local json
+  json=$(php -r '$n=[]; foreach (["impact","workspace","isolation","db-clean-install","test-contours","contracts","service-suites","quality","ci-negatives"] as $j) { $n[$j]=["result"=>"success","outputs"=>[]]; } eval($argv[1]); echo json_encode($n);' "$5")
+  out=$(NEEDS="$json" IMPACT_ANY="$4" php tools/tests/ci-gate.php 2>&1); rc=$?
+  check "$1" "$2" $rc "$3" "$out"
+}
+gate "B9 ci-gate passes when every job succeeded" 0 'ci-gate: OK' true ''
+gate "B9 ci-gate fails on a failed job" 1 'workspace: failure' true '$n["workspace"]["result"]="failure";'
+gate "B9 ci-gate fails on a cancelled job" 1 'ci-negatives: cancelled' true '$n["ci-negatives"]["result"]="cancelled";'
+gate "B9 ci-gate fails on a skipped matrix job although impact selected services" 1 'isolation: skipped' true '$n["isolation"]["result"]="skipped";'
+gate "B9 ci-gate accepts a matrix job skipped because impact selected nothing" 0 'ci-gate: OK' false '$n["isolation"]["result"]="skipped"; $n["service-suites"]["result"]="skipped";'
+gate "B9 ci-gate fails on a skipped non-matrix job even if impact selected nothing" 1 'workspace: skipped' false '$n["workspace"]["result"]="skipped";'
+gate "B9 ci-gate fails when impact failed (its skipped dependants are not 'nothing to test')" 1 'impact: failure' '' '$n["impact"]["result"]="failure"; $n["isolation"]["result"]="skipped";'
+gate "B9 ci-gate fails when a required job is missing from needs" 1 'quality: missing from needs' true 'unset($n["quality"]);'
+gate "B9 ci-gate fails on a job it does not know" 1 'new-job: in needs but unknown' true '$n["new-job"]=["result"=>"success"];'
+out=$(NEEDS='' IMPACT_ANY=true php tools/tests/ci-gate.php 2>&1); rc=$?
+check "B9 ci-gate refuses empty input (exit 2)" 2 $rc 'NEEDS is missing' "$out"
+# every job of the workflow must be gated by ci-gate (REQUIRED list == jobs of tests.yml except ci-gate == its needs)
+out=$(php -r '
+$yml = file_get_contents("'"$ROOT"'/.github/workflows/tests.yml");
+preg_match_all("/^  ([a-z][a-z0-9-]*):\n/m", substr($yml, strpos($yml, "\njobs:")), $m);
+$jobs = array_values(array_diff($m[1], ["ci-gate"]));
+preg_match("/^  ci-gate:\n(?:.*\n)*?    needs: \[([^\]]*)\]/m", $yml, $n);
+$needs = array_map("trim", explode(",", $n[1] ?? ""));
+preg_match("/const REQUIRED = \[([^\]]*)\]/", file_get_contents("'"$ROOT"'/tools/tests/ci-gate.php"), $r);
+$req = array_map(fn ($x) => trim($x, " \x27"), explode(",", $r[1] ?? ""));
+sort($jobs); sort($needs); sort($req);
+echo $jobs === $needs && $jobs === $req ? "ci-gate covers ".count($jobs)." jobs" : "MISMATCH jobs=".json_encode($jobs)." needs=".json_encode($needs)." required=".json_encode($req);')
+check "B9 ci-gate needs == REQUIRED == every job of tests.yml" 0 0 'ci-gate covers [0-9]+ jobs' "$out"
+[ ! -e "$ROOT/$PROBE" ] && [ ! -e "$ROOT/$SWEEP_PROBE" ] && ok "probes removed from the vendor mirror" || ko "probe left behind"
 echo "ci negatives: $pass pass, $fail fail"
 [ "$fail" = 0 ]

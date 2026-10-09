@@ -114,7 +114,14 @@ if ($paths !== []) {
     $mode = 'testbench';
     $bootError = null;
     $json = json_decode($raw, true);
-    $phpstan = ['exit' => $code, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
+    $scanned = 0;
+    foreach ($paths as $path) {
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $scanned += $file->isFile() && $file->getExtension() === 'php' ? 1 : 0;
+        }
+    }
+    // `files` below counts files WITH findings; `scanned_php_files` is the analysed input, so a gate can tell "clean" from "nothing analysed".
+    $phpstan = ['exit' => $code, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
     if (! is_array($json)) {
         $phpstan['general_errors'][] = 'phpstan produced no JSON (see phpstan.stderr): '.substr(trim((string) @file_get_contents($work.'/phpstan.stderr')), 0, 600);
     } else {

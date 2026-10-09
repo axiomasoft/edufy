@@ -7,6 +7,7 @@
   "skeleton_modules": [
     "Tutoring"
   ],
+  "suites_absent": [],
   "db": {
     "schema": "learning",
     "sql_capabilities": []

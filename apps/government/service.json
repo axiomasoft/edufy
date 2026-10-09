@@ -5,6 +5,9 @@
     "Government"
   ],
   "skeleton_modules": [],
+  "suites_absent": [
+    "Government:unit"
+  ],
   "db": {
     "schema": "government",
     "sql_capabilities": []

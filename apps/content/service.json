@@ -8,6 +8,7 @@
   "skeleton_modules": [
     "Library"
   ],
+  "suites_absent": [],
   "db": {
     "schema": "content",
     "sql_capabilities": []

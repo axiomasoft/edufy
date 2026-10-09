@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-// A2.5: blocking gate over a tools/bin/isolation JSON report. Fails unless the service's module code has
-// 0 unknown class references and 0 other PHPStan errors, and composer-dependency-analyser exits 0 for every module.
-// A report with no PHPStan run is accepted only for a service without modules (bff, e.g. admin).
-// Usage: php tools/tests/isolation-gate.php <report.json>
+// A2.5/A-review-fix: blocking gate over a tools/bin/isolation JSON report. The module list comes from the service
+// manifest (apps/<service>/service.json), never from the report: the report is only evidence to check against it.
+// Fails unless the report is named after its service, covers exactly the manifest modules, analysed at least one
+// PHP file, has 0 unknown class references and 0 other PHPStan errors, and composer-dependency-analyser exits 0 for
+// every module. A service without modules (bff, e.g. admin) needs no PHPStan run.
+// Usage: php tools/tests/isolation-gate.php <report.json>   (exit 1 FAIL, 2 unreadable input)
 
 $file = $argv[1] ?? '';
 $report = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
@@ -13,34 +15,56 @@ if (! is_array($report)) {
     fwrite(STDERR, "isolation-gate: report {$file} missing or invalid\n");
     exit(2);
 }
+$service = (string) ($report['service'] ?? '');
+$name = basename($file, '.json');
+$manifestFile = dirname(__DIR__, 2).'/apps/'.$name.'/service.json';
+$manifest = preg_match('/^[a-z][a-z0-9-]*$/', $name) === 1 && is_file($manifestFile) ? json_decode((string) file_get_contents($manifestFile), true) : null;
+if (! is_array($manifest) || ! is_array($manifest['modules'] ?? null)) {
+    fwrite(STDERR, "isolation-gate: no apps/{$name}/service.json for report file {$name}.json\n");
+    exit(2);
+}
 $failures = [];
+if ($service !== $name) {
+    $failures[] = "report.service '{$service}' does not match the report file name '{$name}'";
+}
+$expected = array_values($manifest['modules']);
+$reported = array_values($report['modules'] ?? []);
+sort($expected);
+sort($reported);
+if ($expected !== $reported) {
+    $failures[] = 'report modules '.json_encode($reported).' differ from service.json '.json_encode($expected);
+}
 $phpstan = $report['phpstan'] ?? null;
-if ($phpstan === null) {
-    if (($report['modules'] ?? []) !== []) {
-        $failures[] = 'phpstan did not run although the service has modules';
+if ($expected === []) {
+    if ($phpstan !== null) {
+        $failures[] = 'phpstan result present for a service without modules';
     }
+} elseif (! is_array($phpstan)) {
+    $failures[] = 'phpstan did not run although the service has modules';
 } else {
     if (($phpstan['exit'] ?? 1) !== 0) {
         $failures[] = 'phpstan exit '.json_encode($phpstan['exit'] ?? null);
     }
+    if (! is_int($phpstan['scanned_php_files'] ?? null) || $phpstan['scanned_php_files'] < 1) {
+        $failures[] = 'phpstan analysed no PHP files (scanned_php_files='.json_encode($phpstan['scanned_php_files'] ?? null).')';
+    }
     foreach (['unknown_class_refs', 'other_errors'] as $key) {
-        if (($phpstan[$key] ?? 0) !== 0) {
-            $failures[] = "{$key}=".$phpstan[$key];
+        if (($phpstan[$key] ?? null) !== 0) {
+            $failures[] = "{$key}=".json_encode($phpstan[$key] ?? null);
         }
     }
-    if (($phpstan['general_errors'] ?? []) !== []) {
-        $failures[] = 'general errors: '.json_encode($phpstan['general_errors']);
+    if (($phpstan['general_errors'] ?? null) !== []) {
+        $failures[] = 'general errors: '.json_encode($phpstan['general_errors'] ?? null);
     }
 }
-foreach ($report['modules'] ?? [] as $module) {
+foreach ($expected as $module) {
     $cda = $report['dependency_analyser'][$module] ?? null;
     if (! is_array($cda) || ($cda['exit'] ?? 1) !== 0) {
         $failures[] = "dependency analyser {$module}: ".json_encode($cda);
     }
 }
-$service = (string) ($report['service'] ?? '?');
 if ($failures !== []) {
-    fwrite(STDERR, "isolation-gate {$service}: FAIL\n  ".implode("\n  ", $failures)."\n");
+    fwrite(STDERR, "isolation-gate {$name}: FAIL\n  ".implode("\n  ", $failures)."\n");
     exit(1);
 }
-fwrite(STDOUT, "isolation-gate {$service}: OK\n");
+fwrite(STDOUT, "isolation-gate {$name}: OK\n");

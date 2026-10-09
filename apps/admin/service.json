@@ -3,6 +3,7 @@
   "kind": "bff",
   "modules": [],
   "skeleton_modules": [],
+  "suites_absent": [],
   "db": {
     "schema": null,
     "sql_capabilities": []

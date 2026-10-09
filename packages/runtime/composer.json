@@ -5,6 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
+        "edufy/kernel": "dev-main",
         "laravel/framework": "^13.8"
     },
     "require-dev": {

@@ -38,7 +38,8 @@ declare(strict_types=1);
  *
  * Summary (stdout, and JSON with --out): status passed|failed|skipped|no-tests|skeleton plus counts.
  * Exit: 0 passed or skeleton (empty discovery of a skeleton module/service with --allow-empty); 1 failed or skipped;
- * 3 no-tests; 2 environment/guard refusal; 64 usage.
+ * 3 no-tests (every discovered file deferred in the ledger, or the suite is listed in service.json `suites_absent`);
+ * 2 environment/guard refusal; 64 usage. A suite that discovers no file and is neither skeleton nor listed is `failed`.
  */
 
 namespace EdufyTools;
@@ -600,12 +601,30 @@ function finish(array $summary, array $opts): never
     exit($exit);
 }
 
-function emptyDiscovery(array $summary, bool $skeleton, array $opts): never
+/**
+ * Outcome of a suite with nothing to run (review F7). no-tests (exit 3) is legitimate only when every discovered file
+ * is deferred in the ledger, or the suite is declared in apps/<s>/service.json `suites_absent` ("<Module>:<suite>" or
+ * "service:<suite>"). A skeleton target with --allow-empty is `skeleton`. Anything else — a renamed tests/ directory,
+ * a suite that silently lost its files — is `failed`: discovery that finds nothing must never look like a pass.
+ */
+function emptyDiscovery(array $summary, bool $skeleton, array $opts, bool $declaredAbsent = false): never
 {
     if (isset($opts['allow-empty']) && ! $skeleton) {
         fail("test: --allow-empty is accepted only for skeleton modules/services ({$summary['target']} is not one)", 64);
     }
-    $summary['status'] = $skeleton && isset($opts['allow-empty']) ? 'skeleton' : 'no-tests';
+    if ($skeleton && isset($opts['allow-empty'])) {
+        $summary['status'] = 'skeleton';
+    } elseif ($summary['discovered'] > 0) {
+        $summary['status'] = 'no-tests'; // every file deferred in the test-migration ledger
+    } elseif ($declaredAbsent) {
+        $summary['status'] = 'no-tests';
+        $summary['reason'] = 'suite declared in service.json suites_absent';
+    } else {
+        $summary['status'] = 'failed';
+        $summary['reason'] = "no test files discovered for {$summary['kind']} {$summary['target']} --suite {$summary['suite']}; "
+            .'add tests or declare the suite in apps/'.$summary['service'].'/service.json suites_absent';
+        fwrite(STDERR, 'test: '.$summary['reason'].PHP_EOL);
+    }
     finish($summary + ['tests' => 0], $opts);
 }
 
@@ -650,7 +669,7 @@ function moduleCommand(string $module, string $suite, array $opts): never
     $withDatabase = $suite !== 'unit';
     $db = $withDatabase ? dbSettings() : null;
     if ($files === []) {
-        emptyDiscovery($summary, $skeleton, $opts);
+        emptyDiscovery($summary, $skeleton, $opts, in_array($module.':'.$suite, $serviceJson['suites_absent'] ?? [], true));
     }
 
     $storage = createStorage($appDir);
@@ -804,7 +823,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
     $summary = ['kind' => 'service', 'target' => $service, 'service' => $service, 'suite' => $suite, 'run_id' => runId(),
         'skeleton' => $skeleton, 'discovered' => count($files), 'deferred' => [], 'schema' => $schema];
     if ($files === []) {
-        emptyDiscovery($summary, $skeleton, $opts);
+        emptyDiscovery($summary, $skeleton, $opts, in_array('service:'.$suite, $serviceJson['suites_absent'] ?? [], true));
     }
     $withDatabase = $suite === 'component' && is_string($schema) && $schema !== '';
     $db = $withDatabase ? dbSettings() : null;
