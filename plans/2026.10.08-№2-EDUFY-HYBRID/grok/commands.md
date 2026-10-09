@@ -1,116 +1,70 @@
 # Команды и интерфейсы исполнения
 
-Команды ниже — шаблоны для Grok; Codex их не запускает как implementation в
-этой передаче. Выполнять из Git root. Новые интерфейсы обозначены отдельно.
-Generated output ignored; все variables task-specific, без изменения HOME.
+Все команды — из Git root, в tooling-контейнере (P0) или на хосте с PHP 8.5.
+Generated output — только в ignored каталогах. Таблица разделяет то, что
+**существует в HEAD сейчас**, и интерфейсы, которые **создаёт итерация**.
+Не объявляй создаваемую команду работающей до её реализации и negatives.
 
-## Проверки без DB/product bootstrap
-
-```bash
-git status --short --branch
-git rev-parse HEAD
-python3 scripts/hybrid/check-program.py
-python3 scripts/hybrid/test-primary-launch.py
-python3 scripts/hybrid/primary-launch.py status
-```
-
-`check-program` — static obligations/budgets, `test-primary-launch` — scoped
-controls. Они не заменяют whole source/actual boot/business readiness.
-До target tests пройти portable P0; defaults evidence сначала перенаправить
-в ignored output. Python jsonschema должен быть установлен в tooling environment.
-
-## Full stage из committed source
-
-После source/provider edits обновить derived manifests **один раз**:
+## Существует сейчас (до A2.5; legacy root)
 
 ```bash
-python3 scripts/hybrid/composition.py --allow-pending --write
-python3 scripts/hybrid/artifacts.py refresh-manifest
+git status --short --branch && git rev-parse HEAD
+composer test                          # root suite; меняет только test DB через TestResourceGuard
+MODULE=Journal php scripts/test-module.php   # legacy runner, заменяется в A4.1
+php vendor/bin/deptrac analyse --fail-on-uncovered --no-cache
+php vendor/bin/phpstan analyse --memory-limit=1G
+php vendor/bin/pint --test
+bash scripts/check-psr4-uniqueness.sh
+docker compose -f docker/compose.hybrid-tooling.yaml ...   # база tooling, переименовать в P0
 ```
 
-Просмотреть diff и commit относящиеся source/manifests, затем:
+`scripts/hybrid/*`, `app/Runtime` preflight, `primary-launch.py`,
+`artifacts.py`, `source-coverage.py`, `build-native-authority.py` — **legacy**
+(ADR-006). Их не запускать как проверки новой схемы и не дорабатывать;
+удаляются в A2.5.
+
+## Создаётся итерациями
+
+| Команда | Итерация | Смысл |
+|---|---|---|
+| `php tools/bin/fetch-private [--check]` | P0 | клонирует private пакеты по commit из `architecture/manifests/private-packages.json` в `.private/` |
+| `composer -d tools install` | P0 | QA-инструменты отдельного проекта |
+| `php tools/bin/new-service <id>` / `new-module <service> <Name>` | A2.3 | scaffold по стандарту |
+| `composer -d apps/<s> install` | A2.3 | граф зависимостей одного сервиса |
+| `php tools/bin/workspace check` | A2.3 | правила зависимостей, locks, выравнивание версий |
+| `php tools/bin/workspace manifest --write\|--check` | A2.3 | генерируемые `profiles.json`/`modules.json` |
+| `php tools/bin/isolation <s> [--registrations]` | A2.3 | PHPStan в контексте приложения, dependency-analyser, снимок регистраций |
+| `php tools/bin/image build\|inventory\|run <s> [--role r]` | A2.3/A2.5 | образ, состав, запуск роли |
+| `php apps/<s>/artisan migrate` (migrator env) | A3.1 | миграции только своей schema |
+| `php tools/bin/db provision\|matrix` | A3.1/A3.2 | disposable PostgreSQL, роли, матрица grants |
+| `TEST_RUN_ID=<id> php tools/bin/test module <Module> --suite unit\|application\|integration` | A4.1 | тесты модуля в контексте его сервиса |
+| `TEST_RUN_ID=<id> php tools/bin/test service <s> --suite boot\|component` | A4.1 | тесты сервиса |
+| `php tools/bin/test contract <owner> [--previous]` | A5.1 | схемы vN/vN−1, doubles, provider/consumer |
+| `php tools/bin/impact <base-sha>` | A5.2 | выбор jobs CI по путям |
+| `php tools/bin/install` | A2.5/D4.1 | идемпотентная установка: migrate + reference data + bootstrap владельцев |
+| `docker compose -f tests/System/compose.yaml ...` | B/C/D | сквозные/fault/load проверки |
+
+## Пример цикла работы над одним модулем (после A4.1)
 
 ```bash
-export EDUFY_GROK_REV="$(git rev-parse HEAD)"
-export EDUFY_GROK_RUN="$(date -u +%Y%m%dT%H%M%SZ)"
-export EDUFY_GROK_OUT="storage/hybrid/A2-${EDUFY_GROK_RUN}"
-python3 scripts/hybrid/artifacts.py snapshot-packages \
-  --revision "$EDUFY_GROK_REV" --output "$EDUFY_GROK_OUT/packages"
+export TEST_RUN_ID="grok-$(date -u +%Y%m%dT%H%M%SZ)-journal"
+php tools/bin/workspace check
+php tools/bin/isolation school
+php tools/bin/test module Journal --suite unit
+php tools/bin/test module Journal --suite application
+php tools/bin/test module Journal --suite integration   # V3: схема school с FK
+php tools/bin/test service school --suite component
 ```
 
-Receipt path взять из небольшого JSON stdout (`receipt`), установить
-`EDUFY_GROK_INPUTS` в этот relative path. Это текущий locked snapshot;
-исторический `inputs-8e2ebb...` больше не предполагается доступным.
+## Пример проверки образа (после A2.5)
 
 ```bash
-python3 scripts/hybrid/artifacts.py candidate \
-  --revision "$EDUFY_GROK_REV" --runtime community \
-  --package-inputs "$EDUFY_GROK_INPUTS" --output "$EDUFY_GROK_OUT/community"
-python3 scripts/hybrid/source-coverage.py scan \
-  --root "$EDUFY_GROK_OUT/community" \
-  --coverage "$EDUFY_GROK_OUT/community-scan.json" --php target
+php tools/bin/image build government
+php tools/bin/image inventory government   # пакеты ⊆ разрешённых, нет чужих namespaces
+php tools/bin/image run government --role http      # /up через FPM/nginx
+php tools/bin/image run government --role worker    # queue:work --once --stop-when-empty
 ```
 
-`scan` выдаёт pending classification. Ни его exit0, ни schema0 stage не acceptance.
-В A2.1 довести actual classification/finite resolution и proof inputs через
-существующий source gate: missing loading site/unknown target остаётся отказом.
-`coverage`, `edges`, `inspection` для consumer tests должны быть **builder-derived**
-files в текущем output, не copied JSON от прежнего tree.
-
-```bash
-python3 scripts/hybrid/test-source-expression-availability.py \
-  --mode selected-consumers --runtime community --process console \
-  --stage "$EDUFY_GROK_OUT/community" \
-  --scratch-root "$EDUFY_GROK_OUT/consumer-scratch" \
-  --evidence-root "$EDUFY_GROK_OUT/consumer-results" \
-  --coverage "$EDUFY_GROK_COVERAGE" --edges "$EDUFY_GROK_EDGES" \
-  --composition "$EDUFY_GROK_OUT/community/runtime/composition.json" \
-  --inspection "$EDUFY_GROK_INSPECTION" \
-  --packages "$EDUFY_GROK_OUT/community/runtime/packages.json"
-```
-
-Evidence-root в этой форме доступен **после P0 исправления старого path restriction**
-в runner (раньше только `artifacts/A2/resume-compiler`). Validation остаётся
-bounded task-owned root; менять ограничение на любой произвольный filesystem нельзя.
-
-```bash
-python3 scripts/hybrid/artifacts.py promote \
-  --artifact "$EDUFY_GROK_OUT/community" --coverage "$EDUFY_GROK_COVERAGE" \
-  --proof-inputs "$EDUFY_GROK_PROOF_INPUTS"
-python3 scripts/hybrid/artifacts.py verify --artifact "$EDUFY_GROK_OUT/community"
-```
-
-Promote получает exact inert proof map; пустой map допустим только при отсутствии
-таких edges, не как обход. Дальше тот же цикл для 15 owners A2.3/A2.4. Accepted
-bundle собрать `source-coverage.py bundle --root <repo-root> --coverage <external-bundle>
---artifact <owner1> ... --artifact <owner15>`; только independently verified roots.
-
-## Primary/cache после independent activation
-
-```bash
-python3 scripts/hybrid/primary-launch.py run \
-  --artifact "$EDUFY_GROK_ARTIFACT" --runtime "$EDUFY_GROK_RUNTIME" \
-  --role "$EDUFY_GROK_ROLE" --variant cold --output "$EDUFY_GROK_PAIR_OUT/cold"
-python3 scripts/hybrid/primary-launch.py run \
-  --artifact "$EDUFY_GROK_ARTIFACT" --runtime "$EDUFY_GROK_RUNTIME" \
-  --role "$EDUFY_GROK_ROLE" --variant cached --output "$EDUFY_GROK_PAIR_OUT/cached"
-```
-
-Список пар берётся из launches/profiles, каждая variant — отдельная invocation.
-Cached run сам строит selected cache через actual app; handwritten cache JSON не вход.
-Не запускать до A2.2 independent activation и accepted schema1 artifact.
-
-## Целевые команды A4/A5: сначала реализовать интерфейс
-
-```bash
-TEST_RUN_ID=<unique-owned-id> MODULE=Journal MODE=unit php scripts/test-module.php
-TEST_RUN_ID=<unique-owned-id> MODULE=Journal MODE=application php scripts/test-module.php
-TEST_RUN_ID=<unique-owned-id> RUNTIME=school MODE=component php scripts/test-module.php
-```
-
-`MODE`/`RUNTIME` — **задание A4**, сейчас существующий runner принимает MODULE/
-INCLUDE_CONSUMERS и ещё не обеспечивает весь этот контракт. PostgreSQL target
-credentials/queue/cache/storage задаются disposable launcher/TestResourceGuard,
-не dev `.env`. Не копировать эти шаблоны в CI до реального implementation/negatives.
-Contract/provider/consumer и load commands добавляются owning iteration с exact
-test IDs в текущем iteration.md. Не объявлять planned CLI фактически работающим.
+PostgreSQL target, очереди, кеши и storage задаются TestResourceGuard/
+disposable launcher, не dev `.env`. Не копируй шаблоны в CI до реальной
+реализации и negatives. Exact test IDs и counts — в `iteration.md`/`results/<ID>.json`.

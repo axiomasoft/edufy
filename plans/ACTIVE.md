@@ -1,19 +1,23 @@
 # ACTIVE
 
-Разработка гибридной системы передана **Grok Bot**, независимая проверка — Codex.
-Текущая передача: детализировать весь остаток A2–D4, перенести незавершённые
-проектные мысли, очистить тяжёлые материалы и commit/push; код не дописывать.
+Разработка гибридной системы: реализует **Grok Code**, независимая проверка — Codex.
+**Редакция 4 (2026-10-09):** механизм изоляции заменён
+[ADR-006](../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md) —
+сервис = отдельное тонкое Laravel-приложение `apps/<service>/` над
+модулями-пакетами `modules/<service>/<Module>/`, chassis в `packages/*`,
+межсервисные схемы в `contracts/`. Переиспользуемый шаблон для других проектов —
+[Service_Monorepo_Standard](../docs/03_Dev/Service_Monorepo_Standard.md).
 
-[План](2026.10.08-№2-EDUFY-HYBRID/plan.md) ·
 [Начать Grok здесь](2026.10.08-№2-EDUFY-HYBRID/grok/README.md) ·
+[Промпт Grok](2026.10.08-№2-EDUFY-HYBRID/grok/PROMPT.md) ·
+[План](2026.10.08-№2-EDUFY-HYBRID/plan.md) ·
 [Статус](2026.10.08-№2-EDUFY-HYBRID/status.json) ·
 [Handoff](2026.10.08-№2-EDUFY-HYBRID/handoff.md).
 
-40 конкретных итераций с путями, шагами, проверками и откатом. A1 done,
-A2 incomplete: 0/15 closures/artifacts, 0/56 pairs, 0/112 actual boots.
-Начать с P0 переносимости, затем остаток A2. Bounded native/runtime/owner
-acceptance сохранена; old local stages удалены, воспроизведение задано в P0.
-Старые STOP/A2-only/LIVE/prompts — история, текущие assignments задаёт Grok README.
+40 итераций: P0 → A2.1–A5.2 → B → C (Moderation первой) → D. A1 done.
+Прежний A2 (один root, компилятор замыкания, launch controller, native
+authority) выведен из эксплуатации; его числа 0/15/0/56/0/112 — история.
+Старые STOP/A2-only/LIVE/leases/prompts — история; задания задаёт только Grok README.
 
 ## Исторический контекст FOUNDATION
 

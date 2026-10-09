@@ -1,44 +1,45 @@
 # Проверка реализации Grok — задание Codex
 
-Это инструкция для будущего независимого review, а не факт выполненной
-приёмки. Автор Grok готовит code/tests/commit и `iteration.md`; Codex проверяет
-результат относительно этого плана, actual requirements и preserved baseline.
-Не создавать новые исследовательские фазы/гигабайтные evidence packages.
+Инструкция для будущего независимого review, а не факт приёмки. Grok готовит
+code/tests/commit и `iteration.md`; Codex проверяет результат относительно
+этого плана, ADR-006, стандарта и сохранённого baseline. Новые
+исследовательские фазы и тяжёлые evidence-пакеты не создаются.
 
 ## Что передаёт Grok
 
-ID итерации/волны, base/head SHA, changed paths, changed contracts/schema,
-actual test commands с counts/exits, unrun/blocked checks, profile readiness,
-ledger dispositions и rollback. Один актуальный `iteration.md`; компактная
-матрица actual результатов. Self-claimed PASS не означает independent acceptance.
+ID итерации/волны, base/head SHA, changed paths, изменённые contracts/schemas/
+`service.json`, реальные команды с counts/exit, невыполненные/blocked проверки,
+состояние сервисов, dispositions ledger, test-migration статусы, откат.
+`grok/iteration.md` + `grok/results/<ID>.json`. Self-claimed PASS ≠ acceptance.
 
-## Обязательные точки проверки
+## Точки проверки
 
 | Точка | Что Codex проверяет |
 |---|---|
-| A2.2 activation | exact controller AST/catalog/startup/schema; no caller activation; subject/cache pre-start replay; literal artifact-only mounts; negative controls. Review pin заполняет reviewer после fixes |
-| A2.5 | 15 physical owner closures/artifacts, 56 compositions, 112 actual cold/cached invocations; полный trace; no hidden root vendor/provider fallback; cache swap rejects до execution |
-| A5.2 / конец A | actual grants/owner migrations, isolated runner/V3 local FK, zero-discovery negatives, complete edge→contract/slice mapping и blocking impact CI |
-| B5.1 / конец B | actual transport fencing/fan-out/replay, Identity current auth/K1, Files K2 same connection/rollback/races, settings/floors/audit/lifecycle, uncertain external delivery |
-| C6.2 / конец C | preserved product scenarios каждого owner; pending guards заменены настоящими clients; Government authority, paid AI, mandatory prescreen, actual packages; skeleton/blocker honesty |
-| D4.1 / финал | module rehearsals/real chain/fault/load, compatible N/N+1 release/rollback, clean install/full DB restore/reconcile; all profiles/ledger/33 FOUNDATION/7 V corrections |
+| A2.3 | Структура соответствует стандарту: 15 apps, `service.json`, path-репозитории только своего сервиса, версии path-пакетов не зависят от ветки, workspace negatives реально падают, образ platform/government без чужих пакетов. Дешёвая точка до массового переноса |
+| A2.5 | 21 модуль в `modules/<service>/`; isolation = 0 у 15 приложений (по факту запуска, не по отчёту); 56 ролей из образов; inventory; различия регистраций объяснены; legacy удалён без потери тестов (test-migration ledger) |
+| A5.2 / конец A | owner schemas/роли (матрица под LOGIN), V3 integration suite, runner negatives, полная разметка связей и `provides/consumes`, блокирующий impact CI |
+| B5.1 / конец B | fencing/fan-out/replay транспорта, Identity/K1, Files/K2 на одной connection и rollback/гонки, settings/audit/lifecycle, неопределённый исход внешней доставки |
+| C6.2 / конец C | сохранённые сценарии каждого владельца через настоящие adapters; Government authority, paid AI, mandatory prescreen, реальные packages; честные skeleton/blocked |
+| D4.1 / финал | репетиции, цепочки/отказы/нагрузка, N/N+1 релиз и rollback, чистая установка, restore всей БД и reconcile; 15 сервисов, ledger, 33 FOUNDATION, V1–V7 |
 
 ## Как проверять без циклов
 
-1. Прочитай current status/handoff и только diff/contracts выбранной итерации;
-   не исследуй заново unrelated FOUNDATION/audits.
-2. Сопоставь acceptance с actual code paths и tests. Возьми representative
-   positive/negative для каждого изменённого механизма; physical/files/grants/
-   concurrency/boot claims требуют реального результата, static review недостаточно.
-3. Не повторяй неизменённый accepted native rebuild/baseline. Повтор нужен при
-   изменённых bytes/input/toolchain, конкретном finding или невоспроизводимом claim.
-4. Finding содержит path/trigger/expected-vs-actual/impact и requirement.
-   Не добавляй новые архитектурные предпочтения или «ещё один аудит» как gate.
-5. Grok исправляет findings; Codex rechecks только исправленное и affected
-   acceptance. После этого accepted/needs_changes/blocked, с пределом проверки.
-6. Result update в существующем `iteration.md`/status/handoff, никаких copied
-   source/native indexes/raw scans. Review approval не разрешает product deploy.
+1. Читай status/handoff, `iteration.md` и diff итерации; не исследуй заново
+   несвязанные FOUNDATION/audits.
+2. Сопоставь «Готово» итерации с кодом и тестами. Для каждого изменённого
+   механизма запусти один representative positive и один negative. Утверждения
+   о физическом составе, grants, конкуренции, boot требуют реального запуска.
+3. Не повторяй неизменённые принятые проверки; повтор — при изменённых
+   bytes/входах/toolchain или конкретном finding.
+4. Finding = path:line, trigger, expected/actual, impact, нарушенное требование
+   (пункт плана/ADR/стандарта). Личные предпочтения и «ещё один аудит» — не gate.
+5. Grok исправляет findings; Codex перепроверяет только исправленное и
+   затронутую приёмку. **Не более двух циклов** fix→recheck на точку; если
+   finding остаётся спорным — вопрос владельцу, а не новый цикл.
+6. Результат: `accepted` / `needs_changes` / `blocked` + предел проверки — в
+   `iteration.md`, `status.json`, `handoff.md`. Approval не разрешает deploy.
 
-Финальный A–D accepted не объявляет Library/Tutoring реализованным продуктом;
-blocked production SocKit/mandatory scenario не позволяет complete программу.
-Исторический FOUNDATION status остаётся историей, hybrid readiness доказано отдельно.
+Финальное принятие A–D не объявляет Library/Tutoring готовым продуктом;
+blocked SocKit/private package не позволяет объявить программу завершённой.
+Исторический FOUNDATION status остаётся историей.

@@ -3,8 +3,14 @@ parent: "[[Edufy]]"
 type: adr
 tags: [edufy, adr, architecture, services, postgresql]
 created: 2026-10-08
-status: accepted-implementation-in-progress
+status: accepted-partially-superseded
+superseded-in-part-by: ADR-006
 ---
+
+> **2026-10-09:** механизм композиции и сборки (один Laravel root, APP_RUNTIME,
+> вывод состава artifact из общего checkout) заменён
+> [ADR-006](ADR-006_apps_per_service_monorepo.md). Данные, протоколы, K1/K2,
+> карта владельцев и требования к проверкам ниже сохраняются.
 
 # ADR-005: самостоятельные контуры в monorepo с общей PostgreSQL
 

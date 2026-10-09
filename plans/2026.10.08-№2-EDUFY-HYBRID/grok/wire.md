@@ -6,11 +6,16 @@ route берётся из existing use case; служебные границы �
 
 ## Размещение и вызов
 
-Producer владеет `architecture/contracts/<owner>/v1/<operation>.schema.json`
-и Presentation HTTP/Console boundary в своём module. Consumer владеет
-`Infrastructure/<Owner>/` client/adapter в своём module. Общий HTTP codec/
-timeouts — kernel, доменные решения — module. Не делай универсальный RPC с
-произвольным PHP method/class или endpoint из входного payload.
+Producer владеет `contracts/<owner>/http/vN/` — `operations.json` (operation id,
+method, path, request schema, response schema по статусам, `idempotent`,
+`timeout_class`) и JSON Schema 2020-12 файлами — плюс `contracts/<owner>/events/
+<name>/vN.schema.json`. Общие envelope/error схемы — `contracts/_shared/`.
+Endpoint — `Presentation/Internal/` модуля владельца; consumer владеет
+`Infrastructure/Clients/<Owner>/` adapter в своём модуле и своими DTO (без общего
+PHP-пакета). Auth/idempotency/timeouts/коды ошибок — `packages/wire`, доменные
+решения — модуль. Не делай универсальный RPC с произвольным PHP method/class
+или endpoint из входного payload. Предыдущая major-версия остаётся в
+`contracts/<owner>/http/v<N-1>/` до конца окна совместимости (D3).
 
 Internal HTTP: `/internal/v1/<resource>/<operation>`; точная method/path/schema
 каждого порта внесена в contracts manifest и versioned schema. Для command
@@ -66,12 +71,18 @@ rejects plaintext/fake credentials. Не вводить самодельный J
 
 ## Идемпотентность и состояния
 
-Owner command registry уникален по `(caller_service, operation_id)`; input hash
+Owner command registry уникален по `(caller_service, operation_id)`; operation_id —
+UUID, создаётся consumer и сохраняется **до** первого вызова; input hash
 покрывает operation kind, scope/object, payload и expected revision, исключая
 обновляемые tracing/short-lived actor credential. При повторе заново validate
 principal и доступ к result; одинаковый input возвращает сохранённый outcome,
 different input —409. Registry и local effect/audit/outbox commit атомарны.
 Network request не выполняется под registry/business SQL lock.
+Записи registry хранятся не меньше `2 ×` наибольшего горизонта retry/
+reconcile любого consumer (по умолчанию 30 суток для денег/AI/внешних отправок,
+7 суток для прочих) и удаляются только в терминальном состоянии. Consumer не
+повторяет operation после своего горизонта; настройка проверяется тестом
+конфигурации. Batch read ограничен (≤100 IDs) и пагинируется cursor'ом владельца.
 
 Для async state хранится local intent/checkpoint/revision/attempts/lease,
 status endpoint принадлежит owner. Expiry/retry не удаляет unknown outcome.

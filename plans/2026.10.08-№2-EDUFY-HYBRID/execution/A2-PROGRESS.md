@@ -1,3 +1,10 @@
+# A2 — редакция 4: прежний механизм выведен из эксплуатации
+
+Current instructions: [Grok](../grok/README.md), status.json и handoff.md.
+По ADR-006 A2 выполняется заново (A2.1–A2.5: chassis, перенос модулей,
+15 приложений, изоляция, образы). Таблица ниже — история редакции 3; bounded
+acceptance runtime/native/owner относится к удаляемому коду.
+
 # A2 — передано Grok, incomplete
 
 Current instructions: [Grok](../grok/README.md), status.json и handoff.md.

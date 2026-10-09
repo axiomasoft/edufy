@@ -48,6 +48,11 @@ Cross-service foreign keys и каскады в новой схеме по ум�
 
 ## Минимальная рабочая среда
 
+> **Ред. 4 / ADR-006:** вместо одного root — 15 тонких приложений `apps/<service>`
+> над пакетами `modules/<service>/<Module>`; копирования Laravel нет: общие
+> умолчания в `packages/runtime`, в приложении только bootstrap/manifest/отличия.
+> Режимы Component/Integration ниже сохраняются. Прежний текст:
+
 Один Laravel root, общий immutable build и явные profiles, без копирования проекта пятнадцать раз. Состав `providers/routes/commands/listeners/jobs/policies/migrations/package adapters` выбирается manifest. APP_RUNTIME обязателен вне tooling; неизвестный профиль завершает boot ошибкой. Auto-discovery сторонних packages ограничивается по профилю.
 
 При локальной работе доступны два режима:

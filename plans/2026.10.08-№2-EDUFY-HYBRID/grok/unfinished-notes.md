@@ -1,97 +1,52 @@
-# Незавершённые мысли, перенесённые из артефактов
+# Незавершённые мысли прежнего A2 — что переносится, что отменено
 
-Это проектные подсказки, **не** accepted implementation и не instructions
-исполнить старый patch. Входной код сохранён в `1362f225`; принятые bounded
-mechanisms — runtime `d0397ede`, native `c084db65`, owners `0d9c02ff`.
-После очистки ни одна задача не зависит от old author scratch/source copies.
+Редакция 4 (ADR-006) заменила механизм изоляции. Ниже — судьба каждой
+незавершённой идеи из артефактов прежнего A2 (код до передачи — `1362f225`;
+bounded acceptance: runtime `d0397ede`, native `c084db65`, owners `0d9c02ff`).
+Это подсказки, а не принятые решения.
 
-## Compiler: конечные language families вместо широких исключений
+## Отменено — не реализовывать и не «доводить»
 
-В `resume-compiler/probe-genuine-stage3.py` была идея соединить actual parser
-facts `self/parent/static` с finite family из Composer classmap/hierarchy.
-Проход по protected members отдельно от ordinary loading sites правильный:
-выводится family только если enclosing symbol/receiver/target доказаны.
-Токен `static` сам по себе этого не доказывает. Reflection/dynamic open family
-остаются отказом. Family identity зависит от canonical actual facts.
+| Идея | Почему больше не нужна |
+|---|---|
+| Finite language families `self/parent/static`, protected members, residual 5318/8214 sites | Замыкание задаёт Composer-граф приложения; чужой класс просто не загружается и ловится PHPStan/boot |
+| Analysis cache полного AST/classmap и builder generation | Нет статического компилятора замыкания — нечего кэшировать |
+| Inert entrypoint runner (`aaaa…`/`0000…` receipts, сокращённый provider set) | Boot выполняется настоящим приложением сервиса из образа |
+| Direct/staged/reused source consumers, schema0/schema1 stages, promote/verify | Заменены `workspace check`, `isolation`, `image inventory` |
+| Launch controller, `REVIEWED_RELEASE`, current-epoch subject replay, literal mounts | Роль процесса — команда контейнера; изоляция — состав образа |
+| Native sourcefree authority, offline acquisition, fresh repeat bytes | Достаточно закреплённого digest базы `serversideup/php:8.5-fpm-nginx` и воспроизводимого `app.Dockerfile` |
+| 56 пар × cold/cached = 112 boots как отдельная программа | 56 ролей стартуют из образов (A2.5); cold boot — CI-проверка приложения |
 
-Пробный script создавал draft coverage/edges, включая unresolved targets, и
-**не имел права публиковать authority**. Это измерение остатка, не выполненный
-gate. В Grok A2.1 надо перенести механизм в настоящие source consumers,
-проверять те же full inputs direct/staged/reused, не запускать script с
-удалённым stage3 и не объявлять draft новым accepted receipt.
+Повторно применять старые patches из Git history нельзя: они относятся к
+удаляемому `app/Runtime`/`scripts/hybrid`.
 
-Были 5836 PHP files/151271 sites, 5318 protected blockers и 8214 ordinary
-unresolved **до** последнего language extension. Эти цифры исторические;
-fresh полный stage должен вычислить current residual. Не устраняй десятки
-тысяч sites по одному новым proof-файлом: исправляй доказуемые категории parser/
-resolution или actual source boundary, затем проверяй полный consumer.
+## Переносится в новую схему
 
-## Analysis cache и builder generation
+- **`CapabilityUnavailable` / Unavailable adapters** → `packages/runtime` (A2.1);
+  pending межсервисная операция падает именованной ошибкой **до** SQL, IO,
+  constructor или callback чужого кода (A2.4/A2.5).
+- **Owner guards** — [owner-boundaries.json](owner-boundaries.json): путь/метод/
+  capability/чужая цель. Использовать как список мест для consumer-ports
+  (A2.4/A2.5); сверять с HEAD, proposal SHA не доказательство.
+- **Регистрации** — [registration-backlog.json](registration-backlog.json):
+  observers ContentStudio `saved/deleted`, lifecycle registrars и прочие hooks.
+  В новой схеме их фиксирует снимок регистраций приложения против legacy
+  baseline (A2.4/A2.5); нельзя терять hooks, которые не route/command.
+- **PermissionLayer school**: технический replacement регистрируется до первой
+  resolution; strict refusal не выключать. Проверяется boot/component school (A2.5, C1.1).
+- **Notifications pruning**: mandatory crisis, visibility/audience, local
+  audit/lifecycle/settings registrations сохраняются; unavailable ≠ delivery (A2.4, B5.1).
+- **Header exports `packages/contracts`** (13 interfaces + 7 DTO/enums):
+  не копировать дальше. Внутрисервисные — в `Contracts/` модуля, межсервисные —
+  port у consumer + схема владельца (A2.1, A5.1); каталог удаляется в A2.5.
+- **18 technical DI recipes / 2 named replacements**
+  (`architecture/composition/runtime-di-bindings.json`): перенести как явные
+  bindings в providers модулей/`packages/runtime` до удаления каталога в A2.5;
+  env/Closure-биндинги проверяются тестом, не исполнением JSON.
+- **Cache identity**: кеши строятся в контейнере своего сервиса из его env,
+  общих томов нет (стандарт §6) — заменяет проверку identity cached PHP.
 
-Одна actual AST/Composer generation должна использоваться для derived DI,
-coverage, ordinary symbols и policy/recipe relation. Предыдущая ошибка:
-cache сохранял только `di/php_files`, downstream потребовал `sites` и получил
-KeyError. Исправление bounded принято, но whole-source closure не закрыто.
-Cache — оптимизация фактов, не доверие caller JSON и не повторное использование
-current-epoch seals. При изменении source/helper/schema/classmap/recipe fresh scan.
+## Не переносится
 
-Сначала Composer materializes реальный stage, потом builder derives DI;
-sidecar/policies из actual AST. Private subject replay заново сверяет generation.
-Старые audit байты stage3 устарели до последнего extension, refresh обязательный.
-
-## Source runner: настоящая композиция, инертный отрицательный эффект
-
-Идея правильно проверить named unavailable на actual route/command вместо
-синтетического callback. Незавершённое место: entrypoint runner ещё имеет
-`aaaa...` revision/`0000...` receipt и сокращённый provider set.
-В A2.1 selected artifact/RuntimeSelection должны прийти из проверенного builder,
-boot всех выбранных providers, реальный framework entrypoint. Traps DB/network/
-dispatch и original constructor/callback/serialization hooks доказывают отказ
-до эффекта в **явном поддержанном механизме**. Они не дают универсальную PHP
-opcode sandbox гарантию; unsupported mechanism не считать covered.
-
-## Owner guards и регистрации
-
-[owner-boundaries.json](owner-boundaries.json) переносит path/method/capability/
-foreign target из `resume-owner-closures` без source copies. Это карта места,
-где A2 guard впоследствии заменяется B/C adapter, и guards перед SQL. Current
-source сверяется по пути/методу; proposal SHA не считается current proof.
-
-[registration-backlog.json](registration-backlog.json) переносит незавершённую
-атрибуцию: ContentStudio `saved/deleted` observers, lifecycle registrars и
-прочие actual provider hooks. В A2.3 каждый hook получает explicit record и
-actual trace. Не пропускай observers потому, что они не route/command.
-
-Header-export proposal уже частично применён: 13 compatibility interfaces
-и 7 signature DTO/enums под `packages/contracts`, исходные FQN сохранены.
-Сверяй actual `architecture/manifests/contracts.json`; повторно копировать
-headers из module не надо. Даже FQN с `Infrastructure` может быть interface:
-экспортируется только декларация и closed signature dependencies,
-никогда repository implementation/ORM. Все `wire_ready=false` до A5/B/C.
-
-School PermissionLayer: pending technical replacement нельзя делать после
-resolution source-record. Надо исправить register/order и exact declared
-replacement witness, сохраняя strict refusal. Notifications pruning должен
-сохранить crisis/visibility/audience обязанности; unavailable не равен delivery.
-
-## Native/launch/cache
-
-Native sourcefree CLI output и distinct fresh repeat уже приняты по байтам.
-Не пересобирать их ради нового отчёта. Тяжёлые OCI/apt blobs очищены;
-на другой машине missing image/input решается P0, old digest не является URL.
-Небольшие record/lock/collector inputs сохранены в retained-inputs.
-
-Launch controller хранит private current-epoch subject/spec/cache/actual,
-replays builder inputs, проверяет literal native config/mounts до старта и
-artifact/cache inventory до/после. Сохрани эти механизмы; scoped controls
-не дают actual primary boot. Незавершённое: independent source review,
-activation `REVIEWED_RELEASE`, реальные owner cache builds и 112 boots.
-HTTP выполняется actual `public/index.php`/kernel; CLI collector не даёт
-FPM/server/business readiness. Эти пределы переходят в A2.2/A2.4 и D3.
-
-## Что не переносится в новую работу
-
-Author leases/LIVE статусы, frozen copied trees, raw apt indexes, старые
-rendered configs и stdout не назначают новую работу и не нужны для thinking.
-Новая точка входа — [README](README.md); source contracts/selected manifests
-сохраняются в репозитории. Остаток завершает Grok, приёмку делает Codex.
+Author leases, LIVE-статусы, frozen copied trees, apt indexes, rendered configs,
+stdout. Они не назначают работу. Точка входа — [README](README.md).

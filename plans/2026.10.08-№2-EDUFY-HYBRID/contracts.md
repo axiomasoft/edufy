@@ -13,6 +13,14 @@ owner slices и требуют настоящих business/DB/load доказа�
 
 ## R1. Композиция и код
 
+> **Заменено ADR-006 (редакция 4).** Сервис — отдельное приложение
+> `apps/<service>` с собственным `composer.json`/lock, `service.json` и
+> образом; модули — пакеты `modules/<service>/<Module>`; chassis — `packages/*`;
+> схемы — `contracts/<owner>/`. Роль процесса — команда контейнера; `APP_RUNTIME`,
+> receipts и компилятор замыкания не используются. Ниже остаются в силе только
+> правила о Contracts внутри сервиса, wire DTO без ORM/closures/PHP-классов,
+> подписках consumer/схемах producer и закрытом kernel. Текст прежней редакции:
+
 Один Laravel root; `APP_RUNTIME` — один из 15 профилей, `APP_PROCESS` — http/worker/scheduler/console и realtime только для заявленного профиля. Composition manifest перечисляет local providers/routes/commands/handlers/policies, внешние adapters, разрешённые package providers, migration paths и capabilities. Это закрытый список; неизвестные значения дают ошибку до обслуживания запросов. Глобальный fallback «загрузить всё» запрещён.
 
 Модуль вызывает соседний модуль через Contracts; внутри сервиса возможен local adapter. Между сервисами production adapter всегда сетевой/событийный, кроме K1/K2 и технического SQL transport. Загружать чужой бизнес-provider для PHP-интерфейса нельзя. Wire DTO/schema не содержит Eloquent, closures, PHP class names объектов/handlers или сериализованные jobs другого домена.

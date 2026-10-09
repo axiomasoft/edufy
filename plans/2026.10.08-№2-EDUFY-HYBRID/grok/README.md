@@ -1,164 +1,187 @@
-# Передача разработки Grok Bot
+# Передача разработки Grok Code — редакция 4
 
-Дата: 2026-10-09. Это текущая исполнительная инструкция для **всего остатка
-гибридной программы**, а не предложение заново исследовать архитектуру.
-Codex в этой передаче готовит план и очищает материалы; реализацию делает Grok,
-независимую проверку его результата — Codex. Публикация продукта не входит в задание.
+Дата: 2026-10-09. Это **единственная текущая исполнительная инструкция** для
+всего остатка гибридной программы. Реализует Grok, независимую проверку
+результата делает Codex. Публикация продукта и production deploy не входят.
 
-## Откуда продолжать
+Редакция 4 меняет **механизм** изоляции по
+[ADR-006](../../../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md):
+вместо одного Laravel root с компилятором замыкания исходников — отдельное
+тонкое Laravel-приложение на сервис в `apps/<service>/` над модулями-пакетами
+`modules/<service>/<Module>/`. Цели, карта владельцев, данные и протоколы
+плана №2 не меняются. Общий стандарт, по которому строится структура:
+[Service_Monorepo_Standard.md](../../../docs/03_Dev/Service_Monorepo_Standard.md).
 
-Рабочая ветка: `feat/edufy-hybrid-2026-10-08`. Последний код до этой передачи:
-`1362f225` (A2 incomplete). Используй HEAD ветки с этим документом; не переключайся
-на старый commit и не создавай заново FOUNDATION. В свежем клоне исходная папка
-может быть любой: абсолютные пути старых отчётов не являются входами.
+## 1. Откуда продолжать
 
-Чтение при старте: `AGENTS.md` → `plans/ACTIVE.md` → этот файл →
-`../status.json` → нужная итерация. Нормативные протоколы: `../contracts.md`,
-поправки V1–V7: `../architecture-verification.md`. По конкретному владельцу читай
-его `Modules/<Domain>/CONTEXT.md` и реальные файлы из ledger. Исторические
-`execution/cheap-models`, LIVE/lease/checkpoint и STOP документы не назначают задачи.
+Ветка `feat/edufy-hybrid-2026-10-08`, работай от её HEAD. Порядок чтения:
+`AGENTS.md` → `plans/ACTIVE.md` → этот файл → `../status.json` →
+текущая итерация в `01-A.md`/`02-B.md`/`03-C.md`/`04-D.md`. Для протоколов —
+`../contracts.md` (кроме R1, заменённого ADR-006) и `wire.md`; для поправок —
+`../architecture-verification.md` (V1–V7). По модулю — его `CONTEXT.md`.
 
-| Уже сохранено в коде | Что этим **не** закрыто |
+Не являются заданиями: `execution/**` (LIVE, leases, STOP, cheap-models,
+прежние A2 detail/review), `artifacts/**`, `waves/*.md` (только контекст фаз),
+прежние редакции этого пакета в Git.
+
+## 2. Фиксированные решения (не пересматривать)
+
+1. Один Git-репозиторий. **15 сервисов = 15 приложений** `apps/<service>`
+   (14 владельцев + `admin` BFF) по `architecture/manifests/profiles.json`.
+   21 модуль распределён ровно один раз; страны/школы/кружки — данные.
+2. Модуль — Composer path-пакет в `modules/<service>/<Module>/` и принадлежит
+   только своему сервису. Приложение требует только свои модули и `packages/*`.
+   Бизнес-код между сервисами не переиспользуется и не копируется.
+3. `packages/*` — технический chassis (`kernel`, `runtime`, `testing`, позже
+   `wire`, `outbox`) без доменных понятий; не требует модулей.
+4. Внутри сервиса — PHP-вызовы через `Contracts/` модуля. Между сервисами —
+   versioned HTTP и события по схемам `contracts/<owner>/`; adapter пишет
+   consumer в своём модуле. Общих PHP-пакетов бизнес-DTO нет.
+5. Одна PostgreSQL 16: schema и LOGIN-роли на сервис, отдельный migrator.
+   Бизнес-SQL исключения только K1 (Identity canonical reference) и K2 (Files
+   binding). Нет межсервисных FK/view/JOIN, broad grants, foreign ORM.
+6. Outbox/inbox/audit — локально в транзакции владельца; транспорт — schema
+   `integration` с узкими функциями; RabbitMQ/Kafka/Kubernetes не вводить.
+7. Образ на сервис из одного `docker/app.Dockerfile` (`ARG SERVICE`), в build
+   stage только свои каталоги; роль процесса — команда контейнера.
+   `APP_RUNTIME`, receipts, launch controller, native authority, source
+   compiler **выводятся из эксплуатации** и не дорабатываются.
+8. Government владеет jurisdiction; школьная копия не авторизует. Commerce
+   владеет деньгами; AI — durable intent/reserve/capture/release. Mandatory
+   prescreen до exposure; optional AI не блокирует crisis.
+9. Library/Tutoring — честные каркасы; University не создаётся. SocKit
+   (FOUNDATION P5.5) устанавливается настоящий — доступ у Grok есть; fake
+   driver в production запрещён и не закрывает C5.2.
+10. Существующие use cases получают transport boundary; новый продукт,
+    переписывание UI и новые кабинеты не входят.
+
+Если шаг требует решения вне этого списка (новая межсервисная связь, новое
+SQL-исключение, перенос модуля между сервисами, бизнес-понятие в chassis) —
+остановись на этом шаге, запиши вопрос в `iteration.md` и продолжай другую
+независимую итерацию. Не выбирай архитектуру сам.
+
+## 3. Состояние на входе
+
+| Есть | Нет / не считается выполненным |
 |---|---|
-| A1: карта 21 модуля / 15 профилей, data/code ledger, FOUNDATION crosswalk, budgets | Runtime и межсервисное поведение |
-| Закрытый kernel, `packages/contracts`, `app/Runtime`, selected providers/registries | Полный bootstrap всех профилей |
-| Runtime source-record/callback guards, owner guards, builder-derived DI | Полнота source consumers и реальные бизнес-адаптеры |
-| Native CLI output и независимый fresh repeat; сохранены digest/record/review | Доступность image на машине Grok, FPM/server и продуктовые сценарии |
-| Compiler finite family join и analysis cache — WIP | Independent acceptance, direct/staged/reused на полном stage |
-| Launch controller и каталог 56 пар | `REVIEWED_RELEASE = None`, запуск пока закрыт |
+| A1: 21 модуль → 15 сервисов, ledger `architecture/ledger/{code,data}-links.json`, data ownership, budgets, FOUNDATION crosswalk | Ни одного `apps/<service>`; модули ещё в `Modules/`, один root |
+| `packages/kernel` (classmap) и `packages/contracts/*` (переходные PHP-интерфейсы) | Composer-пакеты chassis/модулей |
+| `docker/php/Dockerfile` с базой `serversideup/php:8.5-fpm-nginx@sha256:1859…` | Образы сервисов, роли БД, owner migrations |
+| Прежний A2: `app/Runtime`, `scripts/hybrid`, manifests composition/launches/artifacts — **legacy** | 0/15 сервисов изолировано; A3–D4 не выполнялись |
 
-Фактическая приёмка A2 на входе: **0/15 source closures, 0/15 конечных artifacts,
-0/56 process pairs, 0/112 cold/cached boots**. A3–D4 ещё не реализованы.
-Число assertions, размер scan и успешный синтетический кейс эти числа не меняют.
+Числа прежнего A2 (0/15 closures, 0/56 pairs, 0/112 boots) — история
+отменённого механизма; новые acceptance-числа задаются итерациями ниже.
 
-## Фиксированные решения
+## 4. Итерации и порядок
 
-1. Один monorepo и один Laravel root. Доменные реализации остаются в
-   `Modules/<Domain>/`; не копируй Laravel по `apps/` и не переноси домены в kernel.
-2. Точная карта владельцев/ролей — `architecture/manifests/profiles.json` и
-   `modules.json`: 14 владельцев + admin BFF, 21 модуль, 56 process compositions.
-   Country/ministry/school/club — экземпляры, не deployment profiles.
-3. `APP_RUNTIME` + `APP_PROCESS` выбирают закрытую композицию. Чужой executable
-   source физически отсутствует в конечном artifact; autoload guard дополняет это.
-4. Одна PostgreSQL 16: schema и runtime LOGIN каждого владельца, отдельный
-   migrator. Runtime не получает DDL/чужой CRUD/SELECT/role escalation.
-5. Внутри сервиса — локальные Contracts; между сервисами — versioned HTTP и
-   PostgreSQL events. Никаких foreign ORM/provider callbacks и broad SQL views.
-6. Только два бизнес-SQL исключения: K1 — Identity canonical reference,
-   K2 — Files atomic binding. Они имеют одного владельца реализации.
-7. Government владеет jurisdiction; school projection не авторизует доступ.
-   School suppresses aggregates до передачи, Government не читает school PII.
-8. Outbox/inbox/audit записываются локально с бизнес-изменением. Per-consumer
-   retries/fence/recipient pinning; внешние email/LLM не объявляются exactly-once.
-9. Commerce владеет ledger и денежными блокировками; AI работает через durable
-   intent/reserve/capture/release/status. Сеть и LLM выполняются вне SQL locks.
-10. Mandatory prescreen предшествует exposure; optional AI не блокирует crisis.
-    Library/Tutoring остаются честными каркасами, University не создаётся.
-11. API/schema, реальные grants и поддержанные N/N+1 версии ограничивают
-    независимый release. Общая PostgreSQL остаётся общей точкой восстановления.
-12. RabbitMQ/Kafka/Kubernetes, новый продукт и переписывание UI не добавляются.
-    Существующие use cases получают transport boundary; admin показывает capabilities.
-
-## Итерации и порядок
-
-| Документ | Итерации | Итог |
+| Документ | Итерации (по порядку) | Итог |
 |---|---|---|
-| [01-A.md](01-A.md) | P0, A2.1–A2.5, A3.1–A3.2, A4.1–A4.2, A5.1–A5.2 | Bootstrap, DB, runner, wire/CI всех владельцев |
-| [02-B.md](02-B.md) | B1.1–B1.2, B2.1–B2.2, B3.1–B3.2, B4.1–B4.2, B5.1 | Общие владельцы и надёжные протоколы |
-| [03-C.md](03-C.md) | C1.1–C1.2, C2.1–C2.2, C3.1–C3.2, C4.1–C4.3, C5.1–C5.2, C6.1–C6.2 | Реальные продуктовые сценарии |
-| [04-D.md](04-D.md) | D1.1, D2.1–D2.2, D3.1–D3.2, D4.1 | Изоляция, отказы, релизы и восстановление |
-| [wire.md](wire.md) | Применяется с A5 | Единый формат границ, ошибок и операций |
-| [review.md](review.md) | После launch implementation и каждой волны | Задание независимому reviewer |
-| [commands.md](commands.md) | При исполнении | Существующие CLI и целевые интерфейсы runner |
+| [01-A.md](01-A.md) | P0, A2.1, A2.2, A2.3, A2.4, A2.5, A3.1, A3.2, A4.1, A4.2, A5.1, A5.2 | Workspace, 15 изолированных приложений, БД/роли, тестовые контуры, контракты и CI |
+| [02-B.md](02-B.md) | B1.1, B1.2, B2.1, B2.2, B3.1, B3.2, B4.1, B4.2, B5.1 | Транспорт, Identity/K1, Files/K2, Platform, Notifications |
+| [03-C.md](03-C.md) | **C5.1**, C1.1, C1.2, C2.1, C2.2, C3.1, C3.2, C4.1, C4.2, C4.3, C5.2, C6.1, C6.2 | Продуктовые владельцы; Moderation первым |
+| [04-D.md](04-D.md) | D1.1, D2.1, D2.2, D3.1, D3.2, D4.1 | Репетиции, отказы, нагрузка, релизы, восстановление |
 
-Всего **40 итераций**. Выполняй A/B/D по порядку таблицы и внутри документов;
-точный порядок C указан в начале `03-C.md`, чтобы Moderation появился до
-integration acceptance Content/Community.
-Начни с P0; A1 не выполняй повторно. Переход к следующей волне — после проверки
-предыдущей Codex. Для launch есть существующий независимый gate A2.2:
-подготовь код/проверки для review, не выставляй себе `independently_accepted`.
-Пока review ожидается, можно закрывать source/provider часть A2.3.
-Blocked SocKit не мешает независимым C6/D проверкам остальных профилей,
-но не разрешает GREEN зависимым сценариям или программе целиком.
+Всего **40 итераций**. Выполняй строго в этом порядке, кроме явно
+разрешённого: пока ждёшь review в точке §6, можно выполнять следующую
+итерацию той же волны, если её зависимости не включают ожидающую.
+Следующая волна начинается только после принятия Codex предыдущей.
+Справочники: [wire.md](wire.md) (с A5), [commands.md](commands.md),
+[review.md](review.md), [unfinished-notes.md](unfinished-notes.md).
 
-## Один и тот же рабочий цикл для каждой итерации
+## 5. Рабочий цикл одной итерации
 
-1. Запиши ID, исходный Git SHA, разрешённые пути, выбранные ledger IDs и
-   зависимости в **один** `iteration.md` в этой папке. Это текущий отчёт,
-   не новый журнал на каждый запуск. Сохрани посторонние worktree changes.
-2. Реализуй перечисленные шаги в указанном порядке. Новые файлы размещай в
-   существующих слоях owning module; exact basename выбирай по его паттернам.
-   Новый adapter принадлежит consumer, API/schema — owner. Меняй только
-   перечисленные владельцы/общие технические файлы, необходимые данному шагу.
-3. Обработай **все** относящиеся к итерации ledger записи, включая dynamic/SQL,
-   а не только пример класса. Исторический ledger A1 — baseline: не меняй его
-   хеши ради PASS. Веди dispositions по ID в `architecture/ledger/hybrid-progress.json`
-   (создать с A5): `local`, `api`, `event`, `K1`, `K2`, `removed`, `blocked`;
-   для каждой — actual source, contract version, test path и причина.
-   Новая найденная связь получает ID/owner/срез; неизвестная связь — ошибка CI.
-4. Запусти scoped проверки из итерации. Перед SQL/files mutation используй
-   `Tests/Support/TestResourceGuard.php`: одноразовый target и `TEST_RUN_ID`.
-   Нулевой discovery, skip, fake и лаборатория не дают business/integration PASS.
-5. При конкретной ошибке исправь причину и повтори затронутый check. Не делай
-   новые detail/recheck/re-review пакеты и не запускай неизменённую полную matrix.
-   После двух одинаковых неудач зафиксируй точную причину и выбери иной способ
-   реализации в этих границах; внешний недоступный input назови `blocked`.
-6. Обнови `iteration.md`, slices в `../status.json`, текущий handoff и readiness
-   затронутых profiles. До независимого review результат — `ready_for_review`,
-   после него — `done`; не записывай вычисленные по плану counts как actual.
-   Review gate ставится в перечисленных точках `review.md`, не после каждого
-   локального commit: внутри волны продолжай ready независимую итерацию.
-7. Отдельный commit на итерацию, push обычным fast-forward в рабочую ветку.
-   Сверь удалённый SHA. В PR/отчёте дай ID, поведение, реальные команды/results,
-   непроверенное и rollback. Не force-push, не merge/deploy без отдельного поручения.
+1. **Старт.** `git status`, `git rev-parse HEAD`; посторонние изменения не
+   трогай. Перепиши `grok/iteration.md` по шаблону §8 (один текущий файл).
+2. **Реализация.** Выполни шаги итерации по порядку только в её путях.
+   Новые классы — в существующих слоях модуля по его паттернам и `CONTEXT.md`.
+   Adapter принадлежит consumer, схема — владельцу.
+3. **Ledger.** Каждая затронутая запись `architecture/ledger/code-links.json`/
+   `data-links.json` получает disposition в `architecture/ledger/hybrid-progress.json`
+   (создаётся в A2.3): `kernel`, `local`, `api`, `event`, `K1`, `K2`, `removed`,
+   `pending:<iteration>`, `blocked:<reason>` + путь фактического кода/теста.
+   Исторические записи A1 не правь ради PASS; новая найденная связь получает ID.
+4. **Проверки.** Запусти перечисленные scoped проверки. Мутации БД/файлов —
+   только через TestResourceGuard и одноразовый `TEST_RUN_ID`. Skip, пустой
+   discovery, fake и лабораторный стенд не дают business/integration PASS.
+5. **Ошибки.** Исправь причину, повтори затронутую проверку. После двух
+   одинаковых неудач запиши точную причину и смени способ в тех же границах.
+   Недоступный внешний вход (пакет, credentials, registry) — `blocked` с
+   именем входа; продолжай независимую работу.
+6. **Фиксация.** Обнови `iteration.md`, `grok/results/<ID>.json` (≤1 MiB, только
+   counts/digests/exit codes/краткие excerpts), `../status.json`, `../handoff.md`.
+   До review статус итерации `ready_for_review`, после — `done`.
+7. **Commit/push.** Один commit на итерацию (механические переносы — отдельный
+   commit внутри итерации допустим), обычный fast-forward push, сверка
+   удалённого SHA. Не force-push, не merge в main, не deploy.
 
-## Чистота и переносимость
+Generated stages, vendor, Docker/OCI, scan output — только в ignored
+`storage/hybrid/<ID>-<run>/` или в каталогах, перечисленных в `.gitignore`.
+Каталог `../artifacts/` игнорируется целиком: **новые результаты туда не
+писать** — они не попадут в Git и review. Не использовать `git add -f`.
 
-Тяжёлые прошлые source trees, apt indexes, native exports, stdout и локальный
-scratch удалены. Сохранённый [индекс](retained-inputs.json) перечисляет небольшие
-fixtures/records, которые ещё читает код; [очистка](cleanup.json) даёт объём и границы.
-Предыдущие отчёты описывают историю: отсутствующий старый raw путь не требуется
-восстанавливать. Их ссылки не являются обещанием наличия всех сырых байтов в HEAD.
+## 6. Независимое review (Codex)
 
-Все **новые** generated stages, vendor snapshots, Docker/OCI/cache и scan output
-пиши только в ignored `storage/hybrid/<iteration>-<run-id>/`. До первых запусков
-исправь legacy evidence defaults в P0. В Git — код, план, схемы и компактные
-results: не более 1 MiB на новый result-файл, 10 MiB суммарно на итерацию.
-Не обходи ignore через `git add -f`. Не сохраняй распакованный индекс/stdout;
-сохраняй digest, count и небольшой error excerpt. Докажи нужное поведение один
-раз; исходник и test command важнее копии всех исходников в отчёте.
+Точки: **A2.3** (workspace/шаблон до массовой работы), **A2.5** (физическая
+изоляция 15 сервисов), **A5.2** (конец A), **B5.1**, **C6.2**, **D4.1**.
+Grok не выставляет себе `done` в этих точках. Протокол и лимит циклов —
+[review.md](review.md).
 
-Docker удаляется только по exact IDs/labels этой итерации. Не делай global prune,
-не меняй default builder. Local `.env`, `Insiders` и соседние проекты не являются
-источниками контекста; секреты берутся из предоставленного окружения/CI и не
-попадают в Git/логи. Нет доступа к private package — назови package/ref и gate,
-продолжай независимую работу; не заменяй package самодельной production копией.
+## 7. Переносимость и внешние входы
 
-## Связь с исходными требованиями
+- Абсолютные пути машины Codex, `/opt/azguard`, `/opt/chatom`, старые
+  stage3/inputs-8e2ebb и удалённый scratch не являются входами.
+- Private пакеты AzGuard (`azguard-core`, `azguard-context`) и Chatom
+  получаются по закреплённому commit (P0). AzGuard нужен identity, school,
+  government, moderation; Chatom — community; SocKit — community (C5.2).
+  **У Grok есть доступ ко всем сторонним и private пакетам** (подтверждено
+  владельцем 2026-10-09), поэтому отсутствие пакета не является ожидаемым
+  blocker: получи пакет, закрепи точный commit/версию и продолжай. `blocked`
+  допустим только при фактическом отказе доступа с текстом ошибки.
+- Секреты только из окружения/CI; в Git, логах и образах их нет.
+- Docker: удалять только объекты с labels своей итерации; global prune и смена
+  default builder запрещены. Три остановленных BuildKit-контейнера Codex
+  (`grok/cleanup.json`) не трогать.
 
-Исходный материал — `audits/2026-10-08-audit-1.md` (27 разделов). Его оценка и
-принятые поправки — `../evidence.md`; нормативна редакция 3 основного плана.
-Примеры путей/YAML и Government-only rollout из аудита не создают второй канон.
+## 8. Шаблон `iteration.md`
 
-| Разделы аудита | Исполнение |
+```markdown
+# <ID> — <название>
+base: <sha>  head: <sha>  status: in_progress | ready_for_review | done | blocked
+paths: <фактически изменённые>
+ledger: <ID/диапазоны и dispositions>
+checks: | команда | exit | counts (pass/fail/skip) |
+not_run: <что не запускалось и почему>
+blocked: <вход, кто может дать>
+decisions_needed: <вопросы вне §2, если есть>
+rollback: <как откатить>
+```
+
+## 9. Покрытие исходных требований
+
+Аудит `audits/2026-10-08-audit-1.md` (27 разделов) оценён в `../evidence.md`.
+Механизм композиции раздела 6 выбран в пользу его варианта 2 («тонкие
+entrypoints с общими библиотеками»), усиленного отдельными `composer.json`.
+
+| Разделы аудита | Где исполняется |
 |---|---|
-| 1–6: исходники, уровни, карта, kernel, repo | A1 уже сделан; P0/A2; `profiles/modules/kernel` manifests |
-| 7: providers/caches/lifecycle | A2.1–A2.5, D3.1 |
-| 8: ownership/DB/atomicity | A3, B1–B3, D2 |
-| 9: Government | C1.2, C2.1–C2.2 |
-| 10: School/Academy и будущие домены | C1/C3; University вне scope |
-| 11: Docker/network/images | P0, A2.2/A2.5, D3 |
-| 12: API/events/local | A5, B1, `wire.md`, все C |
-| 13–15: transport/outbox/ordering | B1; PostgreSQL, RabbitMQ отложен осознанно |
-| 16: auth/tenant | B2, A3, D2.1 |
-| 17–18: admin/workers/scheduler | C6.2, B1/B5/C2/C4/C5, D3.2 |
-| 19: нагрузка | существующие budgets A1, D2.2 |
-| 20: migrations/releases/rollback | A3, D3/D4 |
-| 21: Files/Notifications/Billing/AI | B3/B5/C4 |
-| 22–24: разработка/CI/агенты | A4/A5, D1, этот workflow и `review.md` |
-| 25–27: этапы/готовность/проверка связей | вся A–D, ledger, D4, review |
+| 1–6 исходники, уровни, карта, kernel, repo | A1 (done), P0, A2.1–A2.3 |
+| 7 providers/caches/lifecycle | A2.3–A2.5, D3.1 |
+| 8 владение/DB/атомарность | A3.1–A3.2, B1–B3, D2.1 |
+| 9 Government | C1.2, C2.1–C2.2 |
+| 10 School/Academy/University, `school_id` | C1.1, C3.1–C3.2, B4.1 (typed scopes) |
+| 11 Docker/сеть/образы | P0, A2.3, A2.5, D3.1–D3.2 |
+| 12 local/API/events | A5.1, wire.md, B1, все C |
+| 13–15 транспорт/outbox/порядок | B1.1–B1.2; RabbitMQ осознанно отложен (ADR-005/006) |
+| 16 tenant/auth/service-to-service | B2.1, A3.2, wire.md, D2.1 |
+| 17–18 admin, workers, scheduler | C6.2; B1/B5/C2/C4/C5; D3.2 |
+| 19 нагрузка и измерения до/после | A2.2 (baseline legacy), A2.5 (boot per service), D2.2 |
+| 20 миграции/релизы/rollback | A3.1, D3.1–D3.2 |
+| 21 Files/Notifications/Billing/AI | B3, B5.1, C4.1–C4.2 |
+| 22–24 правила, CI, агенты | A5.2, D1.1, Standard §10–12, этот цикл, review.md |
+| 25–27 этапы, готовность, открытые вопросы | вся A–D, ledger, D4.1 |
 
-33 FOUNDATION obligations — `architecture/manifests/foundation-crosswalk.json`;
-их исторические статусы не переписываются. Семь V-поправок закрываются только
-проверками своих срезов. Конечный результат — разработка одного модуля без всей
-платформы, отдельный запуск/релиз владельцев и доказанные существующие сценарии.
+Поправки: **V1/V2** — структурно A2.3–A2.5 и D3.1; **V3** — A4.1; **V4** —
+B2.1; **V5** — A3.2, B2.2, B3.2, D2.1; **V6** — B1, B5.1, C4.2, D2.1;
+**V7** — A3.2, D2.2, D3. 33 обязательства FOUNDATION —
+`architecture/manifests/foundation-crosswalk.json`; исторические статусы не
+переписываются, итог сверяется в D4.1.
