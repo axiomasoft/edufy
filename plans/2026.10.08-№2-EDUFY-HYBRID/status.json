@@ -275,11 +275,13 @@
   "queued_tasks": [
     {
       "task": "native controls correction independent recheck",
-      "dependency": "new frozen4 correction checkpoint; native compile forbidden until accepted"
+      "dependency": "new frozen4 correction checkpoint; native compile forbidden until accepted",
+      "prompt": "execution/cheap-models/prompts/00af-native-controls-correction-independent-recheck.md"
     },
     {
       "task": "source availability26 independent detail review",
-      "dependency": "source-backed detail/proposed contracts/leases/negative controls"
+      "dependency": "source-backed detail/proposed contracts/leases/negative controls",
+      "prompt": "execution/cheap-models/prompts/00ag-source-availability26-detail-independent-review.md"
     },
     {
       "task": "native actual offline compile/export/repeat then final independent implementation review",
