@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "report": "execution/PROGRESS.md",
+  "report_sha256": "43bbd93715ea3aa881fcd2f9ca5995575169e3a2f848b5593cf8bed1aa3c96b3",
+  "head": "1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa",
+  "branch": "feat/edufy-hybrid-2026-10-08",
+  "scope": "readonly audit plus owned progress artifacts only",
+  "tests_run": false
+}

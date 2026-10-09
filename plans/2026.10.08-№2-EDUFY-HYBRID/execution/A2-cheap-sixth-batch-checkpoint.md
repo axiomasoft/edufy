@@ -1,5 +1,9 @@
 # A2 — проверенный checkpoint и продолжение дешёвыми моделями
 
+**Последняя команда владельца: завершить только A2, всё зафиксировать и остановиться.**
+**A3–D4 не запускать. Текущая готовность: execution/A2-PROGRESS.md и status.json.**
+
+
 Текущие факты: bounded source14 опубликован9ed7cda4 (38 compiler/13 coverage
 и independent expression19 PASS); целый source gate остаётся RED. Detail584672/
 f228b1 получил independent RED AV-D1 (645b764d/ad7a6002); root12 hashes verified.

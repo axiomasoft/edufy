@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-09",
+  "readonly_git_commands": [
+    {
+      "command": "pwd && git rev-parse --show-toplevel && git status --short --branch && git log -8 --oneline --decorate",
+      "exit_code": 0,
+      "result": "root=/home/vostrikov/projects/edufy; branch feat/edufy-hybrid-2026-10-08; HEAD=1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa"
+    },
+    {
+      "command": "git rev-parse HEAD",
+      "exit_code": 0,
+      "result": "1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa"
+    },
+    {
+      "command": "git branch -vv",
+      "exit_code": 0,
+      "result": "local branch and local origin tracking ref both at 1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa (no network fetch/ls-remote)"
+    },
+    {
+      "command": "git show --no-patch --format=\"%H %s\" 21121a6fb2dccd219423b87c7e2328dfb07e3c55 671eb28c 9ed7cda4 2ac606d2 94bae3c5",
+      "exit_code": 0,
+      "result": "helper/runtime/source14/Academy/baseline milestones resolved"
+    },
+    {
+      "command": "git diff --numstat -z --no-renames 94bae3c5a1955a993d90527686206cadb0d3e3ac HEAD",
+      "exit_code": 0,
+      "result": "summarized below; plans/docs/rawproof/vendor excluded; uncommitted files excluded"
+    }
+  ],
+  "git_path_stats": {
+    "baseline": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
+    "head": "1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa",
+    "scope": "committed diff; excludes plans/, docs/, rawproof (*/artifacts/ and artifacts/), vendor/, architecture/ledger/; excludes untracked/unstaged changes",
+    "totals": {
+      "paths": 440,
+      "added_lines": 258166,
+      "removed_lines": 3665
+    },
+    "components": {
+      ".artifacts": {
+        "paths": 1,
+        "added_lines": 2,
+        "removed_lines": 0
+      },
+      "Modules": {
+        "paths": 220,
+        "added_lines": 3399,
+        "removed_lines": 2953
+      },
+      "app": {
+        "paths": 27,
+        "added_lines": 2313,
+        "removed_lines": 0
+      },
+      "architecture": {
+        "paths": 35,
+        "added_lines": 232923,
+        "removed_lines": 0
+      },
+      "artisan": {
+        "paths": 1,
+        "added_lines": 2,
+        "removed_lines": 0
+      },
+      "bootstrap": {
+        "paths": 3,
+        "added_lines": 303,
+        "removed_lines": 61
+      },
+      "composer.json": {
+        "paths": 1,
+        "added_lines": 78,
+        "removed_lines": 30
+      },
+      "composer.lock": {
+        "paths": 1,
+        "added_lines": 1,
+        "removed_lines": 1
+      },
+      "config": {
+        "paths": 3,
+        "added_lines": 11,
+        "removed_lines": 224
+      },
+      "docker": {
+        "paths": 9,
+        "added_lines": 332,
+        "removed_lines": 309
+      },
+      "packages": {
+        "paths": 72,
+        "added_lines": 3110,
+        "removed_lines": 0
+      },
+      "public": {
+        "paths": 1,
+        "added_lines": 6,
+        "removed_lines": 3
+      },
+      "routes": {
+        "paths": 2,
+        "added_lines": 11,
+        "removed_lines": 78
+      },
+      "scripts": {
+        "paths": 44,
+        "added_lines": 14597,
+        "removed_lines": 1
+      },
+      "storage": {
+        "paths": 1,
+        "added_lines": 2,
+        "removed_lines": 0
+      },
+      "tests": {
+        "paths": 19,
+        "added_lines": 1076,
+        "removed_lines": 5
+      }
+    }
+  },
+  "milestones": {
+    "baseline": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
+    "academy": "2ac606d2d19beb3126caeb2800249053b381ee17",
+    "helper": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
+    "runtime": "671eb28c1ea9fe5e1cd010c7764fa4933cfc8139",
+    "bounded_source14": "9ed7cda4aba2e6d5ad854613b42867878dc557fb",
+    "head": "1fbe1d8d9cc369092e07cf95a04a66ab9daa5cfa"
+  },
+  "plan_facts": {
+    "slices": {
+      "total": 20,
+      "done": 1,
+      "in_progress": 1,
+      "planned": 18
+    },
+    "module_ownership": "21/21 A1 accepted",
+    "profiles": 15,
+    "process_pairs": 56,
+    "source_states": "15 pending",
+    "actual_cold_cached_boots": "0/112 evidenced",
+    "native_compile_output_authority": "absent",
+    "remaining": "actual DB roles, K1/K2, E1, business scenarios, CI/release/recovery not ready"
+  },
+  "critical_path": [
+    "native controls independent PASS 86d6/0be7",
+    "root evidence verification and actual offline experiment",
+    "source AV-D1 correction 00ah plus independent recheck",
+    "all source closure and owner lanes",
+    "15 trees / 56 compositions / 112 actual boots",
+    "A3 then B/C real protocols and scenarios then D CI/fault/release/recovery"
+  ],
+  "time_estimate": "unknown; owner reports one closed slice over 11 observed hours; this is not a project completion forecast",
+  "evidence_refs": [
+    "execution/A1-completion.md",
+    "execution/A2-cheap-sixth-batch-checkpoint.md",
+    "execution/A2-batches-draft.md",
+    "execution/A2-detail-review.md",
+    "status.json"
+  ]
+}

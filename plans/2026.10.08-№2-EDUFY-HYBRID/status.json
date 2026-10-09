@@ -220,7 +220,13 @@
     "execution/A2-source-expression-availability-detail-review.md",
     "artifacts/A2/source-expression-availability-detail-review/terminal-result.json",
     "artifacts/A2/sixth-batch/root-availability26-detail-review-readback.json",
-    "execution/cheap-models/prompts/00ah-source-availability26-prerequisite-correction.md"
+    "execution/cheap-models/prompts/00ah-source-availability26-prerequisite-correction.md",
+    "execution/A2-PROGRESS.md",
+    "execution/PROGRESS.md",
+    "artifacts/A2/progress-visibility/terminal.json",
+    "execution/A2-native-build-controls-correction-recheck.md",
+    "artifacts/A2/native-build-controls-correction-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-controls-correction-review-readback.json"
   ],
   "open_findings": [
     "V1",
@@ -234,7 +240,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Await native controls peer00af and source detail AV-D1 correction00ah. Recheck significant correction before exact source leases; after accepted native controls resume retained native author for acquisition-only offline experiment. Source14 bounded9ed published; no native/whole source/A2 acceptance.",
+  "next_step": "A2 ONLY: independent immutable frontend and corrected essential source detail reviews, actual native compile/closure/repeat and source implementation/projection/15ownerclosures/56compositions/112realboots/negatives, independent entire A2 review, plancheckpoint/commit/push/stop. No A3–D4.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -270,14 +276,13 @@
   "common_helper_source_lease": "EXACT_APPLIED_REVIEW_AND_POSTCHECKS_PASS_BOUNDED",
   "live_tasks": [
     {
-      "agent": "cheap_native_controls_correction_peer",
-      "scope": "fresh independent frozen4 precompile correction controls; source/acquisition readonly, no compile",
-      "prompt": "execution/cheap-models/prompts/00af-native-controls-correction-independent-recheck.md",
-      "report": "execution/A2-native-build-controls-correction-recheck.md"
+      "agent": "cheap_native_sourcefree_build",
+      "scope": "actual offline miss preserved; narrow immutable hash-bound acquisition frontend then freeze before native compile",
+      "report": "execution/A2-native-sourcefree-build-final.md"
     },
     {
       "agent": "cheap_source_availability26_detail",
-      "scope": "same-author detail-only AV-D1 finite selected-entry/origin prerequisites correction before source code leases",
+      "scope": "AV-D1 exact essential source/runtime/scalar env/global warm prerequisites correction, detail-only until independent recheck",
       "prompt": "execution/cheap-models/prompts/00ah-source-availability26-prerequisite-correction.md",
       "report": "execution/A2-source-expression-availability-detail-correction.md"
     }
@@ -319,7 +324,7 @@
   "contextual_di_runtime_push_verified": true,
   "source_repair_additional_dependency": "Authentic technical stage reveals genuine Container callback/late-static unsupported execution after false data rows; preserve failclosed and record exact callsite evidence. Exact4 repair closes CDS-R1/R2 only, not whole source14.",
   "native_sourcefree_build_lease": "execution/A2-native-sourcefree-build-source-lease.json",
-  "native_sourcefree_build_status": "CONTROLS_CORRECTION_FROZEN682EVIDENCE_VERIFIED_INDEPENDENT_RECHECK_LIVE_NO_OFFLINE_EXPERIMENT_NO_COMPILE",
+  "native_sourcefree_build_status": "INDEPENDENT_CONTROLS_PASS63_ROOT416VERIFIED_CODE4C97584E_ACTUAL_OFFLINE_ACQUISITION_MISS_IMMUTABLE_FRONTEND_IMPLEMENTATION",
   "retained_author_checkpoint": {
     "agent": "cheap_native_sourcefree_build",
     "status": "CONTROLS_CORRECTION_FROZEN_INDEPENDENT_RECHECK_LIVE",
@@ -334,5 +339,10 @@
   "contextual_di_source_commit": "9ed7cda4aba2e6d5ad854613b42867878dc557fb",
   "contextual_di_source_push_verified": true,
   "source_availability26_detail_status": "INDEPENDENT_DETAIL_RED_AV_D1_EXACT_PREREQUISITE_CORRECTION_LIVE_IMPLEMENTATION_HELD",
-  "source_availability26_detail": "execution/A2-source-expression-availability-detail.md"
+  "source_availability26_detail": "execution/A2-source-expression-availability-detail.md",
+  "execution_scope": "finish_A2_only_then_stop_by_owner_request",
+  "stop_after": "A2",
+  "later_slices_authorized_in_current_run": false,
+  "native_controls_commit": "4c97584e81301ed46de6b0aad420f8e99032c3e2",
+  "native_offline_experiment_actual": "exit1 networknone snapshot DNS/count guard; no native compile, justified immutable acquisition OCI frontend next"
 }
