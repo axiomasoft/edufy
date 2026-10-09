@@ -247,7 +247,7 @@ final class BindingAdmission
         }
         $this->source->guard('resolve_build', $callerWitness);
         $frame->consumed = true;
-        $claim = new \stdClass;
+        $claim = (object) ['frame' => $frame];
         $this->claims[] = $claim;
         return $claim;
     }
@@ -257,7 +257,14 @@ final class BindingAdmission
         $frame = $this->currentFrame();
         $entry = $frame === null ? null : ($this->ledger[$frame->abstract] ?? null);
         return $frame !== null && $frame->consumed && $entry !== null && $entry['closure'] === $frame->closure
-            && $this->claims !== [] && $entry['kind'] === 'recipe' ? $entry['recipe'] : null;
+            && $this->claims !== [] && end($this->claims)->frame === $frame && $entry['kind'] === 'recipe' ? $entry['recipe'] : null;
+    }
+
+    public function assertCallable(Closure $callback): void
+    {
+        foreach ($this->ledger as $entry) {
+            if ($this->source->sameClosureSite($entry['closure'], $callback)) { $this->source->deny('private_binding_direct_call_not_admitted'); }
+        }
     }
 
     public function producedBy(object $value, string $recipe): bool

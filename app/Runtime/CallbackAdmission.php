@@ -22,6 +22,15 @@ final class CallbackAdmission
         if ($tables !== $this->tables) { $this->source->deny('callback_table_identity_mismatch'); }
     }
 
+    public function assertCallable(\Closure $callback): void
+    {
+        foreach ($this->originals as $entry) {
+            if ($this->source->sameClosureSite($callback, $entry['original']) || $this->source->sameClosureSite($callback, $entry['wrapper'])) {
+                $this->source->deny('private_callback_direct_call_not_admitted');
+            }
+        }
+    }
+
     public function append(object $key, string $table, ?string $selector, \Closure $original,
         \Closure $wrapper, array $origin): void
     {

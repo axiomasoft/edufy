@@ -138,6 +138,13 @@ final readonly class SourceDIAdmission
         return $origin;
     }
 
+    public function sameClosureSite(\Closure $left, \Closure $right): bool
+    {
+        $a = new \ReflectionFunction($left); $b = new \ReflectionFunction($right);
+        return $a->getFileName() === $b->getFileName() && $a->getStartLine() === $b->getStartLine()
+            && $a->getEndLine() === $b->getEndLine();
+    }
+
     public function closureWitness(\Closure $closure, ?array $descriptor, ?array $witness): void
     {
         if ($descriptor === null || $witness === null) { $this->deny('closure_origin_missing'); }

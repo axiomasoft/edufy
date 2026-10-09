@@ -17,7 +17,7 @@ final class MetadataDefaultTarget
         public string $label = 'default') {}
 }
 
-function run(array $receipt): void
+function run(array $receipt, bool $console = true, bool $cached = true): void
 {
     $cases = []; $effects = 0;
     $check = static function (bool $condition, string $id) use (&$cases): void {
@@ -61,6 +61,12 @@ function run(array $receipt): void
     foreach ($originals as $entry) {
         if ($entry['origin']['api'] === 'beforeResolving') { $queueClosures[] = $entry['original']; }
     }
+    $denied('callbacks.private_original_call_before_effect', fn () => $app->call($queueClosures[0]));
+    $denied('callbacks.cloned_private_original_call_before_effect', fn () => $app->call($queueClosures[0]->bindTo($app)));
+    $denied('callbacks.private_wrapper_call_before_effect', fn () => $app->call($originals[0]['wrapper']));
+    $denied('binding.private_original_call_before_effect', fn () => $app->call($app->getBindings()['events']['concrete']));
+    try { serialize($property($app, 'instanceSeal')->getValue($app)); throw new \LogicException('Serializable seal.'); }
+    catch (\Exception $error) { $check(str_contains($error->getMessage(), 'Closure'), 'global.actual_instance_seal_nonserializable'); }
     $check(count($queueClosures) === 8 && count(array_unique(array_map(spl_object_id(...), $queueClosures))) === 8, 'callbacks.eight_distinct_original_queue_objects');
     foreach (['queue', 'queue.worker', 'queue.listener', 'queue.connection', \Illuminate\Queue\QueueManager::class,
         \Illuminate\Queue\Worker::class, \Illuminate\Queue\Listener::class, \Illuminate\Queue\SyncQueue::class] as $key) {
@@ -75,15 +81,18 @@ function run(array $receipt): void
     $bootstrapper = $app->make(LoadConfiguration::class);
     $check($bootstrapper instanceof LoadRuntimeConfiguration, 'environment.real_recipe17_class_wrapper');
     $bootstrapper->bootstrap($app);
-    $check($app->make('config_loaded_from_cache') === true && $app->make('config') instanceof \Illuminate\Config\Repository, 'environment.real_parent_cached_repository');
-    $check($app->make('env') === 'mechanism' && $app->make('env') === 'mechanism', 'environment.real_scalar_arrow_transient_resolution');
-    $check($app->currentEnvironmentIs('mechanism') === true && $app->currentEnvironmentIs(['other', 'mechanism']) === true && $app->currentEnvironmentIs('other') === false, 'environment.bound_variadic_actual_parent_invocation');
+    $expectedEnvironment = $cached ? 'mechanism' : 'testing';
+    $check($app->make('config_loaded_from_cache') === $cached && $app->make('config') instanceof \Illuminate\Config\Repository, 'environment.real_parent_cached_uncached_repository');
+    $check($app->make('env') === $expectedEnvironment && $app->make('env') === $expectedEnvironment, 'environment.real_scalar_arrow_transient_resolution');
+    $check($app->currentEnvironmentIs($expectedEnvironment) === true && $app->currentEnvironmentIs(['other', $expectedEnvironment]) === true && $app->currentEnvironmentIs('other') === false, 'environment.bound_variadic_actual_parent_invocation');
     $binding = $app->getBindings()['env'];
-    $check($binding['shared'] === false && (new \ReflectionFunction($binding['concrete']))->getStaticVariables() === ['value' => 'mechanism'], 'environment.original_parent_capture_and_lifetime');
+    $check($binding['shared'] === false && (new \ReflectionFunction($binding['concrete']))->getStaticVariables() === ['value' => $expectedEnvironment], 'environment.original_parent_capture_and_lifetime');
     $ledger = $property($app, 'bindingAdmission')->getValue($app);
     $entries = $property($ledger, 'ledger')->getValue($ledger);
     $check($entries['env']['kind'] === 'source_value' && ! isset($entries['env']['recipe']), 'environment.source_value_is_not_19th_recipe');
     $check($ledger->activeFactoryRecipe() === null, 'environment.no_factory_permission');
+    $denied('environment.direct_original_arrow_call', fn () => $app->call($binding['concrete']));
+    $denied('environment.cloned_original_arrow_call', fn () => $app->call($binding['concrete']->bindTo($app)));
     $denied('environment.direct_original_arrow_build', fn () => $app->build($binding['concrete']));
     $denied('environment.duplicate_setup_before_config', fn () => $bootstrapper->bootstrap($app));
     $check($property($app, 'environmentFrame')->getValue($app) === null && $property($app, 'intrinsicTicket')->getValue($app) === null
@@ -95,7 +104,9 @@ function run(array $receipt): void
     $check(array_keys($property($app, 'reboundCallbacks')->getValue($app)) === ['request', 'routes'], 'routing.both_committed_callback_origins');
     (new \Illuminate\Foundation\Bootstrap\SetRequestForConsole)->bootstrap($app);
     $check($app->make('url') === $url, 'routing.real_parent_request_rebound_callback');
-    $check($app->make(\Illuminate\Log\Context\Repository::class) instanceof \Illuminate\Log\Context\Repository, 'context.real_console_conditional_callback');
+    $contextCallbacks = $property($app, 'resolvingCallbacks')->getValue($app);
+    $check(isset($contextCallbacks[\Illuminate\Log\Context\Repository::class]) === $console, 'context.actual_console_nonconsole_condition');
+    $check($app->make(\Illuminate\Log\Context\Repository::class) instanceof \Illuminate\Log\Context\Repository, 'context.real_conditional_repository_resolution');
     $denied('deferred.duplicate_provider_is_not_captured_registered_instance', fn () => $app->registerDeferredProvider(\Illuminate\Events\EventServiceProvider::class));
     $app->registerDeferredProvider(\Illuminate\Support\AggregateServiceProvider::class);
     $check(count($property($app, 'bootingCallbacks')->getValue($app)) === 1, 'deferred.actual_captured_registered_provider');
@@ -123,6 +134,7 @@ function run(array $receipt): void
         $denied('tamper.actual_static_configuration_slot_before_parent_effect', fn () => $bootstrapper->bootstrap($app));
         $check(! $app->bound('config') && $effects === 0, 'tamper.static_configuration_zero_parent_or_callback_effects');
     } finally { $staticConfig->setValue(null, null); }
+    if ($console) {
     $savedArgv = $_SERVER['argv']; $_SERVER['argv'] = ['mechanism', '--env', ['invalid_scalar']];
     try { $denied('environment.actual_detector_non_scalar_pre_bind', fn () => $bootstrapper->bootstrap($app)); }
     finally { $_SERVER['argv'] = $savedArgv; }
@@ -132,6 +144,13 @@ function run(array $receipt): void
     try { $bootstrapper->bootstrap($app); }
     finally { $_SERVER['argv'] = $savedArgv; }
     $check($app->make('env') === 'console-mechanism' && $app->currentEnvironmentIs('console-mechanism'), 'environment.actual_console_override_retry');
+    }
+    $owner = $fresh();
+    $ownedBootstrapper = $owner->make(LoadConfiguration::class);
+    $foreign = $fresh();
+    $denied('provider.actual_foreign_application_before_register', fn () => $foreign->register(new \Illuminate\Support\AggregateServiceProvider($owner)));
+    $check($property($foreign, 'activeProvider')->getValue($foreign) === null && $foreign->registrationScope->phase() === null, 'provider.actual_frame_finally_cleanup');
+    $denied('environment.foreign_produced_bootstrapper_before_config', fn () => $ownedBootstrapper->bootstrap($foreign));
     $bad = $receipt; $bad['storage_root'] = [];
     try { new RuntimeApplication($receipt['base_path'], new RuntimeSelection($bad)); throw new \LogicException('Missing constructor failure.'); }
     catch (\RuntimeException $error) { $check(true, 'global.actual_constructor_failure'); }
@@ -143,7 +162,7 @@ function run(array $receipt): void
     }
     $app = $fresh(); $check(RuntimeApplication::getInstance() === $app, 'global.constructor_after_failure_preserved');
     $check($effects === 0, 'tamper.zero_supplied_callback_effects');
-    echo json_encode(['mode' => 'actual_runtime_mechanism', 'php' => PHP_VERSION, 'case_count' => count($cases), 'cases' => $cases,
+    echo json_encode(['mode' => 'actual_runtime_mechanism', 'php' => PHP_VERSION, 'running_in_console' => $console, 'cached_config' => $cached, 'case_count' => count($cases), 'cases' => $cases,
         'effects' => $effects, 'recipes' => 18, 'replacements' => 2, 'db' => false, 'product_boot' => false,
         'source_consumer_acceptance' => false], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES).PHP_EOL;
 }

@@ -1,0 +1,354 @@
+{
+  "persisted_path": "architecture/composition/runtime-di-bindings.json",
+  "persisted_sha256": "59068236f9724b805385c43d18de40269652ce4cffdffd0adfb222906906fe13",
+  "recipes": 18,
+  "replacements": {
+    "di.base.recipe.15": "di.base.recipe.02",
+    "di.base.recipe.16": "di.base.recipe.07"
+  },
+  "semantic_fields": [
+    {
+      "id": "di.base.recipe.01",
+      "api": "singleton",
+      "abstract": "Illuminate\\Foundation\\Mix",
+      "concrete_kind": "class",
+      "concrete": "Illuminate\\Foundation\\Mix",
+      "lifetime": "shared",
+      "provider": "Illuminate\\Foundation\\Application",
+      "phase": "base_bindings",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings"
+    },
+    {
+      "id": "di.base.recipe.02",
+      "api": "singleton",
+      "abstract": "Illuminate\\Foundation\\PackageManifest",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "Illuminate\\Foundation\\Application",
+      "phase": "base_bindings",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings"
+    },
+    {
+      "id": "di.base.recipe.03",
+      "api": "singleton",
+      "abstract": "events",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Events.EventServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Events\\EventServiceProvider::register"
+    },
+    {
+      "id": "di.base.recipe.04",
+      "api": "singleton",
+      "abstract": "log",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Log.LogServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Log\\LogServiceProvider::register"
+    },
+    {
+      "id": "di.base.recipe.05",
+      "api": "scoped",
+      "abstract": "Illuminate\\Log\\Context\\Repository",
+      "concrete_kind": "class",
+      "concrete": "Illuminate\\Log\\Context\\Repository",
+      "lifetime": "scoped",
+      "provider": "framework.provider.Log.Context.ContextServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register"
+    },
+    {
+      "id": "di.base.recipe.06",
+      "api": "bind",
+      "abstract": "Illuminate\\Contracts\\Log\\ContextLogProcessor",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "transient",
+      "provider": "framework.provider.Log.Context.ContextServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Log\\Context\\ContextServiceProvider::register"
+    },
+    {
+      "id": "di.base.recipe.07",
+      "api": "singleton",
+      "abstract": "router",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRouter"
+    },
+    {
+      "id": "di.base.recipe.08",
+      "api": "singleton",
+      "abstract": "url",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerUrlGenerator"
+    },
+    {
+      "id": "di.base.recipe.09",
+      "api": "singleton",
+      "abstract": "redirect",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerRedirector"
+    },
+    {
+      "id": "di.base.recipe.10",
+      "api": "bind",
+      "abstract": "Psr\\Http\\Message\\ServerRequestInterface",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "transient",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrRequest"
+    },
+    {
+      "id": "di.base.recipe.11",
+      "api": "bind",
+      "abstract": "Psr\\Http\\Message\\ResponseInterface",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "transient",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerPsrResponse"
+    },
+    {
+      "id": "di.base.recipe.12",
+      "api": "singleton",
+      "abstract": "Illuminate\\Contracts\\Routing\\ResponseFactory",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerResponseFactory"
+    },
+    {
+      "id": "di.base.recipe.13",
+      "api": "singleton",
+      "abstract": "Illuminate\\Routing\\Contracts\\CallableDispatcher",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerCallableDispatcher"
+    },
+    {
+      "id": "di.base.recipe.14",
+      "api": "singleton",
+      "abstract": "Illuminate\\Routing\\Contracts\\ControllerDispatcher",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "framework.provider.Routing.RoutingServiceProvider",
+      "phase": "provider_register",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "Illuminate\\Routing\\RoutingServiceProvider::registerControllerDispatcher"
+    },
+    {
+      "id": "di.base.recipe.15",
+      "api": "singleton",
+      "abstract": "Illuminate\\Foundation\\PackageManifest",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "App\\Runtime\\RuntimeApplication",
+      "phase": "runtime_init",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": "di.base.recipe.02",
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct"
+    },
+    {
+      "id": "di.base.recipe.16",
+      "api": "singleton",
+      "abstract": "router",
+      "concrete_kind": "closure",
+      "concrete": null,
+      "lifetime": "shared",
+      "provider": "App\\Runtime\\RuntimeApplication",
+      "phase": "runtime_init",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": "di.base.recipe.07",
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct"
+    },
+    {
+      "id": "di.base.recipe.17",
+      "api": "bind",
+      "abstract": "Illuminate\\Foundation\\Bootstrap\\LoadConfiguration",
+      "concrete_kind": "class",
+      "concrete": "App\\Runtime\\LoadRuntimeConfiguration",
+      "lifetime": "transient",
+      "provider": "App\\Runtime\\RuntimeApplication",
+      "phase": "runtime_init",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct"
+    },
+    {
+      "id": "di.base.recipe.18",
+      "api": "singleton",
+      "abstract": "App\\Runtime\\Auth\\PrincipalResolver",
+      "concrete_kind": "class",
+      "concrete": "App\\Runtime\\Auth\\UnavailablePrincipalResolver",
+      "lifetime": "shared",
+      "provider": "App\\Runtime\\RuntimeApplication",
+      "phase": "runtime_init",
+      "roles": [
+        "console",
+        "http",
+        "realtime",
+        "scheduler",
+        "worker"
+      ],
+      "replaces": null,
+      "enclosing_symbol": "App\\Runtime\\RuntimeApplication::__construct"
+    }
+  ],
+  "fixture_semantics_match": true
+}

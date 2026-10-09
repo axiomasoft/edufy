@@ -1,0 +1,69 @@
+{
+  "status": "RUNTIME_EXACT8_FROZEN_PENDING_INDEPENDENT_REVIEW",
+  "source_hashes": {
+    "app/Runtime/RuntimeApplication.php": "f2be5472d3a9cba5201ff6f96fcecd96a1b3e81023ee0d0ad5d4a101ec5ed64e",
+    "app/Runtime/SourceDIAdmission.php": "27deb9c20d5c26ee23b64e80969cf7692345484b20449ee7ce87cd9aa48c1966",
+    "app/Runtime/BindingAdmission.php": "7413dd0dfac72a33ea323fa667963067ecd0329e87c32b9e5fbe703fc9d08e60",
+    "app/Runtime/LoadRuntimeConfiguration.php": "fd9968357aa9a321bea0adeb5f17e7988f99f3b26f6230a1f69e16bf0667ae2b",
+    "app/Runtime/CallbackAdmission.php": "5c05f6c5eda608bd8744149c709128a51c5b901805d56e0d16d32b96df04a570",
+    "tests/Unit/Runtime/SourceExpressionAdmissionTest.php": "831b994651483a6edf57daf1f04e6c70e9b155ccad9d8c26d4d27f88a27ae68d",
+    "tests/Unit/Runtime/BindingAdmissionTest.php": "27d7077ba51ba1de7718b33efca2fac8b146bbacbd5ca7c52e94b28c50ceaaa7",
+    "tests/Architecture/Runtime/SourceExpressionAvailability/driver.php": "edaba813a16080a6337636ef30d601b7bfc122756c7dd0cdc48fffa3ee3a940a"
+  },
+  "stop_wip_hashes": {
+    "app/Runtime/RuntimeApplication.php": "29947954e44eb52bf467b6c7f45a7e388e709a5fb2da9556e56c040b9196400e",
+    "app/Runtime/SourceDIAdmission.php": "9709bb1b713444298e01148ed83c2883cc999c434634a981ea4f961423f3b6ab",
+    "app/Runtime/BindingAdmission.php": "d8dcac3db31bb01838d129c8274cc54915a1a857a8db6ac18bbf4a5d657c5949",
+    "app/Runtime/LoadRuntimeConfiguration.php": "fd9968357aa9a321bea0adeb5f17e7988f99f3b26f6230a1f69e16bf0667ae2b",
+    "app/Runtime/CallbackAdmission.php": "ee6f9af083fecc53d8ea97266e903ac0934846c2480298810f406841bb170b40",
+    "tests/Unit/Runtime/SourceExpressionAdmissionTest.php": "4ecaf7e184a7f396770916df16d51308b8e1d69f811e76b9ebfd0b2908ffe777",
+    "tests/Unit/Runtime/BindingAdmissionTest.php": "27d7077ba51ba1de7718b33efca2fac8b146bbacbd5ca7c52e94b28c50ceaaa7",
+    "tests/Architecture/Runtime/SourceExpressionAvailability/driver.php": null
+  },
+  "original_lease_hashes_are_pre_wip": true,
+  "branch": "feat/edufy-hybrid-2026-10-08",
+  "head": "d5d7d51afb340e926c8dbc41fa01a5c782fea043",
+  "commands": [
+    "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-runtime/run.py' extract extract-final2",
+    "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-runtime/run.py' extract-uncached extract-uncached-final2",
+    "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-runtime/run.py' runtime runtime-final2",
+    "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-runtime/run.py' runtime-nonconsole runtime-nonconsole-final2",
+    "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-runtime/run.py' runtime-uncached runtime-uncached-final2"
+  ],
+  "checks": {
+    "runtime": {
+      "cases": 88,
+      "exit": 0,
+      "effects": 0,
+      "readonly_fixture": true,
+      "pre_start_verified": true,
+      "exact_container_id": "203a45efc5906959d80b837a0fa087750c92ed13d315277f4a25fd461a3c741a",
+      "cleanup_absent": true
+    },
+    "runtime-nonconsole": {
+      "cases": 85,
+      "exit": 0,
+      "effects": 0,
+      "readonly_fixture": true,
+      "pre_start_verified": true,
+      "exact_container_id": "363a77c6ee17e01c0bc03e4a2aec318d747f5d0883ad4c4a40633ea9c3862632",
+      "cleanup_absent": true
+    },
+    "runtime-uncached": {
+      "cases": 88,
+      "exit": 0,
+      "effects": 0,
+      "readonly_fixture": true,
+      "pre_start_verified": true,
+      "exact_container_id": "a9fb659e0127529bfe83456783c3644205474a212a7ba9b471ac6e793d2d7e42",
+      "cleanup_absent": true
+    }
+  },
+  "case_executions": 261,
+  "php": "8.5.8",
+  "recipes": 18,
+  "replacements": 2,
+  "product_boot": false,
+  "source_consumer_acceptance": false,
+  "full_A2_done": false
+}

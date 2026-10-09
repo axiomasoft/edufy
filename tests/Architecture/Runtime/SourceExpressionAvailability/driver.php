@@ -6,7 +6,7 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 4);
 $base = $argv[2] ?? throw new RuntimeException('Fixture path required.');
 $mode = $argv[1] ?? '';
-if ($mode === '--extract') {
+if (in_array($mode, ['--extract', '--extract-uncached'], true)) {
     spl_autoload_register(static function (string $class) use ($root): void {
         if (str_starts_with($class, 'PhpParser\\')) {
             require $root.'/vendor/nikic/php-parser/lib/'.str_replace('\\', '/', $class).'.php';
@@ -178,7 +178,7 @@ if ($mode === '--extract') {
     $classmap['RuntimeSourceExpressionTests\\MetadataDefaultTarget'] = $base.'/tests/Unit/Runtime/SourceExpressionAdmissionTest.php';
     file_put_contents($base.'/vendor/composer/autoload_classmap.php', '<?php return '.var_export($classmap, true).';');
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS)) as $file) {
-        if ($file->isFile() && $file->getExtension() === 'php') { $files[substr($file->getPathname(), strlen($base)+1)] = hash_file('sha256', $file->getPathname()); }
+        if ($file->isFile() && $file->getExtension() === 'php' && ! str_starts_with(substr($file->getPathname(), strlen($base)+1), 'storage/')) { $files[substr($file->getPathname(), strlen($base)+1)] = hash_file('sha256', $file->getPathname()); }
     }
     $audit = ['schema_version' => 1, 'files' => $files, 'members' => $members, 'registrations' => $registrations, 'attributes' => $attributes, 'guard_bridges' => $bridges];
     file_put_contents($base.'/runtime/di-admission.json', json_encode($audit, JSON_THROW_ON_ERROR));
@@ -202,19 +202,24 @@ if ($mode === '--extract') {
     file_put_contents($base.'/receipt.json', json_encode($receipt, JSON_THROW_ON_ERROR));
     $cache = $base.'/storage/cache'; if (! is_dir($cache)) { mkdir($cache, 0700, true); }
     $contents = "<?php return ['app'=>['env'=>'mechanism','timezone'=>'UTC','url'=>'http://localhost','providers'=>[],'aliases'=>[]]];";
-    file_put_contents($cache.'/config.php', $contents); file_put_contents($cache.'/.lock', '');
+    $cached = $mode !== '--extract-uncached';
+    if ($cached) { file_put_contents($cache.'/config.php', $contents); }
+    elseif (is_file($cache.'/config.php')) { unlink($cache.'/config.php'); }
+    file_put_contents($cache.'/.lock', '');
     file_put_contents($cache.'/identity.json', json_encode(['schema_version' => 1, ...array_intersect_key($receipt, array_flip(['runtime', 'process', 'revision', 'composition_sha256', 'artifact_sha256'])),
-        'generation' => str_repeat('d', 24), 'files' => ['config.php' => hash('sha256', $contents)],
-        'absent' => ['routes-v7.php', 'events.php', 'services.php', 'packages.php'], 'sealed' => true], JSON_THROW_ON_ERROR));
+        'generation' => str_repeat('d', 24), 'files' => $cached ? ['config.php' => hash('sha256', $contents)] : new stdClass,
+        'absent' => $cached ? ['routes-v7.php', 'events.php', 'services.php', 'packages.php'] : ['config.php', 'routes-v7.php', 'events.php', 'services.php', 'packages.php'], 'sealed' => true], JSON_THROW_ON_ERROR));
     echo json_encode(['mode' => 'pure_ast_mechanism_extraction', 'recipes' => count($recipes), 'origins' => count($origins), 'files' => count($files),
         'product_autoload' => false, 'source_consumer_acceptance' => false], JSON_THROW_ON_ERROR).PHP_EOL;
     exit;
 }
 if ($mode === '--consumers') { throw new RuntimeException('Consumer integration requires the separately reviewed final canonical source projection.'); }
-if ($mode !== '--runtime') { throw new RuntimeException('Unknown mode.'); }
+if (! in_array($mode, ['--runtime', '--runtime-nonconsole', '--runtime-uncached'], true)) { throw new RuntimeException('Unknown mode.'); }
+$console = $mode !== '--runtime-nonconsole';
+if (! $console) { putenv('APP_RUNNING_IN_CONSOLE=false'); }
 $loader = require $base.'/vendor/autoload.php';
 $loader->addClassMap(require $base.'/vendor/composer/autoload_classmap.php');
 require $base.'/bootstrap/runtime.php';
 require $base.'/tests/Unit/Runtime/SourceExpressionAdmissionTest.php';
 $receipt = json_decode(file_get_contents($base.'/receipt.json'), true, flags: JSON_THROW_ON_ERROR);
-RuntimeSourceExpressionTests\run($receipt);
+RuntimeSourceExpressionTests\run($receipt, $console, $mode !== '--runtime-uncached');
