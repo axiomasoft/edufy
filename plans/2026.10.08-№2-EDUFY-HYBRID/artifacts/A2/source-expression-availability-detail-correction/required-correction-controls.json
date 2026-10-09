@@ -1,0 +1,104 @@
+[
+  {
+    "id": "CP01",
+    "case": "final RuntimeApplication::configure",
+    "required_result": "throw before parent inference/builder/constructor",
+    "executed": false
+  },
+  {
+    "id": "CP02",
+    "case": "direct Application/parent/Reflection configure or escaped private call",
+    "required_result": "mandatory source rejects before executing fixture/proof executor",
+    "executed": false
+  },
+  {
+    "id": "CP03",
+    "case": "bindMethod/callMethodBinding with effectful Closure or changed table",
+    "required_result": "runtime rejects before storage/callback; raw parent rejected by source",
+    "executed": false
+  },
+  {
+    "id": "CP04",
+    "case": "warm current global + valid complete final app",
+    "required_result": "getInstance returns exact parent-slot object; no lazy constructor",
+    "executed": false
+  },
+  {
+    "id": "CP05",
+    "case": "null/cold/foreign/halfconstructed/reset global",
+    "required_result": "getter rejects before new/effects; parent/Reflection reset rejected by source",
+    "executed": false
+  },
+  {
+    "id": "CP06",
+    "case": "real static setter via parent base construction then repeated/failure token use",
+    "required_result": "parent shared slot/exact return preserved; token single-use/finally",
+    "executed": false
+  },
+  {
+    "id": "CP07",
+    "case": "real recipe17 LoadRuntimeConfiguration bootstrap -> parent -> detector -> offset wrapper -> resolver",
+    "required_result": "actual bound environment invocation succeeds;18recipes+2replacements unchanged",
+    "executed": false
+  },
+  {
+    "id": "CP08",
+    "case": "alwaysUse slot nonnull/substituted callback/parent setter",
+    "required_result": "deny before parent static callback/mutation execution",
+    "executed": false
+  },
+  {
+    "id": "CP09",
+    "case": "missing/mutated bootstrap/LoadConfiguration/EnvironmentDetector/captured Repository/origin",
+    "required_result": "fresh consumer denies before proof or fixture execution",
+    "executed": false
+  },
+  {
+    "id": "CP10",
+    "case": "arbitrary Closure branch to env offset/direct scalar bind/captured value mutation",
+    "required_result": "deny before parent mutation or factory effects",
+    "executed": false
+  },
+  {
+    "id": "CP11",
+    "case": "original parent env scalar Closure direct build/crossapp/self nested claim theft",
+    "required_result": "deny; legitimate source-value resolution retains strict identity/claim cleanup",
+    "executed": false
+  },
+  {
+    "id": "CP12",
+    "case": "unknown/null/replaced resolver, wrong bound object/declared method/setup phase",
+    "required_result": "deny before setter mutation or callback",
+    "executed": false
+  },
+  {
+    "id": "CP13",
+    "case": "console Context conditional and eight per-key queue Closure identities",
+    "required_result": "actual phase/identity positives; no lexical identity collapsing; queue envelopes unchanged",
+    "executed": false
+  },
+  {
+    "id": "CP14",
+    "case": "genuine final expanded selected source",
+    "required_result": "outer direct/staged/reused consumers all return success with private fresh authority",
+    "executed": false
+  },
+  {
+    "id": "CP15",
+    "case": "only DI inner success with outer ordinary gate failure",
+    "required_result": "record exact missing site/entrypoint; integration remains held",
+    "executed": false
+  },
+  {
+    "id": "CP16",
+    "case": "new or omitted site/member/generated Composer file/stale26 mask/rehashed forged source tuple",
+    "required_result": "mandatory consumer denies before proof/fixture",
+    "executed": false
+  },
+  {
+    "id": "CP17",
+    "case": "actual Foundation helpers app() and app(abstract,parameters) warm parent getter paths; before-assignment/reset/cold/Reflection/bad function lookup source",
+    "required_result": "actual warm source/phase/invariant positives; unknown/cold source rejects before invoking raw helper; child override is insufficient",
+    "executed": false
+  }
+]

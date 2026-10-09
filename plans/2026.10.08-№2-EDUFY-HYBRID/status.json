@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_native_controls_independent_recheck_and_availability_prerequisite_correction",
+  "step": "A2_immutable_acquisition_frontend_and_essential_source_correction_recheck",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -226,7 +226,11 @@
     "artifacts/A2/progress-visibility/terminal.json",
     "execution/A2-native-build-controls-correction-recheck.md",
     "artifacts/A2/native-build-controls-correction-recheck/terminal-result.json",
-    "artifacts/A2/sixth-batch/root-native-controls-correction-review-readback.json"
+    "artifacts/A2/sixth-batch/root-native-controls-correction-review-readback.json",
+    "execution/A2-source-expression-availability-detail-correction.md",
+    "artifacts/A2/source-expression-availability-detail-correction/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-availability26-correction-author-readback.json",
+    "execution/cheap-models/prompts/00ai-source-availability-essential-correction-recheck.md"
   ],
   "open_findings": [
     "V1",
@@ -240,7 +244,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "A2 ONLY: independent immutable frontend and corrected essential source detail reviews, actual native compile/closure/repeat and source implementation/projection/15ownerclosures/56compositions/112realboots/negatives, independent entire A2 review, plancheckpoint/commit/push/stop. No A3–D4.",
+  "next_step": "A2 ONLY: native actual immutable frontend freeze→independent changed-path review→offline nativecompile; source essential correction peer00ai→exact disjoint prerequisite runtime/source/compiler leases iffeasible; finalactualsource/native/15trees/112boots+negative matrix+independentwholeA2 review, saveplan/commit/push/stop. No A3–D4.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -277,14 +281,14 @@
   "live_tasks": [
     {
       "agent": "cheap_native_sourcefree_build",
-      "scope": "actual offline miss preserved; narrow immutable hash-bound acquisition frontend then freeze before native compile",
+      "scope": "narrow immutable acquisition OCI frontend after actual offline miss; import-only positive and scoped negatives then freeze before compile",
       "report": "execution/A2-native-sourcefree-build-final.md"
     },
     {
-      "agent": "cheap_source_availability26_detail",
-      "scope": "AV-D1 exact essential source/runtime/scalar env/global warm prerequisites correction, detail-only until independent recheck",
-      "prompt": "execution/cheap-models/prompts/00ah-source-availability26-prerequisite-correction.md",
-      "report": "execution/A2-source-expression-availability-detail-correction.md"
+      "agent": "cheap_source_essential_correction_peer",
+      "scope": "independent significant essential route/env source-value/parent warm helper detail recheck; no implementation",
+      "prompt": "execution/cheap-models/prompts/00ai-source-availability-essential-correction-recheck.md",
+      "report": "execution/A2-source-expression-availability-detail-correction-recheck.md"
     }
   ],
   "queued_tasks": [
@@ -310,7 +314,7 @@
   "build_subject_finding_status": "BS-R1_closed_for_exact_applied_helper_only",
   "native_hook_finding_status": "PL-H1_roles_and_Composer_forgery_controls_closed_bounded; native_authority_pending",
   "contextual_di_correction_status": "INDEPENDENT_DETAIL_PASS_RUNTIME_IMPLEMENTATION_EXACT_LEASE_GRANTED",
-  "last_verified_published_head": "eb109745989ee058a8ceabf48a5f6333d209290f",
+  "last_verified_published_head": "c4f6032b9fdb4cacaceb84dc40543c5cf5335ccf",
   "common_helper_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
   "common_helper_push_verified": true,
   "contextual_di_runtime_lease": "execution/A2-contextual-di-runtime-source-lease.json",
@@ -338,7 +342,7 @@
   },
   "contextual_di_source_commit": "9ed7cda4aba2e6d5ad854613b42867878dc557fb",
   "contextual_di_source_push_verified": true,
-  "source_availability26_detail_status": "INDEPENDENT_DETAIL_RED_AV_D1_EXACT_PREREQUISITE_CORRECTION_LIVE_IMPLEMENTATION_HELD",
+  "source_availability26_detail_status": "SIGNIFICANT_CORRECTION1BAE_F21A_ROOT21EVIDENCE630INPUTS_FRESH_PEER00AI_LIVE_PREREQUISITE_CODE_HELD",
   "source_availability26_detail": "execution/A2-source-expression-availability-detail.md",
   "execution_scope": "finish_A2_only_then_stop_by_owner_request",
   "stop_after": "A2",

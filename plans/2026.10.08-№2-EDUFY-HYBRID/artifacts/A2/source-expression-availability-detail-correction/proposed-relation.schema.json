@@ -1,0 +1,1891 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PROPOSED CORRECTION ONLY: indispensable noninvoking/environment/source-value relations",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/existing_bridge"
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "binding_factory"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "recipe_ids": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "di.base.recipe.01",
+                  "di.base.recipe.02",
+                  "di.base.recipe.03",
+                  "di.base.recipe.04",
+                  "di.base.recipe.05",
+                  "di.base.recipe.06",
+                  "di.base.recipe.07",
+                  "di.base.recipe.08",
+                  "di.base.recipe.09",
+                  "di.base.recipe.10",
+                  "di.base.recipe.11",
+                  "di.base.recipe.12",
+                  "di.base.recipe.13",
+                  "di.base.recipe.14",
+                  "di.base.recipe.15",
+                  "di.base.recipe.16",
+                  "di.base.recipe.17",
+                  "di.base.recipe.18"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "bridge_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "source_value_origins": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/descriptor"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "recipe_ids",
+            "bridge_id",
+            "source_value_origins"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "context_factory"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "record_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "record_ids"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "callback_ledger"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tables": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "extenders",
+                  "reboundCallbacks",
+                  "beforeResolvingCallbacks",
+                  "resolvingCallbacks",
+                  "afterResolvingCallbacks",
+                  "registeredCallbacks",
+                  "bootingCallbacks",
+                  "bootedCallbacks"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "tables"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "provider_boot"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider_record_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "method": {
+              "const": "boot"
+            }
+          },
+          "required": [
+            "provider_record_ids",
+            "method"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "scope_writer"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "writer_callsites": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/descriptor"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "writer_callsites"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "callable_conversion"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "parent_bridge_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "conversion": {
+              "const": "first_class_callable"
+            }
+          },
+          "required": [
+            "parent_bridge_id",
+            "conversion"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "late_static_value"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "declaring_class": {
+              "type": "string",
+              "minLength": 1
+            },
+            "member": {
+              "enum": [
+                "VERSION",
+                "instance",
+                "setInstance"
+              ]
+            },
+            "access": {
+              "enum": [
+                "read",
+                "write",
+                "method_call"
+              ]
+            }
+          },
+          "required": [
+            "declaring_class",
+            "member",
+            "access"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "blocked_parent"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "override": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "reason": {
+              "enum": [
+                "attribute_resolver_denied",
+                "attribute_after_noninvoking",
+                "conditional_attribute_noninvoking",
+                "selfbuilding_denied",
+                "resolved_extender_denied",
+                "configure_noninvoking",
+                "method_binding_noninvoking",
+                "cold_global_noninvoking",
+                "static_configuration_noninvoking"
+              ]
+            }
+          },
+          "required": [
+            "override",
+            "reason"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "mechanism": {
+          "const": "unavailable"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "enum": [
+                "configure_builder_unproven",
+                "configure_late_class_unproven",
+                "environment_origin_absent",
+                "method_binding_origin_absent",
+                "cold_global_singleton_unproven",
+                "unknown_callback_origin",
+                "unknown_selected_route"
+              ]
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "mechanism",
+        "contract",
+        "origins"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        },
+        "mechanism": {
+          "const": "source_value_binding"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "abstract": {
+              "const": "env"
+            },
+            "lifetime": {
+              "const": "transient"
+            },
+            "assignment": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "offset_registration": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "closure_witness": {
+              "$ref": "#/$defs/closure_witness"
+            },
+            "detector_origin": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "build_bridge_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "abstract",
+            "lifetime",
+            "assignment",
+            "offset_registration",
+            "closure_witness",
+            "detector_origin",
+            "build_bridge_id"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "origins",
+        "mechanism",
+        "contract"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        },
+        "mechanism": {
+          "const": "environment_setup_invocation"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "setup": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "detector": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "method": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "scalar_binding_origin": {
+              "$ref": "#/$defs/descriptor"
+            }
+          },
+          "required": [
+            "setup",
+            "detector",
+            "method",
+            "scalar_binding_origin"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "origins",
+        "mechanism",
+        "contract"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "source_expression_relation"
+        },
+        "member_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parent": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "operand": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "ordinary_site_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "uniqueItems": true
+        },
+        "entry": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callee": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/descriptor"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "runtime": {
+              "const": "selected_runtime"
+            },
+            "process": {
+              "const": "selected_process"
+            },
+            "application_class": {
+              "const": "App\\Runtime\\RuntimeApplication"
+            }
+          },
+          "required": [
+            "runtime",
+            "process",
+            "application_class"
+          ]
+        },
+        "origins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/origin"
+          },
+          "uniqueItems": true
+        },
+        "mechanism": {
+          "const": "global_warm_helper"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "helper": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "getter": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "global_declaration": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "setter_origin": {
+              "$ref": "#/$defs/descriptor"
+            },
+            "guarded_callers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/descriptor"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "helper",
+            "getter",
+            "global_declaration",
+            "setter_origin",
+            "guarded_callers"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "member_id",
+        "parent",
+        "operand",
+        "ordinary_site_ids",
+        "entry",
+        "callee",
+        "guard_descriptors",
+        "scope",
+        "origins",
+        "mechanism",
+        "contract"
+      ]
+    }
+  ],
+  "$defs": {
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "byte_span": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "symbol",
+        "byte_span"
+      ]
+    },
+    "existing_bridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "symbol": {
+              "type": "string",
+              "minLength": 1
+            },
+            "byte_span": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "symbol",
+            "byte_span"
+          ]
+        },
+        "callee": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "symbol": {
+              "type": "string",
+              "minLength": 1
+            },
+            "byte_span": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "symbol",
+            "byte_span"
+          ]
+        },
+        "static_site_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "guard_descriptors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "byte_span": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "symbol",
+              "byte_span"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entry",
+        "callee",
+        "static_site_id",
+        "guard_descriptors"
+      ]
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "enum": [
+            "bind",
+            "singleton",
+            "scoped",
+            "registerContextual",
+            "extend",
+            "rebinding",
+            "beforeResolving",
+            "resolving",
+            "afterResolving",
+            "booting",
+            "booted",
+            "registered",
+            "scope_run",
+            "environment_setup",
+            "offsetSet",
+            "detectEnvironment",
+            "resolveEnvironmentUsing"
+          ]
+        },
+        "selector": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "registration": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "callback": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/descriptor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "witness": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "byte_span": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "ast_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "parameters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "ordinal": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "type": {},
+                      "default": {},
+                      "variadic": {
+                        "type": "boolean"
+                      },
+                      "by_reference": {
+                        "type": "boolean"
+                      },
+                      "attributes": {
+                        "type": "array",
+                        "items": {}
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "ordinal",
+                      "type",
+                      "default",
+                      "variadic",
+                      "by_reference",
+                      "attributes"
+                    ]
+                  }
+                },
+                "captures": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "by_reference": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "by_reference"
+                    ]
+                  }
+                },
+                "enclosing_symbol": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "byte_span",
+                "start_line",
+                "end_line",
+                "ast_sha256",
+                "parameters",
+                "captures",
+                "enclosing_symbol"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_record": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recipe_id": {
+          "enum": [
+            null,
+            "di.base.recipe.01",
+            "di.base.recipe.02",
+            "di.base.recipe.03",
+            "di.base.recipe.04",
+            "di.base.recipe.05",
+            "di.base.recipe.06",
+            "di.base.recipe.07",
+            "di.base.recipe.08",
+            "di.base.recipe.09",
+            "di.base.recipe.10",
+            "di.base.recipe.11",
+            "di.base.recipe.12",
+            "di.base.recipe.13",
+            "di.base.recipe.14",
+            "di.base.recipe.15",
+            "di.base.recipe.16",
+            "di.base.recipe.17",
+            "di.base.recipe.18"
+          ]
+        },
+        "record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "registration_phase": {
+          "enum": [
+            "base_bindings",
+            "runtime_init",
+            "register",
+            "boot",
+            "callback",
+            "active_factory",
+            "active_extender",
+            "configuration_bootstrap",
+            "deferred_registration"
+          ]
+        },
+        "value_kind": {
+          "enum": [
+            "literal_closure",
+            "private_wrapper",
+            "provider_instance_method",
+            "application_bound_method",
+            "declared_scalar",
+            "registered_factory",
+            "class_wrapper",
+            "context_static_factory",
+            "source_value_closure"
+          ]
+        },
+        "storage": {
+          "enum": [
+            "bindings",
+            "contextual",
+            "extenders",
+            "reboundCallbacks",
+            "beforeResolvingCallbacks",
+            "resolvingCallbacks",
+            "afterResolvingCallbacks",
+            "registeredCallbacks",
+            "bootingCallbacks",
+            "bootedCallbacks",
+            "scope_stack",
+            "environmentResolver",
+            null,
+            "environment_value_binding"
+          ]
+        }
+      },
+      "required": [
+        "api",
+        "selector",
+        "registration",
+        "callback",
+        "witness",
+        "provider_record",
+        "recipe_id",
+        "record_id",
+        "registration_phase",
+        "value_kind",
+        "storage"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value_kind": {
+                "enum": [
+                  "literal_closure",
+                  "private_wrapper",
+                  "source_value_closure"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "callback": {
+                "$ref": "#/$defs/descriptor"
+              },
+              "witness": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "closure_witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "byte_span": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ast_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ordinal": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {},
+              "default": {},
+              "variadic": {
+                "type": "boolean"
+              },
+              "by_reference": {
+                "type": "boolean"
+              },
+              "attributes": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "required": [
+              "name",
+              "ordinal",
+              "type",
+              "default",
+              "variadic",
+              "by_reference",
+              "attributes"
+            ]
+          }
+        },
+        "captures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by_reference": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "by_reference"
+            ]
+          }
+        },
+        "enclosing_symbol": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "byte_span",
+        "start_line",
+        "end_line",
+        "ast_sha256",
+        "parameters",
+        "captures",
+        "enclosing_symbol"
+      ]
+    }
+  }
+}
