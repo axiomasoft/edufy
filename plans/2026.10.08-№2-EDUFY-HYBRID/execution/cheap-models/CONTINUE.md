@@ -1,7 +1,7 @@
 # Продолжение дешёвыми моделями
 
 Latest actual state: bounded expression independent PASS a78e/09814 (root205
-hashes/current4/all15 exact absence). Source14 integration in progress;
+hashes/current4/all15 exact absence). Source14 integrated/pushed9ed7cda4;
 availability26 detail00ad LIVE before independent review/implementation.
 Native signed60 acquisition retained, no compile; initial peer f224/8a77 RED
 NB-IC1/NB-IC2, same author repair00ae LIVE then freeze/independent recheck.
@@ -39,8 +39,8 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 2. DI detail4c9317 accepted; runtime repair independent PASS b01d/2c24:
    74functional/122AST + author116 replay, root62evidence/33source/5cleanup.
    Bounded runtime671eb already integrated/pushed. Source14 + witness refresh
-   and case/data/expression repairs independently reviewed; integrate bounded
-   mechanism only. Authentic26 unavailable:00ad detail→independent review→exact
+   and case/data/expression repairs independently reviewed; bounded mechanism
+   integrated/pushed9ed7cda4. Authentic26 unavailable:00ad detail→independent review→exact
    implementation→review, then root projection. Do not repeat archived suites.
 3. Native corrected detail/whitelist accepted BUILD ONLY. Signed60 acquisition
    already retained; initial peer RED NB-IC1/NB-IC2. Same author00ae controls

@@ -5,7 +5,7 @@
 Актуально: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md).
 Source expression independent PASS a78e607c/09814dec:19 cases/seven private
 contexts/15 target invocations. Root205 hashes/current4/all15 exact absence PASS.
-Bounded source14 mechanism is being integrated; authentic26 remains RED.
+Bounded source14 mechanism integrated/pushed9ed7cda4; remote equality PASS; authentic26 remains RED.
 Fresh availability26 detail writer00ad is LIVE, doc/evidence only before review.
 Native detail add658/fecfc8 accepted for BUILD ONLY. Actual60 debs acquired; no
 native compile. Initial peer f224f431/8a7779f7 RED NB-IC1/NB-IC2; root15 hashes/

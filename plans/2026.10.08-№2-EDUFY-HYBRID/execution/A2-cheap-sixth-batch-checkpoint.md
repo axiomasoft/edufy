@@ -2,12 +2,11 @@
 
 ## Текущий checkpoint — source repair принят, native controls исправляются
 
-Runtime671eb bounded accepted/pushed; last verified remote a3bbd735 before this
-checkpoint. Independent expression peer a78e607c/09814dec passed19 cases with
+Runtime671eb bounded accepted/pushed; bounded source14 commit9ed7cda4 published; remote equality verified. Independent expression peer a78e607c/09814dec passed19 cases with
 seven actual private mandatory contexts and15 target invocations. Root verified
 205 evidence hashes, current4 source hashes and all15 exact container IDs absent.
 Ignored scratch is retained as explicitly reported. Source14 bounded scanner,
-compiler and mandatory consumer are being integrated; original9 paths unchanged,
+compiler and mandatory consumer integrated/pushed9ed7cda4; original9 paths unchanged,
 four repaired paths and the reviewed18-recipe runtime witness authenticated.
 This accepts the mechanism, not source closure. Authentic stage remains RED26.
 
