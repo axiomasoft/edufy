@@ -9,17 +9,18 @@ use Illuminate\Support\Facades\Schema;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('listing_id')->constrained(table: (new MktListing)->getTable())->restrictOnDelete();
-            $table->foreignUuid('buyer_id')->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('buyer_id');
+            $table->foreignUuid('student_id');
             $table->uuid('payment_id')->nullable()->index('mkt_purchases_payment_id_idx');
             $table->decimal('amount', total: 14, places: 2);
             $table->char('currency', 3)->default('RUB');
@@ -44,7 +45,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

@@ -11,24 +11,25 @@ use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\ReportableType;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
-            $table->foreignUuid('reporter_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index();
+            $table->foreignUuid('reporter_id')->nullable();
             $table->string('reportable_type', 60);
             $table->uuid('reportable_id')->nullable();
             $table->string('reportable_ref', 40)->nullable();
             $table->string('reason', 20);
             $table->text('comment')->nullable();
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable();
             $table->string('status', 15)->default(ReportStatus::Open->value);
-            $table->foreignUuid('resolved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('resolved_by')->nullable();
             $table->string('resolution', 20)->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->timestampsTz();
@@ -50,7 +51,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Notifications\Application\Ports\Platform\DataLifecycleRegistry;
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 return new class extends Migration
 {
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->index(['status', 'claimed_at', 'id'], 'ntf_delivery_intents_stale_idx');
         });
         // Исторические строки сохраняются; intent без payload продолжает ссылаться на свою партицию.
-        app(DataLifecycleRegistry::class)->forEachContext(operation: function (): void {
+        $this->forEachOwnContext(operation: function (): void {
             NotificationDeliveryIntent::query()->orderBy('id')->chunkById(100, function ($rows): void {
                 foreach ($rows as $row) {
                     $kind = $row->parent_visibility === null ? 'digest' : 'parent';
@@ -62,7 +62,7 @@ return new class extends Migration
     {
         NotificationsAdmission::require('notifications.migrations.execute');
         // При наличии новых parent intents rollback не должен уничтожать историю или вводить конфликтующий старый unique.
-        app(DataLifecycleRegistry::class)->forEachContext(operation: function (): void {
+        $this->forEachOwnContext(operation: function (): void {
             if (NotificationDeliveryIntent::query()->whereNull('notification_id')->exists()) {
                 throw new LogicException('Rollback требует отсутствия незавершённых parent intents; история сохранена.');
             }
@@ -78,5 +78,18 @@ return new class extends Migration
             $table->timestampTz('notification_created_at')->nullable(false)->change();
             $table->unique(['recipient_id', 'school_key', 'window_starts_at', 'window_ends_at', 'channel'], 'ntf_delivery_intents_window_channel_unique');
         });
+    }
+
+    /**
+     * A3.1 (ADR-006): platform context plus the context of every school present in this owner's own rows — replaces
+     * the platform DataLifecycleRegistry::forEachContext call (a migration reads only its own schema).
+     */
+    private function forEachOwnContext(callable $operation): void
+    {
+        $tenant = app(TenantContext::class);
+        $tenant->runPlatform(operation: $operation);
+        foreach (DB::table('notification_delivery_intents')->whereNotNull('school_id')->distinct()->orderBy('school_id')->pluck('school_id') as $schoolId) {
+            $tenant->runForSchool(schoolId: (string) $schoolId, operation: $operation);
+        }
     }
 };

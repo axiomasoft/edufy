@@ -12,11 +12,6 @@
       "owner": "academy",
       "reason": "B2/C1 aggregate detector boundary pending"
     },
-    "academy.migrations.cross_owner_fk": {
-      "available": false,
-      "owner": "academy",
-      "reason": "A3 cross owner schema reconstruction pending"
-    },
     "academy.queue.delivery": {
       "available": false,
       "owner": "academy",

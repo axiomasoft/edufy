@@ -1,0 +1,207 @@
+{
+ "id": "A3.1",
+ "title": "Owner schemas: classification, per-service migrators, cross-service FK removal, clean install",
+ "status": "ready_for_review",
+ "review_gate": false,
+ "deviation": "A3.1 started with A2.5 at ready_for_review (owner-authorised DEVIATION 2026-10-09; A2.5 gate deferred to the owner's wave-A review after A5.2)",
+ "base": "f280a3ed207e387ae4cabca19a732de5d724166d",
+ "head": "see status.json iterations[\"A3.1\"].head / git log",
+ "test_run_id": "a31_1791549355 (+ _final, _identity, _school)",
+ "environment": {
+  "postgres": "pgvector/pgvector:pg16 (digest-pinned, compose profile db, project edufy-a31-db, tmpfs, no published ports)",
+  "php": "tools container PHP 8.5.8 / Composer 2.10.2",
+  "dev_env_or_db_touched": false
+ },
+ "approach": [
+  "packages/runtime: search_path = DB_SCHEMA or service.json db.schema (env override applied explicitly, framework config hard-codes public); framework tables (cache, cache_locks, jobs, job_batches, failed_jobs; migrations table) installed per service schema from packages/runtime/database/migrations (moved from root database/migrations); admin (db.schema null) gets none",
+  "tools/bin/db: provision (DB, REVOKE CREATE on public / ALL on database from PUBLIC, <service>_migrator LOGIN NOSUPERUSER owning its schema, database-level extensions), migrate <s>|all (php apps/<s>/artisan migrate as <s>_migrator, DB_SCHEMA = own schema, admin secrets stripped), catalog, verify (V1 classification/owner per data-ownership, V2 nothing outside service schemas, V3 no cross-schema FK, V4 every schema installed, V5 every installable object present), digest, reset (EDUFY_DB_DISPOSABLE=1 only)",
+  "migrations: cross-service FKs removed (log of 201 edits: 170 constrained(), 19 foreign()->on(), 11 SQL, 1 K1 trigger; SQL incl. platform add_identity_and_school_foreign_keys no-op, journal ai_task FK no-op), owner id columns kept; K1 promotion trigger removed (pending:B2.2); 14 AcademyAdmission cross_owner_fk requirements removed",
+  "migrations: cross-service side effects removed — SettingsCatalogSync/SettingsPort in 8+1 migrations (pending:B4.1), RegisterModuleCategories (pending:B5.1), DataLifecycleRegistry replaced by own-table context iteration (notifications), ai reverse credit FK (pending:C4.2)",
+  "capabilities: 7 *.migrations.execute available, academy.migrations.cross_owner_fk removed, commerce BackfillLedgerSeq inspect/apply/planForAccount available (owner-local); manifests regenerated",
+  "data-ownership: btree_gist owner database (public), framework tables owner runtime per schema, 168 objects installed_A3.1, 3 partition families, 30 AzGuard 0.6 azg_* objects (identity/school/government), 11 AzGuard 0.5 objects superseded, 10 chatom objects pending C5.2",
+  "school Contingent EnrollmentWriteGuard migration exemption matches the migration path suffix (module runs from apps/school/vendor)",
+  "identity module declares ext-posix (FirstAdminCommand posix_geteuid; A2.5 shadow dependency found by isolation re-run); apps/identity/composer.lock updated (edufy/identity only)",
+  "CI: job db-clean-install (pgvector pg16 service, install the 14 apps with a schema, tools/tests/db-clean-install.sh, uploads catalog/verify)"
+ ],
+ "schemas": {
+  "installed": 14,
+  "admin": "no schema (no business data)",
+  "public_service_schema": "public_portal",
+  "digests_sha256": {
+   "academy": "690b2829e00f672368bef185b8e2b534c549130d0b02711162492beb4c142889",
+   "ai": "c422f41f6a5467df501342a4fa6868cf96f8f917e9504c90acbb84843a366ff8",
+   "commerce": "5533f414c9c4c1ce2a8761cea44beeb4aae9869ac24d06871aaddf45dc2f867b",
+   "community": "1fee7ee3c18b5d7bda2eca2b31b9475c94c85ce089cc2e6aa91f27b38b19eff4",
+   "content": "d85d8a9177249ead96543b0d5be055addd99bfba364988c4d315f29996ba05e0",
+   "files": "22b953826d9d94208ba611e0bc81b3efa9052d871ab597f1374b7de4596b8dc3",
+   "government": "5e0c7c995f9713ad4e3dbf2eb6d366ba72e02e819360552bda9d5221f61a8d80",
+   "identity": "78052e54b8584417221b87fe844f0c6541185479d2f8270411ad9bff7e9ce570",
+   "learning": "4128b18e1b23ac078818f08c4054f4c4991caf148871ade5df57bfc04e300e64",
+   "moderation": "14867c369970b4b127f022c4e3e6dc31720fae82e37e9eceaf5cd4059d8f7563",
+   "notifications": "816f497c399f777ae596d184a4407437dfd6abd9aafde088bcb5bcb49650069d",
+   "platform": "0ba730b321cda64f3a1303734389e029cf8623bcced29a6b746e24630f298572",
+   "public_portal": "d3b264d7558b4b59f9f72294416680b742a2ffb579501fd13634446721b044ce",
+   "school": "d73dcd3bea8847724b5d49c7c68220f61398a1bcf93a81fc94cea42f6af7e8c8"
+  }
+ },
+ "catalog": {
+  "relations": 310,
+  "functions": 15,
+  "triggers": 19,
+  "types": 0,
+  "foreign_keys": 215,
+  "framework_tables": 84,
+  "partitions": 4
+ },
+ "local_foreign_keys_by_schema": {
+  "academy": 9,
+  "ai": 11,
+  "commerce": 17,
+  "community": 1,
+  "content": 20,
+  "government": 9,
+  "identity": 5,
+  "moderation": 3,
+  "notifications": 1,
+  "platform": 3,
+  "public_portal": 2,
+  "school": 134
+ },
+ "cross_schema_foreign_keys": 0,
+ "verify_violations": 0,
+ "clean_install": {
+  "script": "tools/tests/db-clean-install.sh",
+  "runs": 2,
+  "result": "28 passed, 0 failed (both runs)",
+  "checks": {
+   "C1": "provision + 14 services migrated (reverse order) exit 0",
+   "C2": "verify OK (V1-V5)",
+   "C3": "school-local FK idt_school_enrollments -> org_schools kept",
+   "C4": "reset + re-migrate school: other 13 schema digests unchanged, school digest reproduced",
+   "C5": "school_migrator cannot create in identity/public nor read identity.users",
+   "C6": "injected V3/V2/V1/V5 violations each fail verify; catalog clean again"
+  }
+ },
+ "ledger": {
+  "hybrid_progress": "runtime_links.a3_1",
+  "code_links": {
+   "removed": 110,
+   "pending:B2.2": 29
+  },
+  "data_links": {
+   "removed": 339,
+   "pending:B2.2": 121
+  },
+  "pending_A3_1_after": 0,
+  "test_migration": "a3_1: FirstAdminCommandTest runs 3/3 in app context (pending:A4.1 CI job); OnboardSchoolCommandTest blocked by missing mockery in apps/school require-dev (pending:A4.1); db-clean-install.sh and runtime tests added"
+ },
+ "checks": [
+  {
+   "cmd": "tools/tests/db-clean-install.sh (tools container, disposable PG16)",
+   "exit": 0,
+   "counts": "28/28 (x2: a31_1791549355, a31_1791549355_final)"
+  },
+  {
+   "cmd": "tools/bin/db migrate all on edufy_a31 (incremental) + verify",
+   "exit": 0,
+   "counts": "14/14 migrated; relations 310, functions 15, triggers 19, FKs 215 local, 0 violations"
+  },
+  {
+   "cmd": "packages/runtime phpunit",
+   "exit": 0,
+   "counts": "10 tests, 29 assertions"
+  },
+  {
+   "cmd": "phpunit --testsuite Boot x15",
+   "exit": 0,
+   "counts": "15/15 OK"
+  },
+  {
+   "cmd": "tools/bin/isolation x15 + isolation-gate.php",
+   "exit": 0,
+   "counts": "15/15 gate OK after identity ext-posix fix (first run: identity cda shadow ext-posix -> fixed)"
+  },
+  {
+   "cmd": "workspace check / manifest --check / workspace-negatives.sh",
+   "exit": 0,
+   "counts": "OK / no changes / 15 pass 0 fail"
+  },
+  {
+   "cmd": "install-rerun.sh (host)",
+   "exit": 0,
+   "counts": "18/18 (in the tools container 11/18: stub env difference, unrelated to A3.1)"
+  },
+  {
+   "cmd": "lock-branch-independence.sh government/admin/identity (COMPOSER_CMD=tools container)",
+   "exit": 0,
+   "counts": "6/6 PASS (129/107/129 packages)"
+  },
+  {
+   "cmd": "php -l + pint on 112 changed PHP files + tools/bin/db",
+   "exit": 0,
+   "counts": "0 lint errors; pint fixed style"
+  },
+  {
+   "cmd": "module test FirstAdminCommandTest in apps/identity (guarded DB)",
+   "exit": 0,
+   "counts": "3 passed (14 assertions), 3 warnings: apps/identity/.env absent"
+  },
+  {
+   "cmd": "module test OnboardSchoolCommandTest in apps/school (guarded DB)",
+   "exit": 2,
+   "counts": "3 errors: Class Mockery not found (not counted; pending:A4.1)"
+  }
+ ],
+ "not_run": [
+  "GitHub Actions (new db-clean-install job not executed remotely)",
+  "image builds (no Dockerfile/runtime change; disk budget)",
+  "full module test suites per service (A4.1)",
+  "data migration of existing installations from public schema into owner schemas (dev DB untouched)",
+  "role/grant model beyond migrators (A3.2)"
+ ],
+ "blocked": [
+  "OnboardSchoolCommandTest: mockery/mockery not in apps/school require-dev (A4.1 app test layout)"
+ ],
+ "decisions_needed": [
+  {
+   "id": "A3.1-1",
+   "q": "btree_gist is a database-level technical extension installed by provisioning into public (users academy/government/school). Accept, or per-schema extension copies?"
+  },
+  {
+   "id": "A3.1-2",
+   "q": "pgvector: image provides it but no owner object needs it (lib_embeddings absent) — not installed. Install when an owner object appears?"
+  },
+  {
+   "id": "A3.1-3",
+   "q": "admin has no schema → 14 schemas installed, not 15 as in the plan text. Confirm."
+  },
+  {
+   "id": "A3.1-4",
+   "q": "Migrations no longer perform cross-service side effects: settings catalog sync/marketplace setting seed (B4.1), notification module categories (B5.1). Fresh installs have no such settings/categories until B4.1/B5.1. Accept the gap (relates to A2.4-3)?"
+  },
+  {
+   "id": "A3.1-5",
+   "q": "ON DELETE CASCADE/SET NULL semantics of the removed cross-service FKs are gone; orphan owner ids are possible until owner events (B/C). Accept interim orphan risk or add owner-local reconciliation jobs?"
+  },
+  {
+   "id": "A3.1-6",
+   "q": "SESSION_DRIVER default database: sessions table lives in identity only; non-identity apps must use a non-database session driver. Decide (A4/B)."
+  },
+  {
+   "id": "A3.1-7",
+   "q": "Existing installations (dev/prod) keep everything in public; moving data into owner schemas needs a dedicated data migration plan (not part of A3.1; dev DB untouched)."
+  },
+  {
+   "id": "A3.1-8",
+   "q": "<service>_migrator roles are created with LOGIN and a password from EDUFY_DB_MIGRATOR_PASSWORD (one for all, disposable runs); the owner/runtime role split and per-role secrets are A3.2."
+  }
+ ],
+ "attention": [
+  "EnrollmentWriteGuard exemption is path-suffix based (fragile; A4/B)",
+  "identity ext-posix shadow dependency was an A2.5 defect (A2.5 reported isolation before FirstAdminCommand existed)",
+  "root database/seeders remains at repo root"
+ ],
+ "cleanup": "compose project edufy-a31-db down -v (tmpfs PG, network) and edufy-a31-tools network removed after the run; edufy build cache not grown (no image builds)",
+ "rollback": "git revert <A3.1 commit>; no persistent DB touched (all DBs on tmpfs disposable PG). Locally: rm -rf storage/hybrid/A3.1 storage/hybrid/module-tests; re-run composer install per app.",
+ "secrets_in_diff": 0
+}

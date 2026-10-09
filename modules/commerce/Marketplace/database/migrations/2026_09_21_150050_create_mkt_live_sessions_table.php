@@ -10,12 +10,13 @@ use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('listing_id')->constrained(table: (new MktListing)->getTable())->restrictOnDelete();
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->string('timezone', 50);
             $table->smallInteger('duration_minutes')->nullable();
             $table->jsonb('external_meeting')->nullable();
-            $table->foreignUuid('recording_file_id')->nullable()->constrained(table: 'att_files')->restrictOnDelete();
+            $table->foreignUuid('recording_file_id')->nullable();
             $table->boolean('recording_required')->default(true);
             $table->string('status', 15)->default(MktLiveSessionStatus::Scheduled->value);
             $table->timestampsTz();
@@ -38,7 +39,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

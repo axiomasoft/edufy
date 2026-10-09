@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('commission_ref', 200)->nullable();
             $table->string('result', 15)->nullable();
             $table->foreignUuid('mark_id')->nullable()->constrained(table: 'jrn_marks')->restrictOnDelete();
-            $table->foreignUuid('recorded_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('recorded_by')->nullable();
             $table->timestampsTz();
             $table->unique(['debt_id', 'attempt_no'], 'jrn_debt_attempts_uniq');
         });

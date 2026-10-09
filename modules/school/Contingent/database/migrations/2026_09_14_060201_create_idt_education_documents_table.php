@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('idt_education_documents', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->foreignUuid('academic_year_id')->constrained(table: 'org_academic_years')->restrictOnDelete();
             $table->string('level', 20);
             $table->string('doc_kind', 20)->default('certificate');
@@ -23,12 +23,12 @@ return new class extends Migration
             $table->unsignedInteger('registry_no');
             $table->date('issued_on');
             $table->foreignUuid('order_id')->nullable()->constrained(table: 'idt_enrollment_orders')->restrictOnDelete();
-            $table->foreignUuid('issued_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('issued_by');
             $table->string('receipt_kind', 20)->nullable();
             $table->date('received_at')->nullable();
             $table->string('postal_ref', 60)->nullable();
             $table->uuid('replaces_document_id')->nullable()->index();
-            $table->foreignUuid('file_id')->nullable()->constrained(table: 'att_files')->restrictOnDelete();
+            $table->foreignUuid('file_id')->nullable();
             $table->timestampsTz();
             $table->unique(['school_id', 'level', 'registry_no'], 'idt_education_documents_registry_uniq');
             $table->unique('blank_number', 'idt_education_documents_blank_uniq');

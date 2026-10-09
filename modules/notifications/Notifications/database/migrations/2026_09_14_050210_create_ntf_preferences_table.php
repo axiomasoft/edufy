@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\NotificationPreference;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 return new class extends Migration
 {
@@ -19,7 +18,7 @@ return new class extends Migration
 
         Schema::create($tableName, function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('user_id');
             $table->string('category', 30);
             $table->string('channel', 10);
             $table->boolean('is_enabled')->default(true);

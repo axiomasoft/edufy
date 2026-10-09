@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignUuid('group_id')->index()->constrained(table: (new ClassGroup)->getTable())->cascadeOnDelete();
             $table->uuid('student_id')->index();
             $table->timestampsTz();
-            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->unique(['group_id', 'student_id']);
         });
     }

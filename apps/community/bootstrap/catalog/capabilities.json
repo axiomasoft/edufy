@@ -363,9 +363,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "community.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "community.package.sockit": {
       "available": false,

@@ -15,15 +15,15 @@ return new class extends Migration
     {
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('parent_id')->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('parent_id');
+            $table->foreignUuid('student_id');
             $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
             $table->timestampTz('last_mark_at')->nullable();
             $table->integer('unread_summaries_count')->default(0);
             $table->integer('open_disputes_count')->default(0);
             $table->integer('pending_homework_count')->default(0);
-            $table->foreignUuid('latest_summary_id')->nullable()->constrained(table: 'ai_lesson_summaries')->restrictOnDelete();
-            $table->foreignUuid('latest_recommendation_id')->nullable()->constrained(table: 'ai_recommendations')->restrictOnDelete();
+            $table->foreignUuid('latest_summary_id')->nullable();
+            $table->foreignUuid('latest_recommendation_id')->nullable();
             $table->timestampTz('updated_at');
         });
 

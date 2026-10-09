@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('jrn_gia_admissions', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->foreignUuid('academic_year_id')->constrained(table: 'org_academic_years')->restrictOnDelete();
             $table->string('level', 20);
             $table->string('status', 20)->default('pending');

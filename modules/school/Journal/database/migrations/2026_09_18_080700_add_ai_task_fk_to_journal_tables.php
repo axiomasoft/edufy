@@ -7,14 +7,12 @@ use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
-    public function up(): void
-    {
-        $tasks = 'ai_tasks';
-
-        DB::statement("ALTER TABLE jrn_marks ADD CONSTRAINT jrn_marks_ai_task_id_foreign FOREIGN KEY (ai_task_id) REFERENCES {$tasks} (id) ON DELETE SET NULL");
-        DB::statement("ALTER TABLE jrn_submissions ADD CONSTRAINT jrn_submissions_ai_task_id_foreign FOREIGN KEY (ai_task_id) REFERENCES {$tasks} (id) ON DELETE SET NULL");
-        DB::statement("ALTER TABLE jrn_behavior_notes ADD CONSTRAINT jrn_behavior_notes_ai_task_id_foreign FOREIGN KEY (ai_task_id) REFERENCES {$tasks} (id) ON DELETE SET NULL");
-    }
+    /**
+     * A3.1 (ADR-006): ai_task_id in jrn_marks / jrn_submissions / jrn_behavior_notes is an ai owner ID; the former
+     * FKs to ai.ai_tasks (ON DELETE SET NULL) are cross-service and are not created. Kept as a no-op so existing
+     * installations keep a consistent migrations table; the SET NULL effect becomes an ai event (pending:C4.1).
+     */
+    public function up(): void {}
 
     public function down(): void
     {

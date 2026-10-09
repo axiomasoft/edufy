@@ -22,10 +22,10 @@ return new class extends Migration
             $table->string('reason', 200)->nullable();
             $table->timestampTz('requested_at');
             $table->timestampTz('resolved_at')->nullable();
-            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->foreign('from_class_id')->references('id')->on('org_classes')->restrictOnDelete();
             $table->foreign('to_class_id')->references('id')->on('org_classes')->restrictOnDelete();
-            $table->foreign('initiated_by')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->timestampsTz();
             $table->foreign('school_id')->references('id')->on('org_schools')->restrictOnDelete();
             $table->index(['school_id', 'status']);

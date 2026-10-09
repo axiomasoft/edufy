@@ -24,7 +24,7 @@ return new class extends Migration
             $table->uuid('reused_from_verification_id')->nullable();
             $table->jsonb('documents')->nullable();
             $table->foreign('school_staff_id')->references('id')->on('idt_school_staff')->restrictOnDelete();
-            $table->foreign('reviewed_by')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->timestampsTz();
             $table->foreign('school_id')->references('id')->on('org_schools')->restrictOnDelete();
             $table->index(['school_id', 'status']);

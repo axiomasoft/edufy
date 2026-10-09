@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Clubs\Domain\Enums\ClubAttendanceStatus;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubSession;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,15 +14,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('session_id')->constrained(table: (new ClubSession)->getTable())->restrictOnDelete();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index();
+            $table->foreignUuid('student_id');
             $table->string('status', 15);
             $table->string('comment')->nullable();
-            $table->foreignUuid('marked_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('marked_by');
             $table->timestampsTz();
             $table->unique(['session_id', 'student_id']);
         });
@@ -32,7 +30,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::dropIfExists($this->table());
     }
 

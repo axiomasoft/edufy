@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('provider_adapter', 40);
             $table->string('status', 15)->default(VidJobStatus::Queued->value);
             $table->smallInteger('attempt')->default(1);
-            $table->foreignUuid('ai_task_id')->constrained(table: 'ai_tasks')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id');
             $table->uuid('output_asset_id')->nullable();
             $table->text('error')->nullable();
             $table->timestampTz('started_at')->nullable();

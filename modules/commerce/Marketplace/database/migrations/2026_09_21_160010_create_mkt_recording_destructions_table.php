@@ -7,16 +7,17 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
 use Marketplace\Domain\Market\Models\MktLiveSession;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('live_session_id')->constrained(table: (new MktLiveSession)->getTable())->restrictOnDelete();
-            $table->foreignUuid('recording_file_id')->constrained(table: 'att_files')->restrictOnDelete();
+            $table->foreignUuid('recording_file_id');
             $table->timestampTz('destroyed_at');
             $table->string('basis', 50);
             $table->jsonb('evidence')->nullable();
@@ -26,7 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

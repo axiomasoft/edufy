@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target; no database deployment evidence",
+  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
   "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
   "discovery": {
     "module_migrations": 207,
@@ -367,7 +367,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -392,7 +392,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -402,7 +402,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -435,7 +435,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -446,7 +446,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -484,7 +484,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -495,7 +495,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -528,7 +528,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -539,7 +539,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -572,7 +572,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -583,7 +583,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -616,7 +616,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -627,7 +627,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -660,7 +660,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -670,7 +670,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -703,7 +703,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -714,7 +714,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -747,7 +747,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -758,7 +758,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -791,7 +791,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -801,7 +801,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -834,7 +834,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -844,7 +844,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -881,7 +881,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -891,7 +891,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -928,7 +928,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -938,7 +938,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -975,7 +975,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -985,7 +985,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -1022,7 +1022,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1032,7 +1032,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -1069,7 +1069,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1079,7 +1079,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -1111,7 +1111,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1121,7 +1121,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -1153,7 +1153,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1163,7 +1163,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -1195,7 +1195,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1205,7 +1205,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -1237,7 +1237,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1247,7 +1247,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -1284,7 +1284,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1294,7 +1294,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -1331,7 +1331,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1941,7 +1941,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_channels"
       ],
@@ -1966,7 +1966,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_members"
       ],
@@ -1991,7 +1991,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_messages"
       ],
@@ -2016,7 +2016,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_reactions"
       ],
@@ -2041,7 +2041,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_attachments"
       ],
@@ -2066,7 +2066,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_pins"
       ],
@@ -2091,7 +2091,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_mentions"
       ],
@@ -2116,7 +2116,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_outbox"
       ],
@@ -2141,7 +2141,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_webhook_endpoints"
       ],
@@ -2166,7 +2166,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_webhook_deliveries"
       ],
@@ -2193,7 +2193,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [],
       "alters": [
         "table:chatom_channels"
@@ -2223,5 +2223,26 @@
     "AzGuard context migrations are published only; installed source does not prove applied schema.",
     "K1/K2 are future capabilities; no foreign privileges are implied."
   ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service community)"
 }

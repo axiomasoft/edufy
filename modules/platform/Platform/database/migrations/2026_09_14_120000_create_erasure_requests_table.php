@@ -6,17 +6,18 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::create('erasure_requests', function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('subject_user_id')->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('requested_by')->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('subject_user_id');
+            $table->foreignUuid('requested_by');
+            $table->foreignUuid('school_id')->nullable();
             $table->timestampTz('requested_at');
             $table->timestampTz('sla_due_at');
             $table->string('status', 20)->default('received');
@@ -34,7 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
+        OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('erasure_requests');
     }
 };

@@ -2,36 +2,27 @@
 
 declare(strict_types=1);
 
-use Marketplace\Application\Ports\Platform\SettingsCatalogSync;
-use Marketplace\Application\Ports\Platform\SettingsPort;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         if (Schema::getConnection()->pretending()) {
             return;
         }
 
-        app(SettingsCatalogSync::class)->synchronize();
-
-        app(TenantContext::class)->runPlatform(function (): void {
-            app(SettingsPort::class)->put(
-                key: 'marketplace.adult_age_years',
-                level: 'platform',
-                scopeId: null,
-                value: 18,
-            );
-        });
+        // A3.1 (ADR-006): an owner migration changes only its own schema. Publishing this service's setting
+        // definitions and the platform-level value marketplace.adult_age_years = 18 into the platform settings store
+        // is the settings protocol (pending:B4.1), not a migration step.
     }
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         // Canonical settings remain in config/settings.php; rollback does not delete definitions.
     }
 };

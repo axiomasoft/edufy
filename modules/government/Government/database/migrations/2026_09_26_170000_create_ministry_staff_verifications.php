@@ -18,13 +18,13 @@ return new class extends Migration
         $staff = (new MinistryStaff)->getTable();
         Schema::create($verifications, function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('user_id');
             $table->foreignUuid('ministry_id')->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
-            $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('submitted_by');
             $table->string('status', 20)->default('submitted');
             $table->string('basis_kind', 20);
             $table->string('basis_reference', 200);
-            $table->foreignUuid('basis_file_id')->nullable()->constrained(table: 'att_files')->restrictOnDelete();
+            $table->foreignUuid('basis_file_id')->nullable();
             $table->date('requested_until');
             $table->string('position', 100)->nullable();
             $table->boolean('basis_verified_offline')->default(false);
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('request_id', 100)->nullable();
             $table->string('case_id', 100)->nullable();
             $table->boolean('prescreen_completed')->default(false);
-            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('reviewed_by')->nullable();
             $table->text('review_notes')->nullable();
             $table->timestampTz('submitted_at');
             $table->timestampTz('prescreen_started_at')->nullable();

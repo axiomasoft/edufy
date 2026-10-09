@@ -38,7 +38,8 @@ final class EnrollmentWriteGuard
                 $class = $frame['class'] ?? '';
                 if (is_subclass_of($class, Migration::class)
                     && ($frame['function']) === 'up'
-                    && (new \ReflectionClass($class))->getFileName() === base_path('modules/school/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php')) {
+                    // A3.1: the module is installed under the app's vendor/ (path package), so match the module-relative path.
+                    && str_ends_with((string) (new \ReflectionClass($class))->getFileName(), '/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php')) {
                     return;
                 }
             }

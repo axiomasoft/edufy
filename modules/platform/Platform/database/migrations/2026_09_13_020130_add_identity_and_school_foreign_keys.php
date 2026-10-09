@@ -4,26 +4,28 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Platform\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
+    /**
+     * A3.1 (ADR-006): platform rows keep identity user IDs and school IDs as owner IDs; the former foreign keys to
+     * identity.users / school.org_schools are cross-service and are not created. Kept as a no-op so installations
+     * that already ran it keep a consistent migrations table; ON DELETE SET NULL semantics move to owner events (B/C).
+     */
     public function up(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
-        DB::statement('ALTER TABLE set_values ADD CONSTRAINT set_values_updated_by_fk FOREIGN KEY (updated_by) REFERENCES users (id) ON DELETE SET NULL');
-        DB::statement('ALTER TABLE audit_log ADD CONSTRAINT audit_log_actor_id_fk FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE SET NULL');
-        DB::statement('ALTER TABLE audit_log ADD CONSTRAINT audit_log_school_id_fk FOREIGN KEY (school_id) REFERENCES org_schools (id) ON DELETE SET NULL');
-        DB::statement('ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_actor_id_fk FOREIGN KEY (actor_id) REFERENCES users (id) ON DELETE SET NULL');
-        DB::statement('ALTER TABLE domain_event_outbox ADD CONSTRAINT domain_event_outbox_school_id_fk FOREIGN KEY (school_id) REFERENCES org_schools (id) ON DELETE SET NULL');
+        OwnerAdmission::require('platform.migrations.execute');
     }
 
     public function down(): void
     {
-        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
-        DB::statement('ALTER TABLE domain_event_outbox DROP CONSTRAINT domain_event_outbox_school_id_fk');
-        DB::statement('ALTER TABLE domain_event_outbox DROP CONSTRAINT domain_event_outbox_actor_id_fk');
-        DB::statement('ALTER TABLE audit_log DROP CONSTRAINT audit_log_school_id_fk');
-        DB::statement('ALTER TABLE audit_log DROP CONSTRAINT audit_log_actor_id_fk');
-        DB::statement('ALTER TABLE set_values DROP CONSTRAINT set_values_updated_by_fk');
+        OwnerAdmission::require('platform.migrations.execute');
+        foreach (['domain_event_outbox' => ['domain_event_outbox_school_id_fk', 'domain_event_outbox_actor_id_fk'],
+            'audit_log' => ['audit_log_school_id_fk', 'audit_log_actor_id_fk'], 'set_values' => ['set_values_updated_by_fk']] as $table => $constraints) {
+            foreach ($constraints as $constraint) {
+                DB::statement("ALTER TABLE {$table} DROP CONSTRAINT IF EXISTS {$constraint}");
+            }
+        }
     }
 };

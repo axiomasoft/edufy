@@ -19,14 +19,14 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('chatom_channel_ref', 40);
-            $table->foreignUuid('sender_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('sender_id');
             $table->text('body')->nullable();
             $table->jsonb('attachments')->nullable();
             $table->string('client_message_id', 100)->nullable();
             $table->string('status', 10)->default(HeldMessageStatus::Held->value);
             $table->string('verdict', 15);
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
-            $table->foreignUuid('report_id')->constrained(table: 'mod_reports')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable();
+            $table->foreignUuid('report_id');
             $table->string('released_message_ref', 40)->nullable();
             $table->timestampsTz();
             $table->index(['chatom_channel_ref', 'status']);

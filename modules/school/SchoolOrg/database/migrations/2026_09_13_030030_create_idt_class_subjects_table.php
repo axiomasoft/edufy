@@ -27,7 +27,7 @@ return new class extends Migration
             $table->uuid('scale_id')->nullable()->index();
             $table->boolean('ai_enabled')->default(true);
             $table->timestampsTz();
-            $table->foreign('teacher_id')->references('id')->on('users')->nullOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
         });
 
         DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT idt_class_subjects_audience_xor CHECK ((class_id IS NULL) <> (group_id IS NULL))");

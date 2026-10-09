@@ -15,13 +15,13 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('class_session_id')->constrained(table: 'jrn_class_sessions')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->date('date');
             $table->string('status', 15);
             $table->smallInteger('minutes_late')->nullable();
             $table->string('excuse_type', 20)->nullable();
             $table->string('comment')->nullable();
-            $table->foreignUuid('marked_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('marked_by');
             $table->timestampsTz();
             $table->unique(['class_session_id', 'student_id'], 'jrn_attendance_session_student_uniq');
             $table->index(['school_id', 'date'], 'jrn_attendance_school_date_idx');

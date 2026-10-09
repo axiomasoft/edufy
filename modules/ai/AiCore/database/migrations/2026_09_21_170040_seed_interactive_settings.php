@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Ports\Platform\SettingsCatalogSync;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
 
@@ -10,17 +10,18 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         if (Schema::getConnection()->pretending()) {
             return;
         }
 
-        app(SettingsCatalogSync::class)->synchronize();
+        // A3.1 (ADR-006): an owner migration changes only its own schema. Publishing this service's setting
+        // definitions into the platform settings catalog is the settings protocol (pending:B4.1), not a migration step.
     }
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         // Definitions remain in config/settings.php.
     }
 };

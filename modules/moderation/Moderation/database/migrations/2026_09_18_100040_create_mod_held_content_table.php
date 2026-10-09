@@ -8,15 +8,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Models\HeldContent;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index();
             $table->string('surface', 40);
             $table->string('content_ref', 40);
             $table->text('body');
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->string('case_id', 40)->nullable();
             $table->string('status', 10)->default(HeldContentStatus::Held->value);
             $table->boolean('minor_surface')->default(true);
-            $table->foreignUuid('resolved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('resolved_by')->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->timestampsTz();
             $table->index(['status', 'school_id']);
@@ -37,7 +38,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

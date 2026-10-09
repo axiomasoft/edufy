@@ -29,8 +29,8 @@ return new class extends Migration
             $table->smallInteger('weekday');
             $table->foreignUuid('period_id')->index()->constrained(table: (new Period)->getTable())->restrictOnDelete();
             $table->foreignUuid('room_id')->nullable()->index()->constrained(table: (new Room)->getTable())->nullOnDelete();
-            $table->foreignUuid('teacher_id')->nullable()->index()->constrained(table: 'users')->nullOnDelete();
-            $table->foreignUuid('substitution_for_teacher_id')->nullable()->index()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('teacher_id')->nullable()->index();
+            $table->foreignUuid('substitution_for_teacher_id')->nullable()->index();
             $table->string('substitution_reason', 100)->nullable();
             $table->string('week_parity', 10)->default('any');
             $table->date('valid_from');

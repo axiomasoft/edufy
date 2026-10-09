@@ -18,12 +18,12 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('sockit_post_ref', 40)->unique();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable();
             $table->string('kind', 15)->default(PostMetaKind::Post->value);
-            $table->foreignUuid('about_student_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('about_student_id')->nullable();
             $table->jsonb('depicted_student_ids')->nullable();
             $table->string('source_post_ref', 40)->nullable();
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable();
             $table->timestampsTz();
             $table->index(['about_student_id', 'id']);
             $table->index(['school_id', 'kind', 'id']);

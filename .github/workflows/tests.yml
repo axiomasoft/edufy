@@ -107,6 +107,72 @@ jobs:
           name: isolation-${{ matrix.service }}
           path: isolation-report/
 
+  # A3.1: clean install of every owner schema on a fresh PostgreSQL 16 + pgvector (tools/bin/db):
+  # each app migrates only its own schema as <service>_migrator; catalog vs data-ownership, 0 cross-schema FKs,
+  # school-local FKs kept, re-migrating one service leaves the other schemas byte-identical, negatives fail.
+  db-clean-install:
+    runs-on: ubuntu-latest
+    name: DB clean install (owner schemas)
+    services:
+      pgsql:
+        image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
+        env:
+          POSTGRES_USER: edufy_ci_admin
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U edufy_ci_admin -d postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: dom, curl, libxml, mbstring, zip, intl, bcmath, gd, exif, sockets, pcntl, pdo, pgsql, pdo_pgsql
+          coverage: none
+          tools: composer:v2
+
+      - name: Fetch pinned AzGuard
+        run: php tools/bin/fetch-private --only=azguard-private
+
+      - name: Install every app with an owner schema (mirrored path repos, own locks)
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+        run: |
+          for s in platform identity files notifications moderation ai commerce school government academy learning content community public; do
+            composer -d apps/$s install --prefer-dist --no-interaction --no-progress
+          done
+
+      - name: Provision, migrate per service, verify, negatives
+        env:
+          EDUFY_DB_HOST: 127.0.0.1
+          EDUFY_DB_PORT: '5432'
+          EDUFY_DB_ADMIN_USER: edufy_ci_admin
+          EDUFY_DB_ADMIN_PASSWORD: disposable-ci-only
+          EDUFY_DB_MIGRATOR_PASSWORD: disposable-ci-migrator
+          TEST_RUN_ID: ci_${{ github.run_id }}
+          DB_TEST_OUT: db-clean-install
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          CACHE_STORE: array
+          SESSION_DRIVER: array
+          QUEUE_CONNECTION: sync
+          LOG_CHANNEL: stderr
+        run: bash tools/tests/db-clean-install.sh
+
+      - name: Upload catalog / verify reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-clean-install
+          path: db-clean-install/
+
   # A2.5: the legacy root-harness job (php artisan test on the all-module root app, deptrac/phpstan/pint with
   # continue-on-error) was removed together with the root Laravel app. Module tests run per service in app context
   # (tools/tests/module-tests-in-app.sh; CI job per service in A4.1, test-migration ledger).

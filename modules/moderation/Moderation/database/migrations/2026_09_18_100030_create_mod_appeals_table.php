@@ -9,18 +9,19 @@ use Illuminate\Support\Facades\Schema;
 use Moderation\Domain\Enums\AppealStatus;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Sanction;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('sanction_id')->unique()->constrained(table: (new Sanction)->getTable())->restrictOnDelete();
-            $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('submitted_by');
             $table->string('status', 15);
-            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('reviewed_by')->nullable();
             $table->text('resolution_notes')->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->timestampsTz();
@@ -33,7 +34,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

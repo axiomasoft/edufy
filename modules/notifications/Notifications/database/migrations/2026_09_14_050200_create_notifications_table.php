@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
-
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\Notification;
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 return new class extends Migration
 {
@@ -27,7 +26,7 @@ return new class extends Migration
                 read_at timestamptz NULL,
                 delivered_in_digest boolean NOT NULL DEFAULT false,
                 category varchar(30) NOT NULL,
-                school_id uuid NULL REFERENCES {$schools}(id) ON DELETE RESTRICT,
+                school_id uuid NULL, -- A3.1: school owner ID, no cross-service FK to school.{$schools}
                 created_at timestamptz NOT NULL,
                 updated_at timestamptz NOT NULL,
                 PRIMARY KEY (id, created_at)

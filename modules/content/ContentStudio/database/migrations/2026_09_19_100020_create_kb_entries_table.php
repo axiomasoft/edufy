@@ -7,6 +7,7 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('topic_id')->constrained(table: (new KbTopic)->getTable())->restrictOnDelete();
@@ -28,9 +29,9 @@ return new class extends Migration
             $table->integer('version')->default(1);
             $table->jsonb('content');
             $table->string('status', 20)->default(KbEntryStatus::Draft->value);
-            $table->foreignUuid('moderated_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('moderated_by')->nullable();
             $table->timestampTz('moderated_at')->nullable();
-            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('created_by');
             $table->timestampsTz();
         });
 
@@ -53,7 +54,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

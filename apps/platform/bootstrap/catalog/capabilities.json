@@ -123,9 +123,9 @@
       "reason": "Closed owner source audit requires explicit admitted artifact inventory."
     },
     "platform.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "platform",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "platform.package.statecraft": {
       "available": false,

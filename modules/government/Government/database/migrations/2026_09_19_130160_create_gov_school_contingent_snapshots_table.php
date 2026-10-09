@@ -14,9 +14,9 @@ return new class extends Migration
     {
         Schema::create((new GovSchoolContingentSnapshot)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->index();
             $table->foreignUuid('ministry_id')->nullable()->index()->constrained(table: (new Ministry)->getTable())->nullOnDelete();
-            $table->foreignUuid('academic_year_id')->index()->constrained(table: 'org_academic_years')->restrictOnDelete();
+            $table->foreignUuid('academic_year_id')->index();
             $table->date('snapshot_date');
             $table->integer('students_total');
             $table->jsonb('students_by_grade');

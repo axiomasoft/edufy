@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target; no database deployment evidence",
+  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
   "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
   "discovery": {
     "module_migrations": 207,
@@ -9966,13 +9966,13 @@
       "id": "extension:btree_gist",
       "name": "btree_gist",
       "kind": "extension",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": null,
+      "owner_module": null,
+      "owner_service": "database",
+      "schema": "public",
       "current_schema": "connection search_path; no live DB inspected",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "provisioning": "tools/bin/db provision (admin)",
+        "migrations": "CREATE EXTENSION IF NOT EXISTS only asserts presence"
       },
       "source": {
         "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
@@ -10013,15 +10013,20 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "ownership_basis": "A3.1: technical extension (default GiST operator classes for exclusion constraints) needed by several owners; one per database, installed by provisioning into public; no owner data (decision A3.1-1)",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_by_provisioning",
       "namespace_policy": "A3 deploy-time extension namespace decision; no runtime CREATE or extension ownership",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "users": [
+        "academy",
+        "government",
+        "school"
+      ]
     },
     {
       "id": "function:ai_privacy_review_resolutions_immutable",
@@ -10030,7 +10035,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -10055,7 +10060,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10065,7 +10070,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -10090,7 +10095,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10100,7 +10105,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -10125,7 +10130,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10135,7 +10140,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -10160,7 +10165,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10170,7 +10175,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -10195,7 +10200,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10205,7 +10210,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -10230,7 +10235,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10240,7 +10245,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -10265,7 +10270,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10275,7 +10280,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -10300,7 +10305,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10310,7 +10315,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -10335,7 +10340,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10345,7 +10350,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -10370,7 +10375,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10380,7 +10385,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -10405,7 +10410,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10415,7 +10420,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -10440,7 +10445,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10450,7 +10455,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -10475,7 +10480,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10485,7 +10490,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -10510,7 +10515,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10520,7 +10525,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -10545,7 +10550,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10555,7 +10560,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -10580,10 +10585,13 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "status": "installed_A3.1",
       "parent_object": "table:ai_task_payloads",
       "name_pattern": "^ai_task_payloads_y[0-9]{4}_w[0-9]{2}$",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "ai_task_payloads_y2026_w41"
+      ]
     },
     {
       "id": "partition_family:audit_log_y{YEAR}_m{MONTH}",
@@ -10592,7 +10600,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -10617,10 +10625,14 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "status": "installed_A3.1",
       "parent_object": "table:audit_log",
       "name_pattern": "^audit_log_y[0-9]{4}_m[0-9]{2}$",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "audit_log_y2026_m10",
+        "audit_log_y2026_m11"
+      ]
     },
     {
       "id": "partition_family:notifications_y{YEAR}_m{MONTH}",
@@ -10629,7 +10641,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -10654,10 +10666,13 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "status": "installed_A3.1",
       "parent_object": "table:notifications",
       "name_pattern": "^notifications_y[0-9]{4}_m[0-9]{2}$",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "notifications_y2026_m10"
+      ]
     },
     {
       "id": "sequence:audit_log_id_seq",
@@ -10666,7 +10681,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -10691,7 +10706,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:audit_log",
       "derivation": "PostgreSQL identity column implicit sequence; A3 verifies catalog name",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10703,7 +10718,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -10729,7 +10744,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:az_direct_grants",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10741,7 +10756,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -10767,7 +10782,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:az_guard_context_roles",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10779,7 +10794,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -10805,7 +10820,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:az_guard_role_permissions",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10817,7 +10832,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -10842,7 +10857,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -10852,7 +10867,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -10877,7 +10892,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:failed_jobs",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10889,7 +10904,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -10914,7 +10929,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:jobs",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10926,7 +10941,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -10951,7 +10966,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:migrations",
       "derivation": "Laravel increments(id), PostgreSQL inferred name; A3 catalog verification",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -10963,7 +10978,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -10989,7 +11004,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:model_has_scopes",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -11001,7 +11016,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -11026,7 +11041,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:retention_partition_steps",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -11038,7 +11053,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -11064,7 +11079,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:roles",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -11076,7 +11091,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -11101,7 +11116,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11111,7 +11126,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11148,7 +11163,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11158,7 +11173,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11199,7 +11214,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11209,7 +11224,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11246,7 +11261,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11256,7 +11271,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11293,7 +11308,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11303,7 +11318,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11344,7 +11359,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11354,7 +11369,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11391,7 +11406,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11401,7 +11416,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11433,7 +11448,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11443,7 +11458,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11484,7 +11499,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11494,7 +11509,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11535,7 +11550,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11545,7 +11560,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11582,7 +11597,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11592,7 +11607,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11624,7 +11639,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11634,7 +11649,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11679,7 +11694,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11689,7 +11704,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -11721,7 +11736,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11731,7 +11746,7 @@
       "owner_module": "Files",
       "owner_service": "files",
       "schema": "files",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Files",
         "target_role": "files_migrator"
@@ -11772,7 +11787,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -11782,7 +11797,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -11819,7 +11834,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -11986,7 +12001,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -12019,7 +12034,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -12069,7 +12084,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -12107,7 +12122,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -12157,7 +12172,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -12190,7 +12205,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -12240,7 +12255,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12277,7 +12292,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -12287,7 +12302,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12319,7 +12334,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -12329,7 +12344,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12370,7 +12385,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -12380,7 +12395,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12412,7 +12427,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -12422,7 +12437,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12459,7 +12474,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -12469,7 +12484,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12510,7 +12525,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -12520,7 +12535,7 @@
       "owner_module": "Billing",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Billing",
         "target_role": "commerce_migrator"
@@ -12557,20 +12572,21 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
       "id": "table:cache",
       "name": "cache",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/runtime",
+        "path": "packages/runtime/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
@@ -12586,13 +12602,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "ownership_basis": "A3.1: framework tables live in every service schema (packages/runtime); no cross-service sharing",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -12767,13 +12783,14 @@
       "id": "table:cache_locks",
       "name": "cache_locks",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/runtime",
+        "path": "packages/runtime/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
@@ -12789,13 +12806,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "ownership_basis": "A3.1: framework tables live in every service schema (packages/runtime); no cross-service sharing",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -12973,7 +12990,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13006,7 +13023,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13017,7 +13034,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13055,7 +13072,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13066,7 +13083,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13099,7 +13116,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13110,7 +13127,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13143,7 +13160,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13154,7 +13171,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13187,7 +13204,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13198,7 +13215,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13231,7 +13248,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13241,7 +13258,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13274,7 +13291,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13285,7 +13302,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13318,7 +13335,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "delegated_builder": "vendor/axioma-studio/chatom/src/Schema/PanelTablesBuilder.php",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
@@ -13329,7 +13346,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13362,7 +13379,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13372,7 +13389,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: axiomasoft/chatom dropped from community until C5.2 (A2.5)",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator",
@@ -13405,7 +13422,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "not_installed_pending_C5.2",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13415,7 +13432,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -13447,7 +13464,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13457,7 +13474,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -13506,7 +13523,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13516,7 +13533,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -13553,7 +13570,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13563,7 +13580,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -13595,7 +13612,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13605,7 +13622,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -13637,7 +13654,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13647,7 +13664,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -13679,7 +13696,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -13689,7 +13706,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -13721,7 +13738,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -13888,7 +13905,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -13929,7 +13946,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -14096,7 +14113,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -14133,7 +14150,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14143,7 +14160,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -14180,20 +14197,21 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
       "id": "table:failed_jobs",
       "name": "failed_jobs",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/runtime",
+        "path": "packages/runtime/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
@@ -14209,13 +14227,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "ownership_basis": "A3.1: framework tables live in every service schema (packages/runtime); no cross-service sharing",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -14382,7 +14400,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -14423,7 +14441,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14433,7 +14451,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -14474,7 +14492,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14484,7 +14502,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -14525,7 +14543,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14535,7 +14553,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -14572,7 +14590,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14582,7 +14600,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -14619,7 +14637,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14629,7 +14647,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -14670,7 +14688,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14680,7 +14698,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -14717,7 +14735,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14727,7 +14745,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -14772,7 +14790,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14782,7 +14800,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -14823,7 +14841,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14833,7 +14851,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -14870,7 +14888,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14880,7 +14898,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -14912,7 +14930,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14922,7 +14940,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -14959,7 +14977,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -14969,7 +14987,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -15010,7 +15028,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15020,7 +15038,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -15061,7 +15079,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15071,7 +15089,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -15112,7 +15130,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15122,7 +15140,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -15167,7 +15185,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15177,7 +15195,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -15214,7 +15232,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15224,7 +15242,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -15269,20 +15287,21 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
       "id": "table:job_batches",
       "name": "job_batches",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/runtime",
+        "path": "packages/runtime/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
@@ -15298,13 +15317,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "ownership_basis": "A3.1: framework tables live in every service schema (packages/runtime); no cross-service sharing",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -15468,13 +15487,14 @@
       "id": "table:jobs",
       "name": "jobs",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/runtime",
+        "path": "packages/runtime/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
@@ -15490,13 +15510,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "ownership_basis": "A3.1: framework tables live in every service schema (packages/runtime); no cross-service sharing",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -15663,7 +15683,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15700,7 +15720,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15710,7 +15730,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15747,7 +15767,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15757,7 +15777,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15794,7 +15814,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15804,7 +15824,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15845,7 +15865,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15855,7 +15875,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15887,7 +15907,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15897,7 +15917,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15938,7 +15958,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15948,7 +15968,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -15985,7 +16005,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -15995,7 +16015,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16027,7 +16047,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16037,7 +16057,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16074,7 +16094,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16084,7 +16104,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16121,7 +16141,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16131,7 +16151,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16168,7 +16188,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16178,7 +16198,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16210,7 +16230,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16220,7 +16240,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16257,7 +16277,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16267,7 +16287,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16304,7 +16324,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16314,7 +16334,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16367,7 +16387,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16377,7 +16397,7 @@
       "owner_module": "Analytics",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Analytics",
         "target_role": "school_migrator"
@@ -16414,7 +16434,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16424,7 +16444,7 @@
       "owner_module": "Analytics",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Analytics",
         "target_role": "school_migrator"
@@ -16456,7 +16476,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16466,7 +16486,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16515,7 +16535,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16525,7 +16545,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -16570,7 +16590,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16580,7 +16600,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -16617,7 +16637,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16627,7 +16647,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -16668,7 +16688,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16678,7 +16698,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -16715,7 +16735,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -16725,7 +16745,7 @@
       "owner_module": "Journal",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Journal",
         "target_role": "school_migrator"
@@ -16770,20 +16790,21 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
       "id": "table:migrations",
       "name": "migrations",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "framework": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
-        "target_role": "each service migrator, never runtime"
+        "package": "edufy/runtime",
+        "path": "packages/runtime/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
@@ -16799,13 +16820,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "Laravel migration repository; service-specific deployment ledger",
+      "ownership_basis": "A3.1: framework tables live in every service schema (packages/runtime); no cross-service sharing",
       "owning_slice": "A3",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -16983,7 +17004,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17020,7 +17041,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17030,7 +17051,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17071,7 +17092,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17081,7 +17102,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17118,7 +17139,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17128,7 +17149,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17169,7 +17190,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17179,7 +17200,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17216,7 +17237,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17226,7 +17247,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17263,7 +17284,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17273,7 +17294,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17314,7 +17335,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17324,7 +17345,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17356,7 +17377,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17366,7 +17387,7 @@
       "owner_module": "Marketplace",
       "owner_service": "commerce",
       "schema": "commerce",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Marketplace",
         "target_role": "commerce_migrator"
@@ -17403,7 +17424,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17413,7 +17434,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -17450,7 +17471,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17460,7 +17481,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -17497,7 +17518,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17507,7 +17528,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -17544,7 +17565,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17554,7 +17575,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -17591,7 +17612,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17601,7 +17622,7 @@
       "owner_module": "Moderation",
       "owner_service": "moderation",
       "schema": "moderation",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Moderation",
         "target_role": "moderation_migrator"
@@ -17638,7 +17659,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17648,7 +17669,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -17679,7 +17700,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -17729,7 +17750,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -17775,7 +17796,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -17825,7 +17846,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -17862,7 +17883,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17872,7 +17893,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -17909,7 +17930,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17919,7 +17940,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -17956,7 +17977,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -17966,7 +17987,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -18003,7 +18024,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18013,7 +18034,7 @@
       "owner_module": "Messenger",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Messenger",
         "target_role": "community_migrator"
@@ -18050,7 +18071,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18060,7 +18081,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -18101,7 +18122,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18111,7 +18132,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -18143,7 +18164,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18153,7 +18174,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -18190,7 +18211,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18200,7 +18221,7 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Notifications",
         "target_role": "notifications_migrator"
@@ -18241,7 +18262,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18251,7 +18272,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -18288,7 +18309,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18298,7 +18319,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -18330,7 +18351,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18340,7 +18361,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -18377,7 +18398,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18387,7 +18408,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -18428,7 +18449,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18438,7 +18459,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -18475,7 +18496,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18485,7 +18506,7 @@
       "owner_module": "Contingent",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Contingent",
         "target_role": "school_migrator"
@@ -18522,7 +18543,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18532,7 +18553,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -18569,7 +18590,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18579,7 +18600,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18616,7 +18637,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18626,7 +18647,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18663,7 +18684,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18673,7 +18694,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18714,7 +18735,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18724,7 +18745,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18761,7 +18782,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18771,7 +18792,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18812,7 +18833,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18822,7 +18843,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18859,7 +18880,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18869,7 +18890,7 @@
       "owner_module": "Clubs",
       "owner_service": "academy",
       "schema": "academy",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Clubs",
         "target_role": "academy_migrator"
@@ -18906,7 +18927,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18916,7 +18937,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -18948,7 +18969,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -18958,7 +18979,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -18990,7 +19011,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19000,7 +19021,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -19037,7 +19058,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19047,7 +19068,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19079,7 +19100,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19089,7 +19110,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19126,7 +19147,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19136,7 +19157,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19173,7 +19194,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19183,7 +19204,7 @@
       "owner_module": "Government",
       "owner_service": "government",
       "schema": "government",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Government",
         "target_role": "government_migrator"
@@ -19220,7 +19241,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19230,7 +19251,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19262,7 +19283,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19272,7 +19293,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19304,7 +19325,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19314,7 +19335,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19355,7 +19376,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19365,7 +19386,7 @@
       "owner_module": "SchoolOrg",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "SchoolOrg",
         "target_role": "school_migrator"
@@ -19402,7 +19423,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19412,7 +19433,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -19444,7 +19465,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19454,7 +19475,7 @@
       "owner_module": "Showcase",
       "owner_service": "public",
       "schema": "public_portal",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Showcase",
         "target_role": "public_migrator"
@@ -19491,7 +19512,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19501,7 +19522,7 @@
       "owner_module": "Showcase",
       "owner_service": "public",
       "schema": "public_portal",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Showcase",
         "target_role": "public_migrator"
@@ -19538,7 +19559,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19548,7 +19569,7 @@
       "owner_module": "Showcase",
       "owner_service": "public",
       "schema": "public_portal",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Showcase",
         "target_role": "public_migrator"
@@ -19580,7 +19601,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19590,7 +19611,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -19627,7 +19648,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19637,7 +19658,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -19670,7 +19691,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -19720,7 +19741,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -19752,7 +19773,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19762,7 +19783,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -19799,7 +19820,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19809,7 +19830,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -19841,7 +19862,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19851,7 +19872,7 @@
       "owner_module": "Timetable",
       "owner_service": "school",
       "schema": "school",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Timetable",
         "target_role": "school_migrator"
@@ -19888,7 +19909,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19898,7 +19919,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -19930,7 +19951,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19940,7 +19961,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -19981,7 +20002,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -19991,7 +20012,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -20028,7 +20049,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20038,7 +20059,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -20083,7 +20104,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20093,7 +20114,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -20125,7 +20146,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20135,7 +20156,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -20167,7 +20188,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20177,7 +20198,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -20209,7 +20230,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20219,7 +20240,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -20251,7 +20272,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20261,7 +20282,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -20298,7 +20319,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20308,7 +20329,7 @@
       "owner_module": "Social",
       "owner_service": "community",
       "schema": "community",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Social",
         "target_role": "community_migrator"
@@ -20345,7 +20366,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20355,7 +20376,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -20392,7 +20413,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20402,7 +20423,7 @@
       "owner_module": "Identity",
       "owner_service": "identity",
       "schema": "identity",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Identity",
         "target_role": "identity_migrator"
@@ -20443,7 +20464,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20453,7 +20474,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -20490,7 +20511,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20500,7 +20521,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -20541,7 +20562,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20551,7 +20572,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -20583,7 +20604,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -20593,7 +20614,7 @@
       "owner_module": "ContentStudio",
       "owner_service": "content",
       "schema": "content",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "ContentStudio",
         "target_role": "content_migrator"
@@ -20625,7 +20646,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -24515,6 +24536,636 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:azg_audit_log@identity",
+      "name": "azg_audit_log",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_audit_log_id_seq@identity",
+      "name": "azg_audit_log_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_panel_state@identity",
+      "name": "azg_panel_state",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_permission_grants@identity",
+      "name": "azg_permission_grants",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_permission_grants_id_seq@identity",
+      "name": "azg_permission_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_permissions@identity",
+      "name": "azg_permissions",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_permissions_id_seq@identity",
+      "name": "azg_permissions_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_role_grants@identity",
+      "name": "azg_role_grants",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_role_grants_id_seq@identity",
+      "name": "azg_role_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_storage_state@identity",
+      "name": "azg_storage_state",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "identity",
+      "schema": "identity",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "identity_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_audit_log@school",
+      "name": "azg_audit_log",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_audit_log_id_seq@school",
+      "name": "azg_audit_log_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_panel_state@school",
+      "name": "azg_panel_state",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_permission_grants@school",
+      "name": "azg_permission_grants",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_permission_grants_id_seq@school",
+      "name": "azg_permission_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_permissions@school",
+      "name": "azg_permissions",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_permissions_id_seq@school",
+      "name": "azg_permissions_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_role_grants@school",
+      "name": "azg_role_grants",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_role_grants_id_seq@school",
+      "name": "azg_role_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_storage_state@school",
+      "name": "azg_storage_state",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "school",
+      "schema": "school",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "school_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_audit_log@government",
+      "name": "azg_audit_log",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_audit_log_id_seq@government",
+      "name": "azg_audit_log_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_panel_state@government",
+      "name": "azg_panel_state",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_permission_grants@government",
+      "name": "azg_permission_grants",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_permission_grants_id_seq@government",
+      "name": "azg_permission_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_permissions@government",
+      "name": "azg_permissions",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_permissions_id_seq@government",
+      "name": "azg_permissions_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_role_grants@government",
+      "name": "azg_role_grants",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "sequence:azg_role_grants_id_seq@government",
+      "name": "azg_role_grants_id_seq",
+      "kind": "sequence",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
+    },
+    {
+      "id": "table:azg_storage_state@government",
+      "name": "azg_storage_state",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "government",
+      "schema": "government",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
+      "creator": {
+        "package": "axiomasoft/azguard",
+        "pin": "fb89b1b3 (architecture/manifests/private-packages.json)",
+        "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+        "target_role": "government_migrator"
+      },
+      "ownership_basis": "A3.1: package tables belong to the service that installs the package (per-service copy in its own schema); no shared grant store",
+      "status": "installed_A3.1",
+      "owning_slice": "B2",
+      "verification": [
+        "tools/bin/db verify V1/V5"
+      ]
     }
   ],
   "migrations": [
@@ -29910,11 +30561,11 @@
       "effect": "schema"
     },
     {
-      "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
+      "path": "packages/runtime/database/migrations/0001_01_01_000001_create_cache_table.php",
       "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f",
       "module": "Platform",
-      "service": "platform",
-      "origin": "root",
+      "service": "runtime (every service schema)",
+      "origin": "runtime",
       "load_state": "module_or_root_discovery",
       "creates": [
         "table:cache",
@@ -29929,11 +30580,11 @@
       "effect": "schema"
     },
     {
-      "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
+      "path": "packages/runtime/database/migrations/0001_01_01_000002_create_jobs_table.php",
       "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26",
       "module": "Platform",
-      "service": "platform",
-      "origin": "root",
+      "service": "runtime (every service schema)",
+      "origin": "runtime",
       "load_state": "module_or_root_discovery",
       "creates": [
         "sequence:failed_jobs_id_seq",
@@ -29956,7 +30607,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "published_only_not_loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [
         "sequence:az_guard_context_roles_id_seq",
         "table:az_guard_context_roles"
@@ -29983,7 +30634,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "published_only_not_loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:az_guard_context_roles"
@@ -30008,7 +30659,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [
         "sequence:model_has_scopes_id_seq",
         "sequence:roles_id_seq",
@@ -30038,7 +30689,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_scopes"
@@ -30064,7 +30715,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [
         "sequence:az_direct_grants_id_seq",
         "sequence:az_guard_role_permissions_id_seq",
@@ -30095,7 +30746,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_scopes"
@@ -30119,7 +30770,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_scopes"
@@ -30143,7 +30794,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_roles"
@@ -30172,7 +30823,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_channels"
       ],
@@ -30197,7 +30848,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_members"
       ],
@@ -30222,7 +30873,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_messages"
       ],
@@ -30247,7 +30898,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_reactions"
       ],
@@ -30272,7 +30923,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_attachments"
       ],
@@ -30297,7 +30948,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_pins"
       ],
@@ -30322,7 +30973,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_mentions"
       ],
@@ -30347,7 +30998,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_outbox"
       ],
@@ -30372,7 +31023,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_webhook_endpoints"
       ],
@@ -30397,7 +31048,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [
         "table:chatom_webhook_deliveries"
       ],
@@ -30424,7 +31075,7 @@
       "module": "Messenger",
       "service": "community",
       "origin": "package",
-      "load_state": "loaded_and_publishable",
+      "load_state": "not_installed_pending_C5.2",
       "creates": [],
       "alters": [
         "table:chatom_channels"
@@ -30444,6 +31095,18 @@
       },
       "applied_state": "not_inspected_source_inventory_only",
       "effect": "schema"
+    },
+    {
+      "path": "vendor/axiomasoft/azguard/database/migrations/2026_10_01_000000_create_azguard_storage.php",
+      "module": null,
+      "service": "identity,school,government",
+      "origin": "package",
+      "load_state": "loaded_by_package_provider",
+      "creates": [
+        "table:azg_*"
+      ],
+      "effect": "schema",
+      "applied_state": "applied in A3.1 clean install per consuming schema"
     }
   ],
   "limitations": [
@@ -30453,5 +31116,26 @@
     "Table tokens may occur in comments, payloads or tests; candidate is not proof of executed SQL.",
     "AzGuard context migrations are published only; installed source does not prove applied schema.",
     "K1/K2 are future capabilities; no foreign privileges are implied."
-  ]
+  ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  }
 }

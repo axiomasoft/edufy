@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A3.1",
+  "step": "grok_A3.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -13,7 +13,7 @@
   "slices": {
     "A1": "done",
     "A2": "ready_for_review",
-    "A3": "planned",
+    "A3": "in_progress",
     "A4": "planned",
     "A5": "planned",
     "B1": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A3.1",
+  "next_iteration": "A3.2",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -86,7 +86,10 @@
       "community",
       "public",
       "admin"
-    ]
+    ],
+    "owner_schemas_installed": 14,
+    "cross_schema_foreign_keys": 0,
+    "db_tool": "tools/bin/db (provision/migrate/catalog/verify)"
   },
   "evidence": [
     "grok/cleanup.json"
@@ -201,7 +204,7 @@
     "A2.5": {
       "status": "ready_for_review",
       "base": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
-      "head": null,
+      "head": "f280a3ed207e387ae4cabca19a732de5d724166d",
       "commit_subject": "feat(hybrid): A2.5 isolate product owners, owner install commands, remove legacy root app",
       "result": "grok/results/A2.5.json",
       "boot_result": "grok/results/A2.5-boot.json",
@@ -226,6 +229,16 @@
         "A2.5-6",
         "A2.5-7"
       ]
+    },
+    "A3.1": {
+      "status": "ready_for_review",
+      "base": "f280a3ed207e387ae4cabca19a732de5d724166d",
+      "head": null,
+      "commit_subject": "feat(hybrid): A3.1 owner schemas, per-service migrators, cross-service FKs removed, clean install",
+      "result": "grok/results/A3.1.json",
+      "review_gate": false,
+      "dependency_note": "Depends on A2.5 accepted (01-A.md); A2.5 is ready_for_review — proceeding per the owner-authorised DEVIATION (2026-10-09), A2.5 gate deferred to the wave-A review.",
+      "summary": "14 owner schemas installed on a fresh PG16 by each app as <service>_migrator; catalog 310 relations / 215 FKs all local, 0 cross-schema FKs, 0 verify violations; db-clean-install 28/28 (CI job added); one-service re-migrate leaves other schemas unchanged; isolation 15/15, Boot 15/15"
     }
   },
   "wave_A_review": {
@@ -235,6 +248,7 @@
     "notes": "handoff.md § Wave A notes",
     "a2_5_gate": "deferred to the owner's wave-A review after A5.2 (owner instruction 2026-10-09)",
     "deviation": "DEVIATION authorised by owner (Дмитрий, 2026-10-09): the rule 'A3.1 depends on A2.5 accepted' (01-A.md A3.1) is waived; A3.1+ proceed with A2.5 at ready_for_review; A2.5 gate review happens in the owner's wave-A review after A5.2",
-    "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)"
+    "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)",
+    "a3_1_status": "ready_for_review"
   }
 }

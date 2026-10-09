@@ -165,6 +165,24 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
   service without modules (admin).
 - Decisions: A2.5-1…7 in results/A2.5.json. Next: **A3.1**.
 
+## A3.1 — ready_for_review (2026-10-09)
+
+- Base f280a3ed (A2.5 head, now recorded in status.json). Started with A2.5 at ready_for_review per the owner-authorised DEVIATION.
+- **Owner schemas:** 14 schemas (admin has none; public → `public_portal`). Each app migrates only its own schema as `<service>_migrator`
+  (`tools/bin/db migrate <s>`); search_path from `service.json` db.schema (packages/runtime). Framework tables (cache, jobs, failed_jobs,
+  migrations …) are installed per service schema from packages/runtime (moved from root database/migrations).
+- **tools/bin/db** provision / migrate / catalog / verify (V1 classification vs data-ownership, V2 nothing outside service schemas, V3 no
+  cross-schema FK, V4 every schema, V5 every installable object) / digest / reset (disposable only).
+- **Clean install** (`tools/tests/db-clean-install.sh`, new CI job `db-clean-install`): 28/28 twice on a fresh pgvector PG16 — 310 relations,
+  215 FKs all local (school 134, incl. idt_school_enrollments → org_schools), 0 cross-schema FKs, 0 violations; re-migrating school leaves
+  the other 13 schema digests unchanged; school_migrator cannot read/create in identity or public; 4 injected violations fail verify.
+- Cross-service FKs → owner id columns; K1 trigger removed (pending:B2.2); cross-service side effects removed from migrations
+  (settings → B4.1, notification categories → B5.1, lifecycle → own context). Capabilities: 7 `*.migrations.execute` available.
+- Ledger: 139 pending:A3.1 code links → removed 110 / pending:B2.2 29; 460 cross-service migration data links → removed 339 / pending:B2.2 121.
+- Isolation 15/15, Boot 15/15, runtime 10/10, workspace check/negatives OK, lock-branch-independence 6/6, install-rerun 18/18 (host).
+  FirstAdminCommandTest runs 3/3 in apps/identity; OnboardSchoolCommandTest blocked (no mockery in apps/school require-dev → A4.1).
+- Decisions: A3.1-1…8 in results/A3.1.json. Next: **A3.2** (LOGIN/owner/runtime roles, grants, REVOKE).
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
@@ -203,3 +221,15 @@ Running list of problems, open decisions and attention points:
 - **Authorization fail-closed** now also in school and government (AzGuard 0.6 port pending B2.1) — security relevant (A2.5-6 = A2.4-1).
 - **Root dev/prod compose and Makefile** still describe the removed root app (A2.5-2); root tests/** not runnable until A4.1 (A2.5-3).
 - Legacy deletion was first blocked by Auto-review (approval card interrupted); executed once the owner was present (2026-10-09).
+- **A3.1 additions:** fresh installs no longer get settings catalog entries, marketplace setting seeds or notification module categories
+  (were cross-service side effects of migrations) until B4.1/B5.1 (A3.1-4). ON DELETE CASCADE/SET NULL of the removed cross-service FKs
+  is gone → orphan owner ids possible until owner events (A3.1-5) — data-integrity relevant.
+- **Existing installations** keep all tables in `public`; moving them into owner schemas needs its own data-migration plan (A3.1-7). Dev DB untouched.
+- **SESSION_DRIVER=database** only works in identity now (sessions table there) — other apps need another driver (A3.1-6).
+- `<service>_migrator` roles currently share one password from env (disposable runs only); real role model/secrets in A3.2 (A3.1-8).
+- **A2.5 defect found by the isolation re-run:** identity used `posix_geteuid` without declaring ext-posix (cda shadow) — A2.5 had run
+  isolation before FirstAdminCommand existed. Fixed in A3.1 (ext-posix declared, identity lock updated).
+- `packages/runtime` had to apply the DB_SCHEMA override explicitly: the framework DB config hard-codes search_path `public`, so schema
+  isolation silently did nothing before. Module vendor copies are mirrors — editing modules/ requires re-sync/re-install of apps/*/vendor.
+- EnrollmentWriteGuard exempts its migration by path suffix (fragile). btree_gist lives in `public` as a database-level extension (A3.1-1);
+  pgvector not installed (no owner object, A3.1-2).

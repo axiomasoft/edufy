@@ -92,6 +92,29 @@ final class RuntimeTest extends TestCase
         self::assertFalse($app->bound('events.discovered'));
     }
 
+    public function test_schema_comes_from_service_manifest_and_framework_migrations_follow_it(): void
+    {
+        file_put_contents($this->base.'/service.json', json_encode(['id' => 'public', 'db' => ['schema' => 'public_portal']]));
+        $app = $this->app('public');
+        self::assertSame('public_portal', $app['config']->get('database.connections.pgsql.search_path'));
+        putenv('DB_SCHEMA=override_schema');
+        try {
+            self::assertSame('override_schema', $this->app('public')['config']->get('database.connections.pgsql.search_path'));
+        } finally {
+            putenv('DB_SCHEMA');
+        }
+        $paths = $app->make('migrator')->paths();
+        self::assertCount(1, $paths);
+        self::assertFileExists($paths[0].'/0001_01_01_000001_create_cache_table.php');
+    }
+
+    public function test_service_without_schema_gets_no_migrations(): void
+    {
+        file_put_contents($this->base.'/service.json', json_encode(['id' => 'admin', 'db' => ['schema' => null]]));
+        $app = $this->app('admin');
+        self::assertSame([], $app->make('migrator')->paths());
+    }
+
     public function test_unavailable_action_renders_503_envelope(): void
     {
         $app = $this->app('demo', static function (): void {

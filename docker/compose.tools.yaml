@@ -79,8 +79,10 @@ services:
         read_only: true
         bind: { create_host_path: false }
 
+  # Profile "db" (A3.1): the same disposable PostgreSQL for tools/bin/db (owner schemas) with a per-run project
+  # name (-p edufy-a31-<run>); data on tmpfs, no published ports, removed with `down -v`.
   pgsql:
-    profiles: [baseline]
+    profiles: [baseline, db]
     image: pgvector/pgvector:pg16@sha256:7b822b0aac60967beb1ea5e576b8602c94c300a157d187f385ae3e0da199b90a
     labels: *labels
     environment:

@@ -19,12 +19,12 @@ return new class extends Migration
             $table->date('effective_on')->nullable();
             $table->string('order_type', 30);
             $table->string('subject_summary', 200)->nullable();
-            $table->foreignUuid('signed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('signed_by')->nullable();
             $table->string('signer_position', 100)->nullable();
             $table->string('basis_ref', 200)->nullable();
             $table->boolean('is_external')->default(false);
             $table->string('external_issuer', 200)->nullable();
-            $table->foreignUuid('file_id')->nullable()->constrained(table: 'att_files')->restrictOnDelete();
+            $table->foreignUuid('file_id')->nullable();
             $table->string('signature_ref', 100)->nullable();
             $table->timestampsTz();
             $table->index(['school_id', 'issued_on'], 'idt_enrollment_orders_school_issued_idx');

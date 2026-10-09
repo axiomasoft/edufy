@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create((new GovMinistrySchoolStatsDaily)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('ministry_id')->index()->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
-            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->index();
             $table->date('date');
             $table->decimal('attendance_rate', 5, 4)->nullable();
             $table->decimal('avg_mark', 5, 2)->nullable();

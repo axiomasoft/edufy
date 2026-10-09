@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('jrn_absence_episodes', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->date('starts_on');
             $table->date('ends_on')->nullable();
             $table->string('reason', 20);
@@ -22,8 +22,8 @@ return new class extends Migration
             // FK и реальный файл принадлежат P5; до этого не принимаем фиктивный ID.
             $table->uuid('document_file_id')->nullable();
             $table->string('status', 20)->default('declared');
-            $table->foreignUuid('declared_by')->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('confirmed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('declared_by');
+            $table->foreignUuid('confirmed_by')->nullable();
             $table->timestampTz('confirmed_at')->nullable();
             $table->string('comment', 200)->nullable();
             $table->timestampsTz();
@@ -46,10 +46,10 @@ return new class extends Migration
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('episode_id')->constrained(table: 'jrn_absence_episodes')->restrictOnDelete();
             $table->foreignUuid('class_session_id')->constrained(table: 'jrn_class_sessions')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->jsonb('previous')->nullable();
             $table->boolean('overridden')->default(false);
-            $table->foreignUuid('applied_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('applied_by');
             $table->timestampsTz();
             $table->unique(['episode_id', 'class_session_id']);
             $table->index(['school_id', 'student_id', 'class_session_id'], 'jrn_episode_effects_student_idx');

@@ -78,9 +78,9 @@
       "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
     },
     "notifications.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "notifications",
-      "reason": "A3 schemas/roles, foreign-FK/catalog/lifecycle migration reconstruction pending."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "notifications.queue.delivery": {
       "available": false,

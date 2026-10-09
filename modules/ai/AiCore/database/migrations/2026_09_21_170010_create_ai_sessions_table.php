@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -11,15 +12,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
-            $table->foreignUuid('class_id')->nullable()->constrained(table: 'org_classes')->nullOnDelete();
-            $table->foreignUuid('discipline_id')->nullable()->constrained(table: 'edu_disciplines')->nullOnDelete();
-            $table->foreignUuid('kb_topic_id')->nullable()->constrained(table: 'kb_topics')->nullOnDelete();
-            $table->foreignUuid('cnt_module_id')->nullable()->constrained(table: 'cnt_modules')->nullOnDelete();
+            $table->foreignUuid('student_id');
+            $table->foreignUuid('school_id')->nullable()->index();
+            $table->foreignUuid('class_id')->nullable();
+            $table->foreignUuid('discipline_id')->nullable();
+            $table->foreignUuid('kb_topic_id')->nullable();
+            $table->foreignUuid('cnt_module_id')->nullable();
             $table->string('realtime_media_mode', 20)->nullable();
             $table->string('external_session_id', 120)->nullable();
             $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->nullOnDelete();
@@ -52,7 +53,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

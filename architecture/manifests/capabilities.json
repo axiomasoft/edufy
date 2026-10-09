@@ -651,11 +651,6 @@
       "owner": "notifications",
       "reason": "B5 category execution pending"
     },
-    "academy.migrations.cross_owner_fk": {
-      "available": false,
-      "owner": "academy",
-      "reason": "A3 cross owner schema reconstruction pending"
-    },
     "academy.commerce.entitlement": {
       "available": false,
       "owner": "commerce",
@@ -867,9 +862,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "content.infrastructure.pipeline.agentrunnergateway.moduleIdFromSubject": {
       "available": false,
@@ -1247,9 +1242,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "community.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "community.infrastructure.persistence.classsurfacestorerepository.archive": {
       "available": false,
@@ -1607,9 +1602,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "moderation.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow": {
       "available": false,
@@ -2132,9 +2127,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "commerce.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
       "available": false,
@@ -2282,19 +2277,19 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.ledger.backfillledgerseq.inspect": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.1: owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
     },
     "commerce.application.ledger.backfillledgerseq.apply": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.1: owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
     },
     "commerce.application.ledger.backfillledgerseq.planForAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.1: owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
     },
     "commerce.application.ledger.writecheckpoints.writeForAccount": {
       "available": false,
@@ -3062,9 +3057,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "ai.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask": {
       "available": false,
@@ -3622,9 +3617,9 @@
       "reason": "Closed source audit requires admitted artifact inventory; global shell scanning pending."
     },
     "notifications.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "notifications",
-      "reason": "A3 schemas/roles, foreign-FK/catalog/lifecycle migration reconstruction pending."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "notifications.files": {
       "available": false,
@@ -3692,9 +3687,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "platform.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "platform",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "platform.isolation.source_audit": {
       "available": false,

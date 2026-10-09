@@ -17,16 +17,16 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('site_id')->constrained(table: (new Site)->getTable())->restrictOnDelete();
-            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id');
             $table->string('parent_name');
             $table->string('phone', 20);
             $table->string('email')->nullable();
             $table->smallInteger('child_grade')->nullable();
             $table->text('comment')->nullable();
             $table->string('status', 15)->default(EnrollmentRequestStatus::New->value);
-            $table->foreignUuid('processed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('enrollment_id')->nullable()->constrained(table: 'idt_school_enrollments')->restrictOnDelete();
-            $table->foreignUuid('student_user_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('processed_by')->nullable();
+            $table->foreignUuid('enrollment_id')->nullable();
+            $table->foreignUuid('student_user_id')->nullable();
             $table->timestampsTz();
             $table->index(['school_id', 'status']);
         });

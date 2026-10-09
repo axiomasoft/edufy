@@ -19,9 +19,9 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->constrained(table: (new CntModule)->getTable())->restrictOnDelete();
             $table->foreignUuid('script_id')->constrained(table: (new CntScript)->getTable())->restrictOnDelete();
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable();
             $table->string('status', 15)->default('draft');
-            $table->foreignUuid('approved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('approved_by')->nullable();
             $table->timestampsTz();
             $table->unique(['module_id', 'script_id']);
         });

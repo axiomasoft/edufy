@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Models\CntModule;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,11 +14,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->string('age_rating', 4)->nullable()->after('status');
             $table->text('age_rating_basis')->nullable()->after('age_rating');
-            $table->foreignUuid('age_rated_by')->nullable()->after('age_rating_basis')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('age_rated_by')->nullable()->after('age_rating_basis');
             $table->timestampTz('age_rated_at')->nullable()->after('age_rated_by');
         });
 
@@ -28,7 +29,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
+        OwnerAdmission::require('content.migrations.execute');
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT IF EXISTS cnt_modules_age_rating_basis_nonempty");
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT IF EXISTS cnt_modules_age_rating_domain");
 

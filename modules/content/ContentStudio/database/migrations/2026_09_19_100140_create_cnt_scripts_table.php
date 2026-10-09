@@ -23,8 +23,8 @@ return new class extends Migration
             $table->text('visual_stream');
             $table->text('audio_stream');
             $table->string('status', 15)->default('draft');
-            $table->foreignUuid('approved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
+            $table->foreignUuid('approved_by')->nullable();
+            $table->foreignUuid('ai_task_id')->nullable();
             $table->timestampsTz();
             $table->unique(['module_id', 'version']);
         });

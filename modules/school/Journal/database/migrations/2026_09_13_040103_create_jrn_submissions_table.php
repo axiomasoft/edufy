@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('assignment_id')->constrained(table: 'lsn_assignments')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->smallInteger('attempt')->default(1);
             $table->string('status', 20)->default('assigned');
             $table->timestampTz('submitted_at')->nullable();
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('ai_suggested_value', 10)->nullable();
             $table->float('ai_confidence')->nullable();
             $table->text('teacher_feedback')->nullable();
-            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('reviewed_by')->nullable();
             $table->timestampTz('reviewed_at')->nullable();
             $table->uuid('mark_id')->nullable();
             $table->timestampsTz();

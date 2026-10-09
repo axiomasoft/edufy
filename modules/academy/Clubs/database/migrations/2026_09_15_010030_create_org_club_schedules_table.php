@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSchedule;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,16 +13,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         DB::statement('CREATE EXTENSION IF NOT EXISTS btree_gist');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index();
             $table->smallInteger('weekday');
             $table->time('starts_at');
             $table->time('ends_at');
-            $table->foreignUuid('room_id')->nullable()->constrained(table: 'org_rooms')->nullOnDelete();
+            $table->foreignUuid('room_id')->nullable();
             $table->string('place')->nullable();
             $table->date('valid_from');
             $table->date('valid_to')->nullable();
@@ -38,7 +36,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::dropIfExists($this->table());
     }
 

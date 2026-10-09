@@ -19,12 +19,12 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('chatom_message_ref', 40)->unique();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable();
             $table->string('status', 10);
             $table->string('verdict', 15)->nullable();
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
-            $table->foreignUuid('report_id')->nullable()->constrained(table: 'mod_reports')->restrictOnDelete();
-            $table->foreignUuid('hidden_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable();
+            $table->foreignUuid('report_id')->nullable();
+            $table->foreignUuid('hidden_by')->nullable();
             $table->timestampTz('hidden_at')->nullable();
             $table->timestampsTz();
             $table->index(['school_id', 'status']);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,21 +15,21 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('agent_id')->constrained(table: (new AiAgent)->getTable())->restrictOnDelete();
             $table->string('agent_code', 50);
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index();
             $table->uuid('credit_account_id')->nullable();
-            $table->foreignUuid('initiated_by')->nullable()->constrained(table: 'users')->nullOnDelete();
-            $table->foreignUuid('student_id')->nullable()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('initiated_by')->nullable();
+            $table->foreignUuid('student_id')->nullable();
             $table->string('subject_type', 255)->nullable();
             $table->uuid('subject_id')->nullable();
             $table->string('status', 25)->default(AiTaskStatus::Queued->value);
             $table->text('error')->nullable();
             $table->boolean('confirm_required')->default(false);
-            $table->foreignUuid('confirmed_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('confirmed_by')->nullable();
             $table->timestampTz('confirmed_at')->nullable();
             $table->string('rejected_reason')->nullable();
             $table->string('model', 100)->nullable();
@@ -57,7 +58,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         foreach ([
             'mod_reports' => 'mod_reports_ai_task_id_foreign',
             'msg_moderation_records' => 'msg_moderation_records_ai_task_id_foreign',

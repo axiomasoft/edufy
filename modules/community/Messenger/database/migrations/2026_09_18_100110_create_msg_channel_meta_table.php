@@ -18,12 +18,12 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('chatom_channel_ref', 40)->unique();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable();
             $table->string('kind', 15);
-            $table->foreignUuid('class_id')->nullable()->constrained(table: 'org_classes')->restrictOnDelete();
-            $table->foreignUuid('class_subject_id')->nullable()->constrained(table: 'idt_class_subjects')->restrictOnDelete();
-            $table->foreignUuid('club_id')->nullable()->constrained(table: 'org_clubs')->restrictOnDelete();
-            $table->foreignUuid('provisioned_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('class_id')->nullable();
+            $table->foreignUuid('class_subject_id')->nullable();
+            $table->foreignUuid('club_id')->nullable();
+            $table->foreignUuid('provisioned_by')->nullable();
             $table->timestampsTz();
             $table->index(['school_id', 'kind']);
             $table->index(['class_id']);

@@ -15,10 +15,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->string('source', 30);
-            $table->foreignUuid('created_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('created_by')->nullable();
             $table->foreignUuid('class_id')->nullable()->constrained(table: 'org_classes')->restrictOnDelete();
             $table->foreignUuid('study_group_id')->nullable()->constrained(table: 'org_class_groups')->restrictOnDelete();
-            $table->foreignUuid('student_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id')->nullable();
             $table->foreignUuid('discipline_id')->constrained(table: 'edu_disciplines')->restrictOnDelete();
             $table->foreignUuid('class_session_id')->nullable()->constrained(table: 'jrn_class_sessions')->restrictOnDelete();
             $table->string('title')->nullable();

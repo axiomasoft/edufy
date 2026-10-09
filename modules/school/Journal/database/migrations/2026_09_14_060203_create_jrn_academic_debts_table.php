@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('jrn_academic_debts', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->foreignUuid('class_subject_id')->constrained(table: 'idt_class_subjects')->restrictOnDelete();
             $table->foreignUuid('academic_year_id')->constrained(table: 'org_academic_years')->restrictOnDelete();
             $table->foreignUuid('term_id')->nullable()->constrained(table: 'org_terms')->restrictOnDelete();
@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('resolution', 20)->nullable();
             $table->date('resolved_on')->nullable();
             $table->unsignedSmallInteger('attempts_used')->default(0);
-            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('created_by');
             $table->timestampsTz();
             $table->index(['school_id', 'status'], 'jrn_academic_debts_school_status_idx');
             $table->index(['student_id', 'status'], 'jrn_academic_debts_student_status_idx');

@@ -12,14 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table((new School)->getTable(), function (Blueprint $table): void {
-            $table->foreignUuid('ministry_id')->nullable()->index()->constrained(table: 'org_ministries')->nullOnDelete();
+            $table->foreignUuid('ministry_id')->nullable()->index();
         });
     }
 
     public function down(): void
     {
         Schema::table((new School)->getTable(), function (Blueprint $table): void {
-            $table->dropForeign(['ministry_id']);
             $table->dropColumn('ministry_id');
         });
     }

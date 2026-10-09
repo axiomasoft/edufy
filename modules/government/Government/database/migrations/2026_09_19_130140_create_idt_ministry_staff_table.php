@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create((new MinistryStaff)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->index()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->index();
             $table->foreignUuid('ministry_id')->index()->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
             $table->string('position', 100)->nullable();
             $table->date('appointed_at')->nullable();

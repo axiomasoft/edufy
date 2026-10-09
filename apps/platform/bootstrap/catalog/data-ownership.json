@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target; no database deployment evidence",
+  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
   "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
   "discovery": {
     "module_migrations": 207,
@@ -916,74 +916,13 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
-      "id": "extension:btree_gist",
-      "name": "btree_gist",
-      "kind": "extension",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
-      },
-      "source": {
-        "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
-        "line": 18,
-        "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08"
-      },
-      "creation_sources": [
-        {
-          "path": "Modules/Clubs/database/migrations/2026_09_15_010030_create_org_club_schedules_table.php",
-          "line": 18,
-          "sha256": "9d71c2c9d017c6febfa09933897d80614e8ea4f1b8b66d26ede9f115d9c70e08"
-        },
-        {
-          "path": "Modules/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php",
-          "line": 13,
-          "sha256": "9fb8aa26206e4df477c0f97dd6e3931af404da97bc3abd20e5e160ad22d2b428"
-        },
-        {
-          "path": "Modules/Government/database/migrations/2026_09_19_130130_create_org_school_ministry_history_table.php",
-          "line": 18,
-          "sha256": "8f2a77bbc222a43e5327e169c51cb197c99c34d32c434a50b89c640bf22f26d8"
-        },
-        {
-          "path": "Modules/SchoolOrg/database/migrations/2026_09_13_020070_create_org_terms_table.php",
-          "line": 17,
-          "sha256": "d412fa8ba8ba4f57882e818784a764be26bd17d8085347bdfe4b29c134646b97"
-        },
-        {
-          "path": "Modules/SchoolOrg/database/migrations/2026_09_15_100000_add_class_group_membership_history.php",
-          "line": 19,
-          "sha256": "68f79d50ee148ea93d44c0e69fb9e66a1effab9bac35445d924df9642fff26fd"
-        },
-        {
-          "path": "Modules/Timetable/database/migrations/2026_09_13_030060_create_sch_timetable_entries_table.php",
-          "line": 22,
-          "sha256": "cba43e451c8ea77685dca144b543b36a4abbf80729c2e29a8a962a3cb2ce4a96"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "namespace_policy": "A3 deploy-time extension namespace decision; no runtime CREATE or extension ownership",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
       "id": "partition_family:audit_log_y{YEAR}_m{MONTH}",
       "name": "audit_log_y{YEAR}_m{MONTH}",
       "kind": "partition_family",
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1008,10 +947,14 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "status": "installed_A3.1",
       "parent_object": "table:audit_log",
       "name_pattern": "^audit_log_y[0-9]{4}_m[0-9]{2}$",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "audit_log_y2026_m10",
+        "audit_log_y2026_m11"
+      ]
     },
     {
       "id": "sequence:audit_log_id_seq",
@@ -1020,7 +963,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1045,7 +988,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:audit_log",
       "derivation": "PostgreSQL identity column implicit sequence; A3 verifies catalog name",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1057,7 +1000,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1083,7 +1026,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:az_direct_grants",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1095,7 +1038,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1121,7 +1064,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:az_guard_context_roles",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1133,7 +1076,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1159,7 +1102,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:az_guard_role_permissions",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1171,7 +1114,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1196,7 +1139,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:failed_jobs",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1208,7 +1151,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1233,7 +1176,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:jobs",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1245,7 +1188,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1270,7 +1213,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:migrations",
       "derivation": "Laravel increments(id), PostgreSQL inferred name; A3 catalog verification",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1282,7 +1225,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1308,7 +1251,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:model_has_scopes",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1320,7 +1263,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1345,7 +1288,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "parent_object": "table:retention_partition_steps",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1357,7 +1300,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1383,7 +1326,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "superseded_package_version_not_installed",
       "parent_object": "table:roles",
       "derivation": "PostgreSQL implicit identity/serial name; verify actual name in A3 catalog",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -1395,7 +1338,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1420,7 +1363,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1430,7 +1373,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -1467,7 +1410,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -1634,7 +1577,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1667,7 +1610,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -1717,7 +1660,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1755,7 +1698,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -1805,7 +1748,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -1838,7 +1781,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -1882,419 +1825,13 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
-      "id": "table:cache",
-      "name": "cache",
-      "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
-      },
-      "source": {
-        "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
-        "line": 13,
-        "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f"
-      },
-      "creation_sources": [
-        {
-          "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
-          "line": 13,
-          "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "technical_carrier": true,
-      "target_instances": [
-        {
-          "service": "school",
-          "schema": "school",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "school_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "government",
-          "schema": "government",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "content",
-          "schema": "content",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "content_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "community",
-          "schema": "community",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "community_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "moderation",
-          "schema": "moderation",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "moderation_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "commerce",
-          "schema": "commerce",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "commerce_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "ai",
-          "schema": "ai",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "ai_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "identity",
-          "schema": "identity",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "identity_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "files",
-          "schema": "files",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "files_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "notifications",
-          "schema": "notifications",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "notifications_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "public",
-          "schema": "public_portal",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "public_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "platform",
-          "schema": "platform",
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "platform_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "admin",
-          "schema": null,
-          "object": "cache",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "admin_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        }
-      ],
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:cache_locks",
-      "name": "cache_locks",
-      "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
-      },
-      "source": {
-        "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
-        "line": 19,
-        "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f"
-      },
-      "creation_sources": [
-        {
-          "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
-          "line": 19,
-          "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "technical_carrier": true,
-      "target_instances": [
-        {
-          "service": "school",
-          "schema": "school",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "school_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "government",
-          "schema": "government",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "content",
-          "schema": "content",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "content_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "community",
-          "schema": "community",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "community_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "moderation",
-          "schema": "moderation",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "moderation_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "commerce",
-          "schema": "commerce",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "commerce_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "ai",
-          "schema": "ai",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "ai_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "identity",
-          "schema": "identity",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "identity_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "files",
-          "schema": "files",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "files_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "notifications",
-          "schema": "notifications",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "notifications_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "public",
-          "schema": "public_portal",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "public_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "platform",
-          "schema": "platform",
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "platform_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "admin",
-          "schema": null,
-          "object": "cache_locks",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "admin_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        }
-      ],
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
       "id": "table:domain_event_inbox",
       "name": "domain_event_inbox",
       "kind": "table",
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2326,7 +1863,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -2493,7 +2030,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2534,7 +2071,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -2701,7 +2238,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -2738,786 +2275,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:failed_jobs",
-      "name": "failed_jobs",
-      "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
-      },
-      "source": {
-        "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-        "line": 36,
-        "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
-      },
-      "creation_sources": [
-        {
-          "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-          "line": 36,
-          "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "technical_carrier": true,
-      "target_instances": [
-        {
-          "service": "school",
-          "schema": "school",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "school_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "government",
-          "schema": "government",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "content",
-          "schema": "content",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "content_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "community",
-          "schema": "community",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "community_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "moderation",
-          "schema": "moderation",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "moderation_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "commerce",
-          "schema": "commerce",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "commerce_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "ai",
-          "schema": "ai",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "ai_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "identity",
-          "schema": "identity",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "identity_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "files",
-          "schema": "files",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "files_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "notifications",
-          "schema": "notifications",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "notifications_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "public",
-          "schema": "public_portal",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "public_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "platform",
-          "schema": "platform",
-          "object": "failed_jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "platform_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        }
-      ],
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:job_batches",
-      "name": "job_batches",
-      "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
-      },
-      "source": {
-        "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-        "line": 23,
-        "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
-      },
-      "creation_sources": [
-        {
-          "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-          "line": 23,
-          "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "technical_carrier": true,
-      "target_instances": [
-        {
-          "service": "school",
-          "schema": "school",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "school_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "government",
-          "schema": "government",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "content",
-          "schema": "content",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "content_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "community",
-          "schema": "community",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "community_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "moderation",
-          "schema": "moderation",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "moderation_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "commerce",
-          "schema": "commerce",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "commerce_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "ai",
-          "schema": "ai",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "ai_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "identity",
-          "schema": "identity",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "identity_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "files",
-          "schema": "files",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "files_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "notifications",
-          "schema": "notifications",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "notifications_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "public",
-          "schema": "public_portal",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "public_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "platform",
-          "schema": "platform",
-          "object": "job_batches",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "platform_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        }
-      ],
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:jobs",
-      "name": "jobs",
-      "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
-      },
-      "source": {
-        "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-        "line": 13,
-        "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
-      },
-      "creation_sources": [
-        {
-          "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-          "line": 13,
-          "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "technical_carrier": true,
-      "target_instances": [
-        {
-          "service": "school",
-          "schema": "school",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "school_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "government",
-          "schema": "government",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "content",
-          "schema": "content",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "content_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "community",
-          "schema": "community",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "community_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "moderation",
-          "schema": "moderation",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "moderation_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "commerce",
-          "schema": "commerce",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "commerce_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "ai",
-          "schema": "ai",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "ai_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "identity",
-          "schema": "identity",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "identity_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "files",
-          "schema": "files",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "files_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "notifications",
-          "schema": "notifications",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "notifications_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "public",
-          "schema": "public_portal",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "public_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "platform",
-          "schema": "platform",
-          "object": "jobs",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "platform_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        }
-      ],
-      "availability": "source-declared object; existence/applied migration state not queried"
-    },
-    {
-      "id": "table:migrations",
-      "name": "migrations",
-      "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
-      "creator": {
-        "framework": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
-        "target_role": "each service migrator, never runtime"
-      },
-      "source": {
-        "path": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
-        "line": 162,
-        "sha256": "990bcb6511427df50de4a8de8cdddd70bb5d46c0d2a2ae082df950671197300f"
-      },
-      "creation_sources": [
-        {
-          "path": "vendor/laravel/framework/src/Illuminate/Database/Migrations/DatabaseMigrationRepository.php",
-          "line": 162,
-          "sha256": "990bcb6511427df50de4a8de8cdddd70bb5d46c0d2a2ae082df950671197300f"
-        }
-      ],
-      "altering_migrations": [],
-      "models": [],
-      "ownership_basis": "Laravel migration repository; service-specific deployment ledger",
-      "owning_slice": "A3",
-      "verification": [
-        "owner fresh-install",
-        "real LOGIN CRUD/foreign denial"
-      ],
-      "status": "attributed_target_not_installed",
-      "technical_carrier": true,
-      "target_instances": [
-        {
-          "service": "school",
-          "schema": "school",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "school_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "government",
-          "schema": "government",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "government_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "academy",
-          "schema": "academy",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "academy_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "learning",
-          "schema": "learning",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "learning_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "content",
-          "schema": "content",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "content_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "community",
-          "schema": "community",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "community_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "moderation",
-          "schema": "moderation",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "moderation_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "commerce",
-          "schema": "commerce",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "commerce_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "ai",
-          "schema": "ai",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "ai_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "identity",
-          "schema": "identity",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "identity_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "files",
-          "schema": "files",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "files_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "notifications",
-          "schema": "notifications",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "notifications_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "public",
-          "schema": "public_portal",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "public_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "platform",
-          "schema": "platform",
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "platform_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        },
-        {
-          "service": "admin",
-          "schema": null,
-          "object": "migrations",
-          "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
-          "creator_role": "admin_migrator",
-          "state": "planned_A3",
-          "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
-        }
-      ],
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -3527,7 +2285,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -3558,7 +2316,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -3608,7 +2366,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -3654,7 +2412,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -3704,7 +2462,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -3741,7 +2499,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -3751,7 +2509,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": null,
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "not installed: AzGuard 0.5 storage replaced by AzGuard 0.6 (fb89b1b3) azg_* tables per consuming service",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator",
@@ -3784,7 +2542,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "legacy_mixed_product_grants",
+      "status": "superseded_package_version_not_installed",
       "schema_assignment": "target_instances; no universal grant schema",
       "grant_semantics": {
         "school": "SchoolOrg/Contingent local membership and protected-object owner",
@@ -3834,7 +2592,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -3875,7 +2633,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -3885,7 +2643,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -3922,7 +2680,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -3932,7 +2690,7 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "Platform",
         "target_role": "platform_migrator"
@@ -3977,7 +2735,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -4422,53 +3180,12 @@
       "effect": "data_registration_or_seed"
     },
     {
-      "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
-      "sha256": "847092fe94c08a194e24c17b972d9cdb8851b942ec0eb8f9556855096c33995f",
-      "module": "Platform",
-      "service": "platform",
-      "origin": "root",
-      "load_state": "module_or_root_discovery",
-      "creates": [
-        "table:cache",
-        "table:cache_locks"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "up"
-      ],
-      "effect": "schema"
-    },
-    {
-      "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
-      "sha256": "380306a16b5b76f1e16da6d3f4b26a042ac2fb4fbc0c68fcd21cf1b6ccbb8f26",
-      "module": "Platform",
-      "service": "platform",
-      "origin": "root",
-      "load_state": "module_or_root_discovery",
-      "creates": [
-        "sequence:failed_jobs_id_seq",
-        "sequence:jobs_id_seq",
-        "table:failed_jobs",
-        "table:job_batches",
-        "table:jobs"
-      ],
-      "alters": [],
-      "references": [],
-      "candidates": [],
-      "up_reachable_methods": [
-        "up"
-      ],
-      "effect": "schema"
-    },
-    {
       "path": "vendor/axioma-studio/azguard-context/database/migrations/2026_01_01_000010_create_az_guard_context_roles_table.php",
       "sha256": "f187fdddb1168cf3b62fd34746d12a72b513d5eb6b00b3fd7db3c7f899a47a5d",
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "published_only_not_loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [
         "sequence:az_guard_context_roles_id_seq",
         "table:az_guard_context_roles"
@@ -4495,7 +3212,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "published_only_not_loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:az_guard_context_roles"
@@ -4520,7 +3237,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [
         "sequence:model_has_scopes_id_seq",
         "sequence:roles_id_seq",
@@ -4550,7 +3267,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_scopes"
@@ -4576,7 +3293,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [
         "sequence:az_direct_grants_id_seq",
         "sequence:az_guard_role_permissions_id_seq",
@@ -4607,7 +3324,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_scopes"
@@ -4631,7 +3348,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_scopes"
@@ -4655,7 +3372,7 @@
       "module": "Platform",
       "service": "platform",
       "origin": "package",
-      "load_state": "loaded",
+      "load_state": "not_installed_superseded_by_azguard_0.6",
       "creates": [],
       "alters": [
         "table:model_has_roles"
@@ -4687,5 +3404,26 @@
     "AzGuard context migrations are published only; installed source does not prove applied schema.",
     "K1/K2 are future capabilities; no foreign privileges are implied."
   ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service platform)"
 }

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use ContentStudio\Application\Ports\Platform\SettingsCatalogSync;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\Schema;
@@ -16,8 +15,8 @@ return new class extends Migration
             return;
         }
 
-        // Scope levels are seeded by their owner (platform); content only asks for a catalog sync.
-        app(SettingsCatalogSync::class)->synchronize();
+        // A3.1 (ADR-006): an owner migration changes only its own schema. Publishing this service's setting
+        // definitions into the platform settings catalog is the settings protocol (pending:B4.1), not a migration step.
     }
 
     public function down(): void

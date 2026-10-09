@@ -123,19 +123,19 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.ledger.backfillledgerseq.apply": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.1: owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
     },
     "commerce.application.ledger.backfillledgerseq.inspect": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.1: owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
     },
     "commerce.application.ledger.backfillledgerseq.planForAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "A3.1: owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
     },
     "commerce.application.ledger.creditledgerservice.inTransaction": {
       "available": false,
@@ -953,9 +953,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.migrations.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A3 owner schema and role reconstruction pending; migration execution unavailable."
+      "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "commerce.package.tariffler": {
       "available": false,

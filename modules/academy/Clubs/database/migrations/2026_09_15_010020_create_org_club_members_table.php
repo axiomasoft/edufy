@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Clubs\Domain\Enums\ClubMemberStatus;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
-use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -15,17 +14,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('club_id')->index()->constrained(table: (new Club)->getTable())->restrictOnDelete();
-            $table->foreignUuid('student_id')->index()->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('student_id')->index();
+            $table->foreignUuid('school_id')->nullable()->index();
             $table->string('status', 15)->default('pending');
             $table->timestampTz('joined_at')->nullable();
             $table->timestampTz('left_at')->nullable();
-            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('parent_approved_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('created_by');
+            $table->foreignUuid('parent_approved_by')->nullable();
             $table->timestampTz('parent_approved_at')->nullable();
             $table->string('reason', 200)->nullable();
             $table->timestampsTz();
@@ -39,7 +37,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        AcademyAdmission::require('academy.migrations.cross_owner_fk');
         Schema::dropIfExists($this->table());
     }
 

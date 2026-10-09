@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('kb_entry_id')->constrained(table: (new KbEntry)->getTable())->restrictOnDelete();
-            $table->foreignUuid('discipline_id')->nullable()->constrained(table: 'edu_disciplines')->restrictOnDelete();
+            $table->foreignUuid('discipline_id')->nullable();
             $table->string('title', 255);
             $table->foreignUuid('style_profile_id')->constrained(table: (new CntStyleProfile)->getTable())->restrictOnDelete();
             $table->string('status', 20)->default('draft');

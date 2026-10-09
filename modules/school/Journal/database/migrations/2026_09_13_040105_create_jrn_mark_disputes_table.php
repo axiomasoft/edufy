@@ -15,10 +15,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
             $table->foreignUuid('mark_id')->constrained(table: 'jrn_marks')->restrictOnDelete();
-            $table->foreignUuid('raised_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('raised_by');
             $table->text('reason');
             $table->string('status', 15)->default('open');
-            $table->foreignUuid('resolved_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('resolved_by')->nullable();
             $table->text('resolution')->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->timestampsTz();

@@ -17,13 +17,15 @@ final class RuntimeServiceProvider extends ServiceProvider
 {
     /**
      * Service-prefixed defaults: config key => [env override, default with {id}].
-     * Applied only when the env variable is not set; service config/ still wins via env.
+     * The env variable, when set, wins; otherwise the service default is applied.
      */
     public const DEFAULTS = [
         'app.name' => ['APP_NAME', '{id}'],
         'cache.prefix' => ['CACHE_PREFIX', '{id}_cache_'],
         'database.redis.options.prefix' => ['REDIS_PREFIX', '{id}_redis_'],
-        'database.connections.pgsql.search_path' => ['DB_SCHEMA', '{id}'],
+        // A3.1: the service's own PostgreSQL schema (service.json db.schema, e.g. public -> public_portal); the
+        // migrations table and the framework tables (cache, jobs, ...) live there too.
+        'database.connections.pgsql.search_path' => ['DB_SCHEMA', '{schema}'],
         'session.cookie' => ['SESSION_COOKIE', '{id}_session'],
         'queue.connections.database.queue' => ['DB_QUEUE', '{id}'],
         'queue.connections.redis.queue' => ['REDIS_QUEUE', '{id}'],
@@ -33,19 +35,41 @@ final class RuntimeServiceProvider extends ServiceProvider
     {
         $id = $this->app->make(ServiceIdentity::class)->id;
         $config = $this->app['config'];
+        $schema = $this->schema($id);
         foreach (self::DEFAULTS as $key => [$env, $value]) {
             $override = getenv($env);
-            if ($override === false || $override === '') {
-                $config->set($key, str_replace('{id}', $id, $value));
-            }
+            // The env override is applied explicitly: not every key is read from env by the framework config
+            // (database.connections.pgsql.search_path is hard-coded to 'public' there).
+            $config->set($key, $override === false || $override === '' ? str_replace(['{id}', '{schema}'], [$id, $schema ?? $id], $value) : $override);
         }
         if (! $this->app->bound(PrincipalResolver::class)) {
             $this->app->singleton(PrincipalResolver::class, UnavailablePrincipalResolver::class);
         }
     }
 
+    /**
+     * Schema of the service from service.json (db.schema); null for a service without a schema (admin BFF).
+     * Without service.json (package tests) the service id is used.
+     */
+    private function schema(string $id): ?string
+    {
+        $file = $this->app->basePath('service.json');
+        if (! is_file($file)) {
+            return $id;
+        }
+        $manifest = json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
+        $schema = is_array($manifest) && is_array($manifest['db'] ?? null) ? ($manifest['db']['schema'] ?? null) : $id;
+
+        return is_string($schema) && $schema !== '' ? $schema : null;
+    }
+
     public function boot(): void
     {
+        // A3.1: framework tables (cache, cache_locks, jobs, job_batches, failed_jobs) in every service schema;
+        // a service without a schema (admin) gets no migrations at all.
+        if ($this->schema($this->app->make(ServiceIdentity::class)->id) !== null) {
+            $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+        }
         Auth::extend('principal', fn ($app): PrincipalGuard => new PrincipalGuard($app->make(PrincipalResolver::class)));
         if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
             // A2.5: services are built without withRouting(), so no RouteServiceProvider loads the compiled cache

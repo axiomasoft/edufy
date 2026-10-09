@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Enums\CrisisReviewVerdict;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,10 +15,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
+            $table->foreignUuid('student_id');
             $table->timestampTz('detected_at')->useCurrent();
             $table->string('trigger_source', 30);
             $table->string('category', 50);
@@ -25,7 +26,7 @@ return new class extends Migration
             $table->text('transcript_fragment')->nullable();
             $table->string('action_taken', 50);
             $table->timestampTz('parent_notified_at')->nullable();
-            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('reviewed_by')->nullable();
             $table->timestampTz('reviewed_at')->nullable();
             $table->string('review_verdict', 30)->nullable();
             $table->text('notes')->nullable();
@@ -51,7 +52,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

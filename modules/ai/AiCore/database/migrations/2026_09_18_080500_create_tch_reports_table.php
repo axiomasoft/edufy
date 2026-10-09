@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Enums\TchReportStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\TchReport;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +15,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('author_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('school_id');
+            $table->foreignUuid('author_id');
             $table->string('kind', 20);
-            $table->foreignUuid('class_id')->nullable()->constrained(table: 'org_classes')->nullOnDelete();
-            $table->foreignUuid('class_subject_id')->nullable()->constrained(table: 'idt_class_subjects')->nullOnDelete();
+            $table->foreignUuid('class_id')->nullable();
+            $table->foreignUuid('class_subject_id')->nullable();
             $table->date('period_from')->nullable();
             $table->date('period_to')->nullable();
             $table->string('source', 10)->default('manual');
@@ -41,7 +42,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

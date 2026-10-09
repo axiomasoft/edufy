@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Models\AiTaskSlot;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -12,14 +13,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('task_id')->primary();
             $table->string('agent_code', 50);
             $table->string('subject_type', 255)->nullable();
             $table->uuid('subject_id')->nullable();
             $table->uuid('credit_account_id')->nullable();
-            $table->foreignUuid('initiated_by')->nullable()->constrained(table: 'users')->nullOnDelete();
+            $table->foreignUuid('initiated_by')->nullable();
             $table->decimal('estimate', total: 12, places: 4);
             $table->timestampTz('started_at');
             $table->string('contour', 12)->nullable();
@@ -36,7 +37,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

@@ -9,19 +9,20 @@ use Illuminate\Support\Facades\Schema;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('listing_id')->constrained(table: (new MktListing)->getTable())->restrictOnDelete();
-            $table->foreignUuid('submitted_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('submitted_by');
             $table->string('status', 20)->default(MktSubmissionStatus::Submitted->value);
-            $table->foreignUuid('ai_task_id')->nullable()->constrained(table: 'ai_tasks')->restrictOnDelete();
-            $table->foreignUuid('reviewed_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('ai_task_id')->nullable();
+            $table->foreignUuid('reviewed_by')->nullable();
             $table->text('review_notes')->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->string('prescreen_verdict', 20)->nullable();
@@ -37,7 +38,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

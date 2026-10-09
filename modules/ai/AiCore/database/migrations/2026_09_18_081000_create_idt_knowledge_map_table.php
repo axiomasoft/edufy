@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Models\KnowledgeMapEntry;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -12,11 +13,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->cascadeOnDelete();
-            $table->foreignUuid('discipline_id')->constrained(table: 'edu_disciplines')->cascadeOnDelete();
+            $table->foreignUuid('student_id');
+            $table->foreignUuid('discipline_id');
             $table->string('topic', 100);
             $table->string('subtopic', 100)->nullable();
             $table->float('mastery')->default(0);
@@ -36,7 +37,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

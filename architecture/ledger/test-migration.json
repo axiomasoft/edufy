@@ -6615,5 +6615,38 @@
       "kept_root_tests": "tests/** stays as the source of cross_cutting entries (pending:A4.1); not runnable (root harness gone, already unbootable since P0)",
       "scripts_hybrid_tests": "scripts/hybrid/test-* were legacy-tooling self-tests of the retired mechanism (01-A.md P0 step 6: not repaired) — removed with it"
     }
+  },
+  "a3_1": {
+    "iteration": "A3.1",
+    "new_or_changed": [
+      {
+        "file": "modules/identity/Identity/tests/Feature/Installation/FirstAdminCommandTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "pending:A4.1",
+        "note": "A3.1: runs in apps/identity context on a guarded disposable PostgreSQL (identity schema migrated by its own migrations): 3 passed, 14 assertions, 3 warnings (apps/identity/.env absent -> phpdotenv read warning, not a test failure). Blocking per-service CI test job is A4.1."
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Installation/OnboardSchoolCommandTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "pending:A4.1",
+        "note": "A3.1: school migrations now execute, but the test errors with Class \"Mockery\" not found: mockery/mockery is not in apps/school require-dev (app test layout = A4.1). Not counted as passing."
+      },
+      {
+        "file": "tools/tests/db-clean-install.sh",
+        "kind": "test",
+        "service": null,
+        "status": "moved",
+        "note": "new in A3.1 (system-level clean install: provision, migrate each service as <service>_migrator, catalog vs data-ownership, 0 cross-schema FKs, school-local FKs, one-service re-migrate leaves other schemas unchanged, migrator isolation, injected negatives). CI job db-clean-install in .github/workflows/tests.yml. Replaces the CleanInstall/owner-artifact DB coverage of the root harness."
+      },
+      {
+        "file": "packages/runtime/tests/RuntimeTest.php",
+        "kind": "test",
+        "service": null,
+        "status": "moved",
+        "note": "A3.1: +2 tests (schema from service.json, DB_SCHEMA override, framework migrations only for services with a schema); 10 tests OK."
+      }
+    ]
   }
 }

@@ -13,9 +13,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table((new School)->getTable(), function (Blueprint $table): void {
-            $table->foreignUuid('country_id')->nullable()->index()->constrained(table: 'org_countries')->restrictOnDelete();
+            $table->foreignUuid('country_id')->nullable()->index();
             $table->uuid('region_id')->nullable()->index();
-            $table->foreign(['region_id', 'country_id'])->references(['id', 'country_id'])->on('org_regions')->restrictOnDelete();
+            // A3.1: no cross-service FK to government.org_regions (owner ID only, ADR-006)
         });
         DB::statement('ALTER TABLE org_schools ADD CONSTRAINT org_school_territory CHECK (region_id IS NULL OR country_id IS NOT NULL)');
     }
@@ -24,8 +24,6 @@ return new class extends Migration
     {
         DB::statement('ALTER TABLE org_schools DROP CONSTRAINT org_school_territory');
         Schema::table((new School)->getTable(), function (Blueprint $table): void {
-            $table->dropForeign(['region_id', 'country_id']);
-            $table->dropForeign(['country_id']);
             $table->dropColumn(['region_id', 'country_id']);
         });
     }

@@ -8,21 +8,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('user_id')->unique()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('user_id')->unique();
             $table->string('status', 20)->default(MktAuthorStatus::Draft->value);
             $table->string('display_name');
             $table->text('bio')->nullable();
             $table->jsonb('subjects')->nullable();
             $table->jsonb('verification')->nullable();
-            $table->foreignUuid('verified_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('verified_by')->nullable();
             $table->timestampTz('verified_at')->nullable();
             $table->jsonb('payout_details')->nullable();
             $table->timestampsTz();
@@ -34,7 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
+        OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

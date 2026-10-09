@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->string('topic_key', 120)->unique();
             $table->string('title', 255);
-            $table->foreignUuid('discipline_id')->nullable()->constrained(table: 'edu_disciplines')->nullOnDelete();
+            $table->foreignUuid('discipline_id')->nullable();
             $table->text('description')->nullable();
             $table->smallInteger('default_age_min')->nullable();
             $table->smallInteger('default_age_max')->nullable();

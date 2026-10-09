@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         $table = (new AiCrossBorderRecipient)->getTable();
 
         Schema::create($table, function (Blueprint $table): void {
@@ -29,7 +30,7 @@ return new class extends Migration
             $table->string('dpa_reference', 200)->nullable();
             $table->date('dpa_signed_at')->nullable();
             $table->boolean('prohibits_model_training');
-            $table->foreignUuid('recorded_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('recorded_by');
             $table->timestamps();
         });
 
@@ -40,7 +41,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
+        OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists((new AiCrossBorderRecipient)->getTable());
     }
 };

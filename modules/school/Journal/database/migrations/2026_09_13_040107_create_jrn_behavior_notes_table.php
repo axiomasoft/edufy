@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('jrn_behavior_notes', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->foreignUuid('class_session_id')->nullable()->constrained(table: 'jrn_class_sessions')->restrictOnDelete();
-            $table->foreignUuid('author_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('author_id');
             $table->string('kind', 15);
             $table->string('severity', 10)->nullable();
             $table->text('text');

@@ -14,8 +14,8 @@ return new class extends Migration
     {
         Schema::create((new File)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('uploaded_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('school_id')->nullable();
+            $table->foreignUuid('uploaded_by');
             $table->string('attachable_type')->nullable();
             $table->uuid('attachable_id')->nullable();
             $table->string('disk', 30);

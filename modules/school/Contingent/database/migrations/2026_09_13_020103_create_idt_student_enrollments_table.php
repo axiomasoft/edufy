@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('left_reason', 30)->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestampsTz();
-            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->foreign('class_id')->references('id')->on('org_classes')->restrictOnDelete();
             $table->foreign('school_id')->references('id')->on('org_schools')->restrictOnDelete();
         });

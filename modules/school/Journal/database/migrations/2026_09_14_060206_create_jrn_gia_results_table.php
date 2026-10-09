@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('jrn_gia_results', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->foreignUuid('admission_id')->constrained(table: 'jrn_gia_admissions')->restrictOnDelete();
             $table->foreignUuid('discipline_id')->constrained(table: 'edu_disciplines')->restrictOnDelete();
             $table->string('exam_form', 10);

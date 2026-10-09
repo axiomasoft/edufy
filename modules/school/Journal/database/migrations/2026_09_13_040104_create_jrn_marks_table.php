@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('jrn_marks', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->constrained(table: 'org_schools')->restrictOnDelete();
-            $table->foreignUuid('student_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('student_id');
             $table->foreignUuid('class_subject_id')->constrained(table: 'idt_class_subjects')->restrictOnDelete();
             $table->foreignUuid('class_session_id')->nullable()->constrained(table: 'jrn_class_sessions')->restrictOnDelete();
             $table->foreignUuid('assignment_id')->nullable()->constrained(table: 'lsn_assignments')->restrictOnDelete();
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->foreignUuid('category_id')->nullable()->constrained(table: 'jrn_grade_categories')->restrictOnDelete();
             $table->decimal('weight', total: 5, places: 2)->default(1);
             $table->string('comment')->nullable();
-            $table->foreignUuid('graded_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('graded_by');
             $table->string('source', 12)->default('manual');
             $table->uuid('ai_task_id')->nullable();
             $table->uuid('corrects_mark_id')->nullable();

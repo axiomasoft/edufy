@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->unique()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->unique();
             $table->string('slug', 60)->unique();
             $table->string('custom_domain')->nullable()->unique();
             $table->string('title');

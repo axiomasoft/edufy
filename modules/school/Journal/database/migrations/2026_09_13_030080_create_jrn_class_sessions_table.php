@@ -22,8 +22,8 @@ return new class extends Migration
             $table->date('date');
             $table->foreignUuid('period_id')->nullable()->constrained(table: 'sch_periods')->restrictOnDelete();
             $table->string('topic')->nullable();
-            $table->foreignUuid('conducted_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
-            $table->foreignUuid('planned_teacher_id')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('conducted_by')->nullable();
+            $table->foreignUuid('planned_teacher_id')->nullable();
             $table->foreignUuid('room_id')->nullable()->constrained(table: 'org_rooms')->restrictOnDelete();
             $table->string('status', 20)->default('planned');
             $table->string('delivery_mode', 10)->default('onsite');

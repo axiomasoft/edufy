@@ -29,7 +29,7 @@ return new class extends Migration
             $table->index(['student_id', 'type', 'scope_type', 'scope_id', 'granted_at', 'id']);
             $table->foreign('parent_id')->references('id')->on('users')->restrictOnDelete();
             $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
-            $table->foreign('school_id')->references('id')->on('org_schools')->nullOnDelete();
+            // A3.1: no cross-service FK to school.org_schools (owner ID only, ADR-006)
         });
         DB::statement('ALTER TABLE idt_consents ADD CONSTRAINT idt_consents_scope_sync CHECK ((scope_type IS NULL) = (scope_id IS NULL))');
     }

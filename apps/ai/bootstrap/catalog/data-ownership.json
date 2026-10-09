@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "authority": "A1 static ownership target; no database deployment evidence",
+  "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
   "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
   "discovery": {
     "module_migrations": 207,
@@ -779,7 +779,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -804,7 +804,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -814,7 +814,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -839,10 +839,13 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "dynamic_family_actual_names_require_A3_catalog",
+      "status": "installed_A3.1",
       "parent_object": "table:ai_task_payloads",
       "name_pattern": "^ai_task_payloads_y[0-9]{4}_w[0-9]{2}$",
-      "availability": "source-declared object; existence/applied migration state not queried"
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "installed_partitions": [
+        "ai_task_payloads_y2026_w41"
+      ]
     },
     {
       "id": "table:ai_agents",
@@ -851,7 +854,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -888,7 +891,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -898,7 +901,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -939,7 +942,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -949,7 +952,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -986,7 +989,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -996,7 +999,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1033,7 +1036,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1043,7 +1046,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1084,7 +1087,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1094,7 +1097,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1131,7 +1134,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1141,7 +1144,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1173,7 +1176,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1183,7 +1186,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1224,7 +1227,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1234,7 +1237,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1275,7 +1278,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1285,7 +1288,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1322,7 +1325,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1332,7 +1335,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1364,7 +1367,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1374,7 +1377,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1419,7 +1422,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1429,7 +1432,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1461,7 +1464,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1471,7 +1474,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1516,7 +1519,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -1526,7 +1529,7 @@
       "owner_module": "AiCore",
       "owner_service": "ai",
       "schema": "ai",
-      "current_schema": "connection search_path; no live DB inspected",
+      "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
         "migration_owner": "AiCore",
         "target_role": "ai_migrator"
@@ -1563,7 +1566,7 @@
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "attributed_target_not_installed",
+      "status": "installed_A3.1",
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
@@ -2680,5 +2683,26 @@
     "AzGuard context migrations are published only; installed source does not prove applied schema.",
     "K1/K2 are future capabilities; no foreign privileges are implied."
   ],
+  "a3_1": {
+    "catalog_tool": "tools/bin/db catalog",
+    "verify_tool": "tools/bin/db verify",
+    "reconciled": {
+      "other_absent_table_reference": 2,
+      "other_constraint": 266,
+      "other_extension": 1,
+      "installed": 168,
+      "families": 3,
+      "az05": 11,
+      "framework": 6,
+      "chatom": 10,
+      "other_trigger": 99
+    },
+    "azguard_0_6_objects_added": 30,
+    "notes": [
+      "framework tables are per service schema (runtime)",
+      "btree_gist: database-level technical extension in public (provisioning)",
+      "pgvector is available in the image but not installed: no owner object (lib_embeddings absent, Library skeleton)"
+    ]
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service ai)"
 }

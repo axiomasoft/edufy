@@ -1,0 +1,396 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * tools/bin/db — owner schemas on one PostgreSQL 16 (ADR-006, plan A3.1). Runs where pdo_pgsql exists
+ * (tools container). Never point it at the dev database: the target comes only from the EDUFY_DB_* env.
+ *
+ *   db provision                 admin: database, REVOKE CREATE on public, per service schema owned by
+ *                                <service>_migrator (LOGIN), extensions in their owner's schema
+ *   db migrate <service>|all     php apps/<s>/artisan migrate --force as <service>_migrator (search_path = own schema)
+ *   db catalog [--out=<file>]    admin: installed objects of every non-system schema (tables, partitions, sequences,
+ *                                functions, triggers, types, extensions, foreign keys) as JSON
+ *   db verify --catalog=<file> [--out=<file>]
+ *                                V1 every object lives in exactly the schema of its data-ownership owner (framework
+ *                                tables: every schema), V2 nothing in public/foreign schemas, V3 zero cross-schema
+ *                                foreign keys, V4 every owner schema installed, V5 every installable data-ownership
+ *                                table/sequence/function/partition family is installed; exit 1 on any violation
+ *   db digest <schema>...        admin: digest of each schema's catalog (used to prove migrate isolation)
+ *   db reset <service>           admin, disposable targets only: DROP SCHEMA <schema> CASCADE and provision again
+ *                                (refuses unless EDUFY_DB_DISPOSABLE=1)
+ *
+ * Env: EDUFY_DB_HOST, EDUFY_DB_PORT (5432), EDUFY_DB_DATABASE, EDUFY_DB_ADMIN_USER, EDUFY_DB_ADMIN_PASSWORD,
+ *      EDUFY_DB_MIGRATOR_PASSWORD (provision/migrate). Secrets only from env; nothing is written to disk.
+ * Exit: 0 ok, 1 violation/failure, 2 missing env, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+/** Object statuses in data-ownership.json that are deliberately NOT installed (V5 does not expect them). */
+const NOT_INSTALLED = ['superseded_package_version_not_installed', 'not_installed_pending_C5.2', 'blocked_missing_implementation'];
+
+function env(string $name, ?string $default = null): string
+{
+    $value = getenv($name);
+    if ($value === false || $value === '') {
+        if ($default !== null) {
+            return $default;
+        }
+        fail("db: {$name} is not set", 2);
+    }
+
+    return $value;
+}
+
+function pdo(string $user, string $password, ?string $database = null): \PDO
+{
+    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=%s', env('EDUFY_DB_HOST'), env('EDUFY_DB_PORT', '5432'), $database ?? env('EDUFY_DB_DATABASE'));
+
+    return new \PDO($dsn, $user, $password, [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION, \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC]);
+}
+
+function admin(?string $database = null): \PDO
+{
+    return pdo(env('EDUFY_DB_ADMIN_USER'), env('EDUFY_DB_ADMIN_PASSWORD'), $database);
+}
+
+function ident(string $name): string
+{
+    if (preg_match('/^[a-z][a-z0-9_]{0,62}$/D', $name) !== 1) {
+        fail("db: unsafe identifier '{$name}'");
+    }
+
+    return '"'.$name.'"';
+}
+
+/** @return array<string, string> service id => schema (services without a schema are skipped) */
+function schemas(): array
+{
+    $out = [];
+    foreach (services() as $id => $service) {
+        $schema = $service['db']['schema'] ?? null;
+        if (is_string($schema) && $schema !== '') {
+            $out[$id] = $schema;
+        }
+    }
+
+    return $out;
+}
+
+function migratorRole(string $service): string
+{
+    return $service.'_migrator';
+}
+
+/** @return list<array{name: string, owner_service: string}> extensions from data-ownership */
+function extensions(): array
+{
+    $ownership = readJson(root().'/architecture/manifests/data-ownership.json');
+
+    return array_values(array_map(static fn (array $o): array => ['name' => $o['name'], 'owner_service' => $o['owner_service']],
+        array_filter($ownership['objects'], static fn (array $o): bool => $o['kind'] === 'extension')));
+}
+
+function provision(): void
+{
+    $database = env('EDUFY_DB_DATABASE');
+    $password = env('EDUFY_DB_MIGRATOR_PASSWORD');
+    $server = admin('postgres');
+    $exists = $server->prepare('SELECT 1 FROM pg_database WHERE datname = ?');
+    $exists->execute([$database]);
+    if ($exists->fetchColumn() === false) {
+        $server->exec('CREATE DATABASE '.ident($database));
+        echo "db: created database {$database}\n";
+    }
+    $db = admin();
+    $db->exec('REVOKE CREATE ON SCHEMA public FROM PUBLIC');
+    $db->exec('REVOKE ALL ON DATABASE '.ident($database).' FROM PUBLIC');
+    $schemas = schemas();
+    foreach ($schemas as $service => $schema) {
+        $role = migratorRole($service);
+        $has = $db->prepare('SELECT 1 FROM pg_roles WHERE rolname = ?');
+        $has->execute([$role]);
+        $verb = $has->fetchColumn() === false ? 'CREATE' : 'ALTER';
+        $db->exec("{$verb} ROLE ".ident($role).' LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS PASSWORD '.$db->quote($password));
+        $db->exec('GRANT CONNECT, TEMPORARY ON DATABASE '.ident($database).' TO '.ident($role));
+        $db->exec('CREATE SCHEMA IF NOT EXISTS '.ident($schema).' AUTHORIZATION '.ident($role));
+        $db->exec('ALTER SCHEMA '.ident($schema).' OWNER TO '.ident($role));
+        $db->exec('ALTER ROLE '.ident($role).' SET search_path = '.ident($schema));
+        echo "db: schema {$schema} (owner {$role})\n";
+    }
+    foreach (extensions() as $extension) {
+        // owner "database": a technical extension used by several owners (btree_gist operator classes); installed
+        // once by provisioning into public (no CREATE for PUBLIC there), migrations only assert it exists.
+        $schema = $extension['owner_service'] === 'database' ? 'public'
+            : ($schemas[$extension['owner_service']] ?? fail("db: extension {$extension['name']} owner {$extension['owner_service']} has no schema"));
+        $db->exec('CREATE EXTENSION IF NOT EXISTS '.ident($extension['name']).' WITH SCHEMA '.ident($schema));
+        echo "db: extension {$extension['name']} in {$schema}\n";
+    }
+}
+
+function migrate(string $target): int
+{
+    $schemas = schemas();
+    $targets = $target === 'all' ? array_keys($schemas) : [$target];
+    $rc = 0;
+    foreach ($targets as $service) {
+        if (! isset($schemas[$service])) {
+            fail("db: service '{$service}' has no schema (service.json db.schema)", 64);
+        }
+        $env = getenv();
+        foreach (['EDUFY_DB_ADMIN_USER', 'EDUFY_DB_ADMIN_PASSWORD', 'EDUFY_DB_MIGRATOR_PASSWORD'] as $secret) {
+            unset($env[$secret]);
+        }
+        $env = array_merge($env, [
+            'DB_CONNECTION' => 'pgsql', 'DB_HOST' => env('EDUFY_DB_HOST'), 'DB_PORT' => env('EDUFY_DB_PORT', '5432'),
+            'DB_DATABASE' => env('EDUFY_DB_DATABASE'), 'DB_USERNAME' => migratorRole($service),
+            'DB_PASSWORD' => env('EDUFY_DB_MIGRATOR_PASSWORD'), 'DB_SCHEMA' => $schemas[$service],
+        ]);
+        $process = proc_open(['php', root()."/apps/{$service}/artisan", 'migrate', '--force', '--no-interaction'], [1 => STDOUT, 2 => STDERR], $pipes, root()."/apps/{$service}", $env);
+        $code = is_resource($process) ? proc_close($process) : 1;
+        echo "db: migrate {$service} exit={$code}\n";
+        $rc = $code !== 0 ? 1 : $rc;
+    }
+
+    return $rc;
+}
+
+/** @return array<string, mixed> */
+function catalog(\PDO $db): array
+{
+    $system = "n.nspname NOT IN ('pg_catalog','information_schema','pg_toast') AND n.nspname NOT LIKE 'pg_temp%' AND n.nspname NOT LIKE 'pg_toast_temp%'";
+    $notExtension = "NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = %s AND d.deptype = 'e')";
+    $q = static fn (string $sql): array => $db->query($sql)->fetchAll();
+    $out = [];
+    $out['schemas'] = array_column($q("SELECT n.nspname AS name, pg_get_userbyid(n.nspowner) AS owner FROM pg_namespace n WHERE {$system} ORDER BY 1"), 'owner', 'name');
+    $out['relations'] = $q("SELECT n.nspname AS schema, c.relname AS name, c.relkind AS kind, c.relispartition AS partition,
+            (SELECT pn.nspname||'.'||p.relname FROM pg_inherits i JOIN pg_class p ON p.oid = i.inhparent JOIN pg_namespace pn ON pn.oid = p.relnamespace WHERE i.inhrelid = c.oid LIMIT 1) AS parent,
+            (SELECT tn.nspname||'.'||t.relname FROM pg_depend d JOIN pg_class t ON t.oid = d.refobjid JOIN pg_namespace tn ON tn.oid = t.relnamespace
+               WHERE c.relkind = 'S' AND d.objid = c.oid AND d.classid = 'pg_class'::regclass AND d.refclassid = 'pg_class'::regclass AND d.deptype IN ('a','i') LIMIT 1) AS owned_by,
+            pg_get_userbyid(c.relowner) AS owner
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE {$system} AND c.relkind IN ('r','p','v','m','S','f') AND ".sprintf($notExtension, 'c.oid').' ORDER BY 1, 2');
+    $out['functions'] = $q("SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_userbyid(p.proowner) AS owner
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE {$system} AND ".sprintf($notExtension, 'p.oid').' ORDER BY 1, 2, 3');
+    $out['triggers'] = $q("SELECT n.nspname AS schema, c.relname AS table, t.tgname AS name, pn.nspname AS function_schema, p.proname AS function
+        FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_namespace pn ON pn.oid = p.pronamespace
+        WHERE {$system} AND NOT t.tgisinternal ORDER BY 1, 2, 3");
+    $out['types'] = $q("SELECT n.nspname AS schema, t.typname AS name, t.typtype AS kind FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
+        WHERE {$system} AND t.typtype IN ('e','d','c','r') AND (t.typrelid = 0 OR (SELECT c.relkind FROM pg_class c WHERE c.oid = t.typrelid) = 'c')
+        AND ".sprintf($notExtension, 't.oid').' ORDER BY 1, 2');
+    $out['extensions'] = $q('SELECT e.extname AS name, n.nspname AS schema FROM pg_extension e JOIN pg_namespace n ON n.oid = e.extnamespace ORDER BY 1');
+    $out['foreign_keys'] = $q("SELECT n.nspname AS schema, c.relname AS table, k.conname AS name, fn.nspname AS ref_schema, f.relname AS ref_table,
+            k.confdeltype AS on_delete
+        FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_class f ON f.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = f.relnamespace
+        WHERE k.contype = 'f' AND {$system} ORDER BY 1, 2, 3");
+
+    return $out;
+}
+
+/** @return array<string, mixed> */
+function verify(array $catalog): array
+{
+    $ownership = readJson(root().'/architecture/manifests/data-ownership.json');
+    $schemas = schemas();
+    $serviceOf = array_flip($schemas);
+    $owner = [];
+    foreach ($ownership['objects'] as $o) {
+        if (in_array($o['kind'], ['table', 'sequence', 'function', 'trigger', 'partition_family', 'extension', 'type'], true)) {
+            $owner[$o['kind']][$o['name']][] = $o['owner_service'];
+        }
+    }
+    // Framework tables (owner "runtime") exist in every service schema (packages/runtime migrations).
+    $framework = array_column(array_filter($ownership['objects'], static fn (array $o): bool => $o['kind'] === 'table' && $o['owner_service'] === 'runtime'), 'name');
+    $violations = [];
+    $counts = ['relations' => 0, 'functions' => 0, 'triggers' => 0, 'types' => 0, 'foreign_keys' => 0, 'framework_tables' => 0, 'partitions' => 0];
+    $add = static function (string $rule, string $what, string $detail) use (&$violations): void {
+        $violations[] = ['rule' => $rule, 'object' => $what, 'detail' => $detail];
+    };
+    $expect = static function (string $kind, string $name) use ($owner): ?array {
+        return $owner[$kind][$name] ?? null;
+    };
+    foreach ($catalog['schemas'] as $schema => $_) {
+        if ($schema !== 'public' && ! isset($serviceOf[$schema])) {
+            $add('V2', "schema {$schema}", 'schema without an owning service');
+        }
+    }
+    foreach ($schemas as $service => $schema) {
+        if (! isset($catalog['schemas'][$schema])) {
+            $add('V4', "schema {$schema}", "owner schema of {$service} not installed");
+        }
+    }
+    foreach ($catalog['relations'] as $r) {
+        $counts['relations']++;
+        $where = "{$r['schema']}.{$r['name']}";
+        $service = $serviceOf[$r['schema']] ?? null;
+        if ($service === null) {
+            $add('V2', $where, 'object outside every service schema');
+            continue;
+        }
+        if ($r['kind'] === 'S') {
+            if ($r['owned_by'] !== null) {
+                if (explode('.', $r['owned_by'])[0] !== $r['schema']) {
+                    $add('V1', $where, "sequence owned by foreign table {$r['owned_by']}");
+                }
+                continue;
+            }
+            $owners = $expect('sequence', $r['name']);
+        } elseif (in_array($r['name'], $framework, true)) {
+            $counts['framework_tables']++;
+            continue;
+        } elseif ($r['partition']) {
+            $counts['partitions']++;
+            if ($r['parent'] !== null && explode('.', $r['parent'])[0] !== $r['schema']) {
+                $add('V1', $where, "partition of foreign parent {$r['parent']}");
+            }
+            continue;
+        } else {
+            $owners = $expect('table', $r['name']) ?? $expect('partition_family', $r['name']);
+        }
+        if ($owners === null) {
+            $add('V1', $where, 'object not classified in data-ownership.json');
+        } elseif (! in_array($service, $owners, true)) {
+            $add('V1', $where, 'owner per data-ownership: '.implode(',', array_unique($owners)));
+        }
+    }
+    foreach ($catalog['functions'] as $f) {
+        $counts['functions']++;
+        $service = $serviceOf[$f['schema']] ?? null;
+        $owners = $expect('function', $f['name']);
+        if ($service === null) {
+            $add('V2', "{$f['schema']}.{$f['name']}({$f['args']})", 'function outside every service schema');
+        } elseif ($owners === null) {
+            $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'function not classified in data-ownership.json');
+        } elseif (! in_array($service, $owners, true)) {
+            $add('V1', "{$f['schema']}.{$f['name']}", 'owner per data-ownership: '.implode(',', array_unique($owners)));
+        }
+    }
+    foreach ($catalog['triggers'] as $t) {
+        $counts['triggers']++;
+        if ($t['function_schema'] !== $t['schema'] && $t['function_schema'] !== 'pg_catalog') {
+            $add('V1', "{$t['schema']}.{$t['table']}.{$t['name']}", "trigger calls foreign function {$t['function_schema']}.{$t['function']}");
+        }
+        if (! isset($serviceOf[$t['schema']])) {
+            $add('V2', "{$t['schema']}.{$t['table']}.{$t['name']}", 'trigger outside every service schema');
+        }
+    }
+    foreach ($catalog['types'] as $t) {
+        $counts['types']++;
+        if (! isset($serviceOf[$t['schema']])) {
+            $add('V2', "{$t['schema']}.{$t['name']}", 'type outside every service schema');
+        }
+    }
+    foreach ($catalog['extensions'] as $e) {
+        if ($e['name'] === 'plpgsql') {
+            continue;
+        }
+        $owners = $expect('extension', $e['name']);
+        $service = $e['schema'] === 'public' ? 'database' : ($serviceOf[$e['schema']] ?? null);
+        if ($owners === null || $service === null || ! in_array($service, $owners, true)) {
+            $add('V1', "extension {$e['name']}", "installed in {$e['schema']}; owner per data-ownership: ".implode(',', $owners ?? ['none']));
+        }
+    }
+    $installed = [];
+    foreach ($catalog['relations'] as $r) {
+        $installed[$r['schema'].'.'.$r['name']] = true;
+    }
+    foreach ($catalog['functions'] as $f) {
+        $installed[$f['schema'].'.'.$f['name']] = true;
+    }
+    foreach ($ownership['objects'] as $o) {
+        if (! in_array($o['kind'], ['table', 'sequence', 'function', 'partition_family'], true) || in_array($o['status'], NOT_INSTALLED, true)
+            || $o['owner_service'] === 'runtime' || ! isset($schemas[$o['owner_service']])) {
+            continue;
+        }
+        $schema = $schemas[$o['owner_service']];
+        $name = $o['kind'] === 'partition_family' ? explode('_y', $o['name'])[0] : $o['name'];
+        if (! isset($installed[$schema.'.'.$name])) {
+            $add('V5', "{$schema}.{$o['name']}", "{$o['kind']} owned by {$o['owner_service']} is not installed");
+        }
+    }
+    foreach ($schemas as $schema) {
+        foreach ($framework as $table) {
+            if (! isset($installed[$schema.'.'.$table])) {
+                $add('V5', "{$schema}.{$table}", 'framework table missing in service schema');
+            }
+        }
+    }
+    $local = [];
+    foreach ($catalog['foreign_keys'] as $k) {
+        $counts['foreign_keys']++;
+        if ($k['schema'] !== $k['ref_schema']) {
+            $add('V3', "{$k['schema']}.{$k['table']}.{$k['name']}", "references {$k['ref_schema']}.{$k['ref_table']}");
+        } else {
+            $local[$k['schema']] = ($local[$k['schema']] ?? 0) + 1;
+        }
+    }
+    ksort($local);
+
+    return ['ok' => $violations === [], 'counts' => $counts, 'local_foreign_keys_by_schema' => $local, 'violations_by_rule' => array_count_values(array_column($violations, 'rule')), 'violations' => $violations];
+}
+
+function digest(\PDO $db, string $schema): string
+{
+    $catalog = catalog($db);
+    $parts = [];
+    foreach (['relations', 'functions', 'triggers', 'types', 'foreign_keys'] as $key) {
+        $parts[$key] = array_values(array_filter($catalog[$key], static fn (array $r): bool => $r['schema'] === $schema));
+    }
+    $columns = $db->prepare('SELECT table_name, column_name, data_type, is_nullable, column_default FROM information_schema.columns WHERE table_schema = ? ORDER BY 1, 2');
+    $columns->execute([$schema]);
+    $parts['columns'] = $columns->fetchAll();
+    $parts['schema_owner'] = $catalog['schemas'][$schema] ?? null;
+
+    return hash('sha256', json_encode($parts, JSON_THROW_ON_ERROR));
+}
+
+[$args, $opts] = parseArgs($argv);
+$command = $args[0] ?? '';
+try {
+    switch ($command) {
+        case 'provision':
+            provision();
+            exit(0);
+        case 'migrate':
+            exit(migrate($args[1] ?? fail('Usage: tools/bin/db migrate <service>|all', 64)));
+        case 'catalog':
+            $catalog = catalog(admin());
+            isset($opts['out']) ? writeJson((string) $opts['out'], $catalog, 1) : print(encodeJson($catalog, 1));
+            exit(0);
+        case 'verify':
+            $report = verify(readJson((string) ($opts['catalog'] ?? fail('Usage: tools/bin/db verify --catalog=<file>', 64))));
+            if (isset($opts['out'])) {
+                writeJson((string) $opts['out'], $report, 1);
+            }
+            printf("db verify: %s; relations=%d functions=%d triggers=%d types=%d fks=%d (local %s); violations %s\n",
+                $report['ok'] ? 'OK' : 'FAIL', $report['counts']['relations'], $report['counts']['functions'], $report['counts']['triggers'],
+                $report['counts']['types'], $report['counts']['foreign_keys'], json_encode($report['local_foreign_keys_by_schema']), json_encode($report['violations_by_rule']));
+            exit($report['ok'] ? 0 : 1);
+        case 'reset':
+            if (getenv('EDUFY_DB_DISPOSABLE') !== '1') {
+                fail('db: reset refused (set EDUFY_DB_DISPOSABLE=1 for a disposable target only)', 2);
+            }
+            $service = $args[1] ?? fail('Usage: tools/bin/db reset <service>', 64);
+            $schema = schemas()[$service] ?? fail("db: service '{$service}' has no schema", 64);
+            admin()->exec('DROP SCHEMA IF EXISTS '.ident($schema).' CASCADE');
+            provision();
+            exit(0);
+        case 'digest':
+            $db = admin();
+            foreach (array_slice($args, 1) as $schema) {
+                echo $schema.' '.digest($db, $schema)."\n";
+            }
+            exit(0);
+        default:
+            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | catalog [--out=f] | verify --catalog=f [--out=f] | digest <schema>...\n");
+            exit(64);
+    }
+} catch (\PDOException $e) {
+    fail('db: '.preg_replace('/password=\S+/', 'password=***', $e->getMessage()));
+}

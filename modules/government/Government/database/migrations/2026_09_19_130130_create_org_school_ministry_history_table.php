@@ -17,12 +17,12 @@ return new class extends Migration
 
         Schema::create((new SchoolMinistryHistory)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->index()->constrained(table: 'org_schools')->restrictOnDelete();
+            $table->foreignUuid('school_id')->index();
             $table->foreignUuid('ministry_id')->index()->constrained(table: (new Ministry)->getTable())->restrictOnDelete();
             $table->date('valid_from');
             $table->date('valid_to')->nullable();
             $table->string('reason', 100)->nullable();
-            $table->foreignUuid('created_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('created_by');
             $table->timestampsTz();
             $table->unique(['school_id', 'valid_from']);
         });

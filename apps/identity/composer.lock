@@ -518,7 +518,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/identity/Identity",
-                "reference": "ad0d43c02798068404e32914dfef24aa80c3e6c4"
+                "reference": "45568e909c0cbe8100d615925ac7e76315e29553"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
@@ -526,6 +526,7 @@
                 "edufy/runtime": "dev-main",
                 "ext-filter": "*",
                 "ext-mbstring": "*",
+                "ext-posix": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"

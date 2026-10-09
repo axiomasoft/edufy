@@ -24,12 +24,12 @@ return new class extends Migration
             $table->timestampTz('requested_at');
             $table->timestampTz('completed_at')->nullable();
             $table->timestampsTz();
-            $table->foreign('student_id')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
             $table->foreign('from_school_id')->references('id')->on('org_schools')->restrictOnDelete();
             $table->foreign('to_school_id')->references('id')->on('org_schools')->restrictOnDelete();
             $table->foreign('from_enrollment_id')->references('id')->on('idt_school_enrollments')->restrictOnDelete();
             $table->foreign('to_enrollment_id')->references('id')->on('idt_school_enrollments')->restrictOnDelete();
-            $table->foreign('initiated_by')->references('id')->on('users')->restrictOnDelete();
+            // A3.1: no cross-service FK to identity.users (owner ID only, ADR-006)
         });
         DB::statement("ALTER TABLE idt_student_transfers ADD CONSTRAINT idt_student_transfers_status_domain CHECK (status IN ('draft','pending_donor','pending_recipient','approved','completed','cancelled'))");
 

@@ -17,12 +17,12 @@ return new class extends Migration
         OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->constrained(table: 'org_schools')->nullOnDelete();
+            $table->foreignUuid('school_id')->nullable();
             $table->string('actor_role', 20);
             $table->string('target_role', 20);
             $table->string('permission', 15);
             $table->smallInteger('min_target_age')->nullable();
-            $table->foreignUuid('updated_by')->nullable()->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('updated_by')->nullable();
             $table->timestampsTz();
             $table->unique(['school_id', 'actor_role', 'target_role']);
         });

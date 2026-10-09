@@ -10,20 +10,21 @@ use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
-            $table->foreignUuid('school_id')->nullable()->index()->constrained(table: 'org_schools')->nullOnDelete();
-            $table->foreignUuid('user_id')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('school_id')->nullable()->index();
+            $table->foreignUuid('user_id');
             $table->string('kind', 20);
             $table->string('scope_type', 60)->nullable();
             $table->uuid('scope_id')->nullable();
-            $table->foreignUuid('issued_by')->constrained(table: 'users')->restrictOnDelete();
+            $table->foreignUuid('issued_by');
             $table->foreignUuid('report_id')->nullable()->constrained(table: (new Report)->getTable())->restrictOnDelete();
             $table->text('reason');
             $table->string('status', 10)->default(SanctionStatus::Active->value);
@@ -44,7 +45,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
+        OwnerAdmission::require('moderation.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 
