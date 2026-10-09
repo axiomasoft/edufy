@@ -128,7 +128,8 @@
     "execution/A2-helper-postapply-checks.md",
     "artifacts/A2/helper-postapply-checks/terminal-result.json",
     "artifacts/A2/sixth-batch/root-helper-review-readback.json",
-    "artifacts/A2/contextual-di-admission-correction/terminal-result.json"
+    "artifacts/A2/contextual-di-admission-correction/terminal-result.json",
+    "artifacts/A2/sixth-batch/helper-push-receipt.json"
   ],
   "open_findings": [
     "V1",
@@ -142,7 +143,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Commit/push exact helper50326 plus independent review/postapply/root readback evidence. Cheap fresh DI correction reviewer checks328f95 detail/34cc1c terminal; source held until PASS and exact integrator lease. Cheap LA2 known native build/startup detail runs separately with source held. Preserve1962 positive PHP pins/all15pending; then bounded common implementation and Notifications lease, remaining owner/source closure,15trees/56compositions/112boots,A3–D4. Do not repeat accepted checks or live tasks.",
+  "next_step": "Exact helper50326/evidence committed and pushed; receipt helper-push-receipt.json verifies remote21121a6f. Cheap fresh DI correction reviewer checks328f95 detail/34cc1c terminal; common/owner source held until independent PASS and exact integrator lease. Cheap LA2 known native build/startup detail runs separately with source held. Preserve1962 positive PHP pins/all15pending; next bounded common implementation and Notifications lease, remaining owner/source closure,15trees/56compositions/112boots,A3–D4. Do not repeat accepted checks/live tasks.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -196,5 +197,7 @@
   "build_subject_finding_status": "BS-R1_closed_for_exact_applied_helper_only",
   "native_hook_finding_status": "PL-H1_roles_and_Composer_forgery_controls_closed_bounded; native_authority_pending",
   "contextual_di_correction_status": "AUTHOR_READY_UNACCEPTED_FRESH_RECHECK_LIVE",
-  "last_verified_published_head": "ed0903e02fd4aaaaaa41c424911e18d2d6480cae"
+  "last_verified_published_head": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
+  "common_helper_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
+  "common_helper_push_verified": true
 }

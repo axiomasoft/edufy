@@ -41,7 +41,8 @@ terminal links. Receipt: `artifacts/A2/sixth-batch/root-helper-review-readback.j
 
 Последний опубликованный checkpoint до этого helper commit:
 `ed0903e02fd4aaaaaa41c424911e18d2d6480cae`; push и remote equality проверены.
-Следующий helper commit/push фиксируются Git и отдельным push receipt.
+Helper commit `21121a6fb2dccd219423b87c7e2328dfb07e3c55` успешно опубликован; remote equality PASS.
+Receipt: `artifacts/A2/sixth-batch/helper-push-receipt.json`.
 
 ## Текущие независимые дешёвые задачи
 
@@ -63,7 +64,7 @@ integrator. Авторы не являются единственными ито
 
 ## Следующий шаг и ограничения
 
-Сохранить проверенный helper/evidence коммитом и push без обхода hooks/force.
+Helper/evidence уже сохранены и опубликованы без обхода hooks/force.
 Получить два текущих terminal results; принять только их доказанный scope.
 После DI detail PASS выдать точные common implementation leases и independent
 implementation review; Notifications owner lease только после common readiness.

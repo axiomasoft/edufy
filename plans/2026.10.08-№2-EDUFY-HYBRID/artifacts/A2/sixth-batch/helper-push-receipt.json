@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "push_exit": 0,
+  "source_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
+  "remote_head": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
+  "remote_equality": true,
+  "branch": "feat/edufy-hybrid-2026-10-08",
+  "command": [
+    "git",
+    "push",
+    "origin",
+    "feat/edufy-hybrid-2026-10-08"
+  ],
+  "remote_check_command": [
+    "git",
+    "ls-remote",
+    "--exit-code",
+    "origin",
+    "refs/heads/feat/edufy-hybrid-2026-10-08"
+  ],
+  "force_used": false,
+  "full_plan_complete": false
+}
