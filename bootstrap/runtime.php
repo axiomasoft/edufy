@@ -82,6 +82,69 @@ function edufy_runtime_json(string $path): array
     return $data;
 }
 
+/** Pre-Composer digest join; fresh AST/source acceptance remains a release prerequisite. */
+function edufy_runtime_di_join(string $basePath, array $artifact, array $composition, string $runtime, string $process): void
+{
+    $selected = $composition['profiles'][$runtime]['processes'][$process];
+    $di = $selected['di_admission'] ?? null;
+    if (! is_array($di) || ($di['schema_version'] ?? null) !== 1 || ($di['audit']['path'] ?? null) !== 'runtime/di-admission.json') {
+        throw new RuntimeException('Selected DI admission is required.');
+    }
+    $read = static function (string $path, string $expected) use ($basePath, $artifact): array {
+        $absolute = edufy_runtime_path($basePath, $path);
+        if (($artifact['files'][$path] ?? null) !== $expected || ! is_file($absolute)
+            || ! hash_equals($expected, hash_file('sha256', $absolute))) {
+            throw new RuntimeException('DI inventory digest mismatch: '.$path);
+        }
+        return edufy_runtime_json($absolute);
+    };
+    $audit = $read('runtime/di-admission.json', $di['audit']['sha256']);
+    $recipes = $read('architecture/composition/runtime-di-bindings.json', $di['recipes_sha256']);
+    $keys = array_keys($audit); sort($keys);
+    $expectedKeys = ['schema_version', 'files', 'members', 'registrations', 'attributes', 'guard_bridges']; sort($expectedKeys);
+    if ($keys !== $expectedKeys || $audit['schema_version'] !== 1 || ($recipes['schema_version'] ?? null) !== 1) {
+        throw new RuntimeException('Invalid DI audit/recipe schema.');
+    }
+    foreach ($audit['files'] as $path => $hash) {
+        $absolute = edufy_runtime_path($basePath, $path);
+        if (($artifact['files'][$path] ?? null) !== $hash || ! is_file($absolute) || ! hash_equals($hash, hash_file('sha256', $absolute))) {
+            throw new RuntimeException('DI source inventory mismatch: '.$path);
+        }
+    }
+    foreach (['members', 'registrations', 'attributes'] as $field) {
+        foreach ($audit[$field] as $row) {
+            if (($audit['files'][$row['path']] ?? null) !== $row['sha256']) {
+                throw new RuntimeException('DI descriptor/source mismatch.');
+            }
+        }
+    }
+    $providers = []; $recordIds = $selected['records']; $recipeIds = [];
+    foreach ($recordIds as $id) {
+        $record = $composition['records'][$id];
+        if ($record['kind'] === 'provider' && in_array($record['target'], $selected['providers'], true)) { $providers[] = $id; }
+    }
+    $seen = [];
+    foreach ($recipes['recipes'] as $recipe) {
+        if (isset($seen[$recipe['id']]) || ($audit['files'][$recipe['source']['path']] ?? null) !== $recipe['source']['sha256']) {
+            throw new RuntimeException('DI recipe source or duplicate mismatch.');
+        }
+        $seen[$recipe['id']] = true;
+        if (in_array($process, $recipe['roles'], true) && (in_array($recipe['provider'], $providers, true)
+            || in_array($recipe['provider'], ['Illuminate\\Foundation\\Application', 'App\\Runtime\\RuntimeApplication'], true))) {
+            $recipeIds[] = $recipe['id'];
+        }
+    }
+    sort($providers, SORT_STRING); sort($recordIds, SORT_STRING); sort($recipeIds, SORT_STRING);
+    $policy = ['schema_version' => 1, 'runtime' => $runtime, 'process' => $process,
+        'providers' => $providers, 'records' => $recordIds, 'recipes' => $recipeIds];
+    if (! hash_equals($di['policy_sha256'], hash('sha256', edufy_runtime_canonical($policy)))) {
+        throw new RuntimeException('DI role policy digest mismatch.');
+    }
+    if (! isset($artifact['files']['vendor/composer/autoload_classmap.php'])) {
+        throw new RuntimeException('DI authenticated classmap is required.');
+    }
+}
+
 /** @return array<string, mixed> */
 function edufy_runtime_preflight(string $basePath): array
 {
@@ -148,6 +211,7 @@ function edufy_runtime_preflight(string $basePath): array
             throw new RuntimeException('Artifact omitted required input: '.$required);
         }
     }
+    edufy_runtime_di_join($basePath, $artifact, $composition, $runtime, $process);
     $context = defined('EDUFY_RUNTIME_CONTEXT') ? EDUFY_RUNTIME_CONTEXT : 'runtime';
     if (! in_array($context, ['runtime', 'build', 'test'], true)) {
         throw new RuntimeException('Unknown runner context.');

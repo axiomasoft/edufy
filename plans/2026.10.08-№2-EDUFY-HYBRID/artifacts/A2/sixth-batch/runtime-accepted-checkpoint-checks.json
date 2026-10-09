@@ -1,0 +1,207 @@
+{
+  "source": [
+    "app/Runtime/RuntimeApplication.php",
+    "app/Runtime/CompositionManifest.php",
+    "app/Runtime/RegistrationScope.php",
+    "app/Runtime/CompositionTrace.php",
+    "app/Runtime/ContextualAdmission.php",
+    "app/Runtime/BindingAdmission.php",
+    "app/Runtime/SourceDIAdmission.php",
+    "bootstrap/runtime.php",
+    "tests/Unit/Runtime/ContextualAdmissionTest.php",
+    "tests/Unit/Runtime/BindingAdmissionTest.php",
+    "Modules/Files/tests/a2-composition.php"
+  ],
+  "staged_files": 111,
+  "scoped_diff_check_files": 95,
+  "command": [
+    "git",
+    "diff",
+    "--cached",
+    "--check",
+    "--",
+    "Modules/Files/tests/a2-composition.php",
+    "app/Runtime/BindingAdmission.php",
+    "app/Runtime/CompositionTrace.php",
+    "app/Runtime/ContextualAdmission.php",
+    "app/Runtime/RegistrationScope.php",
+    "app/Runtime/RuntimeApplication.php",
+    "app/Runtime/SourceDIAdmission.php",
+    "bootstrap/runtime.php",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/audit-result.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/audit.py",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-after-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-before-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-commands.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-execution.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-image-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-immutable-after.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-precreate-isolation.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-receipt.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay-rendered-config.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay.php",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/current-cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/diff-check.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/hashes.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-before-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-commands.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-first-cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-first-commands.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-first-image-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-first-immutable-after.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-first-precreate-isolation.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-first-rendered-config.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-after-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-before-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-commands.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-execution.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-image-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-immutable-after.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-precreate-isolation.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-receipt.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional-rendered-config.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-image-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-immutable-after.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-precreate-isolation.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-rendered-config.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/prepare.py",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/prepared-inputs.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/probe.php",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/run.py",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-after-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-before-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-commands.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-execution.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-image-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-immutable-after.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-precreate-isolation.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-receipt.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness-rendered-config.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness.php",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/terminal-result.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/actual-target-analysis.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/before/architecture/composition/runtime-di-bindings.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/before/scripts/hybrid/__pycache__/source-di.cpython-312.pyc",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/before/scripts/hybrid/source-di.py",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/finish.py",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/focused-checks.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/oldhash-readback.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/protected-source-hashes.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/run.py",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/after-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/before-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/cleanup.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/commands.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/compose.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/execution.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/image-inspect.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/rendered-config.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/terminal-result.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/root-runtime-correctness-recheck-readback.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/root-source-witness-refresh-readback.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/sixth-batch/source-witness-refresh-evidence-index.json",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-cheap-sixth-batch-checkpoint.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-runtime-correctness-recheck.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-witness-refresh.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-sixth-batch-map.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/cheap-models/CONTINUE.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/cheap-models/README.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/handoff.md",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/status.json",
+    "plans/ACTIVE.md",
+    "tests/Unit/Runtime/BindingAdmissionTest.php",
+    "tests/Unit/Runtime/ContextualAdmissionTest.php"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "raw_evidence_preserved": [
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/author-replay.stdout",
+      "sha256": "c42d2262de3e63e5ab6f9b064b6b2111a6eb7de6b11f01a89cacf8417957020f",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/independent-functional.stdout",
+      "sha256": "2afa45ad2be7355c0d8ce385da3ca85c28edc2d239f81010903011845ed1c644",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/initial-git-status.txt",
+      "sha256": "495d47ac31483621cfd35aef19d9b704ab3e98cb32b5126541c7ab088368e537",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/source-witness.stdout",
+      "sha256": "fb10e96fbc82c9d1545c87fbf8783e4e7e03b0b8638c93e9613a34d79706e8ea",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/finish.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/finish.stdout",
+      "sha256": "311316a816c7199280f0f75291b3a17aa4c1fc28edbdcfda04e67e42bd09163b",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/iteration1-driver.stderr",
+      "sha256": "6cea8a0d247f74c8312a8b9b9425a75b4c52b35b8c274ee446a8493973deee92",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/run.stderr",
+      "sha256": "6cea8a0d247f74c8312a8b9b9425a75b4c52b35b8c274ee446a8493973deee92",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/run.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/absence.log",
+      "sha256": "d01c79b92b8b68a8af17c475276a071e79fd55f38ac24dfb42f02b4ccd1a84e7",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/cleanup.log",
+      "sha256": "35f7bbb01af156049187273b22a1db3f41ea61d8162c1a6c5a4f4aa7df7c94a9",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "hash-bound immutable raw evidence"
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target.stdout",
+      "sha256": "03badffdc2bd251fd7e6efd913c4f7212422c96edeec94f06f523e066e5b3054",
+      "reason": "hash-bound immutable raw evidence"
+    }
+  ],
+  "source_di14_staged": false,
+  "runtime_review": "b01d0d74",
+  "whole_A2": "pending"
+}

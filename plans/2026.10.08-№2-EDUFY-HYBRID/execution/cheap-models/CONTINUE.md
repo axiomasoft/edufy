@@ -28,14 +28,16 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
 1. Helper50326 уже применён после independent v3 PASS и actual postapply PASS:
    38peer/18integration/13failure probes/25actualcalls; root560hashes checked.
    Проверить опубликованный commit поGit/status;00f/00i не повторять.
-2. DI detail4c9317 accepted. Runtimefix116readonlychecks7cleanup ready; fresh
-   recheck00r LIVE. Source14paths complete14target+1metadata/38compiler/13coverage,
-   3staged1skip/143cleanup; related2path witnessrefresh00s LIVE. Source original
-   snapshot/evidence frozen. FreshsourceReview00q queued afterthreadlimit, then
-   currentwitnesses+independentreviews→rootprojection. No duplicate00p/00m.
-3. LA2 detail00g terminal READY_UNACCEPTED64d02/e0b9; freshdetailreview00n queued
-   →exact sourcefree buildlease→independent implementationreview→rootauthority. Candidate launch/schema0 не успешный boot;
-   production authority empty. Sourcev3 detail принят; contextual00e follows.
+2. DI detail4c9317 accepted; runtime repair independent PASS b01d/2c24:
+   74functional/122AST + author116 replay, root62evidence/33source/5cleanup.
+   Bounded runtime integration only. Source14 +2witness refresh completed;
+   fresh source peer review LIVE, reproduced ordinary-data callable confusion
+   and method-case bypass. Await terminal→narrow repair→independent recheck
+   →rootprojection. Do not duplicate runtime review or witness refresh.
+3. LA2 detail64d02/e0b9 unbuilt8442; fresh native recipe review00n LIVE
+   →exact sourcefree buildlease→independent implementationreview→rootauthority.
+   Candidate launch/schema0 не успешный boot; production authority empty.
+   Sourcev3 detail принят; contextual00e follows.
 4. Remaining owners/source closure→15trees/56compositions/112actual
    cold/cached boots→A3–D4 по зависимостям README и плана.
 

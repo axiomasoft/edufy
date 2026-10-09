@@ -1,25 +1,21 @@
-# A2 — текущая карта исполнения
+# A2 sixth batch — current execution map
 
-2026-10-09. Root — архитектурные решения и интеграция; реализация и независимые
-проверки — свежие дешёвые контексты. Работа только Edufy.
+A1 accepted; A2 in_progress; A3–D4 planned. Root owns aggregate manifests/pins,
+helper and artifact projection. Fresh cheap tasks have distinct exact leases.
 
-| Задача | Состояние и владелец | Результат / зависимость |
-| --- | --- | --- |
-| Academy | author + независимый reviewer terminal PASS, root integrated/pushed |33 exact paths/22 fragment records; whole source pending |
-| Native candidate | author + independent reviewer PASS bounded, published |diagnostic only; authority empty, LA1/LA2 pending |
-| Common build helper | root exact50326 source integrated; independent review/postapply PASS |38 peer cases;18 integration/13 failure probes/25 actualcalls;560 hash readbacks; commit/push |
-| Contextual DI correction | author148 prototype checks READY_UNACCEPTED |detail328f95 / terminal34cc1c; source HELD |
-| DI independent recheck | terminal PASS corrected detail |20 actualcases/287 consistency; root source+evidence hash readback |
-| DI runtime implementation | author terminal76guard/97Files; independent NEEDS_REPAIR |RDI-I1/I2/I3 + strictrowshape; source/evidence preserved |
-| DI runtime correctness | author116PASS, fresh recheck00r LIVE |app1bdc/Binding4b165/Source97e8;7cleanup; independent acceptancepending |
-| DI source implementation | author14paths complete; related refresh00s LIVE |14target+1metadata/38compiler/13coverage/3staged1skip;143cleanup;2path witnessrefresh |
-| DI source review | queued00q after threadlimit |freshindependentreview required aftercurrentwitnesses |
-| Native startup authority | author terminal READY_UNACCEPTED; review00n queued |64d02/e0b9/56 hashes; exact unbuilt known-input recipe; no authoritygrant |
-| Notifications owner | HELD ND-R1 |exact maps preserved; implementation after common DI readiness |
-| Continuation | cheap coordinator after current reviews |remaining source owners→15trees/56compositions/112boots→A3–D4 |
+| Lane | Actual state | Next gate |
+|---|---|---|
+| Academy | independent implementation PASS, 33 paths/22 records integrated/pushed | preserved; whole source pending |
+| Common helper | exact50326 reviewed and postapply PASS, 25 actual calls | preserved; no reimplementation |
+| Contextual DI detail | corrected detail independently PASS4c9317 | preserved |
+| DI runtime | repair independently PASS b01d/2c24; root62 evidence/33 source hashes and5 cleanup | bounded exact source integration |
+| DI source | author14 +2 witness refresh complete, unaccepted | peer review LIVE; two reproduced findings, narrow repair then independent recheck |
+| Native authority | author detail64d02/e0b9, unbuilt8442 recipe | independent native recipe review LIVE; exact build lease held |
+| Artifact projection | root/integrator only | accepted runtime/source join, then actual staged replay |
+| Remaining source owners | held common dependency | source/native readiness then owner closures |
+| Whole A2 | all15 source/15trees/56compositions/112boots pending | integrate and independently verify |
+| A3–D4 | planned prompts preserved | phase dependency graph, independent review each phase |
 
-Current compiler592 records/216A1mapped/1870pending, Kernel49/contracts23;
-all15 source states pending. Previously accepted source/provenance/exports are
-preserved. No duplicate live tasks or repeat successful unchanged suites.
-Source pins1962 unchanged by Python helper; production boot/product gates open.
-Exact evidence and next step: current checkpoint and status.json.
+1962 positive source pins still bind prior accepted source2ac606d; never treat
+pins as current runtime/compiler proof. No accepted native authority or product
+behavior claim. V1–V7/K1/K2/E1/G1 unchanged; SocKit remains genuine C5 blocker.

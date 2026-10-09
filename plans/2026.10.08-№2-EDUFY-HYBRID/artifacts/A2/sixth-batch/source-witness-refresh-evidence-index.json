@@ -1,0 +1,32 @@
+{
+  "status": "ROOT_FROZEN_WITNESS_REFRESH_PENDING_REVIEW",
+  "files": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/finish.stdout": "311316a816c7199280f0f75291b3a17aa4c1fc28edbdcfda04e67e42bd09163b",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/actual-target-analysis.json": "acbf9526a94e546ac0ee419e82124d7bf8ead2a195f7906e07bfbf6ecbfce3a9",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/focused-checks.json": "a663fdc15ac0ae129ba5ab8a0c62906e5b82ff1bea8eef1a08e8c2559a548320",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/protected-source-hashes.json": "d869fbf5db178975f4f927947659d4fc34c028d4431547339264c391c93d9de2",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/oldhash-readback.json": "63fac199ed36540471c137205ff8dc2ff4aa18d399d61e7284b958c6b031c666",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/finish.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/run.stderr": "6cea8a0d247f74c8312a8b9b9425a75b4c52b35b8c274ee446a8493973deee92",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/run.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/run.py": "a49494bcc97b0f7aa6df700931c3024e567bd745b1bf318f584561cb62c822fc",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/finish.py": "52fe49af2f066a7e42261e68b8857686a4a188ee68ab2dcdc7a237078d73d967",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target.stdout": "03badffdc2bd251fd7e6efd913c4f7212422c96edeec94f06f523e066e5b3054",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/iteration1-driver.stderr": "6cea8a0d247f74c8312a8b9b9425a75b4c52b35b8c274ee446a8493973deee92",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/terminal-result.json": "67e4412751a11bc0425a288b3a56cc3b257c84b29962b32d4ef917800ffbe2a1",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/before/scripts/hybrid/source-di.py": "b57848488f4873468a906dec884dbeca7a5c0f5a8f16763ff3a1e0c942d0fa77",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/before/scripts/hybrid/__pycache__/source-di.cpython-312.pyc": "e67e1cbda00d10d1d62af03ba7a58636ac99715244c829ccdf8f58911a531f71",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/before/architecture/composition/runtime-di-bindings.json": "7e981708e2dc24b9576b3af685f3808185567bca0431ec1024b2b45931b44bae",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/cleanup.json": "503a2d697cc669e15b1d00f31d133e47ef1247c6feaef670b3137bf5c3bd8ff3",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/commands.json": "90a60e532f89ea3ea12e1c2219565bb73a0342b97688dd62170899411cb52c75",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/before-inspect.json": "a68b32f468fdd68d0ca93bd0f018c0e689aa38cb8d093160ad51714af6bf43a8",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/after-inspect.json": "0235e739923c36dbf7681a898c0f3a98e13399c1a90d76cb81d5e8e82aece732",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/image-inspect.json": "535c3478424a61599616e4e155bace8b94551c349cb9a0ffc659f4eabf1eb29e",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/compose.json": "de14586f27c707ab19eb4a95ecdd2e29e28da4984e4d9d81a8ec82ce378619b9",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/execution.json": "a358f3c2366370865ce9071026cd129e7a174e55d7edeb88328ba85b01b837f9",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/absence.log": "d01c79b92b8b68a8af17c475276a071e79fd55f38ac24dfb42f02b4ccd1a84e7",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/rendered-config.json": "f2fbb9b6f0129f71d4a764566f1143d89e95cb5a04f46bdda0518d194f72cc3c",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-witness-refresh/target-invocation/invocation-e28556771ebb/cleanup.log": "35f7bbb01af156049187273b22a1db3f41ea61d8162c1a6c5a4f4aa7df7c94a9"
+  }
+}

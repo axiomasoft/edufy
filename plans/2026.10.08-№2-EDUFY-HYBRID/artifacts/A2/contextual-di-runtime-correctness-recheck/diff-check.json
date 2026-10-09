@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "git",
+    "diff",
+    "--check",
+    "--",
+    "app/Runtime/RuntimeApplication.php",
+    "app/Runtime/BindingAdmission.php",
+    "app/Runtime/SourceDIAdmission.php",
+    "tests/Unit/Runtime/BindingAdmissionTest.php",
+    "tests/Unit/Runtime/ContextualAdmissionTest.php",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-contextual-di-runtime-correctness-recheck.md"
+  ],
+  "exit": 0,
+  "stdout": "",
+  "stderr": ""
+}

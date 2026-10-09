@@ -1,0 +1,31 @@
+ M Modules/Files/tests/a2-composition.php
+ M app/Runtime/CompositionTrace.php
+ M app/Runtime/RegistrationScope.php
+ M app/Runtime/RuntimeApplication.php
+ M bootstrap/runtime.php
+ M scripts/hybrid/composition.py
+ M scripts/hybrid/composition.schema.json
+ M scripts/hybrid/source-coverage.py
+ M scripts/hybrid/source-coverage.schema.json
+ M scripts/hybrid/source-scan.php
+ M scripts/hybrid/test-composition.py
+ M scripts/hybrid/test-source-coverage.py
+ M scripts/hybrid/test-staged-source-gate.py
+?? app/Runtime/BindingAdmission.php
+?? app/Runtime/ContextualAdmission.php
+?? app/Runtime/SourceDIAdmission.php
+?? architecture/composition/runtime-di-bindings.json
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-fix/"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/artifacts/A2/contextual-di-runtime-correctness-recheck/"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/artifacts/A2/contextual-di-source-implementation/"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/artifacts/A2/sixth-batch/source-pre-runtime-refresh/"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/execution/A2-contextual-di-runtime-correctness-fix.md"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/execution/A2-contextual-di-source-implementation.md"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/execution/cheap-models/prompts/00q-contextual-di-source-implementation-review.md"
+?? "plans/2026.10.08-\342\204\2262-EDUFY-HYBRID/execution/cheap-models/prompts/00r-contextual-di-runtime-correctness-recheck.md"
+?? scripts/hybrid/runtime-di-bindings.schema.json
+?? scripts/hybrid/source-di.php
+?? scripts/hybrid/source-di.py
+?? scripts/hybrid/source-di.schema.json
+?? scripts/hybrid/test-source-di.py
+?? tests/Unit/Runtime/

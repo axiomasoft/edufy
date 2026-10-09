@@ -10,6 +10,7 @@ use ReflectionFunction;
 final class CompositionTrace
 {
     private array $entries = [];
+    private int $diSequence = 0;
 
     private ?\WeakMap $sqlRegistrations = null;
 
@@ -72,7 +73,11 @@ final class CompositionTrace
         return [$classes, ['resolved' => true, 'entries' => $entries]];
     }
 
-    public function record(string $kind, array $value): void { $this->entries[$kind][] = $value; }
+    public function record(string $kind, array $value): void
+    {
+        if ($kind === 'di_context') { $value['sequence'] = ++$this->diSequence; }
+        $this->entries[$kind][] = $value;
+    }
 
     public static function target(mixed $value): mixed
     {
@@ -87,6 +92,7 @@ final class CompositionTrace
 
     public function snapshot(RuntimeApplication $app): array
     {
+        $app->assertDIIntegrity();
         $bindings = [];
         foreach ($app->getBindings() as $abstract => $binding) {
             $bindings[$abstract] = ['concrete' => self::target($binding['concrete']), 'shared' => $binding['shared']];

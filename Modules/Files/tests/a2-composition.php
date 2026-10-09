@@ -77,7 +77,8 @@ Container::setInstance($app);
 Facade::setFacadeApplication($app);
 $app->instance(RuntimeSelection::class, $selection);
 $app->instance(CompositionManifest::class, new CompositionManifest($selection));
-$scope = new RegistrationScope;
+$fixtureWriterKey = new stdClass;
+$scope = new RegistrationScope($fixtureWriterKey);
 $app->instance(RegistrationScope::class, $scope);
 $app->instance('config', new Illuminate\Config\Repository(['edufy-files' => ['scanner' => ['skipped_reason' => null]]]));
 $app->instance('events', new Dispatcher($app));
@@ -114,9 +115,9 @@ $unavailable = static function (string $case, string $capability, callable $invo
             'foreign_autoload_attempts' => count($foreignAttempts) - $attempts, 'effects' => $effects];
     }
 };
-$scope->run(KernelServiceProvider::class, fn () => (new KernelServiceProvider($app))->register());
+$scope->run($fixtureWriterKey, KernelServiceProvider::class, 'register', fn () => (new KernelServiceProvider($app))->register());
 $provider = new FilesServiceProvider($app);
-$scope->run(FilesServiceProvider::class, fn () => $provider->register());
+$scope->run($fixtureWriterKey, FilesServiceProvider::class, 'register', fn () => $provider->register());
 $registry = $app->make(AttachableRegistry::class);
 $check($registry instanceof Files\Infrastructure\Registry\AttachableRegistryImpl, 'actual local registry binding');
 $check($app->make(Files\Contracts\UploadFile::class) instanceof Files\Application\UploadFile, 'actual upload binding');
@@ -218,7 +219,7 @@ try {
 $registries = [];
 $boot = 'not_run_registration_only';
 if (! in_array('--registration-only', $argv, true)) {
-    $scope->run(FilesServiceProvider::class, fn () => $provider->boot());
+    $scope->run($fixtureWriterKey, FilesServiceProvider::class, 'boot', fn () => $provider->boot());
     $registries['lifecycle'] = $app->make(LocalLifecycleRegistry::class)->snapshot();
     $registries['retention_readers'] = $app->make(LocalRetentionReaderRegistry::class)->snapshot();
     $check($registries['lifecycle']['policies'][Files\Domain\Models\File::class] === Files\Infrastructure\Lifecycle\FileRetentionPolicy::class, 'real local policy descriptor');

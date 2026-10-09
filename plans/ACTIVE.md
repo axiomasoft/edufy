@@ -1,7 +1,7 @@
 # ACTIVE
 
 **Текущее направление:** [№2 — Изолированные контуры Edufy с общей PostgreSQL](2026.10.08-№2-EDUFY-HYBRID/plan.md).
-**Обновлено:** 2026-10-09, Academy и bounded build helper приняты; исправленный DI detail прошёл independent review, actual runtime implementation и native authority выполняют дешёвые модели.
+**Обновлено:** 2026-10-09, bounded runtime repair независимо принят; source DI и native recipe reviews выполняют дешёвые модели.
 **Статус:** исполнение всей программы возобновлено новой командой владельца от 2026-10-08. Исходное дерево сохранено в `94bae3c` и отправлено в origin/main. Ветка `feat/edufy-hybrid-2026-10-08`; детализация A принята, [A1 выполнен после независимого review](2026.10.08-№2-EDUFY-HYBRID/execution/A1-completion.md), текущий срез A2 — [проверенный Academy checkpoint](2026.10.08-№2-EDUFY-HYBRID/execution/A2-cheap-sixth-batch-checkpoint.md) и [передача на дешёвые модели](2026.10.08-№2-EDUFY-HYBRID/execution/cheap-models/CONTINUE.md). Весь A2 и программа ещё не завершены. [Фактический статус](2026.10.08-№2-EDUFY-HYBRID/status.json). Фазы автоматически проходят детализацию → независимое ревью → реализацию → независимые проверки; завершение A не завершает задачу.
 [Результат проверки и открытые поправки](2026.10.08-№2-EDUFY-HYBRID/architecture-verification.md).
 [Handoff](2026.10.08-№2-EDUFY-HYBRID/handoff.md) · [Перепланирование FOUNDATION](2026.10.08-№2-EDUFY-HYBRID/foundation-reconciliation.md).

@@ -1,0 +1,76 @@
+{
+  "status": "INDEPENDENT_RUNTIME_CORRECTNESS_ACCEPTED_BOUNDED",
+  "report_sha256": "b01d0d74dda6a0d46e6bf02bc464749cd8b8328336d0477f2484920aafd73921",
+  "terminal_sha256": "2c2423018c67fc792071e3837474582ca7fa147ad467dca20755a3e905718d50",
+  "artifact_hashes_verified": 62,
+  "current_source_hashes_verified": 33,
+  "functional_observations": 74,
+  "ast_declaration_checks": 122,
+  "author_replay_checks": 116,
+  "original76_retained": true,
+  "original_findings": {
+    "RDI-I1": "CLOSED_BOUNDED",
+    "RDI-I2": "CLOSED_BOUNDED",
+    "RDI-I3": "CLOSED_BOUNDED",
+    "strict_binding_row_shape": "CLOSED_BOUNDED"
+  },
+  "exact_reviewer_cleanup": [
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "8354f80e8bff1cfea09f6e812508f20d9919697664cda17d162ea884d4071fa2"
+      ],
+      "exit": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: 8354f80e8bff1cfea09f6e812508f20d9919697664cda17d162ea884d4071fa2\n"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "59126bcaf2c9891d92796b302443f2bdcdf5388528354b0f49ca5d85976bed88"
+      ],
+      "exit": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: 59126bcaf2c9891d92796b302443f2bdcdf5388528354b0f49ca5d85976bed88\n"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "7fa73b48758006d92898a836e220364c1f61bd62fa978f05f0d6696a49b7fd57"
+      ],
+      "exit": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: 7fa73b48758006d92898a836e220364c1f61bd62fa978f05f0d6696a49b7fd57\n"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "507cea6a5f2a81650a31cc1f649151e6d5dbabf02030ebedac06c32a65ecbec5"
+      ],
+      "exit": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: 507cea6a5f2a81650a31cc1f649151e6d5dbabf02030ebedac06c32a65ecbec5\n"
+    },
+    {
+      "argv": [
+        "docker",
+        "inspect",
+        "3d8a655f601f83ccba6a6f9375f89ae9bf3762e98d8b29f4a4bcd1ac53170646"
+      ],
+      "exit": 1,
+      "stdout": "[]\n",
+      "stderr": "error: no such object: 3d8a655f601f83ccba6a6f9375f89ae9bf3762e98d8b29f4a4bcd1ac53170646\n"
+    }
+  ],
+  "acceptance_scope": "only exact patched runtime correctness repair and finite mechanism regression evidence",
+  "runtime_repair_accepted": true,
+  "source_implementation_accepted": false,
+  "native_authority_accepted": false,
+  "all15_source": "pending",
+  "all112_boots": "pending",
+  "whole_A2": "pending"
+}

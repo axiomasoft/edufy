@@ -2,17 +2,16 @@
 
 ## Текущий bounded checkpoint — 2026-10-09
 
-Актуальное состояние: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md),
-[отдельные дешёвые задания](execution/cheap-models/README.md). A1 accepted;
-A2 in_progress; A3–D4 planned. Exact helper50326 independently reviewed,
-postapply PASS (25 actual calls), root560 evidence hashes checked. Whole source /
-boot/product acceptance pending. Corrected DI detail independentlyPASS4c9317; runtime00l/exact11paths live,
-source00m/exact14paths live; LA2 detail00g terminal, review00n queued. Owner source
-held; common leases exact and disjoint, implementation review still required.
-Не повторять baseline, завершённых авторов00f/00h/00i/00j или live задачи.
-Проверить последнее опубликованное состояние поGit; дальнейший порядок и
-точные evidence links находятся в checkpoint. Нижележащие записи исторические.
-
+Актуально: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md),
+[дешёвые задания](execution/cheap-models/README.md). A1 accepted; A2 in_progress;
+A3–D4 planned. Runtime correctness independent PASS b01d/2c24, root readback:
+62 evidence/33 source hashes,5 exact cleanup; приёмка только runtime mechanism.
+Source14 и related2 witness refresh завершены, source peer review LIVE с двумя
+воспроизведёнными замечаниями; далее narrow repair + independent recheck.
+Native unbuilt recipe independent review LIVE; build lease held. Helper50326
+сохраняется. All15 source/native authority/112boots/fullA2 pending. Не повторять
+baseline, runtime recheck, завершённый refresh или live reviews.
+Ниже сохранён исторический handoff; текущие dependencies — в status/checkpoint.
 
 Новая команда владельца возобновила **всю** программу A → B → C → D.
 Swiss Knife Man workflows/commands/protocols не использовать; Insiders не

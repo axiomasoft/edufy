@@ -1,5 +1,31 @@
 # A2 — проверенный checkpoint и продолжение дешёвыми моделями
 
+## Проверенное текущее состояние — runtime принят в ограниченном объёме
+
+Последний подтверждённый remote HEAD: `5a820337173cc03e7ad4c97a6c3269e06258420e`.
+Runtime correction независимо PASS: report `b01d0d74`, terminal `2c242301`;
+74 отдельных проверки поведения, 122 AST/declaration checks, повтор author116
+с сохранением original76. Root проверил 62 hashes evidence, 33 текущих source
+hashes и отсутствие всех пяти точных reviewer container IDs. RDI-I1/I2/I3 и
+strict row shape закрыты для этого механизма. Приёмка ограничена runtime repair;
+она не подтверждает исходники всех профилей, native authority или boot.
+
+Двухфайловый refresh source recipes/guard hashes завершён: `59068236` /
+`ce79973c`, report `bba98865`, terminal `67e44127`, root27 hashes и exact cleanup.
+Source14 ещё не принят. Fresh `cheap_source_di_peer_review` выполняет независимое
+review и воспроизвёл false-callable классификацию обычных массивов/строк и пропуск
+`BoundMethod::CALL/CaLl` при case-insensitive PHP dispatch. Дождаться terminal,
+выдать точный narrow repair lease, затем независимый recheck.
+
+Fresh `cheap_native_recipe_peer_review` выполняет prompt00n: только native detail
+и unbuilt recipe. Никакого build/admission ещё нет. После PASS — отдельная
+sourcefree build lease, implementation и независимое review. Root projection
+join ждёт принятого source DI. A1 accepted; A2 in_progress; A3–D4 planned;
+all15 source, LA1/LA2 и112 boots pending. Не повторять завершённый runtime recheck,
+helper или baseline; live задачи не дублировать.
+
+Ниже сохранена история batch; актуальные leases/live tasks — в status.json.
+
 2026-10-09. A1 принят; A2 in_progress; A3–D4 planned; V1–V7 open.
 Baseline сохранён и опубликован, повторять его не нужно. Текущая ветка:
 `feat/edufy-hybrid-2026-10-08`. Целая программа ещё не завершена.
