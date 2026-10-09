@@ -20,13 +20,13 @@ afterEach(function (): void {
 
 describe('CommunicationsInvariants inv 28', function (): void {
     it('detector returns zero on a clean database slice', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         expect(communicationsRunDetector(fn () => app(SchoolMinTargetAgeTooLowDetector::class)->policyIds()))->toBe([]);
     });
 
     it('detector returns school rows with min_target_age below platform floor', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         $school = School::factory()->create();
         $platformAge = messengerRunPlatform(fn () => MessagePolicy::query()
@@ -45,7 +45,7 @@ describe('CommunicationsInvariants inv 28', function (): void {
     });
 
     it('rejects saving school min_target_age below the platform floor', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         $school = School::factory()->create();
         expect(fn () => communicationsRunForSchool(schoolId: $school->id, operation: fn () => app(MessagePolicyStoreRepository::class)->storeSchoolPolicy(

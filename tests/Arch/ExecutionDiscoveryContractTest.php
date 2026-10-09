@@ -21,9 +21,9 @@ it('includes Identity feature tests once in the same module-suite shape', functi
 
     expect($directories)->toBe([
         'tests/Feature',
-        'Modules/Contingent/tests',
-        'Modules/Clubs/tests',
-        'Modules/Identity/tests',
+        'modules/school/Contingent/tests',
+        'modules/academy/Clubs/tests',
+        'modules/identity/Identity/tests',
     ]);
 
     $methods = [
@@ -37,8 +37,8 @@ it('includes Identity feature tests once in the same module-suite shape', functi
     $sources = '';
 
     foreach ([
-        'Modules/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php',
-        'Modules/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php',
+        'modules/identity/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php',
+        'modules/identity/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php',
     ] as $path) {
         $contents = file_get_contents(base_path($path));
         if (! is_string($contents)) {

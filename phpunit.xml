@@ -11,12 +11,13 @@
     <testsuites>
         <testsuite name="Unit">
             <directory>tests/Unit</directory>
+            <directory>modules/*/*/tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
-            <directory>Modules/Contingent/tests</directory>
-            <directory>Modules/Clubs/tests</directory>
-            <directory>Modules/Identity/tests</directory>
+            <directory>modules/*/*/tests</directory>
+            <exclude>modules/content/ContentStudio/tests/Unit</exclude>
+            <exclude>modules/school/Journal/tests/Unit</exclude>
         </testsuite>
         <testsuite name="Integration">
             <directory>tests/Integration</directory>
@@ -28,8 +29,11 @@
     </testsuites>
     <source>
         <include>
-            <directory>Modules</directory>
+            <directory>modules</directory>
         </include>
+        <exclude>
+            <directory>modules/*/*/tests</directory>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>

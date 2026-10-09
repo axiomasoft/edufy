@@ -21,7 +21,7 @@ final class TransferRaceTest extends TestCase
     {
         $process = new Process([
             PHP_BINARY,
-            'tests/Feature/Contingent/Transfer/concurrency.php',
+            'modules/school/Contingent/tests/Feature/Transfer/concurrency.php',
         ], base_path());
         $process->setTimeout(60);
         $process->run();

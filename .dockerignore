@@ -1,6 +1,6 @@
 # Build context allowlist (Service_Monorepo_Standard §7, P0): service images receive only
 # packages/, contracts/, modules/, apps/ and the docker/ build inputs. Everything else
-# (root legacy app, Modules/, plans/, docs/, tools/, .private/, storage/, .git) stays out.
+# (root legacy app, plans/, docs/, tools/, .private/, storage/, .git) stays out.
 *
 !packages/
 !contracts/

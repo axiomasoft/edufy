@@ -59,7 +59,7 @@ final class TableOwnershipRule implements Rule
 
     private function moduleFor(string $file): ?string
     {
-        if (! preg_match('#/Modules/([^/]+)/#', $file, $matches)) {
+        if (! preg_match('#/(?:Modules|modules/[^/]+)/([^/]+)/#', $file, $matches)) {
             return null;
         }
 

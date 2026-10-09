@@ -23,9 +23,21 @@
    "Platform\\Infrastructure\\Tenancy\\TenantSqlWriteOwnerRegistry"
   ],
   "contract_symbols": 42,
-  "contracts_pending_A2.2": 2,
+  "contracts_pending_A2.2": 0,
   "contracts_pending_A5.1": 40,
-  "contract_links": 734
+  "contract_links": 734,
+  "contracts_local": 2,
+  "module_packages": 21,
+  "module_backlog": {
+   "cross_service_module_usage": 193,
+   "root_harness_usage": 53,
+   "packages_contracts_usage": 37
+  },
+  "module_backlog_by_disposition": {
+   "pending:A2.4": 78,
+   "pending:A2.5": 168,
+   "pending:A5.1": 37
+  }
  },
  "symbols": {
   "kernel": {
@@ -3370,12 +3382,14 @@
     ]
    },
    "Files\\Contracts\\AttachmentKind": {
-    "path": "packages/contracts/files/src/AttachmentKind.php",
-    "disposition": "pending:A2.2",
+    "path": "modules/files/Files/src/Contracts/AttachmentKind.php",
+    "disposition": "local",
     "reason": "no cross-service ledger link: move to owner module Contracts/",
     "owner_services": [],
     "consumer_services": [],
-    "link_ids": []
+    "link_ids": [],
+    "previous_path": "packages/contracts/files/src/AttachmentKind.php",
+    "iteration": "A2.2"
    },
    "Files\\Contracts\\FileData": {
     "path": "packages/contracts/files/src/FileData.php",
@@ -3992,12 +4006,14 @@
     ]
    },
    "Notifications\\Contracts\\NotificationCategory": {
-    "path": "packages/contracts/notifications/src/NotificationCategory.php",
-    "disposition": "pending:A2.2",
+    "path": "modules/notifications/Notifications/src/Contracts/NotificationCategory.php",
+    "disposition": "local",
     "reason": "no cross-service ledger link: move to owner module Contracts/",
     "owner_services": [],
     "consumer_services": [],
-    "link_ids": []
+    "link_ids": [],
+    "previous_path": "packages/contracts/notifications/src/NotificationCategory.php",
+    "iteration": "A2.2"
    },
    "Notifications\\Contracts\\NotificationChannel": {
     "path": "packages/contracts/notifications/src/NotificationChannel.php",
@@ -4452,6 +4468,2499 @@
      "code-fa23ea1561e8ec46a2ef"
     ]
    }
+  },
+  "modules": {
+   "AiCore": {
+    "package": "edufy/ai-core",
+    "path": "modules/ai/AiCore",
+    "service": "ai",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "content:ContentStudio",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "AiCore\\Contracts\\DictatedBehaviorNotePort",
+       "AiCore\\Contracts\\HomeworkIntegrityScan",
+       "AiCore\\Contracts\\LibrarySegmentPort",
+       "AiCore\\Contracts\\PublishedModuleReader",
+       "AiCore\\Contracts\\SessionKnowledgePort",
+       "AiCore\\Contracts\\TopicResolutionPort",
+       "Billing\\Contracts\\AgentDefaultState",
+       "Billing\\Contracts\\AgentDefaultStateReader",
+       "Billing\\Contracts\\AiTaskCreditScan",
+       "Billing\\Contracts\\EntitlementPort",
+       "Billing\\Contracts\\SlotReservation",
+       "Identity\\Contracts\\ConsentRecord",
+       "Identity\\Contracts\\ConsentRequest",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\CrisisStakeholderReader",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "content:ContentStudio",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "government:Government",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "AiCore\\Contracts\\LibrarySegmentPort",
+       "AiCore\\Contracts\\TopicResolutionPort",
+       "Billing\\Contracts\\EntitlementPort",
+       "Identity\\Contracts\\ConsentRequest",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Analytics": {
+    "package": "edufy/analytics",
+    "path": "modules/school/Analytics",
+    "service": "school",
+    "iteration": "A2.2",
+    "same_service_requires": [
+     "edufy/contingent",
+     "edufy/journal",
+     "edufy/school-org"
+    ],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "public:Showcase",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Billing": {
+    "package": "edufy/billing",
+    "path": "modules/commerce/Billing",
+    "service": "commerce",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Billing\\Contracts\\AgentDefaultStateReader",
+       "Billing\\Contracts\\AiTaskCreditScan",
+       "Billing\\Contracts\\EntitlementPort",
+       "Billing\\Contracts\\SlotReservation",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Billing\\Contracts\\EntitlementPort",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Clubs": {
+    "package": "edufy/clubs",
+    "path": "modules/academy/Clubs",
+    "service": "academy",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Journal",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Contingent\\Contracts\\SanctionGate",
+       "Contingent\\Contracts\\TeachingSanctionReader",
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Contingent\\Contracts\\SanctionGate",
+       "Contingent\\Contracts\\TeachingSanctionReader",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Identity\\Contracts\\SchoolMembershipData",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "ContentStudio": {
+    "package": "edufy/content-studio",
+    "path": "modules/content/ContentStudio",
+    "service": "content",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "AiCore\\Contracts\\LibrarySegment",
+       "AiCore\\Contracts\\LibrarySegmentPort",
+       "AiCore\\Contracts\\PublishedModuleReader",
+       "AiCore\\Contracts\\SessionKnowledgePort",
+       "AiCore\\Contracts\\TopicRef",
+       "AiCore\\Contracts\\TopicResolutionPort",
+       "Billing\\Contracts\\EntitlementPort",
+       "Contingent\\Contracts\\PrescreenPort",
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "government:Government",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Contingent": {
+    "package": "edufy/contingent",
+    "path": "modules/school/Contingent",
+    "service": "school",
+    "iteration": "A2.2",
+    "same_service_requires": [
+     "edufy/school-org"
+    ],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Contingent\\Contracts\\SanctionGate",
+       "Contingent\\Contracts\\TeachingSanctionReader",
+       "Contingent\\Contracts\\TransferNotifier",
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Files\\Contracts\\FileVisibility",
+       "Identity\\Contracts\\CrisisStakeholderReader",
+       "Identity\\Contracts\\SchoolMembershipData",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "public:Showcase",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Contingent\\Contracts\\SanctionGate",
+       "Files\\Contracts\\FileVisibility",
+       "Files\\Contracts\\ScanStatus",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Files": {
+    "package": "edufy/files",
+    "path": "modules/files/Files",
+    "service": "files",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Files\\Contracts\\FileVisibility",
+       "Files\\Contracts\\ScanStatus",
+       "Platform\\Contracts\\RetentionDays"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "academy:Clubs",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "government:Government",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Files\\Contracts\\FileVisibility",
+       "Files\\Contracts\\ScanStatus",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Government": {
+    "package": "edufy/government",
+    "path": "modules/government/Government",
+    "service": "government",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Analytics",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Journal",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Files\\Contracts\\ScanStatus",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort",
+       "SchoolOrg\\Contracts\\TerritoryReader",
+       "SchoolOrg\\Contracts\\TerritorySelection"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "content:ContentStudio",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Files\\Contracts\\ScanStatus",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Identity": {
+    "package": "edufy/identity",
+    "path": "modules/identity/Identity",
+    "service": "identity",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Identity\\Contracts\\ConsentRecord",
+       "Identity\\Contracts\\ConsentRequest",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Identity\\Contracts\\SchoolMembershipData",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Identity\\Contracts\\ConsentRequest",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Journal": {
+    "package": "edufy/journal",
+    "path": "modules/school/Journal",
+    "service": "school",
+    "iteration": "A2.2",
+    "same_service_requires": [
+     "edufy/contingent",
+     "edufy/school-org",
+     "edufy/timetable"
+    ],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "AiCore\\Contracts\\DictatedBehaviorNotePort",
+       "AiCore\\Contracts\\HomeworkIntegrityScan",
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Files\\Contracts\\FileVisibility",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "files:Files",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Library": {
+    "package": "edufy/library",
+    "path": "modules/content/Library",
+    "service": "content",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "AiCore\\Contracts\\LibrarySegmentPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Marketplace": {
+    "package": "edufy/marketplace",
+    "path": "modules/commerce/Marketplace",
+    "service": "commerce",
+    "iteration": "A2.2",
+    "same_service_requires": [
+     "edufy/billing"
+    ],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "files:Files",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "government:Government",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Contingent\\Contracts\\PrescreenPort",
+       "Identity\\Contracts\\ConsentRequest",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Messenger": {
+    "package": "edufy/messenger",
+    "path": "modules/community/Messenger",
+    "service": "community",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "academy:Clubs",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "academy:Clubs",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "moderation:Moderation",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Moderation": {
+    "package": "edufy/moderation",
+    "path": "modules/moderation/Moderation",
+    "service": "moderation",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Billing\\Contracts\\EntitlementPort",
+       "Contingent\\Contracts\\PrescreenPort",
+       "Contingent\\Contracts\\SanctionGate",
+       "Contingent\\Contracts\\TeachingSanctionReader",
+       "Files\\Contracts\\AttachableVisibility",
+       "Files\\Contracts\\FileData",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Billing\\Contracts\\EntitlementPort",
+       "Contingent\\Contracts\\SanctionGate",
+       "Contingent\\Contracts\\TeachingSanctionReader",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Notifications": {
+    "package": "edufy/notifications",
+    "path": "modules/notifications/Notifications",
+    "service": "notifications",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "academy:Clubs",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Journal",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Contingent\\Contracts\\TransferNotifier",
+       "Identity\\Contracts\\CrisisStakeholderReader",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "academy:Clubs",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "government:Government",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "public:Showcase",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Contingent\\Contracts\\TransferNotifier",
+       "Identity\\Contracts\\CrisisStakeholderReader",
+       "Identity\\Contracts\\PlatformModerationReader",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Platform": {
+    "package": "edufy/platform",
+    "path": "modules/platform/Platform",
+    "service": "platform",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "files:Files",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "government:Government",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Journal",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "community:Messenger",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "notifications:Notifications",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.4",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Platform\\Contracts\\RetentionDays",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "SchoolOrg": {
+    "package": "edufy/school-org",
+    "path": "modules/school/SchoolOrg",
+    "service": "school",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "government:Government",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Identity\\Contracts\\SchoolPermissionReader",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "SchoolOrg\\Contracts\\TerritoryReader"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     }
+    ]
+   },
+   "Showcase": {
+    "package": "edufy/showcase",
+    "path": "modules/public/Showcase",
+    "service": "public",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "community:Social",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "community:Social",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     }
+    ]
+   },
+   "Social": {
+    "package": "edufy/social",
+    "path": "modules/community/Social",
+    "service": "community",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService",
+       "Identity\\Contracts\\SchoolMembershipReader",
+       "Notifications\\Contracts\\CategoryDefinition",
+       "Notifications\\Contracts\\CategoryKey",
+       "Notifications\\Contracts\\CategoryRegistrar",
+       "Notifications\\Contracts\\CategoryRegistry",
+       "Notifications\\Contracts\\NotificationChannel",
+       "Platform\\Contracts\\LifecycleSchoolDirectory",
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Identity\\Contracts\\ConsentRequest",
+       "Identity\\Contracts\\ConsentScope",
+       "Identity\\Contracts\\ConsentService"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Timetable": {
+    "package": "edufy/timetable",
+    "path": "modules/school/Timetable",
+    "service": "school",
+    "iteration": "A2.2",
+    "same_service_requires": [
+     "edufy/school-org"
+    ],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "main",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "main",
+      "target": "root:app",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "main",
+      "symbols": [
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:tests",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     },
+     {
+      "kind": "packages_contracts_usage",
+      "scope": "tests",
+      "symbols": [
+       "Platform\\Contracts\\SettingsPort"
+      ],
+      "disposition": "pending:A5.1",
+      "reason": "packages/contracts symbols still autoloaded from root classmap; contract packages in A5.1"
+     }
+    ]
+   },
+   "Tutoring": {
+    "package": "edufy/tutoring",
+    "path": "modules/learning/Tutoring",
+    "service": "learning",
+    "iteration": "A2.2",
+    "same_service_requires": [],
+    "backlog": [
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "ai:AiCore",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "commerce:Billing",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "content:ContentStudio",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:Contingent",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "identity:Identity",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "platform:Platform",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "cross_service_module_usage",
+      "scope": "tests",
+      "target": "school:SchoolOrg",
+      "disposition": "pending:A2.5",
+      "reason": "other-service module used directly; not added to require (A2.2 rule); port/API/event in owner iteration"
+     },
+     {
+      "kind": "root_harness_usage",
+      "scope": "tests",
+      "target": "root:database",
+      "disposition": "pending:A2.5",
+      "reason": "uses root legacy harness (App\\\\ or Tests\\\\); removed with the root in A2.5"
+     }
+    ]
+   }
   }
- }
+ },
+ "updated_in": [
+  "A2.2"
+ ]
 }

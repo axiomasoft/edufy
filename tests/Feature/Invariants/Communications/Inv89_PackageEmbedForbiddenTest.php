@@ -16,10 +16,10 @@ afterEach(function (): void {
 
 describe('CommunicationsInvariants inv 89', function (): void {
     it('detector returns zero on a clean codebase slice', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         $matches = [];
         foreach (['Social/src', 'Clubs/src', 'Showcase/src', 'Messenger/src'] as $modulePath) {
-            foreach (File::allFiles(base_path('Modules/'.$modulePath)) as $file) {
+            foreach (File::allFiles(\Edufy\Kernel\Support\ModulePath::resolve(base_path(), $modulePath)) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }

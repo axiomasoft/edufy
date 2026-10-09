@@ -11,7 +11,7 @@ it('forbids marketplace live code from referencing biometric consumer contracts 
     expect($forbidden)->not->toBeEmpty();
 
     $violations = [];
-    foreach (FileFacade::allFiles(base_path('Modules/Marketplace')) as $file) {
+    foreach (FileFacade::allFiles(base_path('modules/commerce/Marketplace')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
@@ -25,8 +25,8 @@ it('forbids marketplace live code from referencing biometric consumer contracts 
     }
 
     $allowed = [
-        'Modules/Marketplace/src/Contracts/LiveRecordingBoundary.php',
-        'Modules/Marketplace/src/Infrastructure/Live/LiveRecordingBoundaryManifest.php',
+        'modules/commerce/Marketplace/src/Contracts/LiveRecordingBoundary.php',
+        'modules/commerce/Marketplace/src/Infrastructure/Live/LiveRecordingBoundaryManifest.php',
     ];
 
     $violations = array_values(array_filter(

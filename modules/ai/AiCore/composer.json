@@ -1,0 +1,38 @@
+{
+    "name": "edufy/ai-core",
+    "description": "AiCore module of the ai service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "edufy/kernel": "dev-main",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13"
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.0",
+        "phpunit/phpunit": "^13.2.6",
+        "symfony/process": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "AiCore\\": "src/",
+            "AiCore\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AiCore\\Database\\Factories\\": "database/factories/",
+            "AiCore\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "ai",
+            "module": "AiCore"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

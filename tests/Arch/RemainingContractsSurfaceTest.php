@@ -20,7 +20,7 @@ final class RemainingContractsSurfaceTest extends TestCase
     {
         $leaks = [];
         foreach (self::CONTRACT_MODULES as $module) {
-            $contractsPath = base_path("Modules/{$module}/src/Contracts");
+            $contractsPath = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module}/src/Contracts");
             if (! is_dir($contractsPath)) {
                 continue;
             }
@@ -62,7 +62,7 @@ final class RemainingContractsSurfaceTest extends TestCase
             '/\buse\s+Analytics\\\\Domain\\\\Models\\\\/',
             '/\buse\s+Government\\\\Domain\\\\Models\\\\/',
         ];
-        foreach (File::allFiles(base_path('Modules/Platform/src')) as $file) {
+        foreach (File::allFiles(base_path('modules/platform/Platform/src')) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
@@ -82,7 +82,7 @@ final class RemainingContractsSurfaceTest extends TestCase
     public function test_contentstudio_does_not_import_aicore_lifecycle_internals(): void
     {
         $leaks = [];
-        foreach (File::allFiles(base_path('Modules/ContentStudio/src')) as $file) {
+        foreach (File::allFiles(base_path('modules/content/ContentStudio/src')) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
@@ -104,7 +104,7 @@ final class RemainingContractsSurfaceTest extends TestCase
 
     public function test_government_jurisdiction_service_does_not_import_school_model(): void
     {
-        $source = file_get_contents(base_path('Modules/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php'));
+        $source = file_get_contents(base_path('modules/government/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php'));
 
         self::assertDoesNotMatchRegularExpression('/SchoolOrg\\\\Domain\\\\Models\\\\School/', $source);
         self::assertMatchesRegularExpression('/SchoolOrg\\\\Contracts\\\\SchoolMinistryDenormWriter/', $source);

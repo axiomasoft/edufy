@@ -1,0 +1,53 @@
+# Identity — паспорт модуля
+
+**Registry:** `Identity` · `identity` · `Identity\` · `modules/identity/Identity/src/`
+
+**Registry dependencies:** `Platform`
+
+## Назначение
+
+Accounts, profiles, consent history, parent relationships, onboarding and the
+authorization adapter for school/platform roles.
+
+## Термины
+
+- Account is the authenticated identity; membership-derived roles are not stored as identity truth.
+- Consent is append-only evidence scoped to subject, purpose and authority.
+
+## Данные
+
+Owns `users`, auth session/reset tables, `idt_student_profiles`, `idt_parent_links`
+and `idt_consents`.
+
+## Публичные порты
+
+`modules/identity/Identity/src/Contracts/`; key ports: `AccountReader`, `ConsentService`,
+`SchoolContextResolver`, `SchoolMembershipReader`, `ParentRelationshipReader`,
+`CanonicalAccountResolver` (effective ID, historical subject IDs and write guard).
+
+## Зависимости
+
+Uses Platform tenancy/audit Contracts and owns the AzGuard integration.
+
+## Инварианты
+
+- Consent history is append-only.
+- Duplicate merge requires an explicit platform actor, confirmed pair and atomic
+  audit. `users.merged_into_id` always points directly to a canonical account;
+  historical domain FKs stay unchanged. New alias references are rejected by
+  SQL guards installed on user FKs (and sessions), with shared user-row locks.
+- Canonical history IDs are data selectors, never permission/consent/balance
+  unions. Existing tenant/access checks apply; aliases cannot supply membership
+  permissions, and pre-merge consents need fresh canonical confirmation.
+- Role authority follows active membership and explicit school context.
+- Parent access is proven by an active relationship, never by guessed identity fields.
+
+## Точки входа
+
+`modules/identity/Identity/src/IdentityServiceProvider.php`, authorization providers,
+onboarding services and account/consent readers.
+
+## Тесты
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Identity`; architecture ownership
+adds the append-only consent and parent-consent gates once.

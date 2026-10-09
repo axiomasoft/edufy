@@ -1,0 +1,40 @@
+{
+    "name": "edufy/school-org",
+    "description": "SchoolOrg module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "axioma-studio/azguard-context": "0.3.x-dev",
+        "axioma-studio/azguard-core": "0.3.x-dev",
+        "edufy/kernel": "dev-main",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13"
+    },
+    "require-dev": {
+        "edufy/contingent": "dev-main",
+        "pestphp/pest": "^5.0",
+        "symfony/process": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "SchoolOrg\\": "src/",
+            "SchoolOrg\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SchoolOrg\\Database\\Factories\\": "database/factories/",
+            "SchoolOrg\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "school",
+            "module": "SchoolOrg"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

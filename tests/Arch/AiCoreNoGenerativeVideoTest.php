@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\File;
 
 it('keeps generative video and content tables out of the interactive contour', function (): void {
     $roots = [
-        base_path('Modules/AiCore/src/Application/Interactive'),
-        base_path('Modules/AiCore/src/Domain/Sessions'),
+        base_path('modules/ai/AiCore/src/Application/Interactive'),
+        base_path('modules/ai/AiCore/src/Domain/Sessions'),
     ];
     $needles = [
         'VideoGenAdapter',

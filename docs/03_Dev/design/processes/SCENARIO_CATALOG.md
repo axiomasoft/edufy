@@ -5,30 +5,30 @@
 owner → проверка → результат»; [99_PROCESS_COVERAGE.md](99_PROCESS_COVERAGE.md)
 остаётся матрицей **дизайна FSM**, не runtime-покрытия.
 
-**Команды:** `T` = `make test ARGS="tests/Feature/Contingent/Transfer/TransferProcessTest.php"`;
-`G` = `make test ARGS="tests/Feature/Government/MinistryAccessTest.php"`;
-`I` = `make test ARGS="tests/Feature/Government/Invariants/Inv80PerimeterTest.php"`;
-`S` = `make test ARGS="tests/Feature/SchoolOrg/Models/SchoolOrgSchemaTest.php"`;
-`M` = `TEST_RUN_ID=p3_pilot_a make test ARGS="tests/Feature/Contingent/Transfer --order-by=random"`;
-`E` = `TEST_RUN_ID=p3_pilot_a make test ARGS="Modules/Contingent/tests/Feature/Enrollment --order-by=random"`;
-`P:<ID>` = `TEST_RUN_ID=p3_pilot_a make test ARGS="tests/Feature/Contingent/Transfer/TransferMatrixTest.php --filter=<ID>"`;
+**Команды:** `T` = `make test ARGS="modules/school/Contingent/tests/Feature/Transfer/TransferProcessTest.php"`;
+`G` = `make test ARGS="modules/government/Government/tests/Feature/MinistryAccessTest.php"`;
+`I` = `make test ARGS="modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php"`;
+`S` = `make test ARGS="modules/school/SchoolOrg/tests/Feature/Models/SchoolOrgSchemaTest.php"`;
+`M` = `TEST_RUN_ID=p3_pilot_a make test ARGS="modules/school/Contingent/tests/Feature/Transfer --order-by=random"`;
+`E` = `TEST_RUN_ID=p3_pilot_a make test ARGS="modules/school/Contingent/tests/Feature/Enrollment --order-by=random"`;
+`P:<ID>` = `TEST_RUN_ID=p3_pilot_a make test ARGS="modules/school/Contingent/tests/Feature/Transfer/TransferMatrixTest.php --filter=<ID>"`;
 `W:<ID>` = `TEST_RUN_ID=p5_org_a make test ARGS="--filter=<ID> --order-by=random --colors=never"`;
 `MG` = `TEST_RUN_ID=p5_org_a make test-module MODULE=Government`;
 `TL` = `TEST_RUN_ID=p5_learning_a INCLUDE_CONSUMERS=1 make test-module MODULE=Timetable`;
 `JL` = `TEST_RUN_ID=p5_learning_a INCLUDE_CONSUMERS=1 make test-module MODULE=Journal`;
 `CL` = `TEST_RUN_ID=p5_learning_a INCLUDE_CONSUMERS=1 make test-module MODULE=Clubs`;
-`X13` = `TEST_RUN_ID=p5_learning_a make test ARGS="tests/Feature/Journal/TransferLearningFactsTest.php --order-by=random --colors=never"`;
-`X14` = `TEST_RUN_ID=p5_learning_a make test ARGS="tests/Feature/Clubs/Membership/TransferClosureConsumerTest.php --order-by=random --colors=never"`;
-`CM` = `TEST_RUN_ID=p5_comms_a make test ARGS="tests/Feature/Messenger/TransferCommunicationsTest.php --order-by=random --colors=never"`;
-`MR` = `TEST_RUN_ID=p5_comms_a make test ARGS="tests/Feature/Moderation/NotificationRoutingTest.php --order-by=random --colors=never"`;
+`X13` = `TEST_RUN_ID=p5_learning_a make test ARGS="modules/school/Journal/tests/Feature/TransferLearningFactsTest.php --order-by=random --colors=never"`;
+`X14` = `TEST_RUN_ID=p5_learning_a make test ARGS="modules/academy/Clubs/tests/Feature/Membership/TransferClosureConsumerTest.php --order-by=random --colors=never"`;
+`CM` = `TEST_RUN_ID=p5_comms_a make test ARGS="modules/community/Messenger/tests/Feature/TransferCommunicationsTest.php --order-by=random --colors=never"`;
+`MR` = `TEST_RUN_ID=p5_comms_a make test ARGS="modules/moderation/Moderation/tests/Feature/NotificationRoutingTest.php --order-by=random --colors=never"`;
 `CR` = `TEST_RUN_ID=p5_comms_a make test ARGS="tests/Feature/Invariants/Communications/RetroactiveCascadeForbiddenTest.php --order-by=random --colors=never"`;
-`FI` = `TEST_RUN_ID=p5_comms_a make test ARGS="tests/Feature/Files/ClubVettingAttachmentsTest.php --order-by=random --colors=never"`;
+`FI` = `TEST_RUN_ID=p5_comms_a make test ARGS="modules/files/Files/tests/Feature/ClubVettingAttachmentsTest.php --order-by=random --colors=never"`;
 `MS/NS/MD/SO/SH` = `TEST_RUN_ID=p5_comms_a make test-module MODULE=<Messenger|Notifications|Moderation|Social|Showcase> INCLUDE_CONSUMERS=1`.
 `BL/AI/MK/CS/TU/LB` = `TEST_RUN_ID=p5_economy_a make test-module MODULE=<Billing|AiCore|Marketplace|ContentStudio|Tutoring|Library> INCLUDE_CONSUMERS=1`;
 `E54:<ID>` = `TEST_RUN_ID=p5_economy_a make test ARGS="--filter=<ID> --order-by=random --colors=never"`;
-`X15` = `TEST_RUN_ID=p5_economy_a make test ARGS="tests/Feature/Library/LibrarySegmentContractTest.php --order-by=random --colors=never"`;
-`X16` = `TEST_RUN_ID=p5_economy_a make test ARGS="tests/Feature/Tutoring/TutorSessionEconomyTest.php --order-by=random --colors=never"`;
-`X17` = `TEST_RUN_ID=p5_economy_a make test ARGS="tests/Feature/Marketplace/TransferAccessRetentionTest.php --order-by=random --colors=never"`.
+`X15` = `TEST_RUN_ID=p5_economy_a make test ARGS="modules/content/Library/tests/Feature/LibrarySegmentContractTest.php --order-by=random --colors=never"`;
+`X16` = `TEST_RUN_ID=p5_economy_a make test ARGS="modules/learning/Tutoring/tests/Feature/TutorSessionEconomyTest.php --order-by=random --colors=never"`;
+`X17` = `TEST_RUN_ID=p5_economy_a make test ARGS="modules/commerce/Marketplace/tests/Feature/TransferAccessRetentionTest.php --order-by=random --colors=never"`.
 `A5/G5/P5/F5` = `TEST_RUN_ID=p5_close_a make test-module MODULE=<Analytics|Government|Platform|Files> INCLUDE_CONSUMERS=1`;
 `C55:<file>` = `TEST_RUN_ID=p5_close_a make test ARGS="<file> --colors=never"`;
 `R55` = те же семь P5.5 carrier-файлов в обратном порядке с `--order-by=random --colors=never`.

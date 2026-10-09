@@ -1,0 +1,40 @@
+{
+    "name": "edufy/platform",
+    "description": "Platform module of the platform service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "brick/math": "^0.18",
+        "edufy/kernel": "dev-main",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13",
+        "opis/json-schema": "^2.4.1"
+    },
+    "require-dev": {
+        "nikic/php-parser": "^5.8",
+        "pestphp/pest": "^5.0",
+        "symfony/process": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Platform\\": "src/",
+            "Platform\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Platform\\Database\\Factories\\": "database/factories/",
+            "Platform\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "platform",
+            "module": "Platform"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

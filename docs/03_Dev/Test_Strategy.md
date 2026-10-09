@@ -141,7 +141,7 @@ exit 0; destroy B → exit 0. Это доказывает изоляцию дв�
 После `make test-env-create TEST_RUN_ID=<id>` используйте
 `TEST_RUN_ID=<id> make test-module MODULE=<Name>`. Имя принимается только из
 машинного JSON-блока `design/19_MODULE_MAP.md`. Selector собирает центральные
-Feature/Unit/Integration каталоги, `Modules/<Name>/tests` и явные
+Feature/Unit/Integration каталоги, `modules/<service>/<Name>/tests` и явные
 cross-cutting ownership paths, затем проверяет каждый файл против фактических
 suite в `phpunit.xml`.
 
@@ -167,7 +167,7 @@ CI runner остаются входом P7.
 
 Selector обходит имена только через `ModuleRegistryReader`. Для каждого из 21
 модулей он собирает один manifest из центральных `Feature/Unit/Integration`,
-`Modules/<Name>/tests` и явно приписанных cross-cutting тестов. Каждый
+`modules/<service>/<Name>/tests` и явно приписанных cross-cutting тестов. Каждый
 зарегистрированный test file должен иметь либо conventional module owner,
 либо одно явное ownership/global-gate объявление. Global gates остаются в
 общих suites и не дублируются в 21 локальном manifest.
@@ -183,7 +183,7 @@ runtime-event и JUnit ID sets без скрытого retry.
 документированные binding/event consumers. Для Contingent это включает
 Notifications `TransferConsumerContractTest` ровно один раз. Unknown dynamic
 relationships остаются явным limitation с fallback на полный `make test`.
-Паспорт `Modules/<Name>/CONTEXT.md` фиксирует назначение, термины,
+Паспорт `modules/<service>/<Name>/CONTEXT.md` фиксирует назначение, термины,
 данные, порты, registry-зависимости, инварианты, entrypoints и точную
 команду тестов; names/paths/edges в нём сверяет Arch gate.
 

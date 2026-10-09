@@ -21,7 +21,7 @@ afterEach(function (): void {
 
 describe('CommunicationsInvariants inv 35', function (): void {
     it('detector returns zero when archived class audience includes historical members', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         $school = School::factory()->create();
         $student = User::factory()->create()->id;
         socialRunForSchool(schoolId: $school->id, operation: function () use ($school, $student): void {
@@ -40,7 +40,7 @@ describe('CommunicationsInvariants inv 35', function (): void {
     });
 
     it('detector returns empty audience when historical membership is excluded', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         $school = School::factory()->create();
         $student = User::factory()->create()->id;
         socialRunForSchool(schoolId: $school->id, operation: function () use ($school, $student): void {
@@ -59,7 +59,7 @@ describe('CommunicationsInvariants inv 35', function (): void {
     });
 
     it('negative ritual: excluding historical membership empties archived class feed audience', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         $school = School::factory()->create();
         $student = User::factory()->create()->id;
         socialRunForSchool(schoolId: $school->id, operation: function () use ($school, $student): void {

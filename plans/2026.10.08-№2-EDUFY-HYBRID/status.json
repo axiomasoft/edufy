@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "awaiting_grok_implementation",
   "phase": "A",
-  "step": "grok_A2.1",
+  "step": "grok_A2.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A2.2",
+  "next_iteration": "A2.3",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -55,7 +55,7 @@
   "current_resume": {
     "services_isolated": 0,
     "services_total": 15,
-    "modules_in_service_dirs": 0,
+    "modules_in_service_dirs": 21,
     "modules_total": 21,
     "roles_started_from_images": 0,
     "roles_total": 56,
@@ -143,6 +143,13 @@
       "head": null,
       "commit_subject": "feat(hybrid): A2.1 chassis packages kernel/runtime/testing",
       "result": "grok/results/A2.1.json"
+    },
+    "A2.2": {
+      "status": "ready_for_review",
+      "base": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
+      "head": null,
+      "commit_subject": "feat(hybrid): A2.2 modules as packages in modules/<service>/<Module>",
+      "result": "grok/results/A2.2.json"
     }
   }
 }

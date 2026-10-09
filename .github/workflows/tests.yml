@@ -98,4 +98,4 @@ jobs:
 
       - name: Pint (format gate)
         continue-on-error: true
-        run: php vendor/bin/pint --test Modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php
+        run: php vendor/bin/pint --test modules app tests config database routes scripts bootstrap/app.php bootstrap/providers.php

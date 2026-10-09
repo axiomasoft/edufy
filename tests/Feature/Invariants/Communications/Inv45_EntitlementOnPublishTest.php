@@ -26,7 +26,7 @@ describe('CommunicationsInvariants inv 45', function (): void {
     });
 
     it('detector returns published premium rows when entitlement is disabled', function (): void {
-        require_once base_path('tests/Feature/AiCore/Invariants/../Lifecycle/support.php');
+        require_once base_path('modules/ai/AiCore/tests/Feature/Invariants/../Lifecycle/support.php');
         seedAiTaskLifecycle();
         $school = aiLifecycleSchool();
         app(TenantContext::class)->runPlatform(fn () => AiAgent::query()->where('code', 'recommendations')->update(['default_enabled' => false]));
@@ -41,7 +41,7 @@ describe('CommunicationsInvariants inv 45', function (): void {
     });
 
     it('rejects starting a disabled agent before publication can occur', function (): void {
-        require_once base_path('tests/Feature/AiCore/Invariants/../Lifecycle/support.php');
+        require_once base_path('modules/ai/AiCore/tests/Feature/Invariants/../Lifecycle/support.php');
         seedAiTaskLifecycle();
         $school = aiLifecycleSchool();
         app(TenantContext::class)->runPlatform(fn () => AiAgent::query()->where('code', AgentCode::HomeworkCheck->value)->update(['default_enabled' => false]));

@@ -90,11 +90,11 @@ it('creates the seventeen communications wave tables with their database constra
 
 it('rolls back and reapplies each communications module migration path', function (): void {
     $paths = [
-        'Modules/Moderation/database/migrations',
-        'Modules/Messenger/database/migrations',
-        'Modules/Social/database/migrations',
-        'Modules/Showcase/database/migrations',
-        'Modules/Analytics/database/migrations',
+        'modules/moderation/Moderation/database/migrations',
+        'modules/community/Messenger/database/migrations',
+        'modules/community/Social/database/migrations',
+        'modules/public/Showcase/database/migrations',
+        'modules/school/Analytics/database/migrations',
     ];
 
     foreach (array_reverse($paths) as $path) {

@@ -30,7 +30,7 @@ describe('CommunicationsInvariants inv 80', function (): void {
     it('keeps government contour code free of communications perimeter model references', function (): void {
         $violations = [];
         $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
-        foreach (File::allFiles(base_path('Modules/Government')) as $file) {
+        foreach (File::allFiles(base_path('modules/government/Government')) as $file) {
             if ($file->getExtension() !== 'php' || $file->getRealPath() === $enforcementPath) {
                 continue;
             }

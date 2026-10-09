@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "edufy/edufy",
     "type": "project",
-    "description": "Edufy application.",
+    "description": "Edufy legacy harness (root): boots the pre-hybrid single application for the legacy suite only; removed in A2.5. Services are apps/<service> (A2.3); modules live in modules/<service>/<Module>.",
     "keywords": [
         "laravel",
         "edufy"
@@ -11,28 +11,43 @@
     "repositories": [
         {
             "type": "path",
-            "url": "packages/kernel",
+            "url": "packages/*",
             "options": {
+                "symlink": true,
                 "versions": {
-                    "edufy/kernel": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "packages/runtime",
-            "options": {
-                "versions": {
-                    "edufy/runtime": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "packages/testing",
-            "options": {
-                "versions": {
+                    "edufy/kernel": "dev-main",
+                    "edufy/runtime": "dev-main",
                     "edufy/testing": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "modules/*/*",
+            "options": {
+                "symlink": true,
+                "versions": {
+                    "edufy/clubs": "dev-main",
+                    "edufy/ai-core": "dev-main",
+                    "edufy/billing": "dev-main",
+                    "edufy/marketplace": "dev-main",
+                    "edufy/messenger": "dev-main",
+                    "edufy/social": "dev-main",
+                    "edufy/content-studio": "dev-main",
+                    "edufy/library": "dev-main",
+                    "edufy/files": "dev-main",
+                    "edufy/government": "dev-main",
+                    "edufy/identity": "dev-main",
+                    "edufy/tutoring": "dev-main",
+                    "edufy/moderation": "dev-main",
+                    "edufy/notifications": "dev-main",
+                    "edufy/platform": "dev-main",
+                    "edufy/showcase": "dev-main",
+                    "edufy/analytics": "dev-main",
+                    "edufy/contingent": "dev-main",
+                    "edufy/journal": "dev-main",
+                    "edufy/school-org": "dev-main",
+                    "edufy/timetable": "dev-main"
                 }
             }
         }
@@ -42,8 +57,29 @@
         "axioma-studio/azguard-context": "@dev",
         "axioma-studio/azguard-core": "@dev",
         "axioma-studio/chatom": "dev-main",
+        "edufy/ai-core": "dev-main",
+        "edufy/analytics": "dev-main",
+        "edufy/billing": "dev-main",
+        "edufy/clubs": "dev-main",
+        "edufy/content-studio": "dev-main",
+        "edufy/contingent": "dev-main",
+        "edufy/files": "dev-main",
+        "edufy/government": "dev-main",
+        "edufy/identity": "dev-main",
+        "edufy/journal": "dev-main",
         "edufy/kernel": "dev-main",
+        "edufy/library": "dev-main",
+        "edufy/marketplace": "dev-main",
+        "edufy/messenger": "dev-main",
+        "edufy/moderation": "dev-main",
+        "edufy/notifications": "dev-main",
+        "edufy/platform": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/school-org": "dev-main",
+        "edufy/showcase": "dev-main",
+        "edufy/social": "dev-main",
+        "edufy/timetable": "dev-main",
+        "edufy/tutoring": "dev-main",
         "laravel/framework": "^13.8",
         "laravel/tinker": "^3.0",
         "opis/json-schema": "^2.4.1"
@@ -65,33 +101,8 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
-            "Platform\\": "Modules/Platform/src/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/",
-            "Identity\\": "Modules/Identity/src/",
-            "Files\\": "Modules/Files/src/",
-            "Billing\\": "Modules/Billing/src/",
-            "SchoolOrg\\": "Modules/SchoolOrg/src/",
-            "AiCore\\": "Modules/AiCore/src/",
-            "Library\\": "Modules/Library/src/",
-            "Contingent\\": "Modules/Contingent/src/",
-            "Timetable\\": "Modules/Timetable/src/",
-            "Moderation\\": "Modules/Moderation/src/",
-            "Tutoring\\": "Modules/Tutoring/src/",
-            "Journal\\": "Modules/Journal/src/",
-            "Social\\": "Modules/Social/src/",
-            "Clubs\\": "Modules/Clubs/src/",
-            "Messenger\\": "Modules/Messenger/src/",
-            "Marketplace\\": "Modules/Marketplace/src/",
-            "Showcase\\": "Modules/Showcase/src/",
-            "ContentStudio\\": "Modules/ContentStudio/src/",
-            "Analytics\\": "Modules/Analytics/src/",
-            "Government\\": "Modules/Government/src/",
-            "Notifications\\": "Modules/Notifications/src/",
-            "Platform\\Database\\Seeders\\": "Modules/Platform/database/seeders/",
-            "SchoolOrg\\Database\\Seeders\\": "Modules/SchoolOrg/database/seeders/",
-            "AiCore\\Database\\Seeders\\": "Modules/AiCore/database/seeders/",
-            "Government\\Database\\Seeders\\": "Modules/Government/database/seeders/"
+            "Database\\Seeders\\": "database/seeders/"
         },
         "classmap": [
             "packages/contracts/ai/src/DictatedBehaviorNotePort.php",
@@ -107,14 +118,12 @@
             "packages/contracts/government/src/TerritorySelection.php",
             "packages/contracts/files/src/AttachableVisibility.php",
             "packages/contracts/files/src/FileData.php",
-            "packages/contracts/files/src/AttachmentKind.php",
             "packages/contracts/files/src/ScanStatus.php",
             "packages/contracts/files/src/FileVisibility.php",
             "packages/contracts/notifications/src/CategoryRegistrar.php",
             "packages/contracts/notifications/src/CategoryRegistry.php",
             "packages/contracts/notifications/src/CategoryDefinition.php",
             "packages/contracts/notifications/src/CategoryKey.php",
-            "packages/contracts/notifications/src/NotificationCategory.php",
             "packages/contracts/notifications/src/NotificationChannel.php",
             "packages/contracts/school/src/TransferNotifier.php"
         ]
@@ -122,28 +131,49 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
-            "Platform\\Database\\Factories\\": "Modules/Platform/database/factories/",
-            "SchoolOrg\\Database\\Factories\\": "Modules/SchoolOrg/database/factories/",
-            "Journal\\Database\\Factories\\": "Modules/Journal/database/factories/",
-            "Timetable\\Database\\Factories\\": "Modules/Timetable/database/factories/",
-            "Identity\\Database\\Factories\\": "Modules/Identity/database/factories/",
-            "Notifications\\Database\\Factories\\": "Modules/Notifications/database/factories/",
-            "Contingent\\Database\\Factories\\": "Modules/Contingent/database/factories/",
-            "Journal\\Database\\Seeders\\": "Modules/Journal/database/seeders/",
-            "Files\\Database\\Factories\\": "Modules/Files/database/factories/",
-            "Clubs\\Database\\Factories\\": "Modules/Clubs/database/factories/",
-            "Billing\\Database\\Factories\\": "Modules/Billing/database/factories/",
-            "AiCore\\Database\\Factories\\": "Modules/AiCore/database/factories/",
-            "Moderation\\Database\\Factories\\": "Modules/Moderation/database/factories/",
-            "Messenger\\Database\\Factories\\": "Modules/Messenger/database/factories/",
-            "Messenger\\Database\\Seeders\\": "Modules/Messenger/database/seeders/",
-            "Social\\Database\\Factories\\": "Modules/Social/database/factories/",
-            "Showcase\\Database\\Factories\\": "Modules/Showcase/database/factories/",
-            "Analytics\\Database\\Factories\\": "Modules/Analytics/database/factories/",
-            "ContentStudio\\Database\\Factories\\": "Modules/ContentStudio/database/factories/",
-            "ContentStudio\\Database\\Seeders\\": "Modules/ContentStudio/database/seeders/",
-            "Government\\Database\\Factories\\": "Modules/Government/database/factories/",
-            "Marketplace\\Database\\Factories\\": "Modules/Marketplace/database/factories/"
+            "Clubs\\Database\\Factories\\": "modules/academy/Clubs/database/factories/",
+            "Clubs\\Tests\\": "modules/academy/Clubs/tests/",
+            "AiCore\\Database\\Factories\\": "modules/ai/AiCore/database/factories/",
+            "AiCore\\Tests\\": "modules/ai/AiCore/tests/",
+            "Billing\\Database\\Factories\\": "modules/commerce/Billing/database/factories/",
+            "Billing\\Tests\\": "modules/commerce/Billing/tests/",
+            "Marketplace\\Database\\Factories\\": "modules/commerce/Marketplace/database/factories/",
+            "Marketplace\\Tests\\": "modules/commerce/Marketplace/tests/",
+            "Messenger\\Database\\Factories\\": "modules/community/Messenger/database/factories/",
+            "Messenger\\Database\\Seeders\\": "modules/community/Messenger/database/seeders/",
+            "Messenger\\Tests\\": "modules/community/Messenger/tests/",
+            "Social\\Database\\Factories\\": "modules/community/Social/database/factories/",
+            "Social\\Tests\\": "modules/community/Social/tests/",
+            "ContentStudio\\Database\\Factories\\": "modules/content/ContentStudio/database/factories/",
+            "ContentStudio\\Database\\Seeders\\": "modules/content/ContentStudio/database/seeders/",
+            "ContentStudio\\Tests\\": "modules/content/ContentStudio/tests/",
+            "Library\\Tests\\": "modules/content/Library/tests/",
+            "Files\\Database\\Factories\\": "modules/files/Files/database/factories/",
+            "Files\\Tests\\": "modules/files/Files/tests/",
+            "Government\\Database\\Factories\\": "modules/government/Government/database/factories/",
+            "Government\\Tests\\": "modules/government/Government/tests/",
+            "Identity\\Database\\Factories\\": "modules/identity/Identity/database/factories/",
+            "Identity\\Tests\\": "modules/identity/Identity/tests/",
+            "Tutoring\\Tests\\": "modules/learning/Tutoring/tests/",
+            "Moderation\\Database\\Factories\\": "modules/moderation/Moderation/database/factories/",
+            "Moderation\\Tests\\": "modules/moderation/Moderation/tests/",
+            "Notifications\\Database\\Factories\\": "modules/notifications/Notifications/database/factories/",
+            "Notifications\\Tests\\": "modules/notifications/Notifications/tests/",
+            "Platform\\Database\\Factories\\": "modules/platform/Platform/database/factories/",
+            "Platform\\Tests\\": "modules/platform/Platform/tests/",
+            "Showcase\\Database\\Factories\\": "modules/public/Showcase/database/factories/",
+            "Showcase\\Tests\\": "modules/public/Showcase/tests/",
+            "Analytics\\Database\\Factories\\": "modules/school/Analytics/database/factories/",
+            "Analytics\\Tests\\": "modules/school/Analytics/tests/",
+            "Contingent\\Database\\Factories\\": "modules/school/Contingent/database/factories/",
+            "Contingent\\Tests\\": "modules/school/Contingent/tests/",
+            "Journal\\Database\\Factories\\": "modules/school/Journal/database/factories/",
+            "Journal\\Database\\Seeders\\": "modules/school/Journal/database/seeders/",
+            "Journal\\Tests\\": "modules/school/Journal/tests/",
+            "SchoolOrg\\Database\\Factories\\": "modules/school/SchoolOrg/database/factories/",
+            "SchoolOrg\\Tests\\": "modules/school/SchoolOrg/tests/",
+            "Timetable\\Database\\Factories\\": "modules/school/Timetable/database/factories/",
+            "Timetable\\Tests\\": "modules/school/Timetable/tests/"
         }
     },
     "scripts": {

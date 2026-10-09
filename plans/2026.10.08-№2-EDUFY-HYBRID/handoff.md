@@ -94,3 +94,21 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
     Simpler long-term alternatives need the Chatom owner: a split repo / tags per package (then `type: vcs` + exact tag, token via
     `COMPOSER_AUTH`), or a private Composer registry. fetch-private stays the single auth point.
 - Next: **A2.2** (module packages / in-service contracts).
+
+## A2.2 — ready_for_review (2026-10-09)
+
+- 21 modules moved with `git mv` to `modules/<service>/<Module>` (service map from profiles.json); namespaces unchanged.
+  Module tests from `tests/{Feature,Unit}/<M>` moved into `modules/<s>/<M>/tests/…` (namespaces `<M>\Tests\…`);
+  cross-cutting root tests stay and are classified in `architecture/ledger/test-migration.json` (moved 345 / pending 145).
+- Each module is a Composer path package `edufy/<kebab>` (PSR-4 `src/`, seeders/factories as before, `<M>\Tests\` dev,
+  `extra.edufy.{service,module}`, require: kernel + same-service modules + used third-party). Cross-service usage is NOT in require:
+  backlog in `hybrid-progress.json` → `symbols.modules.*.backlog` (pending:A2.4/A2.5/A5.1).
+- Root composer = legacy harness: module PSR-4 removed, path repos `packages/*` + `modules/*/*` (symlink), require 21 modules;
+  module dev prefixes stay in root autoload-dev (Composer ignores dependency autoload-dev). Lock +21 edufy/*.
+- `Edufy\Kernel\Support\ModulePath` resolves `modules/*/<Module>` for code that built `Modules/<M>` paths dynamically.
+- Contracts AttachmentKind/NotificationCategory moved into owner modules (`local`).
+- Tooling: phpunit/phpstan/deptrac/pint/psr4/accept-item/Pest bindings/agent-entrypoint updated; deptrac result identical to A2.1.
+- Not run: legacy suite (root unbootable), pest --list-tests (no git in image) → structural discovery 396=396 instead.
+- Open: A2.1 decisions 1–4 (ModuleTestSelection stays in root until A2.5); modules.json `path` still `Modules/<M>/src/`
+  (update in A2.3 with profiles/modules manifests); `__DIR__`-relative workspace paths need symlinked path repos (A2.3 image decision).
+- Next: **A2.3** (app template, 15 apps/<service>, workspace checks; review gate).

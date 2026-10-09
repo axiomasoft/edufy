@@ -25,7 +25,7 @@ describe('CommunicationsInvariants inv 31', function (): void {
     });
 
     it('detector returns post meta with depicted students lacking consent', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $author = User::factory()->create(['birth_date' => now()->subYears(35)->toDateString()]);
@@ -39,7 +39,7 @@ describe('CommunicationsInvariants inv 31', function (): void {
     });
 
     it('rejects depicted students without media_publication consent', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $author = User::factory()->create(['birth_date' => now()->subYears(35)->toDateString()]);

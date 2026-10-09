@@ -42,7 +42,7 @@ describe('Communications perimeter lint inv 89', function (): void {
         $matches = [];
 
         foreach (['Social/src', 'Clubs/src', 'Showcase/src', 'Messenger/src', 'Moderation/src'] as $modulePath) {
-            foreach (File::allFiles(base_path('Modules/'.$modulePath)) as $file) {
+            foreach (File::allFiles(\Edufy\Kernel\Support\ModulePath::resolve(base_path(), $modulePath)) as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }

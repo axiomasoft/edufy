@@ -138,8 +138,8 @@ it('adds reverse dependencies and the documented transfer consumer once', functi
     $paths = array_column($selection['paths'], 'path');
 
     expect(array_column($selection['consumers'], 'name'))->toContain('Notifications')
-        ->and($paths)->toContain('tests/Feature/Notifications/Routing/TransferConsumerContractTest.php')
-        ->and(array_count_values($paths)['tests/Feature/Notifications/Routing/TransferConsumerContractTest.php'])->toBe(1);
+        ->and($paths)->toContain('modules/notifications/Notifications/tests/Feature/Routing/TransferConsumerContractTest.php')
+        ->and(array_count_values($paths)['modules/notifications/Notifications/tests/Feature/Routing/TransferConsumerContractTest.php'])->toBe(1);
 });
 
 it('preserves a failing child exit status and output', function (): void {

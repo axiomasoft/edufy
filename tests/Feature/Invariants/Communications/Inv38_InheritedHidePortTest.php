@@ -31,7 +31,7 @@ describe('CommunicationsInvariants inv 38', function (): void {
     });
 
     it('negative ritual: fake driver implements hide without bypassing the port contract', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $ref = new SocialPostRef(ref: '01934567-89ab-7def-8123-456789abcdef');
         app(FakeSocialDriver::class)->posts[$ref->ref] = [

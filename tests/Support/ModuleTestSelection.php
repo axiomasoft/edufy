@@ -89,9 +89,9 @@ final class ModuleTestSelection
     /** @var array<string, array<string, string>> */
     private const ExplicitConsumerPaths = [
         'Contingent' => [
-            'tests/Feature/Notifications/DurableDeliveryTest.php' => 'explicit event consumer: P3.2 notify.route_event delivery',
-            'tests/Feature/Notifications/Routing/EventRoutingRegistryTest.php' => 'explicit contract consumer: transfer event routing registry',
-            'tests/Feature/Notifications/Routing/TransferConsumerContractTest.php' => 'explicit contract consumer: production TransferNotifier binding and completed-event route',
+            'modules/notifications/Notifications/tests/Feature/DurableDeliveryTest.php' => 'explicit event consumer: P3.2 notify.route_event delivery',
+            'modules/notifications/Notifications/tests/Feature/Routing/EventRoutingRegistryTest.php' => 'explicit contract consumer: transfer event routing registry',
+            'modules/notifications/Notifications/tests/Feature/Routing/TransferConsumerContractTest.php' => 'explicit contract consumer: production TransferNotifier binding and completed-event route',
         ],
     ];
 
@@ -268,7 +268,7 @@ final class ModuleTestSelection
             $issues[] = "Cross-cutting test has no owner or global gate: {$path}.";
         }
 
-        foreach (glob($this->projectRoot.'/Modules/*/tests') ?: [] as $directory) {
+        foreach (glob($this->projectRoot.'/modules/*/*/tests') ?: [] as $directory) {
             $files = $this->testFiles($directory);
             if ($files === []) {
                 continue;

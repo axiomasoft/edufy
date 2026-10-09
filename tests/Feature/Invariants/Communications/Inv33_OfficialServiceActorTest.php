@@ -25,7 +25,7 @@ describe('CommunicationsInvariants inv 33', function (): void {
     });
 
     it('detector surface is the service-actor gate on official kinds', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $person = User::factory()->create(['birth_date' => now()->subYears(30)->toDateString()]);
@@ -39,7 +39,7 @@ describe('CommunicationsInvariants inv 33', function (): void {
     });
 
     it('rejects official publication without a service actor grant', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $person = User::factory()->create(['birth_date' => now()->subYears(30)->toDateString()]);

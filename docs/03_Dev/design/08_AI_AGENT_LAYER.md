@@ -302,7 +302,7 @@ confirmation + idempotency + audit) собственным кодом уже с�
 
 ## 5.1 Публичная поверхность AiCore: `AgentRunner` и `AgentRegistry` (P0.9, F-51/F-56)
 
-Оба интерфейса живут в `Modules/AiCore/src/Contracts/` — единственной публичной
+Оба интерфейса живут в `modules/ai/AiCore/src/Contracts/` — единственной публичной
 поверхности модуля (ADR-004 Decision п. 3), без суффиксов `Interface`/`Contract`
 (классовые конвенции, вердикт `P0.14(г)`/D204).
 

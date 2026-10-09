@@ -56,7 +56,7 @@ it('generates a fixture module whose provider matches the canon stub and does no
         ->and(is_dir(base_path('Modules/FixtureMod')))->toBeFalse();
 
     $provider = $files->get(path: $result->modulePath.'/src/FixtureModServiceProvider.php');
-    $stub = $files->get(path: base_path('Modules/Platform/stubs/module/module-provider.stub'));
+    $stub = $files->get(path: base_path('modules/platform/Platform/stubs/module/module-provider.stub'));
 
     expect($provider)->toContain('namespace FixtureMod;')
         ->and($provider)->toContain('Neighbor modules depend on Contracts')

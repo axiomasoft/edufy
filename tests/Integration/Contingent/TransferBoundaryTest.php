@@ -28,7 +28,7 @@ use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
 use Throwable;
 
-require_once __DIR__.'/../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';
+require_once __DIR__.'/../../../modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
 /** @phpstan-type TransferFixture array{a: array{school: \SchoolOrg\Domain\Models\School, class: \SchoolOrg\Domain\Models\SchoolClass, student: User, actor: User}, b: array{school: \SchoolOrg\Domain\Models\School, class: \SchoolOrg\Domain\Models\SchoolClass, student: User, actor: User}, enrollment: \Contingent\Contracts\EnrollmentData, id: string} */
 final class TransferBoundaryTest extends TestCase

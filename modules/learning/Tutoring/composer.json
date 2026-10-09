@@ -1,0 +1,33 @@
+{
+    "name": "edufy/tutoring",
+    "description": "Tutoring module of the learning service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.8"
+    },
+    "require-dev": {
+        "edufy/kernel": "dev-main",
+        "pestphp/pest": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Tutoring\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tutoring\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "learning",
+            "module": "Tutoring"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

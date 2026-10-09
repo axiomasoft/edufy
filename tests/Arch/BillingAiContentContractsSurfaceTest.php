@@ -28,7 +28,7 @@ final class BillingAiContentContractsSurfaceTest extends TestCase
     {
         $leaks = [];
         foreach (self::CONTRACT_MODULES as $module) {
-            $contractsPath = base_path("Modules/{$module}/src/Contracts");
+            $contractsPath = \Edufy\Kernel\Support\ModulePath::resolve(base_path(), "{$module}/src/Contracts");
             if (! is_dir($contractsPath)) {
                 continue;
             }
@@ -69,7 +69,7 @@ final class BillingAiContentContractsSurfaceTest extends TestCase
     public function test_moderation_does_not_import_aicore_crisis_agent(): void
     {
         $leaks = [];
-        foreach (File::allFiles(base_path('Modules/Moderation/src')) as $file) {
+        foreach (File::allFiles(base_path('modules/moderation/Moderation/src')) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }

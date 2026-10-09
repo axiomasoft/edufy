@@ -40,9 +40,9 @@ for raw in re.split(r"[·\n]", body):
         path = pathlib.Path(token)
         if not path.is_file() or path.suffix != ".php":
             continue
-        if token.startswith("tests/"):
+        if token.startswith("tests/") or (token.startswith("modules/") and "/tests/" in token):
             tests.append(str(path))
-        elif token.startswith("Modules/"):
+        elif token.startswith("modules/"):
             modules.append(str(path))
 root = pathlib.Path(destination)
 root.joinpath("tests").write_text("\n".join(dict.fromkeys(tests)), encoding="utf-8")

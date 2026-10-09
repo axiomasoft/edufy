@@ -20,14 +20,14 @@ afterEach(function (): void {
 
 describe('CommunicationsInvariants inv 3', function (): void {
     it('detector returns zero on a clean database slice after seeding', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
 
         expect(communicationsRunDetector(fn () => app(SchoolPolicyTooSoftDetector::class)->policyIds()))->toBe([]);
     });
 
     it('detector returns school policies softer than the platform floor', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         $school = School::factory()->create();
 
@@ -45,7 +45,7 @@ describe('CommunicationsInvariants inv 3', function (): void {
     });
 
     it('rejects storing a school policy softer than the platform minimum', function (): void {
-        require_once base_path('tests/Feature/Messenger/support.php');
+        require_once base_path('modules/community/Messenger/tests/Feature/support.php');
         messengerSeedPolicies();
         $school = School::factory()->create();
 

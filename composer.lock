@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "17511827e3b3cede9d865edb8ee16067",
+    "content-hash": "daaa065c866c4792a1ae030e61d6dfd8",
     "packages": [
         {
             "name": "axioma-studio/azguard-context",
@@ -630,12 +630,482 @@
             "time": "2025-10-31T18:51:33+00:00"
         },
         {
+            "name": "edufy/ai-core",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/ai/AiCore",
+                "reference": "9cec1320efb72df9de6cebdea8ed2a99618e8423"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "ai",
+                    "module": "AiCore"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "AiCore\\": "src/",
+                    "AiCore\\Database\\Seeders\\": "database/seeders/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "AiCore\\Database\\Factories\\": "database/factories/",
+                    "AiCore\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "AiCore module of the ai service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/analytics",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/school/Analytics",
+                "reference": "6283d55ab23040ec054deb1fd16df4bd074b2926"
+            },
+            "require": {
+                "edufy/contingent": "dev-main",
+                "edufy/journal": "dev-main",
+                "edufy/kernel": "dev-main",
+                "edufy/school-org": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "school",
+                    "module": "Analytics"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Analytics\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Analytics\\Database\\Factories\\": "database/factories/",
+                    "Analytics\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Analytics module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/billing",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/commerce/Billing",
+                "reference": "8c1707abd3710d8c68a5b367b347d7c3e74aa90b"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "commerce",
+                    "module": "Billing"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Billing\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Billing\\Database\\Factories\\": "database/factories/",
+                    "Billing\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Billing module of the commerce service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/clubs",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/academy/Clubs",
+                "reference": "535603df6a4c417e3a87e8c8bc262d4ec748ea12"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "academy",
+                    "module": "Clubs"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Clubs\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Clubs\\Database\\Factories\\": "database/factories/",
+                    "Clubs\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Clubs module of the academy service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/content-studio",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/content/ContentStudio",
+                "reference": "b646bfc0184c3374518942938a5db709dad98839"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "content",
+                    "module": "ContentStudio"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "ContentStudio\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "ContentStudio\\Database\\Factories\\": "database/factories/",
+                    "ContentStudio\\Database\\Seeders\\": "database/seeders/",
+                    "ContentStudio\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "ContentStudio module of the content service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/contingent",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/school/Contingent",
+                "reference": "a7a22193313d695fba55593abce30952f54aa210"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "edufy/school-org": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "edufy/journal": "dev-main",
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "school",
+                    "module": "Contingent"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Contingent\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Contingent\\Database\\Factories\\": "database/factories/",
+                    "Contingent\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Contingent module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/files",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/files/Files",
+                "reference": "ed09ffbc4fa1cb1f58d497841cd72690c57d4b14"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "files",
+                    "module": "Files"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Files\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Files\\Database\\Factories\\": "database/factories/",
+                    "Files\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Files module of the files service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/government",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/government/Government",
+                "reference": "9954a84da5fcf950d9c5add56c1423da3092a83e"
+            },
+            "require": {
+                "axioma-studio/azguard-context": "0.3.x-dev",
+                "axioma-studio/azguard-core": "0.3.x-dev",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "opis/json-schema": "^2.4.1",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "government",
+                    "module": "Government"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Government\\": "src/",
+                    "Government\\Database\\Seeders\\": "database/seeders/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Government\\Database\\Factories\\": "database/factories/",
+                    "Government\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Government module of the government service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/identity",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/identity/Identity",
+                "reference": "b3f455da8b634c3e5fb0ce16c7194a40b758522c"
+            },
+            "require": {
+                "axioma-studio/azguard-context": "0.3.x-dev",
+                "axioma-studio/azguard-core": "0.3.x-dev",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "identity",
+                    "module": "Identity"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Identity\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Identity\\Database\\Factories\\": "database/factories/",
+                    "Identity\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Identity module of the identity service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/journal",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/school/Journal",
+                "reference": "95c0caf259f0b3e46ba4695cacee2efd01f31eb8"
+            },
+            "require": {
+                "edufy/contingent": "dev-main",
+                "edufy/kernel": "dev-main",
+                "edufy/school-org": "dev-main",
+                "edufy/timetable": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "school",
+                    "module": "Journal"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Journal\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Journal\\Database\\Factories\\": "database/factories/",
+                    "Journal\\Database\\Seeders\\": "database/seeders/",
+                    "Journal\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Journal module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "edufy/kernel",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "packages/kernel",
-                "reference": "b5cc294aa7de3ca2a217f1e0566c2a0147433ee7"
+                "reference": "64e1c52a117d159b4275f71a7391e793324895c7"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -668,6 +1138,285 @@
             ],
             "description": "Edufy chassis kernel: in-process registries, state-machine/lifecycle/tenancy primitives shared by every service. No domain modules, no business rules.",
             "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/library",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/content/Library",
+                "reference": "1545a65635ffa3d9f765504922cd021b168a7929"
+            },
+            "require": {
+                "laravel/framework": "^13.8",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "edufy/content-studio": "dev-main",
+                "edufy/kernel": "dev-main",
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "content",
+                    "module": "Library"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Library\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Library\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Library module of the content service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/marketplace",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/commerce/Marketplace",
+                "reference": "d984816dd4d95e4cf7de502fb028c753e2b0d31f"
+            },
+            "require": {
+                "edufy/billing": "dev-main",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "commerce",
+                    "module": "Marketplace"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Marketplace\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Marketplace\\Database\\Factories\\": "database/factories/",
+                    "Marketplace\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Marketplace module of the commerce service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/messenger",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/community/Messenger",
+                "reference": "2767d93886ec621ca11a4967e4d3d9e0537eb23c"
+            },
+            "require": {
+                "axioma-studio/chatom": "dev-main",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4",
+                "symfony/http-foundation": "^8.1"
+            },
+            "require-dev": {
+                "edufy/social": "dev-main",
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "community",
+                    "module": "Messenger"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Messenger\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Messenger\\Database\\Factories\\": "database/factories/",
+                    "Messenger\\Database\\Seeders\\": "database/seeders/",
+                    "Messenger\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Messenger module of the community service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/moderation",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/moderation/Moderation",
+                "reference": "96690587f06d3c8b489ccbd0df0971d36d50c63b"
+            },
+            "require": {
+                "axioma-studio/azguard-core": "0.3.x-dev",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "moderation",
+                    "module": "Moderation"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Moderation\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Moderation\\Database\\Factories\\": "database/factories/",
+                    "Moderation\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Moderation module of the moderation service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/notifications",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/notifications/Notifications",
+                "reference": "cd1a3e1bba14e320364f0c4fc27b4aea74b94239"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0",
+                "phpunit/phpunit": "^13.2.6",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "notifications",
+                    "module": "Notifications"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Notifications\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Notifications\\Database\\Factories\\": "database/factories/",
+                    "Notifications\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Notifications module of the notifications service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/platform",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/platform/Platform",
+                "reference": "cb3708099b1027c3922229ab0b12d2abf87a5561"
+            },
+            "require": {
+                "brick/math": "^0.18",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "opis/json-schema": "^2.4.1",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "nikic/php-parser": "^5.8",
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "platform",
+                    "module": "Platform"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Platform\\": "src/",
+                    "Platform\\Database\\Seeders\\": "database/seeders/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Platform\\Database\\Factories\\": "database/factories/",
+                    "Platform\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Platform module of the platform service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
                 "relative": true
             }
         },
@@ -677,7 +1426,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/runtime",
-                "reference": "fc5fb5df44f6ce5b405468f8b89747067bf7a926"
+                "reference": "475ab9b3cf593e692deeb358dd5a5c7206c4c039"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -704,6 +1453,234 @@
             ],
             "description": "Service chassis: builds a thin Laravel application for one Edufy service (health, JSON errors, CapabilityUnavailable, service-prefixed defaults). No business rules.",
             "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/school-org",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/school/SchoolOrg",
+                "reference": "c3576fdac3f0733567892414c8e8f2c487cbbebf"
+            },
+            "require": {
+                "axioma-studio/azguard-context": "0.3.x-dev",
+                "axioma-studio/azguard-core": "0.3.x-dev",
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "edufy/contingent": "dev-main",
+                "pestphp/pest": "^5.0",
+                "symfony/process": "^8.1"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "school",
+                    "module": "SchoolOrg"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "SchoolOrg\\": "src/",
+                    "SchoolOrg\\Database\\Seeders\\": "database/seeders/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "SchoolOrg\\Database\\Factories\\": "database/factories/",
+                    "SchoolOrg\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "SchoolOrg module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/showcase",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/public/Showcase",
+                "reference": "d7cda615328bb927d0822be833a92fde574b0bbd"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4",
+                "symfony/http-foundation": "^8.1"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "public",
+                    "module": "Showcase"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Showcase\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Showcase\\Database\\Factories\\": "database/factories/",
+                    "Showcase\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Showcase module of the public service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/social",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/community/Social",
+                "reference": "cf08f72e80accc87c5c1fdca44dbb76b615c814c"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "community",
+                    "module": "Social"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Social\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Social\\Database\\Factories\\": "database/factories/",
+                    "Social\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Social module of the community service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/timetable",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/school/Timetable",
+                "reference": "80082b8ba593e89811f23b05f37ce6c0d0d622af"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "edufy/school-org": "dev-main",
+                "laravel/framework": "^13.8",
+                "nesbot/carbon": "^3.13",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "edufy/contingent": "dev-main",
+                "edufy/journal": "dev-main",
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "school",
+                    "module": "Timetable"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Timetable\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Timetable\\Database\\Factories\\": "database/factories/",
+                    "Timetable\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Timetable module of the school service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/tutoring",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "modules/learning/Tutoring",
+                "reference": "c58713b9994a87612ffc5adc68794f7aacc66a3f"
+            },
+            "require": {
+                "laravel/framework": "^13.8",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "edufy/kernel": "dev-main",
+                "pestphp/pest": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "edufy": {
+                    "service": "learning",
+                    "module": "Tutoring"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Tutoring\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Tutoring\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Tutoring module of the learning service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+            "transport-options": {
+                "symlink": true,
                 "relative": true
             }
         },
@@ -6765,7 +7742,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/testing",
-                "reference": "7849794ebae23d9bf7060b8961f6b746baaa9131"
+                "reference": "5743b7b678e697b89cea23b88b852dff37601f68"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -6792,6 +7769,7 @@
             ],
             "description": "Edufy chassis test support: run-scoped TestResourceGuard, module test process runner and Testbench ModuleTestCase. No domain module lists.",
             "transport-options": {
+                "symlink": true,
                 "relative": true
             }
         },
@@ -10697,9 +11675,30 @@
         "axioma-studio/azguard-context": 20,
         "axioma-studio/azguard-core": 20,
         "axioma-studio/chatom": 20,
+        "edufy/ai-core": 20,
+        "edufy/analytics": 20,
+        "edufy/billing": 20,
+        "edufy/clubs": 20,
+        "edufy/content-studio": 20,
+        "edufy/contingent": 20,
+        "edufy/files": 20,
+        "edufy/government": 20,
+        "edufy/identity": 20,
+        "edufy/journal": 20,
         "edufy/kernel": 20,
+        "edufy/library": 20,
+        "edufy/marketplace": 20,
+        "edufy/messenger": 20,
+        "edufy/moderation": 20,
+        "edufy/notifications": 20,
+        "edufy/platform": 20,
         "edufy/runtime": 20,
-        "edufy/testing": 20
+        "edufy/school-org": 20,
+        "edufy/showcase": 20,
+        "edufy/social": 20,
+        "edufy/testing": 20,
+        "edufy/timetable": 20,
+        "edufy/tutoring": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

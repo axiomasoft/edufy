@@ -24,7 +24,7 @@ it('forbids foreign module model imports inside AiCore', function (): void {
 
     $violations = [];
 
-    foreach (File::allFiles(base_path('Modules/AiCore/src')) as $file) {
+    foreach (File::allFiles(base_path('modules/ai/AiCore/src')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }

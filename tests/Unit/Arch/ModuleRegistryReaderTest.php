@@ -106,8 +106,8 @@ it('resolves prefix, exact, and not_owned ownership', function (): void {
 ```json
 {
   "modules": [
-    {"name":"SchoolOrg","module_short":"schoolorg","namespace":"SchoolOrg\\","path":"Modules/SchoolOrg/src/","depends_on":[],"owns_prefixes":["org_"],"owns_tables":["org_schools"],"not_owned":["org_clubs"],"packages":[]},
-    {"name":"Clubs","module_short":"clubs","namespace":"Clubs\\","path":"Modules/Clubs/src/","depends_on":[],"owns_prefixes":[],"owns_tables":["org_clubs"],"not_owned":[],"packages":[]}
+    {"name":"SchoolOrg","module_short":"schoolorg","namespace":"SchoolOrg\\","path":"modules/school/SchoolOrg/src/","depends_on":[],"owns_prefixes":["org_"],"owns_tables":["org_schools"],"not_owned":["org_clubs"],"packages":[]},
+    {"name":"Clubs","module_short":"clubs","namespace":"Clubs\\","path":"modules/academy/Clubs/src/","depends_on":[],"owns_prefixes":[],"owns_tables":["org_clubs"],"not_owned":[],"packages":[]}
   ]
 }
 ```

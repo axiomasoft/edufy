@@ -80,7 +80,7 @@ module-per-bounded-context + DDD-слои внутри модуля + верти
    namespace-корень модуля — **голое `<Name>\`** (например `Identity\...`,
    `SchoolOrg\...`), БЕЗ префикса `Modules\` (правка D18, см. ниже) — НЕ
    внутри `app/`. Почему: (а) 21 отдельная PSR-4-запись в `composer.json`
-   (`"Identity\\": "Modules/Identity/src/"` и т.д.) — Deptrac/Pest-правило
+   (`"Identity\\": "modules/identity/Identity/src/"` и т.д.) — Deptrac/Pest-правило
    границы формулируется по списку namespace-корней (список из 21, не один
    wildcard `Modules\*`) — минимальный оверхед конфигурации, полностью
    инструментально enforce'ится так же строго; (б) `app/` остаётся тонким

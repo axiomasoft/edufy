@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 it('inv95 keeps enrollment writes in Contingent Application and transfers reference enrollments only by their endpoints', function (): void {
     $violations = [];
 
-    foreach (File::allFiles(base_path('Modules/Contingent/src')) as $file) {
+    foreach (File::allFiles(base_path('modules/school/Contingent/src')) as $file) {
         $path = str_replace(base_path().'/', '', $file->getPathname());
 
         if (! $file->isFile() || str_contains($path, '/Application/')) {

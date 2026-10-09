@@ -35,7 +35,7 @@ describe('CommunicationsInvariants inv 36', function (): void {
     });
 
     it('does not create a public post before human confirmation', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $director = User::factory()->create(['birth_date' => now()->subYears(40)->toDateString()]);

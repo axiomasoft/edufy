@@ -1,6 +1,6 @@
 deptrac:
   paths:
-    - ./Modules
+    - ./modules
   exclude_files:
     - '#/tests/#'
     - '#/database/#'
@@ -16,7 +16,7 @@ deptrac:
     - { name: PlatformSharedDomain, collectors: [{ type: classLike, value: '^Edufy\\Kernel\\Support\\ModelSnapshot$' }] }
     - { name: PlatformLifecycle, collectors: [{ type: classLike, value: '^Platform\\Infrastructure\\Lifecycle\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\Lifecycle\\(?:PersonalDataSubjectResolverRegistry|Concerns\\PurgesRowsByRetentionDays)$' }] }
     - { name: PlatformStateMachine, collectors: [{ type: classLike, value: '^Platform\\Infrastructure\\StateMachine\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\StateMachine\\(?:HasStateMachine|StateMachinePolicyDenied|StateMachineRegistry|StateMachineSqlGuard)$' }] }
-    - { name: PlatformContracts, collectors: [{ type: classLike, value: '^Platform\\Contracts\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\(?:Audit\\.*|Events\\.*|Lifecycle\\(?:ErasureHandler|ErasureReport|PersonalData|PersonalDataSubjectResolver|PersonalDataSubjectResolvers|RetentionHoldLookupFailed|RetentionHoldReader|RetentionPolicy|RetentionResult)|StateMachine\\(?:NamedCreationTransition|NamedStateCarrier|NamedTransition|StateMachinePort)|Settings\\SettingsScopeRegistrar|Tenancy\\(?:TenantContext|TenantSqlOwnerExemption|TenantSqlOwnerExemptions))$' }] }
+    - { name: PlatformContracts, collectors: [{ type: classLike, value: '^Platform\\Contracts\\.*' }, { type: classLike, value: '^Edufy\\Kernel\\(?:Audit\\.*|Events\\.*|Lifecycle\\(?:ErasureHandler|ErasureReport|PersonalData|PersonalDataSubjectResolver|PersonalDataSubjectResolvers|RetentionHoldLookupFailed|RetentionHoldReader|RetentionPolicy|RetentionResult)|StateMachine\\(?:NamedCreationTransition|NamedStateCarrier|NamedTransition|StateMachinePort)|Settings\\SettingsScopeRegistrar|Support\\ModulePath|Tenancy\\(?:TenantContext|TenantSqlOwnerExemption|TenantSqlOwnerExemptions))$' }] }
     - { name: Identity, collectors: [{ type: classLike, value: '^Identity\\(?!Contracts\\).*' }] }
     - { name: IdentityContracts, collectors: [{ type: classLike, value: '^Identity\\Contracts\\.*' }] }
     - { name: Files, collectors: [{ type: classLike, value: '^Files\\(?!Contracts\\).*' }] }

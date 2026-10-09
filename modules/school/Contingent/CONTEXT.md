@@ -1,0 +1,45 @@
+# Contingent — паспорт модуля
+
+**Registry:** `Contingent` · `contingent` · `Contingent\` · `modules/school/Contingent/src/`
+
+**Registry dependencies:** `Platform`, `Identity`, `SchoolOrg`, `Files`
+
+## Назначение
+
+School/staff/student memberships, enrollments, transfers, leaves, promotion,
+expulsion, class movement and staff verification.
+
+## Термины
+
+- School enrollment and class enrollment are separate grains.
+- Transfer is an explicit state transition with one owning write path.
+
+## Данные
+
+Owns the registry-listed `idt_*` contingent tables and `org_class_transfers`.
+
+## Публичные порты
+
+`modules/school/Contingent/src/Contracts/`; key ports: `EnrollmentService`,
+`TransferProcess`, `TransferNotifier`, transition processes and school/student readers.
+
+## Зависимости
+
+Uses Platform, Identity, SchoolOrg and Files Contracts. Notifications implements the
+exact `TransferNotifier` reverse port without a general reverse module edge.
+
+## Инварианты
+
+- At most one active school episode per student and compatible active class enrollment.
+- Transition effects are tenant-scoped and transactional.
+- Upstream consumers receive versioned events/ports, not table access.
+
+## Точки входа
+
+`modules/school/Contingent/src/ContingentServiceProvider.php`, enrollment/transition
+application services, detectors and event publication.
+
+## Тесты
+
+Run `TEST_RUN_ID=<id> make test-module MODULE=Contingent`. For contract impact use
+`INCLUDE_CONSUMERS=1`; it includes the documented Notifications transfer contract once.

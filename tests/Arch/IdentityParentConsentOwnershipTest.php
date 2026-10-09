@@ -33,8 +33,8 @@ final class IdentityParentConsentOwnershipTest extends TestCase
         sort($owners);
         self::assertSame(
             [
-                'Modules/Identity/src/Domain/Models/Consent.php',
-                'Modules/Identity/src/Domain/Models/ParentLink.php',
+                'modules/identity/Identity/src/Domain/Models/Consent.php',
+                'modules/identity/Identity/src/Domain/Models/ParentLink.php',
             ],
             $owners,
         );
@@ -42,7 +42,7 @@ final class IdentityParentConsentOwnershipTest extends TestCase
 
     public function test_contingent_module_has_no_domain_models_named_consent_or_parent_link(): void
     {
-        $path = base_path('Modules/Contingent/src/Domain/Models');
+        $path = base_path('modules/school/Contingent/src/Domain/Models');
         self::assertDirectoryExists($path);
         $names = array_map(
             static fn (string $file): string => basename($file, '.php'),

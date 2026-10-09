@@ -21,10 +21,10 @@ it('permits credit entry writes only through AppendEntry', function (): void {
         $traverser = new NodeTraverser(new NameResolver);
         $nodes = $traverser->traverse($parser->parse(File::get($file->getPathname())));
         foreach ($finder->findInstanceOf($nodes, Node\Stmt\ClassMethod::class) as $method) {
-            if ($path === 'Modules/Billing/src/Application/Ledger/AppendEntry.php' && $method->name->toString() === 'insert') {
+            if ($path === 'modules/commerce/Billing/src/Application/Ledger/AppendEntry.php' && $method->name->toString() === 'insert') {
                 continue;
             }
-            if ($path === 'Modules/Billing/src/Application/Ledger/BackfillLedgerSeq.php') {
+            if ($path === 'modules/commerce/Billing/src/Application/Ledger/BackfillLedgerSeq.php') {
                 continue;
             }
             foreach ($finder->findInstanceOf($method->stmts ?? [], Node\Expr::class) as $call) {

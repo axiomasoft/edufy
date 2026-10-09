@@ -26,7 +26,7 @@ describe('CommunicationsInvariants inv 32', function (): void {
     });
 
     it('detector returns rows where about_student_id is outside the school', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $other = School::factory()->create();
@@ -42,7 +42,7 @@ describe('CommunicationsInvariants inv 32', function (): void {
     });
 
     it('rejects about_student_id from another school', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $other = School::factory()->create();

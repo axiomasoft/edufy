@@ -1,0 +1,35 @@
+{
+    "name": "edufy/social",
+    "description": "Social module of the community service (ADR-006). Requires only chassis packages, third-party packages and modules of the same service.",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.4",
+        "edufy/kernel": "dev-main",
+        "laravel/framework": "^13.8",
+        "nesbot/carbon": "^3.13"
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Social\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Social\\Database\\Factories\\": "database/factories/",
+            "Social\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "edufy": {
+            "service": "community",
+            "module": "Social"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

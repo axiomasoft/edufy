@@ -178,7 +178,7 @@ stateDiagram-v2
 | clubs.staff_verification.updated | Clubs\Domain\Events\ClubStaffVerificationUpdated | user_id/club_id/club_staff_id/verification_id UUID; status enum submitted/prescreen/prescreen_hold/in_review/changes_requested |
 | clubs.staff_verification.resolved | Clubs\Domain\Events\ClubStaffVerificationResolved | те же UUID; status enum approved/rejected/withdrawn; resolution_kind enum approved/rejected/revoked/withdrawn |
 
-Кодовый SSOT — Modules/Clubs/resources/events-registry.json при исполнении P7.2.
+Кодовый SSOT — modules/academy/Clubs/resources/events-registry.json при исполнении P7.2.
 Обе записи active/cancellable=false; тексты/сканы в event запрещены.
 Маршрут moderation/club_vetting; UUID-аудиторию проецирует ClubVettingAudienceReader
 по D246, родители не добавляются. Owner секции пока представлен проверяющими

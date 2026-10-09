@@ -25,7 +25,7 @@ afterEach(function (): void {
 
 describe('CommunicationsInvariants retroactive cascade forbidden', function (): void {
     it('consent revocation does not delete existing post meta rows', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $metaId = socialRunForSchool(schoolId: $school->id, operation: function () use ($school): string {

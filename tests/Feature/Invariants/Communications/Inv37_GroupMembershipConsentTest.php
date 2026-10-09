@@ -25,7 +25,7 @@ describe('CommunicationsInvariants inv 37', function (): void {
     });
 
     it('detector surface is the group membership consent gate', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $student = User::factory()->create(['birth_date' => now()->subYears(12)->toDateString()])->id;
@@ -37,7 +37,7 @@ describe('CommunicationsInvariants inv 37', function (): void {
     });
 
     it('rejects minor group membership without social_participation consent', function (): void {
-        require_once base_path('tests/Feature/Social/support.php');
+        require_once base_path('modules/community/Social/tests/Feature/support.php');
         socialUseFakeDriver();
         $school = School::factory()->create();
         $student = User::factory()->create(['birth_date' => now()->subYears(12)->toDateString()])->id;

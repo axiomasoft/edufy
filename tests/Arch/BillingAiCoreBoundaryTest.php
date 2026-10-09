@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\File;
 it('forbids Billing from importing AiCore domain models', function (): void {
     $violations = [];
 
-    foreach (File::allFiles(base_path('Modules/Billing/src')) as $file) {
+    foreach (File::allFiles(base_path('modules/commerce/Billing/src')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }

@@ -21,7 +21,7 @@ it('permits club membership writes only through ClubMembershipWriter', function 
         $traverser = new NodeTraverser(new NameResolver);
         $nodes = $traverser->traverse($parser->parse(File::get($file->getPathname())));
         foreach ($finder->findInstanceOf($nodes, Node\Stmt\ClassMethod::class) as $method) {
-            if ($path === 'Modules/Clubs/src/Application/Membership/ClubMembershipWriter.php' && in_array($method->name->toString(), ['requestAction', 'transitionAction', 'recordParentApproval'], true)) {
+            if ($path === 'modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php' && in_array($method->name->toString(), ['requestAction', 'transitionAction', 'recordParentApproval'], true)) {
                 continue;
             }
             foreach ($finder->findInstanceOf($method->stmts ?? [], Node\Expr::class) as $call) {
@@ -66,10 +66,10 @@ it('permits enrollment creation only in the Action of the named activation edge'
         $traverser = new NodeTraverser(new NameResolver);
         $nodes = $traverser->traverse($parser->parse(File::get($file->getPathname())));
         foreach ($finder->findInstanceOf($nodes, Node\Stmt\ClassMethod::class) as $method) {
-            if ($path === 'Modules/Contingent/src/Application/Enrollment/ActivateEnrollment.php' && $method->name->toString() === 'persist') {
+            if ($path === 'modules/school/Contingent/src/Application/Enrollment/ActivateEnrollment.php' && $method->name->toString() === 'persist') {
                 continue;
             }
-            if ($path === 'Modules/Contingent/src/Application/Enrollment/EnrollmentWriter.php' && in_array($method->name->toString(), ['closeSchoolEpisode', 'openSchoolEpisode', 'markSchoolStatus', 'closeClassEnrollment', 'openClassEnrollment', 'openLeaveEpisode', 'extendLeaveEpisode', 'closeLeaveEpisode', 'changeEducationForm'], true)) {
+            if ($path === 'modules/school/Contingent/src/Application/Enrollment/EnrollmentWriter.php' && in_array($method->name->toString(), ['closeSchoolEpisode', 'openSchoolEpisode', 'markSchoolStatus', 'closeClassEnrollment', 'openClassEnrollment', 'openLeaveEpisode', 'extendLeaveEpisode', 'closeLeaveEpisode', 'changeEducationForm'], true)) {
                 continue;
             }
             foreach ($finder->findInstanceOf($method->stmts ?? [], Node\Expr::class) as $call) {
@@ -80,7 +80,7 @@ it('permits enrollment creation only in the Action of the named activation edge'
                     continue;
                 }
                 if (strtolower($call->name->toString()) === 'persist') {
-                    if ($path !== 'Modules/Contingent/src/Domain/Fsm/EnrollmentMachine.php' || $method->name->toString() !== 'transition') {
+                    if ($path !== 'modules/school/Contingent/src/Domain/Fsm/EnrollmentMachine.php' || $method->name->toString() !== 'transition') {
                         $violations[] = $path.':'.$call->getStartLine();
                     }
 
@@ -121,10 +121,10 @@ it('permits enrollment request writes only through ShowcaseWriter', function ():
         $traverser = new NodeTraverser(new NameResolver);
         $nodes = $traverser->traverse($parser->parse(File::get($file->getPathname())));
         foreach ($finder->findInstanceOf($nodes, Node\Stmt\ClassMethod::class) as $method) {
-            if ($path === 'Modules/Showcase/src/Application/ShowcaseWriter.php' && in_array($method->name->toString(), ['requestAction', 'registerAction', 'transitionAction', 'finalizeActivation'], true)) {
+            if ($path === 'modules/public/Showcase/src/Application/ShowcaseWriter.php' && in_array($method->name->toString(), ['requestAction', 'registerAction', 'transitionAction', 'finalizeActivation'], true)) {
                 continue;
             }
-            if ($path === 'Modules/Showcase/src/Infrastructure/Erasure/ShowcaseErasureHandler.php' && $method->name->toString() === 'erase') {
+            if ($path === 'modules/public/Showcase/src/Infrastructure/Erasure/ShowcaseErasureHandler.php' && $method->name->toString() === 'erase') {
                 continue;
             }
             foreach ($finder->findInstanceOf($method->stmts ?? [], Node\Expr::class) as $call) {

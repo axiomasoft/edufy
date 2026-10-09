@@ -31,7 +31,7 @@ final class ClubJournalContractsTest extends TestCase
 
     public function test_clubs_source_never_reaches_journal_domain_timetable_or_foreign_sql(): void
     {
-        foreach (File::allFiles(base_path('Modules/Clubs/src')) as $file) {
+        foreach (File::allFiles(base_path('modules/academy/Clubs/src')) as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }
@@ -44,8 +44,8 @@ final class ClubJournalContractsTest extends TestCase
 
     public function test_overlap_and_materialization_consume_journal_contracts_indirectly(): void
     {
-        $overlap = file_get_contents(base_path('Modules/Clubs/src/Application/Overlap/LessonOverlapCheck.php'));
-        $materializer = file_get_contents(base_path('Modules/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php'));
+        $overlap = file_get_contents(base_path('modules/academy/Clubs/src/Application/Overlap/LessonOverlapCheck.php'));
+        $materializer = file_get_contents(base_path('modules/academy/Clubs/src/Application/Materialization/MaterializeClubSessionsJob.php'));
 
         self::assertStringContainsString('Journal\\Contracts\\StudentLessonReader', $overlap);
         self::assertStringContainsString('LessonOverlapCheck', $materializer);
