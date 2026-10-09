@@ -93,3 +93,15 @@ Current Runtime/compiler/source edits are work-in-progress and unaccepted.
 1962 positive pins still bind the prior accepted source commit, not live edits.
 Native detail readback: root-native-authority-detail-readback.json; no newimage
 built and no attestation invented. Fresh review00n precedes any nativebuild lease.
+
+Actual runtime construction found a concrete compatibility issue: existing
+RoutingServiceProvider registers a URL extender; blanket extend denial failed
+before construction completed. Failed target/cleanup retained by runtime author.
+Actual pinned Container::extend appends to protected extenders[url], without
+binding factory substitution. Source peer independently checked the proposed
+finite relation before root approval; exact api=extend registration variant uses
+the same12 fields, strict original Closure and whole extender-map ledger, only
+selected Routing provider/register/unresolved once URL. Existing18 factory recipes
+unchanged; all other extend variants unavailable. Amendment and required negatives:
+execution/A2-contextual-di-existing-url-extender-amendment.json. Separate final
+implementation review remains required; no product/source/boot gate is closed.

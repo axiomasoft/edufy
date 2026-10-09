@@ -52,5 +52,7 @@
   },
   "integration_order": "parallel disjoint code; source recipe/guard descriptor hashes finalized only after runtime source stable; then independent reviewers and integrator projection/replay",
   "class_to_path_runtime_lookup": "Freeze authenticated Composer autoload_classmap under artifact; mapping/relative path must join audit.files and actual bytes before local Reflection/autoload. Runtime consistency only; release AST proof remains mandatory.",
-  "resolve_build_bridge": "callee descriptor path/hash/symbol Illuminate\\Container\\Container::resolve, byte_span exact $this->build($concrete) call, not method-wide. Immediate caller path/line+frame/Closure identity and consumed-before-parent mandatory."
+  "resolve_build_bridge": "callee descriptor path/hash/symbol Illuminate\\Container\\Container::resolve, byte_span exact $this->build($concrete) call, not method-wide. Immediate caller path/line+frame/Closure identity and consumed-before-parent mandatory.",
+  "existing_url_extender_amendment": "execution/A2-contextual-di-existing-url-extender-amendment.json",
+  "existing_url_extender_semantics": "api=extend exactone source-backed Routing registerURL callback;18factoryrecipes unchanged, protectedextenderledger exactidentity checked"
 }
