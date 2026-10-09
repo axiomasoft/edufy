@@ -321,7 +321,7 @@ try {
     }
     $parser = (new PhpParser\ParserFactory())->createForVersion(PhpParser\PhpVersion::fromString('8.5'));
     $result = ['php_files' => [], 'sites' => []];
-    $declarations = ['classes' => [], 'symbolic_events' => [], 'di_methods' => []];
+    $declarations = ['classes' => [], 'symbolic_events' => [], 'di_methods' => [], 'di_origins' => [], 'di_properties' => [], 'di_functions' => [], 'di_branches' => []];
     $di = ['schema_version' => 1, 'files' => [], 'members' => [], 'registrations' => [], 'attributes' => [], 'guard_bridges' => []];
     $diMethods = [];
     $mode = $input['mode'] ?? 'scan';
@@ -429,6 +429,10 @@ try {
             $di['registrations'] += $diVisitor->registrations;
             $di['attributes'] += $diVisitor->attributes;
             $diMethods += $diVisitor->methods;
+            $declarations['di_origins'] = array_merge($declarations['di_origins'], $diVisitor->origins);
+            $declarations['di_properties'] += $diVisitor->properties;
+            $declarations['di_functions'] += $diVisitor->functions;
+            $declarations['di_branches'] = array_merge($declarations['di_branches'], $diVisitor->branches);
         }
         $inventory->lookups += $visitor->lookups;
         $inventory->callbacks += $visitor->callbacks;

@@ -39,7 +39,8 @@ _AST_METADATA = {}
 def ast_metadata(root, path):
     """Parse declarations/registration roles offline; never execute product PHP."""
     data = local(root, path).read_bytes()
-    key = (str(root), path, digest(data))
+    key = (str(root), path, digest(data), digest((ROOT / 'scripts/hybrid/source-scan.php').read_bytes()),
+           digest((ROOT / 'scripts/hybrid/source-di.php').read_bytes()))
     if key not in _AST_METADATA:
         scanner = ROOT / 'scripts/hybrid/source-scan.php'
         request = {'root': str(root), 'paths': [path], 'mode': 'declarations'}
@@ -406,7 +407,7 @@ def _di_inputs(root, profiles, records=None):
     recipe_file = root / api.RECIPE_PATH
     recipes = read(recipe_file)
     technical_paths = sorted({row['source']['path'] for row in recipes['recipes']} |
-                             set(api._GUARD_SOURCE_HASHES))
+                             set(api._GUARD_SOURCE_HASHES) | set(api.ESSENTIAL_SOURCE_PATHS))
     for record in (records or {}).values():
         if record['kind'] == 'di_context':
             technical_paths.extend([record['target_source']['path'], record['factory']['source']['path'], record['registration_source']['path']])

@@ -57,6 +57,7 @@ final readonly class SourceDIAdmission
         $this->verifySource(['path' => $classmapPath, 'sha256' => $receipt['artifact']['files'][$classmapPath] ?? ''], false);
         $this->classmap = require edufy_runtime_path($receipt['base_path'], $classmapPath);
         foreach ($this->audit['guard_bridges'] as $bridge) {
+            $this->relation($bridge);
             foreach (array_merge([$bridge['entry'], $bridge['callee']], $bridge['guard_descriptors']) as $descriptor) {
                 $this->verifySource(['path' => $descriptor['path'], 'sha256' => $descriptor['sha256']]);
             }
@@ -95,6 +96,196 @@ final readonly class SourceDIAdmission
     public function recipes(): array
     {
         return array_values(array_filter($this->recipes['recipes'], fn (array $recipe): bool => in_array($recipe['id'], $this->policy['recipes'], true)));
+    }
+
+    /** Source descriptors are evidence only; callers must also hold a private runtime origin. */
+    public function origin(string $api, ?string $selector, string $phase, array $caller,
+        ?\Closure $closure, string $symbol): array
+    {
+        $matches = [];
+        foreach ($this->audit['guard_bridges'] as $relation) {
+            if (($relation['kind'] ?? null) !== 'source_expression_relation') { continue; }
+            $mechanism = match ($api) {
+                'bind' => 'source_value_binding',
+                'detectEnvironment', 'resolveEnvironmentUsing' => 'environment_setup_invocation',
+                default => 'callback_ledger',
+            };
+            if ($relation['mechanism'] !== $mechanism) { continue; }
+            foreach ($relation['origins'] as $origin) {
+                if ($origin['provider_record'] !== null) {
+                    $target = $this->selection->receipt['composition']['records'][$origin['provider_record']]['target'];
+                    $provider = $this->scope->current();
+                    if ($phase === 'deferred_registration' && $closure !== null) {
+                        $instance = (new \ReflectionFunction($closure))->getStaticVariables()['instance'] ?? null;
+                        $provider = is_object($instance) ? $instance::class : null;
+                    } elseif (in_array($phase, ['active_factory', 'active_extender'], true) && $closure !== null) {
+                        $receiver = (new \ReflectionFunction($closure))->getClosureThis();
+                        $provider = $receiver === null ? null : $receiver::class;
+                    }
+                    if ($target !== $provider) { continue; }
+                }
+                if ($origin['api'] === $api && $origin['selector'] === $selector
+                    && $origin['registration_phase'] === $phase && $origin['registration']['symbol'] === $symbol) {
+                    $matches[edufy_runtime_canonical($origin)] = $origin;
+                }
+            }
+        }
+        if (count($matches) !== 1) { $this->deny('source_origin_not_unique'); }
+        $origin = array_values($matches)[0];
+        $this->witness($origin['registration'], $origin['registration']['byte_span'], $caller);
+        if ($closure !== null) { $this->closureWitness($closure, $origin['callback'], $origin['witness']); }
+        elseif ($origin['witness'] !== null) { $this->deny('source_origin_callback_missing'); }
+        return $origin;
+    }
+
+    public function closureWitness(\Closure $closure, ?array $descriptor, ?array $witness): void
+    {
+        if ($descriptor === null || $witness === null) { $this->deny('closure_origin_missing'); }
+        $this->verifySource($descriptor);
+        $reflection = new \ReflectionFunction($closure);
+        $parameters = array_map(static fn (\ReflectionParameter $p): array => ['name' => $p->getName(),
+            'ordinal' => $p->getPosition(), 'variadic' => $p->isVariadic(), 'by_reference' => $p->isPassedByReference()], $reflection->getParameters());
+        $expected = array_map(static fn (array $p): array => array_intersect_key($p,
+            array_flip(['name', 'ordinal', 'variadic', 'by_reference'])), $witness['parameters']);
+        $captures = array_keys($reflection->getStaticVariables()); $names = array_column($witness['captures'], 'name');
+        sort($captures); sort($names);
+        if ($this->relative($reflection->getFileName()) !== $descriptor['path']
+            || $reflection->getStartLine() !== $witness['start_line'] || $reflection->getEndLine() !== $witness['end_line']
+            || $parameters !== $expected || $captures !== $names) { $this->deny('closure_origin_identity_mismatch'); }
+    }
+
+    public function sourceCall(string $symbol, string $literal, array $caller): void
+    {
+        [$class, $method] = explode('::', $symbol, 2);
+        $this->classEntry($class);
+        $reflection = new \ReflectionMethod($class, $method);
+        $path = $this->relative($reflection->getFileName());
+        $bytes = file_get_contents(edufy_runtime_path($this->selection->receipt['base_path'], $path));
+        $lines = explode("\n", $bytes);
+        $body = implode("\n", array_slice($lines, $reflection->getStartLine() - 1,
+            $reflection->getEndLine() - $reflection->getStartLine() + 1));
+        if (substr_count($body, $literal) !== 1 || $this->relative($caller['file'] ?? '') !== $path) {
+            $this->deny('finite_source_call_mismatch');
+        }
+        $line = $reflection->getStartLine() + substr_count(substr($body, 0, strpos($body, $literal)), "\n");
+        if (($caller['line'] ?? null) !== $line) { $this->deny('finite_source_call_span_mismatch'); }
+    }
+
+    public function warmHelper(): void
+    {
+        $path = 'vendor/laravel/framework/src/Illuminate/Foundation/helpers.php';
+        $this->verifySource(['path' => $path, 'sha256' => $this->audit['files'][$path] ?? '']);
+        $reflection = new \ReflectionFunction('app');
+        if ($this->relative($reflection->getFileName()) !== $path) { $this->deny('app_helper_declaration_mismatch'); }
+        $composer = 'vendor/composer/autoload_files.php';
+        $this->verifySource(['path' => $composer, 'sha256' => $this->audit['files'][$composer] ?? '']);
+        $files = require edufy_runtime_path($this->selection->receipt['base_path'], $composer);
+        $matches = array_keys($files, edufy_runtime_path($this->selection->receipt['base_path'], $path), true);
+        if (count($matches) !== 1 || ($GLOBALS['__composer_autoload_files'][$matches[0]] ?? null) !== true) {
+            $this->deny('app_helper_composer_load_mismatch');
+        }
+    }
+
+    private function relation(array $relation): void
+    {
+        $keys = array_keys($relation); sort($keys);
+        if (! isset($relation['kind'])) {
+            $expected = ['entry', 'callee', 'static_site_id', 'guard_descriptors']; sort($expected);
+            if ($keys !== $expected || ! in_array($relation['callee']['symbol'] ?? null,
+                ['Illuminate\\Container\\Container::resolve', 'Illuminate\\Container\\Container::call'], true)) {
+                throw new \RuntimeException('Invalid retained DI bridge.');
+            }
+            $entry = $relation['callee']['symbol'] === 'Illuminate\\Container\\Container::resolve'
+                ? RuntimeApplication::class.'::build' : RuntimeApplication::class.'::call';
+            if ($relation['entry']['symbol'] !== $entry) { throw new \RuntimeException('Retained DI bridge entry mismatch.'); }
+            foreach ([$relation['entry'], $relation['callee'], ...$relation['guard_descriptors']] as $descriptor) { $this->descriptor($descriptor); }
+            return;
+        }
+        $expected = ['kind', 'member_id', 'parent', 'operand', 'ordinary_site_ids', 'entry', 'callee',
+            'guard_descriptors', 'scope', 'mechanism', 'contract', 'origins']; sort($expected);
+        $contracts = ['binding_factory' => ['recipe_ids', 'bridge_id', 'source_value_origins'],
+            'context_factory' => ['record_ids'], 'callback_ledger' => ['tables'],
+            'provider_boot' => ['provider_record_ids', 'method'], 'scope_writer' => ['writer_callsites'],
+            'callable_conversion' => ['parent_bridge_id', 'conversion'],
+            'late_static_value' => ['declaring_class', 'member', 'access'], 'blocked_parent' => ['override', 'reason'],
+            'unavailable' => ['reason'], 'source_value_binding' => ['abstract', 'lifetime', 'assignment',
+                'offset_registration', 'closure_witness', 'detector_origin', 'build_bridge_id'],
+            'environment_setup_invocation' => ['setup', 'detector', 'method', 'scalar_binding_origin'],
+            'global_warm_helper' => ['helper', 'getter', 'global_declaration', 'setter_origin', 'guarded_callers']];
+        $contract = array_keys($relation['contract'] ?? []); sort($contract);
+        $required = $contracts[$relation['mechanism'] ?? ''] ?? []; sort($required);
+        if ($keys !== $expected || $required === [] || $contract !== $required
+            || $relation['kind'] !== 'source_expression_relation'
+            || $relation['scope'] != ['runtime' => 'selected_runtime', 'process' => 'selected_process',
+                'application_class' => RuntimeApplication::class]) { throw new \RuntimeException('Invalid source expression relation.'); }
+        $member = $this->audit['members'][$relation['member_id']] ?? null;
+        if (! is_array($member) || $member['path'] !== $relation['operand']['path']
+            || $member['sha256'] !== $relation['operand']['sha256'] || $member['call_span'] !== $relation['operand']['byte_span']
+            || $member['site_ids'] !== $relation['ordinary_site_ids'] || $relation['parent']['path'] !== $member['path']
+            || $relation['parent']['byte_span'][0] > $member['call_span'][0]
+            || $relation['parent']['byte_span'][1] < $member['call_span'][1]) {
+            throw new \RuntimeException('Source expression member join mismatch.');
+        }
+        foreach ([$relation['parent'], $relation['operand'], $relation['entry'], $relation['callee'],
+            ...$relation['guard_descriptors']] as $descriptor) { $this->descriptor($descriptor); }
+        $values = $relation['contract'];
+        $valid = match ($relation['mechanism']) {
+            'binding_factory' => array_diff($values['recipe_ids'], $this->policy['recipes']) === [],
+            'context_factory' => array_diff($values['record_ids'], $this->policy['records']) === [],
+            'provider_boot' => $values['method'] === 'boot' && array_diff($values['provider_record_ids'], $this->policy['providers']) === [],
+            'callback_ledger' => array_diff($values['tables'], ['extenders', 'reboundCallbacks', 'beforeResolvingCallbacks',
+                'resolvingCallbacks', 'afterResolvingCallbacks', 'registeredCallbacks', 'bootingCallbacks', 'bootedCallbacks']) === [],
+            'callable_conversion' => $values['conversion'] === 'first_class_callable',
+            'late_static_value' => in_array($values['member'], ['VERSION', 'instance', 'setInstance'], true)
+                && in_array($values['access'], ['read', 'write', 'method_call'], true),
+            'source_value_binding' => $values['abstract'] === 'env' && $values['lifetime'] === 'transient',
+            'blocked_parent' => in_array($values['reason'], ['attribute_resolver_denied', 'attribute_after_noninvoking',
+                'conditional_attribute_noninvoking', 'selfbuilding_denied', 'resolved_extender_denied', 'configure_noninvoking',
+                'method_binding_noninvoking', 'cold_global_noninvoking', 'static_configuration_noninvoking'], true),
+            'unavailable' => in_array($values['reason'], ['configure_builder_unproven', 'configure_late_class_unproven',
+                'environment_origin_absent', 'method_binding_origin_absent', 'cold_global_singleton_unproven',
+                'unknown_callback_origin', 'unknown_selected_route'], true),
+            'scope_writer', 'environment_setup_invocation', 'global_warm_helper' => true,
+        };
+        if (! $valid) { throw new \RuntimeException('Source expression selected contract mismatch.'); }
+        $this->contractSources($values);
+        foreach ($relation['origins'] as $origin) {
+            $originKeys = array_keys($origin); sort($originKeys);
+            $expectedOrigin = ['api', 'selector', 'registration', 'callback', 'witness', 'provider_record',
+                'recipe_id', 'record_id', 'registration_phase', 'value_kind', 'storage']; sort($expectedOrigin);
+            if ($originKeys !== $expectedOrigin
+                || ($origin['recipe_id'] !== null && ! in_array($origin['recipe_id'], $this->policy['recipes'], true))
+                || ($origin['provider_record'] !== null && ! in_array($origin['provider_record'], $this->policy['providers'], true))
+                || ($origin['record_id'] !== null && ! in_array($origin['record_id'], $this->policy['records'], true))) {
+                throw new \RuntimeException('Invalid selected source origin.');
+            }
+            $this->descriptor($origin['registration']);
+            if ($origin['callback'] !== null) { $this->descriptor($origin['callback']); }
+        }
+    }
+
+    private function descriptor(array $descriptor): void
+    {
+        $keys = array_keys($descriptor); sort($keys);
+        if ($keys !== ['byte_span', 'path', 'sha256', 'symbol'] || ! is_string($descriptor['symbol'])
+            || $descriptor['symbol'] === '' || ! is_array($descriptor['byte_span']) || count($descriptor['byte_span']) !== 2
+            || ! is_int($descriptor['byte_span'][0]) || ! is_int($descriptor['byte_span'][1])
+            || $descriptor['byte_span'][0] < 0 || $descriptor['byte_span'][1] <= $descriptor['byte_span'][0]) {
+            throw new \RuntimeException('Invalid DI source descriptor.');
+        }
+        $this->verifySource($descriptor);
+        if ($descriptor['byte_span'][1] > filesize(edufy_runtime_path($this->selection->receipt['base_path'], $descriptor['path']))) {
+            throw new \RuntimeException('DI descriptor exceeds actual source.');
+        }
+    }
+
+    private function contractSources(array $values): void
+    {
+        foreach ($values as $value) {
+            if (! is_array($value)) { continue; }
+            if (isset($value['path'], $value['sha256'], $value['symbol'], $value['byte_span'])) { $this->descriptor($value); }
+            else { $this->contractSources($value); }
+        }
     }
 
     public function deny(string $reason = 'contextual_path_not_admitted_v1'): never
@@ -341,7 +532,7 @@ final readonly class SourceDIAdmission
     {
         $expected = $name === 'resolve_build' ? 'Illuminate\\Container\\Container::resolve' : 'Illuminate\\Container\\Container::call';
         foreach ($this->audit['guard_bridges'] as $bridge) {
-            if (($bridge['callee']['symbol'] ?? null) === $expected) {
+            if (! isset($bridge['kind']) && ($bridge['callee']['symbol'] ?? null) === $expected) {
                 $descriptor = $bridge['callee'];
                 $this->witness(['path' => $descriptor['path'], 'sha256' => $descriptor['sha256']], $descriptor['byte_span'], $caller);
                 return;

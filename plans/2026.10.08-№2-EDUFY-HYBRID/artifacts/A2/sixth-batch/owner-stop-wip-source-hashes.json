@@ -1,0 +1,14 @@
+{
+  "app/Runtime/BindingAdmission.php": "d8dcac3db31bb01838d129c8274cc54915a1a857a8db6ac18bbf4a5d657c5949",
+  "app/Runtime/LoadRuntimeConfiguration.php": "fd9968357aa9a321bea0adeb5f17e7988f99f3b26f6230a1f69e16bf0667ae2b",
+  "app/Runtime/RuntimeApplication.php": "29947954e44eb52bf467b6c7f45a7e388e709a5fb2da9556e56c040b9196400e",
+  "app/Runtime/SourceDIAdmission.php": "9709bb1b713444298e01148ed83c2883cc999c434634a981ea4f961423f3b6ab",
+  "scripts/hybrid/composition.py": "0687b07ddbf11bcf0aa71d6187d24f96e61ac3d8e5d10c1c58199a872c664ee4",
+  "scripts/hybrid/source-di.php": "b9e22fe2555fc40a658233ab4dba2b0447be9d4732e228a80804e9716279edfe",
+  "scripts/hybrid/source-di.py": "64db6b1638aaffc7c9587fe20a71bea5fad52889ddc87d3131f7cfec655a332a",
+  "scripts/hybrid/source-di.schema.json": "7252d2e9a0738c0858111e3ddfa842a2fff9766be02e9e49f2d8e4f3d451de10",
+  "scripts/hybrid/source-scan.php": "b016d3138be9e70e82e6671534ca7d4ff24f4df98487f84cd4e02836c1f2ce76",
+  "tests/Unit/Runtime/BindingAdmissionTest.php": "27d7077ba51ba1de7718b33efca2fac8b146bbacbd5ca7c52e94b28c50ceaaa7",
+  "app/Runtime/CallbackAdmission.php": "ee6f9af083fecc53d8ea97266e903ac0934846c2480298810f406841bb170b40",
+  "tests/Unit/Runtime/SourceExpressionAdmissionTest.php": "4ecaf7e184a7f396770916df16d51308b8e1d69f811e76b9ebfd0b2908ffe777"
+}

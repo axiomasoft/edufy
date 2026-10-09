@@ -1,3 +1,11 @@
+# Handoff — работа остановлена
+
+**Владелец потребовал немедленно зафиксировать текущее состояние и остановиться.**
+A2 не завершена. Новые действия не выполнять без явной команды.
+Актуальная точка: [A2-STOP-CHECKPOINT](execution/A2-STOP-CHECKPOINT.md), status.json paused.
+
+Предыдущий handoff ниже — история; его LIVE/next-step указания отменены.
+
 # Handoff — исполнение, 2026-10-09
 
 Актуально: только A2, затем commit/push/STOP. Native immutable frontend independently PASS

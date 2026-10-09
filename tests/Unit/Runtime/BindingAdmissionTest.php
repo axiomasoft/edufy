@@ -107,15 +107,14 @@ function bindingCases(callable $fresh, callable $check, callable $denied): void
     try { $denied('instances.factory_cache_tamper', fn () => $corrupt->make('test.shared')); }
     finally { Factory::$corruptCache = false; }
     $corrupt = $fresh(); $corrupt->register(FixtureProvider::class);
-    $corrupt->afterResolving('test.shared', function ($value, $app): void {
+    $denied('callbacks.unproven_after_before_append', fn () => $corrupt->afterResolving('test.shared', function ($value, $app): void {
         $property = new \ReflectionProperty($app, 'instances'); $instances = $property->getValue($app);
         $instances['test.shared'] = new Helper; $property->setValue($app, $instances);
-    });
-    $denied('instances.after_callback_cache_tamper', fn () => $corrupt->make('test.shared'));
+    }));
     $control = $fresh(); $control->register(FixtureProvider::class);
     $callbackValue = null;
-    $control->afterResolving('test.shared', function ($value, $app) use (&$callbackValue): void { $callbackValue = $app->make('test.shared'); });
-    $check($control->make('test.shared') === $callbackValue, 'instances.parent_cache_nested_callback_identity');
+    $denied('callbacks.unproven_after_nested_before_append', fn () => $control->afterResolving('test.shared', function ($value, $app) use (&$callbackValue): void { $callbackValue = $app->make('test.shared'); }));
+    $check($control->make('test.shared') !== null && $callbackValue === null, 'callbacks.unproven_after_zero_effects');
     $control->forgetInstances();
     $check($control->make('events') instanceof Dispatcher, 'instances.whole_forget_recreate');
     $corrupt = $fresh();
@@ -127,8 +126,8 @@ function bindingCases(callable $fresh, callable $check, callable $denied): void
     $property->setValue($tampered, []);
     $denied('extender.whole_table_tamper', fn () => $tampered->make('events'));
     $app = $fresh(); $app->register(FixtureProvider::class);
-    $app->beforeResolving('test.inner', function () use ($app): void { $app->build($app->getBindings()['test.inner']['concrete']); });
+    $denied('callbacks.unproven_before_before_append', fn () => $app->beforeResolving('test.inner', function () use ($app): void { $app->build($app->getBindings()['test.inner']['concrete']); }));
     $before = Factory::$effects;
-    $denied('permit.beforeResolving_cannot_steal', fn () => $app->make('test.inner'));
+    $check($app->make('test.inner') === 'inner', 'permit.beforeResolving_cannot_steal');
     $check(Factory::$effects === $before, 'permit.beforeResolving_zero_effects');
 }

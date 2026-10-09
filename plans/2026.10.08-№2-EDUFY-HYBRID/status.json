@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-09",
-  "status": "active",
+  "status": "paused",
   "phase": "A",
-  "step": "A2_native_actual_compile_dispatch_and_runtime_source_prerequisites",
+  "step": "A2_incomplete_owner_immediate_stop",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -252,7 +252,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "A2 ONLY: native actual compile background checkpoint; exact12 source+compiler writer after slot frees; runtime8 freeze and independent review; genuine consumer/source closure;15 trees/112 real boots/negatives; independent A2 acceptance; commit/push/STOP.",
+  "next_step": "Работа остановлена владельцем. Не продолжать автоматически. При новом явном возобновлении начать с execution/A2-STOP-CHECKPOINT.md; A2 не завершена.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -286,43 +286,14 @@
   ],
   "native_candidate_commit": "4158b6c",
   "common_helper_source_lease": "EXACT_APPLIED_REVIEW_AND_POSTCHECKS_PASS_BOUNDED",
-  "live_tasks": [
-    {
-      "agent": "cheap_a2_source_expression_runtime",
-      "scope": "exact8 runtime prerequisite implementation with private callback/global/env source-value guards and actual isolated mechanism checks",
-      "lease": "execution/A2-source-expression-runtime-source-lease.json",
-      "report": "execution/A2-source-expression-runtime-implementation.md"
-    },
-    {
-      "agent": "cheap_native_sourcefree_build",
-      "scope": "actual gated native-first offline compile; frozen frontend4",
-      "report": "execution/A2-native-sourcefree-build-final.md"
-    }
-  ],
-  "queued_tasks": [
-    {
-      "task": "actual native compile/export/joins/features/schema/repeat/final review",
-      "dependency": "Frontend PASS accepted; actual compile dispatched, output pending"
-    },
-    {
-      "task": "source+compiler exact12 disjoint preparation/implementation",
-      "dependency": "corrected independent prerequisite detailPASS; runtime8 API/source freeze beforeguardhash finalization/genuine outer consumers; effectiveworker slot currentlyfull"
-    },
-    {
-      "task": "remaining owner source closures/15trees/56compositions/112realboots and foreign/cache negatives",
-      "dependency": "actualcommon source/native subjects accepted; boundedadaptationspreserved"
-    },
-    {
-      "task": "whole A2 independent acceptance, plancheckpoint/commit/push/STOP",
-      "dependency": "A2 actualmatrix/trace/negative criteria satisfied; A3–D4excluded"
-    }
-  ],
+  "live_tasks": [],
+  "queued_tasks": [],
   "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md",
   "common_helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431",
   "build_subject_finding_status": "BS-R1_closed_for_exact_applied_helper_only",
   "native_hook_finding_status": "PL-H1_roles_and_Composer_forgery_controls_closed_bounded; native_authority_pending",
   "contextual_di_correction_status": "INDEPENDENT_DETAIL_PASS_RUNTIME_IMPLEMENTATION_EXACT_LEASE_GRANTED",
-  "last_verified_published_head": "c4f6032b9fdb4cacaceb84dc40543c5cf5335ccf",
+  "last_verified_published_head": "505c96a30eff00d60ae40dbf601e3b37d0f90d35",
   "common_helper_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
   "common_helper_push_verified": true,
   "contextual_di_runtime_lease": "execution/A2-contextual-di-runtime-source-lease.json",
@@ -336,24 +307,20 @@
   "contextual_di_runtime_push_verified": true,
   "source_repair_additional_dependency": "Authentic technical stage reveals genuine Container callback/late-static unsupported execution after false data rows; preserve failclosed and record exact callsite evidence. Exact4 repair closes CDS-R1/R2 only, not whole source14.",
   "native_sourcefree_build_lease": "execution/A2-native-sourcefree-build-source-lease.json",
-  "native_sourcefree_build_status": "INDEPENDENT_IMMUTABLE_FRONTEND_PASS_ROOT818_VERIFIED_ACTUAL_COMPILE_DISPATCHED_OUTPUT_PENDING",
+  "native_sourcefree_build_status": "IMMUTABLE_FRONTEND_INDEPENDENT_PASS_NATIVE_FIRST_CANCELED_NO_OUTPUT_ACCEPTANCE",
   "retained_author_checkpoint": {
-    "agent": "cheap_native_sourcefree_build",
-    "status": "CONTROLS_CORRECTION_FROZEN_INDEPENDENT_RECHECK_LIVE",
-    "report": "execution/A2-native-build-controls-correction.md",
-    "report_sha256": "0284cc2adb7def7083d3a31c7d391ed00149cf6b2e7878c3876129aff79ca3f2",
-    "terminal_sha256": "2c1e11ae29971a3a384a987a6c9f55ade5f4ae20b4e56f1136e9b490129bccad",
-    "frozen_source": "artifacts/A2/native-build-controls-correction/frozen-code.json",
-    "helper_sha256": "37a9e63969cfba215b030237c8504a4501fbd65e28a9ae37eff3a2b6d1e9cb21",
-    "resources": "exact original builder/image/singlevolume +ownacquisition/fixtures retained; root exactID inspect matches nohostmount/noports",
-    "resume": "same-author after accepted00af; genuine acquisition-only offline experiment first, then gated native compile; no duplicate builder/acquisition"
+    "status": "OWNER_STOP",
+    "native_first_ref": "7qc7vpbx2sev1rr93in49gutg",
+    "actual_native_status": "canceled",
+    "native_error": "context canceled",
+    "resources": "Own BuildKit builder/volume retained; no native driver process found at stop. No pruning or deleting other resources."
   },
   "contextual_di_source_commit": "9ed7cda4aba2e6d5ad854613b42867878dc557fb",
   "contextual_di_source_push_verified": true,
   "source_availability26_detail_status": "INDEPENDENT_PREREQUISITE_DETAIL_PASS_B5E0_744D_ROOT11_630_VERIFIED_EXACT8_RUNTIME_IMPLEMENTING_FULLINTEGRATION_HELD",
   "source_availability26_detail": "execution/A2-source-expression-availability-detail.md",
-  "execution_scope": "finish_A2_only_then_stop_by_owner_request",
-  "stop_after": "A2",
+  "execution_scope": "paused_by_owner_immediate_stop",
+  "stop_after": null,
   "later_slices_authorized_in_current_run": false,
   "native_controls_commit": "4c97584e81301ed46de6b0aad420f8e99032c3e2",
   "native_offline_experiment_actual": "exit1 networknone snapshot DNS/count guard; no native compile, justified immutable acquisition OCI frontend next",
@@ -366,5 +333,10 @@
     "finalization": "exact AST witnesses after runtime freeze; env parent ternary scalar Closure and firstclassboundmethod origins mandatory"
   },
   "native_immutable_frontend_review": "execution/A2-native-immutable-frontend-review.md",
-  "source_expression_compiler_lease": "execution/A2-source-expression-compiler-source-lease.json"
+  "source_expression_compiler_lease": "execution/A2-source-expression-compiler-source-lease.json",
+  "native_frontend_commit": "505c96a30eff00d60ae40dbf601e3b37d0f90d35",
+  "native_frontend_push_verified": true,
+  "source_expression_compiler_status": "INTERRUPTED_WIP_PARTIAL_EXACT12_NO_TERMINAL_ACCEPTANCE",
+  "source_expression_runtime_status": "INTERRUPTED_WIP_AUTHOR_REPORTED66_MECHANISM_CASES_NO_FINAL_INDEPENDENT_REVIEW",
+  "stop_checkpoint": "execution/A2-STOP-CHECKPOINT.md"
 }

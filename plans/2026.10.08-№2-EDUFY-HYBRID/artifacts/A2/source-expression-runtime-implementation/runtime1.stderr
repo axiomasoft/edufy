@@ -1,0 +1,10 @@
+[09-Oct-2026 04:05:37 UTC] PHP Fatal error:  Uncaught App\Runtime\CapabilityUnavailable: Capability unavailable: runtime.di.contextual.registration (callback_selector_alias_not_admitted). in /app/storage/hybrid/a2-source-expression-runtime-20261009-d391/fixture/app/Runtime/SourceDIAdmission.php:225
+Stack trace:
+#0 /app/storage/hybrid/a2-source-expression-runtime-20261009-d391/fixture/app/Runtime/RuntimeApplication.php(661): App\Runtime\SourceDIAdmission->deny()
+#1 /app/storage/hybrid/a2-source-expression-runtime-20261009-d391/fixture/app/Runtime/RuntimeApplication.php(595): App\Runtime\RuntimeApplication->installCallback()
+#2 /app/storage/hybrid/a2-source-expression-runtime-20261009-d391/fixture/app/Runtime/RuntimeApplication.php(70): App\Runtime\RuntimeApplication->beforeResolving()
+#3 /app/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(24): App\Runtime\RuntimeApplication->__construct()
+#4 /app/tests/Unit/Runtime/SourceExpressionAdmissionTest.php(28): {closure:RuntimeSourceExpressionTests\run():24}()
+#5 /app/tests/Architecture/Runtime/SourceExpressionAvailability/driver.php(197): RuntimeSourceExpressionTests\run()
+#6 {main}
+  thrown in /app/storage/hybrid/a2-source-expression-runtime-20261009-d391/fixture/app/Runtime/SourceDIAdmission.php on line 225

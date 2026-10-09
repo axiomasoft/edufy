@@ -9,6 +9,15 @@ from artifacts import ROOT, canonical, digest, require, safe_relative, file_inve
 
 RECIPE_PATH = 'architecture/composition/runtime-di-bindings.json'
 AUDIT_PATH = 'runtime/di-admission.json'
+ESSENTIAL_SOURCE_PATHS = {
+    'vendor/laravel/framework/src/Illuminate/Foundation/Application.php',
+    'vendor/laravel/framework/src/Illuminate/Foundation/helpers.php',
+    'vendor/laravel/framework/src/Illuminate/Foundation/EnvironmentDetector.php',
+    'vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/LoadConfiguration.php',
+    'app/Runtime/LoadRuntimeConfiguration.php', 'app/Runtime/CallbackAdmission.php',
+    'vendor/composer/autoload_files.php', 'bootstrap/app.php',
+}
+
 BASE_PROVIDERS = {'Illuminate\\Foundation\\Application', 'App\\Runtime\\RuntimeApplication'}
 INERT_BUILTINS = {'Attribute', 'SensitiveParameter', 'Deprecated', 'Override', 'ReturnTypeWillChange', 'AllowDynamicProperties'}
 # Finite field metadata declarations, never namespace grants. Fresh declaration checks
@@ -222,6 +231,37 @@ def _schema(value, name):
     import re
     schema = json.loads((ROOT / 'scripts/hybrid' / name).read_text())
     def check(item, rule, label):
+        if '$ref' in rule:
+            require(rule['$ref'].startswith('#/'), 'Only local closed DI schema references')
+            resolved = schema
+            for part in rule['$ref'][2:].split('/'):
+                resolved = resolved[part]
+            check(item, resolved, label)
+        if 'oneOf' in rule:
+            successes = 0
+            for alternative in rule['oneOf']:
+                try:
+                    check(item, alternative, label)
+                    successes += 1
+                except ValueError:
+                    pass
+            require(successes == 1, 'Invalid DI schema unique alternative: ' + label)
+        for alternative in rule.get('allOf', []):
+            check(item, alternative, label)
+        if 'not' in rule:
+            try:
+                check(item, rule['not'], label)
+            except ValueError:
+                pass
+            else:
+                require(False, 'Invalid DI schema forbidden value: ' + label)
+        if 'if' in rule:
+            try:
+                check(item, rule['if'], label)
+            except ValueError:
+                check(item, rule.get('else', {}), label)
+            else:
+                check(item, rule.get('then', {}), label)
         if 'anyOf' in rule:
             for alternative in rule['anyOf']:
                 try:
@@ -353,7 +393,7 @@ def _identity_lookup(mapping, identity):
 
 def _protected(di):
     return bool(any(_php_identity(row['identity']) not in {_php_identity(name) for name in INERT_BUILTINS} for row in di['attributes'].values()) or di['registrations'] or di['guard_bridges']
-                or any(row['dispatch'] in {'dynamic_static', 'static_callable'}
+                or any(row['dispatch'] in {'dynamic_static', 'static_callable', 'static_value', 'reflection_execution'}
                        or _php_identity(row['static_class']) == 'illuminate\\container\\boundmethod' and _php_identity(row['member']) == 'call'
                        or row['dispatch'] == 'instance_di' for row in di['members'].values()))
 
@@ -388,7 +428,27 @@ def verify_di_admission(root, analysis, selected, recipes, *, _context):
                        and _php_identity(bridge['callee']['symbol']) == 'illuminate\\container\\container::call']
             require(len(bridges) == 1 and _php_identity(row['enclosing_symbol']) == 'illuminate\\container\\container::call', 'Raw BoundMethod::call unavailable')
             _verify_guards(root, di, bridges[0])
-    for row in di['members'].values():
+    relation_members = {}
+    for relation in di['guard_bridges'].values():
+        if relation.get('kind') != 'source_expression_relation':
+            continue
+        member_id = relation['member_id']
+        require(member_id in di['members'] and member_id not in relation_members, 'Exact unique source-expression member required')
+        row = di['members'][member_id]
+        require(relation['operand'] == {'path': row['path'], 'sha256': row['sha256'], 'symbol': row['enclosing_symbol'], 'byte_span': row['call_span']}
+                and relation['ordinary_site_ids'] == row['site_ids'], 'Source-expression operand/site join differs')
+        parent = relation['parent']
+        require(parent['path'] == row['path'] and parent['sha256'] == row['sha256']
+                and parent['byte_span'][0] <= row['call_span'][0] < row['call_span'][1] <= parent['byte_span'][1], 'Source-expression parent containment differs')
+        _verify_relation_sources(root, di, relation, policy)
+        require(relation['mechanism'] != 'unavailable', 'Unavailable source-expression route: ' + member_id + ':' + relation['contract']['reason'])
+        relation_members[member_id] = relation
+    for member_id, row in di['members'].items():
+        require(row['dispatch'] != 'reflection_execution', 'Reflection executable bypass unavailable: ' + member_id)
+        if row['dispatch'] in {'dynamic_static', 'static_value'} or row['dispatch'] == 'static_callable' and row['static_class'] is None:
+            require(member_id in relation_members, 'Missing finite source-expression relation: ' + member_id)
+            continue
+        _reject_parent_bypass(row)
         require(row['dispatch'] != 'dynamic_static', 'Unresolved dynamic static DI dispatch unavailable')
         if row['dispatch'] == 'static_callable':
             require(row['static_class'] is not None and row['member'] is not None, 'Unresolved static callable unavailable')
@@ -516,3 +576,42 @@ def _reject_self_building_hierarchy(root, target, metadata, analysis):
         for ancestor in ancestors:
             inspect(ancestor, seen | {_php_identity(name)})
     inspect(target, set())
+
+
+def _reject_parent_bypass(row):
+    protected = {'configure', 'setinstance', 'getinstance', 'bindmethod', 'callmethodbinding', 'alwaysuse'}
+    parent = _php_identity(row['static_class'])
+    if row['dispatch'] != 'static_call' or _php_identity(row['member']) not in protected:
+        return
+    safe = {
+        ('app\\runtime\\runtimeapplication::setinstance', 'illuminate\\foundation\\application', 'setinstance'),
+        ('app\\runtime\\runtimeapplication::setinstance', 'illuminate\\container\\container', 'setinstance'),
+        ('app', 'illuminate\\container\\container', 'getinstance'),
+    }
+    if parent in {'illuminate\\foundation\\application', 'illuminate\\container\\container', 'illuminate\\foundation\\bootstrap\\loadconfiguration'}:
+        require((_php_identity(row['enclosing_symbol']), parent, _php_identity(row['member'])) in safe,
+                'Direct parent DI bypass unavailable')
+
+
+def _verify_relation_sources(root, di, relation, policy):
+    def descriptors(value):
+        if isinstance(value, dict):
+            if set(value) == {'path', 'sha256', 'symbol', 'byte_span'}:
+                path = safe_relative(value['path'])
+                require(di['files'].get(path) == value['sha256'] and digest((root / path).read_bytes()) == value['sha256'],
+                        'Source-expression descriptor bytes differ')
+                require(0 <= value['byte_span'][0] < value['byte_span'][1] <= (root / path).stat().st_size,
+                        'Source-expression descriptor span differs')
+            else:
+                for child in value.values(): descriptors(child)
+        elif isinstance(value, list):
+            for child in value: descriptors(child)
+    descriptors(relation)
+    for origin in relation['origins']:
+        require(origin['recipe_id'] is None or origin['recipe_id'] in policy['recipes'], 'Source origin recipe not selected')
+        require(origin['provider_record'] is None or origin['provider_record'] in policy['providers'], 'Source origin provider not selected')
+        require(origin['record_id'] is None or origin['record_id'] in policy['records'], 'Source origin record not selected')
+    require(relation['guard_descriptors'], 'Source-expression runtime guards required')
+    for path, expected in _GUARD_SOURCE_HASHES.items():
+        require(di['files'].get(path) == expected and digest((root / path).read_bytes()) == expected,
+                'Runtime DI source-expression implementation/source differs')

@@ -10,6 +10,11 @@ use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 
 final class LoadRuntimeConfiguration extends LoadConfiguration
 {
+    public static function alwaysUse(?\Closure $alwaysUseConfig): void
+    {
+        throw new CapabilityUnavailable('runtime.di.contextual.registration', 'unselected', 'static_configuration_not_admitted');
+    }
+
     protected function loadConfigurationFiles(Application $app, Repository $repository)
     {
         foreach ($this->getBaseConfiguration() as $name => $config) {
@@ -37,6 +42,10 @@ final class LoadRuntimeConfiguration extends LoadConfiguration
 
     public function bootstrap(Application $app)
     {
+        if (static::$alwaysUseConfig !== null || ! $app instanceof RuntimeApplication) {
+            throw new CapabilityUnavailable('runtime.di.contextual.registration', 'unselected', 'static_configuration_not_admitted');
+        }
+        $app->assertConfigurationBootstrapper($this);
         parent::bootstrap($app);
         $composition = $app->make(CompositionManifest::class);
         $selection = $composition->selection;

@@ -16,6 +16,7 @@ final class BindingAdmission
     private array $instances = [];
     private array $aliases = [];
     private int $sequence = 0;
+    private ?\WeakMap $producedObjects = null;
 
     public function __construct(private readonly object $key, private readonly RuntimeApplication $app,
         private readonly SourceDIAdmission $source) {}
@@ -32,6 +33,11 @@ final class BindingAdmission
     {
         $this->writer($key);
         $this->checkTables($this->app->getBindings());
+        foreach ($this->frames as $frame) {
+            if ($frame->consumed && ($this->ledger[$frame->abstract]['kind'] ?? null) === 'source_value') {
+                $this->source->deny('source_value_cannot_register_factory');
+            }
+        }
         if (! is_string($abstract) || (! is_string($concrete) && ! $concrete instanceof Closure && $concrete !== null)) {
             $this->source->deny('binding_grammar_not_admitted_v1');
         }
@@ -101,7 +107,7 @@ final class BindingAdmission
         $this->writer($key);
         foreach ($this->reservations as $abstract => $reservation) {
             if ($reservation['ticket'] === $ticket) {
-                $this->ledger[$abstract] = ['recipe' => $reservation['recipe'], 'closure' => $originalClosure];
+                $this->ledger[$abstract] = ['kind' => 'recipe', 'recipe' => $reservation['recipe'], 'closure' => $originalClosure];
                 unset($this->reservations[$abstract]);
                 return;
             }
@@ -128,7 +134,7 @@ final class BindingAdmission
         foreach ($this->ledger as $abstract => $entry) {
             if (! is_array($bindings[$abstract]) || array_keys($bindings[$abstract]) !== ['concrete', 'shared']
                 || $bindings[$abstract]['concrete'] !== $entry['closure']
-                || $bindings[$abstract]['shared'] !== ($entry['recipe']['lifetime'] !== 'transient')) {
+                || $bindings[$abstract]['shared'] !== ($entry['kind'] === 'recipe' && $entry['recipe']['lifetime'] !== 'transient')) {
                 $this->source->deny('binding_table_identity_mismatch');
             }
         }
@@ -187,6 +193,14 @@ final class BindingAdmission
     {
         $this->writer($key);
         if ($this->currentFrame() !== $frame) { throw new \LogicException('Binding produced value frame mismatch.'); }
+        $entry = $this->ledger[$frame->abstract] ?? null;
+        if (($entry['kind'] ?? null) === 'source_value' && $value !== $entry['value']) {
+            $this->source->deny('source_value_result_mismatch');
+        }
+        if (is_object($value) && ($entry['kind'] ?? null) === 'recipe' && $frame->consumed) {
+            $this->producedObjects ??= new \WeakMap;
+            $this->producedObjects[$value] = $entry['recipe'];
+        }
         $frame->produced = true;
         $frame->value = $value;
     }
@@ -243,7 +257,27 @@ final class BindingAdmission
         $frame = $this->currentFrame();
         $entry = $frame === null ? null : ($this->ledger[$frame->abstract] ?? null);
         return $frame !== null && $frame->consumed && $entry !== null && $entry['closure'] === $frame->closure
-            && $this->claims !== [] ? $entry['recipe'] : null;
+            && $this->claims !== [] && $entry['kind'] === 'recipe' ? $entry['recipe'] : null;
+    }
+
+    public function producedBy(object $value, string $recipe): bool
+    {
+        return ($this->producedObjects[$value]['id'] ?? null) === $recipe;
+    }
+
+    public function sourceValue(object $key, Closure $closure, string $value, array $origin): void
+    {
+        $this->writer($key);
+        if ($this->has('env') || isset($this->instances['env']) || $this->app->resolved('env')) {
+            $this->source->deny('source_value_replacement_not_admitted');
+        }
+        $this->ledger['env'] = ['kind' => 'source_value', 'closure' => $closure, 'value' => $value, 'origin' => $origin];
+    }
+
+    public function abortSourceValue(object $key): void
+    {
+        $this->writer($key);
+        if (($this->ledger['env']['kind'] ?? null) === 'source_value') { unset($this->ledger['env']); }
     }
 
     public function currentFrame(): ?object { return $this->frames[array_key_last($this->frames)] ?? null; }

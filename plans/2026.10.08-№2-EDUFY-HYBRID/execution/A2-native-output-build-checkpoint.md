@@ -1,0 +1,9 @@
+# A2 native output build checkpoint
+
+**NATIVE_BUILD_SESSION_RUNNING**, persistent execution session **94511**. The actual gated native-first driver was launched with `exec_command` yield_time_ms1000. Root can poll this exact session with write_stdin; the agent releases its worker slot while the driver/compile continues.
+
+Literal launched command: `python3 -B plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-sourcefree-build-final/native-output/run-native-first.py`. It invokes the independently reviewed frozen helper's `build('native-first','cli-candidate','none')`. The actual native build subprocess follows immediate full signed/original/current-consumed/owned-resource/history checks. Literal Docker argv, sanitized environment and command/logs will be captured in native-output/commands/native-first/command.json/stdout/stderr at spawn; this checkpoint does not claim a build exit or compiled output yet.
+
+Source bytes stay frozen at recipefe2a308e/helper1b4111c2/schema11586171/testsa3a1ba08. Exact copies/hashes, reviewed frontend58409a03/terminal228fc253, driver SHA, exact retained builder/container/image/volume identities and OCI/rootfs/metadata output paths are in dispatch-checkpoint.json and running-checkpoint.json. The helper's artifact output constant is redirected only in this owned driver to a new native-output subtree; hash-bound official base bytes were copied into that new subtree. Frozen frontend report7cddfdab and all prior proof files remain unchanged.
+
+No source edits, new builder, owner/product PHP, DB, ports, runtime/sourcecompiler/Module/authority/status changes occurred. This records an actual running build, not completion. After root observes the finite result, same-author continuation must finish eleven input/generated/config/output joins, ELF/features/73package compatibility, final schema/controls, fresh repeat and independent final review. A2 only; A3–D4 remain out of scope.

@@ -8,6 +8,10 @@ final class SourceDI extends PhpParser\NodeVisitorAbstract
     public array $registrations = [];
     public array $attributes = [];
     public array $methods = [];
+    public array $origins = [];
+    public array $properties = [];
+    public array $functions = [];
+    public array $branches = [];
     private array $stack = [];
     private array $symbols = [];
     private array $classes = [];
@@ -183,11 +187,18 @@ final class SourceDI extends PhpParser\NodeVisitorAbstract
             $this->symbols[] = isset($node->namespacedName) ? (string) $node->namespacedName : '<anonymous@'.$node->getStartFilePos().'>';
         } elseif ($node instanceof PhpParser\Node\Stmt\Function_) {
             $this->symbols[] = (string) $node->namespacedName;
+            $this->functions[$this->symbol()] = $this->descriptor($node);
         } elseif ($node instanceof PhpParser\Node\Stmt\ClassMethod) {
             $this->symbols[] = $this->symbol().'::'.$node->name;
             $this->methods[$this->symbol()] = ['descriptor' => $this->descriptor($node), 'public' => $node->isPublic(),
                 'static' => $node->isStatic(), 'parameters' => $this->parameters($node->params),
-                'start_line' => $node->getStartLine(), 'end_line' => $node->getEndLine()];
+                'start_line' => $node->getStartLine(), 'end_line' => $node->getEndLine(),
+                'body_ast' => self::fingerprint($node->stmts), 'return_type' => self::fingerprint($node->returnType)];
+        }
+        if ($node instanceof PhpParser\Node\Stmt\Property) {
+            foreach ($node->props as $property) {
+                $this->properties[$this->symbol().'::$'.$property->name] = $this->descriptor($node, $this->symbol().'::$'.$property->name);
+            }
         }
         // Record attribute ownership before descending into parameter/property groups.
         if (property_exists($node, 'attrGroups') && $node->attrGroups) {
@@ -214,6 +225,12 @@ final class SourceDI extends PhpParser\NodeVisitorAbstract
         if (($node instanceof PhpParser\Node\Expr\StaticPropertyFetch || $node instanceof PhpParser\Node\Expr\ClassConstFetch)
             && !($node instanceof PhpParser\Node\Expr\ClassConstFetch && $node->name instanceof PhpParser\Node\Identifier && strtolower((string) $node->name) === 'class') && ($this->name($node->class) === null || !$node->name instanceof PhpParser\Node\Identifier && !$node->name instanceof PhpParser\Node\VarLikeIdentifier)) {
             $this->member($node, 'dynamic_static', $this->name($node->class), $node->name instanceof PhpParser\Node\Identifier || $node->name instanceof PhpParser\Node\VarLikeIdentifier ? (string) $node->name : null);
+        }
+        if (($node instanceof PhpParser\Node\Expr\StaticPropertyFetch || $node instanceof PhpParser\Node\Expr\ClassConstFetch)
+            && $this->name($node->class) !== null
+            && ($node->name instanceof PhpParser\Node\Identifier || $node->name instanceof PhpParser\Node\VarLikeIdentifier)
+            && !($node instanceof PhpParser\Node\Expr\ClassConstFetch && strtolower((string) $node->name) === 'class')) {
+            $this->member($node, 'static_value', $this->name($node->class), (string) $node->name);
         }
         if ($node instanceof PhpParser\Node\Expr\Array_ && ($tuple = $this->callableTuple($node)) !== null) {
             $class = $this->value($tuple[0]);
@@ -245,7 +262,11 @@ final class SourceDI extends PhpParser\NodeVisitorAbstract
         if ($node instanceof PhpParser\Node\Expr\MethodCall || $node instanceof PhpParser\Node\Expr\NullsafeMethodCall) {
             $member = $node->name instanceof PhpParser\Node\Identifier ? (string) $node->name : null;
             $identity = $member === null ? null : strtolower($member);
-            $apis = array_map('strtolower', ['bind', 'singleton', 'scoped', 'registerContextual', 'when', 'needs', 'give', 'giveTagged', 'giveConfig', 'addContextualBinding', 'whenHasAttribute', 'afterResolvingAttribute', 'resolveFromAttribute', 'build', 'resolve', 'make', 'makeWith', 'get', 'call', 'getClosure', 'extend', 'bindIf', 'singletonIf', 'scopedIf', 'instance', 'alias', 'offsetSet', 'offsetUnset', 'flush', 'bindMethod', 'getContextualConcrete', 'findInContextualBindings']);
+            $apis = array_map('strtolower', ['bind', 'singleton', 'scoped', 'registerContextual', 'when', 'needs', 'give', 'giveTagged', 'giveConfig', 'addContextualBinding', 'whenHasAttribute', 'afterResolvingAttribute', 'resolveFromAttribute', 'build', 'resolve', 'make', 'makeWith', 'get', 'call', 'getClosure', 'extend', 'bindIf', 'singletonIf', 'scopedIf', 'instance', 'alias', 'offsetSet', 'offsetUnset', 'flush', 'bindMethod', 'getContextualConcrete', 'findInContextualBindings', 'hasMethodBinding', 'callMethodBinding', 'detectEnvironment', 'resolveEnvironmentUsing', 'currentEnvironmentIs', 'rebinding', 'beforeResolving', 'resolving', 'afterResolving', 'booting', 'booted', 'registered']);
+            if (in_array($identity, ['invoke', 'invokeargs', 'newinstance', 'newinstanceargs', 'newinstancewithoutconstructor', 'setvalue'], true)) {
+                $target = $node->var instanceof PhpParser\Node\Expr\New_ ? $this->name($node->var->class) : null;
+                $this->member($node, 'reflection_execution', $target, $member);
+            }
             if ($member === null || in_array($identity, $apis, true)) { $this->member($node, 'instance_di', null, $member); }
             if (in_array($identity, ['bind', 'singleton', 'scoped', 'registercontextual', 'extend'], true)) {
                 $api = $identity === 'registercontextual' ? 'registerContextual' : $identity;
@@ -259,6 +280,28 @@ final class SourceDI extends PhpParser\NodeVisitorAbstract
                     'concrete' => $api === 'registerContextual' || $isClosure ? null : ($this->value($concrete) ?? ($concrete === null ? $abstract : null)),
                     'closure_witness' => $isClosure ? $this->closure($concrete) : null, 'relay_sites' => []];
                 $this->registrations[hash('sha256', canonical($row))] = $row;
+                if ($concrete instanceof PhpParser\Node\Expr\Ternary) {
+                    $this->branches[] = ['registration' => $this->descriptor($node, $this->lexical()),
+                        'condition_ast' => self::fingerprint($concrete->cond),
+                        'yes_ast' => self::fingerprint($concrete->if), 'no_ast' => self::fingerprint($concrete->else),
+                        'scalar_witness' => $concrete->else instanceof PhpParser\Node\Expr\ArrowFunction ? $this->closure($concrete->else) : null];
+                }
+
+            }
+        }
+        if (($node instanceof PhpParser\Node\Expr\MethodCall || $node instanceof PhpParser\Node\Expr\NullsafeMethodCall)
+            && $node->name instanceof PhpParser\Node\Identifier) {
+            $api = (string) $node->name;
+            $positions = ['afterResolving' => 1, 'beforeResolving' => 1, 'resolving' => 1,
+                'rebinding' => 1, 'booting' => 0, 'booted' => 0, 'registered' => 0,
+                'extend' => 1, 'detectEnvironment' => 0, 'resolveEnvironmentUsing' => 0];
+            if (isset($positions[$api])) {
+                $callback = $node->args[$positions[$api]]->value ?? null;
+                $literal = $callback instanceof PhpParser\Node\Expr\Closure || $callback instanceof PhpParser\Node\Expr\ArrowFunction;
+                $this->origins[] = ['api' => $api, 'selector' => $positions[$api] === 1 ? $this->value($node->args[0]->value ?? null) : null,
+                    'registration' => $this->descriptor($node, $this->lexical()),
+                    'callback' => $literal ? $this->descriptor($callback, $this->lexical()) : null,
+                    'witness' => $literal ? $this->closure($callback) : null];
             }
         }
         if ($node instanceof PhpParser\Node\Expr\Closure || $node instanceof PhpParser\Node\Expr\ArrowFunction) {
