@@ -14,11 +14,12 @@ use Platform\Contracts\TenantContext;
 
 final readonly class RefundPurchase
 {
-    public function __construct(private StateMachinePort $machines, private TenantContext $tenant) {}
+    public function __construct(private StateMachinePort|false|null $machines = null, private TenantContext|false|null $tenant = null) {}
 
     public function execute(string $purchaseId, ?string $actorId = null): void
     {
-        $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.execute');
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.refund',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,
@@ -34,6 +35,7 @@ final readonly class RefundPurchase
             return null;
         }
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.recorded');
         DB::transaction(function () use ($purchaseId): void {
             $purchase = MktPurchase::query()->lockForUpdate()->findOrFail($purchaseId);
             if ($purchase->status === MktPurchaseStatus::Refunded) {

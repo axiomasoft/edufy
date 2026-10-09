@@ -13,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         DB::statement('CREATE SEQUENCE set_value_revisions START WITH 2');
         Schema::table((new SetDefinition)->getTable(), function (Blueprint $table): void {
             $table->jsonb('value_schema')->nullable(); // Existing module-defined keys migrate explicitly.
@@ -33,6 +34,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         DB::statement('ALTER TABLE set_values DROP CONSTRAINT set_value_version');
         DB::statement('ALTER TABLE set_definitions DROP CONSTRAINT set_definition_contract');
         Schema::table((new SetValue)->getTable(), fn (Blueprint $table) => $table->dropColumn(['schema_version', 'revision']));

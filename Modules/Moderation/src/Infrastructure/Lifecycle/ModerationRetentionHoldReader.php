@@ -17,6 +17,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 {
     public function skipReason(string $table, string $rowId): ?string
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason');
         try {
             if ($this->hasActiveSanctionForRow(table: $table, rowId: $rowId)) {
                 return 'active_sanction';
@@ -32,6 +33,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
     public function isActive(string $reportId): bool
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive');
         try {
             return DB::table('mod_reports')
                 ->where('id', $reportId)
@@ -44,6 +46,7 @@ final readonly class ModerationRetentionHoldReader implements ActiveComplaintRea
 
     private function hasActiveSanctionForRow(string $table, string $rowId): bool
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow');
         if (Str::isUuid($rowId) && DB::table('mod_sanctions')
             ->where('status', SanctionStatus::Active->value)
             ->where('scope_type', $table)

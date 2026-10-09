@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +16,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         $categories = (new NotificationCategoryRecord)->getTable();
         $preferences = (new NotificationPreference)->getTable();
         Schema::create($categories, function (Blueprint $table): void {
@@ -71,6 +74,7 @@ SQL);
 
     public function down(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         $preferences = (new NotificationPreference)->getTable();
         DB::statement("DROP TRIGGER ntf_preferences_category_floor ON {$preferences}");
         DB::statement('DROP FUNCTION ntf_guard_category_floor()');

@@ -10,11 +10,12 @@ use Platform\Contracts\SettingsPort;
 
 final readonly class CrisisSlaMetrics
 {
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     public function slaMinutes(string $schoolId): int
     {
-        $value = $this->settings->resolve(key: 'ai.crisis_escalation_sla_minutes', scopeIds: ['school' => $schoolId]);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisslametrics.slaMinutes');
+        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'ai.crisis_escalation_sla_minutes', scopeIds: ['school' => $schoolId]);
 
         return is_int($value) ? $value : 5;
     }

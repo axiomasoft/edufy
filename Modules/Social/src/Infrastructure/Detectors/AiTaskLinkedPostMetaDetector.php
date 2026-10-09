@@ -12,6 +12,7 @@ final readonly class AiTaskLinkedPostMetaDetector
     /** @return list<string> */
     public function postMetaIds(): array
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.detectors.aitasklinkedpostmetadetector.postMetaIds');
         return ModelSnapshot::stringList(
             DB::table('soc_post_meta')->whereNotNull('ai_task_id')->orderBy('id')->pluck('id')->all(),
         );

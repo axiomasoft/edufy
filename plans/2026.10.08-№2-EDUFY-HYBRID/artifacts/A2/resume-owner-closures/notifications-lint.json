@@ -1,0 +1,237 @@
+[
+  {
+    "path": "Modules/Notifications/src/NotificationsServiceProvider.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/NotificationsServiceProvider.php\n"
+  },
+  {
+    "path": "Modules/Notifications/resources/event-routing.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/resources/event-routing.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/TransferNotifier.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/TransferNotifier.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Notify.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Notify.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/ResolveCrisisRecipients.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/ResolveCrisisRecipients.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/ResolvePreferences.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/ResolvePreferences.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/RecipientSettings.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/RecipientSettings.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Contracts/ChannelDriver.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Contracts/ChannelDriver.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Contracts/NotificationDeliveryData.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Contracts/NotificationDeliveryData.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Contracts/PreferenceResolver.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Contracts/PreferenceResolver.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Contracts/NotificationProducer.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Contracts/NotificationProducer.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Contracts/NotificationBus.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Contracts/NotificationBus.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Contracts/NotificationData.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Contracts/NotificationData.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Composition/NotificationsOperations.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Composition/NotificationsOperations.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Composition/NotificationsAdmission.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Composition/NotificationsAdmission.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Policy/ChannelAllowlist.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Channels/InAppChannelDriver.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Channels/InAppChannelDriver.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Channels/UnconfiguredChannelDriver.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Lifecycle/NotificationRetentionPolicy.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Detectors/DigestFlagWriterDetector.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Listeners/RouteDomainEventListener.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Erasure/NotificationErasureHandler.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Infrastructure/Casts/CategoryCast.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Infrastructure/Casts/CategoryCast.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Categories/TrustedNotificationProducer.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Categories/ModuleIdentity.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Categories/ModuleIdentity.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Categories/RegisterModuleCategories.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Categories/DatabaseCategoryRegistry.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Digest/DeterministicJitter.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Digest/DeterministicJitter.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Digest/DigestWindow.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Digest/DigestWindow.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Digest/DigestJob.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Digest/DigestJob.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Routing/ResolveRecipients.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Routing/ResolveRecipients.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Application/Routing/EventRoutingRegistry.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Application/Routing/EventRoutingRegistry.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Presentation/Console/RelayNotificationDeliveryIntentsCommand.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Presentation/Console/SendDigestCommand.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Presentation/Console/SendDigestCommand.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Domain/Detectors/CrisisFloorBreachDetector.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Domain/Detectors/CrisisFloorBreachDetector.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Domain/Models/NotificationPreference.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Domain/Models/NotificationPreference.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Domain/Models/NotificationCategoryRecord.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Domain/Models/NotificationCategoryRecord.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Domain/Models/NotificationDeliveryIntent.php\n"
+  },
+  {
+    "path": "Modules/Notifications/src/Domain/Models/Notification.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/src/Domain/Models/Notification.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/factories/NotificationPreferenceFactory.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/database/factories/NotificationPreferenceFactory.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/factories/NotificationFactory.php",
+    "exit": 0,
+    "output": "No syntax errors detected in Modules/Notifications/database/factories/NotificationFactory.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php",
+    "exit": 255,
+    "output": "\nFatal error: strict_types declaration must be the very first statement in the script in Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php on line 5\nErrors parsing Modules/Notifications/database/migrations/2026_09_15_120100_create_notification_delivery_intents_table.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php",
+    "exit": 255,
+    "output": "\nFatal error: strict_types declaration must be the very first statement in the script in Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php on line 5\nErrors parsing Modules/Notifications/database/migrations/2026_09_15_120110_add_parent_visibility_to_notification_delivery_intents.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php",
+    "exit": 255,
+    "output": "\nFatal error: strict_types declaration must be the very first statement in the script in Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php on line 5\nErrors parsing Modules/Notifications/database/migrations/2026_09_14_050210_create_ntf_preferences_table.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php",
+    "exit": 255,
+    "output": "\nFatal error: strict_types declaration must be the very first statement in the script in Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php on line 5\nErrors parsing Modules/Notifications/database/migrations/2026_09_15_140000_harden_notification_delivery_intents.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php",
+    "exit": 255,
+    "output": "\nFatal error: strict_types declaration must be the very first statement in the script in Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php on line 5\nErrors parsing Modules/Notifications/database/migrations/2026_09_14_050200_create_notifications_table.php\n"
+  },
+  {
+    "path": "Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php",
+    "exit": 255,
+    "output": "\nFatal error: strict_types declaration must be the very first statement in the script in Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php on line 5\nErrors parsing Modules/Notifications/database/migrations/2026_09_27_160020_create_ntf_categories_table.php\n"
+  }
+]

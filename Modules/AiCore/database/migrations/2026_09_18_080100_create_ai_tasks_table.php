@@ -15,6 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('agent_id')->constrained(table: (new AiAgent)->getTable())->restrictOnDelete();
@@ -57,6 +58,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         foreach ([
             'mod_reports' => 'mod_reports_ai_task_id_foreign',
             'msg_moderation_records' => 'msg_moderation_records_ai_task_id_foreign',

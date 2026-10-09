@@ -13,6 +13,7 @@ final class ActiveTeachingSanctionLookup
 {
     public function hasBlockingSanction(string $userId): bool
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction');
         return DB::table('mod_sanctions')
             ->where('user_id', $userId)
             ->where('status', SanctionStatus::Active->value)

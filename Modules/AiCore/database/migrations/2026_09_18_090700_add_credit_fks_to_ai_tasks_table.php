@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $tasks = (new AiTask)->getTable();
         $accounts = (new CreditAccount)->getTable();
         $entries = (new CreditEntry)->getTable();
@@ -30,6 +31,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $tasks = (new AiTask)->getTable();
 
         DB::statement('ALTER TABLE ai_tasks DROP CONSTRAINT IF EXISTS ai_tasks_credit_entry_id_foreign');

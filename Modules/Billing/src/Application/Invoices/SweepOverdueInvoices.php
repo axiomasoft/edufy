@@ -12,13 +12,14 @@ use Platform\Contracts\TenantContext;
 final readonly class SweepOverdueInvoices
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(): int
     {
-        return $this->tenant->runPlatform(function (): int {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.sweepoverdueinvoices.execute');
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
             $count = 0;
             $today = now()->toDateString();
 
@@ -33,7 +34,7 @@ final readonly class SweepOverdueInvoices
                         return;
                     }
 
-                    $this->machines->fire(
+                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                         edge: 'invoice.overdue',
                         subjectType: 'invoice',
                         subjectId: $invoiceId,

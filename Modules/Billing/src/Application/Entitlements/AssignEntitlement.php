@@ -13,9 +13,9 @@ use Platform\Contracts\TenantContext;
 final readonly class AssignEntitlement
 {
     public function __construct(
-        private EntitlementRepository $entitlements,
-        private AuditPort $audit,
-        private TenantContext $tenant,
+        private EntitlementRepository|false|null $entitlements = null,
+        private AuditPort|false|null $audit = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(
@@ -26,7 +26,8 @@ final readonly class AssignEntitlement
         ?string $resetInterval = null,
         ?string $actorId = null,
     ): Entitlement {
-        return $this->tenant->runPlatform(function () use (
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.entitlements.assignentitlement.execute');
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use (
             $accountId,
             $featureCode,
             $enabled,
@@ -34,7 +35,7 @@ final readonly class AssignEntitlement
             $resetInterval,
             $actorId,
         ): Entitlement {
-            $entitlement = $this->entitlements->upsert(
+            $entitlement = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->upsert(
                 accountId: $accountId,
                 featureCode: $featureCode,
                 enabled: $enabled,
@@ -42,7 +43,7 @@ final readonly class AssignEntitlement
                 resetInterval: $resetInterval,
             );
 
-            $this->audit->write(new AuditRecord(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
                 action: 'billing.entitlement.assigned',
                 actorId: $actorId,
                 objectType: 'credit_entitlement',

@@ -9,7 +9,7 @@ use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 
 final readonly class ContentModuleStateChanges
 {
-    public function __construct(private ModulePublicationContext $publicationContext) {}
+    public function __construct(private ModulePublicationContext|false|null $publicationContext = null) {}
 
     /**
      * @param  array<string, mixed>  $payload
@@ -24,10 +24,10 @@ final readonly class ContentModuleStateChanges
         $changes = ['status' => $target];
 
         if ($target === ContentModuleStatus::Published->value) {
-            if ($this->publicationContext->manifestPayload === null) {
+            if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publicationContext, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->manifestPayload === null) {
                 throw new \LogicException('Манифест публикации не подготовлен.');
             }
-            $changes['production_manifest'] = $this->publicationContext->manifestPayload;
+            $changes['production_manifest'] = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publicationContext, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->manifestPayload;
         }
 
         return $changes;

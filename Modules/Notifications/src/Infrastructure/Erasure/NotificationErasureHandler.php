@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Notifications\Infrastructure\Erasure;
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
@@ -13,15 +15,16 @@ use Platform\Contracts\ErasureReport;
 
 final readonly class NotificationErasureHandler implements ErasureHandler
 {
-    public function __construct(private DataLifecycleRegistry $registry) {}
+    public function __construct(private DataLifecycleRegistry|false|null $registry = null) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        NotificationsAdmission::require('notifications.lifecycle.erase');
         /** @var int $preferences */
         $preferences = NotificationPreference::query()->where('user_id', $subjectUserId)->delete();
         $count = 0;
         $intents = 0;
-        $this->registry->forEachContext(operation: function () use ($subjectUserId, $deadline, &$count, &$intents): void {
+        NotificationsAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$count, &$intents): void {
             foreach (['recipient', 'payload'] as $selection) {
                 $query = NotificationDeliveryIntent::query();
                 if ($selection === 'recipient') {

@@ -13,10 +13,11 @@ use Platform\Contracts\AuditRecord;
 
 final readonly class ClassifyModuleAge
 {
-    public function __construct(private AuditPort $audit) {}
+    public function __construct(private AuditPort|false|null $audit = null) {}
 
     public function execute(string $moduleId, string $actorId, AgeRating $rating, string $basis): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.classification.classifymoduleage.execute');
         $basis = trim($basis);
         if ($basis === '') {
             throw new ModuleAgeClassificationException('Возрастная категория требует непустого внутреннего обоснования.');
@@ -38,7 +39,7 @@ final readonly class ClassifyModuleAge
                 'age_rated_at' => now('UTC'),
             ])->save();
 
-            $this->audit->write(new AuditRecord(
+            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.age_classified',
                 actorId: $actorId,
                 objectType: 'cnt_module',

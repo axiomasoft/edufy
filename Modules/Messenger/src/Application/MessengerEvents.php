@@ -11,7 +11,7 @@ use Platform\Contracts\TenantContext;
 
 final readonly class MessengerEvents
 {
-    public function __construct(private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
+    public function __construct(private EventBus|false|null $events = null, private EventRegistry|false|null $registry = null, private TenantContext|false|null $tenant = null) {}
 
     /**
      * @param  class-string<DomainEvent>  $class
@@ -19,9 +19,10 @@ final readonly class MessengerEvents
      */
     public function publish(string $class, array $payload, string $actorId): void
     {
-        $this->events->publish(new $class(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.messengerevents.publish');
+        \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new $class(
+            tenant: \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
             payload: $payload,
             actor: ['type' => 'user', 'id' => $actorId],
         ));

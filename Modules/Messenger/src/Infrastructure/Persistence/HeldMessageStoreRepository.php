@@ -12,7 +12,7 @@ use Moderation\Application\Reports\HeldMessageReportWriter;
 
 final class HeldMessageStoreRepository
 {
-    public function __construct(private readonly HeldMessageReportWriter $reports) {}
+    public function __construct(private readonly HeldMessageReportWriter|false|null $reports = null) {}
 
     /**
      * @param  array<int, array<string, mixed>>|null  $attachments
@@ -27,8 +27,9 @@ final class HeldMessageStoreRepository
         ?string $clientMessageId = null,
         ?string $schoolId = null,
     ): HeldMessage {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport');
         return DB::transaction(function () use ($channelRef, $senderId, $verdict, $status, $body, $attachments, $clientMessageId, $schoolId): HeldMessage {
-            $reportId = $this->reports->open(schoolId: $schoolId, senderId: $senderId);
+            $reportId = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->reports, \Moderation\Application\Reports\HeldMessageReportWriter::class)->open(schoolId: $schoolId, senderId: $senderId);
 
             return HeldMessage::query()->create([
                 'chatom_channel_ref' => $channelRef,
@@ -45,6 +46,7 @@ final class HeldMessageStoreRepository
 
     public function markReleased(HeldMessage $held, string $releasedMessageRef): HeldMessage
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.heldmessagestorerepository.markReleased');
         $held->forceFill([
             'status' => HeldMessageStatus::Released,
             'released_message_ref' => $releasedMessageRef,

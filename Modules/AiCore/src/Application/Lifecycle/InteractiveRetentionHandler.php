@@ -12,7 +12,7 @@ use Platform\Contracts\DataLifecycleRegistry;
 
 final class InteractiveRetentionHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: AiSession::class, policy: AiSessionRetentionPolicy::class);
         $registry->register(model: AiVlmResult::class, policy: AiVlmResultRetentionPolicy::class);

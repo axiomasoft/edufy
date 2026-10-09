@@ -13,14 +13,15 @@ use Platform\Contracts\TenantContext;
 final readonly class MarkInvoicePaid
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private ResolvePostpaidInvoicing $postpaid,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private ResolvePostpaidInvoicing|false|null $postpaid = null,
     ) {}
 
     public function execute(string $invoiceId, ?string $actorId = null): void
     {
-        $this->tenant->runPlatform(function () use ($invoiceId, $actorId): void {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.markinvoicepaid.execute');
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
             $invoice = Invoice::query()->whereKey($invoiceId)->firstOrFail();
             $value = $invoice->status->value;
 
@@ -30,12 +31,12 @@ final readonly class MarkInvoicePaid
                 default => throw new LogicException('Invoice must be issued or overdue before marking paid.'),
             };
 
-            $this->machines->fire(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: $this->postpaid->payloadForInvoice(snapshot: $invoice->attributesToArray()),
+                payload: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->postpaid, \Billing\Application\Invoices\ResolvePostpaidInvoicing::class)->payloadForInvoice(snapshot: $invoice->attributesToArray()),
             );
         });
     }

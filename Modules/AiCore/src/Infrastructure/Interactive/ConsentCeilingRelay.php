@@ -14,19 +14,21 @@ use Illuminate\Contracts\Foundation\Application;
 
 final readonly class ConsentCeilingRelay implements ConsentService
 {
-    public function __construct(private ConsentService $inner, private Application $app) {}
+    public function __construct(private ConsentService|false|null $inner = null, private Application|false|null $app = null) {}
 
     public function grant(ConsentRequest $request): ConsentRecord
     {
-        return $this->inner->grant($request);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.grant');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->grant($request);
     }
 
     public function revoke(ConsentRequest $request): ConsentRecord
     {
-        $record = $this->inner->revoke($request);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.revoke');
+        $record = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->revoke($request);
 
         if ($request->type === ResolveConsentCeiling::BIOMETRIC_TYPE && ! $record->granted) {
-            $this->app->make(InteractiveConsentGate::class)->enforceActive(studentId: $record->studentId);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->app, Application::class)->make(InteractiveConsentGate::class)->enforceActive(studentId: $record->studentId);
         }
 
         return $record;
@@ -34,7 +36,8 @@ final readonly class ConsentCeilingRelay implements ConsentService
 
     public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
     {
-        return $this->inner->current(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.current');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->current(
             studentId: $studentId,
             type: $type,
             scope: $scope,
@@ -44,7 +47,8 @@ final readonly class ConsentCeilingRelay implements ConsentService
 
     public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
     {
-        return $this->inner->currentScoped(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.currentScoped');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->currentScoped(
             studentId: $studentId,
             type: $type,
             scopeType: $scopeType,
@@ -54,6 +58,7 @@ final readonly class ConsentCeilingRelay implements ConsentService
 
     public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
     {
-        return $this->inner->isGranted(studentId: $studentId, type: $type, schoolId: $schoolId);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.interactive.consentceilingrelay.isGranted');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->inner, \Identity\Contracts\ConsentService::class)->isGranted(studentId: $studentId, type: $type, schoolId: $schoolId);
     }
 }

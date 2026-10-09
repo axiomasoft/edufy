@@ -11,10 +11,11 @@ use Moderation\Domain\Models\HeldContent;
 
 final readonly class RescreenHeldJob
 {
-    public function __construct(private PrescreenGate $prescreen, private ResolveHeldContent $resolve) {}
+    public function __construct(private PrescreenGate|false|null $prescreen = null, private ResolveHeldContent|false|null $resolve = null) {}
 
     public function handle(?string $heldId = null): int
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.rescreenheldjob.handle');
         $query = HeldContent::query()->where('status', HeldContentStatus::Held)->whereNull('case_id');
         if ($heldId !== null) {
             $query->whereKey($heldId);
@@ -32,7 +33,7 @@ final readonly class RescreenHeldJob
                 'request_id' => (string) Str::uuid7(),
                 'minor_surface' => $held->minor_surface,
             ];
-            $result = $this->prescreen->screen(request: $request);
+            $result = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Moderation\Contracts\PrescreenGate::class)->screen(request: $request);
             if (($result['unconfigured'] ?? false) === true) {
                 continue;
             }
@@ -41,7 +42,7 @@ final readonly class RescreenHeldJob
 
                 continue;
             }
-            $this->resolve->execute(
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->resolve, \Moderation\Application\Queue\ResolveHeldContent::class)->execute(
                 heldId: $held->id,
                 resolution: ['verdict' => $result['state'] === 'published' ? 'allow' : 'reject', 'content_out' => $result['published_body'] ?? null, 'original_body' => $held->original_body, 'reasons' => $result['reasons'] ?? ['Rescreen rejected.']],
                 actorId: null,

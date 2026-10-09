@@ -17,11 +17,11 @@ use Platform\Contracts\TenantContext;
 final readonly class PublicationGuards
 {
     public function __construct(
-        private LegalPublicationGate $legalGate,
-        private EntitlementPort $entitlements,
-        private AuditPort $audit,
-        private TenantContext $tenant,
-        private ModulePublicationContext $context,
+        private LegalPublicationGate|false|null $legalGate = null,
+        private EntitlementPort|false|null $entitlements = null,
+        private AuditPort|false|null $audit = null,
+        private TenantContext|false|null $tenant = null,
+        private ModulePublicationContext|false|null $context = null,
     ) {}
 
     /**
@@ -30,7 +30,7 @@ final readonly class PublicationGuards
      */
     public function canPublish(array $snapshot, array $payload): bool
     {
-        $report = $this->context->report;
+        $report = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->report;
         $moduleId = $snapshot['id'] ?? null;
         if (! is_string($moduleId) || $moduleId === '') {
             $report->blockingGuard = 'legal';
@@ -39,6 +39,7 @@ final readonly class PublicationGuards
             return false;
         }
 
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.publicationguards.canPublish');
         $module = CntModule::query()
             ->with(['course.kbEntry.source'])
             ->whereKey($moduleId)
@@ -66,7 +67,7 @@ final readonly class PublicationGuards
 
             return false;
         }
-        $legal = $this->legalGate->isCleared(kbEntryId: $kbEntryId);
+        $legal = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->legalGate, \ContentStudio\Contracts\LegalPublicationGate::class)->isCleared(kbEntryId: $kbEntryId);
         if (! $legal->cleared) {
             $report->blockingGuard = 'legal';
             $report->legalOutcome = 'blocked: '.($legal->reason ?? 'legal_gate');
@@ -104,6 +105,7 @@ final readonly class PublicationGuards
 
     private function hasApprovedQaReview(string $moduleId): bool
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
         return CntQaReview::query()
             ->where('module_id', $moduleId)
             ->where('verdict', QaReviewVerdict::Approved->value)
@@ -112,13 +114,14 @@ final readonly class PublicationGuards
 
     private function entitlementAllowsPublication(KbEntry $entry, string $moduleId, PublicationReport $report): bool
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.publication.publicationguards.entitlementAllowsPublication');
         $schoolId = $this->resolveHolderSchoolId(entry: $entry);
         if ($schoolId === null) {
             $line = 'инв. 45 — n/a (platform-scope, держателя нет)';
             $report->entitlementOutcome = $line;
-            $this->audit->write(new AuditRecord(
+            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.publication.entitlement_na',
-                schoolId: $this->tenant->schoolId(),
+                schoolId: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
                 objectType: 'cnt_module',
                 objectId: $moduleId,
                 payload: ['line' => $line],
@@ -127,7 +130,7 @@ final readonly class PublicationGuards
             return true;
         }
 
-        if ($this->entitlements->creditGrant(schoolId: $schoolId) === null) {
+        if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Contracts\EntitlementPort::class)->creditGrant(schoolId: $schoolId) === null) {
             $report->entitlementOutcome = 'blocked: entitlement_missing_for_holder';
 
             return false;

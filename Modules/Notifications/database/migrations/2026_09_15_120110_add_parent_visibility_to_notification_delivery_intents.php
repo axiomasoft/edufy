@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -11,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         $tableName = (new NotificationDeliveryIntent)->getTable();
         if (Schema::hasColumn($tableName, 'parent_visibility')) {
             return;
@@ -24,6 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         $tableName = (new NotificationDeliveryIntent)->getTable();
         if (! Schema::hasColumn($tableName, 'parent_visibility')) {
             return;

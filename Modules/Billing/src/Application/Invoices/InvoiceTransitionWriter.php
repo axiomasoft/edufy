@@ -14,8 +14,8 @@ use LogicException;
 final readonly class InvoiceTransitionWriter
 {
     public function __construct(
-        private CreditLedger $ledger,
-        private InvoiceNumberGenerator $numbers,
+        private CreditLedger|false|null $ledger = null,
+        private InvoiceNumberGenerator|false|null $numbers = null,
     ) {}
 
     /**
@@ -41,8 +41,9 @@ final readonly class InvoiceTransitionWriter
      */
     private function onIssue(string $invoiceId, array $snapshot, array $payload): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.invoicetransitionwriter.onIssue');
         Invoice::query()->whereKey($invoiceId)->update(['issued_at' => now()]);
-        $this->numbers->assertAssigned(invoiceId: $invoiceId);
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->numbers, \Billing\Infrastructure\Payments\InvoiceNumberGenerator::class)->assertAssigned(invoiceId: $invoiceId);
 
         if ($this->isPostpaid(payload: $payload)) {
             $this->recordPurchase(invoiceId: $invoiceId, snapshot: $snapshot);
@@ -55,6 +56,7 @@ final readonly class InvoiceTransitionWriter
      */
     private function onPaid(string $invoiceId, array $snapshot, array $payload): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.invoicetransitionwriter.onPaid');
         Invoice::query()->whereKey($invoiceId)->update(['paid_at' => now()]);
 
         if (! $this->isPostpaid(payload: $payload)) {
@@ -75,6 +77,7 @@ final readonly class InvoiceTransitionWriter
 
         $account = $this->resolveAccount(snapshot: $snapshot);
         $credits = $this->extractCredits(snapshot: $snapshot);
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.invoicetransitionwriter.onCancel');
         $purchase = CreditEntry::query()
             ->where('account_id', $account->id)
             ->where('reference_type', (new Invoice)->getMorphClass())
@@ -85,7 +88,7 @@ final readonly class InvoiceTransitionWriter
             return;
         }
 
-        $this->ledger->adjustment(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->adjustment(
             accountId: $account->id,
             delta: $this->negate(amount: $credits),
             comment: 'Compensating adjustment for cancelled postpaid invoice '.$invoiceId,
@@ -105,7 +108,7 @@ final readonly class InvoiceTransitionWriter
         $account = $this->resolveAccount(snapshot: $snapshot);
         $credits = $this->extractCredits(snapshot: $snapshot);
 
-        $this->ledger->purchase(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->purchase(
             accountId: $account->id,
             amount: $credits,
             referenceType: (new Invoice)->getMorphClass(),
@@ -124,6 +127,7 @@ final readonly class InvoiceTransitionWriter
     {
         $customerType = $this->stringField(snapshot: $snapshot, field: 'customer_type');
         $customerId = $this->stringField(snapshot: $snapshot, field: 'customer_id');
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.invoicetransitionwriter.resolveAccount');
         $account = CreditAccount::query()
             ->where('holder_type', $customerType)
             ->where('holder_id', $customerId)

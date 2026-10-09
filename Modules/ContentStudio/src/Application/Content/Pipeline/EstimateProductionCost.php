@@ -14,6 +14,7 @@ final readonly class EstimateProductionCost
     /** @return array{total: string, per_agent: array<string, string>} */
     public function forModule(string $moduleId): array
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.estimateproductioncost.forModule');
         $sceneCount = VidScene::query()
             ->whereIn('storyboard_id', VidStoryboard::query()->where('module_id', $moduleId)->pluck('id'))
             ->count();

@@ -25,6 +25,7 @@ final readonly class MktPurchaseStoreRepository
      */
     public function insertPending(array $data): string
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.mktpurchasestorerepository.insertPending');
         $purchase = MktPurchase::query()->create([
             'listing_id' => $data['listing_id'],
             'buyer_id' => $data['buyer_id'],
@@ -48,6 +49,7 @@ final readonly class MktPurchaseStoreRepository
 
     public function markPaidAt(string $purchaseId, CarbonImmutable $paidAt): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.mktpurchasestorerepository.markPaidAt');
         MktPurchase::query()->whereKey($purchaseId)->update([
             'paid_at' => $paidAt,
         ]);

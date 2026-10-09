@@ -15,14 +15,15 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class LowBalanceAlerts
 {
     public function __construct(
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /** @param numeric-string $balanceAfter */
     public function evaluate(string $accountId, string $balanceAfter): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.alerts.lowbalancealerts.evaluate');
         $account = CreditAccount::query()->find($accountId);
         if ($account === null) {
             return;
@@ -49,9 +50,9 @@ final readonly class LowBalanceAlerts
 
         Cache::forever($cacheKey, true);
 
-        $this->events->publish(new CreditBalanceLow(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CreditBalanceLow(
+            tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
             payload: [
                 'account_id' => $accountId,
                 'balance_after' => (float) $balanceAfter,

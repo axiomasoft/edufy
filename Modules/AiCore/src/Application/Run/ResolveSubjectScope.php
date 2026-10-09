@@ -70,6 +70,7 @@ final readonly class ResolveSubjectScope
     /** @return array{0: string, 1: ?string} */
     private function lookupOwnedSubject(string $subjectType, string $subjectId): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.resolvesubjectscope.lookupOwnedSubject');
         $row = match ($subjectType) {
             'ai_recommendations' => DB::table('ai_recommendations')->where('id', $subjectId)->first(['school_id', 'student_id']),
             'ai_lesson_summaries' => DB::table('ai_lesson_summaries')->where('id', $subjectId)->first(['school_id', 'student_id']),

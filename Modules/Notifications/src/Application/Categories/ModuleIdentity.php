@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Categories;
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Platform\Contracts\ModuleCatalog;
 
 final readonly class ModuleIdentity
 {
-    public function __construct(private ModuleCatalog $modules) {}
+    public function __construct(private ModuleCatalog|false|null $modules = null) {}
 
     public function caller(): string
     {
+        NotificationsAdmission::require('notifications.categories.producer_identity');
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $class = $frame['class'] ?? '';
-            foreach ($this->modules->modules() as $module) {
+            foreach (NotificationsAdmission::resolve($this->modules, \Platform\Contracts\ModuleCatalog::class)->modules() as $module) {
                 if ($module['name'] === 'Notifications' || ! str_starts_with($class, $module['namespace'])) {
                     continue;
                 }
@@ -34,7 +37,8 @@ final readonly class ModuleIdentity
 
     public function shortFor(string $name): string
     {
-        foreach ($this->modules->modules() as $module) {
+        NotificationsAdmission::require('notifications.categories.producer_identity');
+        foreach (NotificationsAdmission::resolve($this->modules, \Platform\Contracts\ModuleCatalog::class)->modules() as $module) {
             if ($module['name'] === $name) {
                 return $module['module_short'];
             }

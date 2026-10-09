@@ -22,11 +22,12 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class AiErasureHandler implements ErasureHandler
 {
-    public function __construct(private DataLifecycleRegistry $registry) {}
+    public function __construct(private DataLifecycleRegistry|false|null $registry = null) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        $this->registry->forEachContext(operation: function () use ($subjectUserId): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.erasure.aierasurehandler.erase');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId): void {
             $school = app(TenantContext::class)->schoolId();
             $requests = app(ErasureReviewSource::class)->requests(studentId: $subjectUserId);
             if ($school !== null) {
@@ -62,7 +63,7 @@ final readonly class AiErasureHandler implements ErasureHandler
             'primary_collections_deleted' => 0,
         ];
 
-        $this->registry->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }

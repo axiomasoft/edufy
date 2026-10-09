@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::table((new AiTask)->getTable(), function (Blueprint $table): void {
             $table->dropForeign(['credit_entry_id']);
             $table->dropColumn('credit_entry_id');
@@ -22,6 +23,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $tasks = (new AiTask)->getTable();
         $entries = (new CreditEntry)->getTable();
         Schema::table($tasks, function (Blueprint $table) use ($entries): void {

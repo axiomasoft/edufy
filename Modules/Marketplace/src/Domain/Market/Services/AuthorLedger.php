@@ -88,6 +88,7 @@ final readonly class AuthorLedger
         ?array $payoutReference = null,
         string $idempotencyConstraint = '',
     ): array {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.authorledger.appendIdempotent');
         if (DB::transactionLevel() < 1) {
             throw new LogicException('Author ledger writes require an active database transaction.');
         }
@@ -156,6 +157,7 @@ final readonly class AuthorLedger
         string $authorProfileId,
         ?string $payoutReferenceKey,
     ): ?MktAuthorLedgerEntry {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.authorledger.existing');
         $query = MktAuthorLedgerEntry::query()->where('entry_type', $entryType->value);
         if ($entryType === MktLedgerEntryType::Payout) {
             return $query->where('author_profile_id', $authorProfileId)

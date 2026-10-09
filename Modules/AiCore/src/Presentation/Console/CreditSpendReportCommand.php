@@ -15,8 +15,11 @@ final class CreditSpendReportCommand extends Command
 
     protected $description = 'Report where credits were spent for an account over a period.';
 
-    public function handle(CreditSpendReport $report, TenantContext $tenant): int
+    public function handle(CreditSpendReport|false|null $report = null, TenantContext|false|null $tenant = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.creditspendreportcommand');
+        $report = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($report, \AiCore\Application\Reconciliation\CreditSpendReport::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

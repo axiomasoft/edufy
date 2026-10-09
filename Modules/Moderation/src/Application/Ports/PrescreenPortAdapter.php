@@ -16,25 +16,26 @@ use Throwable;
 final readonly class PrescreenPortAdapter implements PrescreenPort
 {
     public function __construct(
-        private AgentRunner $runner,
-        private EntitlementPort $entitlements,
-        private PrescreenVerdictExtractor $extractor,
+        private AgentRunner|false|null $runner = null,
+        private EntitlementPort|false|null $entitlements = null,
+        private PrescreenVerdictExtractor|false|null $extractor = null,
     ) {}
 
     public function start(array $verification): array
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.ports.prescreenportadapter.start');
         $schoolId = $verification['school_id'] ?? null;
         if (! is_string($schoolId) || ! Str::isUuid($schoolId)) {
             return ['verdict' => 'hold', 'unconfigured' => true];
         }
 
-        if (! $this->entitlements->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
+        if (! \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Contracts\EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
             return ['verdict' => 'hold', 'unconfigured' => true];
         }
 
         try {
             $input = ['verification' => $verification, 'prompt' => json_encode($verification, JSON_THROW_ON_ERROR)];
-            $handle = $this->runner->run(request: new AgentRunRequest(
+            $handle = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(request: new AgentRunRequest(
                 agentCode: AgentCode::Moderation->value,
                 schoolId: $schoolId,
                 input: $input,
@@ -42,7 +43,7 @@ final readonly class PrescreenPortAdapter implements PrescreenPort
                 subjectId: is_string($verification['id'] ?? null) ? $verification['id'] : null,
                 initiatedBy: null,
             ));
-            $output = $this->extractor->extract(taskId: $handle->taskId, input: $input);
+            $output = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->extractor, \Moderation\Application\Prescreen\PrescreenVerdictExtractor::class)->extract(taskId: $handle->taskId, input: $input);
             $verdict = $output['verdict'] ?? 'hold';
             if (! in_array($verdict, ['allow', 'hold', 'reject'], true)) {
                 $verdict = 'hold';

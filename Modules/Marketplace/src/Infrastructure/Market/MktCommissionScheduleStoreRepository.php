@@ -11,6 +11,7 @@ final readonly class MktCommissionScheduleStoreRepository
 {
     public function insert(string $commissionRate, CarbonImmutable $announcedAt, CarbonImmutable $effectiveAt): string
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.mktcommissionschedulestorerepository.insert');
         $entry = MktCommissionScheduleEntry::query()->create([
             'commission_rate' => $commissionRate,
             'announced_at' => $announcedAt,

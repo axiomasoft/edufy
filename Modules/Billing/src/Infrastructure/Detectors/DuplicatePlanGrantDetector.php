@@ -13,6 +13,7 @@ final readonly class DuplicatePlanGrantDetector
     /** @return list<string> */
     public function entryIds(): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds');
         return ModelSnapshot::stringList(DB::table('bil_credit_entries')
             ->select('id')
             ->where('entry_type', 'plan_grant')

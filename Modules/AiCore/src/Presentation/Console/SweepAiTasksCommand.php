@@ -15,8 +15,12 @@ final class SweepAiTasksCommand extends Command
 
     protected $description = 'Переводит зависшие ai_tasks из running в failed(timeout); awaiting_confirmation не трогает.';
 
-    public function handle(SweepStaleRunsJob $job, TenantContext $tenant, LifecycleSchoolDirectory $schools): int
+    public function handle(SweepStaleRunsJob|false|null $job = null, TenantContext|false|null $tenant = null, LifecycleSchoolDirectory|false|null $schools = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.sweepaitaskscommand');
+        $job = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($job, \AiCore\Application\Jobs\SweepStaleRunsJob::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
+        $schools = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($schools, \Platform\Contracts\LifecycleSchoolDirectory::class);
         $schoolId = $this->argument('schoolId');
         $total = 0;
 

@@ -11,6 +11,7 @@ final readonly class ResolveTopicByKey
 {
     public function execute(string $topicKey): ?TopicRef
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.resolvetopicbykey.execute');
         /** @var KbTopic|null $topic */
         $topic = KbTopic::query()
             ->where('topic_key', $topicKey)
@@ -26,6 +27,7 @@ final readonly class ResolveTopicByKey
 
     public function byId(string $topicId): ?TopicRef
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.resolvetopicbykey.byId');
         /** @var KbTopic|null $topic */
         $topic = KbTopic::query()
             ->whereKey($topicId)

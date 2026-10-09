@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $table = (new AiPrimaryCollection)->getTable();
 
         Schema::create($table, function (Blueprint $table): void {
@@ -34,6 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists((new AiPrimaryCollection)->getTable());
     }
 };

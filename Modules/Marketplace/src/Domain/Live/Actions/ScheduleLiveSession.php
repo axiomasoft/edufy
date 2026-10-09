@@ -16,7 +16,7 @@ final readonly class ScheduleLiveSession
 {
     public function __construct(
         private TenantContext $tenant,
-        private LiveSessionGuard $guard,
+        private LiveSessionGuard|false|null $guard = null,
     ) {}
 
     public function handle(
@@ -28,6 +28,7 @@ final readonly class ScheduleLiveSession
         ?string $title = null,
         ?bool $recordingRequired = null,
     ): string {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.actions.schedulelivesession.handle');
         return $this->tenant->runPlatform(function () use (
             $listingId,
             $authorProfileId,
@@ -59,9 +60,9 @@ final readonly class ScheduleLiveSession
                     'status' => MktLiveSessionStatus::Scheduled,
                 ]);
 
-                $this->guard->assertRecordingRequiredIsValid(session: $session, recordingRequired: $required);
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->assertRecordingRequiredIsValid(session: $session, recordingRequired: $required);
 
-                if ($this->guard->requiresRecording(listingId: $listingId)) {
+                if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->requiresRecording(listingId: $listingId)) {
                     $session->recording_required = true;
                 }
 

@@ -15,7 +15,7 @@ use Social\Contracts\SocialSurface;
 
 final readonly class SocialDriverManager implements SocialPort
 {
-    public function __construct(private FakeSocialDriver $fake) {}
+    public function __construct(private FakeSocialDriver|false|null $fake = null) {}
 
     public function publish(
         string $authorUserId,
@@ -65,6 +65,7 @@ final readonly class SocialDriverManager implements SocialPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.socialdrivermanager.erase');
         $driver = config(key: 'social.driver');
         $driverName = is_string($driver) ? $driver : '';
         if ($driverName === '') {
@@ -84,7 +85,7 @@ final readonly class SocialDriverManager implements SocialPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => $this->fake,
+            'fake' => \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \Social\Infrastructure\Drivers\FakeSocialDriver::class),
             '' => throw new LogicException('Social contour driver is not configured. Production rollout of social surfaces is blocked until a real driver is registered.'),
             default => throw new LogicException("Social driver [{$driverName}] is not registered."),
         };

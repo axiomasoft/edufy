@@ -21,11 +21,11 @@ use Social\Domain\Models\PostPromotion;
 final readonly class PromotePost
 {
     public function __construct(
-        private SocialPort $social,
-        private ActorResolver $actors,
-        private ScopeProjector $projector,
-        private PostMetaService $meta,
-        private SocialEvents $events,
+        private SocialPort|false|null $social = null,
+        private ActorResolver|false|null $actors = null,
+        private ScopeProjector|false|null $projector = null,
+        private PostMetaService|false|null $meta = null,
+        private SocialEvents|false|null $events = null,
     ) {}
 
     /** @param list<string>|null $depictedStudentIds */
@@ -38,13 +38,14 @@ final readonly class PromotePost
         ?string $aboutStudentId = null,
         bool $asServiceActor = true,
     ): PostPromotion {
-        $this->actors->resolve(userId: $authorUserId, schoolId: $schoolId, asServiceActor: $asServiceActor);
+        \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \Social\Application\Resolvers\ActorResolver::class)->resolve(userId: $authorUserId, schoolId: $schoolId, asServiceActor: $asServiceActor);
         if ($schoolId === null) {
             throw new SocialGateException('Promotion requires a school context.');
         }
 
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.promotepost.handle');
         return DB::transaction(function () use ($authorUserId, $sourcePostRef, $schoolId, $body, $depictedStudentIds, $aboutStudentId): PostPromotion {
-            $this->meta->assertPublicationMetadata(
+            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->meta, \Social\Application\Posts\PostMetaService::class)->assertPublicationMetadata(
                 schoolId: $schoolId, aboutStudentId: $aboutStudentId,
                 depictedStudentIds: $depictedStudentIds, isPublic: true,
             );
@@ -59,9 +60,10 @@ final readonly class PromotePost
 
     public function confirm(string $promotionId, string $confirmedBy): PostMeta
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.promotepost.confirm');
         return DB::transaction(function () use ($promotionId, $confirmedBy): PostMeta {
             $promotion = PostPromotion::query()->lockForUpdate()->findOrFail($promotionId);
-            $actor = $this->actors->resolve(userId: $confirmedBy, schoolId: $promotion->school_id, asServiceActor: true);
+            $actor = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \Social\Application\Resolvers\ActorResolver::class)->resolve(userId: $confirmedBy, schoolId: $promotion->school_id, asServiceActor: true);
             if ($actor->isMinor()) {
                 throw new SocialGateException('Promotion requires confirmation by an authorized adult.');
             }
@@ -71,19 +73,19 @@ final readonly class PromotePost
             if ($promotion->author_user_id === null) {
                 throw new SocialGateException('An erased promotion cannot be confirmed.');
             }
-            $this->meta->assertPublicationMetadata(
+            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->meta, \Social\Application\Posts\PostMetaService::class)->assertPublicationMetadata(
                 schoolId: $promotion->school_id, aboutStudentId: $promotion->about_student_id,
                 depictedStudentIds: $promotion->depicted_student_ids, isPublic: true,
             );
-            $privacy = $this->projector->project(
+            $privacy = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->projector, \Social\Application\Privacy\ScopeProjector::class)->project(
                 surface: SocialSurface::SchoolPublic, ageBand: $actor->ageBand,
                 requestedScope: SocialScope::Public,
             );
-            $postRef = $this->social->publish(
+            $postRef = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->social, \Social\Contracts\SocialPort::class)->publish(
                 authorUserId: $confirmedBy, surface: SocialSurface::SchoolPublic,
                 privacy: $privacy, body: $promotion->body, status: PostPublicationStatus::Published,
             );
-            $meta = $this->meta->createWithPost(
+            $meta = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->meta, \Social\Application\Posts\PostMetaService::class)->createWithPost(
                 sockitPostRef: $postRef->ref, schoolId: $promotion->school_id,
                 kind: PostMetaKind::News, aboutStudentId: $promotion->about_student_id,
                 depictedStudentIds: $promotion->depicted_student_ids, sourcePostRef: $promotion->source_post_ref,
@@ -92,7 +94,7 @@ final readonly class PromotePost
                 'sockit_post_ref' => $postRef->ref, 'confirmed_by' => $confirmedBy, 'confirmed_at' => now(),
                 'body' => null,
             ]);
-            $this->events->publish(
+            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Social\Application\SocialEvents::class)->publish(
                 class: PostPromoted::class,
                 payload: ['post_ref' => $postRef->ref, 'source_post_ref' => $promotion->source_post_ref,
                     'school_id' => $promotion->school_id, 'status' => PostPublicationStatus::Published->value],

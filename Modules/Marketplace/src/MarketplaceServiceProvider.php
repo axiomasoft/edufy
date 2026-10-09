@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Marketplace;
 
 use Billing\Application\Webhooks\WebhookProcessingObserver;
-use Files\Contracts\AttachableRegistry;
+use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use App\Runtime\RuntimeSelection;
+use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Contracts\AuthorStanding;
 use Marketplace\Contracts\LiveConferenceProvider;
 use Marketplace\Contracts\MarketplaceSettlement;
@@ -33,9 +35,9 @@ use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
 use Marketplace\Infrastructure\Live\NullLiveConferenceProvider;
 use Marketplace\Infrastructure\Market\AuthorStandingReader;
 use Marketplace\Infrastructure\Market\SettlementStatementReader;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Platform\Contracts\PersonalDataSubjectResolvers;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -51,7 +53,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $purchaseMachine = $this->app->make(PurchaseMachine::class);
         $machines->register(subjectType: 'mkt_author_profile', modelClass: MktAuthorProfile::class, edges: $this->app->make(AuthorVerificationMachine::class)->transitions());
         $machines->register(subjectType: 'mkt_submission', modelClass: MktSubmission::class, edges: $this->app->make(SubmissionMachine::class)->transitions());
@@ -73,12 +75,15 @@ final class MarketplaceServiceProvider extends ServiceProvider
             },
         );
 
-        $this->app->make(AttachableRegistry::class)->register(
+        $this->app->make(AttachmentRegistrar::class)->register(
             attachableType: MktLiveSession::class,
-            visibility: fn () => $this->app->make(LiveSessionRecordingVisibility::class),
+            visibility: function () {
+                OwnerAdmission::require('commerce.files.live_recording_visibility');
+                return $this->app->make(LiveSessionRecordingVisibility::class);
+            },
         );
 
-        $lifecycle = $this->app->make(DataLifecycleRegistry::class);
+        $lifecycle = $this->app->make(LifecycleRegistrar::class);
         AuthorProfileLifecycleHandler::register(registry: $lifecycle);
         LiveRecordingLifecycleHandler::register(registry: $lifecycle);
         PurchaseLifecycleHandler::register(registry: $lifecycle);
@@ -97,11 +102,11 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

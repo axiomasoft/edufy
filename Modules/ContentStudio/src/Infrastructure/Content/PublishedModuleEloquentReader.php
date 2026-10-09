@@ -12,6 +12,7 @@ final readonly class PublishedModuleEloquentReader implements PublishedModuleRea
 {
     public function isPublished(string $moduleId): bool
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.content.publishedmoduleeloquentreader.isPublished');
         return CntModule::query()
             ->whereKey($moduleId)
             ->where('status', ContentModuleStatus::Published->value)

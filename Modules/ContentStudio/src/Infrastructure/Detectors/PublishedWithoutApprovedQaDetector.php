@@ -16,6 +16,7 @@ final readonly class PublishedWithoutApprovedQaDetector
     /** @return list<string> */
     public function moduleIds(): array
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutapprovedqadetector.moduleIds');
         $ids = DB::table('cnt_modules as m')
             ->leftJoin('cnt_qa_reviews as r', 'r.module_id', '=', 'm.id')
             ->where('m.status', ContentModuleStatus::Published->value)

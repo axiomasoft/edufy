@@ -11,17 +11,18 @@ use SchoolOrg\Domain\Models\School;
 final readonly class ResolvePostpaidInvoicing
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
+        private SettingsPort|false|null $settings = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /** @return array{postpaid_invoicing: bool} */
     public function payloadForSchool(string $schoolId): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool');
         return [
-            'postpaid_invoicing' => $this->tenant->runForSchool(
+            'postpaid_invoicing' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                 schoolId: $schoolId,
-                operation: fn (): bool => (bool) $this->settings->resolve(
+                operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
                     key: 'billing.postpaid_invoicing',
                     scopeIds: ['school' => $schoolId],
                 ),
@@ -43,6 +44,7 @@ final readonly class ResolvePostpaidInvoicing
     /** @param array<string, mixed> $snapshot */
     private function schoolIdFromCustomer(array $snapshot): ?string
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer');
         $customerType = $snapshot['customer_type'] ?? null;
         $customerId = $snapshot['customer_id'] ?? null;
         if (! is_string($customerType) || ! is_string($customerId)) {

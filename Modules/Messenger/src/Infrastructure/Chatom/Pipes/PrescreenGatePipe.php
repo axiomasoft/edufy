@@ -20,19 +20,20 @@ use Throwable;
 final readonly class PrescreenGatePipe implements MessagePipe
 {
     public function __construct(
-        private PrescreenGate $prescreen,
-        private HoldingQueue $holdingQueue,
-        private ChannelMetaStoreRepository $channelMeta,
-        private StudentAgeReader $studentAge,
-        private HostChatomAttachmentMapper $attachmentMapper,
+        private PrescreenGate|false|null $prescreen = null,
+        private HoldingQueue|false|null $holdingQueue = null,
+        private ChannelMetaStoreRepository|false|null $channelMeta = null,
+        private StudentAgeReader|false|null $studentAge = null,
+        private HostChatomAttachmentMapper|false|null $attachmentMapper = null,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
     {
-        $meta = $this->channelMeta->findByChatomRef(chatomChannelRef: $data->channelId);
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.pipes.prescreengatepipe.handle');
+        $meta = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $data->channelId);
         $schoolId = $meta?->school_id;
 
-        $result = $this->prescreen->screen(request: [
+        $result = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Moderation\Contracts\PrescreenGate::class)->screen(request: [
             'body' => $data->body,
             'school_id' => $schoolId,
             'age_band' => $this->senderAgeBand(data: $data),
@@ -55,10 +56,11 @@ final readonly class PrescreenGatePipe implements MessagePipe
     {
         unset($result);
 
-        $meta = $this->channelMeta->findByChatomRef(chatomChannelRef: $data->channelId);
+        $meta = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $data->channelId);
 
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.pipes.prescreengatepipe.rejectHard');
         DB::afterRollBack(callback: function () use ($data, $meta): void {
-            $this->holdingQueue->enqueueHardBlock(
+            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->holdingQueue, \Messenger\Application\Holding\HoldingQueue::class)->enqueueHardBlock(
                 channelRef: $data->channelId,
                 senderId: (string) $data->sender->getChatomId(),
                 body: $data->body,
@@ -78,10 +80,11 @@ final readonly class PrescreenGatePipe implements MessagePipe
     {
         unset($result);
 
-        $meta = $this->channelMeta->findByChatomRef(chatomChannelRef: $data->channelId);
+        $meta = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $data->channelId);
 
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.pipes.prescreengatepipe.rejectHeld');
         DB::afterRollBack(callback: function () use ($data, $meta): void {
-            $this->holdingQueue->enqueueForHumanReview(
+            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->holdingQueue, \Messenger\Application\Holding\HoldingQueue::class)->enqueueForHumanReview(
                 channelRef: $data->channelId,
                 senderId: (string) $data->sender->getChatomId(),
                 body: $data->body,
@@ -96,8 +99,9 @@ final readonly class PrescreenGatePipe implements MessagePipe
 
     private function senderAgeBand(SendMessageData $data): string
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.pipes.prescreengatepipe.senderAgeBand');
         try {
-            return $this->studentAge->ageBand(userId: (string) $data->sender->getChatomId())->value;
+            return \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageBand(userId: (string) $data->sender->getChatomId())->value;
         } catch (Throwable) {
             return AgeBand::Unknown->value;
         }
@@ -139,7 +143,7 @@ final readonly class PrescreenGatePipe implements MessagePipe
         }
 
         return array_map(
-            callback: fn ($attachment): array => $this->attachmentMapper->toHostArray(attachment: $attachment),
+            callback: fn ($attachment): array => \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->attachmentMapper, \Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper::class)->toHostArray(attachment: $attachment),
             array: $data->attachments,
         );
     }

@@ -14,6 +14,7 @@ final class KbCandidateQuery
     /** @return Collection<int, KbEntry> */
     public function publishedForTopic(string $topicId, ?int $studentAge): Collection
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
         return KbEntry::query()
             ->where('topic_id', $topicId)
             ->where('status', KbEntryStatus::Published)

@@ -14,8 +14,11 @@ final class CrossBorderReportCommand extends Command
 
     protected $description = 'Выгрузка реестра иностранных получателей и уведомлений РКН.';
 
-    public function handle(CrossBorderReport $report, TenantContext $tenant): int
+    public function handle(CrossBorderReport|false|null $report = null, TenantContext|false|null $tenant = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.crossborderreportcommand');
+        $report = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($report, \AiCore\Application\Compliance\CrossBorderReport::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

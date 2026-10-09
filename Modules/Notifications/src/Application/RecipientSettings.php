@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Notifications\Application;
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Identity\Contracts\SchoolMembershipReader;
 use Platform\Contracts\SettingsPort;
 use Platform\Contracts\TenantContext;
@@ -11,10 +13,15 @@ use Platform\Contracts\TenantContext;
 /** Исторический адресат получает системные defaults; чужой user scope не обходится. */
 final readonly class RecipientSettings
 {
-    public function __construct(private SettingsPort $settings, private TenantContext $tenant, private SchoolMembershipReader $memberships) {}
+    public function __construct(
+        private SettingsPort|false|null $settings = null,
+        private TenantContext|false|null $tenant = null,
+        private SchoolMembershipReader|false|null $memberships = null,
+    ) {}
 
     public function integer(string $key, string $recipientId): int
     {
+        NotificationsAdmission::require('notifications.settings.recipient');
         $value = $this->resolve(key: $key, recipientId: $recipientId);
         if (! is_int($value)) {
             throw new \LogicException('Числовая настройка digest должна быть целым числом.');
@@ -25,11 +32,12 @@ final readonly class RecipientSettings
 
     public function resolve(string $key, string $recipientId): mixed
     {
-        $schoolId = $this->tenant->schoolId();
-        if ($schoolId === null || in_array($schoolId, $this->memberships->schoolIds(userId: $recipientId), true)) {
-            return $this->settings->resolve(key: $key, scopeIds: ['user' => $recipientId]);
+        NotificationsAdmission::require('notifications.settings.recipient');
+        $schoolId = NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->schoolId();
+        if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
+            return NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
         }
 
-        return $this->tenant->runPlatform(operation: fn (): mixed => $this->settings->resolve(key: $key));
+        return NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key));
     }
 }

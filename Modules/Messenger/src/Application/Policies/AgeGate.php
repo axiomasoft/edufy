@@ -13,6 +13,7 @@ final readonly class AgeGate
 {
     public function check(?int $minTargetAge, string $targetUserId): GateDecision
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.policies.agegate.check');
         if ($minTargetAge === null) {
             return GateDecision::allow();
         }

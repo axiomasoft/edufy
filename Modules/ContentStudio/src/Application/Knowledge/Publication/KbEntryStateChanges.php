@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 
 final readonly class KbEntryStateChanges
 {
-    public function __construct(private KbPublishContext $publishContext) {}
+    public function __construct(private KbPublishContext|false|null $publishContext = null) {}
 
     /**
      * @param  array<string, mixed>  $payload
@@ -26,8 +26,8 @@ final readonly class KbEntryStateChanges
             }
             $changes['moderated_by'] = $moderatedBy;
             $changes['moderated_at'] = $this->moderatedAt($payload['moderated_at'] ?? null);
-            if ($this->publishContext->version !== null) {
-                $changes['version'] = $this->publishContext->version;
+            if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->version !== null) {
+                $changes['version'] = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->version;
             }
         }
 

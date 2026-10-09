@@ -12,7 +12,7 @@ use Platform\Contracts\DataLifecycleRegistry;
 
 final class ComplianceRetentionHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: AiCrossBorderRecipient::class, policy: CrossBorderRecipientRetentionPolicy::class);
         $registry->register(model: AiCrossBorderNotification::class, policy: CrossBorderNotificationRetentionPolicy::class);

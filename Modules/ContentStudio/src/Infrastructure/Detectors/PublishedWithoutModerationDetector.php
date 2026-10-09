@@ -15,6 +15,7 @@ final readonly class PublishedWithoutModerationDetector
     /** @return list<string> */
     public function entryIds(): array
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutmoderationdetector.entryIds');
         $ids = DB::table('kb_entries')
             ->where('status', KbEntryStatus::Published->value)
             ->where(function (Builder $query): void {

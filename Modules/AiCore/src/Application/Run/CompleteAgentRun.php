@@ -8,11 +8,12 @@ use Platform\Contracts\StateMachinePort;
 
 final readonly class CompleteAgentRun
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     public function execute(string $taskId, ?string $actorId = null): void
     {
-        $this->machines->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.completeagentrun.execute');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'task.complete',
             subjectType: 'ai_task',
             subjectId: $taskId,

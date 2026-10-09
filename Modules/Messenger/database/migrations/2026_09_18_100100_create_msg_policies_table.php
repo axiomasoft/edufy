@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('school_id')->nullable()->constrained(table: (new School)->getTable())->nullOnDelete();
@@ -32,6 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

@@ -19,6 +19,7 @@ final readonly class EntitlementRepository
 
     public function findForAccount(string $accountId, string $featureCode): ?Entitlement
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.findForAccount');
         return Entitlement::query()
             ->where('account_id', $accountId)
             ->where('feature_code', $featureCode)
@@ -27,6 +28,7 @@ final readonly class EntitlementRepository
 
     public function accountIdForSchool(string $schoolId): ?string
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool');
         $accountId = DB::table('bil_credit_accounts')
             ->whereIn('holder_type', self::SCHOOL_HOLDER_TYPES)
             ->where('holder_id', $schoolId)
@@ -47,6 +49,7 @@ final readonly class EntitlementRepository
     /** @return Collection<int, Entitlement> */
     public function enabledAiCreditsEntitlements(): Collection
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.enabledAiCreditsEntitlements');
         return Entitlement::query()
             ->where('feature_code', EntitlementFeature::AiCredits->value)
             ->where('enabled', true)
@@ -57,6 +60,7 @@ final readonly class EntitlementRepository
     /** @return list<string> */
     public function accountIdsWithoutAiCreditsEntitlement(): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement');
         return ModelSnapshot::stringList(DB::table('bil_credit_accounts as accounts')
             ->leftJoin('bil_entitlements as entitlements', function (JoinClause $join): void {
                 $join->on('entitlements.account_id', '=', 'accounts.id')
@@ -74,6 +78,7 @@ final readonly class EntitlementRepository
         ?string $value,
         ?string $resetInterval = null,
     ): Entitlement {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.upsert');
         $entitlement = Entitlement::query()->updateOrCreate(
             attributes: [
                 'account_id' => $accountId,

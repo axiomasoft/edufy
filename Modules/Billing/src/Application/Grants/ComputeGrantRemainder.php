@@ -14,6 +14,7 @@ final readonly class ComputeGrantRemainder
     /** @return numeric-string */
     public function execute(string $accountId, string $periodKey): string
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.grants.computegrantremainder.execute');
         $grantEntry = CreditEntry::query()
             ->where('account_id', $accountId)
             ->where('entry_type', CreditEntryType::PlanGrant->value)

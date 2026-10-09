@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('account_id')->constrained(table: (new CreditAccount)->getTable())->restrictOnDelete();
@@ -41,6 +42,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

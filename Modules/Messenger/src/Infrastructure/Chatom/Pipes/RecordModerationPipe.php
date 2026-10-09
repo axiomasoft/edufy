@@ -17,8 +17,8 @@ final readonly class RecordModerationPipe implements MessagePipe
 {
     public function __construct(
         private SendContext $context,
-        private ModerationRecordStoreRepository $records,
-        private ChannelMetaStoreRepository $channelMeta,
+        private ModerationRecordStoreRepository|false|null $records = null,
+        private ChannelMetaStoreRepository|false|null $channelMeta = null,
     ) {}
 
     public function handle(SendMessageData $data, Closure $next): mixed
@@ -47,9 +47,9 @@ final readonly class RecordModerationPipe implements MessagePipe
             return $response;
         }
 
-        $meta = $this->channelMeta->findByChatomRef(chatomChannelRef: $data->channelId);
+        $meta = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $data->channelId);
 
-        $this->records->createForMessage(
+        \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->records, \Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository::class)->createForMessage(
             chatomMessageRef: ModelSnapshot::scalarKeyString(model: $this->context->message()),
             verdict: $mapped,
             schoolId: $meta?->school_id,

@@ -31,6 +31,7 @@ final readonly class ConnectionPolicyResolver
 
     public function findPolicy(?string $schoolId, string $actorRole, string $targetRole): ?MessagePolicy
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.policies.connectionpolicyresolver.findPolicy');
         if ($schoolId !== null) {
             /** @var MessagePolicy|null $schoolPolicy */
             $schoolPolicy = MessagePolicy::query()
@@ -49,6 +50,7 @@ final readonly class ConnectionPolicyResolver
 
     public function findPlatformPolicy(string $actorRole, string $targetRole): ?MessagePolicy
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.policies.connectionpolicyresolver.findPlatformPolicy');
         return $this->tenant->runPlatform(function () use ($actorRole, $targetRole): ?MessagePolicy {
             /** @var MessagePolicy|null $platformPolicy */
             $platformPolicy = MessagePolicy::query()

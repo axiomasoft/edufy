@@ -16,14 +16,15 @@ final readonly class StartLiveSession
 {
     public function __construct(
         private TenantContext $tenant,
-        private LiveSessionGuard $guard,
-        private LiveConferenceProvider $conference,
+        private LiveSessionGuard|false|null $guard = null,
+        private LiveConferenceProvider|false|null $conference = null,
     ) {}
 
     public function handle(string $sessionId): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.actions.startlivesession.handle');
         $this->tenant->runPlatform(function () use ($sessionId): void {
-            if (! $this->conference->isConfigured()) {
+            if (! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->conference, \Marketplace\Contracts\LiveConferenceProvider::class)->isConfigured()) {
                 throw new LogicException('Live conference provider is not configured.');
             }
 
@@ -42,7 +43,7 @@ final readonly class StartLiveSession
                     throw new LogicException('Live session is not scheduled.');
                 }
 
-                $this->guard->assertCanStart(session: $session);
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->assertCanStart(session: $session);
 
                 $session->forceFill(['status' => MktLiveSessionStatus::Live])->save();
             });

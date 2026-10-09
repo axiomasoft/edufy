@@ -16,6 +16,7 @@ final readonly class EloquentAiTaskCreditScan implements AiTaskCreditScan
     /** @return list<string> */
     public function unconsumedCompletedTaskIds(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentaitaskcreditscan.unconsumedCompletedTaskIds');
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->where('status', 'completed')
             ->where('credits_cost', '>', 0)
@@ -36,6 +37,7 @@ final readonly class EloquentAiTaskCreditScan implements AiTaskCreditScan
     {
         $taskMorph = (new AiTask)->getMorphClass();
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentaitaskcreditscan.terminalTaskIdsWithConsume');
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->join('bil_credit_entries as entry', function (JoinClause $join) use ($taskMorph): void {
                 $join->on('entry.reference_id', '=', 'ai_tasks.id')

@@ -42,6 +42,7 @@ final readonly class FakeTtsAdapter implements TtsAdapter
 
     public function generate(GenerationRequest $request): GenerationResult
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.providers.fakettsadapter.generate');
         return new GenerationResult(
             externalRef: 'fake-tts-ref',
             storageRef: null,

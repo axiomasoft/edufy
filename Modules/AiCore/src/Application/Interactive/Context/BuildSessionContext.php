@@ -11,8 +11,8 @@ use AiCore\Domain\Sessions\Models\AiSession;
 final readonly class BuildSessionContext
 {
     public function __construct(
-        private SessionKnowledgePort $knowledge,
-        private SocraticPromptContract $socratic,
+        private SessionKnowledgePort|false|null $knowledge = null,
+        private SocraticPromptContract|false|null $socratic = null,
     ) {}
 
     /** @return array{prompt: string, kb_trace: list<array{entry_id: string, scope: string, mode: string, order: int}>} */
@@ -27,7 +27,7 @@ final readonly class BuildSessionContext
         ];
 
         return [
-            'prompt' => $this->socratic->apply(prompt: implode("\n\n", $parts)),
+            'prompt' => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->socratic, \AiCore\Domain\Sessions\Guards\SocraticPromptContract::class)->apply(prompt: implode("\n\n", $parts)),
             'kb_trace' => $injection->trace,
         ];
     }
@@ -38,7 +38,7 @@ final readonly class BuildSessionContext
             return new KbInjection(text: '', trace: []);
         }
 
-        $injection = $this->knowledge->forTopic(
+        $injection = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->knowledge, \AiCore\Contracts\SessionKnowledgePort::class)->forTopic(
             topicId: $session->kb_topic_id,
             schoolId: $session->school_id,
             classId: $session->class_id,

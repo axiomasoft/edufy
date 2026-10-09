@@ -11,7 +11,7 @@ use Marketplace\Domain\Market\Services\SettlementStatement;
 
 final readonly class SettlementStatementReader implements MarketplaceSettlement
 {
-    public function __construct(private SettlementStatement $statement) {}
+    public function __construct(private SettlementStatement|false|null $statement = null) {}
 
     public function statementEntries(
         string $authorProfileId,
@@ -19,7 +19,7 @@ final readonly class SettlementStatementReader implements MarketplaceSettlement
         ?DateTimeInterface $from = null,
         ?DateTimeInterface $to = null,
     ): array {
-        return $this->statement->entriesForAuthor(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->statement, \Marketplace\Domain\Market\Services\SettlementStatement::class)->entriesForAuthor(
             authorProfileId: $authorProfileId,
             currency: $currency,
             from: $from === null ? null : CarbonImmutable::instance($from),
@@ -29,6 +29,6 @@ final readonly class SettlementStatementReader implements MarketplaceSettlement
 
     public function closingBalance(string $authorProfileId, string $currency): string
     {
-        return $this->statement->closingBalance(authorProfileId: $authorProfileId, currency: $currency);
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->statement, \Marketplace\Domain\Market\Services\SettlementStatement::class)->closingBalance(authorProfileId: $authorProfileId, currency: $currency);
     }
 }

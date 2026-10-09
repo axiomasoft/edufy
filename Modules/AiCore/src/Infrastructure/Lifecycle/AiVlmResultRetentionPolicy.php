@@ -16,7 +16,7 @@ final readonly class AiVlmResultRetentionPolicy implements RetentionPolicy
 {
     use ReadsPlatformRetentionFloor;
 
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     public function model(): string
     {
@@ -40,7 +40,8 @@ final readonly class AiVlmResultRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $days = $this->floorDays(settings: $this->settings);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge');
+        $days = $this->floorDays(settings: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class));
         $result = new RetentionResult;
         $query = AiVlmResult::query();
 

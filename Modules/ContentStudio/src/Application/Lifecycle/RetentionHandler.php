@@ -12,7 +12,7 @@ use Platform\Contracts\DataLifecycleRegistry;
 
 final class RetentionHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: KbPretrainingCompletion::class, policy: KbPretrainingCompletionRetentionPolicy::class);
         $registry->registerErasure(

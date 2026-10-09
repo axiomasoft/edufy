@@ -15,6 +15,7 @@ final readonly class LegalPublicationGateImpl implements LegalPublicationGate
 {
     public function isCleared(string $kbEntryId): LegalPublicationVerdict
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.knowledge.legalpublicationgateimpl.isCleared');
         $entry = KbEntry::query()->findOrFail($kbEntryId);
 
         if ($entry->source_id === null) {

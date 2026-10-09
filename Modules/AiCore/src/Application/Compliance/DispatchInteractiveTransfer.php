@@ -13,9 +13,9 @@ use Platform\Contracts\TenantContext;
 final readonly class DispatchInteractiveTransfer
 {
     public function __construct(
-        private CrossBorderInteractiveGate $gate,
-        private InteractiveTransferPort $transfer,
-        private TenantContext $tenant,
+        private CrossBorderInteractiveGate|false|null $gate = null,
+        private InteractiveTransferPort|false|null $transfer = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(
@@ -26,8 +26,9 @@ final readonly class DispatchInteractiveTransfer
         string $body,
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
-        $this->tenant->assertSchool($schoolId);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.dispatchinteractivetransfer.execute');
         AiPrimaryCollection::query()->create([
             'student_id' => $studentId,
             'school_id' => $schoolId,
@@ -37,7 +38,7 @@ final readonly class DispatchInteractiveTransfer
             'stored_at' => now(),
         ]);
 
-        $decision = $this->gate->authorize(
+        $decision = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->gate, \AiCore\Application\Compliance\CrossBorderInteractiveGate::class)->authorize(
             studentId: $studentId,
             schoolId: $schoolId,
             adapterName: $adapterName,
@@ -46,7 +47,7 @@ final readonly class DispatchInteractiveTransfer
         );
 
         if ($decision->allowed) {
-            $this->transfer->invoke(adapterName: $adapterName, kind: $kind, body: $body);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->transfer, \AiCore\Contracts\InteractiveTransferPort::class)->invoke(adapterName: $adapterName, kind: $kind, body: $body);
         }
 
         return $decision;

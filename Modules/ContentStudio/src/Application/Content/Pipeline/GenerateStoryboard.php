@@ -14,15 +14,16 @@ use LogicException;
 final readonly class GenerateStoryboard
 {
     public function __construct(
-        private AgentTaskReader $tasks,
-        private ContentScriptFromAiOutput $scriptOutput,
-        private RequirePipelineActor $actors,
-        private FireContentModuleEdge $edges,
+        private AgentTaskReader|false|null $tasks = null,
+        private ContentScriptFromAiOutput|false|null $scriptOutput = null,
+        private RequirePipelineActor|false|null $actors = null,
+        private FireContentModuleEdge|false|null $edges = null,
     ) {}
 
     public function execute(string $moduleId, ?string $actorId = null): string
     {
-        $actorId = $this->actors->resolve(actorId: $actorId);
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.generatestoryboard.execute');
+        $actorId = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \ContentStudio\Application\Content\Pipeline\RequirePipelineActor::class)->resolve(actorId: $actorId);
         CntModule::query()->whereKey($moduleId)->firstOrFail();
         $script = CntScript::query()
             ->where('module_id', $moduleId)
@@ -34,12 +35,12 @@ final readonly class GenerateStoryboard
             throw new LogicException('Утверждённый сценарий должен ссылаться на ai_task_id.');
         }
 
-        $output = $this->tasks->output(taskId: $script->ai_task_id);
+        $output = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $script->ai_task_id);
         if ($output === null) {
             throw new LogicException('Output сценариста недоступен для раскадровки.');
         }
 
-        $parsed = $this->scriptOutput->parse(output: $output);
+        $parsed = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->scriptOutput, \ContentStudio\Application\Content\Pipeline\ContentScriptFromAiOutput::class)->parse(output: $output);
 
         $storyboard = VidStoryboard::query()->create([
             'module_id' => $moduleId,
@@ -63,6 +64,6 @@ final readonly class GenerateStoryboard
             'approved_by' => $actorId,
         ]);
 
-        return $this->edges->execute(edge: 'module.storyboard', moduleId: $moduleId, actorId: $actorId);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(edge: 'module.storyboard', moduleId: $moduleId, actorId: $actorId);
     }
 }

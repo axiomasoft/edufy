@@ -13,6 +13,7 @@ final readonly class DuplicateActiveSubjectDetector
     /** @return list<string> */
     public function taskIds(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds');
         $duplicates = DB::table('ai_tasks')
             ->select(['agent_code', 'subject_type', 'subject_id'])
             ->whereIn('status', AiTaskDetectorSupport::ACTIVE_STATUSES)

@@ -18,17 +18,18 @@ use Platform\Contracts\ScopeLevelRegistry;
 final readonly class KbResolver implements KbResolverPort
 {
     public function __construct(
-        private ScopeLevelRegistry $scopeLevels,
-        private KbCandidateQuery $candidates,
+        private ScopeLevelRegistry|false|null $scopeLevels = null,
+        private KbCandidateQuery|false|null $candidates = null,
     ) {}
 
     public function resolve(string $topicId, KbContext $context): KbResolution
     {
-        $levels = $this->scopeLevels->activeLevelsFor(resolver: 'kb');
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.kbresolver.resolve');
+        $levels = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->scopeLevels, \Platform\Contracts\ScopeLevelRegistry::class)->activeLevelsFor(resolver: 'kb');
         $carrierToLevel = $this->carrierIndex(levels: $levels);
         $platformKey = $this->platformKey(levels: $levels);
         $contextScopes = $this->contextScopes(levels: $levels, scopeIds: $context->scopeIds);
-        $published = $this->candidates->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge);
+        $published = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->candidates, \ContentStudio\Application\Knowledge\KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge);
         $applicable = $published
             ->filter(fn (KbEntry $entry): bool => $this->matchesGeo(entry: $entry, contextScopes: $contextScopes))
             ->values();

@@ -1,0 +1,5 @@
+{
+  "exit": 255,
+  "stdout": "",
+  "stderr": "[09-Oct-2026 05:15:56 UTC] PHP Warning:  require(/app/vendor/illuminate/collections/helpers.php): Failed to open stream: No such file or directory in /app/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-owner-review/actual-source-probe.php on line 77\n[09-Oct-2026 05:15:56 UTC] PHP Fatal error:  Uncaught Error: Failed opening required '/app/vendor/illuminate/collections/helpers.php' (include_path='.:/usr/local/lib/php') in /app/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-owner-review/actual-source-probe.php:77\nStack trace:\n#0 {main}\n  thrown in /app/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/resume-owner-review/actual-source-probe.php on line 77\n"
+}

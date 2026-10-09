@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         $table = (new MktAuthorLedgerEntry)->getTable();
         if ($table !== 'mkt_author_ledger') {
             throw new RuntimeException('mkt author ledger table name drifted from mkt_author_ledger.');
@@ -36,6 +37,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         $table = (new MktAuthorLedgerEntry)->getTable();
         if ($table !== 'mkt_author_ledger') {
             throw new RuntimeException('mkt author ledger table name drifted from mkt_author_ledger.');

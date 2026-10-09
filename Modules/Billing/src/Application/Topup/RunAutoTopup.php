@@ -15,23 +15,24 @@ use SchoolOrg\Domain\Models\School;
 final readonly class RunAutoTopup
 {
     public function __construct(
-        private AutoTopupGuard $guard,
-        private IssueInvoice $issueInvoice,
-        private RegisterPayment $registerPayment,
-        private ConfirmPayment $confirmPayment,
-        private MarkInvoicePaid $markInvoicePaid,
-        private TenantContext $tenant,
+        private AutoTopupGuard|false|null $guard = null,
+        private IssueInvoice|false|null $issueInvoice = null,
+        private RegisterPayment|false|null $registerPayment = null,
+        private ConfirmPayment|false|null $confirmPayment = null,
+        private MarkInvoicePaid|false|null $markInvoicePaid = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(string $accountId): ?string
     {
-        return $this->tenant->runPlatform(function () use ($accountId): ?string {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.topup.runautotopup.execute');
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($accountId): ?string {
             $account = CreditAccount::query()->lockForUpdate()->find($accountId);
-            if ($account === null || ! $this->guard->shouldTrigger(account: $account)) {
+            if ($account === null || ! \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Billing\Application\Topup\AutoTopupGuard::class)->shouldTrigger(account: $account)) {
                 return null;
             }
 
-            $package = $this->guard->package(account: $account);
+            $package = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Billing\Application\Topup\AutoTopupGuard::class)->package(account: $account);
             if ($package === null) {
                 return null;
             }
@@ -44,7 +45,7 @@ final readonly class RunAutoTopup
                 return null;
             }
 
-            $invoiceId = $this->issueInvoice->execute(
+            $invoiceId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->issueInvoice, \Billing\Application\Invoices\IssueInvoice::class)->execute(
                 schoolId: $schoolId,
                 amount: $package['amount'],
                 items: [[
@@ -55,14 +56,14 @@ final readonly class RunAutoTopup
                 ]],
             );
 
-            $paymentId = $this->registerPayment->execute(
+            $paymentId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registerPayment, \Billing\Application\Payments\RegisterPayment::class)->execute(
                 invoiceId: $invoiceId,
                 provider: $package['provider'],
                 autoTopup: true,
             );
 
-            $this->confirmPayment->execute(paymentId: $paymentId, succeeded: true);
-            $this->markInvoicePaid->execute(invoiceId: $invoiceId);
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->confirmPayment, \Billing\Application\Payments\ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->markInvoicePaid, \Billing\Application\Invoices\MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
 
             return $paymentId;
         });

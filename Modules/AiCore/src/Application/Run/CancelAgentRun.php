@@ -17,16 +17,17 @@ final readonly class CancelAgentRun
         AiTaskStatus::AwaitingConfirmation,
     ];
 
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     public function execute(string $taskId, ?string $actorId = null): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.cancelagentrun.execute');
         $task = AiTask::query()->whereKey($taskId)->firstOrFail();
         if (! in_array($task->status, self::CANCELLABLE, true)) {
             throw ValidationException::withMessages(['task_id' => ['Отмена недоступна из текущего статуса.']]);
         }
 
-        $this->machines->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'task.cancel',
             subjectType: 'ai_task',
             subjectId: $taskId,

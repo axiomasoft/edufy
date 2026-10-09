@@ -9,16 +9,17 @@ use Platform\Contracts\StateMachinePort;
 final readonly class PublishEntry
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private KbPublishContext $publishContext,
+        private StateMachinePort|false|null $machines = null,
+        private KbPublishContext|false|null $publishContext = null,
     ) {}
 
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, string $actorId, array $payload): string
     {
-        $this->publishContext->reset();
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.publishentry.execute');
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->reset();
 
-        return $this->machines->fire(
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'kb_entry.publish',
             subjectType: 'kb_entry',
             subjectId: $entryId,

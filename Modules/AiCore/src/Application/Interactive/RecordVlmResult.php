@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 final readonly class RecordVlmResult
 {
-    public function __construct(private SocraticOutputGuard $guard) {}
+    public function __construct(private SocraticOutputGuard|false|null $guard = null) {}
 
     /** @param array<string, mixed> $hint */
     public function execute(
@@ -28,12 +28,13 @@ final readonly class RecordVlmResult
             throw ValidationException::withMessages(['image_hash' => ['Требуется SHA-256 без содержимого изображения.']]);
         }
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.recordvlmresult.execute');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if ($session->status !== AiSessionStatus::Active) {
             throw ValidationException::withMessages(['session' => ['VLM-хинт принимается только в активной сессии.']]);
         }
 
-        $guarded = $this->guard->guard(output: $hint);
+        $guarded = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \AiCore\Domain\Sessions\Guards\SocraticOutputGuard::class)->guard(output: $hint);
         $message = $guarded['output']['message'] ?? $guarded['output']['hint'] ?? null;
 
         return AiVlmResult::query()->create([

@@ -20,10 +20,10 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
 {
     public function __construct(
         private TenantContext $tenant,
-        private AccountReader $accounts,
-        private CanonicalAccountResolver $canonical,
-        private AuthorLedger $ledger,
-        private AuditPort $audit,
+        private AccountReader|false|null $accounts = null,
+        private CanonicalAccountResolver|false|null $canonical = null,
+        private AuthorLedger|false|null $ledger = null,
+        private AuditPort|false|null $audit = null,
     ) {}
 
     /** @param array<string, mixed> $reference */
@@ -35,7 +35,8 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
         string $currency,
         string $amount,
     ): string {
-        if (! $this->tenant->isPlatform() || ! $this->accounts->isPlatformAdministrator(userId: $actorId)) {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.recordauthorpayout.recordConfirmed');
+        if (! $this->tenant->isPlatform() || ! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->accounts, \Identity\Contracts\AccountReader::class)->isPlatformAdministrator(userId: $actorId)) {
             throw new AuthorizationException('Only a trusted platform finance actor may record a payout.');
         }
 
@@ -43,9 +44,9 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             $subjects = array_values(array_unique([$actorId, $authorId]));
             sort($subjects);
             foreach ($subjects as $subjectId) {
-                $this->canonical->assertWritable(userId: $subjectId);
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Identity\Contracts\CanonicalAccountResolver::class)->assertWritable(userId: $subjectId);
             }
-            if ($this->canonical->effectiveId(userId: $authorId) !== $authorId) {
+            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->canonical, \Identity\Contracts\CanonicalAccountResolver::class)->effectiveId(userId: $authorId) !== $authorId) {
                 throw new DomainException('Payout receiver must be a canonical account.');
             }
 
@@ -53,7 +54,7 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             // profile row lock first would invert that order against sale/refund
             // inserts, whose FK check runs after the ledger lock.
             $profile = MktAuthorProfile::query()->where('user_id', $authorId)->firstOrFail();
-            $outcome = $this->ledger->recordPayout(
+            $outcome = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Marketplace\Domain\Market\Services\AuthorLedger::class)->recordPayout(
                 authorProfileId: $profile->id,
                 currency: $currency,
                 amount: $amount,
@@ -62,7 +63,7 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             );
             $entry = $outcome['entry'];
             if ($outcome['created']) {
-                $this->audit->write(new AuditRecord(
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
                     action: 'marketplace.author_payout.recorded',
                     actorId: $actorId,
                     actorRole: 'platform_admin',

@@ -19,8 +19,10 @@ final class AssignEntitlementCommand extends Command
 
     protected $description = 'Assign or update a billing entitlement for a credit account';
 
-    public function handle(AssignEntitlement $assign): int
+    public function handle(AssignEntitlement|false|null $assign = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.assignentitlementcommand');
+        $assign = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($assign, \Billing\Application\Entitlements\AssignEntitlement::class);
         $enabled = filter_var($this->option('enabled'), FILTER_VALIDATE_BOOL);
         $value = $this->option('value');
         $resetInterval = $this->option('reset-interval');

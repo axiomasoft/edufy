@@ -12,6 +12,7 @@ final readonly class CourseAgeRating
 {
     public function of(string $courseId): ?AgeRating
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.classification.courseagerating.of');
         $ratings = CntModule::query()
             ->where('course_id', $courseId)
             ->where('status', ContentModuleStatus::Published->value)

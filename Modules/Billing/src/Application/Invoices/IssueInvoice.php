@@ -14,9 +14,9 @@ use SchoolOrg\Domain\Models\School;
 final readonly class IssueInvoice
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private ResolvePostpaidInvoicing $postpaid,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private ResolvePostpaidInvoicing|false|null $postpaid = null,
     ) {}
 
     /**
@@ -29,7 +29,8 @@ final readonly class IssueInvoice
         ?string $dueAt = null,
         ?string $actorId = null,
     ): string {
-        return $this->tenant->runPlatform(function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.issueinvoice.execute');
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
             $invoice = Invoice::query()->create([
                 'customer_type' => (new School)->getMorphClass(),
                 'customer_id' => $schoolId,
@@ -44,12 +45,12 @@ final readonly class IssueInvoice
                 throw new LogicException('Invoice identifier must be a UUID string.');
             }
 
-            $this->machines->fire(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: 'invoice.issue',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: $this->postpaid->payloadForSchool(schoolId: $schoolId),
+                payload: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->postpaid, \Billing\Application\Invoices\ResolvePostpaidInvoicing::class)->payloadForSchool(schoolId: $schoolId),
             );
 
             return $invoiceId;

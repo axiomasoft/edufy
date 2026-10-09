@@ -15,9 +15,9 @@ use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
 final readonly class HideMessage
 {
     public function __construct(
-        private MessengerGate $gate,
-        private ModerationRecordStoreRepository $records,
-        private ChannelMetaStoreRepository $channelMeta,
+        private MessengerGate|false|null $gate = null,
+        private ModerationRecordStoreRepository|false|null $records = null,
+        private ChannelMetaStoreRepository|false|null $channelMeta = null,
     ) {}
 
     public function execute(
@@ -25,16 +25,17 @@ final readonly class HideMessage
         MessengerMessageRef $messageRef,
         string $moderatorUserId,
     ): ModerationRecord {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.moderation.hidemessage.execute');
         return DB::transaction(callback: function () use ($channelRef, $messageRef, $moderatorUserId): ModerationRecord {
-            $meta = $this->channelMeta->findByChatomRef(chatomChannelRef: $channelRef->ref);
+            $meta = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $channelRef->ref);
 
-            $record = $this->records->hideByModerator(
+            $record = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->records, \Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository::class)->hideByModerator(
                 chatomMessageRef: $messageRef->ref,
                 moderatorUserId: $moderatorUserId,
                 schoolId: $meta?->school_id,
             );
 
-            $this->gate->hide(
+            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->gate, \Messenger\Application\Gate\MessengerGate::class)->hide(
                 channelRef: $channelRef,
                 messageRef: $messageRef,
                 moderatorUserId: $moderatorUserId,

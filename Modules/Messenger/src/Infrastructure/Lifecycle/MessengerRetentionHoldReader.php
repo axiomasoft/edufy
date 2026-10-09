@@ -12,13 +12,14 @@ use Throwable;
 
 final readonly class MessengerRetentionHoldReader implements RetentionHoldReader
 {
-    public function __construct(private ActiveComplaintReader $complaints) {}
+    public function __construct(private ActiveComplaintReader|false|null $complaints = null) {}
 
     public function skipReason(string $table, string $rowId): ?string
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.lifecycle.messengerretentionholdreader.skipReason');
         try {
             $reportId = $this->linkedReportId(table: $table, rowId: $rowId);
-            if ($reportId !== null && $this->complaints->isActive(reportId: $reportId)) {
+            if ($reportId !== null && \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->complaints, \Moderation\Contracts\ActiveComplaintReader::class)->isActive(reportId: $reportId)) {
                 return 'active_complaint';
             }
         } catch (RetentionHoldLookupFailed $exception) {
@@ -32,6 +33,7 @@ final readonly class MessengerRetentionHoldReader implements RetentionHoldReader
 
     private function linkedReportId(string $table, string $rowId): ?string
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.lifecycle.messengerretentionholdreader.linkedReportId');
         $reportId = match ($table) {
             'msg_held_messages' => DB::table('msg_held_messages')->where('id', $rowId)->value('report_id'),
             'msg_moderation_records' => DB::table('msg_moderation_records')->where('id', $rowId)->value('report_id'),

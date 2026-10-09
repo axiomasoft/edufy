@@ -14,13 +14,14 @@ use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class ContourResolver
 {
-    public function __construct(private ParentRelationshipReader $parentLinks) {}
+    public function __construct(private ParentRelationshipReader|false|null $parentLinks = null) {}
 
     /**
      * @return list<string>
      */
     public function classAudience(string $classId, bool $includeHistorical = true): array
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.contourresolver.classAudience');
         $class = SchoolClass::query()->findOrFail($classId);
         $studentQuery = StudentEnrollment::query()->where(column: 'class_id', operator: '=', value: $classId);
 
@@ -55,6 +56,7 @@ final readonly class ContourResolver
      */
     public function schoolAudience(string $schoolId): array
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.contourresolver.schoolAudience');
         $studentIds = ModelSnapshot::stringList(SchoolEnrollment::query()
             ->where(column: 'school_id', operator: '=', value: $schoolId)
             ->whereIn(column: 'status', values: ['active', 'academic_leave'])
@@ -87,12 +89,13 @@ final readonly class ContourResolver
      */
     private function parentIdsForStudents(array $studentIds): array
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.contourresolver.parentIdsForStudents');
         if ($studentIds === []) {
             return [];
         }
 
         $parentIds = [];
-        foreach ($this->parentLinks->parentsForStudents(studentIds: $studentIds) as $ids) {
+        foreach (\Social\Infrastructure\Composition\OwnerAdmission::resolve($this->parentLinks, \Identity\Contracts\ParentRelationshipReader::class)->parentsForStudents(studentIds: $studentIds) as $ids) {
             $parentIds = [...$parentIds, ...$ids];
         }
 

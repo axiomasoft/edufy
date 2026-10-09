@@ -11,13 +11,13 @@ use Platform\Contracts\TenantContext;
 final readonly class AnnounceCommissionChange
 {
     public function __construct(
-        private MktCommissionScheduleStoreRepository $schedule,
-        private TenantContext $tenant,
+        private MktCommissionScheduleStoreRepository|false|null $schedule = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(string $commissionRate, CarbonImmutable $announcedAt, CarbonImmutable $effectiveAt): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->schedule->insert(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->schedule, \Marketplace\Infrastructure\Market\MktCommissionScheduleStoreRepository::class)->insert(
             commissionRate: $commissionRate,
             announcedAt: $announcedAt,
             effectiveAt: $effectiveAt,

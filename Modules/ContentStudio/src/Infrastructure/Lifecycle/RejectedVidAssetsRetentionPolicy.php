@@ -14,7 +14,7 @@ use Platform\Contracts\RetentionResult;
 
 final readonly class RejectedVidAssetsRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(private RetentionDays $retention) {}
+    public function __construct(private RetentionDays|false|null $retention = null) {}
 
     public function model(): string
     {
@@ -38,7 +38,8 @@ final readonly class RejectedVidAssetsRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $days = $this->retention->days(key: $this->settingKey());
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge');
+        $days = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
         $cutoff = $at->subDays($days);
         $result = new RetentionResult;
         $query = DB::table('vid_assets as a')

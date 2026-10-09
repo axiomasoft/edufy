@@ -19,10 +19,10 @@ use LogicException;
 final readonly class AssembleModule
 {
     public function __construct(
-        private AgentRunnerGateway $agentRunner,
-        private AgentTaskReader $tasks,
-        private ContentAssemblyFromAiOutput $assemblyOutput,
-        private FireContentModuleEdge $edges,
+        private AgentRunnerGateway|false|null $agentRunner = null,
+        private AgentTaskReader|false|null $tasks = null,
+        private ContentAssemblyFromAiOutput|false|null $assemblyOutput = null,
+        private FireContentModuleEdge|false|null $edges = null,
     ) {}
 
     /**
@@ -30,7 +30,8 @@ final readonly class AssembleModule
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
-        $outcome = $this->agentRunner->dispatchVidJob(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.assemblemodule.execute');
+        $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->dispatchVidJob(
             jobType: VidJobType::Assembly,
             moduleId: $moduleId,
             sceneId: null,
@@ -51,7 +52,7 @@ final readonly class AssembleModule
         $jobRef = $outcome->job;
         $taskId = $jobRef->aiTaskId;
 
-        if (! $this->tasks->isAttested(taskId: $taskId)) {
+        if (! \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->isAttested(taskId: $taskId)) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
                 'error' => 'Прогон сборки не завершён.',
@@ -60,7 +61,7 @@ final readonly class AssembleModule
             return null;
         }
 
-        $output = $this->tasks->output(taskId: $taskId);
+        $output = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $taskId);
         if ($output === null) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -71,7 +72,7 @@ final readonly class AssembleModule
         }
 
         try {
-            $storageRef = $this->assemblyOutput->storageRef(output: $output);
+            $storageRef = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->assemblyOutput, \ContentStudio\Application\Content\Pipeline\ContentAssemblyFromAiOutput::class)->storageRef(output: $output);
         } catch (LogicException $exception) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -114,6 +115,6 @@ final readonly class AssembleModule
             ]);
         });
 
-        return $this->edges->execute(edge: 'module.assemble', moduleId: $moduleId, actorId: $actorId);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(edge: 'module.assemble', moduleId: $moduleId, actorId: $actorId);
     }
 }

@@ -39,6 +39,7 @@ final class MessagePolicyStoreRepository
         }
 
         /** @var MessagePolicy $policy */
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.messagepolicystorerepository.storeSchoolPolicy');
         $policy = MessagePolicy::query()->updateOrCreate(
             attributes: [
                 'school_id' => $schoolId,

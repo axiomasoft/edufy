@@ -12,7 +12,7 @@ use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
 
 abstract readonly class AbstractMessengerRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(protected TombstoneRetentionRunner $runner) {}
+    public function __construct(protected TombstoneRetentionRunner|false|null $runner = null) {}
 
     /** @return class-string<Model> */
     abstract protected function modelClass(): string;
@@ -43,7 +43,8 @@ abstract readonly class AbstractMessengerRetentionPolicy implements RetentionPol
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        return $this->runner->purge(
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.lifecycle.abstractmessengerretentionpolicy.purge');
+        return \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner::class)->purge(
             modelClass: $this->modelClass(),
             settingKey: $this->settingKey(),
             clearColumns: $this->clearColumns(),

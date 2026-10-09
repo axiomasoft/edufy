@@ -12,14 +12,15 @@ use Platform\Contracts\TenantContext;
 final readonly class ApproveSubmission
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private ComposeCourseTransition $compose,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private ComposeCourseTransition|false|null $compose = null,
     ) {}
 
     public function handle(string $submissionId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.approvesubmission.handle');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.approve',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -40,11 +41,12 @@ final readonly class ApproveSubmission
         if (! is_string($submissionId) || ! is_string($listingId)) {
             return null;
         }
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.approvesubmission.recorded');
         MktSubmission::query()->whereKey($submissionId)->update([
             'reviewed_by' => is_string($actorId) ? $actorId : null,
             'resolved_at' => now(),
         ]);
-        $this->compose->publish(listingId: $listingId, submissionId: $submissionId);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->compose, ComposeCourseTransition::class)->publish(listingId: $listingId, submissionId: $submissionId);
 
         return null;
     }

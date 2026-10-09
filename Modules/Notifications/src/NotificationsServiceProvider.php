@@ -2,6 +2,8 @@
 
 namespace Notifications;
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Contingent\Contracts\TransferNotifier;
 use Identity\Contracts\AccountReader;
 use Illuminate\Console\Scheduling\Schedule;
@@ -28,7 +30,9 @@ use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
 use Platform\Contracts\AuditPort;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use App\Runtime\RuntimeSelection;
+use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Platform\Contracts\TenantContext;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -37,6 +41,12 @@ final class NotificationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->beforeResolving(function ($abstract): void {
+            $capability = NotificationsOperations::pending()[ltrim($abstract, '\\')] ?? null;
+            if ($capability !== null) {
+                NotificationsAdmission::require($capability);
+            }
+        });
         $this->app->bind(CategoryRegistry::class, DatabaseCategoryRegistry::class);
         $this->app->scoped(TrustedNotificationProducer::class);
         $this->app->bind(NotificationProducer::class, fn () => $this->app->make(TrustedNotificationProducer::class));
@@ -52,6 +62,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         });
         $this->app->bind(abstract: PreferenceResolver::class, concrete: ResolvePreferences::class);
         $this->app->bind(NotificationBus::class, function (): Notify {
+            NotificationsAdmission::require('notifications.delivery.send');
             $drivers = [
                 NotificationChannel::InApp->value => new InAppChannelDriver,
                 NotificationChannel::Push->value => new UnconfiguredChannelDriver(channel: NotificationChannel::Push),
@@ -74,19 +85,24 @@ final class NotificationsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(DataLifecycleRegistry::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
-        $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class]);
-        $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
-        $this->app->make(Schedule::class)->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
+        $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
+        $selection = $this->app->make(RuntimeSelection::class);
+        if (($selection->isProcess('console') || $selection->isProcess('scheduler'))) {
+            $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class]);
+        }
+        if ($selection->isProcess('scheduler')) {
+            $this->app->make(Schedule::class)->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
+            $this->app->make(Schedule::class)->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
+        }
 
-        $this->app->make(DataLifecycleRegistry::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class, NotificationDeliveryIntent::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class, NotificationDeliveryIntent::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($selection->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

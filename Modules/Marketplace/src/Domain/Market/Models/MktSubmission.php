@@ -57,6 +57,7 @@ final class MktSubmission extends Model
     /** @return BelongsTo<User, $this> */
     public function submitter(): BelongsTo
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktsubmission.submitter');
         return $this->belongsTo(related: User::class, foreignKey: 'submitted_by');
     }
 

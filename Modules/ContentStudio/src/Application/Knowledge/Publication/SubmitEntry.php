@@ -9,16 +9,17 @@ use Platform\Contracts\StateMachinePort;
 final readonly class SubmitEntry
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private KbSubmitPrescreenContext $submitContext,
+        private StateMachinePort|false|null $machines = null,
+        private KbSubmitPrescreenContext|false|null $submitContext = null,
     ) {}
 
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, string $actorId, array $payload = []): string
     {
-        $this->submitContext->reset();
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.submitentry.execute');
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->submitContext, \ContentStudio\Application\Knowledge\Publication\KbSubmitPrescreenContext::class)->reset();
 
-        return $this->machines->fire(
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'kb_entry.submit',
             subjectType: 'kb_entry',
             subjectId: $entryId,

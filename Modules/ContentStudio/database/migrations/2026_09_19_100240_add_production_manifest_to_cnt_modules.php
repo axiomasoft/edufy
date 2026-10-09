@@ -11,6 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->jsonb('production_manifest')->nullable()->after('age_rated_at');
         });
@@ -18,6 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->dropColumn('production_manifest');
         });

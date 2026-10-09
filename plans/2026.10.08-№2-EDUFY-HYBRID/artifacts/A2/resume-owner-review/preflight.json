@@ -1,0 +1,13 @@
+{
+  "helper": "scripts/hybrid/artifacts.py",
+  "helper_sha256": "b98d282205391f9f5742fd10268eb9d48cc8761550dfc80338ba09d57a79fbbe",
+  "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+  "network": "none",
+  "read_only_checkout": true,
+  "read_only_rootfs": true,
+  "ports": [],
+  "db": false,
+  "application_boot": false,
+  "env_file": "/dev/null",
+  "probe_sha256": "8243b72b093819c1abf4927760e0f95f97d170ff3a80978924feff87d0557c1c"
+}

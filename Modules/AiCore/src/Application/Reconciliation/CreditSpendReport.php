@@ -14,7 +14,7 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class CreditSpendReport
 {
-    public function __construct(private CreditLedgerQuery $ledger) {}
+    public function __construct(private CreditLedgerQuery|false|null $ledger = null) {}
 
     /**
      * @return array{
@@ -35,7 +35,8 @@ final readonly class CreditSpendReport
         DateTimeInterface $from,
         DateTimeInterface $to,
     ): array {
-        $entries = $this->ledger->entriesFor(accountId: $accountId, from: $from, to: $to)
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.creditspendreport.execute');
+        $entries = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedgerQuery::class)->entriesFor(accountId: $accountId, from: $from, to: $to)
             ->filter(static fn (CreditEntryData $entry): bool => $entry->entryType === CreditEntryType::Consume)
             ->values();
 

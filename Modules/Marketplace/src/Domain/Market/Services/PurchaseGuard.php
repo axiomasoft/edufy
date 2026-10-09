@@ -15,15 +15,16 @@ use Throwable;
 final readonly class PurchaseGuard
 {
     public function __construct(
-        private SettingsPort $settings,
-        private StudentAgeReader $studentAge,
-        private ParentRelationshipReader $parents,
-        private LivePurchaseConsentGate $consent,
+        private SettingsPort|false|null $settings = null,
+        private StudentAgeReader|false|null $studentAge = null,
+        private ParentRelationshipReader|false|null $parents = null,
+        private LivePurchaseConsentGate|false|null $consent = null,
     ) {}
 
     /** @param array<string, mixed> $payload */
     public function forCreate(array $payload): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.purchaseguard.forCreate');
         if (! $this->invokedByPurchaseListing()) {
             return false;
         }
@@ -44,7 +45,7 @@ final readonly class PurchaseGuard
             return false;
         }
 
-        $ageYears = $this->studentAge->ageYears(userId: $studentId);
+        $ageYears = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageYears(userId: $studentId);
         if ($ageYears === null) {
             return false;
         }
@@ -57,7 +58,7 @@ final readonly class PurchaseGuard
             return false;
         }
 
-        return $this->consent->allows(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consent, \Marketplace\Domain\Market\Services\LivePurchaseConsentGate::class)->allows(
             listingKind: $listing->kind,
             listingId: $listing->id,
             studentId: $studentId,
@@ -66,20 +67,22 @@ final readonly class PurchaseGuard
 
     public function isBuyerAdult(string $buyerId): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.purchaseguard.isBuyerAdult');
         $threshold = $this->adultThresholdYears();
         if ($threshold === null) {
             return false;
         }
 
-        $ageYears = $this->studentAge->ageYears(userId: $buyerId);
+        $ageYears = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageYears(userId: $buyerId);
 
         return $ageYears !== null && $ageYears >= $threshold;
     }
 
     public function adultThresholdYears(): ?int
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.purchaseguard.adultThresholdYears');
         try {
-            $explained = $this->settings->explain(key: 'marketplace.adult_age_years', scopeIds: []);
+            $explained = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->explain(key: 'marketplace.adult_age_years', scopeIds: []);
         } catch (Throwable) {
             return null;
         }
@@ -101,11 +104,12 @@ final readonly class PurchaseGuard
 
     private function buyerLinkedToStudent(string $buyerId, string $studentId): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.purchaseguard.buyerLinkedToStudent');
         if ($buyerId === $studentId) {
             return $this->isBuyerAdult(buyerId: $buyerId);
         }
 
-        return $this->parents->linksParentToStudent(parentId: $buyerId, studentId: $studentId);
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->parents, \Identity\Contracts\ParentRelationshipReader::class)->linksParentToStudent(parentId: $buyerId, studentId: $studentId);
     }
 
     private function invokedByPurchaseListing(): bool

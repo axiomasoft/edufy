@@ -18,8 +18,11 @@ final class ProcessWebhooksCommand extends Command
 
     protected $description = 'Process received and retryable payment webhooks from inbox';
 
-    public function handle(ProcessWebhookEvent $processor, TenantContext $tenant): int
+    public function handle(ProcessWebhookEvent|false|null $processor = null, TenantContext|false|null $tenant = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.processwebhookscommand');
+        $processor = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($processor, \Billing\Application\Webhooks\ProcessWebhookEvent::class);
+        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         $limit = max(1, (int) $this->option('limit'));
         $processed = 0;
         $failed = 0;

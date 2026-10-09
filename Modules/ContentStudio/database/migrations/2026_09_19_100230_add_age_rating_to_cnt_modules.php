@@ -13,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->string('age_rating', 4)->nullable()->after('status');
             $table->text('age_rating_basis')->nullable()->after('age_rating');
@@ -27,6 +28,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT IF EXISTS cnt_modules_age_rating_basis_nonempty");
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT IF EXISTS cnt_modules_age_rating_domain");
 

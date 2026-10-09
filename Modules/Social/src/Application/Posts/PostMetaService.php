@@ -14,7 +14,7 @@ use Social\Domain\Models\PostMeta;
 
 final readonly class PostMetaService
 {
-    public function __construct(private ConsentService $consents) {}
+    public function __construct(private ConsentService|false|null $consents = null) {}
 
     /**
      * @param  list<string>|null  $depictedStudentIds
@@ -33,6 +33,7 @@ final readonly class PostMetaService
             depictedStudentIds: $depictedStudentIds,
         );
 
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.postmetaservice.createWithPost');
         return PostMeta::query()->create([
             'sockit_post_ref' => $sockitPostRef,
             'school_id' => $schoolId,
@@ -70,8 +71,9 @@ final readonly class PostMetaService
      */
     public function assertMediaPublicationConsents(array $studentIds, ?string $schoolId): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.postmetaservice.assertMediaPublicationConsents');
         foreach ($studentIds as $studentId) {
-            $consent = $this->consents->current(
+            $consent = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
                 studentId: $studentId,
                 type: 'media_publication',
                 scope: ConsentScope::School,
@@ -86,6 +88,7 @@ final readonly class PostMetaService
 
     public function assertAboutStudentMembership(string $aboutStudentId, ?string $schoolId): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.posts.postmetaservice.assertAboutStudentMembership');
         if ($schoolId === null) {
             throw new SocialGateException('about_student_id requires a school context.');
         }

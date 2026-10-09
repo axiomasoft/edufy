@@ -8,10 +8,10 @@ use AiCore\Contracts\TaskConfirmation;
 
 final readonly class RejectAgentRun
 {
-    public function __construct(private TaskConfirmation $confirmation) {}
+    public function __construct(private TaskConfirmation|false|null $confirmation = null) {}
 
     public function execute(string $taskId, string $actorId, string $reason): void
     {
-        $this->confirmation->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->confirmation, \AiCore\Contracts\TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
     }
 }

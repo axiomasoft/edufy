@@ -12,9 +12,9 @@ use Platform\Contracts\TenantContext;
 final readonly class ContentEvents
 {
     public function __construct(
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /**
@@ -23,9 +23,10 @@ final readonly class ContentEvents
      */
     public function publish(string $class, array $payload, ?string $actorId): void
     {
-        $this->events->publish(new $class(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.contentevents.publish');
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new $class(
+            tenant: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
             payload: $payload,
             actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId],
         ));

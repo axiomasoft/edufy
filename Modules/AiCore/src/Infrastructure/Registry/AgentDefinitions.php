@@ -14,12 +14,12 @@ use AiCore\Domain\Enums\AgentCode;
 
 final readonly class AgentDefinitions
 {
-    public function __construct(private AgentRegistry $registry) {}
+    public function __construct(private AgentRegistry|false|null $registry = null) {}
 
     public function registerAll(): void
     {
         foreach (self::definitions() as $definition) {
-            $this->registry->register(definition: $definition);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \AiCore\Contracts\AgentRegistry::class)->register(definition: $definition);
         }
     }
 

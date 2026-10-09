@@ -18,12 +18,13 @@ use SchoolOrg\Domain\Models\School;
 final readonly class AutoTopupGuard
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
+        private SettingsPort|false|null $settings = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function allows(CreditAccount $account): bool
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.topup.autotopupguard.allows');
         $autoTopup = $account->auto_topup;
         if (! is_array($autoTopup) || ($autoTopup['enabled'] ?? false) !== true) {
             return false;
@@ -33,9 +34,9 @@ final readonly class AutoTopupGuard
             ? $account->holder_id
             : null;
 
-        if ($schoolId !== null && ! $this->tenant->runForSchool(
+        if ($schoolId !== null && ! \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
             schoolId: $schoolId,
-            operation: fn (): bool => (bool) $this->settings->resolve(
+            operation: fn (): bool => (bool) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
                 key: 'billing.auto_topup_allowed',
                 scopeIds: ['school' => $schoolId],
             ),
@@ -56,6 +57,7 @@ final readonly class AutoTopupGuard
 
     public function hasInflightAutoTopup(CreditAccount $account): bool
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.topup.autotopupguard.hasInflightAutoTopup');
         return Payment::query()
             ->where('customer_type', $account->holder_type)
             ->where('customer_id', $account->holder_id)
@@ -66,7 +68,8 @@ final readonly class AutoTopupGuard
 
     public function blocksTopup(CreditAccount $account): bool
     {
-        $policy = $this->settings->resolve(key: 'billing.overdue_policy');
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.topup.autotopupguard.blocksTopup');
+        $policy = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.overdue_policy');
         if ($policy !== 'block_topup') {
             return false;
         }
@@ -123,6 +126,7 @@ final readonly class AutoTopupGuard
 
     public function disableAfterFailures(CreditAccount $account): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.topup.autotopupguard.disableAfterFailures');
         $autoTopup = $account->auto_topup;
         if (! is_array($autoTopup)) {
             return;

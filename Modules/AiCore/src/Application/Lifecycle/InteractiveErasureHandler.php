@@ -15,9 +15,9 @@ use Platform\Contracts\ErasureReport;
 /** Стирает person-level производные сессии и сохраняет агрегат расхода в ai_tasks (D108). */
 final readonly class InteractiveErasureHandler implements ErasureHandler
 {
-    public function __construct(private DataLifecycleRegistry $registry) {}
+    public function __construct(private DataLifecycleRegistry|false|null $registry = null) {}
 
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'ai_interactive',
@@ -28,13 +28,14 @@ final readonly class InteractiveErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.lifecycle.interactiveerasurehandler.erase');
         $counts = [
             'sessions_anonymized' => 0,
             'vlm_derivatives_anonymized' => 0,
             'tasks_retained' => 0,
         ];
 
-        $this->registry->forEachContext(function () use ($subjectUserId, $deadline, &$counts): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }

@@ -16,8 +16,12 @@ final class RunErasureCommand extends Command
 
     protected $description = 'Execute explicitly submitted erasure requests; report overdue requests.';
 
-    public function handle(RunErasure $run, DataLifecycleRegistry $registry, DetectOverdueRequests $overdue): int
+    public function handle(RunErasure|false|null $run = null, DataLifecycleRegistry|false|null $registry = null, DetectOverdueRequests|false|null $overdue = null): int
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.console.runerasurecommand');
+        $run = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($run, \Platform\Application\Erasure\RunErasure::class);
+        $registry = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($registry, \Platform\Contracts\DataLifecycleRegistry::class);
+        $overdue = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($overdue, \Platform\Application\Erasure\DetectOverdueRequests::class);
         $limit = filter_var($this->option('limit'), FILTER_VALIDATE_INT);
         if ($limit === false || $limit < 1 || $limit > 1000) {
             $this->error('Limit must be between 1 and 1000.');

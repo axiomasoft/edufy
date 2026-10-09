@@ -15,16 +15,17 @@ use Throwable;
 
 final readonly class PendingSnapshotReadDetector
 {
-    public function __construct(private AuditReadFeed $feed, private PrivacyReviewAuthority $authority,
-        private TenantContext $tenant) {}
+    public function __construct(private AuditReadFeed|false|null $feed = null, private PrivacyReviewAuthority|false|null $authority = null,
+        private TenantContext|false|null $tenant = null) {}
 
     /** @return list<AuditKey> Actual read events with invalid historical authorization evidence. */
     public function violations(string $actorId, ?string $schoolId): array
     {
-        $this->authority->authorize(actorId: $actorId, platformOnly: true);
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.pendingsnapshotreaddetector.violations');
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $inspect = function (): array {
             $invalid = [];
-            foreach ($this->feed->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
+            foreach (\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->feed, \Platform\Contracts\AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION) as $entry) {
                 $record = $entry['record'];
                 $data = $record->payload ?? [];
                 $case = Report::query()->find($record->scopeId);
@@ -59,6 +60,6 @@ final readonly class PendingSnapshotReadDetector
             return $invalid;
         };
 
-        return $schoolId === null ? $inspect() : $this->tenant->runForSchool(schoolId: $schoolId, operation: $inspect);
+        return $schoolId === null ? $inspect() : \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $inspect);
     }
 }

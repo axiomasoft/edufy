@@ -32,6 +32,7 @@ final readonly class CreditAccountResolverImpl implements CreditAccountResolver
     /** @param list<string> $holderTypes */
     private function accountId(array $holderTypes, string $holderId): ?string
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.gate.creditaccountresolverimpl.accountId');
         $accountId = DB::table('bil_credit_accounts')
             ->whereIn('holder_type', $holderTypes)
             ->where('holder_id', $holderId)

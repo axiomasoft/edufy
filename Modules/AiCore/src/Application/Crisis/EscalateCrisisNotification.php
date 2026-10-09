@@ -11,17 +11,18 @@ use Platform\Contracts\TenantContext;
 final readonly class EscalateCrisisNotification
 {
     public function __construct(
-        private CrisisSlaMetrics $sla,
-        private TenantContext $tenant,
+        private CrisisSlaMetrics|false|null $sla = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(string $eventId): bool
     {
-        $schoolId = $this->tenant->schoolId() ?? throw new \LogicException('Эскалация кризиса требует школьного контекста.');
+        $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId() ?? throw new \LogicException('Эскалация кризиса требует школьного контекста.');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.crisis.escalatecrisisnotification.execute');
         $event = AiCrisisEvent::query()->whereKey($eventId)->firstOrFail();
-        $breached = $this->sla->isBreached(event: $event, schoolId: $schoolId);
+        $breached = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->sla, \AiCore\Infrastructure\Crisis\CrisisSlaMetrics::class)->isBreached(event: $event, schoolId: $schoolId);
         if ($breached) {
-            $this->sla->alertIfBreached(event: $event, schoolId: $schoolId);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->sla, \AiCore\Infrastructure\Crisis\CrisisSlaMetrics::class)->alertIfBreached(event: $event, schoolId: $schoolId);
         }
 
         return $breached;

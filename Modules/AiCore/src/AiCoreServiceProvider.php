@@ -121,10 +121,12 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
+use App\Runtime\RuntimeSelection;
+use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Platform\Contracts\NamedStateCarrier;
 use Platform\Contracts\PersonalDataSubjectResolvers;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -203,13 +205,14 @@ final class AiCoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->extend(abstract: ConsentService::class, closure: function (ConsentService $inner, Application $app): ConsentService {
+            OwnerAdmission::require('ai.identity.consent_ceiling');
             return new ConsentCeilingRelay(inner: $inner, app: $app);
         });
 
         $this->app->make(AgentDefinitions::class)->registerAll();
         $this->app->make(PersonalDataSubjectResolvers::class)->register(new AiVlmSessionSubjectResolver);
 
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $taskMachine = $this->app->make(AiTaskMachine::class);
         $machines->register(
             subjectType: 'ai_task',
@@ -256,33 +259,37 @@ final class AiCoreServiceProvider extends ServiceProvider
             );
         });
 
-        $this->commands([
-            EnsureAiPartitionsCommand::class,
-            RunAiDetectorsCommand::class,
-            SweepAiTasksCommand::class,
-            SweepAiSessionsCommand::class,
-            EvalTutorCommand::class,
-            ReconcileCreditsCommand::class,
-            CreditSpendReportCommand::class,
-            CrossBorderReportCommand::class,
-        ]);
-        $schedule = $this->app->make(Schedule::class);
-        $schedule->command('ai:ensure-partitions')->daily();
-        $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
-        $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
-        $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+            $this->commands([
+                EnsureAiPartitionsCommand::class,
+                RunAiDetectorsCommand::class,
+                SweepAiTasksCommand::class,
+                SweepAiSessionsCommand::class,
+                EvalTutorCommand::class,
+                ReconcileCreditsCommand::class,
+                CreditSpendReportCommand::class,
+                CrossBorderReportCommand::class,
+            ]);
+        }
+        if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+            $schedule = $this->app->make(Schedule::class);
+            $schedule->command('ai:ensure-partitions')->daily();
+            $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
+        }
 
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry = $this->app->make(LifecycleRegistrar::class);
         $registry->register(model: KnowledgeMapEntry::class, policy: KnowledgeMapRetentionPolicy::class);
         $registry->register(model: AiRecommendation::class, policy: AiRecommendationRetentionPolicy::class);
         $registry->register(model: AiLessonSummary::class, policy: AiLessonSummaryRetentionPolicy::class);

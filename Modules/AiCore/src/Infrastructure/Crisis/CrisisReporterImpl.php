@@ -20,13 +20,14 @@ final readonly class CrisisReporterImpl implements CrisisReporter
 
     public function __construct(
         private TenantContext $tenant,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private CrisisSlaMetrics $sla,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private CrisisSlaMetrics|false|null $sla = null,
     ) {}
 
     public function report(CrisisReportData $data): string
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisreporterimpl.report');
         $this->tenant->assertSchool($data->schoolId);
 
         return DB::transaction(function () use ($data): string {
@@ -47,9 +48,9 @@ final readonly class CrisisReporterImpl implements CrisisReporter
                 'ai_session_id' => $data->aiSessionId,
             ]);
 
-            $this->events->publish(new CrisisDetected(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CrisisDetected(
                 tenant: $this->tenant,
-                registry: $this->registry,
+                registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
                 payload: [
                     'crisis_event_id' => (string) $event->id,
                     'student_id' => $data->studentId,
@@ -57,7 +58,7 @@ final readonly class CrisisReporterImpl implements CrisisReporter
             ));
 
             $event->update(['parent_notified_at' => now()]);
-            $this->sla->alertIfBreached(event: $event->refresh(), schoolId: $data->schoolId);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->sla, \AiCore\Infrastructure\Crisis\CrisisSlaMetrics::class)->alertIfBreached(event: $event->refresh(), schoolId: $data->schoolId);
 
             return (string) $event->id;
         });

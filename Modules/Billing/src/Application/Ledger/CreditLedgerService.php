@@ -15,11 +15,11 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class CreditLedgerService implements CreditLedger
 {
-    public function __construct(private AppendEntry $append) {}
+    public function __construct(private AppendEntry|false|null $append = null) {}
 
     public function append(CreditEntryDraft $draft): CreditEntryData
     {
-        return $this->inTransaction(fn (): CreditEntryData => $this->append->execute(draft: $draft)->toData());
+        return $this->inTransaction(fn (): CreditEntryData => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->append, \Billing\Application\Ledger\AppendEntry::class)->execute(draft: $draft)->toData());
     }
 
     public function consume(
@@ -137,6 +137,7 @@ final readonly class CreditLedgerService implements CreditLedger
      */
     private function inTransaction(Closure $operation): mixed
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.creditledgerservice.inTransaction');
         if (DB::transactionLevel() >= 1) {
             return $operation();
         }

@@ -23,16 +23,16 @@ use Platform\Contracts\TenantContext;
 final readonly class StartSession
 {
     public function __construct(
-        private InteractiveConsentGate $consentGate,
-        private SchoolMembershipReader $memberships,
-        private TopicResolutionPort $topics,
-        private PublishedModuleReader $modules,
-        private StateMachinePort $machines,
-        private EventBus $events,
-        private EventRegistry $eventRegistry,
-        private TenantContext $tenant,
-        private AiDisclosureService $disclosure,
-        private ResolveStartMode $mediaMode,
+        private InteractiveConsentGate|false|null $consentGate = null,
+        private SchoolMembershipReader|false|null $memberships = null,
+        private TopicResolutionPort|false|null $topics = null,
+        private PublishedModuleReader|false|null $modules = null,
+        private StateMachinePort|false|null $machines = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $eventRegistry = null,
+        private TenantContext|false|null $tenant = null,
+        private AiDisclosureService|false|null $disclosure = null,
+        private ResolveStartMode|false|null $mediaMode = null,
     ) {}
 
     public function execute(
@@ -44,22 +44,23 @@ final readonly class StartSession
         ?string $classId = null,
         ?string $actorId = null,
     ): string {
-        $this->tenant->assertSchool($schoolId);
-        if (! $this->memberships->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.startsession.execute');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
             throw ValidationException::withMessages(['student_id' => ['Ученик не состоит в выбранной школе.']]);
         }
 
-        $this->consentGate->assertBaseConsent(studentId: $studentId, schoolId: $schoolId);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consentGate, \AiCore\Application\Interactive\Consent\InteractiveConsentGate::class)->assertBaseConsent(studentId: $studentId, schoolId: $schoolId);
 
         $topicId = null;
         if ($topicKey !== null) {
-            $topicId = $this->topics->resolveByKey(topicKey: $topicKey)?->id;
+            $topicId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->topics, \AiCore\Contracts\TopicResolutionPort::class)->resolveByKey(topicKey: $topicKey)?->id;
             if ($topicId === null) {
                 throw ValidationException::withMessages(['topic_key' => ['Активная тема не найдена.']]);
             }
         }
 
-        if ($contentModuleId !== null && ! $this->modules->isPublished(moduleId: $contentModuleId)) {
+        if ($contentModuleId !== null && ! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->modules, \AiCore\Contracts\PublishedModuleReader::class)->isPublished(moduleId: $contentModuleId)) {
             throw ValidationException::withMessages(['content_module_id' => ['Интерактив доступен только для опубликованного модуля.']]);
         }
 
@@ -67,7 +68,7 @@ final readonly class StartSession
             throw ValidationException::withMessages(['context' => ['Нужна тема или опубликованный модуль курса.']]);
         }
 
-        return $this->machines->create(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->create(
             edge: 'session.start',
             subjectType: 'ai_session',
             payload: [
@@ -85,6 +86,7 @@ final readonly class StartSession
     /** @param array<string, mixed> $payload */
     public function createFromTransition(array $payload, ?string $actorId): string
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.startsession.createFromTransition');
         if (! $this->invokedByStart()) {
             throw new LogicException('Сессия создаётся только через StartSession.');
         }
@@ -98,7 +100,7 @@ final readonly class StartSession
         $session = AiSession::query()->create([
             ...$payload,
             'status' => AiSessionStatus::Active->value,
-            'realtime_media_mode' => $this->mediaMode->execute(
+            'realtime_media_mode' => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->mediaMode, \AiCore\Application\Interactive\Media\ResolveStartMode::class)->execute(
                 studentId: $studentId,
                 schoolId: $schoolId,
                 topicId: is_string($payload['kb_topic_id'] ?? null) ? $payload['kb_topic_id'] : null,
@@ -106,10 +108,10 @@ final readonly class StartSession
             'started_at' => now(),
             'disclosure_shown_at' => [],
         ]);
-        $this->disclosure->recordInitial($session);
-        $this->events->publish(new AiSessionStarted(
-            tenant: $this->tenant,
-            registry: $this->eventRegistry,
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->disclosure, \AiCore\Domain\Sessions\Services\AiDisclosureService::class)->recordInitial($session);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new AiSessionStarted(
+            tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Platform\Contracts\EventRegistry::class),
             payload: ['session_id' => $session->id, 'student_id' => $session->student_id],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

@@ -15,7 +15,7 @@ use Platform\Contracts\DataLifecycleRegistry;
 
 final class ContentRetentionHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: VidAsset::class, policy: RejectedVidAssetsRetentionPolicy::class);
         $registry->registerErasure(

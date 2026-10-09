@@ -15,13 +15,14 @@ use Platform\Contracts\TenantContext;
 final readonly class ManualCrisisEscalation
 {
     public function __construct(
-        private CrisisReporter $reporter,
-        private CrisisSourceResolver $sources,
-        private TenantContext $tenant,
+        private CrisisReporter|false|null $reporter = null,
+        private CrisisSourceResolver|false|null $sources = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function fromDangerReport(Report $report, ?string $studentId, ?string $transcript = null): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromDangerReport');
         if ($report->reason !== ReportReason::Danger) {
             return;
         }
@@ -41,6 +42,7 @@ final readonly class ManualCrisisEscalation
 
     public function fromModeratorCrisisDecision(Report $report, ?string $studentId, ?string $transcript, string $actorId): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision');
         $this->report(
             report: $report,
             studentId: $studentId,
@@ -57,6 +59,7 @@ final readonly class ManualCrisisEscalation
         string $triggerSource,
         CrisisSourceType $sourceType,
     ): void {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.report');
         $schoolId = $report->school_id;
         if (! is_string($schoolId) || $schoolId === '') {
             throw new LogicException('Crisis escalation requires a school-bound report.');
@@ -67,8 +70,8 @@ final readonly class ManualCrisisEscalation
             throw new LogicException('Crisis escalation requires a student subject.');
         }
 
-        $this->tenant->runForSchool(schoolId: $schoolId, operation: function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
-            $this->reporter->report(data: new CrisisReportData(
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: new CrisisReportData(
                 studentId: $resolvedStudentId,
                 schoolId: $schoolId,
                 triggerSource: $triggerSource,
@@ -80,7 +83,7 @@ final readonly class ManualCrisisEscalation
                 sourceId: (string) $report->id,
                 sourceRef: is_string($report->reportable_ref) && $report->reportable_ref !== ''
                     ? $report->reportable_ref
-                    : $this->sources->resolveRef(request: ['content_ref' => (string) $report->id]),
+                    : \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->sources, \Moderation\Application\Crisis\CrisisSourceResolver::class)->resolveRef(request: ['content_ref' => (string) $report->id]),
             ));
         });
     }

@@ -25,6 +25,7 @@ final readonly class CollectModuleProductionSnapshot
 
     public function collect(string $moduleId, ?DateTimeImmutable $builtAt = null): ProductionManifest
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.collect');
         $module = CntModule::query()->whereKey($moduleId)->firstOrFail();
         $builtAt ??= new DateTimeImmutable('now', new \DateTimeZone('UTC'));
 
@@ -96,6 +97,7 @@ final readonly class CollectModuleProductionSnapshot
      */
     private function promptHashesForTasks(array $taskIds): array
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks');
         if ($taskIds === []) {
             return [];
         }

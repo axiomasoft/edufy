@@ -11,9 +11,9 @@ use Platform\Contracts\TenantContext;
 final readonly class RemoveListing
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private MarketNotice $notice,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private MarketNotice|false|null $notice = null,
     ) {}
 
     public function handle(string $listingId, string $actorId): string
@@ -36,7 +36,7 @@ final readonly class RemoveListing
     {
         $listingId = $subject['id'] ?? null;
         if (is_string($listingId)) {
-            $this->notice->authorStatus(listingId: $listingId, status: $status);
+            \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->authorStatus(listingId: $listingId, status: $status);
         }
 
         return null;
@@ -44,7 +44,8 @@ final readonly class RemoveListing
 
     private function edge(string $edge, string $listingId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.removelisting.edge');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_listing',
             subjectId: $listingId,

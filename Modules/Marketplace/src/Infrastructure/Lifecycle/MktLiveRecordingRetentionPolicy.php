@@ -15,8 +15,8 @@ use Platform\Contracts\RetentionResult;
 final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
 {
     public function __construct(
-        private RetentionDays $retention,
-        private RecordingRetentionHandler $destruction,
+        private RetentionDays|false|null $retention = null,
+        private RecordingRetentionHandler|false|null $destruction = null,
     ) {}
 
     public function model(): string
@@ -41,8 +41,9 @@ final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge');
         $result = new RetentionResult;
-        $days = $this->retention->days(key: $this->settingKey());
+        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
         $cutoff = $at->subDays($days);
 
         foreach (
@@ -55,7 +56,7 @@ final readonly class MktLiveRecordingRetentionPolicy implements RetentionPolicy
         ) {
             /** @var MktLiveSession $session */
             $result->candidates++;
-            $this->destruction->purgeSessionRecording(session: $session, at: $at);
+            \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->destruction, \Marketplace\Domain\Live\Services\RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: $at);
             $result->purged++;
         }
 

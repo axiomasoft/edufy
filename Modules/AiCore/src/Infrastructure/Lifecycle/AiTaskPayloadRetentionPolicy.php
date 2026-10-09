@@ -22,8 +22,8 @@ final readonly class AiTaskPayloadRetentionPolicy implements RetentionPolicy
     ];
 
     public function __construct(
-        private PartitionRetentionPort $partitions,
-        private RetentionDays $retention,
+        private PartitionRetentionPort|false|null $partitions = null,
+        private RetentionDays|false|null $retention = null,
     ) {}
 
     public function model(): string
@@ -48,10 +48,11 @@ final readonly class AiTaskPayloadRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $confirmDays = $this->retention->days(key: 'privacy.ai_task_retention_days');
-        $prescreenDays = $this->retention->days(key: 'privacy.ai_prescreen_retention_days');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aitaskpayloadretentionpolicy.purge');
+        $confirmDays = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: 'privacy.ai_task_retention_days');
+        $prescreenDays = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: 'privacy.ai_prescreen_retention_days');
 
-        return $this->partitions->purge(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->partitions, \Platform\Contracts\PartitionRetentionPort::class)->purge(
             parent: (new AiTaskPayload)->getTable(),
             at: $at,
             guard: function (string $partition, CarbonImmutable $upper, CarbonImmutable $at) use ($confirmDays, $prescreenDays): ?string {

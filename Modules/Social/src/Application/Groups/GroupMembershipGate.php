@@ -12,19 +12,20 @@ use Social\Application\SocialGateException;
 final readonly class GroupMembershipGate
 {
     public function __construct(
-        private ActorResolver $actors,
-        private ConsentService $consents,
+        private ActorResolver|false|null $actors = null,
+        private ConsentService|false|null $consents = null,
     ) {}
 
     public function authorizeJoin(string $userId, ?string $schoolId): void
     {
-        $actor = $this->actors->resolve(userId: $userId, schoolId: $schoolId);
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.groups.groupmembershipgate.authorizeJoin');
+        $actor = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \Social\Application\Resolvers\ActorResolver::class)->resolve(userId: $userId, schoolId: $schoolId);
 
         if (! $actor->isMinor()) {
             return;
         }
 
-        $consent = $this->consents->current(
+        $consent = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
             studentId: $userId,
             type: 'social_participation',
             scope: ConsentScope::School,

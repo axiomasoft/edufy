@@ -11,13 +11,13 @@ use Platform\Contracts\TenantContext;
 final readonly class AcceptPartnerAgreement
 {
     public function __construct(
-        private MktPartnerAgreementStoreRepository $agreements,
-        private TenantContext $tenant,
+        private MktPartnerAgreementStoreRepository|false|null $agreements = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(string $agreementId, string $acceptedBy): void
     {
-        $this->tenant->runPlatform(fn (): null => $this->agreements->recordAcceptance(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): null => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->agreements, \Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository::class)->recordAcceptance(
             agreementId: $agreementId,
             acceptedBy: $acceptedBy,
             acceptedAt: CarbonImmutable::now('UTC'),

@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Social;
 
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\DataLifecycleRegistry;
+use App\Runtime\RuntimeSelection;
+use Social\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;
 use Social\Domain\Models\PostMeta;
@@ -33,15 +35,15 @@ final class SocialServiceProvider extends ServiceProvider
     {
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $registry = $this->app->make(DataLifecycleRegistry::class);
+        $registry = $this->app->make(LifecycleRegistrar::class);
         $registry->register(model: PostMeta::class, policy: PostMetaRetentionPolicy::class);
         $registry->register(model: PostPromotion::class, policy: PostPromotionRetentionPolicy::class);
         $registry->register(model: Poll::class, policy: PollRetentionPolicy::class);

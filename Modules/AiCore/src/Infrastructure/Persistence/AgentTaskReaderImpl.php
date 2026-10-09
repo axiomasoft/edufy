@@ -14,6 +14,7 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
 {
     public function status(string $taskId): string
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.status');
         $task = AiTask::query()->whereKey($taskId)->first();
         if ($task === null) {
             throw new LogicException('Ai task not found.');
@@ -24,6 +25,7 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
 
     public function output(string $taskId): ?array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.output');
         $row = DB::table('ai_task_payloads')
             ->where('ai_task_id', $taskId)
             ->orderByDesc('created_at')
@@ -53,6 +55,7 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
 
     public function isAwaitingConfirmation(string $taskId): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.isAwaitingConfirmation');
         $task = AiTask::query()->whereKey($taskId)->first();
         if ($task === null) {
             return false;
@@ -63,6 +66,7 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
 
     public function isAttested(string $taskId): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.isAttested');
         $task = AiTask::query()->whereKey($taskId)->first();
         if ($task === null) {
             return false;
@@ -73,6 +77,7 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
 
     public function isCancellable(string $taskId): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.isCancellable');
         $task = AiTask::query()->whereKey($taskId)->first();
         if ($task === null) {
             return false;

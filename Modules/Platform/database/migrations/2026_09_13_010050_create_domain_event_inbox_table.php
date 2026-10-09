@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::create('domain_event_inbox', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             // Нет FK: inbox живёт дольше outbox и сохраняет защиту от дублей.
@@ -23,6 +24,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('domain_event_inbox');
     }
 };

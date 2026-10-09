@@ -84,14 +84,14 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use App\Runtime\RuntimeSelection;
+use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
-use Platform\Contracts\DataLifecycleRegistry;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Platform\Contracts\NamedStateCarrier;
 use Platform\Contracts\PersonalDataSubjectResolvers;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Platform\Infrastructure\StateMachine\StateMachineRegistry;
-use SchoolOrg\Domain\Models\School;
-use SchoolOrg\Domain\Models\SchoolClass;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -165,10 +165,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
     {
         $modulePath = dirname(__DIR__);
 
-        Relation::morphMap([
-            'org_schools' => School::class,
-            'org_classes' => SchoolClass::class,
-        ]);
+        // School scopes are scalar owner references until C1/C4 integration.
 
         KbEntry::saved(function (KbEntry $entry): void {
             if ($entry->status === KbEntryStatus::Published || $entry->getOriginal('status') === KbEntryStatus::Published->value) {
@@ -181,17 +178,17 @@ final class ContentStudioServiceProvider extends ServiceProvider
             }
         });
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
         $this->app->make(ContentProviderBootstrap::class)->registerDefaults();
 
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $stateChanges = $this->app->make(KbSourceLegalStateChanges::class);
         $entryStateChanges = $this->app->make(KbEntryStateChanges::class);
         $machines->register(
@@ -204,7 +201,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
                 changes: static fn (string $target, array $payload): array => $stateChanges->apply(target: $target, payload: $payload),
             ),
         );
-        $lifecycleRegistry = $this->app->make(DataLifecycleRegistry::class);
+        $lifecycleRegistry = $this->app->make(LifecycleRegistrar::class);
         $this->app->make(PersonalDataSubjectResolvers::class)->register(new ContentAttributionSubjectResolver);
         RetentionHandler::register(registry: $lifecycleRegistry);
         ContentRetentionHandler::register(registry: $lifecycleRegistry);
@@ -223,7 +220,6 @@ final class ContentStudioServiceProvider extends ServiceProvider
             ),
         );
 
-        $moduleStateChanges = $this->app->make(ContentModuleStateChanges::class);
         $machines->register(
             subjectType: 'cnt_module',
             modelClass: CntModule::class,
@@ -231,7 +227,10 @@ final class ContentStudioServiceProvider extends ServiceProvider
             carrier: new NamedStateCarrier(
                 fields: ['status', 'production_manifest'],
                 read: static fn (array $snapshot): string => self::stateString($snapshot['status'] ?? null),
-                changes: static fn (string $target, array $payload): array => $moduleStateChanges->apply(target: $target, payload: $payload),
+                changes: static function (string $target, array $payload): array {
+                    OwnerAdmission::require('content.publication.state_changes');
+                    return app(ContentModuleStateChanges::class)->apply(target: $target, payload: $payload);
+                },
             ),
         );
     }

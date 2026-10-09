@@ -10,11 +10,11 @@ use ContentStudio\Contracts\KbResolverPort;
 
 final readonly class SessionKnowledgeAdapter implements SessionKnowledgePort
 {
-    public function __construct(private KbResolverPort $resolver) {}
+    public function __construct(private KbResolverPort|false|null $resolver = null) {}
 
     public function forTopic(string $topicId, ?string $schoolId, ?string $classId): array
     {
-        $resolution = $this->resolver->resolve(
+        $resolution = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->resolver, \ContentStudio\Contracts\KbResolverPort::class)->resolve(
             topicId: $topicId,
             context: new KbContext(scopeIds: array_filter([
                 'school' => $schoolId,

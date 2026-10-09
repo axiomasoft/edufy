@@ -12,11 +12,12 @@ use LogicException;
 
 final readonly class ReviewCrisisEvent
 {
-    public function __construct(private CrisisEventPolicy $policy) {}
+    public function __construct(private CrisisEventPolicy|false|null $policy = null) {}
 
     /** @return Collection<int, AiCrisisEvent> */
     public function pendingQueue(int $limit = 100): Collection
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.crisis.reviewcrisisevent.pendingQueue');
         return AiCrisisEvent::query()
             ->whereNull('reviewed_at')
             ->orderBy('detected_at')
@@ -26,8 +27,9 @@ final readonly class ReviewCrisisEvent
 
     public function execute(string $eventId, string $reviewerId, CrisisReviewVerdict $verdict, ?string $notes = null): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.crisis.reviewcrisisevent.execute');
         $event = AiCrisisEvent::query()->whereKey($eventId)->firstOrFail();
-        if (! $this->policy->review(actorId: $reviewerId, event: $event)) {
+        if (! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->policy, \AiCore\Policies\CrisisEventPolicy::class)->review(actorId: $reviewerId, event: $event)) {
             throw new LogicException('Недостаточно прав для разбора кризис-события.');
         }
 

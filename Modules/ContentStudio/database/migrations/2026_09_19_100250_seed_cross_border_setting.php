@@ -12,6 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         if (Schema::getConnection()->pretending()) {
             return;
         }
@@ -25,6 +26,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         // Canonical settings remain in config/settings.php; rollback does not delete definitions.
     }
 };

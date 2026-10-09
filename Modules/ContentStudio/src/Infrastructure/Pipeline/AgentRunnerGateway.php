@@ -21,9 +21,9 @@ use LogicException;
 final readonly class AgentRunnerGateway
 {
     public function __construct(
-        private AgentRunner $runner,
-        private ResolveStyleProfile $styleProfiles,
-        private DispatchVidGenerationJob $dispatchJob,
+        private AgentRunner|false|null $runner = null,
+        private ResolveStyleProfile|false|null $styleProfiles = null,
+        private DispatchVidGenerationJob|false|null $dispatchJob = null,
     ) {}
 
     /**
@@ -37,11 +37,12 @@ final readonly class AgentRunnerGateway
         array $input,
         ?string $actorId,
     ): string {
-        if ($this->styleProfiles->forModule(moduleId: $this->moduleIdFromSubject(subjectType: $subjectType, subjectId: $subjectId)) === null) {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.pipeline.agentrunnergateway.runAgent');
+        if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->styleProfiles, \ContentStudio\Application\Content\Pipeline\ResolveStyleProfile::class)->forModule(moduleId: $this->moduleIdFromSubject(subjectType: $subjectType, subjectId: $subjectId)) === null) {
             throw new LogicException('Style profile недоступен для модуля.');
         }
 
-        $handle = $this->runner->run(request: new AgentRunRequest(
+        $handle = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(request: new AgentRunRequest(
             agentCode: $agentCode->value,
             schoolId: $schoolId,
             input: $input,
@@ -58,11 +59,11 @@ final readonly class AgentRunnerGateway
      */
     public function authorizeVidJob(VidJobType $jobType, string $moduleId, array $scopeIds): ProviderGateDecision
     {
-        if ($this->styleProfiles->forModule(moduleId: $moduleId) === null) {
+        if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->styleProfiles, \ContentStudio\Application\Content\Pipeline\ResolveStyleProfile::class)->forModule(moduleId: $moduleId) === null) {
             throw new LogicException('Style profile недоступен для модуля.');
         }
 
-        return $this->dispatchJob->authorize(jobType: $jobType, scopeIds: $scopeIds);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->dispatchJob, \ContentStudio\Application\Content\Providers\DispatchVidGenerationJob::class)->authorize(jobType: $jobType, scopeIds: $scopeIds);
     }
 
     /**
@@ -78,6 +79,7 @@ final readonly class AgentRunnerGateway
         ?string $actorId,
         int $attempt = 1,
     ): ProviderDispatchOutcome {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob');
         $gate = $this->authorizeVidJob(jobType: $jobType, moduleId: $moduleId, scopeIds: $scopeIds);
         if (! $gate->allowed) {
             return ProviderDispatchOutcome::denied(
@@ -104,7 +106,7 @@ final readonly class AgentRunnerGateway
             actorId: $actorId,
         );
 
-        $outcome = $this->dispatchJob->execute(
+        $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->dispatchJob, \ContentStudio\Application\Content\Providers\DispatchVidGenerationJob::class)->execute(
             jobType: $jobType,
             moduleId: $moduleId,
             sceneId: $sceneId,
@@ -129,6 +131,7 @@ final readonly class AgentRunnerGateway
             return $subjectId;
         }
 
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.pipeline.agentrunnergateway.moduleIdFromSubject');
         $scene = VidScene::query()
             ->with('storyboard')
             ->whereKey($subjectId)

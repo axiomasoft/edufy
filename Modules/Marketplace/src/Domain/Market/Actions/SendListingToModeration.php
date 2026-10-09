@@ -13,10 +13,10 @@ use Platform\Contracts\TenantContext;
 final readonly class SendListingToModeration
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private MarketNotice $notice,
-        private ComposeCourseTransition $compose,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private MarketNotice|false|null $notice = null,
+        private ComposeCourseTransition|false|null $compose = null,
     ) {}
 
     public function handle(string $listingId, string $actorId): string
@@ -31,7 +31,8 @@ final readonly class SendListingToModeration
 
     public function resubmit(string $submissionId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.resubmit');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.resubmit',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -42,7 +43,8 @@ final readonly class SendListingToModeration
 
     public function withdraw(string $submissionId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.withdraw');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.withdraw_submission',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -60,12 +62,13 @@ final readonly class SendListingToModeration
         if (! is_string($listingId) || ! is_string($actorId)) {
             return null;
         }
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.openSubmission');
         $submission = MktSubmission::query()->create([
             'listing_id' => $listingId,
             'submitted_by' => $actorId,
             'status' => 'submitted',
         ]);
-        $this->notice->moderators(subject: $submission->attributesToArray(), status: 'submitted');
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->moderators(subject: $submission->attributesToArray(), status: 'submitted');
 
         return null;
     }
@@ -73,7 +76,7 @@ final readonly class SendListingToModeration
     /** @param array<string, mixed> $subject */
     public function notifyModerators(array $subject): null
     {
-        $this->notice->moderators(subject: $subject, status: 'submitted');
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->moderators(subject: $subject, status: 'submitted');
 
         return null;
     }
@@ -86,15 +89,17 @@ final readonly class SendListingToModeration
         if (! is_string($submissionId) || ! is_string($listingId)) {
             return null;
         }
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.withdrawRecorded');
         MktSubmission::query()->whereKey($submissionId)->update(['resolved_at' => now()]);
-        $this->compose->returnToDraft(listingId: $listingId, submissionId: $submissionId);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->compose, ComposeCourseTransition::class)->returnToDraft(listingId: $listingId, submissionId: $submissionId);
 
         return null;
     }
 
     private function fire(string $edge, string $listingId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.fire');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_listing',
             subjectId: $listingId,

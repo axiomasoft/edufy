@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         DB::statement('ALTER TABLE '.$this->table()." ADD CONSTRAINT cnt_modules_published_publication_check CHECK (
             status <> 'published' OR (
                 age_rating IS NOT NULL
@@ -21,6 +22,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         DB::statement('ALTER TABLE '.$this->table().' DROP CONSTRAINT IF EXISTS cnt_modules_published_publication_check');
     }
 

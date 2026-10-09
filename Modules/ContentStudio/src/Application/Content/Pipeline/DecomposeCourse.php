@@ -12,6 +12,7 @@ final readonly class DecomposeCourse
 {
     public function execute(string $courseId, int $sequence, string $title, int $targetDurationMinutes = 12): CntModule
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.decomposecourse.execute');
         CntCourse::query()->whereKey($courseId)->firstOrFail();
 
         return CntModule::query()->create([

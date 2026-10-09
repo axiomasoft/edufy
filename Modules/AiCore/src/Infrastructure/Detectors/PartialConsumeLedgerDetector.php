@@ -19,6 +19,7 @@ final readonly class PartialConsumeLedgerDetector
      */
     public function taskIds(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds');
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->whereIn('status', AiTaskDetectorSupport::TERMINAL_FAILURE_STATUSES)
             ->where('credits_cost', '>', 0)

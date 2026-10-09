@@ -15,7 +15,7 @@ use Platform\Contracts\ErasureReport;
 
 final class LiveRecordingLifecycleHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         RecordingRetentionHandler::register(registry: $registry);
 
@@ -31,12 +31,13 @@ final class LiveRecordingLifecycleHandler
 final readonly class LiveSessionErasureHandler implements ErasureHandler
 {
     public function __construct(
-        private RecordingRetentionHandler $recordings,
-        private LiveSessionStudentSubjectResolver $subjects,
+        private RecordingRetentionHandler|false|null $recordings = null,
+        private LiveSessionStudentSubjectResolver|false|null $subjects = null,
     ) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.livesessionerasurehandler.erase');
         $listingIds = MktPurchase::query()
             ->where('student_id', $subjectUserId)
             ->pluck('listing_id')
@@ -47,7 +48,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
         $retainedShared = 0;
         foreach (MktLiveSession::query()->whereIn('listing_id', $listingIds)->orderBy('id')->lazyById(50) as $session) {
             /** @var MktLiveSession $session */
-            $subjectIds = $this->subjects->subjectUserIds(model: $session);
+            $subjectIds = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->subjects, \Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver::class)->subjectUserIds(model: $session);
             if (! in_array($subjectUserId, $subjectIds, true)) {
                 continue;
             }
@@ -65,7 +66,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
             }
 
             if ($session->recording_file_id !== null && $session->recording_file_id !== '') {
-                $this->recordings->purgeSessionRecording(session: $session, at: CarbonImmutable::now('UTC'));
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->recordings, \Marketplace\Domain\Live\Services\RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: CarbonImmutable::now('UTC'));
                 $purged++;
             }
         }

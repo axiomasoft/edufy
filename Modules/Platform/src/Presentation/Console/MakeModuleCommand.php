@@ -22,6 +22,7 @@ final class MakeModuleCommand extends Command
 
     public function handle(): int
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.console.makemodulecommand');
         $name = (string) $this->argument(key: 'name');
         $result = $this->scaffoldModule->handle(
             name: $name,

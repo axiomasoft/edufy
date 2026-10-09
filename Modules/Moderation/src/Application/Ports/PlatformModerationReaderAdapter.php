@@ -17,6 +17,7 @@ final readonly class PlatformModerationReaderAdapter implements PlatformModerati
 
     public function canReviewClubVetting(string $userId): bool
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting');
         $user = User::query()->find($userId);
         if ($user === null) {
             return false;
@@ -35,6 +36,7 @@ final readonly class PlatformModerationReaderAdapter implements PlatformModerati
 
     public function actorIdsForClubVetting(): array
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting');
         $permissionKeys = collect(self::CAPABILITIES)->flatMap(fn (string $cap): array => [
             "api:{$cap}",
             $cap,

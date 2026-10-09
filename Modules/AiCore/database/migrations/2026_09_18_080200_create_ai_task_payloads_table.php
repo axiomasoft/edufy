@@ -12,6 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         $table = (new AiTaskPayload)->getTable();
         $tasks = (new AiTask)->getTable();
 
@@ -42,6 +43,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::dropIfExists((new AiTaskPayload)->getTable());
     }
 };

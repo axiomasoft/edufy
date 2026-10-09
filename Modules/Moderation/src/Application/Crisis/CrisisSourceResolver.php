@@ -11,6 +11,7 @@ final readonly class CrisisSourceResolver
     /** @param array<string, mixed> $request */
     public function resolve(array $request): CrisisSourceType
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.crisis.crisissourceresolver.resolve');
         $explicit = $request['source_type'] ?? null;
         if (is_string($explicit) && $explicit !== '') {
             return CrisisSourceType::from($explicit);

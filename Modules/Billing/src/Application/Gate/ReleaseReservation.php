@@ -8,10 +8,10 @@ use Billing\Infrastructure\Gate\SlotReservationRepository;
 
 final readonly class ReleaseReservation
 {
-    public function __construct(private SlotReservationRepository $slots) {}
+    public function __construct(private SlotReservationRepository|false|null $slots = null) {}
 
     public function execute(string $taskId): void
     {
-        $this->slots->deleteByTaskId(taskId: $taskId);
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->deleteByTaskId(taskId: $taskId);
     }
 }

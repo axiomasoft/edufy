@@ -17,11 +17,12 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class SanctionsGuard
 {
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     /** @param array<string, mixed> $payload */
     public function reportTargetIsTeacher(array $payload): bool
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher');
         if (($payload['reportable_type'] ?? null) !== 'users') {
             return false;
         }
@@ -39,6 +40,7 @@ final readonly class SanctionsGuard
             return false;
         }
 
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution');
         return Report::query()->whereKey($reportId)->where('resolution', ReportResolution::Sanction)->exists();
     }
 
@@ -61,6 +63,7 @@ final readonly class SanctionsGuard
     /** @param array<string, mixed> $payload */
     public function canSubmitAppeal(array $payload): bool
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal');
         $sanctionId = $payload['sanction_id'] ?? null;
         if (! is_string($sanctionId)) {
             return false;
@@ -72,7 +75,7 @@ final readonly class SanctionsGuard
         if (Appeal::query()->where('sanction_id', $sanctionId)->exists()) {
             return false;
         }
-        $windowDays = ModelSnapshot::intFromScalar($this->settings->resolve(key: 'mod.teacher_appeal_window_days'));
+        $windowDays = ModelSnapshot::intFromScalar(\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'mod.teacher_appeal_window_days'));
         $deadline = $sanction->starts_at->addDays($windowDays);
 
         return now('UTC')->lessThanOrEqualTo($deadline);

@@ -12,11 +12,11 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class ReleaseHeldMessage
 {
-    public function __construct(private MessengerGate $gate, private HeldMessageStoreRepository $store) {}
+    public function __construct(private MessengerGate|false|null $gate = null, private HeldMessageStoreRepository|false|null $store = null) {}
 
     public function execute(HeldMessage $held): HeldMessage
     {
-        $messageRef = $this->gate->send(
+        $messageRef = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->gate, \Messenger\Application\Gate\MessengerGate::class)->send(
             channelRef: new MessengerChannelRef(ref: $held->chatom_channel_ref),
             senderId: $held->sender_id,
             body: $held->body,
@@ -24,7 +24,7 @@ final readonly class ReleaseHeldMessage
             clientMessageId: $held->client_message_id,
         );
 
-        return $this->store->markReleased(held: $held, releasedMessageRef: $messageRef->ref);
+        return \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \Messenger\Infrastructure\Persistence\HeldMessageStoreRepository::class)->markReleased(held: $held, releasedMessageRef: $messageRef->ref);
     }
 
     /**

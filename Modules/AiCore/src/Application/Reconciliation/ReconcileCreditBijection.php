@@ -24,14 +24,14 @@ use Platform\Contracts\TenantContext;
 final readonly class ReconcileCreditBijection
 {
     public function __construct(
-        private CreditLedger $ledger,
-        private CreditLedgerQuery $query,
-        private AuditPort $audit,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
-        private BillingMetrics $metrics,
-        private LifecycleSchoolDirectory $schools,
+        private CreditLedger|false|null $ledger = null,
+        private CreditLedgerQuery|false|null $query = null,
+        private AuditPort|false|null $audit = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
+        private BillingMetrics|false|null $metrics = null,
+        private LifecycleSchoolDirectory|false|null $schools = null,
     ) {}
 
     /**
@@ -43,7 +43,7 @@ final readonly class ReconcileCreditBijection
      */
     public function execute(): array
     {
-        return $this->tenant->runPlatform(function (): array {
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): array {
             $tasksBackfilled = $this->backfillMissingConsumes();
             $orphanAdjustments = $this->compensateConsumeOrphans();
 
@@ -57,18 +57,19 @@ final readonly class ReconcileCreditBijection
 
     private function backfillMissingConsumes(): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.backfillMissingConsumes');
         $repaired = 0;
         $cutoff = now()->subMinutes(5);
         $taskMorph = (new AiTask)->getMorphClass();
 
-        foreach ($this->schools->schoolIds() as $schoolId) {
-            $repaired += (int) $this->tenant->runForSchool(
+        foreach (\AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->schools, \Platform\Contracts\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
+            $repaired += (int) \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                 schoolId: (string) $schoolId,
                 operation: fn (): int => $this->backfillForScope(cutoff: $cutoff, taskMorph: $taskMorph),
             );
         }
 
-        $repaired += (int) $this->tenant->runPlatform(
+        $repaired += (int) \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
             fn (): int => $this->backfillForScope(cutoff: $cutoff, taskMorph: $taskMorph, platformOnly: true),
         );
 
@@ -78,6 +79,7 @@ final readonly class ReconcileCreditBijection
     private function backfillForScope(Carbon $cutoff, string $taskMorph, bool $platformOnly = false): int
     {
         $repaired = 0;
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.backfillForScope');
         $query = AiTask::query()
             ->where('status', AiTaskStatus::Completed->value)
             ->where('credits_cost', '>', 0)
@@ -107,12 +109,13 @@ final readonly class ReconcileCreditBijection
 
     private function repairTask(AiTask $task, string $taskMorph): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.repairTask');
         $cacheKey = "aicore.credit_backfill.{$task->id}";
         if (Cache::has($cacheKey)) {
             return false;
         }
 
-        $existingId = $this->query->consumeEntryId(
+        $existingId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->consumeEntryId(
             referenceType: $taskMorph,
             referenceId: $task->id,
         );
@@ -128,7 +131,7 @@ final readonly class ReconcileCreditBijection
             return false;
         }
 
-        $entry = $this->ledger->consume(
+        $entry = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->consume(
             accountId: $accountId,
             amount: number_format((float) $task->credits_cost, 4, '.', ''),
             referenceType: $taskMorph,
@@ -149,10 +152,11 @@ final readonly class ReconcileCreditBijection
 
     private function compensateConsumeOrphans(): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.compensateConsumeOrphans');
         $repaired = 0;
         $taskMorph = (new AiTask)->getMorphClass();
 
-        $this->query->chunkConsumeEntriesByReferenceType(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->chunkConsumeEntriesByReferenceType(
             referenceType: $taskMorph,
             size: 100,
             callback: function (array $entries) use (&$repaired): void {
@@ -169,16 +173,17 @@ final readonly class ReconcileCreditBijection
 
     private function isOrphanConsume(CreditEntryData $entry): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.isOrphanConsume');
         if ($entry->referenceId === null) {
             return false;
         }
 
-        $schoolId = $this->query->schoolHolderId(accountId: $entry->accountId);
+        $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Contracts\CreditLedgerQuery::class)->schoolHolderId(accountId: $entry->accountId);
         if ($schoolId === null) {
             return true;
         }
 
-        return ! $this->tenant->runForSchool(
+        return ! \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
             schoolId: $schoolId,
             operation: fn (): bool => AiTask::query()
                 ->whereKey($entry->referenceId)
@@ -189,13 +194,14 @@ final readonly class ReconcileCreditBijection
 
     private function compensateOrphan(CreditEntryData $entry): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.compensateOrphan');
         $cacheKey = "aicore.credit_orphan.{$entry->id}";
         if (Cache::has($cacheKey)) {
             return false;
         }
 
         $comment = "Reconcile orphan consume for entry {$entry->id}";
-        $adjustment = $this->ledger->adjustment(
+        $adjustment = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->adjustment(
             accountId: $entry->accountId,
             delta: bcmul($entry->delta, '-1', 4),
             comment: $comment,
@@ -216,10 +222,11 @@ final readonly class ReconcileCreditBijection
 
     private function recordRepair(string $kind, string $accountId, string $referenceId, string $entryId): void
     {
-        $this->audit->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.recordRepair');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'aicore.reconcile.credit_repair',
             actorId: null,
-            schoolId: $this->tenant->schoolId(),
+            schoolId: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
             objectType: 'ai_task',
             objectId: $referenceId,
             payload: [
@@ -229,9 +236,9 @@ final readonly class ReconcileCreditBijection
             ],
         ));
 
-        $this->events->publish(new CreditBijectionRepair(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CreditBijectionRepair(
+            tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
             payload: [
                 'kind' => $kind,
                 'account_id' => $accountId,
@@ -240,6 +247,6 @@ final readonly class ReconcileCreditBijection
             ],
         ));
 
-        $this->metrics->recordBijectionRepair();
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Metrics\BillingMetrics::class)->recordBijectionRepair();
     }
 }

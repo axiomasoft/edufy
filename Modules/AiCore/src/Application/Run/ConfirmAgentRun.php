@@ -15,19 +15,20 @@ use Platform\Contracts\StateMachinePort;
 final readonly class ConfirmAgentRun implements TaskConfirmation
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private CompleteAgentRun $complete,
+        private StateMachinePort|false|null $machines = null,
+        private CompleteAgentRun|false|null $complete = null,
     ) {}
 
     public function confirm(string $taskId, string $actorId): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.confirmagentrun.confirm');
         DB::transaction(function () use ($taskId, $actorId): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
             if ($task->status !== AiTaskStatus::AwaitingConfirmation) {
                 throw ValidationException::withMessages(['task_id' => ['Подтверждение доступно только из awaiting_confirmation.']]);
             }
 
-            $this->machines->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
                 subjectId: $taskId,
@@ -35,12 +36,13 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 payload: ['confirmed_by' => $actorId],
             );
 
-            $this->complete->execute(taskId: $taskId, actorId: $actorId);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->complete, \AiCore\Application\Run\CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
         });
     }
 
     public function reject(string $taskId, string $actorId, string $reason): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.confirmagentrun.reject');
         if ($reason === '') {
             throw new LogicException('rejected_reason is required.');
         }
@@ -54,7 +56,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 throw ValidationException::withMessages(['task_id' => ['Отклонение доступно только из awaiting_confirmation.']]);
             }
 
-            $this->machines->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: 'task.reject',
                 subjectType: 'ai_task',
                 subjectId: $taskId,

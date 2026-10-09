@@ -18,23 +18,24 @@ use Social\Domain\Models\PostPromotion;
 final readonly class SocialErasureHandler implements ErasureHandler
 {
     public function __construct(
-        private SocialPort $port,
-        private TenantContext $tenant,
-        private LifecycleSchoolDirectory $schools,
+        private SocialPort|false|null $port = null,
+        private TenantContext|false|null $tenant = null,
+        private LifecycleSchoolDirectory|false|null $schools = null,
     ) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.erasure.socialerasurehandler.erase');
         $counts = ['host_rows_anonymized' => 0, 'port_not_implemented' => 0, 'port_failed' => 0];
 
-        $this->tenant->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
+        \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
             $counts['host_rows_anonymized'] += ModelSnapshot::intValue(PollVote::query()
                 ->where('voter_id', $subjectUserId)
                 ->delete());
         });
 
-        foreach ($this->schools->schoolIds() as $schoolId) {
-            $this->tenant->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $subjectUserId, &$counts): void {
+        foreach (\Social\Infrastructure\Composition\OwnerAdmission::resolve($this->schools, \Platform\Contracts\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
+            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $subjectUserId, &$counts): void {
                 $promotionIds = array_values(array_unique(ModelSnapshot::stringList([
                     ...PostPromotion::query()->where('school_id', $schoolId)->where('about_student_id', $subjectUserId)->pluck('id')->all(),
                     ...PostPromotion::query()->where('school_id', $schoolId)->where('author_user_id', $subjectUserId)->pluck('id')->all(),
@@ -60,7 +61,7 @@ final readonly class SocialErasureHandler implements ErasureHandler
             });
         }
 
-        $portResult = $this->port->erase(subjectUserId: $subjectUserId);
+        $portResult = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->port, \Social\Contracts\SocialPort::class)->erase(subjectUserId: $subjectUserId);
         if (! $portResult->implemented) {
             $counts['port_not_implemented'] = 1;
         } elseif (! $portResult->success) {

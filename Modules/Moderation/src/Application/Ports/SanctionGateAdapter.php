@@ -9,11 +9,11 @@ use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 
 final readonly class SanctionGateAdapter implements SanctionGate
 {
-    public function __construct(private ActiveTeachingSanctionLookup $lookup) {}
+    public function __construct(private ActiveTeachingSanctionLookup|false|null $lookup = null) {}
 
     public function permitsFastTrack(string $userId): bool
     {
-        if ($this->lookup->hasBlockingSanction(userId: $userId)) {
+        if (\Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->lookup, \Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup::class)->hasBlockingSanction(userId: $userId)) {
             return false;
         }
 

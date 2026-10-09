@@ -15,8 +15,12 @@ final class SweepAiSessionsCommand extends Command
 
     protected $description = 'Закрывает зависшие интерактивные AI-сессии через session.expire.';
 
-    public function handle(SweepIdleSessionsJob $job, LifecycleSchoolDirectory $schools, TenantContext $tenant): int
+    public function handle(SweepIdleSessionsJob|false|null $job = null, LifecycleSchoolDirectory|false|null $schools = null, TenantContext|false|null $tenant = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.sweepaisessionscommand');
+        $job = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($job, \AiCore\Application\Jobs\SweepIdleSessionsJob::class);
+        $schools = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($schools, \Platform\Contracts\LifecycleSchoolDirectory::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         $schoolId = $this->argument('schoolId');
         $total = 0;
 

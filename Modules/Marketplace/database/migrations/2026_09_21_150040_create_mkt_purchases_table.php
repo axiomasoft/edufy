@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('listing_id')->constrained(table: (new MktListing)->getTable())->restrictOnDelete();
@@ -43,6 +44,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

@@ -14,9 +14,9 @@ use Platform\Contracts\TenantContext;
 final readonly class RouteDictationDraft
 {
     public function __construct(
-        private VoiceSessionPort $voice,
-        private AgentRunner $runner,
-        private TenantContext $tenant,
+        private VoiceSessionPort|false|null $voice = null,
+        private AgentRunner|false|null $runner = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(
@@ -26,10 +26,10 @@ final readonly class RouteDictationDraft
         string $teacherId,
         ?string $studentId = null,
     ): string {
-        $this->tenant->assertSchool($schoolId);
-        $this->voice->close($handle);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->voice, \AiCore\Contracts\VoiceSessionPort::class)->close($handle);
 
-        $result = $this->runner->run(new AgentRunRequest(
+        $result = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(new AgentRunRequest(
             agentCode: AgentCode::ReportDictation->value,
             schoolId: $schoolId,
             input: [

@@ -32,6 +32,7 @@ final readonly class IllegalModuleStatusTransitionDetector
 
     public function violationCount(): int
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount');
         $rows = DomainEventOutbox::query()
             ->where('name', ModuleStatusChanged::name())
             ->get(['payload']);

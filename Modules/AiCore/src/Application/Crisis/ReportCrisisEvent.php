@@ -9,10 +9,10 @@ use AiCore\Contracts\CrisisReporter;
 
 final readonly class ReportCrisisEvent
 {
-    public function __construct(private CrisisReporter $reporter) {}
+    public function __construct(private CrisisReporter|false|null $reporter = null) {}
 
     public function execute(CrisisReportData $data): string
     {
-        return $this->reporter->report(data: $data);
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->reporter, \AiCore\Contracts\CrisisReporter::class)->report(data: $data);
     }
 }

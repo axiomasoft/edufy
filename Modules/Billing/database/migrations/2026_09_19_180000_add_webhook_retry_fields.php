@@ -13,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->unsignedTinyInteger('attempt_count')->default(0);
             $table->timestampTz('next_retry_at')->nullable();
@@ -26,6 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         DB::table($this->table())->where('status', WebhookStatus::Retryable->value)->update([
             'status' => WebhookStatus::Failed->value,
         ]);

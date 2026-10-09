@@ -13,15 +13,16 @@ use Platform\Contracts\TenantContext;
 final readonly class SweepIdleSessionsJob
 {
     public function __construct(
-        private SettingsPort $settings,
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
+        private SettingsPort|false|null $settings = null,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function sweep(string $schoolId): int
     {
-        return $this->tenant->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): int {
-            $minutes = $this->settings->resolve(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.jobs.sweepidlesessionsjob.sweep');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): int {
+            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
                 key: 'ai.session_idle_timeout_minutes',
                 scopeIds: ['school' => $schoolId],
             );
@@ -41,7 +42,7 @@ final readonly class SweepIdleSessionsJob
                             continue;
                         }
 
-                        $this->machines->fire(
+                        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                             edge: 'session.expire',
                             subjectType: 'ai_session',
                             subjectId: (string) $current->id,

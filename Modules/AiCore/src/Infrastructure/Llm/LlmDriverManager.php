@@ -10,7 +10,7 @@ use LogicException;
 
 final readonly class LlmDriverManager implements LlmPort
 {
-    public function __construct(private FakeLlmDriver $fake) {}
+    public function __construct(private FakeLlmDriver|false|null $fake = null) {}
 
     /**
      * @param  array<string, mixed>  $options
@@ -21,7 +21,7 @@ final readonly class LlmDriverManager implements LlmPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => $this->fake->complete(prompt: $prompt, options: $options),
+            'fake' => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \AiCore\Infrastructure\Llm\FakeLlmDriver::class)->complete(prompt: $prompt, options: $options),
             '' => throw new LogicException('LLM driver is not configured.'),
             default => throw new LogicException("LLM driver [{$driverName}] is not registered."),
         };

@@ -14,10 +14,10 @@ use Platform\Contracts\TenantContext;
 final readonly class HeldWithoutCase
 {
     public function __construct(
-        private ModerationQueue $queue,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private ModerationQueue|false|null $queue = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /**
@@ -26,7 +26,8 @@ final readonly class HeldWithoutCase
      */
     public function enqueue(array $request): array
     {
-        $heldId = $this->queue->enqueueHeldWithoutCase(payload: [
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.prescreen.heldwithoutcase.enqueue');
+        $heldId = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->queue, \Moderation\Contracts\ModerationQueue::class)->enqueueHeldWithoutCase(payload: [
             'school_id' => $request['school_id'] ?? null,
             'surface' => $request['surface'] ?? 'unknown',
             'content_ref' => $request['content_ref'] ?? $request['request_id'] ?? 'unknown',
@@ -45,9 +46,9 @@ final readonly class HeldWithoutCase
                 $eventPayload['school_id'] = $request['school_id'];
             }
 
-            $this->events->publish(new ModerationProviderUnconfigured(
-                tenant: $this->tenant,
-                registry: $this->registry,
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ModerationProviderUnconfigured(
+                tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
                 payload: $eventPayload,
             ));
         }

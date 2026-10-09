@@ -8,12 +8,13 @@ use Platform\Contracts\StateMachinePort;
 
 final readonly class RejectEntry
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, string $actorId, array $payload = []): string
     {
-        return $this->machines->fire(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.rejectentry.execute');
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'kb_entry.reject',
             subjectType: 'kb_entry',
             subjectId: $entryId,

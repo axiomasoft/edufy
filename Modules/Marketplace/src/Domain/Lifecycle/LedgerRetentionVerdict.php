@@ -14,7 +14,7 @@ use Platform\Contracts\ErasureReport;
 
 final class LedgerRetentionVerdict
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'mkt_author_ledger',

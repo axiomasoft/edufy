@@ -17,11 +17,11 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class ReserveCredits
 {
     public function __construct(
-        private CreditAccountResolver $accounts,
-        private AccountRowLock $lock,
-        private ComputeAvailableCredits $available,
-        private OverdueInvoiceChecker $overdue,
-        private GateMetrics $metrics,
+        private CreditAccountResolver|false|null $accounts = null,
+        private AccountRowLock|false|null $lock = null,
+        private ComputeAvailableCredits|false|null $available = null,
+        private OverdueInvoiceChecker|false|null $overdue = null,
+        private GateMetrics|false|null $metrics = null,
     ) {}
 
     /** @param numeric-string $estimate */
@@ -32,27 +32,28 @@ final readonly class ReserveCredits
             return GateDecision::reserved(accountId: null);
         }
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.gate.reservecredits.execute');
         if (DB::transactionLevel() < 1) {
             throw new LogicException('Credit gate reservation requires an active database transaction.');
         }
 
-        $accountId = $this->accounts->resolve(subject: $subject);
+        $accountId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->accounts, \Billing\Contracts\CreditAccountResolver::class)->resolve(subject: $subject);
         if ($accountId === null) {
-            $this->metrics->recordDenial();
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Gate\GateMetrics::class)->recordDenial();
 
             return GateDecision::denied(reason: 'no_account');
         }
 
-        if ($this->overdue->blocksNewAi(accountId: $accountId)) {
-            $this->metrics->recordDenial();
+        if (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->overdue, \Billing\Infrastructure\Gate\OverdueInvoiceChecker::class)->blocksNewAi(accountId: $accountId)) {
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Gate\GateMetrics::class)->recordDenial();
 
             return GateDecision::denied(reason: 'overdue_invoice');
         }
 
-        $account = $this->lock->lock(accountId: $accountId);
-        $available = ModelSnapshot::numericFromScalar($this->available->execute(account: $account));
+        $account = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->lock, \Billing\Infrastructure\Ledger\AccountRowLock::class)->lock(accountId: $accountId);
+        $available = ModelSnapshot::numericFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->available, \Billing\Application\Gate\ComputeAvailableCredits::class)->execute(account: $account));
         if (bccomp($estimate, $available, 4) > 0) {
-            $this->metrics->recordDenial();
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Gate\GateMetrics::class)->recordDenial();
 
             return GateDecision::denied(reason: 'insufficient_credits');
         }

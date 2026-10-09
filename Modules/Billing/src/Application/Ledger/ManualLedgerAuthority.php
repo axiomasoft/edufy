@@ -10,15 +10,16 @@ use Platform\Contracts\AuditRecord;
 
 final readonly class ManualLedgerAuthority
 {
-    public function __construct(private AuditPort $audit) {}
+    public function __construct(private AuditPort|false|null $audit = null) {}
 
     public function assertPlatformActor(bool $isPlatformAdmin, ?string $actorId, string $action): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.manualledgerauthority.assertPlatformActor');
         if ($isPlatformAdmin) {
             return;
         }
 
-        $this->audit->write(new AuditRecord(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: $action.'.denied',
             actorId: $actorId,
             payload: [

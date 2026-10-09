@@ -25,19 +25,32 @@ final class RunAiDetectorsCommand extends Command
     protected $description = 'Find AiCore invariant violations across tasks, crisis events, and journal attestation pairs.';
 
     public function handle(
-        AtomicHomeworkMarkDetector $atomicHomework,
-        CrisisAwaitingConfirmationDetector $crisisAwaitingConfirmation,
-        CrisisEventWithoutNotificationDetector $crisisWithoutNotification,
-        DuplicateActiveSubjectDetector $duplicateActiveSubject,
-        ActiveSlotEquivalenceDetector $slotEquivalence,
-        UnconfirmedDomainAttestationDetector $unconfirmedAttestation,
-        AwaitingConfirmationSweepViolationDetector $awaitingConfirmationSweep,
-        WithdrawnSubjectActiveRunDetector $withdrawnSubjectRuns,
-        PublishedWithoutEntitlementDetector $publishedWithoutEntitlement,
-        CreditAccountXorViolationDetector $creditAccountXor,
-        PartialConsumeLedgerDetector $partialConsumeLedger,
-        TenantContext $tenant,
+        AtomicHomeworkMarkDetector|false|null $atomicHomework = null,
+        CrisisAwaitingConfirmationDetector|false|null $crisisAwaitingConfirmation = null,
+        CrisisEventWithoutNotificationDetector|false|null $crisisWithoutNotification = null,
+        DuplicateActiveSubjectDetector|false|null $duplicateActiveSubject = null,
+        ActiveSlotEquivalenceDetector|false|null $slotEquivalence = null,
+        UnconfirmedDomainAttestationDetector|false|null $unconfirmedAttestation = null,
+        AwaitingConfirmationSweepViolationDetector|false|null $awaitingConfirmationSweep = null,
+        WithdrawnSubjectActiveRunDetector|false|null $withdrawnSubjectRuns = null,
+        PublishedWithoutEntitlementDetector|false|null $publishedWithoutEntitlement = null,
+        CreditAccountXorViolationDetector|false|null $creditAccountXor = null,
+        PartialConsumeLedgerDetector|false|null $partialConsumeLedger = null,
+        TenantContext|false|null $tenant = null,
     ): int {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.runaidetectorscommand');
+        $atomicHomework = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($atomicHomework, \AiCore\Infrastructure\Detectors\AtomicHomeworkMarkDetector::class);
+        $crisisAwaitingConfirmation = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($crisisAwaitingConfirmation, \AiCore\Infrastructure\Detectors\CrisisAwaitingConfirmationDetector::class);
+        $crisisWithoutNotification = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($crisisWithoutNotification, \AiCore\Infrastructure\Detectors\CrisisEventWithoutNotificationDetector::class);
+        $duplicateActiveSubject = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($duplicateActiveSubject, \AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector::class);
+        $slotEquivalence = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($slotEquivalence, \AiCore\Infrastructure\Detectors\ActiveSlotEquivalenceDetector::class);
+        $unconfirmedAttestation = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($unconfirmedAttestation, \AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector::class);
+        $awaitingConfirmationSweep = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($awaitingConfirmationSweep, \AiCore\Infrastructure\Detectors\AwaitingConfirmationSweepViolationDetector::class);
+        $withdrawnSubjectRuns = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($withdrawnSubjectRuns, \AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector::class);
+        $publishedWithoutEntitlement = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($publishedWithoutEntitlement, \AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector::class);
+        $creditAccountXor = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($creditAccountXor, \AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector::class);
+        $partialConsumeLedger = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($partialConsumeLedger, \AiCore\Infrastructure\Detectors\PartialConsumeLedgerDetector::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         $findings = $tenant->runPlatform(operation: fn (): array => [
             'atomic_homework_submissions' => $atomicHomework->submissionIds(),
             'atomic_homework_marks' => $atomicHomework->markIds(),

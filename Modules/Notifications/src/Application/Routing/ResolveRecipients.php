@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Notifications\Application\Routing;
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Clubs\Contracts\ClubVettingAudienceReader;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\CrisisStakeholderReader;
@@ -17,14 +19,14 @@ use Platform\Contracts\EventEnvelopeData;
 final readonly class ResolveRecipients
 {
     public function __construct(
-        private ParentRelationshipReader $parents,
-        private NotificationAudienceReader $audience,
-        private ParentVisibility $visibility,
-        private ResolveCrisisRecipients $crisisRoles,
-        private CrisisStakeholderReader $crisisStakeholders,
-        private ?ClubVettingAudienceReader $clubVetting = null,
-        private ?AccountReader $accounts = null,
-        private ?SchoolMembershipReader $memberships = null,
+        private ParentRelationshipReader|false|null $parents = null,
+        private NotificationAudienceReader|false|null $audience = null,
+        private ParentVisibility|false|null $visibility = null,
+        private ResolveCrisisRecipients|false|null $crisisRoles = null,
+        private CrisisStakeholderReader|false|null $crisisStakeholders = null,
+        private ClubVettingAudienceReader|false|null $clubVetting = null,
+        private AccountReader|false|null $accounts = null,
+        private SchoolMembershipReader|false|null $memberships = null,
     ) {}
 
     /**
@@ -33,13 +35,14 @@ final readonly class ResolveRecipients
      */
     public function resolve(EventEnvelopeData $event, array $route): array
     {
+        NotificationsAdmission::require('notifications.recipients.resolve');
         if ($route['audience'] === 'club_vetting') {
-            $reader = $this->clubVetting ?? app(ClubVettingAudienceReader::class);
+            $reader = NotificationsAdmission::resolve($this->clubVetting, \Clubs\Contracts\ClubVettingAudienceReader::class);
             $recipientIds = $reader->recipientIds(verificationId: $this->requiredPayload($event, 'verification_id'), status: $this->requiredPayload($event, 'status'), resolutionKind: isset($event->payload['resolution_kind']) ? $this->requiredPayload($event, 'resolution_kind') : null);
         } elseif ($route['audience'] === 'crisis') {
-            $recipientIds = $this->crisisStakeholders->recipientUserIds(
+            $recipientIds = NotificationsAdmission::resolve($this->crisisStakeholders, \Identity\Contracts\CrisisStakeholderReader::class)->recipientUserIds(
                 studentId: $this->requiredPayload($event, 'student_id'),
-                roles: $this->crisisRoles->resolve(),
+                roles: NotificationsAdmission::resolve($this->crisisRoles, \Notifications\Application\ResolveCrisisRecipients::class)->resolve(),
             );
         } elseif ($route['audience'] === 'user_if_present') {
             $userId = $event->payload['user_id'] ?? null;
@@ -49,20 +52,20 @@ final readonly class ResolveRecipients
         } elseif ($route['audience'] === 'billing') {
             $recipientIds = $this->billingRecipientIds(event: $event);
         } elseif ($route['audience'] === 'school_admin') {
-            $recipientIds = ($this->memberships ?? app(SchoolMembershipReader::class))->adminDirectorStaffUserIds();
+            $recipientIds = (NotificationsAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class))->adminDirectorStaffUserIds();
         } elseif ($route['audience'] === 'enrollment_decision') {
             $recipientIds = $this->enrollmentDecisionRecipientIds(event: $event);
         } else {
             $studentIds = match ($route['audience']) {
                 'student' => [$this->requiredPayload($event, 'student_id')],
-                'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
-                'assignment' => $this->audience->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
+                'lesson' => NotificationsAdmission::resolve($this->audience, \Journal\Contracts\NotificationAudienceReader::class)->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
+                'assignment' => NotificationsAdmission::resolve($this->audience, \Journal\Contracts\NotificationAudienceReader::class)->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
                 default => throw new \LogicException('Неизвестная аудитория уведомления.'),
             };
             $recipientIds = $studentIds;
             $entityId = isset($route['entity_field']) ? $this->requiredPayload($event, $route['entity_field']) : null;
 
-            foreach ($this->parents->parentsForStudents(studentIds: $studentIds) as $parentIds) {
+            foreach (NotificationsAdmission::resolve($this->parents, \Identity\Contracts\ParentRelationshipReader::class)->parentsForStudents(studentIds: $studentIds) as $parentIds) {
                 foreach ($parentIds as $parentId) {
                     if (! isset($route['visibility']) && $this->isVisibleToParent(route: $route, entityId: $entityId, parentId: $parentId, event: $event)) {
                         $recipientIds[] = $parentId;
@@ -71,7 +74,7 @@ final readonly class ResolveRecipients
             }
         }
 
-        return ($this->accounts ?? app(AccountReader::class))->notificationRecipientIds(userIds: array_values(array_unique($recipientIds)));
+        return (NotificationsAdmission::resolve($this->accounts, \Identity\Contracts\AccountReader::class))->notificationRecipientIds(userIds: array_values(array_unique($recipientIds)));
     }
 
     /** @param array{audience: string} $route
@@ -82,14 +85,15 @@ final readonly class ResolveRecipients
         if (in_array($route['audience'], ['user', 'user_if_present', 'club_vetting', 'crisis', 'billing', 'school_admin', 'enrollment_decision'], true)) {
             return [];
         }
+        NotificationsAdmission::require('notifications.recipients.school_audience');
         $studentIds = match ($route['audience']) {
             'student' => [$this->requiredPayload($event, 'student_id')],
-            'lesson' => $this->audience->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
-            'assignment' => $this->audience->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
+            'lesson' => NotificationsAdmission::resolve($this->audience, \Journal\Contracts\NotificationAudienceReader::class)->studentsForLesson(sessionId: $this->requiredPayload($event, 'session_id')),
+            'assignment' => NotificationsAdmission::resolve($this->audience, \Journal\Contracts\NotificationAudienceReader::class)->studentsForAssignment(assignmentId: $this->requiredPayload($event, 'assignment_id')),
             default => throw new \LogicException('Неизвестная аудитория уведомления.'),
         };
 
-        return array_values(array_unique(array_merge(...array_values($this->parents->parentsForStudents(studentIds: $studentIds)))));
+        return array_values(array_unique(array_merge(...array_values(NotificationsAdmission::resolve($this->parents, \Identity\Contracts\ParentRelationshipReader::class)->parentsForStudents(studentIds: $studentIds)))));
     }
 
     /** @param array{category: string, audience: string, entity_field?: string, visibility?: string} $route */
@@ -110,8 +114,8 @@ final readonly class ResolveRecipients
     private function isEntityVisibleToParent(array $route, string $entityId, string $parentId, EventEnvelopeData $event): bool
     {
         return match ($route['visibility'] ?? null) {
-            'mark' => $this->visibility->marks(markIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
-            'behavior' => $this->visibility->behavior(noteIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
+            'mark' => NotificationsAdmission::resolve($this->visibility, \Journal\Contracts\ParentVisibility::class)->marks(markIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
+            'behavior' => NotificationsAdmission::resolve($this->visibility, \Journal\Contracts\ParentVisibility::class)->behavior(noteIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
             default => throw new \LogicException('Неизвестное правило видимости уведомления.'),
         };
     }
@@ -120,7 +124,7 @@ final readonly class ResolveRecipients
     private function enrollmentDecisionRecipientIds(EventEnvelopeData $event): array
     {
         if (($event->payload['decision'] ?? null) === 'cancelled') {
-            return ($this->memberships ?? app(SchoolMembershipReader::class))->adminDirectorStaffUserIds();
+            return (NotificationsAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class))->adminDirectorStaffUserIds();
         }
 
         $userId = $event->payload['user_id'] ?? null;

@@ -62,6 +62,7 @@ final class MktAuthorProfile extends Model
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktauthorprofile.user');
         return $this->belongsTo(related: User::class);
     }
 

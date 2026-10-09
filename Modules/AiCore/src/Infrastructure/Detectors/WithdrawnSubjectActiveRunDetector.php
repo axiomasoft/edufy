@@ -17,6 +17,7 @@ final readonly class WithdrawnSubjectActiveRunDetector
      */
     public function taskIds(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds');
         return ModelSnapshot::stringList(DB::table('ai_tasks as task')
             ->whereIn('task.status', AiTaskDetectorSupport::ACTIVE_STATUSES)
             ->where('task.subject_type', 'jrn_submissions')

@@ -18,6 +18,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
 {
     public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): Collection
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor');
         $query = CreditEntry::query()
             ->where('account_id', $accountId)
             ->orderBy('seq');
@@ -39,6 +40,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
             return null;
         }
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.balanceAt');
         $entry = CreditEntry::query()
             ->where('account_id', $accountId)
             ->where('seq', $seq)
@@ -49,6 +51,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
 
     public function lastCheckpoint(string $accountId): ?BalanceCheckpointData
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.lastCheckpoint');
         $checkpoint = BalanceCheckpoint::query()
             ->where('account_id', $accountId)
             ->orderByDesc('last_seq')
@@ -59,6 +62,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
 
     public function entriesAfterCheckpoint(string $accountId, ?BalanceCheckpointData $checkpoint = null): Collection
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.entriesAfterCheckpoint');
         $query = CreditEntry::query()
             ->where('account_id', $accountId)
             ->orderBy('seq');
@@ -72,6 +76,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
 
     public function tailEntryCount(string $accountId, ?BalanceCheckpointData $checkpoint = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.tailEntryCount');
         $query = CreditEntry::query()->where('account_id', $accountId);
         if ($checkpoint !== null) {
             $query->where('seq', '>', $checkpoint->lastSeq);
@@ -82,6 +87,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
 
     public function consumeEntryId(string $referenceType, string $referenceId): ?string
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.consumeEntryId');
         $id = CreditEntry::query()
             ->where('entry_type', CreditEntryType::Consume)
             ->where('reference_type', $referenceType)
@@ -96,6 +102,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
      */
     public function chunkConsumeEntriesByReferenceType(string $referenceType, int $size, callable $callback): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.chunkConsumeEntriesByReferenceType');
         CreditEntry::query()
             ->where('entry_type', CreditEntryType::Consume)
             ->where('reference_type', $referenceType)
@@ -109,6 +116,7 @@ final readonly class LedgerQueryRepository implements CreditLedgerQuery
 
     public function schoolHolderId(string $accountId): ?string
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.ledgerqueryrepository.schoolHolderId');
         $account = CreditAccount::query()->whereKey($accountId)->first();
         if ($account === null) {
             return null;

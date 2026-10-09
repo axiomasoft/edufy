@@ -23,13 +23,14 @@ final readonly class ResolveConsentCeiling
     public const string VOICE_TYPE = 'voice_processing';
 
     public function __construct(
-        private ConsentService $consents,
-        private TenantContext $tenant,
-        private StudentAgeReader $ages,
+        private ConsentService|false|null $consents = null,
+        private TenantContext|false|null $tenant = null,
+        private StudentAgeReader|false|null $ages = null,
     ) {}
 
     public function maximum(string $studentId, ?int $selfConsentAgeThreshold = null): RealtimeMediaMode
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.consent.resolveconsentceiling.maximum');
         $consent = $this->platform(studentId: $studentId, type: self::BIOMETRIC_TYPE);
         if ($consent === null || ! $consent->granted) {
             return RealtimeMediaMode::LibraryAssist;
@@ -37,7 +38,7 @@ final readonly class ResolveConsentCeiling
 
         $ageYears = $selfConsentAgeThreshold === null
             ? null
-            : $this->ages->ageYears(userId: $studentId);
+            : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \Identity\Contracts\StudentAgeReader::class)->ageYears(userId: $studentId);
 
         if (! $this->writerIsAuthorized(
             actorId: $consent->actorId,
@@ -77,8 +78,9 @@ final readonly class ResolveConsentCeiling
 
     private function platform(string $studentId, string $type): ?ConsentRecord
     {
-        return $this->tenant->runPlatform(
-            operation: fn (): ?ConsentRecord => $this->consents->current(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.consent.resolveconsentceiling.platform');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
+            operation: fn (): ?ConsentRecord => \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->current(
                 studentId: $studentId,
                 type: $type,
                 scope: ConsentScope::Platform,

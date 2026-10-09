@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -12,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         $table = (new Notification)->getTable();
         $schools = (new School)->getTable();
 
@@ -50,6 +53,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         Schema::dropIfExists((new Notification)->getTable());
     }
 };

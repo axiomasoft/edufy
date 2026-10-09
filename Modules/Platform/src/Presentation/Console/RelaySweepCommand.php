@@ -13,8 +13,10 @@ final class RelaySweepCommand extends Command
 
     protected $description = 'Доставить пачку доменных событий и восстановить просроченные claims';
 
-    public function handle(OutboxRelay $relay): int
+    public function handle(OutboxRelay|false|null $relay = null): int
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.console.relaysweepcommand');
+        $relay = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($relay, \Platform\Infrastructure\Outbox\OutboxRelay::class);
         $this->info('Outbox claimed: '.$relay->sweep());
 
         return self::SUCCESS;

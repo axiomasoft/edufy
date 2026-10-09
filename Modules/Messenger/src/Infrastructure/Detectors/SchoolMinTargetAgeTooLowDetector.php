@@ -13,6 +13,7 @@ final readonly class SchoolMinTargetAgeTooLowDetector
     /** @return list<string> */
     public function policyIds(): array
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.detectors.schoolmintargetagetoolowdetector.policyIds');
         return ModelSnapshot::stringList(DB::table('msg_policies as sp')
             ->join('msg_policies as pp', function (JoinClause $join): void {
                 $join->on('sp.actor_role', '=', 'pp.actor_role')

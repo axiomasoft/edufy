@@ -14,6 +14,7 @@ final readonly class B2cBillingHolderExposureDetector
     /** @return list<string> */
     public function accountIds(): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.b2cbillingholderexposuredetector.accountIds');
         return ModelSnapshot::stringList(DB::table('bil_credit_accounts')
             ->whereIn('holder_type', BillingPerimeterModelList::b2cHolderTypes())
             ->whereExists(function (Builder $query): void {

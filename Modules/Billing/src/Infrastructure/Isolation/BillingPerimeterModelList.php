@@ -36,6 +36,7 @@ final class BillingPerimeterModelList
     /** @return list<class-string> */
     public static function models(): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.isolation.billingperimetermodellist.models');
         if (self::$cached !== null) {
             return self::$cached;
         }

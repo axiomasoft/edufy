@@ -13,6 +13,7 @@ final readonly class AccountBalanceMismatchDetector
     /** @return list<string> */
     public function accountIds(): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds');
         return ModelSnapshot::stringList(DB::table('bil_credit_accounts as account')
             ->whereExists(function (Builder $query): void {
                 $query->select(DB::raw('1'))

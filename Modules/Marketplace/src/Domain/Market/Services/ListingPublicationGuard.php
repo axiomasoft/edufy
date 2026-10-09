@@ -33,6 +33,7 @@ final readonly class ListingPublicationGuard
             return false;
         }
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.readyForModeration');
         return ! MktSubmission::query()->where('listing_id', $listingId)->whereIn('status', self::OPEN)->exists();
     }
 
@@ -64,6 +65,7 @@ final readonly class ListingPublicationGuard
 
     public function hasOpenReport(string $listingId): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasOpenReport');
         return Report::query()
             ->where('reportable_type', 'mkt_listings')
             ->where('reportable_id', $listingId)
@@ -73,6 +75,7 @@ final readonly class ListingPublicationGuard
 
     public function hasConfirmedViolation(string $listingId): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation');
         return Report::query()
             ->where('reportable_type', 'mkt_listings')
             ->where('reportable_id', $listingId)
@@ -102,6 +105,7 @@ final readonly class ListingPublicationGuard
         if (! is_string($courseId) || ! Schema::hasTable('crs_courses')) {
             return true;
         }
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
         if (! DB::table('crs_courses')->where('id', $courseId)->exists()) {
             return true;
         }
@@ -123,6 +127,7 @@ final readonly class ListingPublicationGuard
             return false;
         }
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.authorVerified');
         $status = MktAuthorProfile::query()->whereKey($profileId)->value('status');
         $raw = $status instanceof MktAuthorStatus ? $status->value : $status;
 
@@ -131,6 +136,7 @@ final readonly class ListingPublicationGuard
 
     private function latest(string $listingId): ?MktSubmission
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.latest');
         return MktSubmission::query()
             ->where('listing_id', $listingId)
             ->orderByDesc('created_at')

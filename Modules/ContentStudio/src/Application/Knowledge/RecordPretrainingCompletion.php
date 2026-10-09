@@ -11,6 +11,7 @@ final readonly class RecordPretrainingCompletion
 {
     public function execute(string $studentId, string $topicId, ?string $videoRef = null): KbPretrainingCompletion
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.recordpretrainingcompletion.execute');
         return DB::transaction(function () use ($studentId, $topicId, $videoRef): KbPretrainingCompletion {
             /** @var KbPretrainingCompletion|null $existing */
             $existing = KbPretrainingCompletion::query()

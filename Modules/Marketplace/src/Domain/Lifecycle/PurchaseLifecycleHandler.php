@@ -17,7 +17,7 @@ final class PurchaseLifecycleHandler
 {
     public const RETENTION_BASIS = 'P0.13 pending: marketplace purchase facts; financial ledger rows retained separately (inv. 99).';
 
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: MktPurchase::class, policy: PurchaseRetentionPolicy::class);
         $registry->registerErasure(
@@ -59,10 +59,11 @@ final readonly class PurchaseRetentionPolicy implements RetentionPolicy
 
 final readonly class PurchaseErasureHandler implements ErasureHandler
 {
-    public function __construct(private UserRecordWriter $users) {}
+    public function __construct(private UserRecordWriter|false|null $users = null) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.erase');
         $asStudent = MktPurchase::query()->where('student_id', $subjectUserId)->count();
         $asBuyer = MktPurchase::query()->where('buyer_id', $subjectUserId)->count();
         if ($asStudent === 0 && $asBuyer === 0) {
@@ -101,6 +102,7 @@ final readonly class PurchaseErasureHandler implements ErasureHandler
 
     private function ensureTombstone(string $tombstoneId): void
     {
-        $this->users->ensureErasureTombstone($tombstoneId);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone');
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->users, \Identity\Application\Users\UserRecordWriter::class)->ensureErasureTombstone($tombstoneId);
     }
 }

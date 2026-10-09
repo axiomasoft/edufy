@@ -10,11 +10,12 @@ use Platform\Contracts\SettingsPort;
 
 final readonly class ResolveEffectiveAutonomy
 {
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     public function resolve(AgentDefinition $definition, string $schoolId): AgentAutonomy
     {
-        $value = $this->settings->resolve(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.registry.resolveeffectiveautonomy.resolve');
+        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
             key: $this->autonomyKey(code: $definition->code),
             scopeIds: ['school' => $schoolId],
         );

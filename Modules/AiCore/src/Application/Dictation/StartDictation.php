@@ -13,8 +13,8 @@ use Platform\Contracts\TenantContext;
 final readonly class StartDictation
 {
     public function __construct(
-        private VoiceSessionPort $voice,
-        private TenantContext $tenant,
+        private VoiceSessionPort|false|null $voice = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(
@@ -24,14 +24,15 @@ final readonly class StartDictation
         ?string $topicId = null,
         ?string $moduleId = null,
     ): VoiceSessionHandle {
-        $this->tenant->assertSchool($schoolId);
-        $handle = $this->voice->open(new VoiceSessionRequest(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        $handle = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->voice, \AiCore\Contracts\VoiceSessionPort::class)->open(new VoiceSessionRequest(
             sessionId: $sessionId,
             studentId: $studentId,
             topicId: $topicId,
             moduleId: $moduleId,
         ));
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.dictation.startdictation.execute');
         AiSession::query()->whereKey($sessionId)->update([
             'external_session_id' => $handle->externalSessionId,
         ]);

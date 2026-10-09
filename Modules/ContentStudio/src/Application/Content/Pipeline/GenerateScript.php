@@ -14,12 +14,12 @@ use LogicException;
 final readonly class GenerateScript
 {
     public function __construct(
-        private SelectTemplate $selectTemplate,
-        private AgentRunnerGateway $agentRunner,
-        private AgentTaskReader $tasks,
-        private ContentScriptFromAiOutput $scriptOutput,
-        private RequirePipelineActor $actors,
-        private FireContentModuleEdge $edges,
+        private SelectTemplate|false|null $selectTemplate = null,
+        private AgentRunnerGateway|false|null $agentRunner = null,
+        private AgentTaskReader|false|null $tasks = null,
+        private ContentScriptFromAiOutput|false|null $scriptOutput = null,
+        private RequirePipelineActor|false|null $actors = null,
+        private FireContentModuleEdge|false|null $edges = null,
     ) {}
 
     /**
@@ -27,11 +27,12 @@ final readonly class GenerateScript
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): string
     {
-        $actorId = $this->actors->resolve(actorId: $actorId);
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.generatescript.execute');
+        $actorId = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->actors, \ContentStudio\Application\Content\Pipeline\RequirePipelineActor::class)->resolve(actorId: $actorId);
         $module = CntModule::query()->whereKey($moduleId)->firstOrFail();
-        $template = $this->selectTemplate->execute(courseId: $module->course_id, moduleId: $moduleId, scopeIds: $scopeIds);
+        $template = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->selectTemplate, \ContentStudio\Application\Content\Pipeline\SelectTemplate::class)->execute(courseId: $module->course_id, moduleId: $moduleId, scopeIds: $scopeIds);
 
-        $taskId = $this->agentRunner->runAgent(
+        $taskId = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->runAgent(
             agentCode: AgentCode::ContentScriptWriter,
             schoolId: $schoolId,
             subjectType: 'cnt_modules',
@@ -40,16 +41,16 @@ final readonly class GenerateScript
             actorId: $actorId,
         );
 
-        if (! $this->tasks->isAttested(taskId: $taskId)) {
+        if (! \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->isAttested(taskId: $taskId)) {
             throw new LogicException('Прогон сценариста должен завершиться до сохранения сценария.');
         }
 
-        $output = $this->tasks->output(taskId: $taskId);
+        $output = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $taskId);
         if ($output === null) {
             throw new LogicException('Прогон сценариста не вернул output.');
         }
 
-        $parsed = $this->scriptOutput->parse(output: $output);
+        $parsed = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->scriptOutput, \ContentStudio\Application\Content\Pipeline\ContentScriptFromAiOutput::class)->parse(output: $output);
         $maxVersion = CntScript::query()->where('module_id', $moduleId)->max('version');
         if ($maxVersion !== null && ! is_int($maxVersion) && (! is_string($maxVersion) || ! ctype_digit($maxVersion))) {
             throw new LogicException('Script version aggregate must be an integer.');
@@ -72,6 +73,6 @@ final readonly class GenerateScript
             'approved_by' => $actorId,
         ]);
 
-        return $this->edges->execute(edge: 'module.script', moduleId: $moduleId, actorId: $actorId);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(edge: 'module.script', moduleId: $moduleId, actorId: $actorId);
     }
 }

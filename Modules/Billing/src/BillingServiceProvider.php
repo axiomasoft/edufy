@@ -70,9 +70,11 @@ use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
+use App\Runtime\RuntimeSelection;
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -137,7 +139,7 @@ final class BillingServiceProvider extends ServiceProvider
             throw new LogicException('Billing CreditGate binding is required for AI runs.');
         }
 
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $invoiceMachine = $this->app->make(InvoiceMachine::class);
         $machines->register(
             subjectType: 'invoice',
@@ -155,25 +157,29 @@ final class BillingServiceProvider extends ServiceProvider
             ),
         );
 
-        $this->commands([
-            WriteBalanceCheckpointsCommand::class,
-            BackfillLedgerSeqCommand::class,
-            EscalateReservationsCommand::class,
-            ResetGrantsCommand::class,
-            AssignEntitlementCommand::class,
-            SweepOverdueCommand::class,
-            ProcessWebhooksCommand::class,
-            ReconcileChainCommand::class,
-            RunBillingDetectorsCommand::class,
-        ]);
-        $schedule = $this->app->make(Schedule::class);
-        $schedule->command('billing:checkpoints')->daily()->withoutOverlapping();
-        $schedule->command('billing:reconcile:chain')->dailyAt('02:30')->withoutOverlapping();
-        $schedule->command('billing:reservations:escalate')->everyFiveMinutes()->withoutOverlapping();
-        $schedule->command('billing:grants:reset')->monthlyOn(dayOfMonth: 1, time: '00:05')->withoutOverlapping();
-        $schedule->command('billing:invoices:sweep-overdue')->daily()->withoutOverlapping();
-        $schedule->command('billing:webhooks:process')->everyMinute()->withoutOverlapping();
-        $registry = $this->app->make(DataLifecycleRegistry::class);
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+            $this->commands([
+                WriteBalanceCheckpointsCommand::class,
+                BackfillLedgerSeqCommand::class,
+                EscalateReservationsCommand::class,
+                ResetGrantsCommand::class,
+                AssignEntitlementCommand::class,
+                SweepOverdueCommand::class,
+                ProcessWebhooksCommand::class,
+                ReconcileChainCommand::class,
+                RunBillingDetectorsCommand::class,
+            ]);
+        }
+        if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+            $schedule = $this->app->make(Schedule::class);
+            $schedule->command('billing:checkpoints')->daily()->withoutOverlapping();
+            $schedule->command('billing:reconcile:chain')->dailyAt('02:30')->withoutOverlapping();
+            $schedule->command('billing:reservations:escalate')->everyFiveMinutes()->withoutOverlapping();
+            $schedule->command('billing:grants:reset')->monthlyOn(dayOfMonth: 1, time: '00:05')->withoutOverlapping();
+            $schedule->command('billing:invoices:sweep-overdue')->daily()->withoutOverlapping();
+            $schedule->command('billing:webhooks:process')->everyMinute()->withoutOverlapping();
+        }
+        $registry = $this->app->make(LifecycleRegistrar::class);
         $registry->registerErasure(
             contour: 'bil_ledger',
             handler: BillingRetainHandler::class,
@@ -188,11 +194,11 @@ final class BillingServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
     }

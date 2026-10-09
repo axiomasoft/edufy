@@ -13,17 +13,18 @@ use Platform\Contracts\StateMachinePort;
 final readonly class UpgradeMode
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private ResolveStartMode $startMode,
-        private LibrarySegmentPort $library,
+        private StateMachinePort|false|null $machines = null,
+        private ResolveStartMode|false|null $startMode = null,
+        private LibrarySegmentPort|false|null $library = null,
     ) {}
 
     public function restore(string $sessionId, ?string $actorId = null): RealtimeMediaMode
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.media.upgrademode.restore');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         $current = $session->realtime_media_mode;
         if ($current === null) {
-            return $this->startMode->execute(
+            return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->startMode, \AiCore\Application\Interactive\Media\ResolveStartMode::class)->execute(
                 studentId: $session->student_id,
                 schoolId: (string) $session->school_id,
                 topicId: $session->kb_topic_id,
@@ -36,7 +37,7 @@ final readonly class UpgradeMode
         }
 
         $target = $this->target($edge);
-        $ceiling = $this->startMode->consentCeiling(
+        $ceiling = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->startMode, \AiCore\Application\Interactive\Media\ResolveStartMode::class)->consentCeiling(
             studentId: $session->student_id,
             schoolId: (string) $session->school_id,
         );
@@ -45,11 +46,11 @@ final readonly class UpgradeMode
         }
 
         if ($target === RealtimeMediaMode::LibraryAssist
-            && ($session->kb_topic_id === null || $this->library->resolveForTopic(topicId: $session->kb_topic_id) === null)) {
+            && ($session->kb_topic_id === null || \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->library, \AiCore\Contracts\LibrarySegmentPort::class)->resolveForTopic(topicId: $session->kb_topic_id) === null)) {
             return $current;
         }
 
-        $this->machines->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'ai_session_media',
             subjectId: $sessionId,

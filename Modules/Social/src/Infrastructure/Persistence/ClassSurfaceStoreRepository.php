@@ -10,6 +10,7 @@ final class ClassSurfaceStoreRepository
 {
     public function archive(string $schoolId, string $classId, ?string $archivedBy = null): ClassSurface
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.persistence.classsurfacestorerepository.archive');
         $surface = ClassSurface::query()->firstOrCreate(
             attributes: ['class_id' => $classId],
             values: ['school_id' => $schoolId],

@@ -13,6 +13,7 @@ final readonly class PublishedWithoutAgeManifestDetector
 {
     public function violationCount(): int
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.detectors.publishedwithoutagemanifestdetector.violationCount');
         return (int) DB::table('cnt_modules')
             ->where('status', ContentModuleStatus::Published->value)
             ->where(function (Builder $query): void {

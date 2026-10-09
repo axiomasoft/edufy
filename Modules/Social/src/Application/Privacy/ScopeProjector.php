@@ -11,7 +11,7 @@ use Social\Domain\Enums\AgeBand;
 
 final readonly class ScopeProjector
 {
-    public function __construct(private FloorMatrix $floors) {}
+    public function __construct(private FloorMatrix|false|null $floors = null) {}
 
     public function project(
         SocialSurface $surface,
@@ -21,7 +21,7 @@ final readonly class ScopeProjector
         ?string $groupId = null,
         ?PolicyFloor $schoolFloor = null,
     ): PrivacyDescriptor {
-        $floor = $schoolFloor ?? $this->floors->platformFloor(surface: $surface);
+        $floor = $schoolFloor ?? \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->floors, \Social\Application\Privacy\FloorMatrix::class)->platformFloor(surface: $surface);
         $effectiveScope = $requestedScope ?? ($ageBand->isMinor() ? $floor->minorDefaultScope : $floor->defaultScope);
 
         if ($ageBand->isMinor()) {

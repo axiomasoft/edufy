@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('sanction_id')->unique()->constrained(table: (new Sanction)->getTable())->restrictOnDelete();
@@ -32,6 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

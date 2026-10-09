@@ -15,27 +15,28 @@ use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 final readonly class LiveSessionGuard
 {
     public function __construct(
-        private AuthorStanding $standing,
-        private ActiveTeachingSanctionLookup $sanctions,
-        private StudentAgeReader $ages,
-        private LiveParticipantResolver $participants,
-        private LivePurchaseConsentGate $consent,
+        private AuthorStanding|false|null $standing = null,
+        private ActiveTeachingSanctionLookup|false|null $sanctions = null,
+        private StudentAgeReader|false|null $ages = null,
+        private LiveParticipantResolver|false|null $participants = null,
+        private LivePurchaseConsentGate|false|null $consent = null,
     ) {}
 
     public function assertCanStart(MktLiveSession $session): void
     {
-        if (! $this->standing->isVerified(authorProfileId: $session->author_profile_id)) {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.livesessionguard.assertCanStart');
+        if (! \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->standing, \Marketplace\Contracts\AuthorStanding::class)->isVerified(authorProfileId: $session->author_profile_id)) {
             throw new LogicException('Author profile is not verified.');
         }
 
         $authorUserId = MktAuthorProfile::query()->whereKey($session->author_profile_id)->value('user_id');
-        if (! is_string($authorUserId) || $this->sanctions->hasBlockingSanction(userId: $authorUserId)) {
+        if (! is_string($authorUserId) || \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->sanctions, \Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup::class)->hasBlockingSanction(userId: $authorUserId)) {
             throw new LogicException('Author has an active teaching sanction.');
         }
 
-        $studentIds = $this->participants->studentIdsForListing(listingId: $session->listing_id);
+        $studentIds = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->participants, \Marketplace\Domain\Live\Services\LiveParticipantResolver::class)->studentIdsForListing(listingId: $session->listing_id);
         foreach ($studentIds as $studentId) {
-            if ($this->consent->allows(listingKind: 'live', listingId: $session->listing_id, studentId: $studentId) === false) {
+            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consent, \Marketplace\Domain\Market\Services\LivePurchaseConsentGate::class)->allows(listingKind: 'live', listingId: $session->listing_id, studentId: $studentId) === false) {
                 throw new LogicException('Live participation consent is missing for a participant.');
             }
         }
@@ -59,8 +60,9 @@ final readonly class LiveSessionGuard
 
     public function requiresRecording(string $listingId): bool
     {
-        foreach ($this->participants->studentIdsForListing(listingId: $listingId) as $studentId) {
-            if ($this->ages->isMinor(studentId: $studentId) === true) {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.livesessionguard.requiresRecording');
+        foreach (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->participants, \Marketplace\Domain\Live\Services\LiveParticipantResolver::class)->studentIdsForListing(listingId: $listingId) as $studentId) {
+            if (\Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->ages, \Identity\Contracts\StudentAgeReader::class)->isMinor(studentId: $studentId) === true) {
                 return true;
             }
         }

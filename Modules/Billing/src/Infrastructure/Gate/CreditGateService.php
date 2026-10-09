@@ -14,13 +14,13 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class CreditGateService implements CreditGate
 {
     public function __construct(
-        private ReserveCredits $reserveCredits,
-        private ReleaseReservation $releaseReservation,
+        private ReserveCredits|false|null $reserveCredits = null,
+        private ReleaseReservation|false|null $releaseReservation = null,
     ) {}
 
     public function reserve(CreditGateSubject $subject, string $agentCode, string $estimate): GateDecision
     {
-        return $this->reserveCredits->execute(
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->reserveCredits, \Billing\Application\Gate\ReserveCredits::class)->execute(
             subject: $subject,
             agentCode: $agentCode,
             estimate: ModelSnapshot::numericFromScalar($estimate),
@@ -29,6 +29,6 @@ final readonly class CreditGateService implements CreditGate
 
     public function release(string $taskId): void
     {
-        $this->releaseReservation->execute(taskId: $taskId);
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->releaseReservation, \Billing\Application\Gate\ReleaseReservation::class)->execute(taskId: $taskId);
     }
 }

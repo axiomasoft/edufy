@@ -13,6 +13,7 @@ final readonly class PromotedWithoutPendingDetector
     /** @return list<string> */
     public function postMetaIds(): array
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.detectors.promotedwithoutpendingdetector.postMetaIds');
         return ModelSnapshot::stringList(
             DB::table('soc_post_meta as meta')
                 ->whereNotNull('meta.source_post_ref')

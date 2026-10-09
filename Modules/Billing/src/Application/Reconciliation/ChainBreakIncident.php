@@ -15,11 +15,11 @@ use Platform\Contracts\TenantContext;
 final readonly class ChainBreakIncident
 {
     public function __construct(
-        private AuditPort $audit,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
-        private BillingMetrics $metrics,
+        private AuditPort|false|null $audit = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
+        private BillingMetrics|false|null $metrics = null,
     ) {}
 
     /**
@@ -27,10 +27,11 @@ final readonly class ChainBreakIncident
      */
     public function record(string $accountId, string $entryId, string $reason, array $details = []): void
     {
-        $this->audit->write(new AuditRecord(
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.reconciliation.chainbreakincident.record');
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'billing.reconcile.chain_break',
             actorId: null,
-            schoolId: $this->tenant->schoolId(),
+            schoolId: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
             objectType: 'credit_account',
             objectId: $accountId,
             payload: [
@@ -40,9 +41,9 @@ final readonly class ChainBreakIncident
             ],
         ));
 
-        $this->events->publish(new ChainBreakDetected(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ChainBreakDetected(
+            tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
             payload: [
                 'account_id' => $accountId,
                 'entry_id' => $entryId,
@@ -50,6 +51,6 @@ final readonly class ChainBreakIncident
             ],
         ));
 
-        $this->metrics->recordChainBreak();
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Metrics\BillingMetrics::class)->recordChainBreak();
     }
 }

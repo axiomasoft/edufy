@@ -9,10 +9,11 @@ use Identity\Domain\Enums\ConsentType;
 
 final readonly class LivePurchaseConsentGate
 {
-    public function __construct(private ConsentService $consents) {}
+    public function __construct(private ConsentService|false|null $consents = null) {}
 
     public function allows(string $listingKind, string $listingId, string $studentId): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.livepurchaseconsentgate.allows');
         if ($listingKind === 'recorded') {
             return true;
         }
@@ -21,7 +22,7 @@ final readonly class LivePurchaseConsentGate
             return false;
         }
 
-        $consent = $this->consents->currentScoped(
+        $consent = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->consents, \Identity\Contracts\ConsentService::class)->currentScoped(
             studentId: $studentId,
             type: ConsentType::MarketplaceLiveParticipation->value,
             scopeType: 'mkt_listings',

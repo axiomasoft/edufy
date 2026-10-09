@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Notifications\Infrastructure\Listeners;
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Journal\Contracts\NotificationAudienceReader;
 use Notifications\Application\Categories\TrustedNotificationProducer;
 use Notifications\Application\Routing\EventRoutingRegistry;
@@ -16,23 +18,24 @@ use Platform\Contracts\EventEnvelopeData;
 final readonly class RouteDomainEventListener
 {
     public function __construct(
-        private EventRoutingRegistry $routing,
-        private ResolveRecipients $recipients,
-        private NotificationBus $notifications,
-        private NotificationAudienceReader $audience,
+        private EventRoutingRegistry|false|null $routing = null,
+        private ResolveRecipients|false|null $recipients = null,
+        private NotificationBus|false|null $notifications = null,
+        private NotificationAudienceReader|false|null $audience = null,
     ) {}
 
     public function handle(EventEnvelopeData $event): void
     {
+        NotificationsAdmission::require('notifications.events.route');
         app(TrustedNotificationProducer::class)->forEvent(event: $event, operation: fn () => $this->route(event: $event));
     }
 
     private function route(EventEnvelopeData $event): void
     {
-        $route = $this->routing->routeFor(eventName: $event->name);
+        $route = NotificationsAdmission::resolve($this->routing, \Notifications\Application\Routing\EventRoutingRegistry::class)->routeFor(eventName: $event->name);
         $category = NotificationCategory::tryFrom($route['category']) ?? new CategoryKey($route['category']);
 
-        $recipients = $this->recipients->resolve(event: $event, route: $route);
+        $recipients = NotificationsAdmission::resolve($this->recipients, \Notifications\Application\Routing\ResolveRecipients::class)->resolve(event: $event, route: $route);
         $payload = ['event_id' => $event->eventId, 'event_name' => $event->name];
         if ($event->name === 'contingent.promotion.applied'
             && ($event->payload['outcome'] ?? null) === 'promoted_conditionally'
@@ -40,7 +43,7 @@ final readonly class RouteDomainEventListener
             $payload['deadline_on'] = $event->payload['deadline_on'];
         }
         foreach ($recipients as $recipientId) {
-            $this->notifications->notify(recipientId: $recipientId, category: $category, payload: $payload, schoolId: $event->schoolId);
+            NotificationsAdmission::resolve($this->notifications, \Notifications\Contracts\NotificationBus::class)->notify(recipientId: $recipientId, category: $category, payload: $payload, schoolId: $event->schoolId);
         }
         if (! isset($route['visibility']) || $event->schoolId === null) {
             return;
@@ -51,15 +54,15 @@ final readonly class RouteDomainEventListener
         if (! is_string($entityId) || $entityId === '') {
             return;
         }
-        $dueAt = $this->audience->parentVisibilityDueAt(visibility: $route['visibility'], entityId: $entityId);
+        $dueAt = NotificationsAdmission::resolve($this->audience, \Journal\Contracts\NotificationAudienceReader::class)->parentVisibilityDueAt(visibility: $route['visibility'], entityId: $entityId);
         if ($dueAt === null) {
             return;
         }
-        foreach ($this->recipients->potentialParentIds(event: $event, route: $route) as $parentId) {
+        foreach (NotificationsAdmission::resolve($this->recipients, \Notifications\Application\Routing\ResolveRecipients::class)->potentialParentIds(event: $event, route: $route) as $parentId) {
             if (isset($delivered[$parentId])) {
                 continue;
             }
-            $this->notifications->deferParentNotification(parentId: $parentId, schoolId: $event->schoolId, category: $category, payload: ['event_id' => $event->eventId, 'event_name' => $event->name], dueAt: $dueAt, visibility: $route['visibility'], entityId: $entityId);
+            NotificationsAdmission::resolve($this->notifications, \Notifications\Contracts\NotificationBus::class)->deferParentNotification(parentId: $parentId, schoolId: $event->schoolId, category: $category, payload: ['event_id' => $event->eventId, 'event_name' => $event->name], dueAt: $dueAt, visibility: $route['visibility'], entityId: $entityId);
         }
     }
 }

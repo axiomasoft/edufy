@@ -14,16 +14,17 @@ use Platform\Contracts\AuditRecord;
 final readonly class ResolveEntitlement implements EntitlementPort
 {
     public function __construct(
-        private EntitlementRepository $entitlements,
-        private AgentDefaultStateReader $agentDefaults,
-        private AuditPort $audit,
+        private EntitlementRepository|false|null $entitlements = null,
+        private AgentDefaultStateReader|false|null $agentDefaults = null,
+        private AuditPort|false|null $audit = null,
     ) {}
 
     public function isAgentEnabled(string $schoolId, string $agentCode): bool
     {
-        $accountId = $this->entitlements->accountIdForSchool(schoolId: $schoolId);
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.entitlements.resolveentitlement.isAgentEnabled');
+        $accountId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->accountIdForSchool(schoolId: $schoolId);
         if ($accountId !== null) {
-            $row = $this->entitlements->findForAccount(
+            $row = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->findForAccount(
                 accountId: $accountId,
                 featureCode: 'agent:'.$agentCode,
             );
@@ -33,10 +34,10 @@ final readonly class ResolveEntitlement implements EntitlementPort
             }
         }
 
-        $agent = $this->agentDefaults->find(agentCode: $agentCode);
+        $agent = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->agentDefaults, \Billing\Contracts\AgentDefaultStateReader::class)->find(agentCode: $agentCode);
         $enabled = $agent !== null && $agent->enabled;
 
-        $this->audit->write(new AuditRecord(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'billing.entitlement.agent_unchecked',
             schoolId: $schoolId,
             objectType: 'ai_agent',
@@ -53,12 +54,12 @@ final readonly class ResolveEntitlement implements EntitlementPort
 
     public function creditGrant(string $schoolId): ?string
     {
-        $accountId = $this->entitlements->accountIdForSchool(schoolId: $schoolId);
+        $accountId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->accountIdForSchool(schoolId: $schoolId);
         if ($accountId === null) {
             return null;
         }
 
-        $row = $this->entitlements->findForAccount(
+        $row = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->findForAccount(
             accountId: $accountId,
             featureCode: EntitlementFeature::AiCredits->value,
         );

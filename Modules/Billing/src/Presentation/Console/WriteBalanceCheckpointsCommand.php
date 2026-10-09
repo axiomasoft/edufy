@@ -14,8 +14,11 @@ final class WriteBalanceCheckpointsCommand extends Command
 
     protected $description = 'Write balance checkpoints for credit accounts.';
 
-    public function handle(WriteCheckpoints $writer, TenantContext $tenant): int
+    public function handle(WriteCheckpoints|false|null $writer = null, TenantContext|false|null $tenant = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.writebalancecheckpointscommand');
+        $writer = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($writer, \Billing\Application\Ledger\WriteCheckpoints::class);
+        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('sockit_post_ref', 40)->unique();
@@ -34,6 +35,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

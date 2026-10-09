@@ -9,7 +9,7 @@ use AiCore\Contracts\CrisisDetectionResult;
 
 final readonly class CrisisAgent
 {
-    public function __construct(private CrisisDetectionParser $parser) {}
+    public function __construct(private CrisisDetectionParser|false|null $parser = null) {}
 
     /** @param array<string, mixed> $input */
     public function buildPrompt(array $input): string
@@ -25,6 +25,6 @@ final readonly class CrisisAgent
      */
     public function parseDetection(array $output): CrisisDetectionResult
     {
-        return $this->parser->parse(output: $output);
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->parser, \AiCore\Contracts\CrisisDetectionParser::class)->parse(output: $output);
     }
 }

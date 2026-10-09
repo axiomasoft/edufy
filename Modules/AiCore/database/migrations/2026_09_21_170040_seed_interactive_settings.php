@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         if (Schema::getConnection()->pretending()) {
             return;
         }
@@ -19,6 +20,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         // Definitions remain in config/settings.php.
     }
 };

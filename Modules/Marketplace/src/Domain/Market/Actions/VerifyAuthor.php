@@ -12,9 +12,9 @@ use Platform\Contracts\TenantContext;
 final readonly class VerifyAuthor
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private MarketNotice $notice,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private MarketNotice|false|null $notice = null,
     ) {}
 
     public function handle(string $profileId, string $actorId): string
@@ -36,18 +36,20 @@ final readonly class VerifyAuthor
         if (! is_string($profileId)) {
             return null;
         }
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.recorded');
         MktAuthorProfile::query()->whereKey($profileId)->update([
             'verified_by' => $actorId,
             'verified_at' => now(),
         ]);
-        $this->notice->authorVerified(profileId: $profileId, actorId: $actorId);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->authorVerified(profileId: $profileId, actorId: $actorId);
 
         return null;
     }
 
     private function transition(string $edge, string $profileId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.transition');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,

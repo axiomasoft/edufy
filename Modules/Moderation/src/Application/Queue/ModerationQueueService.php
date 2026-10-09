@@ -14,6 +14,7 @@ final readonly class ModerationQueueService implements ModerationQueue
 {
     public function enqueueHeldWithoutCase(array $payload): string
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase');
         return ModelSnapshot::scalarKeyString(model: HeldContent::query()->create([
             'school_id' => $payload['school_id'] ?? null,
             'surface' => $payload['surface'] ?? 'unknown',
@@ -30,6 +31,7 @@ final readonly class ModerationQueueService implements ModerationQueue
     /** @param array<string, mixed> $payload */
     public function resolve(string $heldId, string $verdict, ?string $actorId, array $payload = []): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.moderationqueueservice.resolve');
         $held = HeldContent::query()->whereKey($heldId)->where('status', HeldContentStatus::Held)->firstOrFail();
         $held->forceFill([
             'status' => HeldContentStatus::Resolved,
@@ -43,6 +45,7 @@ final readonly class ModerationQueueService implements ModerationQueue
     {
         $threshold = now('UTC')->subHours($slaHours);
 
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.moderationqueueservice.overdueHeldIds');
         return ModelSnapshot::stringList(HeldContent::query()
             ->where('status', HeldContentStatus::Held)
             ->where('created_at', '<', $threshold)

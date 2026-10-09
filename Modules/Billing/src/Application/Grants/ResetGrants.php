@@ -21,28 +21,29 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class ResetGrants
 {
     public function __construct(
-        private SettingsPort $settings,
-        private CreditLedger $ledger,
-        private AccountRowLock $lock,
-        private ComputeGrantRemainder $remainder,
-        private EntitlementRepository $entitlements,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private SettingsPort|false|null $settings = null,
+        private CreditLedger|false|null $ledger = null,
+        private AccountRowLock|false|null $lock = null,
+        private ComputeGrantRemainder|false|null $remainder = null,
+        private EntitlementRepository|false|null $entitlements = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /** @return list<string> */
     public function detectAccountsWithoutGrant(): array
     {
-        return $this->tenant->runPlatform(
-            fn (): array => $this->entitlements->accountIdsWithoutAiCreditsEntitlement(),
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
+            fn (): array => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->accountIdsWithoutAiCreditsEntitlement(),
         );
     }
 
     public function execute(?string $periodKey = null): int
     {
-        return $this->tenant->runPlatform(function () use ($periodKey): int {
-            $purchasedExpiryMonths = ModelSnapshot::intFromScalar($this->settings->resolve(key: 'billing.purchased_expiry_months'));
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.grants.resetgrants.execute');
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($periodKey): int {
+            $purchasedExpiryMonths = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.purchased_expiry_months'));
             if ($purchasedExpiryMonths > 0) {
                 throw new GrantsEscalationException(reason: 'billing.purchased_expiry_months_unsupported');
             }
@@ -55,13 +56,13 @@ final readonly class ResetGrants
             $previousPeriodKey = $periodStart->subMonth()->format('Y-m');
             $processed = 0;
 
-            foreach ($this->entitlements->enabledAiCreditsEntitlements() as $entitlement) {
+            foreach (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->enabledAiCreditsEntitlements() as $entitlement) {
                 $account = CreditAccount::query()->find($entitlement->account_id);
                 if ($account === null) {
                     continue;
                 }
 
-                $schoolId = $this->entitlements->schoolIdForAccount(account: $account);
+                $schoolId = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->entitlements, \Billing\Infrastructure\Entitlements\EntitlementRepository::class)->schoolIdForAccount(account: $account);
                 /** @var numeric-string $grantValue */
                 $grantValue = ModelSnapshot::numericFromScalar($entitlement->value);
 
@@ -79,16 +80,16 @@ final readonly class ResetGrants
                         $grantValue,
                         $schoolId,
                     ): void {
-                        $locked = $this->lock->lock(accountId: $account->id);
+                        $locked = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->lock, \Billing\Infrastructure\Ledger\AccountRowLock::class)->lock(accountId: $account->id);
                         $rollover = ModelSnapshot::stringValue($schoolId === null
-                            ? $this->settings->resolve(key: 'billing.grant_rollover')
-                            : $this->settings->resolve(
+                            ? \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.grant_rollover')
+                            : \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
                                 key: 'billing.grant_rollover',
                                 scopeIds: ['school' => $schoolId],
                             ));
 
                         if ($rollover === 'none') {
-                            $remainder = $this->remainder->execute(
+                            $remainder = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->remainder, \Billing\Application\Grants\ComputeGrantRemainder::class)->execute(
                                 accountId: $account->id,
                                 periodKey: $previousPeriodKey,
                             );
@@ -100,15 +101,15 @@ final readonly class ResetGrants
                                 $expiryAmount = bccomp($remainder, $balance, 4) <= 0 ? $remainder : $balance;
 
                                 if (bccomp($expiryAmount, '0', 4) > 0) {
-                                    $expiryEntry = $this->ledger->expiry(
+                                    $expiryEntry = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->expiry(
                                         accountId: $account->id,
                                         amount: $expiryAmount,
                                         periodKey: $previousPeriodKey,
                                     );
 
-                                    $this->events->publish(new GrantExpired(
-                                        tenant: $this->tenant,
-                                        registry: $this->registry,
+                                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new GrantExpired(
+                                        tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                                        registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
                                         payload: [
                                             'account_id' => $account->id,
                                             'entry_id' => $expiryEntry->id,
@@ -119,15 +120,15 @@ final readonly class ResetGrants
                             }
                         }
 
-                        $grantEntry = $this->ledger->grant(
+                        $grantEntry = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->grant(
                             accountId: $account->id,
                             amount: $grantValue,
                             periodKey: $periodKey,
                         );
 
-                        $this->events->publish(new GrantApplied(
-                            tenant: $this->tenant,
-                            registry: $this->registry,
+                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new GrantApplied(
+                            tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
                             payload: [
                                 'account_id' => $account->id,
                                 'entry_id' => $grantEntry->id,
@@ -141,7 +142,7 @@ final readonly class ResetGrants
                 if ($schoolId === null) {
                     $resetAccount();
                 } else {
-                    $this->tenant->runForSchool(schoolId: $schoolId, operation: $resetAccount);
+                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $resetAccount);
                 }
 
                 $processed++;

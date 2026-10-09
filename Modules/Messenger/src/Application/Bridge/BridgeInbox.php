@@ -22,6 +22,7 @@ final readonly class BridgeInbox
         string $scope,
     ): BridgeEvent {
         /** @var BridgeEvent|null $existing */
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.application.bridge.bridgeinbox.ingest');
         $existing = BridgeEvent::query()->find($eventId);
 
         if ($existing !== null) {

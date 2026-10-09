@@ -14,16 +14,17 @@ use Platform\Contracts\TenantContext;
 final readonly class SweepStaleRunsJob
 {
     public function __construct(
-        private SettingsPort $settings,
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
+        private SettingsPort|false|null $settings = null,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function sweep(?string $schoolId = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.jobs.sweepstalerunsjob.sweep');
         $swept = 0;
         $runner = function (?string $school) use (&$swept): void {
-            $minutes = $this->settings->resolve(
+            $minutes = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
                 key: 'ai.task_running_timeout_minutes',
                 scopeIds: $school === null ? [] : ['school' => $school],
             );
@@ -48,7 +49,7 @@ final readonly class SweepStaleRunsJob
                                 return;
                             }
 
-                            $this->machines->fire(
+                            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                                 edge: 'task.timeout',
                                 subjectType: 'ai_task',
                                 subjectId: (string) $current->id,
@@ -62,7 +63,7 @@ final readonly class SweepStaleRunsJob
         };
 
         if ($schoolId !== null) {
-            $this->tenant->runForSchool(schoolId: $schoolId, operation: fn () => $runner($schoolId));
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn () => $runner($schoolId));
         } else {
             $runner(null);
         }

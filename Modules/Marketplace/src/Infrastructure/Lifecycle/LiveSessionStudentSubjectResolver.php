@@ -24,6 +24,7 @@ final readonly class LiveSessionStudentSubjectResolver implements PersonalDataSu
             return [];
         }
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds');
         return $this->stringIds(MktPurchase::query()
             ->where('listing_id', $model->listing_id)
             ->whereNotNull('paid_at')

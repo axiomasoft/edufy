@@ -14,6 +14,7 @@ final readonly class CrossBorderReport
     {
         $rows = [];
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.crossborderreport.execute');
         foreach (AiCrossBorderRecipient::query()->orderBy(column: 'assessment_date')->orderBy(column: 'id')->get() as $recipient) {
             $notifications = [];
             foreach (AiCrossBorderNotification::query()->where(column: 'recipient_id', operator: '=', value: $recipient->id)->orderBy(column: 'submitted_at')->get() as $notification) {

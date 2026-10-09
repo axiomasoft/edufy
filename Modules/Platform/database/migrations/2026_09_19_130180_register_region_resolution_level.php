@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         if (! Schema::hasTable('set_scope_levels')) {
             return;
         }
@@ -29,6 +30,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         if (! Schema::hasTable('set_scope_levels')) {
             return;
         }

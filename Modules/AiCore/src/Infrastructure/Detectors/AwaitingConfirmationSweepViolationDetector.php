@@ -17,6 +17,7 @@ final readonly class AwaitingConfirmationSweepViolationDetector
      */
     public function taskIds(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds');
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->where('status', 'awaiting_confirmation')
             ->where(function (Builder $query): void {

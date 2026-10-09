@@ -12,15 +12,16 @@ use Platform\Contracts\TenantContext;
 final readonly class UnpricedCreditGate
 {
     public function __construct(
-        private AuditPort $audit,
-        private TenantContext $tenant,
+        private AuditPort|false|null $audit = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function reserve(?string $accountId, string $estimate): never
     {
-        $this->audit->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.reserve');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'billing.credit_gate.unpriced',
-            schoolId: $this->tenant->schoolId(),
+            schoolId: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
             objectType: 'credit_account',
             objectId: $accountId,
             payload: [
@@ -35,7 +36,8 @@ final readonly class UnpricedCreditGate
 
     public function release(string $reservationId): void
     {
-        $this->audit->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.release');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'billing.credit_gate.release_noop',
             objectType: 'credit_reservation',
             objectId: $reservationId,

@@ -1,0 +1,106 @@
+{
+  "community.infrastructure.chatom.chatommessengerdriver.createChannel": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.history": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.direct": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.addMember": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.removeMember": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.send": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.delete": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.hide": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.chatom.chatommessengerdriver.reviewHistory": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "content.infrastructure.providers.fakevideogenadapter.generate": {
+    "fragment": "architecture/composition/content.json",
+    "entry": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "content.infrastructure.providers.fakettsadapter.generate": {
+    "fragment": "architecture/composition/content.json",
+    "entry": {
+      "available": false,
+      "owner": "content",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "community.infrastructure.persistence.heldmessagestorerepository.markReleased": {
+    "fragment": "architecture/composition/community.json",
+    "entry": {
+      "available": false,
+      "owner": "community",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  },
+  "commerce.application.topup.autotopupguard.disableAfterFailures": {
+    "fragment": "architecture/composition/commerce.json",
+    "entry": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+    }
+  }
+}

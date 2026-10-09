@@ -67,12 +67,14 @@ final class MktPurchase extends Model
     /** @return BelongsTo<User, $this> */
     public function buyer(): BelongsTo
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktpurchase.buyer');
         return $this->belongsTo(related: User::class, foreignKey: 'buyer_id');
     }
 
     /** @return BelongsTo<User, $this> */
     public function student(): BelongsTo
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.models.mktpurchase.student');
         return $this->belongsTo(related: User::class, foreignKey: 'student_id');
     }
 

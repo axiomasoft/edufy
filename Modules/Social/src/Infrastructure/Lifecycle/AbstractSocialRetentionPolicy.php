@@ -12,7 +12,7 @@ use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
 
 abstract readonly class AbstractSocialRetentionPolicy implements RetentionPolicy
 {
-    public function __construct(protected TombstoneRetentionRunner $runner) {}
+    public function __construct(protected TombstoneRetentionRunner|false|null $runner = null) {}
 
     /** @return class-string<Model> */
     abstract protected function modelClass(): string;
@@ -43,7 +43,8 @@ abstract readonly class AbstractSocialRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        return $this->runner->purge(
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.lifecycle.abstractsocialretentionpolicy.purge');
+        return \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner::class)->purge(
             modelClass: $this->modelClass(),
             settingKey: $this->settingKey(),
             clearColumns: $this->clearColumns(),

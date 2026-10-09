@@ -28,6 +28,7 @@ final readonly class FakeVideoGenAdapter implements VideoGenAdapter
 
     public function generate(GenerationRequest $request): GenerationResult
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.providers.fakevideogenadapter.generate');
         return new GenerationResult(
             externalRef: 'fake-video-ref',
             storageRef: null,

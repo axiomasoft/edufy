@@ -13,16 +13,16 @@ use Platform\Contracts\SettingsPort;
 final readonly class ResolveStartMode
 {
     public function __construct(
-        private InteractiveConsentGate $consentGate,
-        private AvatarAdapterCatalog $avatars,
-        private SettingsPort $settings,
-        private LibrarySegmentPort $library,
+        private InteractiveConsentGate|false|null $consentGate = null,
+        private AvatarAdapterCatalog|false|null $avatars = null,
+        private SettingsPort|false|null $settings = null,
+        private LibrarySegmentPort|false|null $library = null,
     ) {}
 
     public function execute(string $studentId, string $schoolId, ?string $topicId): RealtimeMediaMode
     {
         $consentCeiling = $this->consentCeiling(studentId: $studentId, schoolId: $schoolId);
-        $adapterCeiling = $this->avatars->available()
+        $adapterCeiling = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->avatars, \AiCore\Contracts\AvatarAdapterCatalog::class)->available()
             ? RealtimeMediaMode::Hybrid
             : RealtimeMediaMode::LibraryAssist;
         $requested = $this->requestedVariant(schoolId: $schoolId);
@@ -37,12 +37,13 @@ final readonly class ResolveStartMode
 
     public function consentCeiling(string $studentId, string $schoolId): RealtimeMediaMode
     {
-        return $this->consentGate->maximumMode(studentId: $studentId, schoolId: $schoolId);
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consentGate, \AiCore\Application\Interactive\Consent\InteractiveConsentGate::class)->maximumMode(studentId: $studentId, schoolId: $schoolId);
     }
 
     private function requestedVariant(string $schoolId): RealtimeMediaMode
     {
-        $value = $this->settings->resolve(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.media.resolvestartmode.requestedVariant');
+        $value = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
             key: 'realtime_tutor.default_variant',
             scopeIds: ['school' => $schoolId],
         );
@@ -54,6 +55,6 @@ final readonly class ResolveStartMode
 
     private function hasSegment(?string $topicId): bool
     {
-        return $topicId !== null && $this->library->resolveForTopic(topicId: $topicId) !== null;
+        return $topicId !== null && \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->library, \AiCore\Contracts\LibrarySegmentPort::class)->resolveForTopic(topicId: $topicId) !== null;
     }
 }

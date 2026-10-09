@@ -12,6 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::create((new RetentionPartitionStep)->getTable(), function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('parent_table', 63);
@@ -30,6 +31,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists((new RetentionPartitionStep)->getTable());
     }
 };

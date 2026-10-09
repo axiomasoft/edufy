@@ -8,12 +8,13 @@ use Platform\Contracts\StateMachinePort;
 
 final readonly class ArchiveEntry
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, ?string $actorId = null, array $payload = []): string
     {
-        return $this->machines->fire(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.archiveentry.execute');
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'kb_entry.archive',
             subjectType: 'kb_entry',
             subjectId: $entryId,

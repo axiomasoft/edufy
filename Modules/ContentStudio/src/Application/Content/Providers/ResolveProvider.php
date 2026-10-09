@@ -16,8 +16,8 @@ use Platform\Contracts\SettingsPort;
 final readonly class ResolveProvider
 {
     public function __construct(
-        private ProviderRegistry $registry,
-        private SettingsPort $settings,
+        private ProviderRegistry|false|null $registry = null,
+        private SettingsPort|false|null $settings = null,
     ) {}
 
     /**
@@ -25,6 +25,7 @@ final readonly class ResolveProvider
      */
     public function resolveDescriptor(VidJobType $jobType, array $scopeIds): ProviderGateDecision|ProviderDescriptor
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.providers.resolveprovider.resolveDescriptor');
         $settingKey = match ($jobType) {
             VidJobType::VideoGen => 'content.default_video_provider',
             VidJobType::Tts => 'content.default_tts_provider',
@@ -38,7 +39,7 @@ final readonly class ResolveProvider
             );
         }
 
-        $adapterName = $this->settings->resolve(key: $settingKey, scopeIds: $scopeIds);
+        $adapterName = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $settingKey, scopeIds: $scopeIds);
         if (! is_string($adapterName) || $adapterName === '') {
             return ProviderGateDecision::deny(
                 reason: ProviderDispatchDenyReason::ProviderNotConfigured,
@@ -48,8 +49,8 @@ final readonly class ResolveProvider
 
         try {
             $descriptor = match ($jobType) {
-                VidJobType::VideoGen => $this->registry->video(adapterName: $adapterName)->descriptor(),
-                VidJobType::Tts => $this->registry->tts(adapterName: $adapterName)->descriptor(),
+                VidJobType::VideoGen => \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->video(adapterName: $adapterName)->descriptor(),
+                VidJobType::Tts => \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->tts(adapterName: $adapterName)->descriptor(),
             };
         } catch (\LogicException) {
             return ProviderGateDecision::deny(
@@ -63,11 +64,11 @@ final readonly class ResolveProvider
 
     public function video(string $adapterName): VideoGenAdapter
     {
-        return $this->registry->video(adapterName: $adapterName);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->video(adapterName: $adapterName);
     }
 
     public function tts(string $adapterName): TtsAdapter
     {
-        return $this->registry->tts(adapterName: $adapterName);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->tts(adapterName: $adapterName);
     }
 }

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,6 +15,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         Schema::table('notification_delivery_intents', function (Blueprint $table): void {
             $table->uuid('notification_id')->nullable()->change();
             $table->timestampTz('notification_created_at')->nullable()->change();
@@ -57,6 +60,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         // При наличии новых parent intents rollback не должен уничтожать историю или вводить конфликтующий старый unique.
         app(DataLifecycleRegistry::class)->forEachContext(operation: function (): void {
             if (NotificationDeliveryIntent::query()->whereNull('notification_id')->exists()) {

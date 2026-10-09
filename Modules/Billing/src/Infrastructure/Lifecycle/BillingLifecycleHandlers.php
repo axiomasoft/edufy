@@ -13,7 +13,7 @@ use Platform\Contracts\DataLifecycleRegistry;
 
 final class BillingLifecycleHandlers
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->registerErasure(
             contour: 'bil_credit_entries',

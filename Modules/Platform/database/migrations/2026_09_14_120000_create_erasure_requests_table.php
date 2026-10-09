@@ -11,6 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::create('erasure_requests', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('subject_user_id')->constrained(table: 'users')->restrictOnDelete();
@@ -33,6 +34,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('erasure_requests');
     }
 };

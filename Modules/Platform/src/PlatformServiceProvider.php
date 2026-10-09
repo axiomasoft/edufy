@@ -135,21 +135,25 @@ final class PlatformServiceProvider extends ServiceProvider
         });
         $this->app->make(DataLifecycleRegistry::class)->register(model: AuditLog::class, policy: AuditLogRetentionPolicy::class);
         $this->app->make(RegistryBinding::class)->register();
-        $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class]);
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class]);
+        }
         if ($this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
             $this->app->make(Schedule::class)->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();
             $this->app->make(Schedule::class)->command('retention:purge')->dailyAt('03:00')->withoutOverlapping();
         }
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $this->commands(commands: [MakeModuleCommand::class, RelaySweepCommand::class]);
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') || $this->app->make(RuntimeSelection::class)->isProcess('scheduler')) {
+            $this->commands(commands: [MakeModuleCommand::class, RelaySweepCommand::class]);
+        }
     }
 }

@@ -18,8 +18,8 @@ final readonly class AiSessionRetentionPolicy implements RetentionPolicy
     use ReadsPlatformRetentionFloor;
 
     public function __construct(
-        private SettingsPort $settings,
-        private DataLifecycleRegistry $registry,
+        private SettingsPort|false|null $settings = null,
+        private DataLifecycleRegistry|false|null $registry = null,
     ) {}
 
     public function model(): string
@@ -44,10 +44,11 @@ final readonly class AiSessionRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $days = $this->floorDays(settings: $this->settings);
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aisessionretentionpolicy.purge');
+        $days = $this->floorDays(settings: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class));
         $result = new RetentionResult;
 
-        $this->registry->forEachContext(function () use ($at, $days, $result): void {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\DataLifecycleRegistry::class)->forEachContext(function () use ($at, $days, $result): void {
             $query = AiSession::query();
             if ($days <= 0) {
                 $count = (clone $query)->count();

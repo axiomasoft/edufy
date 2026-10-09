@@ -6,16 +6,16 @@ namespace ContentStudio\Infrastructure\Providers;
 
 final readonly class ContentProviderBootstrap
 {
-    public function __construct(private ProviderRegistry $registry) {}
+    public function __construct(private ProviderRegistry|false|null $registry = null) {}
 
     public function registerDefaults(): void
     {
-        if ($this->registry->isInitialized()) {
+        if (\ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->isInitialized()) {
             return;
         }
 
-        $this->registry->registerVideo(adapter: new FakeVideoGenAdapter);
-        $this->registry->registerTts(adapter: FakeTtsAdapter::ru());
-        $this->registry->registerTts(adapter: FakeTtsAdapter::foreign());
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->registerVideo(adapter: new FakeVideoGenAdapter);
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->registerTts(adapter: FakeTtsAdapter::ru());
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \ContentStudio\Infrastructure\Providers\ProviderRegistry::class)->registerTts(adapter: FakeTtsAdapter::foreign());
     }
 }

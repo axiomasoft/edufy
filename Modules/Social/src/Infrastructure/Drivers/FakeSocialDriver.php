@@ -94,6 +94,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.fakesocialdriver.erase');
         unset($subjectUserId);
 
         return new ErasurePortResult(

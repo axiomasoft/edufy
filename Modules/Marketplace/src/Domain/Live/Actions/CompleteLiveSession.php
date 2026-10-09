@@ -15,11 +15,12 @@ final readonly class CompleteLiveSession
 {
     public function __construct(
         private TenantContext $tenant,
-        private LiveSessionGuard $guard,
+        private LiveSessionGuard|false|null $guard = null,
     ) {}
 
     public function handle(string $sessionId, ?string $recordingFileId = null): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.actions.completelivesession.handle');
         $this->tenant->runPlatform(function () use ($sessionId, $recordingFileId): void {
             DB::transaction(function () use ($sessionId, $recordingFileId): void {
                 DB::statement("SET LOCAL lock_timeout = '1s'");
@@ -44,7 +45,7 @@ final readonly class CompleteLiveSession
                     $session->recording_file_id = $recordingFileId;
                 }
 
-                $this->guard->assertCanComplete(session: $session);
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->guard, \Marketplace\Domain\Live\Services\LiveSessionGuard::class)->assertCanComplete(session: $session);
                 $session->forceFill(['status' => MktLiveSessionStatus::Completed])->save();
             });
         });

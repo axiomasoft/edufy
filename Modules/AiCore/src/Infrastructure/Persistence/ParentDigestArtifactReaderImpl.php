@@ -14,6 +14,7 @@ final readonly class ParentDigestArtifactReaderImpl implements ParentDigestArtif
 {
     public function forTask(string $taskId, string $agentCode): ParentDigestArtifactData
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask');
         $task = AiTask::query()->find($taskId);
         if ($task === null) {
             return new ParentDigestArtifactData(studentId: null, latestSummaryId: null, latestRecommendationId: null);

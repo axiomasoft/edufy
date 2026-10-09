@@ -13,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->char('event_id', 26)->primary();
             $table->string('event', 60);
@@ -32,6 +33,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

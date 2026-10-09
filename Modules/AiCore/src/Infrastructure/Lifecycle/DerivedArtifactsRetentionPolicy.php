@@ -14,7 +14,7 @@ abstract readonly class DerivedArtifactsRetentionPolicy implements RetentionPoli
 {
     use PurgesRowsByRetentionDays;
 
-    public function __construct(protected RetentionDays $retention) {}
+    public function __construct(protected RetentionDays|false|null $retention = null) {}
 
     public function mechanism(): string
     {
@@ -33,9 +33,10 @@ abstract readonly class DerivedArtifactsRetentionPolicy implements RetentionPoli
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge');
         return $this->purgeRows(
             modelClass: $this->model(),
-            days: $this->retention->days(key: $this->settingKey()),
+            days: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey()),
             at: $at,
         );
     }

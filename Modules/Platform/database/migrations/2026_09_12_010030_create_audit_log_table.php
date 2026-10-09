@@ -9,6 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         // Frozen SQL по канону §1/§0.3, 2026.08.06-EDUFY-BUILD P1.4.
         // P2.2 замыкает actor_id → users, school_id → org_schools (ON DELETE SET NULL).
         DB::statement(<<<'SQL'
@@ -50,6 +51,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         DB::statement('DROP TABLE IF EXISTS audit_log CASCADE');
     }
 };

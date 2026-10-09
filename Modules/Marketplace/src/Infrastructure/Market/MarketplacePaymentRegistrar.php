@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 final readonly class MarketplacePaymentRegistrar
 {
-    public function __construct(private RegisterPayment $payments) {}
+    public function __construct(private RegisterPayment|false|null $payments = null) {}
 
     public function registerPending(
         string $buyerId,
@@ -18,9 +18,10 @@ final readonly class MarketplacePaymentRegistrar
         string $currency,
         ?string $externalId = null,
     ): string {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.market.marketplacepaymentregistrar.registerPending');
         $externalId ??= (string) Str::uuid7();
 
-        return $this->payments->executeForBuyer(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->payments, \Billing\Application\Payments\RegisterPayment::class)->executeForBuyer(
             buyerId: $buyerId,
             customerType: (new User)->getMorphClass(),
             amount: $amount,

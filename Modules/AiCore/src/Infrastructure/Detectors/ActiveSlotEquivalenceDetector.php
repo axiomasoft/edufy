@@ -12,7 +12,7 @@ use Platform\Domain\Models\ModelSnapshot;
  */
 final readonly class ActiveSlotEquivalenceDetector
 {
-    public function __construct(private DuplicateActiveSubjectDetector $duplicateActiveSubject) {}
+    public function __construct(private DuplicateActiveSubjectDetector|false|null $duplicateActiveSubject = null) {}
 
     /**
      * Confirmable agents must bind active runs to a subject slot.
@@ -21,6 +21,7 @@ final readonly class ActiveSlotEquivalenceDetector
      */
     public function taskIdsWithoutSubjectSlot(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot');
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->whereIn('status', AiTaskDetectorSupport::ACTIVE_STATUSES)
             ->whereNotIn('agent_code', AiTaskDetectorSupport::PRESCREEN_AGENT_CODES)
@@ -37,6 +38,7 @@ final readonly class ActiveSlotEquivalenceDetector
      */
     public function prescreenTaskIdsHoldingSlot(): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot');
         return ModelSnapshot::stringList(DB::table('ai_tasks')
             ->whereIn('agent_code', AiTaskDetectorSupport::PRESCREEN_AGENT_CODES)
             ->whereIn('status', AiTaskDetectorSupport::ACTIVE_STATUSES)
@@ -49,6 +51,6 @@ final readonly class ActiveSlotEquivalenceDetector
     /** @return list<string> */
     public function duplicateActiveSubjectTaskIds(): array
     {
-        return $this->duplicateActiveSubject->taskIds();
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->duplicateActiveSubject, \AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector::class)->taskIds();
     }
 }

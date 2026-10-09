@@ -1,0 +1,929 @@
+[
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_081200_create_ai_task_slots_table.php",
+    "baseline_sha256": "be970963888db0881fdf1d5af390bd9cdbe7845c3116d1b28ce24579632e5942",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080000_create_ai_agents_table.php",
+    "baseline_sha256": "36521644eed02ba522fd43fc03a56ef4d8b66f791622401079bdc0577117511c",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_081100_add_student_id_to_ai_task_payloads_table.php",
+    "baseline_sha256": "1043792b384ddf3724e2c715a52592c6b792d0b19d73a7201b8632ccefeed94f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_27_090005_create_ai_privacy_review_resolutions.php",
+    "baseline_sha256": "d531f0cd7f5ceeb70098b19e3123dcde6798b5b54bb1f1b5deb497e505e6c670",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_081000_create_idt_knowledge_map_table.php",
+    "baseline_sha256": "44f40c0459b1efe18f087607ae07bd845e8612429b2bec58b89b99201752a096",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php",
+    "baseline_sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_22_080010_add_disclosure_to_ai_sessions_table.php",
+    "baseline_sha256": "963cb25c5bba5686931920f5bdca791a253d817b94f355e234f18b8f90dd6e2b",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php",
+    "baseline_sha256": "8f354385c8318364990e4ea2d42510dc8aac18b832b580626770e85faf68218f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080400_create_ai_recommendations_table.php",
+    "baseline_sha256": "7a4a6716f341a0f98614ca3f74c51eafdc78f1ced9e97b9c587950f9d8c95923",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080200_create_ai_task_payloads_table.php",
+    "baseline_sha256": "2e51cbe5db747ce6ad42b2fb03c426765602b43edbdd064099e235b9677240e1",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080500_create_tch_reports_table.php",
+    "baseline_sha256": "f68e0dca8ac1b4d677fb0992279a9b526ca03ef96351560bc9ab31fb349c2930",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_22_120030_create_ai_primary_collections_table.php",
+    "baseline_sha256": "f1604b9cd06b5ac098f7b20a0e78732b238266349d3fd63923602a416a74c883",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080300_create_ai_lesson_summaries_table.php",
+    "baseline_sha256": "adf5029dd0c6f4a114a5f3754fba9b841e027b048f475039a28f872628b74a33",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_27_160010_remove_reverse_credit_entry_from_ai_tasks.php",
+    "baseline_sha256": "1fc738be39d75aff41f782328005cbbaaef9c23b45b7da9f3ad718159c311505",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_22_120010_create_ai_cross_border_recipients_table.php",
+    "baseline_sha256": "e766f991cdb7f25a384462e1d6d2d2b4e0f2e7f035526deaff3eae73887bc8d0",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080100_create_ai_tasks_table.php",
+    "baseline_sha256": "3d287f297c7876cd8c930562661ace5918ace7e69df239af5ca5c80f3dbd298f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_19_100080_add_kb_topic_id_to_idt_knowledge_map.php",
+    "baseline_sha256": "e67bc6dca2874bb56d593d0cc299e465c18544694cd7b0791605067cf0134c7a",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_22_120020_create_ai_cross_border_notifications_table.php",
+    "baseline_sha256": "72bd28d13367c9fddef31de3fc71c0bb42c90df533c5c9883a86cb0f3255ddc1",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
+    "baseline_sha256": "58c01691534703100e984b7e4f89dd40f7c2c06c4d1655e7e4df17e091b8c9f9",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_27_090010_add_personal_artifact_review_state.php",
+    "baseline_sha256": "cbce914cfbc15b26a7db85ba10f529d97770e5be1867ce09dcc107f6f107531e",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_090700_add_credit_fks_to_ai_tasks_table.php",
+    "baseline_sha256": "1378a31db15b8e78b9b1f53b95c81264e9f788c19542f23897584db326b3a12e",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php",
+    "baseline_sha256": "0c0d5363ef31151da1c10b4eafbbf25c30ab817220afd751f6a4c97a9135d4ed",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/AiCore/database/migrations/2026_09_18_080600_create_ai_crisis_events_table.php",
+    "baseline_sha256": "eed1b1cece67d8d90ceb3d1c614dde059a1304a8fdc979a3602e7d8c5b6a380f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "ai.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100180_create_vid_assets_table.php",
+    "baseline_sha256": "42a9a67e0382eada97bfdf9ba0d393831ae3c7d0b0612a9364de3d208c68a71e",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100060_add_rightsholder_fields_to_kb_sources.php",
+    "baseline_sha256": "ec29b85510d505b1eda05fb44aa735985d4629da7e8d23d0d649aea65d986a92",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_add_publication_check_to_cnt_modules.php",
+    "baseline_sha256": "bedaf5a7132c229cfa42c4c36a63a71b614538fc943a6b5e392091fa88f24a87",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100000_create_kb_sources_table.php",
+    "baseline_sha256": "023185995c30424cf4ac022398b19e7571f6b3b03aa206f46a0cd01fb4f03fb3",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100160_create_vid_scenes_table.php",
+    "baseline_sha256": "aaaa218a2be764abc6b74c7338dbd40aec0d3c5fe948e6c7f0d4c711987280fb",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100010_create_kb_topics_table.php",
+    "baseline_sha256": "66639f66c859ab2177970c78650816d8cfdbb3c5de7a65c75ce5d3670bf10559",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100150_create_vid_storyboards_table.php",
+    "baseline_sha256": "a14f73056f0d4ef044457446c2c723f805aad9a8122e6f52effde6df83833002",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100200_create_cnt_qa_reviews_table.php",
+    "baseline_sha256": "55c5594d673c9b4c06aa388461afd0368056b83057b2d9901ffc30d748c81c26",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100230_add_age_rating_to_cnt_modules.php",
+    "baseline_sha256": "52e6ff808579feef044642e8d12ba90bb5a1fa1b71933e5077c925286d8d9bcd",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100240_add_production_manifest_to_cnt_modules.php",
+    "baseline_sha256": "9c01a0a466786672f3ba72e3d475397bd1571e7f1475919cf556f7d5add2c1e6",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100140_create_cnt_scripts_table.php",
+    "baseline_sha256": "09cacc5cf57a14e31f35786f0f462105016183efdb5c36be0a67fca329d642a6",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100040_seed_kb_settings.php",
+    "baseline_sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100170_create_vid_generation_jobs_table.php",
+    "baseline_sha256": "81cbf4d64131b82d75c91cf9036475503a9b86d89b2ecc6a36f294dc8b6811fa",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100020_create_kb_entries_table.php",
+    "baseline_sha256": "5cf5492d57f8a91b666f0f8170efb640490d33013d9f03f5cf109bd07f209b48",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100130_create_cnt_modules_table.php",
+    "baseline_sha256": "6bdfc3dbc6998ee35c852c9a9aef277abc4b138672a72c3d778101b79d5300c6",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100030_create_kb_pretraining_completions_table.php",
+    "baseline_sha256": "ddb9ccfa6f9b1265e86a4e6fdcface419688a0d2aae932293a0a0f0c51edf95a",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100220_seed_content_settings.php",
+    "baseline_sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100210_add_video_ref_fk_to_kb_pretraining_completions.php",
+    "baseline_sha256": "bf9472b83a17127d60dea33f0081d72c29082c1b8f008dcb90df1a5ce3674bee",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100120_create_cnt_courses_table.php",
+    "baseline_sha256": "ddca9ccd0d7706a0da4753388cdbeeab117775d3c6b93148a491dab0bf3e7de8",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100260_seed_content_retention_setting.php",
+    "baseline_sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100250_seed_cross_border_setting.php",
+    "baseline_sha256": "4fa3ed3e4e3d26eb4518e346564e725af0f97822a925b95414f6542c9c274c17",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100050_allow_kb_region_scope.php",
+    "baseline_sha256": "1d39a1772a06a1c068df147424cc48dc5c4c168bf55a04e1d8a759418910cc04",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100100_create_cnt_style_profiles_table.php",
+    "baseline_sha256": "56bc48c47aecdbdc778653ca83b0147a50ff2199cd994f67483c7e541e771a78",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100110_create_cnt_templates_table.php",
+    "baseline_sha256": "8f371af76ec34a8134b1c3faeab763b541abf8866e5ce7bc75c1f3ccf0feaf8c",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100070_add_moderation_check_to_kb_entries.php",
+    "baseline_sha256": "4cd744726be41d606fb18f8b2812d5a996f280b599d49bba64b4052ca1676c1f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/ContentStudio/database/migrations/2026_09_19_100190_add_output_asset_fk_to_vid_generation_jobs.php",
+    "baseline_sha256": "8b5b98f6f5692e23ea4866f7a300baa83bd5c5486ec06d86275bffa7a3762b0c",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "content.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090500_create_bil_balance_checkpoints_table.php",
+    "baseline_sha256": "98beb691f9d543d5804647a16d603c1d42a11f42f44122c36464adfa14806336",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_19_120000_add_seq_to_bil_credit_entries.php",
+    "baseline_sha256": "7967f46ef12df31fb477b0e500e24025860b9aaa6c231e1f8a84b2b1546f2bc4",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090200_create_bil_invoices_table.php",
+    "baseline_sha256": "f701a42499c0555d69d79473906b83f74523e7dfea90acb1d150764666a8766e",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090300_create_bil_payments_table.php",
+    "baseline_sha256": "4da4c765d16b05fde5f077d1b3813bbe19e8d2eef7b8aecbf743a8c345737ade",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090600_create_bil_payment_webhooks_table.php",
+    "baseline_sha256": "90c33bd6e6e0c2e35e198b0ec819cd3f0a2cc9235e2c1d484edb77bd3023b2e4",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090100_create_bil_credit_entries_table.php",
+    "baseline_sha256": "01a848c6b0cf0fd8d0cce11760b88c06f8ebe81549286e2d678f8c30c8cfbf66",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090400_create_bil_entitlements_table.php",
+    "baseline_sha256": "b2bc3f25543443e8b7a45509564507d4606542831f7ee9219b8f69069e740472",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_090000_create_bil_credit_accounts_table.php",
+    "baseline_sha256": "bb6a0a7af197a298ab61650c3bf764b96c054b745114154d6bdc0bdc15a28c08",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_19_180000_add_webhook_retry_fields.php",
+    "baseline_sha256": "7aea63c715e9b08a0da1c76b4cba60dae3a8c0a790a16f2daf901e498cb53621",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Billing/database/migrations/2026_09_18_100000_add_append_only_trigger_to_bil_credit_entries.php",
+    "baseline_sha256": "36a325b77a46ba1bf8f6cf4f49040f7b03bb0cda6989eaa0804d75107572cc75",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150100_create_mkt_commission_schedule_table.php",
+    "baseline_sha256": "dfd56137339c5b24181851efe6e2a84367d357020bfa543a351fbdaa33952cfa",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150120_add_operator_disclosure_to_mkt_listings.php",
+    "baseline_sha256": "ed0839d529621bb1f77af4edb8885b6fc4735b41da700762f1ddb12648512f67",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150010_create_mkt_author_profiles_table.php",
+    "baseline_sha256": "4f2fce1c4f1c7ea8bc78ad2b0f8e306f7480d80ec52d370fcf74a10adb928bc8",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150110_add_tax_status_to_mkt_author_profiles.php",
+    "baseline_sha256": "4f91cfae67d634cc224154c9bdf86592779be051944395bfeebabd738e57cb8d",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150050_create_mkt_live_sessions_table.php",
+    "baseline_sha256": "67f7b1192eead9d9dcf92fd033fe6fe851087c11f1b286c830c7b353265be2b7",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_160020_seed_marketplace_privacy_settings.php",
+    "baseline_sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150040_create_mkt_purchases_table.php",
+    "baseline_sha256": "789bd90684de26385e45d9ddeeaa277fb2bf102cf8db115c9ee3194c03537eac",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php",
+    "baseline_sha256": "0e61a91f441a0ce94b5aa950a748053ec99ee8062b1fc1d6a98a3f5b0fd125b1",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150030_create_mkt_submissions_table.php",
+    "baseline_sha256": "bf42547723db3e9bfda1d7d65934110ec4761b55f0ad578eca666c3f5fc04013",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150090_create_mkt_partner_agreements_table.php",
+    "baseline_sha256": "b838c662ce2287fab9fd28c64a8659c468610b779d5d942a32aef13a49d084d1",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_160010_create_mkt_recording_destructions_table.php",
+    "baseline_sha256": "f58b392c5430c427c6751f0cc8f433e45b792d835b7879d723646d6f4bc09835",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150130_seed_marketplace_settings.php",
+    "baseline_sha256": "70565a539cfabce03f9db7662e71522fe5c8faedc9f8565057dc6ed1b08c81c1",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150020_create_mkt_listings_table.php",
+    "baseline_sha256": "3ef86774faf144b55665eb99c296babb1e0355b7ab91e803c2521a1e4a64089f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150060_create_mkt_author_ledger_table.php",
+    "baseline_sha256": "9e917a947b15eda2aefbb46947636f60e52a2baad1066d075ab76c5f0cad3511",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_150140_add_append_only_trigger_to_mkt_author_ledger.php",
+    "baseline_sha256": "7b48e4eb33ac074c91dfa06f47c5df0edc0549bf09f13430c03d3d3c31557489",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Marketplace/database/migrations/2026_09_21_160030_seed_marketplace_retention_settings.php",
+    "baseline_sha256": "87b3f5cc528fcc0bd26aa54a8d5efaaadb6d32488e7f399883e1538e452d9ced",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "commerce.migrations.execute"
+  },
+  {
+    "path": "Modules/Moderation/database/migrations/2026_09_18_100040_create_mod_held_content_table.php",
+    "baseline_sha256": "89b77674964d7361c9c71d5443449ed2ccd67e2d35bd0d659909fa85f775fed6",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "moderation.migrations.execute"
+  },
+  {
+    "path": "Modules/Moderation/database/migrations/2026_09_21_150080_register_marketplace_enum_deltas.php",
+    "baseline_sha256": "f3530c16b08d93aca9e30a58f28116bfaf8d4c0270749e1e3cb82a32d71246db",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "moderation.migrations.execute"
+  },
+  {
+    "path": "Modules/Moderation/database/migrations/2026_09_18_100030_create_mod_appeals_table.php",
+    "baseline_sha256": "24825e72a79a08bff642d3d7c2bccfecb72faaa45954213a67674881647b1e40",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "moderation.migrations.execute"
+  },
+  {
+    "path": "Modules/Moderation/database/migrations/2026_09_18_100000_create_mod_reportable_types_table.php",
+    "baseline_sha256": "7017e51d03494d7113772512e3d1d12a62eb918a8d94d8aa361824b4fe9f6a96",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "moderation.migrations.execute"
+  },
+  {
+    "path": "Modules/Moderation/database/migrations/2026_09_18_100010_create_mod_reports_table.php",
+    "baseline_sha256": "48438e93a5765b646ce9e49e1691370413640c0a75999efee6b22704b6cdee37",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "moderation.migrations.execute"
+  },
+  {
+    "path": "Modules/Moderation/database/migrations/2026_09_18_100020_create_mod_sanctions_table.php",
+    "baseline_sha256": "e01faaa25523257182922efb999cf2dc818d640d67121a3e17c0d6a14ecc305f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "moderation.migrations.execute"
+  },
+  {
+    "path": "Modules/Social/database/migrations/2026_09_18_100220_create_soc_poll_votes_table.php",
+    "baseline_sha256": "322fa262362a680648ad64deecc65e33793f4fd9270c6dba1fbc1fb68f00cc1e",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Social/database/migrations/2026_09_27_090000_create_privacy_review_resolutions.php",
+    "baseline_sha256": "204beb6f5ef45b8e468f772cc8aaf64a79d41314d4150d0d0bace2c2f4dac764",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Social/database/migrations/2026_09_27_160000_create_soc_post_promotions_table.php",
+    "baseline_sha256": "22de61fdfbbe90631b1602c42c060c54ece3feb5babfea4163e397ac5c8a3886",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Social/database/migrations/2026_09_18_100200_create_soc_post_meta_table.php",
+    "baseline_sha256": "91bf870d01f1f73d7a576fb35f6da3984d655c7aa3148bf6edf2231253f8b38d",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Social/database/migrations/2026_09_18_100210_create_soc_polls_table.php",
+    "baseline_sha256": "4201d3a10b2c16ef2bb15786344bb6dded49c30498a55858f37bf49860f8146a",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Social/database/migrations/2026_09_27_180000_create_soc_class_surfaces_table.php",
+    "baseline_sha256": "3c31e77289e7c0eb03e52b5dfb8d3fee7882287ff0ecb42d8b2ce2452d4ba1e7",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Messenger/database/migrations/2026_09_18_100110_create_msg_channel_meta_table.php",
+    "baseline_sha256": "30599af4791f0214b881b0446b317f6df61eb677fa54d0e27804583fd5045e72",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Messenger/database/migrations/2026_09_18_100120_create_msg_moderation_records_table.php",
+    "baseline_sha256": "195b752555e6e12fbee6d457a6bebb9d75a55868f4836673d397a7f3d1eca355",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Messenger/database/migrations/2026_09_18_100140_create_msg_bridge_events_table.php",
+    "baseline_sha256": "a6e646b7a8243daf048ecb8628eca1d85be16f6112087ddee0e49594708a7d2b",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Messenger/database/migrations/2026_09_18_100100_create_msg_policies_table.php",
+    "baseline_sha256": "49572123f307b97e3ec95edba0fa8cb280c9837b05c278e93c1d42453ae7ef9d",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Messenger/database/migrations/2026_09_18_100130_create_msg_held_messages_table.php",
+    "baseline_sha256": "ee7348bb2d15d3943e00bd06f59185afb0ccb7856e9fbb4a0c36c98f63222363",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "community.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_14_120000_create_erasure_requests_table.php",
+    "baseline_sha256": "1d798dd5d40437f239751bf6e123b307a561bb1ec85c7fc5d898722affd23225",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
+    "baseline_sha256": "1949b0a21b66d098662fb1f92f95fabaf3a96b8f46d8acf855d5182e8c6b632b",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
+    "baseline_sha256": "15ba4946a676c63a718e214188bc83b89c9ae17af0c94cbae4b4d72a8d46f7a3",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_14_052000_create_retention_partition_steps.php",
+    "baseline_sha256": "0f0d8b8e4dd0a33356c5018175d149097b2c11ee445e28fd164df92e8c8a1036",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_13_020130_add_identity_and_school_foreign_keys.php",
+    "baseline_sha256": "7b85fa5357753b0099d9c7e0bb9461e254d4cc847b35481fb502aff23c61025f",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_14_051000_extend_settings_value_contracts.php",
+    "baseline_sha256": "775eb24058cf40ae8ce61561ed3e7252f6070216c2d80c14679a6477105f77e6",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_19_130180_register_region_resolution_level.php",
+    "baseline_sha256": "c73549e13ba619aa78aa4dc881f921db2ce49d4cbc8a531e4fa49b084518a3ea",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_12_010020_create_set_values_table.php",
+    "baseline_sha256": "d50679369b6492a07547dd8f3139aa6d956f5d097c323cf46991a1cf3de3d94e",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_12_010010_create_set_definitions_table.php",
+    "baseline_sha256": "e74132888dac604196a5e8c92cfafa0c786844c53e1946306475811735284f4d",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
+    "baseline_sha256": "8a28a234b6d8fe402152428cc7e7c8847cc0184b3762065336c35a151d1214b9",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  },
+  {
+    "path": "Modules/Platform/database/migrations/2026_09_12_010000_create_set_scope_levels_table.php",
+    "baseline_sha256": "0ad8d925dd0c37f01b217a5e75cb2acbd598ccfa8430d53827e784efc938b05b",
+    "bodies": [
+      "up",
+      "down"
+    ],
+    "capability": "platform.migrations.execute"
+  }
+]

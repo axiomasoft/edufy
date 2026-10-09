@@ -1,0 +1,3565 @@
+{
+    "Modules/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php": {
+        "baseline_sha256": "61726ef595318c86651a0ef3da079561862e19a1258b50cc9e49771f9b0f5fca",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Persistence\\KnowledgeMapStoreRepository",
+                "method": "upsert",
+                "capability": "ai.infrastructure.persistence.knowledgemapstorerepository.upsert",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentHistory"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Infrastructure/Persistence/AiTaskWriteGuard.php": {
+        "baseline_sha256": "b74cebd26adcb5b80196db1b4b1a8449c2acc3837b487fdc8f2ac259d80ef710",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Persistence\\AiTaskWriteGuard",
+                "method": "assertAllowed",
+                "capability": "ai.infrastructure.persistence.aitaskwriteguard.assertAllowed",
+                "foreign_targets": [
+                    "Platform\\Infrastructure\\StateMachine\\NamedStateMachine"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/AiCore/src/Infrastructure/Entitlement/DefaultEntitlementResolver.php": {
+        "baseline_sha256": "3d52736aa4d738b965450fd4f515680d199337116e5cd7990337f5515af30e9c",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Entitlement\\DefaultEntitlementResolver",
+                "method": "isAgentEnabled",
+                "capability": "ai.infrastructure.entitlement.defaultentitlementresolver.isAgentEnabled",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Interactive/ConsentCeilingRelay.php": {
+        "baseline_sha256": "e8a05ebe574d97d8db7144d44e9ec065fcd6358a3a4e48554715a9462f4883e1",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Interactive\\ConsentCeilingRelay",
+                "method": "grant",
+                "capability": "ai.infrastructure.interactive.consentceilingrelay.grant",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            },
+            {
+                "class": "AiCore\\Infrastructure\\Interactive\\ConsentCeilingRelay",
+                "method": "revoke",
+                "capability": "ai.infrastructure.interactive.consentceilingrelay.revoke",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            },
+            {
+                "class": "AiCore\\Infrastructure\\Interactive\\ConsentCeilingRelay",
+                "method": "current",
+                "capability": "ai.infrastructure.interactive.consentceilingrelay.current",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            },
+            {
+                "class": "AiCore\\Infrastructure\\Interactive\\ConsentCeilingRelay",
+                "method": "currentScoped",
+                "capability": "ai.infrastructure.interactive.consentceilingrelay.currentScoped",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            },
+            {
+                "class": "AiCore\\Infrastructure\\Interactive\\ConsentCeilingRelay",
+                "method": "isGranted",
+                "capability": "ai.infrastructure.interactive.consentceilingrelay.isGranted",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            }
+        ],
+        "edit_count": 11
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/CrisisRetentionPolicy.php": {
+        "baseline_sha256": "7f7e45d6452b08be9519843eefadfef54922c0d8f2b376de263471c733ab1f86",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\CrisisRetentionPolicy",
+                "method": "purge",
+                "capability": "ai.infrastructure.lifecycle.crisisretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/KnowledgeMapRetentionPolicy.php": {
+        "baseline_sha256": "979ade7d38742930d6ec7508845f36fe356ff8b12a346ee5cfab9dfb29e9a7c7",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\KnowledgeMapRetentionPolicy",
+                "method": "purge",
+                "capability": "ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/DerivedArtifactsRetentionPolicy.php": {
+        "baseline_sha256": "a12d5bccb8d433bfe7ad263570fb28cce08f949ed097bb13dfc4f8f4902cb43c",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\DerivedArtifactsRetentionPolicy",
+                "method": "purge",
+                "capability": "ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/ConsentRevocationHandler.php": {
+        "baseline_sha256": "92428727238a2871178bdea888334277d95df31fcdc7bd7a72c4493e1063994d",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\ConsentRevocationHandler",
+                "method": "assertProfileUpdatesAllowed",
+                "capability": "ai.infrastructure.lifecycle.consentrevocationhandler.assertProfileUpdatesAllowed",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentScope",
+                    "Platform\\Contracts\\ErasureReviewSource",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/AiSessionRetentionPolicy.php": {
+        "baseline_sha256": "335559913a4caee40ff7ccf87ea6bcc0f090b9ddd4013efe78c63503436fb7e4",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\AiSessionRetentionPolicy",
+                "method": "purge",
+                "capability": "ai.infrastructure.lifecycle.aisessionretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\DataLifecycleRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/AiTaskPayloadRetentionPolicy.php": {
+        "baseline_sha256": "23a6d9bc029c3564a8e4f421706f192b1951b21ba3ab9b84b62bd6f6e6b6403b",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\AiTaskPayloadRetentionPolicy",
+                "method": "purge",
+                "capability": "ai.infrastructure.lifecycle.aitaskpayloadretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays",
+                    "Platform\\Contracts\\PartitionRetentionPort"
+                ]
+            }
+        ],
+        "edit_count": 6
+    },
+    "Modules/AiCore/src/Infrastructure/Lifecycle/AiVlmResultRetentionPolicy.php": {
+        "baseline_sha256": "766d72d956078482ef799ae1b4f5d1ab2004dcda4e3c18923f6d4055bb3e7e63",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Lifecycle\\AiVlmResultRetentionPolicy",
+                "method": "purge",
+                "capability": "ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Detectors/AtomicHomeworkMarkDetector.php": {
+        "baseline_sha256": "4344598e30ec1c5f872b0ff1ba12274f43e9d4e0c4e0ce7956ba3ac25a8775fd",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Detectors/ActiveSlotEquivalenceDetector.php": {
+        "baseline_sha256": "a885a03b84ec6650a883815f351d9b6847d5e88fb059dd17c2332ddf0ed50fed",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Infrastructure/Detectors/UnconfirmedDomainAttestationDetector.php": {
+        "baseline_sha256": "4615c025798e1a12bdfb4e2cce2136ed11bbd336b366a625651b24c68fc05cb7",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Metering/TaskFieldsMetering.php": {
+        "baseline_sha256": "87d46b23f6ec409a3c89567ec89b0a7efa1e06771b14aa9443c3f1331e7a731d",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Infrastructure/Llm/LlmDriverManager.php": {
+        "baseline_sha256": "a08753cde9b71c8b589ccf7a8205ea4ba210ab8420cd1a60af757ea7db3dc06d",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Infrastructure/Crisis/CrisisAuditReader.php": {
+        "baseline_sha256": "b28aa06eea4f1ac0ae3b099aec4c119cdfbbc0ad5b58028cc058fa2b9afa0245",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Crisis\\CrisisAuditReader",
+                "method": "readEvent",
+                "capability": "ai.infrastructure.crisis.crisisauditreader.readEvent",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            },
+            {
+                "class": "AiCore\\Infrastructure\\Crisis\\CrisisAuditReader",
+                "method": "readFragment",
+                "capability": "ai.infrastructure.crisis.crisisauditreader.readFragment",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Infrastructure/Crisis/CrisisSlaMetrics.php": {
+        "baseline_sha256": "d4d3a179e68fda01ba7823e4f126359f41218e0f55befc0df28969ed288448fa",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Crisis\\CrisisSlaMetrics",
+                "method": "slaMinutes",
+                "capability": "ai.infrastructure.crisis.crisisslametrics.slaMinutes",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Infrastructure/Crisis/CrisisReporterImpl.php": {
+        "baseline_sha256": "6c0857c23fd3709f148cc977e904494012f507573c0d46d2f6910766be34a6d7",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Crisis\\CrisisReporterImpl",
+                "method": "report",
+                "capability": "ai.infrastructure.crisis.crisisreporterimpl.report",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/AiCore/src/Infrastructure/Agents/CrisisAgent.php": {
+        "baseline_sha256": "f15d834f49c2c4aecd2503e5a8f2c3ffd977ad02c7ab35096fee98a922a76477",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Infrastructure/Billing/EloquentSlotReservationRepository.php": {
+        "baseline_sha256": "c4d2f688f594413eb97e407945335ad76915a22782d704d5720453c36ca1851f",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Billing\\EloquentSlotReservationRepository",
+                "method": "expiredWithoutEscalation",
+                "capability": "ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation",
+                "foreign_targets": [
+                    "Billing\\Contracts\\SlotReservation"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/AiCore/src/Infrastructure/Billing/EloquentAgentDefaultStateReader.php": {
+        "baseline_sha256": "e8f0db4eb0ead05a7bb8399638bd6af046bfa9248ffe38323bf28fc7590723f9",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Billing\\EloquentAgentDefaultStateReader",
+                "method": "find",
+                "capability": "ai.infrastructure.billing.eloquentagentdefaultstatereader.find",
+                "foreign_targets": [
+                    "Billing\\Contracts\\AgentDefaultState"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/AiCore/src/Infrastructure/Billing/UnpricedCreditGate.php": {
+        "baseline_sha256": "bda7c94e6e20b814a63ed90354fde65da73a9808ac0d3a403297a9e28a363c27",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Billing\\UnpricedCreditGate",
+                "method": "reserve",
+                "capability": "ai.infrastructure.billing.unpricedcreditgate.reserve",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            },
+            {
+                "class": "AiCore\\Infrastructure\\Billing\\UnpricedCreditGate",
+                "method": "release",
+                "capability": "ai.infrastructure.billing.unpricedcreditgate.release",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Infrastructure/Registry/AgentDefinitions.php": {
+        "baseline_sha256": "29ab7a864c3754aac63bbf69e65210c97086af31eb75107f7ded8ce767d01942",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Infrastructure/Run/AgentRunCancellationImpl.php": {
+        "baseline_sha256": "b9427b7cccb7292bd3db0cab03bf0f8b64bf14a8da994b83462b567b3c1ebe0a",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Infrastructure/Erasure/AiErasureHandler.php": {
+        "baseline_sha256": "2743ea09c866ab946ea8226258c9e1e27932e90999b1792e6e4c5ab1fb63da8e",
+        "methods": [
+            {
+                "class": "AiCore\\Infrastructure\\Erasure\\AiErasureHandler",
+                "method": "erase",
+                "capability": "ai.infrastructure.erasure.aierasurehandler.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ErasureReviewSource",
+                    "Platform\\Contracts\\DataLifecycleRegistry"
+                ]
+            }
+        ],
+        "edit_count": 4
+    },
+    "Modules/AiCore/src/Infrastructure/Voice/VoiceDriverManager.php": {
+        "baseline_sha256": "928042b8d8f44e9bf7fd0c8d34a04ac071da9b1e359daf0b4493c44dcdb52b73",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Interactive/StartSession.php": {
+        "baseline_sha256": "ad7d1538488f57144881b2c1a45c2de2755a214d306ef1e7a98f237355b75132",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\StartSession",
+                "method": "execute",
+                "capability": "ai.application.interactive.startsession.execute",
+                "foreign_targets": [
+                    "Identity\\Contracts\\SchoolMembershipReader",
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\StartSession",
+                "method": "createFromTransition",
+                "capability": "ai.application.interactive.startsession.createFromTransition",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 20
+    },
+    "Modules/AiCore/src/Application/Interactive/Media/UpgradeMode.php": {
+        "baseline_sha256": "32a011d148fe26891e06fe6b04a17820bf4cd033153e5ed6f82b4318f91cb90a",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\Media\\UpgradeMode",
+                "method": "restore",
+                "capability": "ai.application.interactive.media.upgrademode.restore",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/AiCore/src/Application/Interactive/Media/ResolveStartMode.php": {
+        "baseline_sha256": "314ba5db803c09adc8288b8c501971e72d5abbcf5d878254661fe006f579f130",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\Media\\ResolveStartMode",
+                "method": "requestedVariant",
+                "capability": "ai.application.interactive.media.resolvestartmode.requestedVariant",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 9
+    },
+    "Modules/AiCore/src/Application/Interactive/Media/DegradeMode.php": {
+        "baseline_sha256": "8f840276cf276c40edafe81850eceda239f638e0a4a91b5880f4e1c20d1d23a3",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\Media\\DegradeMode",
+                "method": "forNetwork",
+                "capability": "ai.application.interactive.media.degrademode.forNetwork",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Interactive/ReadCrisisEvent.php": {
+        "baseline_sha256": "8e8bc4add9e97a65255aa74a4a2493baac381b3e98d798541cc87484bbe168e2",
+        "methods": [],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Application/Interactive/Consent/ResolveConsentCeiling.php": {
+        "baseline_sha256": "a1d9c8e398c82378669abbf1acc0cd01941d4de348b35c63b7f6e0cc0a8240f1",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\Consent\\ResolveConsentCeiling",
+                "method": "maximum",
+                "capability": "ai.application.interactive.consent.resolveconsentceiling.maximum",
+                "foreign_targets": [
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\Consent\\ResolveConsentCeiling",
+                "method": "platform",
+                "capability": "ai.application.interactive.consent.resolveconsentceiling.platform",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentRecord",
+                    "Identity\\Contracts\\ConsentScope",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            }
+        ],
+        "edit_count": 6
+    },
+    "Modules/AiCore/src/Application/Interactive/Consent/InteractiveConsentGate.php": {
+        "baseline_sha256": "cc5d614ae29c8ee0f80910ab1b4bde27d4c5c34f9ae505b556c240845e2ca55f",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\Consent\\InteractiveConsentGate",
+                "method": "assertBaseConsent",
+                "capability": "ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentScope",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\Consent\\InteractiveConsentGate",
+                "method": "enforceActive",
+                "capability": "ai.application.interactive.consent.interactiveconsentgate.enforceActive",
+                "foreign_targets": [
+                    "Identity\\Contracts\\SchoolMembershipReader"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\Consent\\InteractiveConsentGate",
+                "method": "degradeToCeiling",
+                "capability": "ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 13
+    },
+    "Modules/AiCore/src/Application/Interactive/RecordVlmResult.php": {
+        "baseline_sha256": "a442de4c3edf5357093da12085c980e64efb8495d9cad070734e45b36e115f74",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Interactive/Context/BuildSessionContext.php": {
+        "baseline_sha256": "108c85b1c4b9ccf6cbfa13ae28ce2db01e06fcdda96ce53a1cab4d428698a890",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/AiCore/src/Application/Interactive/Safety/OutputSafetyFilter.php": {
+        "baseline_sha256": "e55438e9b4cadef7f660f95b0caf30423069a64eeb3af09f80c5b63de163d155",
+        "methods": [],
+        "edit_count": 6
+    },
+    "Modules/AiCore/src/Application/Interactive/Safety/CrisisFork.php": {
+        "baseline_sha256": "fbaf27fcce61004f8f578f570d2946662b653be4f436bb0326ec1b5c5861d32b",
+        "methods": [],
+        "edit_count": 8
+    },
+    "Modules/AiCore/src/Application/Interactive/AbortSession.php": {
+        "baseline_sha256": "2ac15540b56f684707a02be7cc72756bd8bc4078a871e9725b376deb0d380458",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\AbortSession",
+                "method": "execute",
+                "capability": "ai.application.interactive.abortsession.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\AbortSession",
+                "method": "transitionAction",
+                "capability": "ai.application.interactive.abortsession.transitionAction",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/AiCore/src/Application/Interactive/CloseSession.php": {
+        "baseline_sha256": "3380b875541c75aacdeff5e10e13b9b58a61597c85a7dc626346c16482cbeb78",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Interactive\\CloseSession",
+                "method": "execute",
+                "capability": "ai.application.interactive.closesession.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\CloseSession",
+                "method": "transitionAction",
+                "capability": "ai.application.interactive.closesession.transitionAction",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Interactive\\CloseSession",
+                "method": "recordGuardHit",
+                "capability": "ai.application.interactive.closesession.recordGuardHit",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 27
+    },
+    "Modules/AiCore/src/Application/Lifecycle/InteractiveErasureHandler.php": {
+        "baseline_sha256": "8bb0b14957aa85de534ee643d906905641edd3af567c40ba77e950751dc71154",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Lifecycle\\InteractiveErasureHandler",
+                "method": "erase",
+                "capability": "ai.application.lifecycle.interactiveerasurehandler.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\DataLifecycleRegistry"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Compliance/InteractiveAdapterDescriptor.php": {
+        "baseline_sha256": "cee2e891b5420e80f998cea7840a45756dd9a407338f23d7d13be6152e9f5782",
+        "methods": [],
+        "edit_count": 1
+    },
+    "Modules/AiCore/src/Application/Compliance/DispatchInteractiveTransfer.php": {
+        "baseline_sha256": "224070a930346a13140bf8c1dbc349038b1014766c82ad4d2700ffa58219ac83",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/AiCore/src/Application/Compliance/RecordRknNotification.php": {
+        "baseline_sha256": "167ce721a4a0d4095cbfcb52205b6cc73d9f44034b95cf3cbe8723075fa72a4f",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Compliance/CrossBorderInteractiveGate.php": {
+        "baseline_sha256": "5cc48b00dce19daba3484720992cf396ddad809e7ebdb35cb81614ec057bae09",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Compliance\\CrossBorderInteractiveGate",
+                "method": "authorize",
+                "capability": "ai.application.compliance.crossborderinteractivegate.authorize",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Compliance\\CrossBorderInteractiveGate",
+                "method": "representativeConsented",
+                "capability": "ai.application.compliance.crossborderinteractivegate.representativeConsented",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentScope",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/AiCore/src/Application/Compliance/CrossBorderDecision.php": {
+        "baseline_sha256": "5606abaeff8e810fe449cf1d31c69af54f5c33d1901ba85ba33f07c4c9507791",
+        "methods": [],
+        "edit_count": 1
+    },
+    "Modules/AiCore/src/Application/Profile/UpdateKnowledgeMap.php": {
+        "baseline_sha256": "e81652a23c9d56ceb05ba08e9e96ec47ac18826d84dc0e9029f266177e6bf129",
+        "methods": [],
+        "edit_count": 6
+    },
+    "Modules/AiCore/src/Application/Profile/ConsentExclusionReview.php": {
+        "baseline_sha256": "23f3739890366012229b49851190e7475b5dbb25220065b6d3ad989ca6521317",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Profile\\ConsentExclusionReview",
+                "method": "queue",
+                "capability": "ai.application.profile.consentexclusionreview.queue",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Platform\\Contracts\\DataLifecycleRegistry"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Profile\\ConsentExclusionReview",
+                "method": "pending",
+                "capability": "ai.application.profile.consentexclusionreview.pending",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Platform\\Contracts\\DataLifecycleRegistry"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Profile\\ConsentExclusionReview",
+                "method": "resolve",
+                "capability": "ai.application.profile.consentexclusionreview.resolve",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Identity\\Contracts\\ConsentHistory",
+                    "Platform\\Contracts\\RetentionHoldFacts",
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Profile\\ConsentExclusionReview",
+                "method": "overdue",
+                "capability": "ai.application.profile.consentexclusionreview.overdue",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Profile\\ConsentExclusionReview",
+                "method": "targets",
+                "capability": "ai.application.profile.consentexclusionreview.targets",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentHistory",
+                    "Platform\\Contracts\\ErasureReviewSource"
+                ]
+            }
+        ],
+        "edit_count": 25
+    },
+    "Modules/AiCore/src/Application/Reconciliation/CreditSpendReport.php": {
+        "baseline_sha256": "29a11131d608ed21afcf1e10b3dbdffee6f595139b261bbbfbecc1221af6570c",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Reconciliation\\CreditSpendReport",
+                "method": "execute",
+                "capability": "ai.application.reconciliation.creditspendreport.execute",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditEntryData",
+                    "Billing\\Contracts\\CreditEntryType",
+                    "Billing\\Contracts\\CreditLedgerQuery"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php": {
+        "baseline_sha256": "81933427bd705fa1081afcf42a328f47faa984c221a37c93c51c65a72808d809",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Reconciliation\\ReconcileCreditBijection",
+                "method": "backfillMissingConsumes",
+                "capability": "ai.application.reconciliation.reconcilecreditbijection.backfillMissingConsumes",
+                "foreign_targets": [
+                    "Platform\\Contracts\\LifecycleSchoolDirectory"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Reconciliation\\ReconcileCreditBijection",
+                "method": "repairTask",
+                "capability": "ai.application.reconciliation.reconcilecreditbijection.repairTask",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditLedgerQuery",
+                    "Billing\\Contracts\\CreditLedger"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Reconciliation\\ReconcileCreditBijection",
+                "method": "compensateConsumeOrphans",
+                "capability": "ai.application.reconciliation.reconcilecreditbijection.compensateConsumeOrphans",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditLedgerQuery"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Reconciliation\\ReconcileCreditBijection",
+                "method": "isOrphanConsume",
+                "capability": "ai.application.reconciliation.reconcilecreditbijection.isOrphanConsume",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditLedgerQuery"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Reconciliation\\ReconcileCreditBijection",
+                "method": "compensateOrphan",
+                "capability": "ai.application.reconciliation.reconcilecreditbijection.compensateOrphan",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditLedger"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Reconciliation\\ReconcileCreditBijection",
+                "method": "recordRepair",
+                "capability": "ai.application.reconciliation.reconcilecreditbijection.recordRepair",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry",
+                    "Billing\\Infrastructure\\Metrics\\BillingMetrics"
+                ]
+            }
+        ],
+        "edit_count": 23
+    },
+    "Modules/AiCore/src/Application/Crisis/ReviewCrisisEvent.php": {
+        "baseline_sha256": "08dcd97aa54a0c3add891b1bc9db351a73f514eb27591415b1da2bb9d64de8e3",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Crisis/ReportCrisisEvent.php": {
+        "baseline_sha256": "629e0302fc6576f72f8d05922140dc4d71da5c320ca4a6244b72c07822d87ad0",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Crisis/EscalateCrisisNotification.php": {
+        "baseline_sha256": "ee51e18f4899918919f2147029f9607a3fe3da45546c4db9acd763e0bb3b2407",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Dictation/ConfirmDictation.php": {
+        "baseline_sha256": "7c26da727c7e69b64619d3a42b5be5024b4025274a8abe9def85ca4fbd2ccc92",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Dictation\\ConfirmDictation",
+                "method": "confirm",
+                "capability": "ai.application.dictation.confirmdictation.confirm",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 9
+    },
+    "Modules/AiCore/src/Application/Dictation/StartDictation.php": {
+        "baseline_sha256": "addbd5a2b25a85c5c5f11ff2adff939ce6d7ac3f15977ebea4198afb2d989c33",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Dictation/RouteDictationDraft.php": {
+        "baseline_sha256": "122fac60b568ae741cb939b510eeba7cfe1764ea9879c2b0e4b90939f788104c",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/AiCore/src/Application/Registry/AgentRegistryImpl.php": {
+        "baseline_sha256": "20be5f20c20157aa69c35ee3e17b6700c9d304fdd1104c5090e960b9d3e353be",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Registry/ResolveEffectiveAutonomy.php": {
+        "baseline_sha256": "7a3a8e52cc32070f2beada019f6ab1b520f480fb2b65973b17b133c457fa7985",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Registry\\ResolveEffectiveAutonomy",
+                "method": "resolve",
+                "capability": "ai.application.registry.resolveeffectiveautonomy.resolve",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Run/AiTaskEvents.php": {
+        "baseline_sha256": "be31201ced2e854b74b45ec1e6ac9f281592a6b6888e28c7fead5188abf60db8",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Run\\AiTaskEvents",
+                "method": "publish",
+                "capability": "ai.application.run.aitaskevents.publish",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Application/Run/CancelAgentRun.php": {
+        "baseline_sha256": "3c67db72b86810e6c63e8cd752a0b44a691c6f1daf4ba6e0d2ce73eaa395c826",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Run\\CancelAgentRun",
+                "method": "execute",
+                "capability": "ai.application.run.cancelagentrun.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Run/ConfirmAgentRun.php": {
+        "baseline_sha256": "09b9d8262f7bcc4d3ad448f793fbbf5f3f8cd4ffbba9c3a470bebbbdaba3240d",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Run\\ConfirmAgentRun",
+                "method": "confirm",
+                "capability": "ai.application.run.confirmagentrun.confirm",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Run\\ConfirmAgentRun",
+                "method": "reject",
+                "capability": "ai.application.run.confirmagentrun.reject",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/AiCore/src/Application/Run/StartAgentRun.php": {
+        "baseline_sha256": "a87610372972b06b052e57046b9886dea92097372a83fc7f7fd520007f548c88",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Run\\StartAgentRun",
+                "method": "run",
+                "capability": "ai.application.run.startagentrun.run",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditGateSubject",
+                    "Billing\\Contracts\\EntitlementPort",
+                    "Billing\\Application\\Gate\\ReserveCredits",
+                    "Billing\\Contracts\\CreditGate",
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Run\\StartAgentRun",
+                "method": "dispatchLlm",
+                "capability": "ai.application.run.startagentrun.dispatchLlm",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 29
+    },
+    "Modules/AiCore/src/Application/Run/AiTaskRunWriter.php": {
+        "baseline_sha256": "1ef806effa34126a10eef34be64d8943372045c5fb9fb6ac4073ebd54244b2a2",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Run\\AiTaskRunWriter",
+                "method": "writeOutput",
+                "capability": "ai.application.run.aitaskrunwriter.writeOutput",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentHistory"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Run\\AiTaskRunWriter",
+                "method": "transitionAction",
+                "capability": "ai.application.run.aitaskrunwriter.transitionAction",
+                "foreign_targets": [
+                    "Billing\\Application\\Gate\\ReleaseReservation"
+                ]
+            },
+            {
+                "class": "AiCore\\Application\\Run\\AiTaskRunWriter",
+                "method": "consumeCreditsOnComplete",
+                "capability": "ai.application.run.aitaskrunwriter.consumeCreditsOnComplete",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditLedger"
+                ]
+            }
+        ],
+        "edit_count": 13
+    },
+    "Modules/AiCore/src/Application/Run/RejectAgentRun.php": {
+        "baseline_sha256": "62ce9c00c79e40d317a3307da8fcb138671479be309e3b7f457b13aef056130d",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/AiCore/src/Application/Run/CompleteAgentRun.php": {
+        "baseline_sha256": "1df95fb89bfbae0cda724c99938299c065b782d7da6cb0be5352ccd1849baf5b",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Run\\CompleteAgentRun",
+                "method": "execute",
+                "capability": "ai.application.run.completeagentrun.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/AiCore/src/Application/Jobs/SweepIdleSessionsJob.php": {
+        "baseline_sha256": "45583aceba528aaf5a4ddaac4ceab910bc1ecf0a383439d334c991131339235a",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Jobs\\SweepIdleSessionsJob",
+                "method": "sweep",
+                "capability": "ai.application.jobs.sweepidlesessionsjob.sweep",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Application/Jobs/SweepStaleRunsJob.php": {
+        "baseline_sha256": "65200d36bc7af0172e645e6c1899af480ffbb6d70df0a9f0e5df7b27f4aa85a9",
+        "methods": [
+            {
+                "class": "AiCore\\Application\\Jobs\\SweepStaleRunsJob",
+                "method": "sweep",
+                "capability": "ai.application.jobs.sweepstalerunsjob.sweep",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/AiCore/src/Policies/CrisisEventPolicy.php": {
+        "baseline_sha256": "16884dce5ba452368987712ab4e58d7afdddbf729f6df222c3a2230dc4f9da47",
+        "methods": [
+            {
+                "class": "AiCore\\Policies\\CrisisEventPolicy",
+                "method": "canAccess",
+                "capability": "ai.policies.crisiseventpolicy.canAccess",
+                "foreign_targets": [
+                    "Identity\\Contracts\\SchoolMembershipReader",
+                    "Platform\\Contracts\\SettingsPort",
+                    "Identity\\Contracts\\CrisisStakeholderReader"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/ContentStudio/src/Infrastructure/Pipeline/AgentRunnerGateway.php": {
+        "baseline_sha256": "4e3f05559d2d7ff742f114124eec684dcd6dc1978274d23668f4076d99d1cd02",
+        "methods": [
+            {
+                "class": "ContentStudio\\Infrastructure\\Pipeline\\AgentRunnerGateway",
+                "method": "runAgent",
+                "capability": "content.infrastructure.pipeline.agentrunnergateway.runAgent",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\AgentRunRequest",
+                    "AiCore\\Contracts\\AgentRunner"
+                ]
+            },
+            {
+                "class": "ContentStudio\\Infrastructure\\Pipeline\\AgentRunnerGateway",
+                "method": "dispatchVidJob",
+                "capability": "content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\AgentCode"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/ContentStudio/src/Infrastructure/Providers/ContentProviderBootstrap.php": {
+        "baseline_sha256": "3c0a7fe2c0970cc99a7029f2f5278ec93cc57343626a0f2fed5b2fe607597e9c",
+        "methods": [],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Infrastructure/Providers/FakeTtsAdapter.php": {
+        "baseline_sha256": "6411c7e1b38dc89c56815243dd929fd1e92daba87de76e5fa10fcf0d583ce95e",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Infrastructure/Knowledge/CachedKbResolver.php": {
+        "baseline_sha256": "169ab931e29b99da143e6e8565cff4b17fd2940736c3eee7e290552cbb282eb8",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Infrastructure/Knowledge/SessionKnowledgeAdapter.php": {
+        "baseline_sha256": "aac760ef4aae7b1c62b345ac03c5b6765d21d93798cd72276c72e199fe9c5385",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Infrastructure/Lifecycle/KbPretrainingCompletionRetentionPolicy.php": {
+        "baseline_sha256": "b3e7252232f24538356c3dc36aa616686b1cc8983836b2f7ff4e063597ebf1e7",
+        "methods": [
+            {
+                "class": "ContentStudio\\Infrastructure\\Lifecycle\\KbPretrainingCompletionRetentionPolicy",
+                "method": "purge",
+                "capability": "content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Infrastructure/Lifecycle/RejectedVidAssetsRetentionPolicy.php": {
+        "baseline_sha256": "cc9833f029f5c214a5329a0a79b8ed9c9a7946764f262ca274651c90a5e46206",
+        "methods": [
+            {
+                "class": "ContentStudio\\Infrastructure\\Lifecycle\\RejectedVidAssetsRetentionPolicy",
+                "method": "purge",
+                "capability": "content.infrastructure.lifecycle.rejectedvidassetsretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Infrastructure/Detectors/IllegalModuleStatusTransitionDetector.php": {
+        "baseline_sha256": "6f642a3a00f2428f6ef1d5da24e491e0a1fb3920fe79df9719d82232fc1fd80b",
+        "methods": [
+            {
+                "class": "ContentStudio\\Infrastructure\\Detectors\\IllegalModuleStatusTransitionDetector",
+                "method": "violationCount",
+                "capability": "content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount",
+                "foreign_targets": [
+                    "Platform\\Domain\\Models\\DomainEventOutbox"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/ContentStudio/src/Infrastructure/Moderation/KbPrescreenAdapter.php": {
+        "baseline_sha256": "9aa4098fdf09086681e3f13283374e95193b0c337cadf2347b0e87978e7346af",
+        "methods": [
+            {
+                "class": "ContentStudio\\Infrastructure\\Moderation\\KbPrescreenAdapter",
+                "method": "screen",
+                "capability": "content.infrastructure.moderation.kbprescreenadapter.screen",
+                "foreign_targets": [
+                    "Contingent\\Contracts\\PrescreenPort",
+                    "Moderation\\Application\\Prescreen\\HeldWithoutCase"
+                ]
+            },
+            {
+                "class": "ContentStudio\\Infrastructure\\Moderation\\KbPrescreenAdapter",
+                "method": "resolveSchoolId",
+                "capability": "content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\SchoolClass"
+                ]
+            }
+        ],
+        "edit_count": 6
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/GenerateStoryboard.php": {
+        "baseline_sha256": "6d9b36da4f43901bcdac1270fcf69b3bddbe9d45726eb1f74452cd03a42ae469",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\GenerateStoryboard",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.generatestoryboard.execute",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\AgentTaskReader"
+                ]
+            }
+        ],
+        "edit_count": 9
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/RejectModule.php": {
+        "baseline_sha256": "ce86da8f06d3ba78c1b4e2532da3dbb0f095dd84b0eea161d8104f72bda35f2b",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/ContentEvents.php": {
+        "baseline_sha256": "eb6b3a312b8af4ec12280a92908d66d09cb06801667c06fbeea474ce706886e6",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\ContentEvents",
+                "method": "publish",
+                "capability": "content.application.content.pipeline.contentevents.publish",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/DispatchGenerationJobs.php": {
+        "baseline_sha256": "71c6f3ce7034164118c93c5d4797dabebbc10f7320ccae9190353c81ecc42fa1",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\DispatchGenerationJobs",
+                "method": "canAfford",
+                "capability": "content.application.content.pipeline.dispatchgenerationjobs.canAfford",
+                "foreign_targets": [
+                    "Billing\\Contracts\\CreditGateSubject",
+                    "AiCore\\Domain\\Enums\\AgentCode",
+                    "Billing\\Application\\Gate\\ReserveCredits"
+                ]
+            }
+        ],
+        "edit_count": 12
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/GenerateScript.php": {
+        "baseline_sha256": "47c8c6e7e61a54e91d0da1e7b3576d4c19d31cd616b6955b84350f2d9060ff88",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\GenerateScript",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.generatescript.execute",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\AgentCode",
+                    "AiCore\\Contracts\\AgentTaskReader"
+                ]
+            }
+        ],
+        "edit_count": 14
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/AssembleModule.php": {
+        "baseline_sha256": "9d769bb9253075eb46e76efda34487b445af6949957a9449f7bd8ce75e40cc94",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\AssembleModule",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.assemblemodule.execute",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\AgentTaskReader"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/ContentModuleStateChanges.php": {
+        "baseline_sha256": "80b4e93487a144dc9c7c959391120d4e75573e5333398e396dbbcac841675748",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/RestartModule.php": {
+        "baseline_sha256": "6069140ba1cdcd07cc32e8f8122a110114a77ed92d3c30c9fda0a7740cd01940",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/RunConsistencyCheck.php": {
+        "baseline_sha256": "8adacb3b4cb2859c4e7bf69a881cab0edac6d33b7e1e598dfa2ac22a4cc6526d",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\RunConsistencyCheck",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.runconsistencycheck.execute",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\AgentTaskReader"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/RetryGenerationJob.php": {
+        "baseline_sha256": "ba6b3177e709e4413395703bf99c6fb6b2ed763545c1e20fb360fdb98191dac1",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\RetryGenerationJob",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.retrygenerationjob.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/SubmitForQa.php": {
+        "baseline_sha256": "ef6e6774ae988ed522a519088b5668855a88d79dd5a0a90adafca97c57bc3cd8",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/SelectTemplate.php": {
+        "baseline_sha256": "2f051be5f929b37052d76db90174fffd349e4a339cbcb0e4e627087d71012db1",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\SelectTemplate",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.selecttemplate.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/EstimateProductionCost.php": {
+        "baseline_sha256": "02dbcca8d958d1ebc441afca6d31f6fa25c6117a299cd4d820d45a551d21636d",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\EstimateProductionCost",
+                "method": "forModule",
+                "capability": "content.application.content.pipeline.estimateproductioncost.forModule",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\AgentCode",
+                    "AiCore\\Domain\\Models\\AiAgent"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/FireContentModuleEdge.php": {
+        "baseline_sha256": "87eeb6043cc7cba7d0dfdc2bc634c52b020c9aa8aa37c3213ae8143055b2519c",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Pipeline\\FireContentModuleEdge",
+                "method": "execute",
+                "capability": "content.application.content.pipeline.firecontentmoduleedge.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Content/Pipeline/ContentModulePipelineActions.php": {
+        "baseline_sha256": "f489c2dbc87788145af0fb53b6bbb552dfa3b408d59173dbe42305e38e02184e",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/ContentStudio/src/Application/Content/Providers/ResolveProvider.php": {
+        "baseline_sha256": "c054bc0db775a5079075e9cf98481f47bda0163b0e506f35f80c390e74f68bc6",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Providers\\ResolveProvider",
+                "method": "resolveDescriptor",
+                "capability": "content.application.content.providers.resolveprovider.resolveDescriptor",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/ContentStudio/src/Application/Content/Providers/DispatchVidGenerationJob.php": {
+        "baseline_sha256": "ef90db0877e8fb338d6d0a8cc90cec2ec82c869f556d7beab9e694060218767a",
+        "methods": [],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Application/Content/Providers/CrossBorderTransferGate.php": {
+        "baseline_sha256": "e23a7629065f8ab9a4fec345427eb3e9c3e7acd2876ca05e253f713efc553eda",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Providers\\CrossBorderTransferGate",
+                "method": "authorize",
+                "capability": "content.application.content.providers.crossbordertransfergate.authorize",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Content/Manifest/CollectModuleProductionSnapshot.php": {
+        "baseline_sha256": "022b19723f57be24be7c936a736407d571801b26b24e303a94d10f5745d35d29",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Manifest\\CollectModuleProductionSnapshot",
+                "method": "collect",
+                "capability": "content.application.content.manifest.collectmoduleproductionsnapshot.collect",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Models\\AiTask"
+                ]
+            },
+            {
+                "class": "ContentStudio\\Application\\Content\\Manifest\\CollectModuleProductionSnapshot",
+                "method": "promptHashesForTasks",
+                "capability": "content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Models\\AiTaskPayload"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Application/Content/Publication/PublicationGuards.php": {
+        "baseline_sha256": "6b6c41806d5f668277690232d572e16b71a02dd7db5a6d002f2147159287d961",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Publication\\PublicationGuards",
+                "method": "entitlementAllowsPublication",
+                "capability": "content.application.content.publication.publicationguards.entitlementAllowsPublication",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort",
+                    "Billing\\Contracts\\EntitlementPort"
+                ]
+            }
+        ],
+        "edit_count": 9
+    },
+    "Modules/ContentStudio/src/Application/Content/Publication/ModulePublicationActions.php": {
+        "baseline_sha256": "cef319766f0dc7f2ab94203955bb06c2779b68c9af7f93aee4bb317fbae4bcb2",
+        "methods": [],
+        "edit_count": 7
+    },
+    "Modules/ContentStudio/src/Application/Content/Publication/ArchiveModule.php": {
+        "baseline_sha256": "2fe56fbdd7b8853562c7108ee949363032c9c22f3b9486c9161adce36040b6a5",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Application/Content/Publication/PublishModule.php": {
+        "baseline_sha256": "0f4dca53ad6312037fdc17443b52a2e608b50258d11f2a9dff3cb65fbcf9d114",
+        "methods": [],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Application/Content/Classification/ClassifyModuleAge.php": {
+        "baseline_sha256": "5bf5f71dcf1912cd151c8d02a4a7542cd318f35775fdd1e1c21a530915173488",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Classification\\ClassifyModuleAge",
+                "method": "execute",
+                "capability": "content.application.content.classification.classifymoduleage.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Content/Library/ResolveLibrarySegment.php": {
+        "baseline_sha256": "41ac49a6be30d4414609444f4ae6b2e1062e598368e769d4f8c5e2c935e79ed4",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Content\\Library\\ResolveLibrarySegment",
+                "method": "resolveForTopic",
+                "capability": "content.application.content.library.resolvelibrarysegment.resolveForTopic",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\LibrarySegment"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/IsPretrainingSatisfied.php": {
+        "baseline_sha256": "29bee653d0904641bdf0d8e990ab7651459b927431cb17a4ca31b2139a92ce74",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\IsPretrainingSatisfied",
+                "method": "isSatisfied",
+                "capability": "content.application.knowledge.ispretrainingsatisfied.isSatisfied",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Legal/SubmitForLegalReview.php": {
+        "baseline_sha256": "6f01eba25b3ae27b86cfab2d034163c6b0e90d584c3377afd7995dc22f46f01c",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Legal\\SubmitForLegalReview",
+                "method": "execute",
+                "capability": "content.application.knowledge.legal.submitforlegalreview.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Legal/RejectSource.php": {
+        "baseline_sha256": "79b43518b8061b1322d2180887b333bd8cdf0b129af107f45dc627a0303e8add",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Legal\\RejectSource",
+                "method": "execute",
+                "capability": "content.application.knowledge.legal.rejectsource.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Legal/ApproveSource.php": {
+        "baseline_sha256": "68d2fdb94127133838f0ba0e1a7c528e9ed3f62fd3fbf04ad0445d2bbefe7b67",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Legal\\ApproveSource",
+                "method": "execute",
+                "capability": "content.application.knowledge.legal.approvesource.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Legal/ReopenSource.php": {
+        "baseline_sha256": "024fd4157246d0b28f6350478acb261d17ca5220009a7cb6a481723ce2f8ee51",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Legal\\ReopenSource",
+                "method": "execute",
+                "capability": "content.application.knowledge.legal.reopensource.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/KbResolver.php": {
+        "baseline_sha256": "1b72e89a88167e38880b8a0a24c7790e2328a252a87bd1db775c9ad374c356c0",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\KbResolver",
+                "method": "resolve",
+                "capability": "content.application.knowledge.kbresolver.resolve",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ScopeLevelRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/ResolveTopicByKey.php": {
+        "baseline_sha256": "8dd1f55dba38536b849629dbec0268348f62c8a2ea7469c562760667ab8ef6d6",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\ResolveTopicByKey",
+                "method": "execute",
+                "capability": "content.application.knowledge.resolvetopicbykey.execute",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\TopicRef"
+                ]
+            },
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\ResolveTopicByKey",
+                "method": "byId",
+                "capability": "content.application.knowledge.resolvetopicbykey.byId",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\TopicRef"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/PublicationGuards.php": {
+        "baseline_sha256": "ce70f778d484329762c54c7c2dc2e0f2cd58330297f9b2caa7d088d372e0c091",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/PublishEntry.php": {
+        "baseline_sha256": "9a2c32de94f0815bc2fd1c70dcf9c5db554cf3eb1f645279450898a162c48a47",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Publication\\PublishEntry",
+                "method": "execute",
+                "capability": "content.application.knowledge.publication.publishentry.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/KbEntryStateChanges.php": {
+        "baseline_sha256": "03d12641535a4ca3633bf33bf4d0c377716b0e584ce1100ecfba0f550e0daffe",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/RejectEntry.php": {
+        "baseline_sha256": "6b6cc9de4606e3165a13978653848ddbc83c88f8e0056baccd59b506cee88316",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Publication\\RejectEntry",
+                "method": "execute",
+                "capability": "content.application.knowledge.publication.rejectentry.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/ArchiveEntry.php": {
+        "baseline_sha256": "148e3ff5555bb5bde124f0b33597dcdc98eb1256575453b099ed548891060127",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Publication\\ArchiveEntry",
+                "method": "execute",
+                "capability": "content.application.knowledge.publication.archiveentry.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/KbEntryPublicationActions.php": {
+        "baseline_sha256": "f7b105ce2573c6c96e23609b70849b1d062df96c7189496ed93e12df20329ff0",
+        "methods": [],
+        "edit_count": 13
+    },
+    "Modules/ContentStudio/src/Application/Knowledge/Publication/SubmitEntry.php": {
+        "baseline_sha256": "f7dd9d41f196a7b7fa64dbb8ddfe5ea22eae41bc5bc37e211718cb0523cb509c",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Knowledge\\Publication\\SubmitEntry",
+                "method": "execute",
+                "capability": "content.application.knowledge.publication.submitentry.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/ContentStudio/src/Application/Lifecycle/ErasureHandler.php": {
+        "baseline_sha256": "f6fc59401e81323a8b3404e061fd5aa09756d9e79b8752fd62fb355697ae168c",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Lifecycle\\ErasureHandler",
+                "method": "anonymizedActorId",
+                "capability": "content.application.lifecycle.erasurehandler.anonymizedActorId",
+                "foreign_targets": [
+                    "Identity\\Application\\Users\\UserRecordWriter"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/ContentStudio/src/Application/Lifecycle/ContentErasureHandler.php": {
+        "baseline_sha256": "0aa2f63c3db738187b6e72190cfd084bb428cd80f37e733b708bf714ffe5920d",
+        "methods": [
+            {
+                "class": "ContentStudio\\Application\\Lifecycle\\ContentErasureHandler",
+                "method": "anonymizedActorId",
+                "capability": "content.application.lifecycle.contenterasurehandler.anonymizedActorId",
+                "foreign_targets": [
+                    "Identity\\Application\\Users\\UserRecordWriter"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Infrastructure/Gate/OverdueInvoiceChecker.php": {
+        "baseline_sha256": "3e6814a005d3c542a2bd12695555aeac7fe53afdea118c42ccf262d59f6b1581",
+        "methods": [
+            {
+                "class": "Billing\\Infrastructure\\Gate\\OverdueInvoiceChecker",
+                "method": "blocksNewAi",
+                "capability": "commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Infrastructure/Gate/CreditGateService.php": {
+        "baseline_sha256": "24e919c1bb7c35b65675e9c1d5770a21fa870ce4c3d937556fc7125e6d568c7e",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Billing/src/Infrastructure/Detectors/TerminalFailureWithConsumeDetector.php": {
+        "baseline_sha256": "bb706b832717d9a7aee288367529eafbe27c6fb21974697ddf977502a19fa2ee",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Infrastructure/Detectors/GrantExpiryOverburnDetector.php": {
+        "baseline_sha256": "4ff5479ead64bdce3859aeb0f24f66bb710800b4f8065226be7ecfa27471e6a2",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Infrastructure/Detectors/UnconsumedCompletedTaskDetector.php": {
+        "baseline_sha256": "82c34d1cbe91c88df54615d83281e6cee592d12bebfba3b183c9c2c943c65469",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Infrastructure/Detectors/ChainBreakDetector.php": {
+        "baseline_sha256": "19070fcab702b4fc7dd85375a0888536e94d7127708666bfc25857bd3e99a422",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Infrastructure/Isolation/BillingPerimeterModelList.php": {
+        "baseline_sha256": "759d9e1a9f5b59ef6279039324ffb4cce4d21a107c2f5fe522cd5e143f885b54",
+        "methods": [
+            {
+                "class": "Billing\\Infrastructure\\Isolation\\BillingPerimeterModelList",
+                "method": "models",
+                "capability": "commerce.infrastructure.isolation.billingperimetermodellist.models",
+                "foreign_targets": [
+                    "Platform\\Contracts\\PersonalData"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Billing/src/Infrastructure/Payments/PaymentProviderManager.php": {
+        "baseline_sha256": "38ef97759143b9f5774c2ef8f0c1a5d576dbf1486ef4ebab39b2112cdab7abf6",
+        "methods": [],
+        "edit_count": 7
+    },
+    "Modules/Billing/src/Application/Ledger/ManualLedgerAuthority.php": {
+        "baseline_sha256": "dd74e7c06a2f906e9e9c307d4522f203dd1c98ba32c6719e8c1d30cdc0757b71",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Ledger\\ManualLedgerAuthority",
+                "method": "assertPlatformActor",
+                "capability": "commerce.application.ledger.manualledgerauthority.assertPlatformActor",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Application/Ledger/AppendEntry.php": {
+        "baseline_sha256": "cd4049890b4cf7238b4552405bf185d21168e2d8f6f83db5525a0a96e20f7a5a",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Ledger\\AppendEntry",
+                "method": "execute",
+                "capability": "commerce.application.ledger.appendentry.execute",
+                "foreign_targets": [
+                    "Platform\\Support\\ResolvedSetting",
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            },
+            {
+                "class": "Billing\\Application\\Ledger\\AppendEntry",
+                "method": "insert",
+                "capability": "commerce.application.ledger.appendentry.insert",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 20
+    },
+    "Modules/Billing/src/Application/Ledger/WriteCheckpoints.php": {
+        "baseline_sha256": "72a28a3a0abf62c99a411c0b9f7d0d05cd6d5e932bb80f63e9c694b4378aaf52",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Ledger\\WriteCheckpoints",
+                "method": "execute",
+                "capability": "commerce.application.ledger.writecheckpoints.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Billing/src/Application/Ledger/CreditLedgerService.php": {
+        "baseline_sha256": "d76b86944d8cfc015780a610d5a9d2e881a512da60ce8ffef770ca40b7269a15",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Application/Invoices/InvoiceTransitionWriter.php": {
+        "baseline_sha256": "d6e6414b1faf0034f9cdf90163dbeb458594594348824813d850f09168cb6f3f",
+        "methods": [],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Invoices/CancelInvoice.php": {
+        "baseline_sha256": "ae5b70069ebef2dea93ec5ba6775d4e15e9094d1bd79d2491bc1de1795e525ec",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Invoices\\CancelInvoice",
+                "method": "execute",
+                "capability": "commerce.application.invoices.cancelinvoice.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Invoices/ResolvePostpaidInvoicing.php": {
+        "baseline_sha256": "a4cda85bd779c3d71b3dea53ee227e588335eccd02bf43d803a1e31442e3f295",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Invoices\\ResolvePostpaidInvoicing",
+                "method": "payloadForSchool",
+                "capability": "commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            },
+            {
+                "class": "Billing\\Application\\Invoices\\ResolvePostpaidInvoicing",
+                "method": "schoolIdFromCustomer",
+                "capability": "commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\School"
+                ]
+            }
+        ],
+        "edit_count": 4
+    },
+    "Modules/Billing/src/Application/Invoices/IssueInvoice.php": {
+        "baseline_sha256": "f2234274ce9db4c1438f185e2e711da0d325e5af4272d10c35436d3008a025d6",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Invoices\\IssueInvoice",
+                "method": "execute",
+                "capability": "commerce.application.invoices.issueinvoice.execute",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\School",
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Invoices/SweepOverdueInvoices.php": {
+        "baseline_sha256": "b445895ecc8e8878758637035865254a78fb4524569bfae1198fbe9fc3bc01f8",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Invoices\\SweepOverdueInvoices",
+                "method": "execute",
+                "capability": "commerce.application.invoices.sweepoverdueinvoices.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Application/Invoices/MarkInvoicePaid.php": {
+        "baseline_sha256": "bce6a1a406dd70d812b996a201f2a4e569d9abeded8e1b097abc175bf59ea952",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Invoices\\MarkInvoicePaid",
+                "method": "execute",
+                "capability": "commerce.application.invoices.markinvoicepaid.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Gate/ReleaseReservation.php": {
+        "baseline_sha256": "4c9d66f31aaa04067c8d2eaf0f07d70fd648fba4d6ebe03096dca472de96287f",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Application/Gate/ComputeAvailableCredits.php": {
+        "baseline_sha256": "cd73cdb1f1d05bdeef82d7516013215281afefc13ad7c834d52d0e4672248ed8",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Gate\\ComputeAvailableCredits",
+                "method": "available",
+                "capability": "commerce.application.gate.computeavailablecredits.available",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 6
+    },
+    "Modules/Billing/src/Application/Gate/EscalateExpiredReservations.php": {
+        "baseline_sha256": "6aea02ca86402e73f67ec8b426013bebe93c902ff878264dce78bc45333ad3f2",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Gate\\EscalateExpiredReservations",
+                "method": "execute",
+                "capability": "commerce.application.gate.escalateexpiredreservations.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 12
+    },
+    "Modules/Billing/src/Application/Gate/ReserveCredits.php": {
+        "baseline_sha256": "e60801b98b4edb9da4e4758bee6a4a89c78866214927b63b6ff2fa9e0bab1ac6",
+        "methods": [],
+        "edit_count": 12
+    },
+    "Modules/Billing/src/Application/Grants/ApplyPlanChangeGrant.php": {
+        "baseline_sha256": "27980aea5f55d488a6f0b8a1eca041ea1e8d92be84891cdf695924088f4ea19b",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Grants\\ApplyPlanChangeGrant",
+                "method": "execute",
+                "capability": "commerce.application.grants.applyplanchangegrant.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 13
+    },
+    "Modules/Billing/src/Application/Grants/ResetGrants.php": {
+        "baseline_sha256": "09c5c0487c83606b1c36aa7ff0b346b667b8d3fcd6d54123ec9db55a97d560c3",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Grants\\ResetGrants",
+                "method": "execute",
+                "capability": "commerce.application.grants.resetgrants.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 22
+    },
+    "Modules/Billing/src/Application/Alerts/BurnRateAlerts.php": {
+        "baseline_sha256": "53c89317e3b716d30776413ce170dee72f32138e6992170aa2fc467a938eb574",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Alerts\\BurnRateAlerts",
+                "method": "afterConsume",
+                "capability": "commerce.application.alerts.burnratealerts.afterConsume",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 9
+    },
+    "Modules/Billing/src/Application/Alerts/LowBalanceAlerts.php": {
+        "baseline_sha256": "e7918fd2d45ca92f1cf3b4dda66e3f9ddb5d2518a026d1e8aa1edd64915bba3c",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Alerts\\LowBalanceAlerts",
+                "method": "evaluate",
+                "capability": "commerce.application.alerts.lowbalancealerts.evaluate",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Topup/AutoTopupGuard.php": {
+        "baseline_sha256": "a9f853998b61660eca64c555858385cac0d4d32fdbaf7cf4972a30ba6ddea0e2",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Topup\\AutoTopupGuard",
+                "method": "allows",
+                "capability": "commerce.application.topup.autotopupguard.allows",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\School",
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            },
+            {
+                "class": "Billing\\Application\\Topup\\AutoTopupGuard",
+                "method": "blocksTopup",
+                "capability": "commerce.application.topup.autotopupguard.blocksTopup",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Topup/RunAutoTopup.php": {
+        "baseline_sha256": "41b65b0b865a6c38aca51bb498d1b59b7b478e004648382c15669cf606b18dbf",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Topup\\RunAutoTopup",
+                "method": "execute",
+                "capability": "commerce.application.topup.runautotopup.execute",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\School"
+                ]
+            }
+        ],
+        "edit_count": 12
+    },
+    "Modules/Billing/src/Application/Reconciliation/ReconcileChain.php": {
+        "baseline_sha256": "be1e1e4b60e09e46dfd9c2a33ef1df85ce34c979538a82bf8ad436fdc4348c55",
+        "methods": [],
+        "edit_count": 10
+    },
+    "Modules/Billing/src/Application/Reconciliation/ChainBreakIncident.php": {
+        "baseline_sha256": "08392b735ec3b4b00fae1a7a565b8d2fa15b317deb62186f242ae71f55234921",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Reconciliation\\ChainBreakIncident",
+                "method": "record",
+                "capability": "commerce.application.reconciliation.chainbreakincident.record",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 9
+    },
+    "Modules/Billing/src/Application/Entitlements/ResolveEntitlement.php": {
+        "baseline_sha256": "1a9223ddf87859a4a91ed9ad361680488c54f7db20a7039517eb5a0003860227",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Entitlements\\ResolveEntitlement",
+                "method": "isAgentEnabled",
+                "capability": "commerce.application.entitlements.resolveentitlement.isAgentEnabled",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/Billing/src/Application/Entitlements/AssignEntitlement.php": {
+        "baseline_sha256": "28fb165694898f156f9fc07e5c85ebc178376897b9dfa4c8c7a604312734b131",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Entitlements\\AssignEntitlement",
+                "method": "execute",
+                "capability": "commerce.application.entitlements.assignentitlement.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Billing/src/Application/Webhooks/ReceiveProviderWebhook.php": {
+        "baseline_sha256": "40a2d5343c021566d784c779c497d940aa9775d04bbe8584772010dc52b2535b",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Application/Webhooks/ProcessWebhookEvent.php": {
+        "baseline_sha256": "4292a43d8594be88d7cf5f30f5087c9dbe65e5bd9e0e1b9c6dad34235d08a375",
+        "methods": [],
+        "edit_count": 14
+    },
+    "Modules/Billing/src/Application/Payments/RefundPayment.php": {
+        "baseline_sha256": "d129edb25bb7cfcf20a6c8179b3b5a9240a473a4cd502bf8311d85bf34b04e7e",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Payments\\RefundPayment",
+                "method": "execute",
+                "capability": "commerce.application.payments.refundpayment.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Application/Payments/ConfirmPayment.php": {
+        "baseline_sha256": "11c4147280606d918cefb3a038852b354da5707c1744de7ea67317ba2c2a31e8",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Payments\\ConfirmPayment",
+                "method": "execute",
+                "capability": "commerce.application.payments.confirmpayment.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Application/Payments/RegisterPayment.php": {
+        "baseline_sha256": "66209edf937476cc69df4866d0dfb54f529cc87ed0ad46ae7ea4ad7c42b9706f",
+        "methods": [
+            {
+                "class": "Billing\\Application\\Payments\\RegisterPayment",
+                "method": "executeForSchool",
+                "capability": "commerce.application.payments.registerpayment.executeForSchool",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\School"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Billing/src/Application/Payments/PaymentTransitionWriter.php": {
+        "baseline_sha256": "ddb6148aeffb5053556726d3f5295080ef38d66f1c01244fc35487598dd5b16a",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Billing/src/Presentation/Http/PaymentWebhookController.php": {
+        "baseline_sha256": "c36c9f1ae294f41a2ebb97b4fa1d7fad51c5a7f0c7d04aab013ff4d7a5dd2651",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Infrastructure/Market/SettlementStatementReader.php": {
+        "baseline_sha256": "5bcbadc5f4e1da1818dc17736b3e81181fe3eaa9e0f82df4463fa34242bdc6bd",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Infrastructure/Market/MarketplacePaymentRegistrar.php": {
+        "baseline_sha256": "757709313118e3f5aab80857347d987a3b7add48204616e9a9c62724257e172f",
+        "methods": [
+            {
+                "class": "Marketplace\\Infrastructure\\Market\\MarketplacePaymentRegistrar",
+                "method": "registerPending",
+                "capability": "commerce.infrastructure.market.marketplacepaymentregistrar.registerPending",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Infrastructure/Lifecycle/MktLiveRecordingRetentionPolicy.php": {
+        "baseline_sha256": "1f6d716c4b3cf4e83a0730bfd083d6e95bed7b4623877ae14a3fb2b449b24096",
+        "methods": [
+            {
+                "class": "Marketplace\\Infrastructure\\Lifecycle\\MktLiveRecordingRetentionPolicy",
+                "method": "purge",
+                "capability": "commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Infrastructure/Detectors/MarketplaceInvariantDetectors.php": {
+        "baseline_sha256": "145f89510834a9da1c8690279da521e8a2f65cf72ed46cc7f27c499e1e6f71d2",
+        "methods": [
+            {
+                "class": "Marketplace\\Infrastructure\\Detectors\\MarketplaceInvariantDetectors",
+                "method": "invalidBuyerPurchases",
+                "capability": "commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ParentRelationshipReader"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Marketplace/src/Application/Run/ComposeCourseTransition.php": {
+        "baseline_sha256": "d0365a60b7d352b6b96562a54f19aacd381836ef88019489372386a63ceebe07",
+        "methods": [
+            {
+                "class": "Marketplace\\Application\\Run\\ComposeCourseTransition",
+                "method": "publish",
+                "capability": "commerce.application.run.composecoursetransition.publish",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Application\\Run\\ComposeCourseTransition",
+                "method": "returnToDraft",
+                "capability": "commerce.application.run.composecoursetransition.returnToDraft",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Policies/MarketPolicy.php": {
+        "baseline_sha256": "10b9d392e7adee518f891076a4a288fac3b7615388c0015ad6489998d8cdfa0b",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Policies\\MarketPolicy",
+                "method": "moderator",
+                "capability": "commerce.domain.market.policies.marketpolicy.moderator",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PlatformModerationReader"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Policies\\MarketPolicy",
+                "method": "moderatorIds",
+                "capability": "commerce.domain.market.policies.marketpolicy.moderatorIds",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PlatformModerationReader"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Domain/Market/Models/MktPurchase.php": {
+        "baseline_sha256": "c91f59fa421bbb3ecb23a11492b2d086827bdd4afd49e2caeb24cd3cee9522a9",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
+                "method": "buyer",
+                "capability": "commerce.domain.market.models.mktpurchase.buyer",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Models\\MktPurchase",
+                "method": "student",
+                "capability": "commerce.domain.market.models.mktpurchase.student",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Domain/Market/Models/MktSubmission.php": {
+        "baseline_sha256": "bb3006805a97afdc05311c49df0a804374f7627f7f095977bd150cbcf551f177",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Models\\MktSubmission",
+                "method": "submitter",
+                "capability": "commerce.domain.market.models.mktsubmission.submitter",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Marketplace/src/Domain/Market/Models/MktAuthorProfile.php": {
+        "baseline_sha256": "ee58df265bbff8b1883767d65156e3aef9a94ccbbe2b3bd627cf3cf70dd1bc91",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Models\\MktAuthorProfile",
+                "method": "user",
+                "capability": "commerce.domain.market.models.mktauthorprofile.user",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Marketplace/src/Domain/Market/Services/PurchaseGuard.php": {
+        "baseline_sha256": "e2b812158724df3e408b83ee123966abcb54d461d7391b3d6aed56520b472d0d",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\PurchaseGuard",
+                "method": "forCreate",
+                "capability": "commerce.domain.market.services.purchaseguard.forCreate",
+                "foreign_targets": [
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\PurchaseGuard",
+                "method": "isBuyerAdult",
+                "capability": "commerce.domain.market.services.purchaseguard.isBuyerAdult",
+                "foreign_targets": [
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\PurchaseGuard",
+                "method": "adultThresholdYears",
+                "capability": "commerce.domain.market.services.purchaseguard.adultThresholdYears",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\PurchaseGuard",
+                "method": "buyerLinkedToStudent",
+                "capability": "commerce.domain.market.services.purchaseguard.buyerLinkedToStudent",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ParentRelationshipReader"
+                ]
+            }
+        ],
+        "edit_count": 13
+    },
+    "Modules/Marketplace/src/Domain/Market/Services/MarketNotice.php": {
+        "baseline_sha256": "5df4b8187d43ed9f70f8df15cc328aaf02a51a96ee32d637ca56dc28427cf876",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketNotice",
+                "method": "authorVerified",
+                "capability": "commerce.domain.market.services.marketnotice.authorVerified",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketNotice",
+                "method": "authorSuspended",
+                "capability": "commerce.domain.market.services.marketnotice.authorSuspended",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketNotice",
+                "method": "listingPublished",
+                "capability": "commerce.domain.market.services.marketnotice.listingPublished",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketNotice",
+                "method": "moderators",
+                "capability": "commerce.domain.market.services.marketnotice.moderators",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketNotice",
+                "method": "authorStatus",
+                "capability": "commerce.domain.market.services.marketnotice.authorStatus",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketNotice",
+                "method": "publish",
+                "capability": "commerce.domain.market.services.marketnotice.publish",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus"
+                ]
+            }
+        ],
+        "edit_count": 16
+    },
+    "Modules/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php": {
+        "baseline_sha256": "9b220c10e4b85946735393d80abdc7561f67cad52e6340412fc902ca26032e90",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\ListingPublicationGuard",
+                "method": "hasOpenReport",
+                "capability": "commerce.domain.market.services.listingpublicationguard.hasOpenReport",
+                "foreign_targets": [
+                    "Moderation\\Domain\\Models\\Report"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\ListingPublicationGuard",
+                "method": "hasConfirmedViolation",
+                "capability": "commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation",
+                "foreign_targets": [
+                    "Moderation\\Domain\\Models\\Report"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Domain/Market/Services/LivePurchaseConsentGate.php": {
+        "baseline_sha256": "eeb69e37a26ff33bff3c0cfdf469203a571762fb523e37a28e899542dc4f98b4",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\LivePurchaseConsentGate",
+                "method": "allows",
+                "capability": "commerce.domain.market.services.livepurchaseconsentgate.allows",
+                "foreign_targets": [
+                    "Identity\\Domain\\Enums\\ConsentType",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Market/Services/MarketPrescreenRunner.php": {
+        "baseline_sha256": "d83e359914af8dcfea36d8e4d5da45b49023fb5d1f376bd1a1e913410b5f8cd2",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketPrescreenRunner",
+                "method": "run",
+                "capability": "commerce.domain.market.services.marketprescreenrunner.run",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Services\\MarketPrescreenRunner",
+                "method": "recordStart",
+                "capability": "commerce.domain.market.services.marketprescreenrunner.recordStart",
+                "foreign_targets": [
+                    "Contingent\\Contracts\\PrescreenPort"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/ConfirmPurchasePayment.php": {
+        "baseline_sha256": "41cd4f7b957191407a48d3a0dfa1475f4abbb7accbb4f0890e302e0cfbfc65fb",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\ConfirmPurchasePayment",
+                "method": "handleByPaymentId",
+                "capability": "commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/SubmitAuthorForVerification.php": {
+        "baseline_sha256": "6b901a1e05f8fd1588ad26449bd43b8a004f1aeb6e6ae9eb14a68e201be215cd",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\SubmitAuthorForVerification",
+                "method": "handle",
+                "capability": "commerce.domain.market.actions.submitauthorforverification.handle",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\SubmitAuthorForVerification",
+                "method": "archive",
+                "capability": "commerce.domain.market.actions.submitauthorforverification.archive",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/PublishListing.php": {
+        "baseline_sha256": "1fea4229eb4a782c692e0714fd64f1928a92a7a2b70bbff056663309e9ecc67a",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/SendListingToModeration.php": {
+        "baseline_sha256": "22eadd19ce0da0b636ee57f70a9f12ec2afe83cbb4f90fa59be31c2e9ff0046c",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\SendListingToModeration",
+                "method": "resubmit",
+                "capability": "commerce.domain.market.actions.sendlistingtomoderation.resubmit",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\SendListingToModeration",
+                "method": "withdraw",
+                "capability": "commerce.domain.market.actions.sendlistingtomoderation.withdraw",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\SendListingToModeration",
+                "method": "fire",
+                "capability": "commerce.domain.market.actions.sendlistingtomoderation.fire",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/ApproveSubmission.php": {
+        "baseline_sha256": "30ae24fb4c3f70370e72462a12933081b5b37c6b90500b6aae0a47a101a47e35",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\ApproveSubmission",
+                "method": "handle",
+                "capability": "commerce.domain.market.actions.approvesubmission.handle",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/RelistListing.php": {
+        "baseline_sha256": "31a38466e3de5aa618c7f52f7cc59b7cbe5066083d37b00feef52cb69974c585",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RelistListing",
+                "method": "handle",
+                "capability": "commerce.domain.market.actions.relistlisting.handle",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/RejectSubmission.php": {
+        "baseline_sha256": "c02da9787f1ab081b6b8db271253ada9cf6e72498b267fc9d541ab9e8ee89108",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RejectSubmission",
+                "method": "handle",
+                "capability": "commerce.domain.market.actions.rejectsubmission.handle",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RejectSubmission",
+                "method": "requestChanges",
+                "capability": "commerce.domain.market.actions.rejectsubmission.requestChanges",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/AnnounceCommissionChange.php": {
+        "baseline_sha256": "754efe83de8c48e0d930f47ac34312c1db18ca856b140260261e7eb5f97f2ea8",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/RevokePurchaseAccess.php": {
+        "baseline_sha256": "471a2757e5679be69b136f36342fa15c39eecc47467f1712a0237851e96ab68c",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RevokePurchaseAccess",
+                "method": "execute",
+                "capability": "commerce.domain.market.actions.revokepurchaseaccess.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/RefundPurchase.php": {
+        "baseline_sha256": "e4f568e0781932819758afeab575e8746a289f29f6468d6c4c5053be314ec33c",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RefundPurchase",
+                "method": "execute",
+                "capability": "commerce.domain.market.actions.refundpurchase.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/AcceptPartnerAgreement.php": {
+        "baseline_sha256": "8c4b253455ad5dd31323e214d6b61f8dc98810343c015d9c4f80c93b29af8e18",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/RemoveListing.php": {
+        "baseline_sha256": "3c1451c22ce800ad44c15f18cd9bddc3c1c3bca238bd97b0511bca10f254f731",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RemoveListing",
+                "method": "edge",
+                "capability": "commerce.domain.market.actions.removelisting.edge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/WithdrawListing.php": {
+        "baseline_sha256": "9c0a2276346782b8ea32c0145b45bcebd3c29aa043ee6c7514ad9485144155b9",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\WithdrawListing",
+                "method": "handle",
+                "capability": "commerce.domain.market.actions.withdrawlisting.handle",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/RecordAuthorPayout.php": {
+        "baseline_sha256": "81cc50b5b9bd9c7363c55de484e278b0a32310a3947459a89d00262716cc89a2",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\RecordAuthorPayout",
+                "method": "recordConfirmed",
+                "capability": "commerce.domain.market.actions.recordauthorpayout.recordConfirmed",
+                "foreign_targets": [
+                    "Identity\\Contracts\\AccountReader",
+                    "Identity\\Contracts\\CanonicalAccountResolver",
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            }
+        ],
+        "edit_count": 10
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/VerifyAuthor.php": {
+        "baseline_sha256": "b12613d72c24e969abc10e2f833bb2f7ed0e3a781bd3fc74b2ff6feabcec5c36",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\VerifyAuthor",
+                "method": "transition",
+                "capability": "commerce.domain.market.actions.verifyauthor.transition",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/PurchaseListingWriter.php": {
+        "baseline_sha256": "e8d62ba1a8e92793e5048794bee5e03560dfe1d16c3bc6c5f2495288f369da8c",
+        "methods": [],
+        "edit_count": 6
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/SuspendAuthor.php": {
+        "baseline_sha256": "25376a6d07a88cc2ef57217c57e382990b0da40e12fc6c2a9eb75590c015802d",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\SuspendAuthor",
+                "method": "handle",
+                "capability": "commerce.domain.market.actions.suspendauthor.handle",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Marketplace/src/Domain/Market/Actions/PurchaseListing.php": {
+        "baseline_sha256": "dc69b91591d2a822472d2f155349568b8191af8f233e994773d37c6afb7723b2",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Market\\Actions\\PurchaseListing",
+                "method": "execute",
+                "capability": "commerce.domain.market.actions.purchaselisting.execute",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Lifecycle/LiveRecordingLifecycleHandler.php": {
+        "baseline_sha256": "305570dd9d26de6583f1dc11ec3e250484f90797c1dabd3b4a52a071bc88f5e5",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Marketplace/src/Domain/Lifecycle/AuthorProfileLifecycleHandler.php": {
+        "baseline_sha256": "a3f4493ed78ff7dcaa0d6d683f2d7d6da48f0e82b024f21bb8f36dcdb4789659",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Lifecycle\\AuthorProfileRetentionPolicy",
+                "method": "purge",
+                "capability": "commerce.domain.lifecycle.authorprofileretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionDays"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Lifecycle/PurchaseLifecycleHandler.php": {
+        "baseline_sha256": "3e61604732917e4c53616084a7e7638f3a72f23b12850dadf5416d0c3bb8ad2b",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Lifecycle\\PurchaseErasureHandler",
+                "method": "ensureTombstone",
+                "capability": "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone",
+                "foreign_targets": [
+                    "Identity\\Application\\Users\\UserRecordWriter"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Live/Services/LiveSessionGuard.php": {
+        "baseline_sha256": "1dbc7f927527ad0093051582e849afdff10ff607c8eeeaf4ce7d77fb272615fd",
+        "methods": [
+            {
+                "class": "Marketplace\\Domain\\Live\\Services\\LiveSessionGuard",
+                "method": "assertCanStart",
+                "capability": "commerce.domain.live.services.livesessionguard.assertCanStart",
+                "foreign_targets": [
+                    "Moderation\\Infrastructure\\Ports\\ActiveTeachingSanctionLookup"
+                ]
+            },
+            {
+                "class": "Marketplace\\Domain\\Live\\Services\\LiveSessionGuard",
+                "method": "requiresRecording",
+                "capability": "commerce.domain.live.services.livesessionguard.requiresRecording",
+                "foreign_targets": [
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            }
+        ],
+        "edit_count": 13
+    },
+    "Modules/Marketplace/src/Domain/Live/Actions/StartLiveSession.php": {
+        "baseline_sha256": "7aea5282a33e749be8945a5d289becb6ee722621a5a2336cc1039245599cc646",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Marketplace/src/Domain/Live/Actions/ScheduleLiveSession.php": {
+        "baseline_sha256": "13cbceb663483c742894699f434eb8067377a2a1717d738ee7ef9533d96a4dd0",
+        "methods": [],
+        "edit_count": 3
+    },
+    "Modules/Marketplace/src/Domain/Live/Actions/CompleteLiveSession.php": {
+        "baseline_sha256": "e2af3c5bb23d22a1cb8ede3b5dfcad37f7e8fb5ff99e96764fb78dfdc311df5f",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Moderation/src/Infrastructure/Lifecycle/ModerationRetentionHoldReader.php": {
+        "baseline_sha256": "bda953fe5986c903b9e46796ad0876435da187da0377bbef498df51e15712321",
+        "methods": [
+            {
+                "class": "Moderation\\Infrastructure\\Lifecycle\\ModerationRetentionHoldReader",
+                "method": "skipReason",
+                "capability": "moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionHoldLookupFailed"
+                ]
+            },
+            {
+                "class": "Moderation\\Infrastructure\\Lifecycle\\ModerationRetentionHoldReader",
+                "method": "isActive",
+                "capability": "moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionHoldLookupFailed"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/Moderation/src/Infrastructure/Erasure/ModerationErasureHandler.php": {
+        "baseline_sha256": "3c958585758891ecfd36e80beb641194d7e10cc9bcf94db963a92c5f2ab91d1d",
+        "methods": [
+            {
+                "class": "Moderation\\Infrastructure\\Erasure\\ModerationErasureHandler",
+                "method": "erase",
+                "capability": "moderation.infrastructure.erasure.moderationerasurehandler.erase",
+                "foreign_targets": [
+                    "Platform\\Infrastructure\\Lifecycle\\ErasureSchoolQuery",
+                    "Platform\\Contracts\\DataLifecycleRegistry"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Moderation/src/Application/Processes/AppealProcess.php": {
+        "baseline_sha256": "702a33170b93c7df465399da9891d12ee8f54f5c458366f3f757f5c3e2dec754",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Processes\\AppealProcess",
+                "method": "submit",
+                "capability": "moderation.application.processes.appealprocess.submit",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\AppealProcess",
+                "method": "fire",
+                "capability": "moderation.application.processes.appealprocess.fire",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Moderation/src/Application/Processes/ComplaintProcess.php": {
+        "baseline_sha256": "9c53b9bc75cd53f292a363dee18f68880ef443861dd7dda94a13f4238899f774",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Processes\\ComplaintProcess",
+                "method": "report",
+                "capability": "moderation.application.processes.complaintprocess.report",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\ComplaintProcess",
+                "method": "fire",
+                "capability": "moderation.application.processes.complaintprocess.fire",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Moderation/src/Application/Processes/SanctionsProcessHandler.php": {
+        "baseline_sha256": "c18e85ac0e66bd13d5aaed9ae1e170f06430b549c200bfcadcb004461e5ce7a6",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionsProcessHandler",
+                "method": "reportAction",
+                "capability": "moderation.application.processes.sanctionsprocesshandler.reportAction",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionsProcessHandler",
+                "method": "resolveWithSanctionAction",
+                "capability": "moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionsProcessHandler",
+                "method": "issueAction",
+                "capability": "moderation.application.processes.sanctionsprocesshandler.issueAction",
+                "foreign_targets": [
+                    "Contingent\\Contracts\\PlatformBanStaffMembership",
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionsProcessHandler",
+                "method": "appealResolveAction",
+                "capability": "moderation.application.processes.sanctionsprocesshandler.appealResolveAction",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionsProcessHandler",
+                "method": "appealOverturnAction",
+                "capability": "moderation.application.processes.sanctionsprocesshandler.appealOverturnAction",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionsProcessHandler",
+                "method": "restoreMembershipIfAllowed",
+                "capability": "moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed",
+                "foreign_targets": [
+                    "Contingent\\Contracts\\PlatformBanStaffMembership"
+                ]
+            }
+        ],
+        "edit_count": 25
+    },
+    "Modules/Moderation/src/Application/Processes/SanctionProcess.php": {
+        "baseline_sha256": "c5aa9eeea39c973154a6189e14548a94b5a00fe2c8d6820ad9abc466f4f8b9a8",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionProcess",
+                "method": "issue",
+                "capability": "moderation.application.processes.sanctionprocess.issue",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Processes\\SanctionProcess",
+                "method": "fire",
+                "capability": "moderation.application.processes.sanctionprocess.fire",
+                "foreign_targets": [
+                    "Platform\\Contracts\\StateMachinePort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Moderation/src/Application/Prescreen/HeldWithoutCase.php": {
+        "baseline_sha256": "52d9283290a5214fe2c2590466523e34716d705c51e259864d15729655a90daa",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Prescreen\\HeldWithoutCase",
+                "method": "enqueue",
+                "capability": "moderation.application.prescreen.heldwithoutcase.enqueue",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Moderation/src/Application/Prescreen/PrescreenAdapter.php": {
+        "baseline_sha256": "2df70c9958f55cf5c5a1efe860f8b1e1d414bd37afa8731c6558ec5b20d04964",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Prescreen\\PrescreenAdapter",
+                "method": "screen",
+                "capability": "moderation.application.prescreen.prescreenadapter.screen",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\AgentCode",
+                    "AiCore\\Contracts\\AgentRunRequest",
+                    "Billing\\Contracts\\EntitlementPort",
+                    "AiCore\\Contracts\\AgentRunner"
+                ]
+            }
+        ],
+        "edit_count": 16
+    },
+    "Modules/Moderation/src/Application/Queue/RescreenHeldJob.php": {
+        "baseline_sha256": "d458fa8c32478c9939622d4f5b1605142facd0a63ee232869b55071aabe4a7ec",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Moderation/src/Application/Queue/PendingSnapshotReadDetector.php": {
+        "baseline_sha256": "9e17cb84b33407e7c5d574cb688a42dc61f4be897dd14ecb9dd5d75191b5023e",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Queue\\PendingSnapshotReadDetector",
+                "method": "violations",
+                "capability": "moderation.application.queue.pendingsnapshotreaddetector.violations",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Platform\\Contracts\\AuditReadFeed"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Moderation/src/Application/Queue/QueueSlaMetric.php": {
+        "baseline_sha256": "b11738fc3c777ab9d8766759a0f7484f4eec60665b266e01755e6762a5124e3c",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Queue\\QueueSlaMetric",
+                "method": "snapshot",
+                "capability": "moderation.application.queue.queueslametric.snapshot",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Moderation/src/Application/Queue/ReadPendingSnapshot.php": {
+        "baseline_sha256": "b4c48bce47195a614bcd580294dfdf229c652674578690722f3c70d4aba799de",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Queue\\ReadPendingSnapshot",
+                "method": "execute",
+                "capability": "moderation.application.queue.readpendingsnapshot.execute",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Queue\\ReadPendingSnapshot",
+                "method": "ttlHours",
+                "capability": "moderation.application.queue.readpendingsnapshot.ttlHours",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/Moderation/src/Application/Queue/ResolveHeldContent.php": {
+        "baseline_sha256": "42729bf0dd6755768379f34bd282526ce555af11a82119e2f6f53a42218d3d88",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Moderation/src/Application/Crisis/CrisisSourceResolver.php": {
+        "baseline_sha256": "4071c03f721770eab5dfed9b2d10d0063b662b20144ff8e334f64999a6600af6",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Crisis\\CrisisSourceResolver",
+                "method": "resolve",
+                "capability": "moderation.application.crisis.crisissourceresolver.resolve",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\CrisisSourceType"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Moderation/src/Application/Crisis/ManualCrisisEscalation.php": {
+        "baseline_sha256": "ac6a6f56e9a13df5034a37b153f9746f6ed58289e81f414b8793eb902d0365d2",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Crisis\\ManualCrisisEscalation",
+                "method": "fromDangerReport",
+                "capability": "moderation.application.crisis.manualcrisisescalation.fromDangerReport",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\CrisisSourceType"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Crisis\\ManualCrisisEscalation",
+                "method": "fromModeratorCrisisDecision",
+                "capability": "moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\CrisisSourceType"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Crisis\\ManualCrisisEscalation",
+                "method": "report",
+                "capability": "moderation.application.crisis.manualcrisisescalation.report",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\CrisisReportData",
+                    "AiCore\\Contracts\\CrisisReporter"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Moderation/src/Application/Crisis/CrisisFork.php": {
+        "baseline_sha256": "e742ce8ab9fb919e453d4996e239d03f5978ce13c4869453bb6f202e842e7aa6",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Crisis\\CrisisFork",
+                "method": "maybeForkFromPrescreen",
+                "capability": "moderation.application.crisis.crisisfork.maybeForkFromPrescreen",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Crisis\\CrisisFork",
+                "method": "forkFromPrescreen",
+                "capability": "moderation.application.crisis.crisisfork.forkFromPrescreen",
+                "foreign_targets": [
+                    "AiCore\\Contracts\\AgentRunRequest",
+                    "AiCore\\Domain\\Enums\\AgentCode",
+                    "AiCore\\Contracts\\CrisisReportData",
+                    "AiCore\\Contracts\\AgentRunner",
+                    "AiCore\\Contracts\\CrisisDetectionParser",
+                    "AiCore\\Contracts\\AgentTaskReader",
+                    "AiCore\\Contracts\\CrisisReporter"
+                ]
+            }
+        ],
+        "edit_count": 17
+    },
+    "Modules/Moderation/src/Application/Ports/PrescreenPortAdapter.php": {
+        "baseline_sha256": "e9a4bcd0906b61066f6904e76c5d8f147b3ebc3b27b10d901c25165010c87877",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Ports\\PrescreenPortAdapter",
+                "method": "start",
+                "capability": "moderation.application.ports.prescreenportadapter.start",
+                "foreign_targets": [
+                    "AiCore\\Domain\\Enums\\AgentCode",
+                    "AiCore\\Contracts\\AgentRunRequest",
+                    "Billing\\Contracts\\EntitlementPort",
+                    "AiCore\\Contracts\\AgentRunner"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Moderation/src/Application/Ports/SanctionGateAdapter.php": {
+        "baseline_sha256": "c4ff1a19100d78ab049ed048395bd683e4f2a5398e0f9883fc1050544758db25",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Moderation/src/Application/Ports/TeachingSanctionReaderAdapter.php": {
+        "baseline_sha256": "2a6127bae118905b87e738b202f02cb82c839b3133ea1a194ce1d5c3dc84625b",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Moderation/src/Application/Ports/PlatformModerationReaderAdapter.php": {
+        "baseline_sha256": "04195d9fea1e2b01d60c9940e44db618a38762109d439a54a3728ec42cfc98ca",
+        "methods": [
+            {
+                "class": "Moderation\\Application\\Ports\\PlatformModerationReaderAdapter",
+                "method": "canReviewClubVetting",
+                "capability": "moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            },
+            {
+                "class": "Moderation\\Application\\Ports\\PlatformModerationReaderAdapter",
+                "method": "actorIdsForClubVetting",
+                "capability": "moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/Moderation/src/Domain/Fsm/Guards/SanctionsGuard.php": {
+        "baseline_sha256": "caa76f34c4bff8320f4c68469a6a2b41c53a999a224b3d9b6d49f27ae6447238",
+        "methods": [
+            {
+                "class": "Moderation\\Domain\\Fsm\\Guards\\SanctionsGuard",
+                "method": "reportTargetIsTeacher",
+                "capability": "moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher",
+                "foreign_targets": [
+                    "Contingent\\Domain\\Models\\SchoolStaff"
+                ]
+            },
+            {
+                "class": "Moderation\\Domain\\Fsm\\Guards\\SanctionsGuard",
+                "method": "canSubmitAppeal",
+                "capability": "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 4
+    },
+    "Modules/Moderation/src/Domain/Fsm/Policies/SanctionsPolicy.php": {
+        "baseline_sha256": "d2aeb46277c5a6e24d3272a16e745e3e1b84c9463f8f7d425518954a5f1afdfb",
+        "methods": [
+            {
+                "class": "Moderation\\Domain\\Fsm\\Policies\\SanctionsPolicy",
+                "method": "platformModerator",
+                "capability": "moderation.domain.fsm.policies.sanctionspolicy.platformModerator",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PlatformModerationReader"
+                ]
+            },
+            {
+                "class": "Moderation\\Domain\\Fsm\\Policies\\SanctionsPolicy",
+                "method": "permissions",
+                "capability": "moderation.domain.fsm.policies.sanctionspolicy.permissions",
+                "foreign_targets": [
+                    "Identity\\Contracts\\SchoolPermissionReader"
+                ]
+            }
+        ],
+        "edit_count": 2
+    },
+    "Modules/Social/src/Infrastructure/Drivers/SocialDriverManager.php": {
+        "baseline_sha256": "a381a7b96bc48e00f9d71fe3180ef96ded5491ad41a42c795bff28db6d1ab5d4",
+        "methods": [
+            {
+                "class": "Social\\Infrastructure\\Drivers\\SocialDriverManager",
+                "method": "erase",
+                "capability": "community.infrastructure.drivers.socialdrivermanager.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ErasurePortResult"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Social/src/Infrastructure/Drivers/FakeSocialDriver.php": {
+        "baseline_sha256": "926af5a52e8fd01914767276b469c126d3dbc1386f5da6894887d959015ceefb",
+        "methods": [
+            {
+                "class": "Social\\Infrastructure\\Drivers\\FakeSocialDriver",
+                "method": "erase",
+                "capability": "community.infrastructure.drivers.fakesocialdriver.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ErasurePortResult"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Social/src/Infrastructure/Lifecycle/AbstractSocialRetentionPolicy.php": {
+        "baseline_sha256": "b0c5fee22e5eabd84f04a79f4e02f425b356181f2a7580afb06e68f7c04efb23",
+        "methods": [
+            {
+                "class": "Social\\Infrastructure\\Lifecycle\\AbstractSocialRetentionPolicy",
+                "method": "purge",
+                "capability": "community.infrastructure.lifecycle.abstractsocialretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Infrastructure\\Lifecycle\\TombstoneRetentionRunner"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Social/src/Infrastructure/Erasure/SocialErasureHandler.php": {
+        "baseline_sha256": "230962c239c6483a3f1907be0562aaef397ba4728e348959710fc08ef0e8693c",
+        "methods": [
+            {
+                "class": "Social\\Infrastructure\\Erasure\\SocialErasureHandler",
+                "method": "erase",
+                "capability": "community.infrastructure.erasure.socialerasurehandler.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\LifecycleSchoolDirectory"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Social/src/Application/Groups/GroupMembershipGate.php": {
+        "baseline_sha256": "414a4bf824fcee1d0e6941696c661e2d566631d47bf3306072b6f0604c2fdc75",
+        "methods": [
+            {
+                "class": "Social\\Application\\Groups\\GroupMembershipGate",
+                "method": "authorizeJoin",
+                "capability": "community.application.groups.groupmembershipgate.authorizeJoin",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentScope",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Social/src/Application/Groups/JoinGroup.php": {
+        "baseline_sha256": "8d3be152d9cb40e50f3debad16b351f6fe69951e93e2270e165b647921cffc80",
+        "methods": [],
+        "edit_count": 6
+    },
+    "Modules/Social/src/Application/Resolvers/ResolvedActor.php": {
+        "baseline_sha256": "bef242c9f72485cfb84d551f2a08e211303bec2f8578522242d50d940856044b",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Social/src/Application/Resolvers/ActorResolver.php": {
+        "baseline_sha256": "f14d4c393eff47c487a0384f27acafe0e937a133cafb81b310444b5c6fef31d8",
+        "methods": [
+            {
+                "class": "Social\\Application\\Resolvers\\ActorResolver",
+                "method": "resolve",
+                "capability": "community.application.resolvers.actorresolver.resolve",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Resolvers\\ActorResolver",
+                "method": "ageBand",
+                "capability": "community.application.resolvers.actorresolver.ageBand",
+                "foreign_targets": [
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Resolvers\\ActorResolver",
+                "method": "assertServiceActorGrant",
+                "capability": "community.application.resolvers.actorresolver.assertServiceActorGrant",
+                "foreign_targets": [
+                    "Identity\\Contracts\\SchoolMembershipReader"
+                ]
+            }
+        ],
+        "edit_count": 7
+    },
+    "Modules/Social/src/Application/Resolvers/ContourResolver.php": {
+        "baseline_sha256": "9e031e5bc525ee7e312b0bb7fc7bcbcdda1b996209f391b0fe843d4dc9bf4c26",
+        "methods": [
+            {
+                "class": "Social\\Application\\Resolvers\\ContourResolver",
+                "method": "classAudience",
+                "capability": "community.application.resolvers.contourresolver.classAudience",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\SchoolClass",
+                    "Contingent\\Domain\\Models\\StudentEnrollment",
+                    "SchoolOrg\\Domain\\Models\\ClassSubject",
+                    "Contingent\\Domain\\Models\\SchoolStaff"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Resolvers\\ContourResolver",
+                "method": "schoolAudience",
+                "capability": "community.application.resolvers.contourresolver.schoolAudience",
+                "foreign_targets": [
+                    "Contingent\\Domain\\Models\\SchoolEnrollment",
+                    "Contingent\\Domain\\Models\\StudentEnrollment",
+                    "Contingent\\Domain\\Models\\SchoolStaff"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Resolvers\\ContourResolver",
+                "method": "parentIdsForStudents",
+                "capability": "community.application.resolvers.contourresolver.parentIdsForStudents",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ParentRelationshipReader"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Social/src/Application/Surfaces/ArchiveClassSurface.php": {
+        "baseline_sha256": "5a6f024a40331521fcb7d6a0546fa5e2da49462e363f53b73e03b87c03112406",
+        "methods": [
+            {
+                "class": "Social\\Application\\Surfaces\\ArchiveClassSurface",
+                "method": "execute",
+                "capability": "community.application.surfaces.archiveclasssurface.execute",
+                "foreign_targets": [
+                    "SchoolOrg\\Domain\\Models\\SchoolClass",
+                    "SchoolOrg\\Domain\\Models\\AcademicYear"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Social/src/Application/SocialEvents.php": {
+        "baseline_sha256": "c8f81130b34eb965f471f38b074c2339d61534ef6c91fbce73f5d7294f4aac4a",
+        "methods": [
+            {
+                "class": "Social\\Application\\SocialEvents",
+                "method": "publish",
+                "capability": "community.application.socialevents.publish",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Social/src/Application/Privacy/ConsentRevocationReview.php": {
+        "baseline_sha256": "6a20f8a4d428907585a834737d30d593897119381df3bd373590311dbfe06615",
+        "methods": [
+            {
+                "class": "Social\\Application\\Privacy\\ConsentRevocationReview",
+                "method": "queue",
+                "capability": "community.application.privacy.consentrevocationreview.queue",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Privacy\\ConsentRevocationReview",
+                "method": "pending",
+                "capability": "community.application.privacy.consentrevocationreview.pending",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Identity\\Contracts\\ConsentHistory"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Privacy\\ConsentRevocationReview",
+                "method": "resolve",
+                "capability": "community.application.privacy.consentrevocationreview.resolve",
+                "foreign_targets": [
+                    "Identity\\Contracts\\PrivacyReviewAuthority",
+                    "Identity\\Contracts\\ConsentHistory",
+                    "Platform\\Contracts\\AuditPort"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Privacy\\ConsentRevocationReview",
+                "method": "overdue",
+                "capability": "community.application.privacy.consentrevocationreview.overdue",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 19
+    },
+    "Modules/Social/src/Application/Privacy/PolicyFloor.php": {
+        "baseline_sha256": "a8ca2972d990d313c1da1164a2f1c9cbbec3869bfcf2c6a646613abf7db78039",
+        "methods": [],
+        "edit_count": 9
+    },
+    "Modules/Social/src/Application/Privacy/ScopeProjector.php": {
+        "baseline_sha256": "f4dcd8e4f61d891ce1b9e0ffb81d2a7c634e8560c3208020d26bd97655b4f34a",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Social/src/Application/Posts/PromotePost.php": {
+        "baseline_sha256": "e2a248f9a53fcf8978b0605d70acc3dd77f740eb0d04ad66d4d91e2c1ded8ba6",
+        "methods": [],
+        "edit_count": 13
+    },
+    "Modules/Social/src/Application/Posts/PublishPost.php": {
+        "baseline_sha256": "64d907986b868855886f0243dbbffd1a17316be8ee47ddbcb83ad4b349d33e83",
+        "methods": [],
+        "edit_count": 11
+    },
+    "Modules/Social/src/Application/Posts/PostMetaService.php": {
+        "baseline_sha256": "b8b6b5222929a58e2b86224bd5a4eb7ea5766a7e08b833197e405e564e048137",
+        "methods": [
+            {
+                "class": "Social\\Application\\Posts\\PostMetaService",
+                "method": "assertMediaPublicationConsents",
+                "capability": "community.application.posts.postmetaservice.assertMediaPublicationConsents",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ConsentScope",
+                    "Identity\\Contracts\\ConsentService"
+                ]
+            },
+            {
+                "class": "Social\\Application\\Posts\\PostMetaService",
+                "method": "assertAboutStudentMembership",
+                "capability": "community.application.posts.postmetaservice.assertAboutStudentMembership",
+                "foreign_targets": [
+                    "Contingent\\Domain\\Models\\SchoolEnrollment",
+                    "Contingent\\Domain\\Models\\StudentEnrollment"
+                ]
+            }
+        ],
+        "edit_count": 4
+    },
+    "Modules/Messenger/src/Infrastructure/Persistence/HeldMessageStoreRepository.php": {
+        "baseline_sha256": "08000c17e23c60d953cca42641c23ab95a9d556dbfca4fe8beadde4790a783c6",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Persistence\\HeldMessageStoreRepository",
+                "method": "createHeldWithReport",
+                "capability": "community.infrastructure.persistence.heldmessagestorerepository.createHeldWithReport",
+                "foreign_targets": [
+                    "Moderation\\Application\\Reports\\HeldMessageReportWriter"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Messenger/src/Infrastructure/Drivers/MessengerDriverManager.php": {
+        "baseline_sha256": "d4caf540c1a859b758a45fedc2bc90b23d677a3c889c9764e5faf5ea5eeeafcd",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Drivers\\MessengerDriverManager",
+                "method": "erase",
+                "capability": "community.infrastructure.drivers.messengerdrivermanager.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ErasurePortResult"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Messenger/src/Infrastructure/Drivers/FakeMessengerDriver.php": {
+        "baseline_sha256": "886b49ddfdc1793b50da39b5f084ab30aed46d803a6a8ee97c09273f0d93b479",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Drivers\\FakeMessengerDriver",
+                "method": "erase",
+                "capability": "community.infrastructure.drivers.fakemessengerdriver.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ErasurePortResult"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Messenger/src/Infrastructure/Chatom/Pipes/RecordModerationPipe.php": {
+        "baseline_sha256": "12ef990b3d47e47239f1f6526c74920e04a5b60623ce080d13df533564645195",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Messenger/src/Infrastructure/Chatom/Pipes/PrescreenGatePipe.php": {
+        "baseline_sha256": "5a06c97ab648dd2f0f1024d45868db29c7f2f46e9f5697cdf5fec126bc24a056",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Chatom\\Pipes\\PrescreenGatePipe",
+                "method": "handle",
+                "capability": "community.infrastructure.chatom.pipes.prescreengatepipe.handle",
+                "foreign_targets": [
+                    "Moderation\\Contracts\\PrescreenGate"
+                ]
+            },
+            {
+                "class": "Messenger\\Infrastructure\\Chatom\\Pipes\\PrescreenGatePipe",
+                "method": "senderAgeBand",
+                "capability": "community.infrastructure.chatom.pipes.prescreengatepipe.senderAgeBand",
+                "foreign_targets": [
+                    "Identity\\Contracts\\AgeBand",
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            }
+        ],
+        "edit_count": 15
+    },
+    "Modules/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php": {
+        "baseline_sha256": "4cb4c9a8f9b0c186df68696dc3f29285e6faa07e79f953688eaa52831e48134f",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver",
+                "method": "erase",
+                "capability": "community.infrastructure.chatom.chatommessengerdriver.erase",
+                "foreign_targets": [
+                    "Platform\\Contracts\\ErasurePortResult"
+                ]
+            }
+        ],
+        "edit_count": 8
+    },
+    "Modules/Messenger/src/Infrastructure/Lifecycle/MessengerRetentionHoldReader.php": {
+        "baseline_sha256": "13916fe81f7726b27061693bab1ea7c5497f2f61aec2cc0c9131bfd6ccaa7d71",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Lifecycle\\MessengerRetentionHoldReader",
+                "method": "skipReason",
+                "capability": "community.infrastructure.lifecycle.messengerretentionholdreader.skipReason",
+                "foreign_targets": [
+                    "Platform\\Contracts\\RetentionHoldLookupFailed",
+                    "Moderation\\Contracts\\ActiveComplaintReader"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Messenger/src/Infrastructure/Lifecycle/AbstractMessengerRetentionPolicy.php": {
+        "baseline_sha256": "bbbd4eca1f97136a9b83ab33b3786e9d0fcd10da81b85bafbbd5833e447c6e1e",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Lifecycle\\AbstractMessengerRetentionPolicy",
+                "method": "purge",
+                "capability": "community.infrastructure.lifecycle.abstractmessengerretentionpolicy.purge",
+                "foreign_targets": [
+                    "Platform\\Infrastructure\\Lifecycle\\TombstoneRetentionRunner"
+                ]
+            }
+        ],
+        "edit_count": 3
+    },
+    "Modules/Messenger/src/Infrastructure/Erasure/MessengerErasureHandler.php": {
+        "baseline_sha256": "96a79b38ad728e859ee1264f668d1fb1a7773668b94bffb9c260597021c2ee1e",
+        "methods": [
+            {
+                "class": "Messenger\\Infrastructure\\Erasure\\MessengerErasureHandler",
+                "method": "erase",
+                "capability": "community.infrastructure.erasure.messengererasurehandler.erase",
+                "foreign_targets": [
+                    "Platform\\Infrastructure\\Lifecycle\\ErasureSchoolQuery",
+                    "Platform\\Contracts\\LifecycleSchoolDirectory"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Messenger/src/Application/Gate/GateConnectionContext.php": {
+        "baseline_sha256": "618e048f94b81605ba00491498908676e83b3928437b317c720164a8d8261361",
+        "methods": [],
+        "edit_count": 1
+    },
+    "Modules/Messenger/src/Application/Gate/MessengerGate.php": {
+        "baseline_sha256": "9e84d198bec06919aebe155b520871bf89fc958c960ebc39e6998dae2002eff3",
+        "methods": [
+            {
+                "class": "Messenger\\Application\\Gate\\MessengerGate",
+                "method": "authorizeConnection",
+                "capability": "community.application.gate.messengergate.authorizeConnection",
+                "foreign_targets": [
+                    "Clubs\\Contracts\\ClubLeadership",
+                    "Identity\\Contracts\\ParentRelationshipReader"
+                ]
+            },
+            {
+                "class": "Messenger\\Application\\Gate\\MessengerGate",
+                "method": "checkScope",
+                "capability": "community.application.gate.messengergate.checkScope",
+                "foreign_targets": [
+                    "Identity\\Contracts\\StudentAgeReader"
+                ]
+            },
+            {
+                "class": "Messenger\\Application\\Gate\\MessengerGate",
+                "method": "hasLegitimateAdultChildRelationship",
+                "capability": "community.application.gate.messengergate.hasLegitimateAdultChildRelationship",
+                "foreign_targets": [
+                    "Identity\\Contracts\\ParentRelationshipReader"
+                ]
+            },
+            {
+                "class": "Messenger\\Application\\Gate\\MessengerGate",
+                "method": "actorLinkedToStudentClass",
+                "capability": "community.application.gate.messengergate.actorLinkedToStudentClass",
+                "foreign_targets": [
+                    "SchoolOrg\\Contracts\\SchoolClassReader",
+                    "Contingent\\Contracts\\JournalStudentReader",
+                    "SchoolOrg\\Contracts\\ClassTeachingReader",
+                    "Identity\\Contracts\\SchoolMembershipReader"
+                ]
+            },
+            {
+                "class": "Messenger\\Application\\Gate\\MessengerGate",
+                "method": "actorLinkedToStudentClub",
+                "capability": "community.application.gate.messengergate.actorLinkedToStudentClub",
+                "foreign_targets": [
+                    "Clubs\\Contracts\\ClubMembershipReader",
+                    "Clubs\\Contracts\\ClubLeadership"
+                ]
+            }
+        ],
+        "edit_count": 41
+    },
+    "Modules/Messenger/src/Application/Gate/MessengerGateException.php": {
+        "baseline_sha256": "f370f70ae2030bede916c8219aa7c37eb8944840a109100bd1d6488612661254",
+        "methods": [],
+        "edit_count": 1
+    },
+    "Modules/Messenger/src/Application/Policies/AgeGate.php": {
+        "baseline_sha256": "83bb5617c8275294eb8f50d4160dce4b847eadddb14ca9ede40b15b1bf47adc3",
+        "methods": [
+            {
+                "class": "Messenger\\Application\\Policies\\AgeGate",
+                "method": "check",
+                "capability": "community.application.policies.agegate.check",
+                "foreign_targets": [
+                    "Identity\\Domain\\Models\\User"
+                ]
+            }
+        ],
+        "edit_count": 1
+    },
+    "Modules/Messenger/src/Application/Policies/StoreSchoolMessagePolicy.php": {
+        "baseline_sha256": "05a46930951f5a77a86c40c357519953e969f053e79544e997539bf8e834a37b",
+        "methods": [],
+        "edit_count": 2
+    },
+    "Modules/Messenger/src/Application/MessengerEvents.php": {
+        "baseline_sha256": "06010c3020c8374dbb0de75021250c325bfac7eecb3129fc8b37e146193bb10d",
+        "methods": [
+            {
+                "class": "Messenger\\Application\\MessengerEvents",
+                "method": "publish",
+                "capability": "community.application.messengerevents.publish",
+                "foreign_targets": [
+                    "Platform\\Contracts\\EventBus",
+                    "Platform\\Contracts\\EventRegistry"
+                ]
+            }
+        ],
+        "edit_count": 5
+    },
+    "Modules/Messenger/src/Application/Moderation/ReviewHistory.php": {
+        "baseline_sha256": "e973318b5c6dc73d09a3201d02ee836def43ceb623fe37c48816cc88a5d3b9b4",
+        "methods": [],
+        "edit_count": 4
+    },
+    "Modules/Messenger/src/Application/Moderation/HideMessage.php": {
+        "baseline_sha256": "1e2591691aa480a6b62f6aedec6b3dd07e51862eeae62dd58d4a9dbcf2338e04",
+        "methods": [],
+        "edit_count": 6
+    },
+    "Modules/Messenger/src/Application/Holding/HoldingQueue.php": {
+        "baseline_sha256": "284bb972d27d24014e7f03836a9c3c3b6deed746a9d6610dc4153f8801b46bdb",
+        "methods": [
+            {
+                "class": "Messenger\\Application\\Holding\\HoldingQueue",
+                "method": "enqueueForHumanReview",
+                "capability": "community.application.holding.holdingqueue.enqueueForHumanReview",
+                "foreign_targets": [
+                    "Platform\\Contracts\\SettingsPort"
+                ]
+            }
+        ],
+        "edit_count": 6
+    },
+    "Modules/Messenger/src/Application/Holding/ReleaseHeldMessage.php": {
+        "baseline_sha256": "d6a372b03368fb9c7e99ec9a213e9fd5635e42039a2c2ff59527bf362a25317c",
+        "methods": [],
+        "edit_count": 4
+    }
+}

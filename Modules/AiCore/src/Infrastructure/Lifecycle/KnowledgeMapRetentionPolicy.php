@@ -15,7 +15,7 @@ final readonly class KnowledgeMapRetentionPolicy implements RetentionPolicy
 {
     use PurgesRowsByRetentionDays;
 
-    public function __construct(private RetentionDays $retention) {}
+    public function __construct(private RetentionDays|false|null $retention = null) {}
 
     public function model(): string
     {
@@ -39,9 +39,10 @@ final readonly class KnowledgeMapRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge');
         return $this->purgeRows(
             modelClass: KnowledgeMapEntry::class,
-            days: $this->retention->days(key: $this->settingKey()),
+            days: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey()),
             at: $at,
             timestampColumn: 'updated_at',
         );

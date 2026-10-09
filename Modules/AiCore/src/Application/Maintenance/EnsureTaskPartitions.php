@@ -20,6 +20,7 @@ final class EnsureTaskPartitions
         $weekStart = $now->modify('monday this week')->setTime(0, 0);
         $created = 0;
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.execute');
         for ($offset = 0; $offset <= self::HORIZON_WEEKS; $offset++) {
             $start = $weekStart->modify("+{$offset} weeks");
             $end = $start->modify('+1 week');
@@ -49,6 +50,7 @@ final class EnsureTaskPartitions
 
     private function partitionExists(string $name): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.partitionExists');
         return DB::table('pg_class')
             ->where('relname', $name)
             ->where('relkind', 'r')

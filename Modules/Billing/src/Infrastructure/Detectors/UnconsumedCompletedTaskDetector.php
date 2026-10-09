@@ -8,11 +8,11 @@ use Billing\Contracts\AiTaskCreditScan;
 
 final readonly class UnconsumedCompletedTaskDetector
 {
-    public function __construct(private AiTaskCreditScan $scan) {}
+    public function __construct(private AiTaskCreditScan|false|null $scan = null) {}
 
     /** @return list<string> */
     public function taskIds(): array
     {
-        return $this->scan->unconsumedCompletedTaskIds();
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->scan, \Billing\Contracts\AiTaskCreditScan::class)->unconsumedCompletedTaskIds();
     }
 }

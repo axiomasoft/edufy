@@ -10,6 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         if (Schema::getConnection()->pretending()) {
             return;
         }
@@ -19,6 +20,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         // Definitions remain in config/settings.php.
     }
 };

@@ -15,20 +15,21 @@ use Platform\Contracts\TenantContext;
 final readonly class AbortSession
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private EventBus $events,
-        private EventRegistry $eventRegistry,
-        private TenantContext $tenant,
+        private StateMachinePort|false|null $machines = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $eventRegistry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function execute(string $sessionId, ?string $actorId = null, string $reason = 'aborted'): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.abortsession.execute');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if ($session->status === AiSessionStatus::Aborted) {
             return;
         }
 
-        $this->machines->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'session.abort',
             subjectType: 'ai_session',
             subjectId: $sessionId,
@@ -43,15 +44,16 @@ final readonly class AbortSession
      */
     public function transitionAction(array $snapshot, array $payload): null
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.abortsession.transitionAction');
         $session = AiSession::query()->whereKey($this->sessionId(snapshot: $snapshot))->firstOrFail();
         $session->forceFill([
             'ended_at' => now(),
             'duration_sec' => (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0),
         ])->save();
         $actorId = is_string($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
-        $this->events->publish(new AiSessionClosed(
-            tenant: $this->tenant,
-            registry: $this->eventRegistry,
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new AiSessionClosed(
+            tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Platform\Contracts\EventRegistry::class),
             payload: ['session_id' => $session->id, 'status' => 'aborted'],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

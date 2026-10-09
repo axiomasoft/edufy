@@ -31,6 +31,7 @@ final readonly class BackfillLedgerSeq
         $broken = [];
         $accounts = 0;
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.inspect');
         CreditAccount::query()->orderBy('id')->chunkById(100, function ($chunk) use (&$assigned, &$matching, &$nullSeq, &$broken, &$accounts): void {
             foreach ($chunk as $account) {
                 $accounts++;
@@ -80,6 +81,7 @@ final readonly class BackfillLedgerSeq
 
         $updated = 0;
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.apply');
         DB::statement('ALTER TABLE bil_credit_entries DISABLE TRIGGER bil_credit_entries_append_only_trigger');
 
         try {
@@ -115,6 +117,7 @@ final readonly class BackfillLedgerSeq
      */
     public function planForAccount(string $accountId): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.planForAccount');
         $entries = DB::table('bil_credit_entries')
             ->where('account_id', $accountId)
             ->get(['id', 'prev_entry_id', 'seq']);

@@ -10,6 +10,7 @@ final readonly class PostMetaPresenceDetector
 {
     public function exists(string $postMetaId): bool
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.detectors.postmetapresencedetector.exists');
         return DB::table('soc_post_meta')->where('id', $postMetaId)->exists();
     }
 }

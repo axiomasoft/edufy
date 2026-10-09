@@ -22,6 +22,7 @@ final class AiTaskWriteGuard
 
     public function assertAllowed(bool $insert, ?string $operation = null): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.aitaskwriteguard.assertAllowed');
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
             $class = $frame['class'] ?? '';
             $method = $frame['function'];

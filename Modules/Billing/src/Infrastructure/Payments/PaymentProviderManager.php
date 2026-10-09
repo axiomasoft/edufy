@@ -11,9 +11,9 @@ use LogicException;
 final readonly class PaymentProviderManager implements PaymentProviderPort
 {
     public function __construct(
-        private NullPaymentProvider $null,
-        private ManualPaymentProvider $manual,
-        private FakePaymentProvider $fake,
+        private NullPaymentProvider|false|null $null = null,
+        private ManualPaymentProvider|false|null $manual = null,
+        private FakePaymentProvider|false|null $fake = null,
     ) {}
 
     public function createPayment(
@@ -64,10 +64,10 @@ final readonly class PaymentProviderManager implements PaymentProviderPort
         $driver = is_string($configured) ? $configured : '';
 
         return match ($driver) {
-            'manual' => $this->manual,
-            'bank_transfer' => $this->manual,
-            'fake' => $this->fake,
-            '' => $this->null,
+            'manual' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->manual, \Billing\Infrastructure\Payments\ManualPaymentProvider::class),
+            'bank_transfer' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->manual, \Billing\Infrastructure\Payments\ManualPaymentProvider::class),
+            'fake' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \Billing\Infrastructure\Payments\FakePaymentProvider::class),
+            '' => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->null, \Billing\Infrastructure\Payments\NullPaymentProvider::class),
             default => throw new LogicException("Payment provider driver [{$driver}] is not registered."),
         };
     }

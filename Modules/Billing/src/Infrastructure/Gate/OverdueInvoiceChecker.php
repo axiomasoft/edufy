@@ -11,11 +11,12 @@ use Platform\Contracts\SettingsPort;
 
 final readonly class OverdueInvoiceChecker
 {
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     public function blocksNewAi(string $accountId): bool
     {
-        if ($this->settings->resolve(key: 'billing.overdue_policy') !== 'block_new_ai') {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi');
+        if (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.overdue_policy') !== 'block_new_ai') {
             return false;
         }
 

@@ -12,6 +12,7 @@ final readonly class LiveParticipantResolver
     /** @return list<string> Paid student identifiers for the listing at session start. */
     public function studentIdsForListing(string $listingId): array
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.liveparticipantresolver.studentIdsForListing');
         return $this->stringIds(MktPurchase::query()
             ->where('listing_id', $listingId)
             ->where('status', MktPurchaseStatus::Paid)

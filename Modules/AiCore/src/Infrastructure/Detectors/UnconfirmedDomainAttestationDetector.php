@@ -10,13 +10,13 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final readonly class UnconfirmedDomainAttestationDetector
 {
-    public function __construct(private HomeworkIntegrityScan $scan) {}
+    public function __construct(private HomeworkIntegrityScan|false|null $scan = null) {}
 
     /** @return list<string> */
     public function markIds(): array
     {
         return $this->unattestedIds(
-            pairs: $this->scan->aiConfirmedMarksWithTask(),
+            pairs: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->scan, \AiCore\Contracts\HomeworkIntegrityScan::class)->aiConfirmedMarksWithTask(),
             statuses: AiTaskDetectorSupport::ATTESTED_STATUSES,
         );
     }
@@ -25,7 +25,7 @@ final readonly class UnconfirmedDomainAttestationDetector
     public function submissionIds(): array
     {
         return $this->unattestedIds(
-            pairs: $this->scan->returnedSubmissionsWithTask(),
+            pairs: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->scan, \AiCore\Contracts\HomeworkIntegrityScan::class)->returnedSubmissionsWithTask(),
             statuses: ['completed'],
         );
     }
@@ -38,6 +38,7 @@ final readonly class UnconfirmedDomainAttestationDetector
     private function unattestedIds(array $pairs, array $statuses): array
     {
         $taskIds = array_values(array_unique(array_column($pairs, 'ai_task_id')));
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.detectors.unconfirmeddomainattestationdetector.unattestedIds');
         $attested = $taskIds === []
             ? []
             : ModelSnapshot::stringList(AiTask::query()

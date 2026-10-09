@@ -14,8 +14,8 @@ use Platform\Contracts\TenantContext;
 final readonly class ReceiveProviderWebhook
 {
     public function __construct(
-        private PaymentProviderManager $providers,
-        private TenantContext $tenant,
+        private PaymentProviderManager|false|null $providers = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /**
@@ -25,13 +25,15 @@ final readonly class ReceiveProviderWebhook
      */
     public function execute(string $provider, array $headers, array $payload): array
     {
-        if (! $this->providers->acceptsWebhooks()) {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.billing.receive_webhook');
+        if (! \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->providers, \Billing\Infrastructure\Payments\PaymentProviderManager::class)->acceptsWebhooks()) {
             throw new LogicException('Payment provider driver is not configured.');
         }
 
         /** @var array{duplicate: bool, webhook_id: ?string} $result */
-        $result = $this->tenant->runPlatform(function () use ($provider, $headers, $payload): array {
-            $verified = $this->providers->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.webhooks.receiveproviderwebhook.execute');
+        $result = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($provider, $headers, $payload): array {
+            $verified = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->providers, \Billing\Infrastructure\Payments\PaymentProviderManager::class)->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
 
             $webhookId = (string) Str::uuid7();
 

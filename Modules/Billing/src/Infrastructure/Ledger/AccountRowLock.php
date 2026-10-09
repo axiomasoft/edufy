@@ -14,6 +14,7 @@ final readonly class AccountRowLock
 {
     public function lock(string $accountId): CreditAccount
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.ledger.accountrowlock.lock');
         return CreditAccount::query()->whereKey($accountId)->lockForUpdate()->firstOrFail();
     }
 }

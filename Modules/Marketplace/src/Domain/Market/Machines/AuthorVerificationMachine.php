@@ -72,6 +72,7 @@ final readonly class AuthorVerificationMachine
      */
     private function profileIsComplete(array $subject): bool
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.machines.authorverificationmachine.profileIsComplete');
         $profile = MktAuthorProfile::query()->whereKey($subject['id'] ?? null)->first();
         if ($profile === null || trim($profile->display_name) === '') {
             return false;

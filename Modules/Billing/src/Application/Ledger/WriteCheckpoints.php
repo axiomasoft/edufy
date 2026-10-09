@@ -18,17 +18,18 @@ use Platform\Domain\Models\ModelSnapshot;
 final readonly class WriteCheckpoints
 {
     public function __construct(
-        private LedgerQueryRepository $query,
-        private LedgerTailLocator $tails,
-        private SettingsPort $settings,
+        private LedgerQueryRepository|false|null $query = null,
+        private LedgerTailLocator|false|null $tails = null,
+        private SettingsPort|false|null $settings = null,
     ) {}
 
     /** @return array{written:int, skipped:int} */
     public function execute(?DateTimeImmutable $asOf = null): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.writecheckpoints.execute');
         $asOf ??= new DateTimeImmutable;
         $cadenceHours = ModelSnapshot::intFromScalar(
-            $this->settings->resolve(key: 'billing.checkpoint_cadence_hours'),
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
         );
         $windowStart = $asOf->modify("-{$cadenceHours} hours");
         $written = 0;
@@ -48,15 +49,16 @@ final readonly class WriteCheckpoints
     /** @return array{written:int, skipped:int} */
     public function writeForAccount(string $accountId, DateTimeImmutable $asOf, DateTimeImmutable $windowStart): array
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.ledger.writecheckpoints.writeForAccount');
         return DB::transaction(function () use ($accountId, $asOf, $windowStart): array {
             $account = CreditAccount::query()->whereKey($accountId)->lockForUpdate()->firstOrFail();
-            $lastCheckpoint = $this->query->lastCheckpoint(accountId: $accountId);
+            $lastCheckpoint = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->query, \Billing\Infrastructure\Ledger\LedgerQueryRepository::class)->lastCheckpoint(accountId: $accountId);
 
             if ($lastCheckpoint !== null && $lastCheckpoint->asOf >= $windowStart) {
                 return ['written' => 0, 'skipped' => 1];
             }
 
-            $tail = $this->tails->tail(accountId: $accountId);
+            $tail = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tails, \Billing\Infrastructure\Ledger\LedgerTailLocator::class)->tail(accountId: $accountId);
             $lastSeq = $tail === null ? 0 : $tail->seq;
 
             if ($lastCheckpoint !== null && $lastCheckpoint->lastSeq === $lastSeq) {

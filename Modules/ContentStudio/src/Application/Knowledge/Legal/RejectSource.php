@@ -8,12 +8,13 @@ use Platform\Contracts\StateMachinePort;
 
 final readonly class RejectSource
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     /** @param array<string, mixed> $payload */
     public function execute(string $sourceId, string $actorId, array $payload): void
     {
-        $this->machines->fire(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.legal.rejectsource.execute');
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'kb_source.reject',
             subjectType: 'kb_source',
             subjectId: $sourceId,

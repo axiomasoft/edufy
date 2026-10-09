@@ -9,7 +9,7 @@ use Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository;
 
 final readonly class StoreSchoolMessagePolicy
 {
-    public function __construct(private MessagePolicyStoreRepository $store) {}
+    public function __construct(private MessagePolicyStoreRepository|false|null $store = null) {}
 
     public function execute(
         string $schoolId,
@@ -20,7 +20,7 @@ final readonly class StoreSchoolMessagePolicy
         ?string $updatedBy = null,
     ): void {
         try {
-            $this->store->storeSchoolPolicy(
+            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->store, \Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository::class)->storeSchoolPolicy(
                 schoolId: $schoolId,
                 actorRole: $actorRole,
                 targetRole: $targetRole,

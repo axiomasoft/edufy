@@ -13,10 +13,11 @@ use Social\Infrastructure\Persistence\ClassSurfaceStoreRepository;
 
 final readonly class ArchiveClassSurface
 {
-    public function __construct(private ClassSurfaceStoreRepository $surfaces) {}
+    public function __construct(private ClassSurfaceStoreRepository|false|null $surfaces = null) {}
 
     public function execute(string $classId, ?string $archivedBy = null): ClassSurface
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.surfaces.archiveclasssurface.execute');
         return DB::transaction(callback: function () use ($classId, $archivedBy): ClassSurface {
             $class = SchoolClass::query()->findOrFail($classId);
             $year = AcademicYear::query()->findOrFail($class->academic_year_id);
@@ -25,7 +26,7 @@ final readonly class ArchiveClassSurface
                 throw new SocialGateException('Class surface cannot be archived before academic year completion.');
             }
 
-            return $this->surfaces->archive(
+            return \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->surfaces, \Social\Infrastructure\Persistence\ClassSurfaceStoreRepository::class)->archive(
                 schoolId: $class->school_id,
                 classId: $class->id,
                 archivedBy: $archivedBy,

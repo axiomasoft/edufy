@@ -15,7 +15,7 @@ final readonly class CrisisRetentionPolicy implements RetentionPolicy
 {
     use PurgesRowsByRetentionDays;
 
-    public function __construct(private RetentionDays $retention) {}
+    public function __construct(private RetentionDays|false|null $retention = null) {}
 
     public function model(): string
     {
@@ -39,7 +39,8 @@ final readonly class CrisisRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $years = $this->retention->days(key: $this->settingKey());
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.crisisretentionpolicy.purge');
+        $years = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
 
         return $this->purgeRows(
             modelClass: AiCrisisEvent::class,

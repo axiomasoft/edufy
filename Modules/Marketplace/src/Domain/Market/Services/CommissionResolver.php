@@ -38,6 +38,7 @@ final readonly class CommissionResolver
     public function assertAnnouncedRate(string $commissionRate): void
     {
         $now = Carbon::now('UTC');
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.commissionresolver.assertAnnouncedRate');
         $exists = MktCommissionScheduleEntry::query()
             ->where('commission_rate', $commissionRate)
             ->where('effective_at', '<=', $now)
@@ -53,6 +54,7 @@ final readonly class CommissionResolver
     public function applyListingCommissionRate(string $listingId, string $commissionRate): void
     {
         $this->assertAnnouncedRate(commissionRate: $commissionRate);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.commissionresolver.applyListingCommissionRate');
         MktListing::query()->whereKey($listingId)->update(['commission_rate' => $commissionRate]);
     }
 
@@ -63,6 +65,7 @@ final readonly class CommissionResolver
         }
 
         $now = $at ?? CarbonImmutable::now('UTC');
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.commissionresolver.resolveRate');
         $scheduled = MktCommissionScheduleEntry::query()
             ->where('effective_at', '<=', $now)
             ->orderByDesc('effective_at')

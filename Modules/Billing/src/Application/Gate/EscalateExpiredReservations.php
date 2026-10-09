@@ -21,32 +21,33 @@ final readonly class EscalateExpiredReservations
     private const SCHOOL_HOLDER_TYPES = ['org_schools', 'SchoolOrg\\Domain\\Models\\School'];
 
     public function __construct(
-        private SlotReservationRepository $slots,
-        private SettingsPort $settings,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
-        private GateMetrics $metrics,
+        private SlotReservationRepository|false|null $slots = null,
+        private SettingsPort|false|null $settings = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
+        private GateMetrics|false|null $metrics = null,
     ) {}
 
     public function execute(): int
     {
-        return $this->tenant->runPlatform(function (): int {
-            $ttlMinutes = ModelSnapshot::intFromScalar($this->settings->resolve(key: 'billing.reservation_ttl_minutes'));
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.execute');
+        return \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+            $ttlMinutes = ModelSnapshot::intFromScalar(\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
             $escalated = 0;
 
-            foreach ($this->slots->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {
+            foreach (\Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {
                 $schoolId = $this->schoolIdForSlot(slot: $slot);
                 if ($schoolId === null) {
                     continue;
                 }
 
-                $this->tenant->runForSchool(
+                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                     schoolId: $schoolId,
                     operation: function () use ($slot): void {
-                        $this->events->publish(new ReservationExpired(
-                            tenant: $this->tenant,
-                            registry: $this->registry,
+                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ReservationExpired(
+                            tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
                             payload: [
                                 'task_id' => $slot->taskId,
                                 'agent_code' => $slot->agentCode,
@@ -57,8 +58,8 @@ final readonly class EscalateExpiredReservations
                     },
                 );
 
-                $this->slots->markEscalated(taskId: $slot->taskId);
-                $this->metrics->recordExpiredReservation();
+                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->slots, \Billing\Infrastructure\Gate\SlotReservationRepository::class)->markEscalated(taskId: $slot->taskId);
+                \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->metrics, \Billing\Infrastructure\Gate\GateMetrics::class)->recordExpiredReservation();
                 $escalated++;
             }
 
@@ -73,6 +74,7 @@ final readonly class EscalateExpiredReservations
             return null;
         }
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.schoolIdForSlot');
         $schoolId = DB::table('bil_credit_accounts')
             ->where('id', $accountId)
             ->whereIn('holder_type', self::SCHOOL_HOLDER_TYPES)

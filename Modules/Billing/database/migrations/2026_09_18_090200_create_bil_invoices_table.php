@@ -13,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         DB::statement('CREATE SEQUENCE IF NOT EXISTS bil_invoice_number_seq START WITH 1 INCREMENT BY 1');
 
         Schema::create($this->table(), function (Blueprint $table): void {
@@ -53,6 +54,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         DB::statement("DROP TRIGGER IF EXISTS bil_invoices_number_trg ON {$this->table()}");
         DB::statement('DROP FUNCTION IF EXISTS bil_generate_invoice_number()');
         Schema::dropIfExists($this->table());

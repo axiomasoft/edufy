@@ -12,9 +12,9 @@ use DateTimeImmutable;
 final readonly class ModulePublicationActions
 {
     public function __construct(
-        private BuildProductionManifest $manifestBuilder,
-        private ModulePublicationContext $context,
-        private ContentModulePipelineActions $pipelineActions,
+        private BuildProductionManifest|false|null $manifestBuilder = null,
+        private ModulePublicationContext|false|null $context = null,
+        private ContentModulePipelineActions|false|null $pipelineActions = null,
     ) {}
 
     /**
@@ -28,11 +28,11 @@ final readonly class ModulePublicationActions
         if (! is_string($moduleId) || $moduleId === '') {
             throw new \LogicException('Content module snapshot requires an identifier.');
         }
-        $manifest = $this->manifestBuilder->forModule(moduleId: $moduleId);
-        $this->context->manifestPayload = $manifest->toArray();
-        $this->context->report->manifestCapturedAt = $builtAt;
+        $manifest = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->manifestBuilder, \ContentStudio\Application\Content\Manifest\BuildProductionManifest::class)->forModule(moduleId: $moduleId);
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->manifestPayload = $manifest->toArray();
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \ContentStudio\Application\Content\Publication\ModulePublicationContext::class)->report->manifestCapturedAt = $builtAt;
 
-        $this->pipelineActions->afterTransition(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->pipelineActions, \ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions::class)->afterTransition(
             snapshot: $snapshot,
             payload: $payload,
             edge: 'module.publish',

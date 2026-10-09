@@ -16,12 +16,13 @@ final readonly class ActorResolver
     private const SERVICE_ACTOR_ROLES = ['admin', 'director', 'methodist'];
 
     public function __construct(
-        private SchoolMembershipReader $memberships,
-        private StudentAgeReader $studentAge,
+        private SchoolMembershipReader|false|null $memberships = null,
+        private StudentAgeReader|false|null $studentAge = null,
     ) {}
 
     public function resolve(string $userId, ?string $schoolId = null, bool $asServiceActor = false): ResolvedActor
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.actorresolver.resolve');
         if (! User::query()->whereKey($userId)->exists()) {
             throw new InvalidArgumentException('Actor user does not exist.');
         }
@@ -46,16 +47,18 @@ final readonly class ActorResolver
 
     private function ageBand(string $userId): AgeBand
     {
-        return AgeBand::from($this->studentAge->ageBand(userId: $userId)->value);
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.actorresolver.ageBand');
+        return AgeBand::from(\Social\Infrastructure\Composition\OwnerAdmission::resolve($this->studentAge, \Identity\Contracts\StudentAgeReader::class)->ageBand(userId: $userId)->value);
     }
 
     private function assertServiceActorGrant(string $userId, ?string $schoolId): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.resolvers.actorresolver.assertServiceActorGrant');
         if ($schoolId === null) {
             throw new InvalidArgumentException('Service actor requires a school context.');
         }
 
-        $membership = $this->memberships->inSchool(userId: $userId, schoolId: $schoolId);
+        $membership = \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->inSchool(userId: $userId, schoolId: $schoolId);
         $allowed = array_intersect($membership->positions, self::SERVICE_ACTOR_ROLES);
 
         if ($allowed === []) {

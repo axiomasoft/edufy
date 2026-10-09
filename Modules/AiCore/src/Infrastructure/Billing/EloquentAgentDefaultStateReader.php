@@ -12,6 +12,7 @@ final readonly class EloquentAgentDefaultStateReader implements AgentDefaultStat
 {
     public function find(string $agentCode): ?AgentDefaultState
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.billing.eloquentagentdefaultstatereader.find');
         $agent = AiAgent::query()->where('code', $agentCode)->first();
         if ($agent === null) {
             return null;

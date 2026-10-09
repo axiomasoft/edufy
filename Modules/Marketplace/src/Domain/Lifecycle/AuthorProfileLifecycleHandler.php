@@ -18,7 +18,7 @@ final class AuthorProfileLifecycleHandler
 {
     public const RETENTION_BASIS = 'P0.13 pending: author marketplace profile retention until legal verdict; mechanism active with default 0 days.';
 
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: MktAuthorProfile::class, policy: AuthorProfileRetentionPolicy::class);
         $registry->registerErasure(
@@ -34,7 +34,7 @@ final readonly class AuthorProfileRetentionPolicy implements RetentionPolicy
 {
     use PurgesRowsByRetentionDays;
 
-    public function __construct(private RetentionDays $retention) {}
+    public function __construct(private RetentionDays|false|null $retention = null) {}
 
     public function model(): string
     {
@@ -58,7 +58,8 @@ final readonly class AuthorProfileRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        $days = $this->retention->days(key: $this->settingKey());
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.authorprofileretentionpolicy.purge');
+        $days = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey());
         if ($days <= 0) {
             return new RetentionResult;
         }
@@ -76,6 +77,7 @@ final readonly class AuthorProfileErasureHandler implements ErasureHandler
 {
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.lifecycle.authorprofileerasurehandler.erase');
         $count = MktAuthorProfile::query()
             ->where('user_id', $subjectUserId)
             ->update([

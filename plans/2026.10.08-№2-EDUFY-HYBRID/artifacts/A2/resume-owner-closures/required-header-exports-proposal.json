@@ -1,0 +1,187 @@
+{
+  "status": "exact_header_sources_for_root_review_not_grant",
+  "exports": [
+    {
+      "fqn": "AiCore\\Contracts\\PublishedModuleReader",
+      "source": "Modules/AiCore/src/Contracts/PublishedModuleReader.php",
+      "source_sha256": "1a6ca5af2558acd492f92cf072e6d48f9cc0a5fc57344d6e91201f03289a4a87",
+      "consumers": [
+        "content"
+      ],
+      "consumer_paths": [
+        "Modules/ContentStudio/src/Infrastructure/Content/PublishedModuleEloquentReader.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "AiCore\\Contracts\\TopicResolutionPort",
+      "source": "Modules/AiCore/src/Contracts/TopicResolutionPort.php",
+      "source_sha256": "c10aebd33faae33e636f399c003420d966cd65587a2dab5ab1575154d3886e28",
+      "consumers": [
+        "content"
+      ],
+      "consumer_paths": [
+        "Modules/ContentStudio/src/Infrastructure/Knowledge/TopicResolutionAdapter.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "AiCore\\Contracts\\SessionKnowledgePort",
+      "source": "Modules/AiCore/src/Contracts/SessionKnowledgePort.php",
+      "source_sha256": "e95ff202b2a284efd3ed7c1e3f35de27fb57f8e27a52eca542495aa015fae46d",
+      "consumers": [
+        "content"
+      ],
+      "consumer_paths": [
+        "Modules/ContentStudio/src/Infrastructure/Knowledge/SessionKnowledgeAdapter.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "AiCore\\Contracts\\LibrarySegmentPort",
+      "source": "Modules/AiCore/src/Contracts/LibrarySegmentPort.php",
+      "source_sha256": "acf30096f2f9a33a34846a319c179dbb02cf4b61b6f8292d9dc22645e6405ae9",
+      "consumers": [
+        "content"
+      ],
+      "consumer_paths": [
+        "Modules/ContentStudio/src/Application/Content/Library/ResolveLibrarySegment.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Contingent\\Contracts\\PrescreenPort",
+      "source": "Modules/Contingent/src/Contracts/PrescreenPort.php",
+      "source_sha256": "2f5bb09904a865f794629540606a7846f1ffcca6f4aa18aaba413e6cf7a8c792",
+      "consumers": [
+        "moderation"
+      ],
+      "consumer_paths": [
+        "Modules/Moderation/src/Application/Ports/PrescreenPortAdapter.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Contingent\\Contracts\\SanctionGate",
+      "source": "Modules/Contingent/src/Contracts/SanctionGate.php",
+      "source_sha256": "415fcd725fcdd760b866859e712b2a4abfe85a059c3e4dcf0b049e15365b55e0",
+      "consumers": [
+        "moderation"
+      ],
+      "consumer_paths": [
+        "Modules/Moderation/src/Application/Ports/SanctionGateAdapter.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Contingent\\Contracts\\TeachingSanctionReader",
+      "source": "Modules/Contingent/src/Contracts/TeachingSanctionReader.php",
+      "source_sha256": "fb37e291e89a2df0f1722b9463f6d677e89750eca5f5e1383f5c7a5427b80100",
+      "consumers": [
+        "moderation"
+      ],
+      "consumer_paths": [
+        "Modules/Moderation/src/Application/Ports/TeachingSanctionReaderAdapter.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Identity\\Contracts\\PlatformModerationReader",
+      "source": "Modules/Identity/src/Contracts/PlatformModerationReader.php",
+      "source_sha256": "be5e8eb2a940c5de83e649b19ef01ba0c1c2ea616ba833fb04f45d6f9a644a1b",
+      "consumers": [
+        "moderation"
+      ],
+      "consumer_paths": [
+        "Modules/Moderation/src/Application/Ports/PlatformModerationReaderAdapter.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Billing\\Contracts\\EntitlementPort",
+      "source": "Modules/Billing/src/Contracts/EntitlementPort.php",
+      "source_sha256": "c19eea662dfcfbd0aec3b4d08c443bb10dfcb47e65b5ed54f1fce5e36751b85d",
+      "consumers": [
+        "ai"
+      ],
+      "consumer_paths": [
+        "Modules/AiCore/src/Infrastructure/Entitlement/DefaultEntitlementResolver.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Identity\\Contracts\\ConsentService",
+      "source": "Modules/Identity/src/Contracts/ConsentService.php",
+      "source_sha256": "a6dffac4215924ce7943e3d1e0ecd500033f108efd04f0a027cc7679e3fe8f6d",
+      "consumers": [
+        "ai"
+      ],
+      "consumer_paths": [
+        "Modules/AiCore/src/Infrastructure/Interactive/ConsentCeilingRelay.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Billing\\Infrastructure\\Gate\\SlotReservationRepository",
+      "source": "Modules/Billing/src/Infrastructure/Gate/SlotReservationRepository.php",
+      "source_sha256": "29f34fcd528d8a8a66681e0a125bd9deb10970c9565fe3f5a9957ccd0a4b87b2",
+      "consumers": [
+        "ai"
+      ],
+      "consumer_paths": [
+        "Modules/AiCore/src/Infrastructure/Billing/EloquentSlotReservationRepository.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Billing\\Contracts\\AgentDefaultStateReader",
+      "source": "Modules/Billing/src/Contracts/AgentDefaultStateReader.php",
+      "source_sha256": "4427eeef1e192086e52bc387d470980b0020952c53be147893cae5d7d130ba80",
+      "consumers": [
+        "ai"
+      ],
+      "consumer_paths": [
+        "Modules/AiCore/src/Infrastructure/Billing/EloquentAgentDefaultStateReader.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    },
+    {
+      "fqn": "Billing\\Contracts\\AiTaskCreditScan",
+      "source": "Modules/Billing/src/Contracts/AiTaskCreditScan.php",
+      "source_sha256": "77eaf57ee6a1c59c9b5671ca7f772502cdf16aedfd315ed3ba1ec4534aa195c9",
+      "consumers": [
+        "ai"
+      ],
+      "consumer_paths": [
+        "Modules/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php"
+      ],
+      "wire_ready": false,
+      "kind": "declaration_compatibility",
+      "requires_exact_signature_dependency_closure": true
+    }
+  ]
+}

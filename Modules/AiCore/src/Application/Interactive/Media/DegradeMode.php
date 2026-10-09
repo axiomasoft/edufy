@@ -12,11 +12,12 @@ use Platform\Contracts\StateMachinePort;
 
 final readonly class DegradeMode
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     /** @return list<string> */
     public function forNetwork(string $sessionId, ?string $actorId = null): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.media.degrademode.forNetwork');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         $path = [];
         $current = $session->realtime_media_mode;
@@ -30,7 +31,7 @@ final readonly class DegradeMode
                 throw new LogicException('У текущего медиа-режима нет соседней нижней ступени.');
             }
 
-            $this->machines->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'ai_session_media',
                 subjectId: $sessionId,

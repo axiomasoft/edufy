@@ -21,12 +21,13 @@ final readonly class ReadPendingSnapshot
 {
     public const string ACTION = 'moderation.pending_snapshot.read';
 
-    public function __construct(private PrivacyReviewAuthority $authority, private TenantContext $tenant,
-        private AuditPort $audit, private SettingsPort $settings) {}
+    public function __construct(private PrivacyReviewAuthority|false|null $authority = null, private TenantContext|false|null $tenant = null,
+        private AuditPort|false|null $audit = null, private SettingsPort|false|null $settings = null) {}
 
     public function execute(string $snapshotId, string $caseId, string $actorId, ?string $schoolId): string
     {
-        $role = $this->authority->authorize(actorId: $actorId, platformOnly: true);
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.execute');
+        $role = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->authority, \Identity\Contracts\PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $read = function () use ($snapshotId, $caseId, $actorId, $role, $schoolId): string {
             $readAt = CarbonImmutable::now();
             $case = $this->validate(snapshotId: $snapshotId, caseId: $caseId);
@@ -39,7 +40,7 @@ final readonly class ReadPendingSnapshot
                     'contour' => 'platform', 'ttl_hours' => $hours], createdAt: $readAt->toDateTimeImmutable());
 
             // AuditPort commits the event before the callback; a caller transaction is rejected.
-            $result = $this->audit->sensitiveRead(record: $record, read: function () use ($snapshotId, $caseId): string {
+            $result = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->sensitiveRead(record: $record, read: function () use ($snapshotId, $caseId): string {
                 return DB::transaction(function () use ($snapshotId, $caseId): string {
                     Report::query()->whereKey($caseId)->lockForUpdate()->firstOrFail();
                     $this->validate(snapshotId: $snapshotId, caseId: $caseId);
@@ -54,14 +55,15 @@ final readonly class ReadPendingSnapshot
             return $result;
         };
 
-        return $schoolId === null ? $read() : $this->tenant->runForSchool(schoolId: $schoolId, operation: $read);
+        return $schoolId === null ? $read() : \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $read);
     }
 
     private function validate(string $snapshotId, string $caseId): Report
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.validate');
         $case = Report::query()->whereKey($caseId)->firstOrFail();
         $snapshot = HeldContent::query()->whereKey($snapshotId)->firstOrFail(['id', 'case_id', 'content_ref', 'school_id', 'status']);
-        if ($case->school_id !== $this->tenant->schoolId() || $snapshot->case_id !== $case->id || $snapshot->school_id !== $case->school_id
+        if ($case->school_id !== \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId() || $snapshot->case_id !== $case->id || $snapshot->school_id !== $case->school_id
             || $snapshot->content_ref !== ($case->reportable_ref ?? $case->reportable_id)
             || $snapshot->status !== HeldContentStatus::Held
             || ! in_array($case->status, [ReportStatus::Open, ReportStatus::InReview], true)
@@ -75,7 +77,8 @@ final readonly class ReadPendingSnapshot
 
     private function ttlHours(): int
     {
-        $value = $this->settings->resolve(key: 'mod.pending_snapshot_ttl_hours');
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.queue.readpendingsnapshot.ttlHours');
+        $value = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'mod.pending_snapshot_ttl_hours');
 
         return is_numeric($value) ? (int) $value : 72;
     }

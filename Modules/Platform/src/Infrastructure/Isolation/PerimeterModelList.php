@@ -40,6 +40,7 @@ final class PerimeterModelList
     /** @return list<class-string> */
     public static function models(): array
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.isolation.source_audit');
         if (self::$cached !== null) {
             return self::$cached;
         }

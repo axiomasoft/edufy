@@ -17,6 +17,7 @@ final readonly class AtRiskStudentsReaderImpl implements AtRiskStudentsReader
         }
 
         /** @var list<object{student_id: string, avg_mastery: float}> $rows */
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.atriskstudentsreaderimpl.countBelowThreshold');
         $rows = KnowledgeMapEntry::query()
             ->select(['student_id', DB::raw('AVG(mastery) as avg_mastery')])
             ->whereIn(column: 'student_id', values: $studentIds)

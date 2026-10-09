@@ -13,8 +13,10 @@ final class SweepOverdueCommand extends Command
 
     protected $description = 'Move issued invoices past due_at to overdue status';
 
-    public function handle(SweepOverdueInvoices $sweep): int
+    public function handle(SweepOverdueInvoices|false|null $sweep = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.sweepoverduecommand');
+        $sweep = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($sweep, \Billing\Application\Invoices\SweepOverdueInvoices::class);
         $count = $sweep->execute();
         $this->info("Marked {$count} invoice(s) as overdue.");
 

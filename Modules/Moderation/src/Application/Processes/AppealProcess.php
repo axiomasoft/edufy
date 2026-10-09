@@ -8,17 +8,19 @@ use Platform\Contracts\StateMachinePort;
 
 final readonly class AppealProcess
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     /** @param array<string, mixed> $payload */
     public function submit(array $payload, string $actorId): string
     {
-        return $this->machines->create(edge: 'sanctions.appeal_submit', subjectType: 'mod_appeal', payload: $payload, actorId: $actorId);
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.appealprocess.submit');
+        return \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->create(edge: 'sanctions.appeal_submit', subjectType: 'mod_appeal', payload: $payload, actorId: $actorId);
     }
 
     /** @param array<string, mixed> $payload */
     public function fire(string $edge, string $appealId, array $payload, ?string $actorId): string
     {
-        return $this->machines->fire(edge: $edge, subjectType: 'mod_appeal', subjectId: $appealId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.appealprocess.fire');
+        return \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(edge: $edge, subjectType: 'mod_appeal', subjectId: $appealId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
 }

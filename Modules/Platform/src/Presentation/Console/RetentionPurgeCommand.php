@@ -13,8 +13,10 @@ final class RetentionPurgeCommand extends Command
 
     protected $description = 'Очистить истёкшие данные по реестру retention';
 
-    public function handle(RunRetentionPurge $runner): int
+    public function handle(RunRetentionPurge|false|null $runner = null): int
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.console.retentionpurgecommand');
+        $runner = \Platform\Infrastructure\Composition\OwnerAdmission::resolve($runner, \Platform\Application\Lifecycle\RunRetentionPurge::class);
         $this->line(json_encode($runner->execute(contour: $this->option('contour')), JSON_THROW_ON_ERROR));
 
         return self::SUCCESS;

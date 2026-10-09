@@ -13,7 +13,7 @@ use Platform\Contracts\DataLifecycleRegistry;
 
 final class RecordingRetentionHandler
 {
-    public static function register(DataLifecycleRegistry $registry): void
+    public static function register(\Edufy\Kernel\Lifecycle\LifecycleRegistrar $registry): void
     {
         $registry->register(model: MktLiveSession::class, policy: MktLiveRecordingRetentionPolicy::class);
     }
@@ -28,6 +28,7 @@ final class RecordingRetentionHandler
         string $basis,
         ?array $evidence = null,
     ): void {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.recordingretentionhandler.recordDestruction');
         MktRecordingDestruction::query()->create([
             'live_session_id' => $session->id,
             'recording_file_id' => $recordingFileId,
@@ -44,6 +45,7 @@ final class RecordingRetentionHandler
             return;
         }
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording');
         DB::transaction(function () use ($session, $fileId, $at): void {
             $locked = MktLiveSession::query()->lockForUpdate()->findOrFail($session->id);
             if ($locked->recording_file_id !== $fileId) {

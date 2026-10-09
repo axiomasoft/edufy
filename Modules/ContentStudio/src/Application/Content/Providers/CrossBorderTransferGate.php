@@ -12,18 +12,19 @@ use Platform\Contracts\SettingsPort;
 
 final readonly class CrossBorderTransferGate
 {
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     /**
      * @param  array<string, string>  $scopeIds
      */
     public function authorize(ProviderDescriptor $descriptor, array $scopeIds): ProviderGateDecision
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.providers.crossbordertransfergate.authorize');
         if ($descriptor->residency !== ProviderResidency::Foreign) {
             return ProviderGateDecision::allow();
         }
 
-        $allowed = (bool) $this->settings->resolve(
+        $allowed = (bool) \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
             key: 'content.allow_cross_border_generation',
             scopeIds: $scopeIds,
         );

@@ -19,6 +19,7 @@ final class MarketplaceInvariantDetectors
     /** @return list<string> purchase ids with more than one sale_income row */
     public static function duplicateSaleIncomePurchaseIds(): array
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds');
         return self::stringIds(DB::table('mkt_author_ledger')
             ->select('purchase_id')
             ->where('entry_type', MktLedgerEntryType::SaleIncome->value)
@@ -38,6 +39,7 @@ final class MarketplaceInvariantDetectors
             MktSubmissionStatus::ChangesRequested->value,
         ];
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.marketplaceinvariantdetectors.listingsWithMultipleOpenSubmissions');
         return self::stringIds(MktSubmission::query()
             ->select('listing_id')
             ->whereIn('status', $open)
@@ -50,6 +52,7 @@ final class MarketplaceInvariantDetectors
     public static function publishedWithoutApprovedSubmission(): array
     {
         $violations = [];
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission');
         foreach (DB::table('mkt_listings')->where('status', MktListingStatus::Published->value)->pluck('id') as $listingId) {
             if (! is_string($listingId)) {
                 throw new \LogicException('Listing id must be a string.');
@@ -69,6 +72,7 @@ final class MarketplaceInvariantDetectors
     /** @return list<string> purchase ids failing adult + link guard replay */
     public static function invalidBuyerPurchases(PurchaseGuard $guard): array
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases');
         $violations = [];
         foreach (MktPurchase::query()->whereIn('status', [MktPurchaseStatus::Pending, MktPurchaseStatus::Paid])->lazyById(100) as $purchase) {
             /** @var MktPurchase $purchase */

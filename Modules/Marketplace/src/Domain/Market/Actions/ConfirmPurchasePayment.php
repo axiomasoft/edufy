@@ -20,14 +20,15 @@ use Platform\Contracts\TenantContext;
 final readonly class ConfirmPurchasePayment
 {
     public function __construct(
-        private MktPurchaseReadRepository $purchases,
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
+        private MktPurchaseReadRepository|false|null $purchases = null,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function handleByPaymentId(string $paymentId): void
     {
-        $purchaseId = $this->purchases->idForPayment(paymentId: $paymentId);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId');
+        $purchaseId = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->purchases, \Marketplace\Infrastructure\Market\MktPurchaseReadRepository::class)->idForPayment(paymentId: $paymentId);
         if ($purchaseId === null) {
             return;
         }
@@ -37,7 +38,7 @@ final readonly class ConfirmPurchasePayment
             return;
         }
 
-        $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.confirm_payment',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,
@@ -54,6 +55,7 @@ final readonly class ConfirmPurchasePayment
             return null;
         }
 
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.confirmpurchasepayment.recorded');
         DB::transaction(function () use ($purchaseId): void {
             $purchase = MktPurchase::query()->lockForUpdate()->findOrFail($purchaseId);
             if ($purchase->status === MktPurchaseStatus::Paid) {

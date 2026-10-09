@@ -16,6 +16,7 @@ final readonly class RefundedPaymentWithoutLedgerDetector
     {
         $paymentMorph = (new Payment)->getMorphClass();
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds');
         return ModelSnapshot::stringList(DB::table('bil_payments as payment')
             ->where('payment.status', 'refunded')
             ->whereNotExists(function (Builder $query) use ($paymentMorph): void {

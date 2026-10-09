@@ -9,11 +9,12 @@ use Platform\Contracts\TenantContext;
 
 final readonly class WithdrawListing
 {
-    public function __construct(private StateMachinePort $machines, private TenantContext $tenant) {}
+    public function __construct(private StateMachinePort|false|null $machines = null, private TenantContext|false|null $tenant = null) {}
 
     public function handle(string $listingId, string $actorId): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.withdrawlisting.handle');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.withdraw',
             subjectType: 'mkt_listing',
             subjectId: $listingId,

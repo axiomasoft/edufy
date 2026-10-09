@@ -20,6 +20,7 @@ final readonly class KbCacheInvalidator
     {
         $topicKey = $this->keys->topic(topicId: $topicId);
 
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.knowledge.kbcacheinvalidator.touchTopic');
         DB::afterCommit(function () use ($topicKey): void {
             $this->bumpGeneration(topicKey: $topicKey);
         });

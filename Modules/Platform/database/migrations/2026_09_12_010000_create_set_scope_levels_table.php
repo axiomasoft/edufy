@@ -11,6 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::create('set_scope_levels', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('key', 30)->unique('set_scope_levels_key_uniq');
@@ -27,6 +28,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Platform\Infrastructure\Composition\OwnerAdmission::require('platform.migrations.execute');
         Schema::dropIfExists('set_scope_levels');
     }
 };

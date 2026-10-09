@@ -42,6 +42,7 @@ final readonly class RegisterRecipientAssessment
             throw new InvalidArgumentException('Оценка получателя требует контакты и страны обработки.');
         }
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.registerrecipientassessment.execute');
         return DB::transaction(function () use (
             $authorId,
             $providerAdapter,

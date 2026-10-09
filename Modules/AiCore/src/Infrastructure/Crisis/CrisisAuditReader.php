@@ -10,7 +10,7 @@ use Platform\Contracts\AuditRecord;
 
 final readonly class CrisisAuditReader
 {
-    public function __construct(private AuditPort $audit) {}
+    public function __construct(private AuditPort|false|null $audit = null) {}
 
     public function readEvent(
         string $actorId,
@@ -21,7 +21,8 @@ final readonly class CrisisAuditReader
         ?string $basis = null,
         ?string $sourceType = null,
     ): mixed {
-        return $this->audit->sensitiveRead(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readEvent');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->sensitiveRead(
             record: new AuditRecord(
                 action: 'aicore.crisis_event.read',
                 actorId: $actorId,
@@ -49,7 +50,8 @@ final readonly class CrisisAuditReader
         ?string $basis = null,
         ?string $sourceType = null,
     ): mixed {
-        return $this->audit->sensitiveRead(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readFragment');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->sensitiveRead(
             record: new AuditRecord(
                 action: 'aicore.crisis_event.transcript.read',
                 actorId: $actorId,
@@ -71,6 +73,7 @@ final readonly class CrisisAuditReader
 
     public function find(string $eventId): ?AiCrisisEvent
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.find');
         return AiCrisisEvent::query()->whereKey($eventId)->first();
     }
 }

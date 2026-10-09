@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Notifications\Infrastructure\Composition\NotificationsAdmission;
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -11,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         Schema::create((new NotificationDeliveryIntent)->getTable(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('recipient_id');
@@ -36,6 +39,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        NotificationsAdmission::require('notifications.migrations.execute');
         Schema::dropIfExists((new NotificationDeliveryIntent)->getTable());
     }
 };

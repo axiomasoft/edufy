@@ -16,6 +16,7 @@ final readonly class CancelLiveSession
 
     public function handle(string $sessionId): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.live.actions.cancellivesession.handle');
         $this->tenant->runPlatform(function () use ($sessionId): void {
             DB::transaction(function () use ($sessionId): void {
                 $session = MktLiveSession::query()->lockForUpdate()->findOrFail($sessionId);

@@ -11,7 +11,7 @@ use ContentStudio\Domain\Content\Events\ModuleStatusChanged;
 
 final readonly class ContentModulePipelineActions
 {
-    public function __construct(private ContentEvents $events) {}
+    public function __construct(private ContentEvents|false|null $events = null) {}
 
     /**
      * @param  array<string, mixed>  $snapshot
@@ -34,7 +34,7 @@ final readonly class ContentModulePipelineActions
             throw new \LogicException('Content module snapshot requires a string status.');
         }
 
-        $this->events->publish(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \ContentStudio\Application\Content\Pipeline\ContentEvents::class)->publish(
             class: ModuleStatusChanged::class,
             payload: [
                 'module_id' => $moduleId,
@@ -46,7 +46,7 @@ final readonly class ContentModulePipelineActions
         );
 
         if ($edge === 'module.assemble') {
-            $this->events->publish(
+            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \ContentStudio\Application\Content\Pipeline\ContentEvents::class)->publish(
                 class: ModuleAssembled::class,
                 payload: ['module_id' => $moduleId],
                 actorId: $actorId,
@@ -54,7 +54,7 @@ final readonly class ContentModulePipelineActions
         }
 
         if ($edge === 'module.publish' && $target === ContentModuleStatus::Published->value) {
-            $this->events->publish(
+            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \ContentStudio\Application\Content\Pipeline\ContentEvents::class)->publish(
                 class: ModulePublished::class,
                 payload: ['module_id' => $moduleId],
                 actorId: $actorId,

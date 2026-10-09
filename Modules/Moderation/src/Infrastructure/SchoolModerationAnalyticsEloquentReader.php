@@ -12,6 +12,7 @@ final readonly class SchoolModerationAnalyticsEloquentReader implements SchoolMo
 {
     public function openReportCount(string $schoolId): int
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.infrastructure.schoolmoderationanalyticseloquentreader.openReportCount');
         return Report::query()
             ->where(column: 'school_id', operator: '=', value: $schoolId)
             ->whereIn(column: 'status', values: [ReportStatus::Open->value, ReportStatus::InReview->value])

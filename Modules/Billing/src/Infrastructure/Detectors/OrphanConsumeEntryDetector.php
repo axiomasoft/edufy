@@ -17,6 +17,7 @@ final readonly class OrphanConsumeEntryDetector
     {
         $taskMorph = self::AI_TASK_REFERENCE_TYPE;
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds');
         return ModelSnapshot::stringList(DB::table('bil_credit_entries as entry')
             ->where('entry.entry_type', 'consume')
             ->where('entry.reference_type', $taskMorph)

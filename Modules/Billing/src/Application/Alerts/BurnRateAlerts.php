@@ -17,15 +17,16 @@ use Platform\Contracts\TenantContext;
 final readonly class BurnRateAlerts
 {
     public function __construct(
-        private ComputeGrantRemainder $grantRemainder,
-        private SettingsPort $settings,
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private ComputeGrantRemainder|false|null $grantRemainder = null,
+        private SettingsPort|false|null $settings = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function afterConsume(string $accountId): void
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.alerts.burnratealerts.afterConsume');
         $periodKey = now()->format('Y-m');
         $grantEntry = CreditEntry::query()
             ->where('account_id', $accountId)
@@ -42,11 +43,11 @@ final readonly class BurnRateAlerts
             return;
         }
 
-        $remainder = (float) $this->grantRemainder->execute(accountId: $accountId, periodKey: $periodKey);
+        $remainder = (float) \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->grantRemainder, \Billing\Application\Grants\ComputeGrantRemainder::class)->execute(accountId: $accountId, periodKey: $periodKey);
         $consumed = max(0.0, $grantAmount - $remainder);
         $percentUsed = ($consumed / $grantAmount) * 100;
 
-        $thresholds = $this->settings->resolve(key: 'billing.burn_alert_thresholds');
+        $thresholds = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
         if (! is_array($thresholds)) {
             return;
         }
@@ -68,9 +69,9 @@ final readonly class BurnRateAlerts
 
             Cache::put($cacheKey, true, now()->addDays(40));
 
-            $this->events->publish(new CreditBurnRateAlert(
-                tenant: $this->tenant,
-                registry: $this->registry,
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CreditBurnRateAlert(
+                tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
                 payload: [
                     'account_id' => $accountId,
                     'period_start' => $periodKey.'-01',

@@ -7,9 +7,11 @@ namespace Moderation;
 use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\SanctionGate;
 use Contingent\Contracts\TeachingSanctionReader;
-use Files\Contracts\AttachableRegistry;
+use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Identity\Contracts\PlatformModerationReader;
 use Illuminate\Support\ServiceProvider;
+use App\Runtime\RuntimeSelection;
+use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Moderation\Application\Ports\PlatformModerationReaderAdapter;
 use Moderation\Application\Ports\PrescreenPortAdapter;
 use Moderation\Application\Ports\SanctionGateAdapter;
@@ -29,9 +31,9 @@ use Moderation\Domain\Models\Sanction;
 use Moderation\Infrastructure\Erasure\ModerationErasureHandler;
 use Moderation\Infrastructure\Files\ReportAttachmentVisibility;
 use Moderation\Infrastructure\Lifecycle\ModerationRetentionHoldReader;
-use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\RetentionHoldFacts;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
+use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 final class ModerationServiceProvider extends ServiceProvider
 {
@@ -49,12 +51,15 @@ final class ModerationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(AttachableRegistry::class)->register(
+        $this->app->make(AttachmentRegistrar::class)->register(
             attachableType: Report::class,
-            visibility: $this->app->make(ReportAttachmentVisibility::class),
+            visibility: function () {
+                OwnerAdmission::require('moderation.files.report_visibility');
+                return $this->app->make(ReportAttachmentVisibility::class);
+            },
         );
 
-        $machines = $this->app->make(StateMachinePort::class);
+        $machines = $this->app->make(StateMachineRegistrar::class);
         $machines->register(subjectType: 'mod_complaint', modelClass: Report::class, edges: $this->app->make(ComplaintMachine::class)->transitions());
         $machines->register(subjectType: 'mod_sanction', modelClass: Sanction::class, edges: $this->app->make(SanctionMachine::class)->transitions());
         $machines->register(subjectType: 'mod_appeal', modelClass: Appeal::class, edges: $this->app->make(AppealMachine::class)->transitions());
@@ -64,16 +69,16 @@ final class ModerationServiceProvider extends ServiceProvider
 
         $modulePath = dirname(__DIR__);
 
-        if (is_file($modulePath.'/routes.php')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('http') && is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
-        if (is_dir($modulePath.'/database/migrations')) {
+        if ($this->app->make(RuntimeSelection::class)->isProcess('console') && is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $registry = $this->app->make(DataLifecycleRegistry::class);
-        $this->app->make(RetentionHoldFacts::class)->register($this->app->make(ModerationRetentionHoldReader::class));
+        $registry = $this->app->make(LifecycleRegistrar::class);
+        $this->app->make(RetentionReaderRegistrar::class)->register(id: 'moderation.retention_hold', readerClass: ModerationRetentionHoldReader::class, factory: fn () => $this->app->make(ModerationRetentionHoldReader::class));
         $registry->registerErasure(
             contour: 'mod_host',
             handler: ModerationErasureHandler::class,

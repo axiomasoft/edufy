@@ -13,15 +13,16 @@ use Platform\Contracts\TenantContext;
 final readonly class RejectSubmission
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private ComposeCourseTransition $compose,
-        private MarketNotice $notice,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private ComposeCourseTransition|false|null $compose = null,
+        private MarketNotice|false|null $notice = null,
     ) {}
 
     public function handle(string $submissionId, string $actorId, string $notes): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.handle');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.reject',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -32,7 +33,8 @@ final readonly class RejectSubmission
 
     public function requestChanges(string $submissionId, string $actorId, string $notes): string
     {
-        return $this->tenant->runPlatform(fn (): string => $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.requestChanges');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.request_changes',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -50,10 +52,11 @@ final readonly class RejectSubmission
         $this->notes(subject: $subject, payload: $payload);
         $submissionId = $subject['id'] ?? null;
         $listingId = $subject['listing_id'] ?? null;
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.rejected');
         if (is_string($submissionId) && is_string($listingId)) {
             MktSubmission::query()->whereKey($submissionId)->update(['resolved_at' => now()]);
-            $this->compose->returnToDraft(listingId: $listingId, submissionId: $submissionId);
-            $this->notice->authorStatus(listingId: $listingId, status: 'rejected');
+            \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->compose, ComposeCourseTransition::class)->returnToDraft(listingId: $listingId, submissionId: $submissionId);
+            \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->notice, \Marketplace\Domain\Market\Services\MarketNotice::class)->authorStatus(listingId: $listingId, status: 'rejected');
         }
 
         return null;
@@ -67,6 +70,7 @@ final readonly class RejectSubmission
     {
         $submissionId = $subject['id'] ?? null;
         $notes = $payload['review_notes'] ?? null;
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.notes');
         if (is_string($submissionId)) {
             MktSubmission::query()->whereKey($submissionId)->update([
                 'review_notes' => is_string($notes) ? $notes : null,

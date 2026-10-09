@@ -1,0 +1,107 @@
+[
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/SweepAiTasksCommand.php",
+        "class": "AiCore\\Presentation\\Console\\SweepAiTasksCommand",
+        "capability": "ai.console.sweepaitaskscommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/CreditSpendReportCommand.php",
+        "class": "AiCore\\Presentation\\Console\\CreditSpendReportCommand",
+        "capability": "ai.console.creditspendreportcommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/EnsureAiPartitionsCommand.php",
+        "class": "AiCore\\Presentation\\Console\\EnsureAiPartitionsCommand",
+        "capability": "ai.console.ensureaipartitionscommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/CrossBorderReportCommand.php",
+        "class": "AiCore\\Presentation\\Console\\CrossBorderReportCommand",
+        "capability": "ai.console.crossborderreportcommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/RunAiDetectorsCommand.php",
+        "class": "AiCore\\Presentation\\Console\\RunAiDetectorsCommand",
+        "capability": "ai.console.runaidetectorscommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/EvalTutorCommand.php",
+        "class": "AiCore\\Presentation\\Console\\EvalTutorCommand",
+        "capability": "ai.console.evaltutorcommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/ReconcileCreditsCommand.php",
+        "class": "AiCore\\Presentation\\Console\\ReconcileCreditsCommand",
+        "capability": "ai.console.reconcilecreditscommand"
+    },
+    {
+        "path": "Modules/AiCore/src/Presentation/Console/SweepAiSessionsCommand.php",
+        "class": "AiCore\\Presentation\\Console\\SweepAiSessionsCommand",
+        "capability": "ai.console.sweepaisessionscommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/ProcessWebhooksCommand.php",
+        "class": "Billing\\Presentation\\Console\\ProcessWebhooksCommand",
+        "capability": "commerce.console.processwebhookscommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/ReconcileChainCommand.php",
+        "class": "Billing\\Presentation\\Console\\ReconcileChainCommand",
+        "capability": "commerce.console.reconcilechaincommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/RunBillingDetectorsCommand.php",
+        "class": "Billing\\Presentation\\Console\\RunBillingDetectorsCommand",
+        "capability": "commerce.console.runbillingdetectorscommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/AssignEntitlementCommand.php",
+        "class": "Billing\\Presentation\\Console\\AssignEntitlementCommand",
+        "capability": "commerce.console.assignentitlementcommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/ResetGrantsCommand.php",
+        "class": "Billing\\Presentation\\Console\\ResetGrantsCommand",
+        "capability": "commerce.console.resetgrantscommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/WriteBalanceCheckpointsCommand.php",
+        "class": "Billing\\Presentation\\Console\\WriteBalanceCheckpointsCommand",
+        "capability": "commerce.console.writebalancecheckpointscommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/EscalateReservationsCommand.php",
+        "class": "Billing\\Presentation\\Console\\EscalateReservationsCommand",
+        "capability": "commerce.console.escalatereservationscommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/SweepOverdueCommand.php",
+        "class": "Billing\\Presentation\\Console\\SweepOverdueCommand",
+        "capability": "commerce.console.sweepoverduecommand"
+    },
+    {
+        "path": "Modules/Billing/src/Presentation/Console/BackfillLedgerSeqCommand.php",
+        "class": "Billing\\Presentation\\Console\\BackfillLedgerSeqCommand",
+        "capability": "commerce.console.backfillledgerseqcommand"
+    },
+    {
+        "path": "Modules/Platform/src/Presentation/Console/MakeModuleCommand.php",
+        "class": "Platform\\Presentation\\Console\\MakeModuleCommand",
+        "capability": "platform.console.makemodulecommand"
+    },
+    {
+        "path": "Modules/Platform/src/Presentation/Console/RelaySweepCommand.php",
+        "class": "Platform\\Presentation\\Console\\RelaySweepCommand",
+        "capability": "platform.console.relaysweepcommand"
+    },
+    {
+        "path": "Modules/Platform/src/Presentation/Console/RunErasureCommand.php",
+        "class": "Platform\\Presentation\\Console\\RunErasureCommand",
+        "capability": "platform.console.runerasurecommand"
+    },
+    {
+        "path": "Modules/Platform/src/Presentation/Console/RetentionPurgeCommand.php",
+        "class": "Platform\\Presentation\\Console\\RetentionPurgeCommand",
+        "capability": "platform.console.retentionpurgecommand"
+    }
+]

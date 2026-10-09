@@ -12,6 +12,7 @@ final readonly class HeldMessageReportWriter
 {
     public function open(?string $schoolId, string $senderId): string
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.reports.heldmessagereportwriter.open');
         $report = Report::query()->create([
             'school_id' => $schoolId,
             'reporter_id' => $senderId,

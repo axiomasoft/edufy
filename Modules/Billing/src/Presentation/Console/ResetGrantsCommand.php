@@ -14,8 +14,10 @@ final class ResetGrantsCommand extends Command
 
     protected $description = 'Reset monthly AI credit grants with optional rollover expiry';
 
-    public function handle(ResetGrants $reset): int
+    public function handle(ResetGrants|false|null $reset = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.resetgrantscommand');
+        $reset = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($reset, \Billing\Application\Grants\ResetGrants::class);
         try {
             $period = $this->option('period');
             $periodKey = is_string($period) && $period !== '' ? $period : null;

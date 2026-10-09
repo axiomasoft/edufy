@@ -13,6 +13,7 @@ final readonly class CatalogueLegalReport
     /** @return list<array{legal_status: string, source_count: int, published_entry_count: int}> */
     public function byLegalStatus(): array
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.legal.cataloguelegalreport.byLegalStatus');
         $publishedCounts = DB::table('kb_entries')
             ->select('source_id', DB::raw('count(*) as published_entry_count'))
             ->where('status', KbEntryStatus::Published->value)
@@ -41,6 +42,7 @@ final readonly class CatalogueLegalReport
 
     public function violatingPublishedEntryCount(): int
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.legal.cataloguelegalreport.violatingPublishedEntryCount');
         return (int) DB::table('kb_entries as e')
             ->join('kb_sources as s', 's.id', '=', 'e.source_id')
             ->where('e.status', KbEntryStatus::Published->value)

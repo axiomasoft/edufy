@@ -12,9 +12,9 @@ use Platform\Contracts\TenantContext;
 final readonly class AiTaskEvents
 {
     public function __construct(
-        private EventBus $events,
-        private EventRegistry $registry,
-        private TenantContext $tenant,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $registry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /**
@@ -24,9 +24,10 @@ final readonly class AiTaskEvents
      */
     public function publish(string $class, array $payload, array $actor = ['type' => 'system', 'id' => null]): void
     {
-        $this->events->publish(new $class(
-            tenant: $this->tenant,
-            registry: $this->registry,
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskevents.publish');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new $class(
+            tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
             payload: $payload,
             actor: $actor,
         ));

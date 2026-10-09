@@ -12,6 +12,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->foreignUuid('kb_topic_id')
                 ->nullable()
@@ -22,6 +23,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->dropConstrainedForeignId('kb_topic_id');
         });

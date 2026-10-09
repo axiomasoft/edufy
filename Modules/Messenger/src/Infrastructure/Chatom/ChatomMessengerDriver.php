@@ -26,8 +26,8 @@ final readonly class ChatomMessengerDriver implements MessengerPort
     public const PANEL = 'school_messenger';
 
     public function __construct(
-        private ChannelMetaStoreRepository $channelMeta,
-        private HostChatomAttachmentMapper $attachmentMapper,
+        private ChannelMetaStoreRepository|false|null $channelMeta = null,
+        private HostChatomAttachmentMapper|false|null $attachmentMapper = null,
     ) {}
 
     /**
@@ -42,6 +42,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
         ?string $classSubjectId = null,
         ?string $clubId = null,
     ): MessengerChannelRef {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.createChannel');
         $createdBy = $memberUserIds[0] ?? throw new \InvalidArgumentException('createChannel requires at least one member.');
 
         $channel = Chatom::channels()->create(data: new CreateChannelData(
@@ -52,7 +53,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
             memberIds: $memberUserIds,
         ));
 
-        $this->channelMeta->create(
+        \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->create(
             chatomChannelRef: ModelSnapshot::scalarKeyString(model: $channel),
             kind: $kind,
             schoolId: $schoolId,
@@ -67,14 +68,15 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function direct(string $firstUserId, string $secondUserId, ?string $schoolId = null): MessengerChannelRef
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.direct');
         $first = $this->resolveChatable(userId: $firstUserId);
         $second = $this->resolveChatable(userId: $secondUserId);
 
         $channel = Chatom::channels()->direct(a: $first, b: $second, panel: self::PANEL);
         $channelRef = ModelSnapshot::scalarKeyString(model: $channel);
 
-        if ($this->channelMeta->findByChatomRef(chatomChannelRef: $channelRef) === null) {
-            $this->channelMeta->create(
+        if (\Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $channelRef) === null) {
+            \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->channelMeta, \Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository::class)->create(
                 chatomChannelRef: $channelRef,
                 kind: ChannelKind::Direct,
                 schoolId: $schoolId,
@@ -87,6 +89,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function addMember(MessengerChannelRef $channelRef, string $userId, string $role = 'member'): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.addMember');
         unset($role);
 
         $channel = $this->findChannel(channelRef: $channelRef);
@@ -99,6 +102,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function removeMember(MessengerChannelRef $channelRef, string $userId): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.removeMember');
         $channel = $this->findChannel(channelRef: $channelRef);
 
         Chatom::channels()->removeMember(
@@ -114,6 +118,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
         ?array $attachments = null,
         ?string $clientMessageId = null,
     ): MessengerMessageRef {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.send');
         $sender = $this->resolveChatable(userId: $senderId);
 
         $message = Chatom::messages()->send(data: new SendMessageData(
@@ -121,7 +126,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
             sender: $sender,
             body: $body ?? '',
             panel: self::PANEL,
-            attachments: $this->attachmentMapper->toAttachmentDataList(attachments: $attachments),
+            attachments: \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->attachmentMapper, \Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper::class)->toAttachmentDataList(attachments: $attachments),
             clientMessageId: $clientMessageId,
         ));
 
@@ -130,6 +135,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function delete(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $scope): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.delete');
         $channel = $this->findChannel(channelRef: $channelRef);
         $message = $this->findMessage(channel: $channel, messageRef: $messageRef);
         $senderId = $message->getAttribute(key: 'sender_id');
@@ -147,6 +153,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.hide');
         $channel = $this->findChannel(channelRef: $channelRef);
         $message = $this->findMessage(channel: $channel, messageRef: $messageRef);
         $actor = $this->resolveChatable(userId: $moderatorUserId);
@@ -160,6 +167,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.history');
         $channel = $this->findChannel(channelRef: $channelRef);
         $paginator = Chatom::messages()->history(channel: $channel, cursor: $cursor, limit: $limit);
 
@@ -175,6 +183,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.reviewHistory');
         unset($cursor);
 
         $channel = $this->findChannel(channelRef: $channelRef);
@@ -198,6 +207,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.chatom.chatommessengerdriver.erase');
         unset($subjectUserId);
 
         return new ErasurePortResult(
@@ -234,7 +244,7 @@ final readonly class ChatomMessengerDriver implements MessengerPort
      */
     private function mapHistoryMessage(Message $message, bool $includeDeleted): array
     {
-        $hostAttachments = $this->attachmentMapper->fromMessage(message: $message);
+        $hostAttachments = \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->attachmentMapper, \Messenger\Infrastructure\Chatom\HostChatomAttachmentMapper::class)->fromMessage(message: $message);
         $body = $message->getAttribute(key: 'body');
 
         $mapped = [

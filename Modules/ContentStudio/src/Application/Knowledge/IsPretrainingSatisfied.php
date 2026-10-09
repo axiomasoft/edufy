@@ -12,22 +12,23 @@ use Platform\Contracts\TenantContext;
 final readonly class IsPretrainingSatisfied implements PretrainingGate
 {
     public function __construct(
-        private SettingsPort $settings,
-        private TenantContext $tenant,
+        private SettingsPort|false|null $settings = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function isSatisfied(string $studentId, string $topicId): bool
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.ispretrainingsatisfied.isSatisfied');
         $scopeIds = [];
-        if (! $this->tenant->isPlatform()) {
-            $schoolId = $this->tenant->schoolId();
+        if (! \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
+            $schoolId = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
             if ($schoolId === null) {
                 throw new \LogicException('School context is required for pretraining settings.');
             }
             $scopeIds['school'] = $schoolId;
         }
 
-        $enabled = (bool) $this->settings->resolve(
+        $enabled = (bool) \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(
             key: 'kb.pretraining_gate_enabled',
             scopeIds: $scopeIds,
         );

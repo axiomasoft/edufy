@@ -16,8 +16,8 @@ use Platform\Contracts\ErasurePortResult;
 final readonly class MessengerDriverManager implements MessengerPort
 {
     public function __construct(
-        private FakeMessengerDriver $fake,
-        private ChatomMessengerDriver $chatom,
+        private FakeMessengerDriver|false|null $fake = null,
+        private ChatomMessengerDriver|false|null $chatom = null,
     ) {}
 
     /**
@@ -96,6 +96,7 @@ final readonly class MessengerDriverManager implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.messengerdrivermanager.erase');
         $driver = config(key: 'messenger.driver');
         $driverName = is_string($driver) ? $driver : '';
         if ($driverName === '') {
@@ -115,8 +116,8 @@ final readonly class MessengerDriverManager implements MessengerPort
         $driverName = is_string($driver) ? $driver : '';
 
         return match ($driverName) {
-            'fake' => $this->fake,
-            'chatom' => $this->chatom,
+            'fake' => \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->fake, \Messenger\Infrastructure\Drivers\FakeMessengerDriver::class),
+            'chatom' => \Messenger\Infrastructure\Composition\OwnerAdmission::resolve($this->chatom, \Messenger\Infrastructure\Chatom\ChatomMessengerDriver::class),
             '' => throw new LogicException('Messenger driver is not configured.'),
             default => throw new LogicException("Messenger driver [{$driverName}] is not registered."),
         };

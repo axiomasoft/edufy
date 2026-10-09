@@ -14,8 +14,11 @@ final class ReconcileCreditsCommand extends Command
 
     protected $description = 'Reconcile completed AI tasks and ledger consume bijection.';
 
-    public function handle(ReconcileCreditBijection $reconciler, TenantContext $tenant): int
+    public function handle(ReconcileCreditBijection|false|null $reconciler = null, TenantContext|false|null $tenant = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.reconcilecreditscommand');
+        $reconciler = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($reconciler, \AiCore\Application\Reconciliation\ReconcileCreditBijection::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

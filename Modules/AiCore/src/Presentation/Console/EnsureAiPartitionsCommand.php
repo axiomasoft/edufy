@@ -13,8 +13,10 @@ final class EnsureAiPartitionsCommand extends Command
 
     protected $description = 'Create weekly ai_task_payloads partitions on the maintenance horizon';
 
-    public function handle(EnsureTaskPartitions $maintenance): int
+    public function handle(EnsureTaskPartitions|false|null $maintenance = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.ensureaipartitionscommand');
+        $maintenance = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($maintenance, \AiCore\Application\Maintenance\EnsureTaskPartitions::class);
         $created = $maintenance->execute();
         $this->line((string) $created);
 

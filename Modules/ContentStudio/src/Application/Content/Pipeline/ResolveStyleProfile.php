@@ -11,6 +11,7 @@ class ResolveStyleProfile
 {
     public function forModule(string $moduleId): ?string
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.resolvestyleprofile.forModule');
         $module = CntModule::query()->whereKey($moduleId)->first();
         if ($module === null) {
             return null;

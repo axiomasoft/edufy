@@ -15,10 +15,10 @@ use LogicException;
 final readonly class RunConsistencyCheck
 {
     public function __construct(
-        private AgentRunnerGateway $agentRunner,
-        private AgentTaskReader $tasks,
-        private ContentConsistencyFromAiOutput $consistencyOutput,
-        private FireContentModuleEdge $edges,
+        private AgentRunnerGateway|false|null $agentRunner = null,
+        private AgentTaskReader|false|null $tasks = null,
+        private ContentConsistencyFromAiOutput|false|null $consistencyOutput = null,
+        private FireContentModuleEdge|false|null $edges = null,
     ) {}
 
     /**
@@ -26,7 +26,8 @@ final readonly class RunConsistencyCheck
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
-        $outcome = $this->agentRunner->dispatchVidJob(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.runconsistencycheck.execute');
+        $outcome = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->agentRunner, \ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway::class)->dispatchVidJob(
             jobType: VidJobType::ConsistencyCheck,
             moduleId: $moduleId,
             sceneId: null,
@@ -47,7 +48,7 @@ final readonly class RunConsistencyCheck
         $jobRef = $outcome->job;
         $taskId = $jobRef->aiTaskId;
 
-        if (! $this->tasks->isAttested(taskId: $taskId)) {
+        if (! \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->isAttested(taskId: $taskId)) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
                 'error' => 'Прогон проверки консистентности не завершён.',
@@ -56,7 +57,7 @@ final readonly class RunConsistencyCheck
             return null;
         }
 
-        $output = $this->tasks->output(taskId: $taskId);
+        $output = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $taskId);
         if ($output === null) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -67,7 +68,7 @@ final readonly class RunConsistencyCheck
         }
 
         try {
-            $passed = $this->consistencyOutput->passed(output: $output);
+            $passed = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->consistencyOutput, \ContentStudio\Application\Content\Pipeline\ContentConsistencyFromAiOutput::class)->passed(output: $output);
         } catch (LogicException $exception) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -88,6 +89,6 @@ final readonly class RunConsistencyCheck
 
         VidGenerationJob::query()->whereKey($jobRef->jobId)->update(['status' => VidJobStatus::Succeeded->value]);
 
-        return $this->edges->execute(edge: 'module.consistency_pass', moduleId: $moduleId, actorId: $actorId);
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->edges, \ContentStudio\Application\Content\Pipeline\FireContentModuleEdge::class)->execute(edge: 'module.consistency_pass', moduleId: $moduleId, actorId: $actorId);
     }
 }

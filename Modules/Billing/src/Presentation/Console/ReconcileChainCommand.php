@@ -14,8 +14,11 @@ final class ReconcileChainCommand extends Command
 
     protected $description = 'Reconcile credit ledger chain continuity from the last checkpoint tail.';
 
-    public function handle(ReconcileChain $reconciler, TenantContext $tenant): int
+    public function handle(ReconcileChain|false|null $reconciler = null, TenantContext|false|null $tenant = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.reconcilechaincommand');
+        $reconciler = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($reconciler, \Billing\Application\Reconciliation\ReconcileChain::class);
+        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

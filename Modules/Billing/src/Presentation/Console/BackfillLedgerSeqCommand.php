@@ -14,8 +14,11 @@ final class BackfillLedgerSeqCommand extends Command
 
     protected $description = 'Inspect or backfill credit ledger seq from the canonical prev_entry_id chain.';
 
-    public function handle(BackfillLedgerSeq $backfill, TenantContext $tenant): int
+    public function handle(BackfillLedgerSeq|false|null $backfill = null, TenantContext|false|null $tenant = null): int
     {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.backfillledgerseqcommand');
+        $backfill = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($backfill, \Billing\Application\Ledger\BackfillLedgerSeq::class);
+        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

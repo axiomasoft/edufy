@@ -11,6 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->boolean('operator_not_executor')->default(false)->after('age_to');
         });
@@ -18,6 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->dropColumn('operator_not_executor');
         });

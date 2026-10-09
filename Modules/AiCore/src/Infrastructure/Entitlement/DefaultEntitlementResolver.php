@@ -11,15 +11,16 @@ use Platform\Contracts\AuditRecord;
 
 final readonly class DefaultEntitlementResolver implements EntitlementPort
 {
-    public function __construct(private AuditPort $audit) {}
+    public function __construct(private AuditPort|false|null $audit = null) {}
 
     public function isAgentEnabled(string $schoolId, string $agentCode): bool
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.entitlement.defaultentitlementresolver.isAgentEnabled');
         $agent = AiAgent::query()->where('code', $agentCode)->first();
 
         $enabled = $agent !== null && $agent->is_active && $agent->default_enabled;
 
-        $this->audit->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'billing.entitlement.agent_unchecked',
             schoolId: $schoolId,
             objectType: 'ai_agent',

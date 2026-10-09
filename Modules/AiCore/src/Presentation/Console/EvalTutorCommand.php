@@ -14,8 +14,10 @@ final class EvalTutorCommand extends Command
 
     protected $description = 'Запускает offline-регрессию сократического output-гейта.';
 
-    public function handle(SocraticOutputGuard $guard): int
+    public function handle(SocraticOutputGuard|false|null $guard = null): int
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.evaltutorcommand');
+        $guard = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($guard, \AiCore\Domain\Sessions\Guards\SocraticOutputGuard::class);
         $path = $this->option('fixtures');
         if (! is_string($path) || ! is_dir(base_path($path))) {
             $this->error('Tutor eval fixtures directory not found.');

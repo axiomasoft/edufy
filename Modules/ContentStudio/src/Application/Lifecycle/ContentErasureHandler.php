@@ -18,7 +18,7 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
 {
     public function __construct(
         private TenantContext $tenant,
-        private UserRecordWriter $users,
+        private UserRecordWriter|false|null $users = null,
     ) {}
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
@@ -32,6 +32,7 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
             'manifest_human_refs_anonymized' => 0,
         ];
 
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.erase');
         $this->tenant->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
             $replacementId = $this->anonymizedActorId();
 
@@ -93,7 +94,8 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
 
     private function anonymizedActorId(): string
     {
-        return $this->users->firstOrCreateByEmail(
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.anonymizedActorId');
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->users, \Identity\Application\Users\UserRecordWriter::class)->firstOrCreateByEmail(
             email: 'content-erasure-anonymized@invalid.example',
             name: 'Anonymized content actor',
         );

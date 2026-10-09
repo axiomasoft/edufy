@@ -13,6 +13,7 @@ final readonly class ReadKnowledgeAggregate
     public function forStudent(string $studentId): KnowledgeAggregate
     {
         /** @var object{discipline_count:int,topic_count:int,avg_mastery:float|null,total_sessions:int|null,total_errors:int|null}|null $row */
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.profile.readknowledgeaggregate.forStudent');
         $row = DB::query()
             ->from((new KnowledgeMapEntry)->getTable())
             ->where('student_id', $studentId)

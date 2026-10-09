@@ -13,7 +13,7 @@ use LogicException;
 
 final readonly class PaymentTransitionWriter
 {
-    public function __construct(private CreditLedger $ledger) {}
+    public function __construct(private CreditLedger|false|null $ledger = null) {}
 
     /**
      * @param  array<string, mixed>  $snapshot
@@ -23,6 +23,7 @@ final readonly class PaymentTransitionWriter
     {
         $paymentId = $this->stringField(snapshot: $snapshot, field: 'id');
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.transitionAction');
         match ($edge) {
             'payment.succeed' => Payment::query()->whereKey($paymentId)->update(['paid_at' => now()]),
             'payment.fail' => null,
@@ -37,7 +38,7 @@ final readonly class PaymentTransitionWriter
         $account = $this->resolveAccount(snapshot: $snapshot);
         $credits = $this->resolveCreditsForPayment(snapshot: $snapshot);
 
-        $this->ledger->refund(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->ledger, \Billing\Contracts\CreditLedger::class)->refund(
             accountId: $account->id,
             amount: $credits,
             referenceType: (new Payment)->getMorphClass(),
@@ -50,6 +51,7 @@ final readonly class PaymentTransitionWriter
     {
         $customerType = $this->stringField(snapshot: $snapshot, field: 'customer_type');
         $customerId = $this->stringField(snapshot: $snapshot, field: 'customer_id');
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.resolveAccount');
         $account = CreditAccount::query()
             ->where('holder_type', $customerType)
             ->where('holder_id', $customerId)
@@ -70,6 +72,7 @@ final readonly class PaymentTransitionWriter
             throw new LogicException('Payment refund requires a linked invoice.');
         }
 
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment');
         $purchase = CreditEntry::query()
             ->where('reference_type', (new Invoice)->getMorphClass())
             ->where('reference_id', $invoiceId)

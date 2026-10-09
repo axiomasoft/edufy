@@ -14,7 +14,7 @@ final class AgentRegistryImpl implements AgentRegistry
     /** @var array<string, AgentDefinition> */
     private array $definitions = [];
 
-    public function __construct(private readonly ResolveEffectiveAutonomy $autonomy) {}
+    public function __construct(private readonly ResolveEffectiveAutonomy|false|null $autonomy = null) {}
 
     public function register(AgentDefinition $definition): void
     {
@@ -49,6 +49,6 @@ final class AgentRegistryImpl implements AgentRegistry
 
     public function effectiveAutonomy(string $code, string $schoolId): AgentAutonomy
     {
-        return $this->autonomy->resolve(definition: $this->get(code: $code), schoolId: $schoolId);
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->autonomy, \AiCore\Application\Registry\ResolveEffectiveAutonomy::class)->resolve(definition: $this->get(code: $code), schoolId: $schoolId);
     }
 }

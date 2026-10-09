@@ -31,27 +31,28 @@ use Platform\Contracts\TenantContext;
 final readonly class CloseSession
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private BuildSessionContext $context,
-        private AgentRunner $runner,
-        private AgentTaskReader $tasks,
-        private SocraticOutputGuard $outputGuard,
-        private OutputSafetyFilter $outputSafety,
-        private KnowledgeProfile $profile,
-        private TopicResolutionPort $topics,
-        private AuditPort $audit,
-        private EventBus $events,
-        private EventRegistry $eventRegistry,
-        private TenantContext $tenant,
+        private StateMachinePort|false|null $machines = null,
+        private BuildSessionContext|false|null $context = null,
+        private AgentRunner|false|null $runner = null,
+        private AgentTaskReader|false|null $tasks = null,
+        private SocraticOutputGuard|false|null $outputGuard = null,
+        private OutputSafetyFilter|false|null $outputSafety = null,
+        private KnowledgeProfile|false|null $profile = null,
+        private TopicResolutionPort|false|null $topics = null,
+        private AuditPort|false|null $audit = null,
+        private EventBus|false|null $events = null,
+        private EventRegistry|false|null $eventRegistry = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     /** @return array<string, mixed> */
     public function execute(string $sessionId, ?string $actorId = null): array
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.closesession.execute');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if ($session->status === AiSessionStatus::Active) {
             try {
-                $this->machines->fire(
+                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                     edge: 'session.end',
                     subjectType: 'ai_session',
                     subjectId: $sessionId,
@@ -75,14 +76,15 @@ final readonly class CloseSession
      */
     public function transitionAction(array $snapshot, array $payload, string $terminalStatus): null
     {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.closesession.transitionAction');
         $session = AiSession::query()->whereKey($this->sessionId(snapshot: $snapshot))->firstOrFail();
         $actorId = is_string($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
 
         if ($session->ai_task_id === null) {
-            $assembled = $this->context->build(session: $session);
+            $assembled = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->context, \AiCore\Application\Interactive\Context\BuildSessionContext::class)->build(session: $session);
             $media = $session->realtime_media_mode !== null;
             $cost = SessionCostAggregate::fromSession(session: $session);
-            $handle = $this->runner->run(new AgentRunRequest(
+            $handle = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->runner, \AiCore\Contracts\AgentRunner::class)->run(new AgentRunRequest(
                 agentCode: $media ? AgentCode::TutorRealtimeMedia->value : AgentCode::Tutor->value,
                 schoolId: (string) $session->school_id,
                 input: [
@@ -99,13 +101,13 @@ final readonly class CloseSession
                 externalSessionId: $session->id,
                 estimate: $media ? $cost->estimate() : null,
             ));
-            $output = $this->tasks->output(taskId: $handle->taskId);
+            $output = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $handle->taskId);
             if ($output === null) {
                 throw new LogicException('Tutor AgentRunner completed without a persisted output.');
             }
 
             $output = $this->applySafety(session: $session, output: $output, report: true);
-            $guarded = $this->outputGuard->guard(output: $output);
+            $guarded = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->outputGuard, \AiCore\Domain\Sessions\Guards\SocraticOutputGuard::class)->guard(output: $output);
             if ($guarded['hit']) {
                 $this->recordGuardHit(session: $session, reason: (string) $guarded['reason'], actorId: $actorId);
             }
@@ -117,9 +119,9 @@ final readonly class CloseSession
         $session->duration_sec = (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0);
         $session->save();
         $this->updateProfile(session: $session);
-        $this->events->publish(new AiSessionClosed(
-            tenant: $this->tenant,
-            registry: $this->eventRegistry,
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new AiSessionClosed(
+            tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Platform\Contracts\EventRegistry::class),
             payload: [
                 'session_id' => $session->id,
                 'task_id' => $session->ai_task_id,
@@ -138,12 +140,12 @@ final readonly class CloseSession
             return [];
         }
 
-        $output = $this->tasks->output(taskId: $session->ai_task_id);
+        $output = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tasks, \AiCore\Contracts\AgentTaskReader::class)->output(taskId: $session->ai_task_id);
         if ($output === null) {
             throw new LogicException('Tutor output is unavailable.');
         }
 
-        return $this->outputGuard->guard(output: $this->applySafety(session: $session, output: $output, report: false))['output'];
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->outputGuard, \AiCore\Domain\Sessions\Guards\SocraticOutputGuard::class)->guard(output: $this->applySafety(session: $session, output: $output, report: false))['output'];
     }
 
     /**
@@ -157,7 +159,7 @@ final readonly class CloseSession
         }
 
         $flat = $this->flatten(value: $output);
-        $safe = $this->outputSafety->screen(
+        $safe = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->outputSafety, \AiCore\Application\Interactive\Safety\OutputSafetyFilter::class)->screen(
             text: $flat,
             session: $session,
             sourceRef: mb_substr('output-'.$session->id, 0, 40),
@@ -189,11 +191,11 @@ final readonly class CloseSession
             return;
         }
 
-        $topic = $session->kb_topic_id === null ? null : $this->topics->resolveById(topicId: $session->kb_topic_id);
+        $topic = $session->kb_topic_id === null ? null : \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->topics, \AiCore\Contracts\TopicResolutionPort::class)->resolveById(topicId: $session->kb_topic_id);
         $topicKey = $topic === null ? null : $topic->topicKey;
         $total = max(1, $session->tasks_total);
         $mastery = min(1.0, max(0.0, $session->tasks_completed / $total));
-        $this->profile->applyRunResult(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->profile, \AiCore\Contracts\KnowledgeProfile::class)->applyRunResult(
             studentId: $session->student_id,
             disciplineId: $session->discipline_id,
             delta: new KnowledgeRunDelta(
@@ -208,7 +210,8 @@ final readonly class CloseSession
 
     private function recordGuardHit(AiSession $session, string $reason, ?string $actorId): void
     {
-        $this->audit->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.closesession.recordGuardHit');
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
             action: 'aicore.session.socratic_guard_hit',
             actorId: $actorId,
             schoolId: $session->school_id,

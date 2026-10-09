@@ -16,27 +16,28 @@ use Throwable;
 final readonly class MarketPrescreenRunner
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private PrescreenPort $prescreen,
-        private TenantContext $tenant,
+        private StateMachinePort|false|null $machines = null,
+        private PrescreenPort|false|null $prescreen = null,
+        private TenantContext|false|null $tenant = null,
     ) {}
 
     public function run(string $submissionId): string
     {
-        return $this->tenant->runPlatform(function () use ($submissionId): string {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.run');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($submissionId): string {
             $submission = MktSubmission::query()->findOrFail($submissionId);
             if ($submission->status === MktSubmissionStatus::InReview) {
                 return $submission->status->value;
             }
             if ($submission->status === MktSubmissionStatus::Submitted) {
-                $this->machines->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
                 $submission->refresh();
             }
             if ($submission->status !== MktSubmissionStatus::Prescreen) {
                 return $submission->status->value;
             }
 
-            return $this->machines->fire(
+            return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: 'course.queue_for_review',
                 subjectType: 'mkt_submission',
                 subjectId: $submissionId,
@@ -51,13 +52,14 @@ final readonly class MarketPrescreenRunner
      */
     public function recordStart(array $subject): null
     {
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.recordStart');
         $id = $subject['id'] ?? null;
         if (! is_string($id)) {
             return null;
         }
         $submission = MktSubmission::query()->findOrFail($id);
         try {
-            $result = $this->prescreen->start(verification: [
+            $result = \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Contingent\Contracts\PrescreenPort::class)->start(verification: [
                 'id' => $submission->id,
                 'listing_id' => $submission->listing_id,
                 'subject_type' => 'mkt_submissions',

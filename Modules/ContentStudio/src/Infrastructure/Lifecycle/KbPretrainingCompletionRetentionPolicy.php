@@ -15,7 +15,7 @@ final readonly class KbPretrainingCompletionRetentionPolicy implements Retention
 {
     use PurgesRowsByRetentionDays;
 
-    public function __construct(private RetentionDays $retention) {}
+    public function __construct(private RetentionDays|false|null $retention = null) {}
 
     public function model(): string
     {
@@ -39,9 +39,10 @@ final readonly class KbPretrainingCompletionRetentionPolicy implements Retention
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.lifecycle.kbpretrainingcompletionretentionpolicy.purge');
         return $this->purgeRows(
             modelClass: KbPretrainingCompletion::class,
-            days: $this->retention->days(key: $this->settingKey()),
+            days: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->retention, \Platform\Contracts\RetentionDays::class)->days(key: $this->settingKey()),
             at: $at,
             timestampColumn: 'completed_at',
         );

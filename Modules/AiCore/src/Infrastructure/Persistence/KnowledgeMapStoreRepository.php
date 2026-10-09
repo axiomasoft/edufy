@@ -13,20 +13,21 @@ use Platform\Domain\Models\ModelSnapshot;
 
 final class KnowledgeMapStoreRepository
 {
-    public function __construct(private ConsentHistory $history,
-        private TenantContext $tenant,
-        private ConsentRevocationHandler $consent) {}
+    public function __construct(private ConsentHistory|false|null $history = null,
+        private TenantContext|false|null $tenant = null,
+        private ConsentRevocationHandler|false|null $consent = null) {}
 
     public function upsert(string $studentId, string $disciplineId, KnowledgeRunDelta $delta, ?string $kbTopicId = null): KnowledgeMapEntry
     {
-        return $this->history->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.persistence.knowledgemapstorerepository.upsert');
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->history, \Identity\Contracts\ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
             // Person-level legacy callers have no school origin; scoped callers retain theirs.
             try {
-                $schoolId = $this->tenant->schoolId();
+                $schoolId = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
             } catch (\LogicException) {
                 $schoolId = null;
             }
-            $this->consent->assertProfileUpdatesAllowed(studentId: $studentId, schoolId: $schoolId);
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->consent, \AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(studentId: $studentId, schoolId: $schoolId);
             $query = KnowledgeMapEntry::query()
                 ->where('student_id', $studentId)
                 ->where('source_school_id', $schoolId)

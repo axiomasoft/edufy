@@ -150,6 +150,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        \Messenger\Infrastructure\Composition\OwnerAdmission::require('community.infrastructure.drivers.fakemessengerdriver.erase');
         unset($subjectUserId);
 
         return new ErasurePortResult(

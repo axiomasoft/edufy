@@ -11,22 +11,23 @@ use Platform\Contracts\TenantContext;
 final readonly class CancelInvoice
 {
     public function __construct(
-        private StateMachinePort $machines,
-        private TenantContext $tenant,
-        private ResolvePostpaidInvoicing $postpaid,
+        private StateMachinePort|false|null $machines = null,
+        private TenantContext|false|null $tenant = null,
+        private ResolvePostpaidInvoicing|false|null $postpaid = null,
     ) {}
 
     public function execute(string $invoiceId, ?string $actorId = null): void
     {
-        $this->tenant->runPlatform(function () use ($invoiceId, $actorId): void {
+        \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.invoices.cancelinvoice.execute');
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
             $snapshot = Invoice::query()->whereKey($invoiceId)->firstOrFail()->attributesToArray();
 
-            $this->machines->fire(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
                 edge: 'invoice.cancel',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: $this->postpaid->payloadForInvoice(snapshot: $snapshot),
+                payload: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->postpaid, \Billing\Application\Invoices\ResolvePostpaidInvoicing::class)->payloadForInvoice(snapshot: $snapshot),
             );
         });
     }

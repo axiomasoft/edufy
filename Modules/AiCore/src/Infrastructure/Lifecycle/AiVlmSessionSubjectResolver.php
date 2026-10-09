@@ -23,6 +23,7 @@ final readonly class AiVlmSessionSubjectResolver implements PersonalDataSubjectR
             return [];
         }
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.lifecycle.aivlmsessionsubjectresolver.subjectUserIds');
         $studentId = AiSession::query()
             ->whereKey($model->ai_session_id)
             ->value('student_id');

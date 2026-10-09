@@ -12,11 +12,12 @@ use Platform\Contracts\SettingsPort;
 
 final readonly class SelectTemplate
 {
-    public function __construct(private SettingsPort $settings) {}
+    public function __construct(private SettingsPort|false|null $settings = null) {}
 
     /** @param array<string, string> $scopeIds */
     public function execute(string $courseId, string $moduleId, array $scopeIds, ?int $rotationSeed = null): CntTemplate
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.content.pipeline.selecttemplate.execute');
         $course = CntCourse::query()->whereKey($courseId)->firstOrFail();
         $module = CntModule::query()->whereKey($moduleId)->where('course_id', $courseId)->firstOrFail();
 
@@ -29,7 +30,7 @@ final readonly class SelectTemplate
             throw new \LogicException('Нет активных шаблонов для модуля.');
         }
 
-        $windowValue = $this->settings->resolve(key: 'content.template_rotation_window', scopeIds: $scopeIds);
+        $windowValue = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: 'content.template_rotation_window', scopeIds: $scopeIds);
         if (! is_int($windowValue) && (! is_string($windowValue) || ! ctype_digit($windowValue))) {
             throw new \LogicException('Template rotation window must be a positive integer.');
         }

@@ -13,6 +13,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('type', 60)->unique();
@@ -95,6 +96,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

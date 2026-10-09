@@ -9,11 +9,12 @@ use Platform\Contracts\StateMachinePort;
 /** Вложенный fire разрешён платформой только из Application\Run. */
 final readonly class ComposeCourseTransition
 {
-    public function __construct(private StateMachinePort $machines) {}
+    public function __construct(private StateMachinePort|false|null $machines = null) {}
 
     public function publish(string $listingId, string $submissionId): string
     {
-        return $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.application.run.composecoursetransition.publish');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.publish',
             subjectType: 'mkt_listing',
             subjectId: $listingId,
@@ -24,7 +25,8 @@ final readonly class ComposeCourseTransition
 
     public function returnToDraft(string $listingId, string $submissionId): string
     {
-        return $this->machines->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.application.run.composecoursetransition.returnToDraft');
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
             edge: 'course.return_to_draft',
             subjectType: 'mkt_listing',
             subjectId: $listingId,

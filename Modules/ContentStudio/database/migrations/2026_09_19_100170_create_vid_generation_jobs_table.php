@@ -17,6 +17,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         Schema::create($this->table(), function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('module_id')->constrained(table: (new CntModule)->getTable())->restrictOnDelete();
@@ -43,6 +44,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.migrations.execute');
         Schema::dropIfExists($this->table());
     }
 

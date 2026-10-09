@@ -15,7 +15,7 @@ use LogicException;
 
 final readonly class RecordRknNotification
 {
-    public function __construct(private RussianProductionCalendar $calendar) {}
+    public function __construct(private RussianProductionCalendar|false|null $calendar = null) {}
 
     /**
      * @param  list<string>  $subjectCategories
@@ -41,12 +41,13 @@ final readonly class RecordRknNotification
             throw new InvalidArgumentException('Уведомление РКН требует категории субъектов и данных.');
         }
 
+        \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.compliance.recordrknnotification.execute');
         if (! AiCrossBorderRecipient::query()->whereKey($recipientId)->exists()) {
             throw new InvalidArgumentException('Уведомление ссылается на отсутствующую оценку получателя.');
         }
 
         try {
-            $deadline = $this->calendar->addWorkingDays(submittedAt: $submittedAt, workingDays: 10);
+            $deadline = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->calendar, \AiCore\Domain\Compliance\RussianProductionCalendar::class)->addWorkingDays(submittedAt: $submittedAt, workingDays: 10);
         } catch (LogicException $exception) {
             throw new LogicException('Срок рассмотрения РКН не вычислен: '.$exception->getMessage(), previous: $exception);
         }

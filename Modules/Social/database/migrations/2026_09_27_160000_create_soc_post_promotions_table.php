@@ -14,6 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         $name = (new PostPromotion)->getTable();
         Schema::create($name, function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -35,6 +36,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        \Social\Infrastructure\Composition\OwnerAdmission::require('community.migrations.execute');
         Schema::dropIfExists((new PostPromotion)->getTable());
     }
 };

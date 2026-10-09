@@ -15,13 +15,14 @@ use SchoolOrg\Domain\Models\SchoolClass;
 final readonly class KbPrescreenAdapter
 {
     public function __construct(
-        private PrescreenPort $prescreen,
-        private HeldWithoutCase $heldWithoutCase,
+        private PrescreenPort|false|null $prescreen = null,
+        private HeldWithoutCase|false|null $heldWithoutCase = null,
     ) {}
 
     /** @param array<string, mixed> $snapshot */
     public function screen(string $entryId, array $snapshot): KbPrescreenOutcome
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.moderation.kbprescreenadapter.screen');
         $entry = KbEntry::query()->find($entryId);
         if ($entry === null) {
             return KbPrescreenOutcome::reject(reasons: ['kb_entry_missing']);
@@ -46,7 +47,7 @@ final readonly class KbPrescreenAdapter
             'minor_surface' => true,
         ];
 
-        $result = $this->prescreen->start(verification: $verification);
+        $result = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->prescreen, \Contingent\Contracts\PrescreenPort::class)->start(verification: $verification);
         $verdict = is_string($result['verdict'] ?? null) ? $result['verdict'] : 'hold';
 
         if ($verdict === 'reject') {
@@ -56,7 +57,7 @@ final readonly class KbPrescreenAdapter
         }
 
         if (($result['unconfigured'] ?? false) === true || $verdict === 'hold' && (! is_string($result['case_id'] ?? null) || $result['case_id'] === '')) {
-            $held = $this->heldWithoutCase->enqueue(request: [
+            $held = \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->heldWithoutCase, \Moderation\Application\Prescreen\HeldWithoutCase::class)->enqueue(request: [
                 ...$verification,
                 'request_id' => is_string($result['request_id'] ?? null) ? $result['request_id'] : (string) Str::uuid7(),
             ]);
@@ -73,6 +74,7 @@ final readonly class KbPrescreenAdapter
     /** @param array<string, mixed> $snapshot */
     private function resolveSchoolId(array $snapshot): ?string
     {
+        \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.infrastructure.moderation.kbprescreenadapter.resolveSchoolId');
         $schoolId = match ($snapshot['scope_type'] ?? null) {
             'org_schools' => is_string($snapshot['scope_id'] ?? null) ? $snapshot['scope_id'] : null,
             'org_classes' => SchoolClass::query()->whereKey($snapshot['scope_id'] ?? null)->value('school_id'),
