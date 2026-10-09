@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "gpgv",
+    "--keyring",
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-sourcefree-build-implementation/acquisition/debian-archive-keyring.gpg",
+    "/home/vostrikov/projects/edufy/plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-sourcefree-build-implementation/acquisition/InRelease"
+  ],
+  "cwd": "/home/vostrikov/projects/edufy",
+  "deb_count": 60,
+  "environment": {
+    "GNUPGHOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-build-initial-controls-review-82d96f/gnupg",
+    "HOME": "/home/vostrikov/projects/edufy/storage/hybrid/native-build-initial-controls-review-82d96f/home",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin"
+  },
+  "exit_code": 0,
+  "inrelease_sha256": "98b25b5cd185c59d34aa6e4c3e9b5b8f01bbe9d104fe2dcfbcd30dc0a14a59ed",
+  "lock_sha256": "034dae6dd5ec974072853b955c4b9da665520836110ae24b6eb22c7becc5760d",
+  "packages_sha256": "be70297f6ea499e8ef0bd93906719298c795bc3dc4ce72560f13e6c9836bfedb",
+  "scope": "signed index and exact retained deb bytes; inherited base trust still requires computed OCI diff_ids",
+  "stderr_sha256": "cecc13ed2dd5a7debe601370476f9288d53914deed776ecdfc9c7482442f0364",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

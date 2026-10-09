@@ -2,15 +2,19 @@
 
 ## Текущий bounded checkpoint — 2026-10-09
 
-Актуально: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md),
-[дешёвые задания](execution/cheap-models/README.md). Runtime bounded independent
-PASS integrated/pushed671eb28c, remote equality. Source peer RED CDS-R1/R2 →
-exact4path repair00t LIVE; native peer detail RED LA2-D1/D2 → new detail-only
-repair00u LIVE, originals preserved. Fresh independent rechecks required;
-native build lease HELD, root projection waits source acceptance. A1 accepted;
-A2 in_progress; A3–D4 planned; all15source/native/112boots/fullA2 pending.
-Не повторять completed runtime/helper/baseline, не дублировать live tasks.
-Ниже история; актуальные leases/dependencies — в status/checkpoint.
+Актуально: [status](status.json), [checkpoint](execution/A2-cheap-sixth-batch-checkpoint.md).
+Source expression independent PASS a78e607c/09814dec:19 cases/seven private
+contexts/15 target invocations. Root205 hashes/current4/all15 exact absence PASS.
+Bounded source14 mechanism is being integrated; authentic26 remains RED.
+Fresh availability26 detail writer00ad is LIVE, doc/evidence only before review.
+Native detail add658/fecfc8 accepted for BUILD ONLY. Actual60 debs acquired; no
+native compile. Initial peer f224f431/8a7779f7 RED NB-IC1/NB-IC2; root15 hashes/
+frozen4 verified. Same native author resumed00ae: complete lock gate, consumed
+helper pin, exact provenance/diff_ids/base-keyring binding. It must freeze for an
+independent recheck before compile. Original frozen helper7bd (not9f), reportf637/
+checkpointb0f3 and exact builder/volume retained; no duplicate acquisition.
+Runtime671eb acceptedpublished; A1done/A2in_progress/A3–D4planned,
+all15source/nativeauthority/112boots/fullA2pending. Ниже история, не livequeue.
 
 Новая команда владельца возобновила **всю** программу A → B → C → D.
 Swiss Knife Man workflows/commands/protocols не использовать; Insiders не

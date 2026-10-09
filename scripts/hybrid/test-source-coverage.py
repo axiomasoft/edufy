@@ -29,6 +29,10 @@ class CoverageTests(unittest.TestCase):
         cls.fixture = ROOT / 'tests/Architecture/Runtime/SourceCoverage'
         for name in ('syntax.php', 'included.php'):
             shutil.copyfile(cls.fixture / name, cls.root / name)
+        # Synthetic field metadata uses an actual builtin inert identity. Unknown
+        # user attributes are now independently rejected by the DI consumer.
+        syntax = cls.root / 'syntax.php'
+        syntax.write_text(syntax.read_text().replace('Fixture\\Attribute', 'SensitiveParameter'))
         cls.scanned, source_symbols = coverage_api._analysis(cls.root, php=cls.php)
         cls.good = copy.deepcopy(cls.scanned)
         cls.edges = {}
@@ -203,7 +207,7 @@ class CoverageTests(unittest.TestCase):
                     scanned['classifications'][site_id] = {'load_stage': 'boot', 'resolution': 'classmap', 'edge_id': site_id}
                     edges[site_id] = {'load_stage': 'boot', 'target': 'Claimed\\Target',
                         'source': {'path': site['path'], 'sha256': scanned['php_files'][site['path']]['sha256']}}
-            with self.assertRaisesRegex(ValueError, 'Unresolved dynamic/name target'):
+            with self.assertRaisesRegex(ValueError, 'Unresolved dynamic/name target|DI runtime/role/canonical'):
                 coverage_api.verify_coverage(root, scanned, edges, {}, self.internal, php=self.php)
             (root / 'broken.php').write_text('<?php class Broken {')
             broken = coverage_api.scan(root, php=self.php)

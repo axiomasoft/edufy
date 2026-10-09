@@ -1,0 +1,47 @@
+[
+  {
+    "call_span": [
+      134,
+      189
+    ],
+    "dispatch": "static_call",
+    "enclosing_symbol": "lowerEntry",
+    "member": "call",
+    "path": "independent-raw.php",
+    "sha256": "eed2fd566556cd383e2e2486c97645251c8fc6a2963bcfcbc7e1d6e62ceec1ab",
+    "site_ids": [
+      "364526dfb478844c8f32efbd92fa1230211431e0c378efaf15dc5abd5bd15b0d"
+    ],
+    "static_class": "Illuminate\\Container\\BoundMethod"
+  },
+  {
+    "call_span": [
+      228,
+      283
+    ],
+    "dispatch": "static_call",
+    "enclosing_symbol": "upperEntry",
+    "member": "CALL",
+    "path": "independent-raw.php",
+    "sha256": "eed2fd566556cd383e2e2486c97645251c8fc6a2963bcfcbc7e1d6e62ceec1ab",
+    "site_ids": [
+      "275f509a86bc19f6ee1f8a02a88d818fc482ae7465110d7e9af97a43c615afd9"
+    ],
+    "static_class": "Illuminate\\Container\\BoundMethod"
+  },
+  {
+    "call_span": [
+      40,
+      95
+    ],
+    "dispatch": "static_call",
+    "enclosing_symbol": "caseEntry",
+    "member": "CaLl",
+    "path": "independent-raw.php",
+    "sha256": "eed2fd566556cd383e2e2486c97645251c8fc6a2963bcfcbc7e1d6e62ceec1ab",
+    "site_ids": [
+      "c474a232b9f6caaae0bd128995294a5dfd8ef2449b8498e32ccc27dcdcb33888"
+    ],
+    "static_class": "iLLuminate\\Container\\bOUNDmETHOD"
+  }
+]

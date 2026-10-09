@@ -1,0 +1,20 @@
+[
+  {
+    "identity": 125449981798896,
+    "role": "console",
+    "scanner_sha256": "ad6445d7cd5ede9600a3506ca18f06d46c7367a887a8402df67923c58f853a10",
+    "analysis_sha256": "5d815d66c3f0a1cae8ee513098c16f7afa2a66d7ba351121c7f79e9ba407d317"
+  },
+  {
+    "identity": 125450015459616,
+    "role": "console",
+    "scanner_sha256": "ad6445d7cd5ede9600a3506ca18f06d46c7367a887a8402df67923c58f853a10",
+    "analysis_sha256": "5d815d66c3f0a1cae8ee513098c16f7afa2a66d7ba351121c7f79e9ba407d317"
+  },
+  {
+    "identity": 125450001458592,
+    "role": "console",
+    "scanner_sha256": "ad6445d7cd5ede9600a3506ca18f06d46c7367a887a8402df67923c58f853a10",
+    "analysis_sha256": "5d815d66c3f0a1cae8ee513098c16f7afa2a66d7ba351121c7f79e9ba407d317"
+  }
+]

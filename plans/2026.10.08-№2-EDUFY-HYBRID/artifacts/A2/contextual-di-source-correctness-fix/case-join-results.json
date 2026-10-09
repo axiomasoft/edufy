@@ -1,0 +1,545 @@
+{
+  "outcome": "PASS pure AST case identity joins; synthetic fixture never product/runtime admission",
+  "analysis": {
+    "scanner": {
+      "path": "scripts/hybrid/source-scan.php",
+      "sha256": "42e9c5681673ba47b8d83bb2c4ba43d828983c34d821f7b7a82eab21214e10b4",
+      "version": "ast-coverage-v2/php-parser-36de048d0fff60ed53cf20d0e827e31d9fe43ed35d4a15e09b5d5271f17472e9/symbols-57e450169036a36bc272bbf8dc43290f5616f2697b5d7f61e4a38ce38f461f1d/di-d2843b02e8689dfc9deb344cfd2065dda82a66622e1b167f727efbcd2b3b6f6d/di-consumer-2c5f01f063440614f52c1518f599fb2bab3771c55abf2c717f670a26a8945461/di-schema-c101c9cc5d7cae3b68f859aaea11f3cb6556fbf3fe4a4facb6309fab69a396ae/di-recipes-schema-902a6216bdfaacaf8c45d324ec3cfa5ebb9c82f7f362e2920df902a25f6fb3be/di-compiler-9eacb5f98e70a2398133050181128f37638d750ae5107f456697159f149acea7/collector-8d3ef3bda791ed5acfed1c74f5f1d9b2836cbe1b1e5da742bd3474ec9f7fc46e/native-3c8928cc958bbfa2f13da7ad0d04fb09d695985a065c9f701beeefe37fd2f77a"
+    },
+    "di": {
+      "attributes": {},
+      "files": {
+        "fixture.php": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f"
+      },
+      "guard_bridges": {
+        "b95800dd9e339e11bb70d4b3f9acf4d2e11ecf9d2981c25d1255b01ca13d284c": {
+          "callee": {
+            "byte_span": [
+              196,
+              219
+            ],
+            "path": "fixture.php",
+            "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+            "symbol": "illuminate\\container\\Container::CALL"
+          },
+          "entry": {
+            "byte_span": [
+              418,
+              436
+            ],
+            "path": "fixture.php",
+            "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+            "symbol": "app\\runtime\\RuntimeApplication::CALL"
+          },
+          "guard_descriptors": [
+            {
+              "byte_span": [
+                341,
+                372
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::ASSERTDIINTEGRITY"
+            },
+            {
+              "byte_span": [
+                374,
+                395
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVE"
+            },
+            {
+              "byte_span": [
+                397,
+                416
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::BUILD"
+            },
+            {
+              "byte_span": [
+                418,
+                436
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::CALL"
+            },
+            {
+              "byte_span": [
+                438,
+                471
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVEDEPENDENCIES"
+            },
+            {
+              "byte_span": [
+                473,
+                508
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::GETCONTEXTUALCONCRETE"
+            },
+            {
+              "byte_span": [
+                510,
+                548
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::FINDINCONTEXTUALBINDINGS"
+            },
+            {
+              "byte_span": [
+                550,
+                568
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::WHEN"
+            },
+            {
+              "byte_span": [
+                570,
+                604
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::ADDCONTEXTUALBINDING"
+            },
+            {
+              "byte_span": [
+                606,
+                636
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::WHENHASATTRIBUTE"
+            },
+            {
+              "byte_span": [
+                638,
+                675
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::AFTERRESOLVINGATTRIBUTE"
+            },
+            {
+              "byte_span": [
+                677,
+                711
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVEFROMATTRIBUTE"
+            },
+            {
+              "byte_span": [
+                713,
+                763
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::FIREAFTERRESOLVINGATTRIBUTECALLBACKS"
+            },
+            {
+              "byte_span": [
+                765,
+                808
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVECONCRETEFROMATTRIBUTES"
+            }
+          ],
+          "static_site_id": "d766db8610b34b2f8c12a8c0b824489cd032f895973394d01b2f2e1356784c61"
+        },
+        "f00bbf5ab9e485e543a92e757090117d1bcd0433b62d0328bdb10e66604846f4": {
+          "callee": {
+            "byte_span": [
+              261,
+              284
+            ],
+            "path": "fixture.php",
+            "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+            "symbol": "illuminate\\container\\Container::RESOLVE"
+          },
+          "entry": {
+            "byte_span": [
+              397,
+              416
+            ],
+            "path": "fixture.php",
+            "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+            "symbol": "app\\runtime\\RuntimeApplication::BUILD"
+          },
+          "guard_descriptors": [
+            {
+              "byte_span": [
+                341,
+                372
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::ASSERTDIINTEGRITY"
+            },
+            {
+              "byte_span": [
+                374,
+                395
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVE"
+            },
+            {
+              "byte_span": [
+                397,
+                416
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::BUILD"
+            },
+            {
+              "byte_span": [
+                418,
+                436
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::CALL"
+            },
+            {
+              "byte_span": [
+                438,
+                471
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVEDEPENDENCIES"
+            },
+            {
+              "byte_span": [
+                473,
+                508
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::GETCONTEXTUALCONCRETE"
+            },
+            {
+              "byte_span": [
+                510,
+                548
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::FINDINCONTEXTUALBINDINGS"
+            },
+            {
+              "byte_span": [
+                550,
+                568
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::WHEN"
+            },
+            {
+              "byte_span": [
+                570,
+                604
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::ADDCONTEXTUALBINDING"
+            },
+            {
+              "byte_span": [
+                606,
+                636
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::WHENHASATTRIBUTE"
+            },
+            {
+              "byte_span": [
+                638,
+                675
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::AFTERRESOLVINGATTRIBUTE"
+            },
+            {
+              "byte_span": [
+                677,
+                711
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVEFROMATTRIBUTE"
+            },
+            {
+              "byte_span": [
+                713,
+                763
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::FIREAFTERRESOLVINGATTRIBUTECALLBACKS"
+            },
+            {
+              "byte_span": [
+                765,
+                808
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "app\\runtime\\RuntimeApplication::RESOLVECONCRETEFROMATTRIBUTES"
+            }
+          ],
+          "static_site_id": "af226127e8719ca799ee7b1b88b39cbfddf43816bd18a438fcfdb9f191a50113"
+        }
+      },
+      "members": {
+        "2c2fd5d5b2e3457d87b21a29903e1414e4c045d615c2cc86f2111e3c820f76f2": {
+          "call_span": [
+            831,
+            874
+          ],
+          "dispatch": "instance_di",
+          "enclosing_symbol": "app\\runtime\\RuntimeApplication::register",
+          "member": "SiNgLeToN",
+          "path": "fixture.php",
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+          "site_ids": [
+            "81239e0651568cd2f1b21728467c5216f67b11321cefdeaea47c1d99f08e6779",
+            "9c0d5dbe2327e9f5761c5a45f33ec6ee9134626e913b8fa6dc1b594e5a8a214b"
+          ],
+          "static_class": null
+        },
+        "6276cabed581bcbed5aa771d4070746e51b532df7e6c690fb1675741f3226d5a": {
+          "call_span": [
+            80,
+            93
+          ],
+          "dispatch": "instance_di",
+          "enclosing_symbol": "illuminate\\container\\Container::SINGLETON",
+          "member": "BIND",
+          "path": "fixture.php",
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+          "site_ids": [],
+          "static_class": null
+        },
+        "af226127e8719ca799ee7b1b88b39cbfddf43816bd18a438fcfdb9f191a50113": {
+          "call_span": [
+            261,
+            284
+          ],
+          "dispatch": "instance_di",
+          "enclosing_symbol": "illuminate\\container\\Container::RESOLVE",
+          "member": "BuIlD",
+          "path": "fixture.php",
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+          "site_ids": [],
+          "static_class": null
+        },
+        "d766db8610b34b2f8c12a8c0b824489cd032f895973394d01b2f2e1356784c61": {
+          "call_span": [
+            196,
+            219
+          ],
+          "dispatch": "static_call",
+          "enclosing_symbol": "illuminate\\container\\Container::CALL",
+          "member": "CaLl",
+          "path": "fixture.php",
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+          "site_ids": [
+            "75a3acce9b8e45176e105d2a964c703d4242b01ed063dd155054b4c4a099da75"
+          ],
+          "static_class": "illuminate\\container\\bOUNDmETHOD"
+        },
+        "f5cbb0c7659d2e3b95ce64413bbdecb09f14afd6090670ee3d88eb5ecffac57b": {
+          "call_span": [
+            118,
+            136
+          ],
+          "dispatch": "instance_di",
+          "enclosing_symbol": "illuminate\\container\\Container::SCOPED",
+          "member": "SiNgLeToN",
+          "path": "fixture.php",
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+          "site_ids": [],
+          "static_class": null
+        }
+      },
+      "registrations": {
+        "2eb936497f7c795e8327d4f5b13c5dd22c3d63f5773d786820502cc5c61855ea": {
+          "abstract": null,
+          "api": "bind",
+          "call_span": [
+            80,
+            93
+          ],
+          "closure_witness": null,
+          "concrete": null,
+          "concrete_kind": null,
+          "enclosing_symbol": "illuminate\\container\\Container::SINGLETON",
+          "path": "fixture.php",
+          "receiver": "$this",
+          "record_id": null,
+          "relay_sites": [],
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f"
+        },
+        "35970520f392de3d27b5fa85ccbab602c7f32b7b3b692f04fc0ea1d8e05fef47": {
+          "abstract": "fixture",
+          "api": "singleton",
+          "call_span": [
+            831,
+            874
+          ],
+          "closure_witness": null,
+          "concrete": "app\\runtime\\Example",
+          "concrete_kind": "class",
+          "enclosing_symbol": "app\\runtime\\RuntimeApplication::register",
+          "path": "fixture.php",
+          "receiver": "$this",
+          "record_id": null,
+          "relay_sites": [
+            {
+              "byte_span": [
+                80,
+                93
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "illuminate\\container\\Container::SINGLETON"
+            },
+            {
+              "byte_span": [
+                141,
+                165
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "illuminate\\container\\Container::GETCLOSURE"
+            }
+          ],
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f"
+        },
+        "d3ffb3ff4a8a63dfaaecbc7962f6cdb4504cb09426c3cf3bd07a73765ffb44f4": {
+          "abstract": null,
+          "api": "singleton",
+          "call_span": [
+            118,
+            136
+          ],
+          "closure_witness": null,
+          "concrete": null,
+          "concrete_kind": null,
+          "enclosing_symbol": "illuminate\\container\\Container::SCOPED",
+          "path": "fixture.php",
+          "receiver": "$this",
+          "record_id": null,
+          "relay_sites": [
+            {
+              "byte_span": [
+                80,
+                93
+              ],
+              "path": "fixture.php",
+              "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+              "symbol": "illuminate\\container\\Container::SINGLETON"
+            }
+          ],
+          "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f"
+        }
+      },
+      "schema_version": 1
+    },
+    "php_files": {
+      "fixture.php": {
+        "parse_status": "parsed",
+        "sha256": "4dedbdc213ab3d48465820d637b372f83fe936ce91b2eec68faf7e87a6010d0f",
+        "site_ids": [
+          "2a140d0b36aacc7d568a969959c6d50a4ed77ca0daf753811ebd544e2d77e791",
+          "70844556445a163698b45eb29967f1a957ecf4b60bcf04a195760b677b5adfcf",
+          "75a3acce9b8e45176e105d2a964c703d4242b01ed063dd155054b4c4a099da75",
+          "81239e0651568cd2f1b21728467c5216f67b11321cefdeaea47c1d99f08e6779",
+          "9c0d5dbe2327e9f5761c5a45f33ec6ee9134626e913b8fa6dc1b594e5a8a214b"
+        ],
+        "sites_digest": "180da6bd387de79b4aa161214a0e48d883158d9595912e3f0e0e2a1ff210748d"
+      }
+    },
+    "sites": {
+      "2a140d0b36aacc7d568a969959c6d50a4ed77ca0daf753811ebd544e2d77e791": {
+        "byte_span": [
+          16,
+          36
+        ],
+        "enclosing_symbol": "<file>",
+        "path": "fixture.php",
+        "resolved_target": "illuminate\\container",
+        "token_kind": "namespace_marker"
+      },
+      "70844556445a163698b45eb29967f1a957ecf4b60bcf04a195760b677b5adfcf": {
+        "byte_span": [
+          300,
+          311
+        ],
+        "enclosing_symbol": "<file>",
+        "path": "fixture.php",
+        "resolved_target": "app\\runtime",
+        "token_kind": "namespace_marker"
+      },
+      "75a3acce9b8e45176e105d2a964c703d4242b01ed063dd155054b4c4a099da75": {
+        "byte_span": [
+          196,
+          207
+        ],
+        "enclosing_symbol": "illuminate\\container\\Container::CALL",
+        "path": "fixture.php",
+        "resolved_target": "illuminate\\container\\bOUNDmETHOD",
+        "token_kind": "static_access"
+      },
+      "81239e0651568cd2f1b21728467c5216f67b11321cefdeaea47c1d99f08e6779": {
+        "byte_span": [
+          859,
+          866
+        ],
+        "enclosing_symbol": "app\\runtime\\RuntimeApplication::register",
+        "path": "fixture.php",
+        "resolved_target": "app\\runtime\\Example",
+        "token_kind": "class_string_consumed"
+      },
+      "9c0d5dbe2327e9f5761c5a45f33ec6ee9134626e913b8fa6dc1b594e5a8a214b": {
+        "byte_span": [
+          848,
+          857
+        ],
+        "enclosing_symbol": "app\\runtime\\RuntimeApplication::register",
+        "path": "fixture.php",
+        "resolved_target": "fixture",
+        "token_kind": "resolver_argument"
+      }
+    },
+    "classifications": {}
+  },
+  "checks": [
+    "two mixed-class/method case bridges",
+    "all14 literal guard descriptor joins",
+    "singleton to BIND relay join",
+    "GETCLOSURE method index join",
+    "literal descriptor symbols/member spellings retained"
+  ]
+}

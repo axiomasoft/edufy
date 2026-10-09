@@ -1,0 +1,41 @@
+{
+  "status": "GRANTED_SEPARATE_SOURCEFREE_NATIVE_BUILD_IMPLEMENTATION",
+  "owner": "cheap_native_sourcefree_build",
+  "paths": {
+    "docker/php/Dockerfile.cli-authority": null,
+    "scripts/hybrid/build-native-authority.py": null,
+    "scripts/hybrid/native-build-record.schema.json": null,
+    "scripts/hybrid/test-native-build-record.py": null
+  },
+  "report": "execution/A2-native-sourcefree-build-implementation.md",
+  "artifacts": "artifacts/A2/native-sourcefree-build-implementation/**",
+  "scratch": "storage/hybrid/native-sourcefree-build-20261009-6b4a7d/**",
+  "accepted_detail_readback": "artifacts/A2/sixth-batch/root-native-whitelist-review-readback.json",
+  "accepted_preparer_sha256": "284583db32a2fc696f77ece53f71f04b0e26428994918a8486b906aa7ab2fcde",
+  "accepted_recipe_sha256": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+  "accepted_retention_helper_sha256": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+  "builder_identity": "edufy-native-authority-a2-20261009-6b4a7d",
+  "requirements": [
+    "Read accepted original/corrected detail, precise12shared/16INI/GD+Redis features/73packageext closure and pinned source archives/base/Debian InRelease. Copy reviewed native recipe/configuration/retention behavior; preserve sourcefree inventory/type/hash/exact whitelist and validation immediately before each build.",
+    "First produce concrete new Dockerfile/helper/schema and finite preflight/reject tests within exact4 source paths; source-only reviewer may examine before long builds. No user permission required for this authorized own sourcefree acquisition/compile.",
+    "Use exact unique owned builder, explicit --builder everycommand, no --use/global default. Resolve and verify immutable official BuildKit image digest/config/platform via primary sources. Own Docker config/cache/temp/localOCI under scratch, record exact returned container/volume/image IDs; preflight no DB/owner source/ports and only task-owned output writes. Never global Docker list/prune/cleanup or existing builder mutation.",
+    "Sourcefree acquisition may use public package/registry network only. Verify signed historical InRelease and complete signed indexes plus exact Debian name/version/architecture/filename/SHA closure and downloaded deb hashes BEFORE any native compilation. Retain/export and lock acquisition evidence; no mutable current mirror fallback.",
+    "Native install/compile every RUN networknone, preserve all reviewed configuration/features/generated evidence/argv/env/logs/outputjoins for10bundled+Redis plus inheritedsodium, source/archive/tool-generated explanation, recursive ELF/distro/config closure.",
+    "If cache cannot reuse acquisition offline, a narrowly justified immutable hash-bound acquisition OCI frontend is allowed in new leased recipe/helper only; write actual experiment/diff/bindings, no networked native RUN or authority bypass.",
+    "Build actual native candidate, export complete owned rootfs/OCI/evidence and independently verify record manifests/types/11module source-config-output joins/12shared/16INI/features. Sourcefree inspection phpversion/ini/modules/features commands on exact owned readonly/networknone/noDB/noports containers allowed; no application PHP/primary/artisan/controller changes.",
+    "Repeat from fresh owned build state with cache disabled where needed, compare actual native bytes and explain any nondeterminism; no invented reproducibility/nativeauthority. Preserve all failed attempts and exact resource cleanup.",
+    "Meaningful narrow helper/schema negative checks, actual acquisition/compile/export behavior and independent implementation review required. Record built outputs and evidence, never accepted flag/current startup authority or source release."
+  ],
+  "forbidden": [
+    "existing runtime/owner/Composer/sourcecompiler/helper files",
+    "scripts/hybrid/artifacts.py",
+    "scripts/hybrid/primary-launch.py",
+    "architecture/manifests/launches.json",
+    "architecture/authority/php-cli-startup-v1.json",
+    "all original proofs mutation",
+    "dev DB/.env/owner mounts/productPHP/globalDocker",
+    "commit/push/aggregate status"
+  ],
+  "independent_implementation_review_required": true,
+  "native_startup_source_boot_A2_accepted": false
+}

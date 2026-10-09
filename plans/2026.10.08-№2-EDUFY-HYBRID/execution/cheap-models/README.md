@@ -1,10 +1,15 @@
 # Cheap-model execution handoff pack
 
-Latest actual state: runtime bounded source integrated/pushed671eb28c. Source
-review1ebeb/6834 RED → exact4path repair00t LIVE; native review60c1/85c6 RED →
-new detail-only repair00u LIVE, original proofs immutable. Each requires fresh
-independent recheck. Earlier queue paragraphs below are historical; use
-status.json and checkpoint for current dispatch. All15/native/112boots pending.
+Latest actual state: expression repair independently PASS a78e/09814; root205
+hashes/current4/all15 exact absence checked. Bounded source14 integration is in
+progress; authentic26 unavailable. Fresh detail writer follows
+[00ad](prompts/00ad-source-expression-availability-detail.md), before independent
+detail review and implementation. Native signed60 acquisition retained, no
+compile. Initial controls peer f224/8a77 RED NB-IC1/NB-IC2; same author resumed
+[00ae](prompts/00ae-native-initial-controls-correction.md), must freeze for
+independent control recheck before compile. Frozen original helper7bd, not9f.
+Do not restart builder/acquisition or duplicate live tasks.
+All15source/nativeauthority/112boots/fullA2 pending; status/checkpoint authoritative.
 
 This is ready to dispatch in bounded batches now. Open the coordinator, first-batch queue, and only the selected task prompt plus its required readings. These prompts do not replace the accepted plan or claim a gate has passed.
 
@@ -33,14 +38,15 @@ Next tasks, with distinct leases and authors/reviewers:
 2. Corrected DI detail328f95 independently accepted (reviewterminal4c9317).
    Runtime repair independently PASS b01d/2c24:74 functional/122 AST checks and
    author116 replay; root62 evidence/33 source hashes +5 exact cleanup. Accept
-   only bounded runtime mechanism. Source author14 and two-path witness refresh
-   completed; source peer review LIVE with reproduced data/callable confusion
-   and method-case bypass. Await exact terminal, narrow repair, independent recheck
-   before root projection or Notifications lease. No duplicate00p/00r/00s.
-3. Native detail64d02/e0b9 and unbuilt recipe8442 remain unaccepted; fresh
-   [recipe review00n](prompts/00n-native-authority-detail-review.md) is LIVE.
-   Then exact sourcefree build lease and independent implementation review.
-   LA2 and contextual availability00e remain pending.
+   only bounded runtime mechanism. Source14 and witness refresh completed;
+   case/data/executable-expression repairs independently reviewed. Bounded
+   mechanism integration is in progress. Availability26 detail00ad is LIVE,
+   then independent detail review/exact implementation lease. Root projection
+   and Notifications need the accepted source joins. Do not repeat old reviews.
+3. Native corrected detail/exact whitelist add658/fecfc8 accepted BUILD ONLY.
+   Initial implementation acquired signed60, then peer found NB-IC1/NB-IC2.
+   Same author00ae repairs controls; independent recheck before actual offline
+   compile/export/repeat and final implementation review. Native authority pending.
 4. Dispatch remaining owner/source lanes after common readiness; actual source
    acceptance precedes15 final trees/56 compositions/112 cold-cached boots.
    Continue A3–D4 using the phase graph and prompts below.

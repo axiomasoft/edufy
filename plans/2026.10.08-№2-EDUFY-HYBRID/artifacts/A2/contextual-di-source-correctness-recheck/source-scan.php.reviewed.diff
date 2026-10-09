@@ -1,0 +1,43 @@
+--- scripts/hybrid/source-scan.php.before
++++ scripts/hybrid/source-scan.php
+@@ -436,17 +436,19 @@
+     ksort($result['php_files']);
+     ksort($result['sites']);
+     // Relays and bridges are fresh AST relations across the complete scanned subject.
+-    $container = 'Illuminate\\Container\\Container::';
++    $diMethodIdentities = [];
++    foreach ($diMethods as $symbol => $method) { $diMethodIdentities[strtolower($symbol)] = $method; }
++    $container = 'illuminate\\container\\container::';
+     foreach ($di['registrations'] as &$registration) {
+         foreach (['singleton' => ['bind'], 'scoped' => ['singleton', 'bind'], 'bind' => [], 'extend' => [], 'registerContextual' => []][$registration['api']] ?? [] as $relay) {
+             foreach ($di['members'] as $member) {
+                 $expected = $relay === 'singleton' ? 'scoped' : ($registration['api'] === 'scoped' ? 'singleton' : $registration['api']);
+-                if ($member['enclosing_symbol'] === $container.$expected && $member['member'] === $relay) {
++                if (strtolower($member['enclosing_symbol']) === $container.strtolower($expected) && strtolower($member['member'] ?? '') === $relay) {
+                     $registration['relay_sites'][] = ['path' => $member['path'], 'sha256' => $member['sha256'], 'symbol' => $member['enclosing_symbol'], 'byte_span' => $member['call_span']];
+                 }
+             }
+         }
+-        if ($registration['concrete_kind'] === 'class' && isset($diMethods[$container.'getClosure'])) { $registration['relay_sites'][] = $diMethods[$container.'getClosure']['descriptor']; }
++        if ($registration['concrete_kind'] === 'class' && isset($diMethodIdentities[$container.'getclosure'])) { $registration['relay_sites'][] = $diMethodIdentities[$container.'getclosure']['descriptor']; }
+     }
+     unset($registration);
+     $joinedRegistrations = [];
+@@ -454,13 +456,13 @@
+     $di['registrations'] = $joinedRegistrations;
+     $guardNames = ['assertDIIntegrity', 'resolve', 'build', 'call', 'resolveDependencies', 'getContextualConcrete', 'findInContextualBindings', 'when', 'addContextualBinding', 'whenHasAttribute', 'afterResolvingAttribute', 'resolveFromAttribute', 'fireAfterResolvingAttributeCallbacks', 'resolveConcreteFromAttributes'];
+     $guards = [];
+-    foreach ($guardNames as $name) { if (isset($diMethods['App\\Runtime\\RuntimeApplication::'.$name])) { $guards[] = $diMethods['App\\Runtime\\RuntimeApplication::'.$name]['descriptor']; } }
++    foreach ($guardNames as $name) { if (isset($diMethodIdentities['app\\runtime\\runtimeapplication::'.strtolower($name)])) { $guards[] = $diMethodIdentities['app\\runtime\\runtimeapplication::'.strtolower($name)]['descriptor']; } }
+     if (count($guards) === count($guardNames)) {
+         foreach ($di['members'] as $id => $member) {
+-            $build = $member['enclosing_symbol'] === $container.'resolve' && $member['member'] === 'build';
+-            $call = $member['enclosing_symbol'] === $container.'call' && $member['static_class'] === 'Illuminate\\Container\\BoundMethod' && $member['member'] === 'call';
++            $build = strtolower($member['enclosing_symbol']) === $container.'resolve' && strtolower($member['member'] ?? '') === 'build';
++            $call = strtolower($member['enclosing_symbol']) === $container.'call' && strtolower($member['static_class'] ?? '') === 'illuminate\\container\\boundmethod' && strtolower($member['member'] ?? '') === 'call';
+             if ($build || $call) {
+-                $bridge = ['entry' => $diMethods['App\\Runtime\\RuntimeApplication::'.($build ? 'build' : 'call')]['descriptor'],
++                $bridge = ['entry' => $diMethodIdentities['app\\runtime\\runtimeapplication::'.($build ? 'build' : 'call')]['descriptor'],
+                     'callee' => ['path' => $member['path'], 'sha256' => $member['sha256'], 'symbol' => $member['enclosing_symbol'], 'byte_span' => $member['call_span']], 'static_site_id' => $id, 'guard_descriptors' => $guards];
+                 $di['guard_bridges'][hash('sha256', canonical($bridge))] = $bridge;
+             }

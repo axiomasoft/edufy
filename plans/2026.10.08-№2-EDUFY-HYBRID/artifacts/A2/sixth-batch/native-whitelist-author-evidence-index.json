@@ -1,0 +1,19 @@
+{
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/Dockerfile.proposed": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/build-extensions.sh": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/commands.json": "b4451a4d80338ccc3463d8d91ac3c8723e7b96c5ef5c9f221f7a131bc7275860",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/context-inventory.json": "769f27374fb82bd770a1ffe1212fb4bb06f18e0169f899b6019a834889bbb71e",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/dockerignore-directory-only-fixture.source": "56c9df2099f5666ca538786b6396a15a798343e394128edadb88ca43f0ec7fff",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/dockerignore-fixed-fixture.source": "f49c2e6f7691523cc4aeb335c400e545d4057f80edbc26d6439eb5e8c64eab1a",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/dockerignore-observed.source": "3ccc82e99e44c6d264fe20cebe5990166bbf8a1b558a71ee026dfc7c1af108db",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/moby-go-mod.source": "986b32aff211290918c8226aaa6f1993609d3b7135d7d6930e24a144603a2a83",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/moby-matcher-cases.json": "4f6c208449c50583b5718d768829f79d046c11a711fec15a0085aeb26acbb362",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/moby-matcher-program.go.source": "4565e664e4ff2bbf2beec5d5a20f4ef6f6b61fabeb990edb75bfc4a36b1e5699",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/moby-matcher-results.json": "bdca7c8e8873f344fc20c9c5c775b92b3ec2d5329d1ac9753aac9cdbc582158c",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/moby-patternmatcher.source": "fc1b0f72111b7cd4eb32ebc0c8b5a1433fb6178eb0564b62280f1054af785222",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/moby-source-receipt.json": "1da31462696e8e8661ad538666f0c4a5cee42c0ae5e716bd2b8c4c37756fea0b",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/prepare-context.py": "284583db32a2fc696f77ece53f71f04b0e26428994918a8486b906aa7ab2fcde",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/readback.json": "9e7a1299db5535fa59598cf0b19d60513bf5f1f761fce15824e45bd807fdfbf7",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/run-correction.py": "3304263500b4d5c1df64a114d348f88263b48c1c569e21539bbac787bab06495",
+  "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-startup-authority-whitelist-correction/terminal-result.json": "a16697304ca893b25480a063b2b53aa98b1cb032a691b7328098174ebf46b76e"
+}

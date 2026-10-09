@@ -1,0 +1,2004 @@
+[
+  {
+    "invocation": "invocation-0235f079914a",
+    "container": "cee2db7bd8c61b1129b9819fe4ccf7b0944a56cb4492edcde679c35b0a091cd2",
+    "argv": [
+      "docker",
+      "inspect",
+      "cee2db7bd8c61b1129b9819fe4ccf7b0944a56cb4492edcde679c35b0a091cd2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: cee2db7bd8c61b1129b9819fe4ccf7b0944a56cb4492edcde679c35b0a091cd2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-0816f6b42481",
+    "container": "0614fb90370c0f2198bad9e64b4abd47be10bb02bb497c5b9d58c3d8f4bebbfb",
+    "argv": [
+      "docker",
+      "inspect",
+      "0614fb90370c0f2198bad9e64b4abd47be10bb02bb497c5b9d58c3d8f4bebbfb"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 0614fb90370c0f2198bad9e64b4abd47be10bb02bb497c5b9d58c3d8f4bebbfb\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-08d566c82e1c",
+    "container": "c413fdeb3200102dc1ba13dc02e20bf496ac7ed39d02de8dcf2bc9fdb2e8bedb",
+    "argv": [
+      "docker",
+      "inspect",
+      "c413fdeb3200102dc1ba13dc02e20bf496ac7ed39d02de8dcf2bc9fdb2e8bedb"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c413fdeb3200102dc1ba13dc02e20bf496ac7ed39d02de8dcf2bc9fdb2e8bedb\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-0acc8e156edf",
+    "container": "0c2430db121ebb895e9279d6f91b91fec9ac7492c25da1080f9d8be2f55c6cbb",
+    "argv": [
+      "docker",
+      "inspect",
+      "0c2430db121ebb895e9279d6f91b91fec9ac7492c25da1080f9d8be2f55c6cbb"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 0c2430db121ebb895e9279d6f91b91fec9ac7492c25da1080f9d8be2f55c6cbb\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-0ca8391474f7",
+    "container": "c8bdd124f25a9134517ca130dc50d0dd76fd95e92ec1b21b38649b583012fb1e",
+    "argv": [
+      "docker",
+      "inspect",
+      "c8bdd124f25a9134517ca130dc50d0dd76fd95e92ec1b21b38649b583012fb1e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c8bdd124f25a9134517ca130dc50d0dd76fd95e92ec1b21b38649b583012fb1e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-104f50dab210",
+    "container": "175e7b69e714d3168fb2b73d6d25f24f54e4bab331848fc96ca919070564633c",
+    "argv": [
+      "docker",
+      "inspect",
+      "175e7b69e714d3168fb2b73d6d25f24f54e4bab331848fc96ca919070564633c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 175e7b69e714d3168fb2b73d6d25f24f54e4bab331848fc96ca919070564633c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-10beb0690435",
+    "container": "f121a7053458d3427dfcfeb0b1b119d92a8e326beea829d4051db29e20f05648",
+    "argv": [
+      "docker",
+      "inspect",
+      "f121a7053458d3427dfcfeb0b1b119d92a8e326beea829d4051db29e20f05648"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f121a7053458d3427dfcfeb0b1b119d92a8e326beea829d4051db29e20f05648\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-16a23e24f97d",
+    "container": "7d9330acddb4c79fb9f0b20525873ee9f778d8b7af0b5861ddac0e447b98fac2",
+    "argv": [
+      "docker",
+      "inspect",
+      "7d9330acddb4c79fb9f0b20525873ee9f778d8b7af0b5861ddac0e447b98fac2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7d9330acddb4c79fb9f0b20525873ee9f778d8b7af0b5861ddac0e447b98fac2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-178635580aa6",
+    "container": "62d8d1eb8ad849bc50332497c27da2969969e0a3cffb6bcdab35b3de6a490108",
+    "argv": [
+      "docker",
+      "inspect",
+      "62d8d1eb8ad849bc50332497c27da2969969e0a3cffb6bcdab35b3de6a490108"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 62d8d1eb8ad849bc50332497c27da2969969e0a3cffb6bcdab35b3de6a490108\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-189ecb292460",
+    "container": "8221dc0143bcc369e6c77144a07dc03d27894662f58d6f4e439ca64d7688a665",
+    "argv": [
+      "docker",
+      "inspect",
+      "8221dc0143bcc369e6c77144a07dc03d27894662f58d6f4e439ca64d7688a665"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 8221dc0143bcc369e6c77144a07dc03d27894662f58d6f4e439ca64d7688a665\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-18cb6a6f410a",
+    "container": "5745b09711605afbab271dc229209d0b9d1cb89905a5a54efda469deb2f90613",
+    "argv": [
+      "docker",
+      "inspect",
+      "5745b09711605afbab271dc229209d0b9d1cb89905a5a54efda469deb2f90613"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 5745b09711605afbab271dc229209d0b9d1cb89905a5a54efda469deb2f90613\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-190af78fb6b7",
+    "container": "b6f1fa09a7d63cb953b89e509af38b0ff225d7332e23306d808eb0b70473fadc",
+    "argv": [
+      "docker",
+      "inspect",
+      "b6f1fa09a7d63cb953b89e509af38b0ff225d7332e23306d808eb0b70473fadc"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: b6f1fa09a7d63cb953b89e509af38b0ff225d7332e23306d808eb0b70473fadc\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-19a8c61ec481",
+    "container": "76b95238453cf924d5128650685bd0d658ca4053330c715932f53e5f2a3c1d23",
+    "argv": [
+      "docker",
+      "inspect",
+      "76b95238453cf924d5128650685bd0d658ca4053330c715932f53e5f2a3c1d23"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 76b95238453cf924d5128650685bd0d658ca4053330c715932f53e5f2a3c1d23\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-1b08f2150688",
+    "container": "f1ef997794d6660883cba3cb89341b62a16af2f69ae16f36e8b94d3a41733ff1",
+    "argv": [
+      "docker",
+      "inspect",
+      "f1ef997794d6660883cba3cb89341b62a16af2f69ae16f36e8b94d3a41733ff1"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f1ef997794d6660883cba3cb89341b62a16af2f69ae16f36e8b94d3a41733ff1\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-1b55eeaf8a68",
+    "container": "6a2b42df7fd5e37636167d8032f390cb45416cba3857ecf876d406c00139321c",
+    "argv": [
+      "docker",
+      "inspect",
+      "6a2b42df7fd5e37636167d8032f390cb45416cba3857ecf876d406c00139321c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 6a2b42df7fd5e37636167d8032f390cb45416cba3857ecf876d406c00139321c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-1bd2a203fa07",
+    "container": "189e8d37b7ac78df4e67604f32306f9f59d59a934f2d9f00c8ebd0140d284b07",
+    "argv": [
+      "docker",
+      "inspect",
+      "189e8d37b7ac78df4e67604f32306f9f59d59a934f2d9f00c8ebd0140d284b07"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 189e8d37b7ac78df4e67604f32306f9f59d59a934f2d9f00c8ebd0140d284b07\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-1c88ca9f0c27",
+    "container": "c5d12740f42fc3fc4a30dc7ce15d7a2d0aa148b74f2f5a3c72bad9a5d7de8ba8",
+    "argv": [
+      "docker",
+      "inspect",
+      "c5d12740f42fc3fc4a30dc7ce15d7a2d0aa148b74f2f5a3c72bad9a5d7de8ba8"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c5d12740f42fc3fc4a30dc7ce15d7a2d0aa148b74f2f5a3c72bad9a5d7de8ba8\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-1d44c1c8dc9d",
+    "container": "db7b4420f98240be9e9d9446d1218993bb4c5c0921bdafa4b6704097351cadd7",
+    "argv": [
+      "docker",
+      "inspect",
+      "db7b4420f98240be9e9d9446d1218993bb4c5c0921bdafa4b6704097351cadd7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: db7b4420f98240be9e9d9446d1218993bb4c5c0921bdafa4b6704097351cadd7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-1e147a45985e",
+    "container": "937c10f23e04201af2f9f6ccf92d4fd6f625e2beb91ccd7db436a133d560a021",
+    "argv": [
+      "docker",
+      "inspect",
+      "937c10f23e04201af2f9f6ccf92d4fd6f625e2beb91ccd7db436a133d560a021"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 937c10f23e04201af2f9f6ccf92d4fd6f625e2beb91ccd7db436a133d560a021\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-203745de0309",
+    "container": "bf9df147f0c3de7689a40b3eed9efb41db4057e8ad58a517eadcecf669a658e6",
+    "argv": [
+      "docker",
+      "inspect",
+      "bf9df147f0c3de7689a40b3eed9efb41db4057e8ad58a517eadcecf669a658e6"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: bf9df147f0c3de7689a40b3eed9efb41db4057e8ad58a517eadcecf669a658e6\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-207a4c6c0d04",
+    "container": "31a54c8394923ec727652e7560998e935a4f5f19d2a2a6b86998d2c070d53514",
+    "argv": [
+      "docker",
+      "inspect",
+      "31a54c8394923ec727652e7560998e935a4f5f19d2a2a6b86998d2c070d53514"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 31a54c8394923ec727652e7560998e935a4f5f19d2a2a6b86998d2c070d53514\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-21431327ef8e",
+    "container": "b878faee9f400f2449dd338d66805dc96a1e7e92ed8cbe826db848322c6e7dcc",
+    "argv": [
+      "docker",
+      "inspect",
+      "b878faee9f400f2449dd338d66805dc96a1e7e92ed8cbe826db848322c6e7dcc"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: b878faee9f400f2449dd338d66805dc96a1e7e92ed8cbe826db848322c6e7dcc\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-22920555efd3",
+    "container": "7d27279ce02132f9fc275dc74966e9a6c599e9cad9d07dc81b87bbc72fbaba4f",
+    "argv": [
+      "docker",
+      "inspect",
+      "7d27279ce02132f9fc275dc74966e9a6c599e9cad9d07dc81b87bbc72fbaba4f"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7d27279ce02132f9fc275dc74966e9a6c599e9cad9d07dc81b87bbc72fbaba4f\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-245b43e7d53e",
+    "container": "f7ed8a8e9d8814b5c296ad24e0823a0bb25a6ff54449d930e56e9ac3bce92b4b",
+    "argv": [
+      "docker",
+      "inspect",
+      "f7ed8a8e9d8814b5c296ad24e0823a0bb25a6ff54449d930e56e9ac3bce92b4b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f7ed8a8e9d8814b5c296ad24e0823a0bb25a6ff54449d930e56e9ac3bce92b4b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-2471f124ce44",
+    "container": "c5148dec9808288710f5962c791049ce8e9207377e3e59ae1e2c065ce2c52458",
+    "argv": [
+      "docker",
+      "inspect",
+      "c5148dec9808288710f5962c791049ce8e9207377e3e59ae1e2c065ce2c52458"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c5148dec9808288710f5962c791049ce8e9207377e3e59ae1e2c065ce2c52458\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-25b421e80221",
+    "container": "c1c212e7bdc6d725de753cbf2e094b6bd85e16c8f1c1229208f8655a8b7f7861",
+    "argv": [
+      "docker",
+      "inspect",
+      "c1c212e7bdc6d725de753cbf2e094b6bd85e16c8f1c1229208f8655a8b7f7861"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c1c212e7bdc6d725de753cbf2e094b6bd85e16c8f1c1229208f8655a8b7f7861\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-26a97f7db358",
+    "container": "10985c0c1b554266b085e08496545816a03f68c4af20964f4e0521733e170e90",
+    "argv": [
+      "docker",
+      "inspect",
+      "10985c0c1b554266b085e08496545816a03f68c4af20964f4e0521733e170e90"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 10985c0c1b554266b085e08496545816a03f68c4af20964f4e0521733e170e90\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-27a182c82568",
+    "container": "1d848d00267f24c48d5056315bedf362d37088c50fc55c02a62b26230b2f5a84",
+    "argv": [
+      "docker",
+      "inspect",
+      "1d848d00267f24c48d5056315bedf362d37088c50fc55c02a62b26230b2f5a84"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 1d848d00267f24c48d5056315bedf362d37088c50fc55c02a62b26230b2f5a84\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-284cefb3f274",
+    "container": "b829b9abd77f9d430054c242d83ff157f05323b3e75b0c9ad3f9b0aed4c2f85d",
+    "argv": [
+      "docker",
+      "inspect",
+      "b829b9abd77f9d430054c242d83ff157f05323b3e75b0c9ad3f9b0aed4c2f85d"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: b829b9abd77f9d430054c242d83ff157f05323b3e75b0c9ad3f9b0aed4c2f85d\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-2ec7b25688ca",
+    "container": "56b70490dbfc57e1b429f47498cc0b4a6b15c7f7901a1ce659c6135720a73037",
+    "argv": [
+      "docker",
+      "inspect",
+      "56b70490dbfc57e1b429f47498cc0b4a6b15c7f7901a1ce659c6135720a73037"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 56b70490dbfc57e1b429f47498cc0b4a6b15c7f7901a1ce659c6135720a73037\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-2f3978c264e4",
+    "container": "16e27f865d40616ca7666215f72f89fd31b642a6837d62a97f2d204dbdbfdcd7",
+    "argv": [
+      "docker",
+      "inspect",
+      "16e27f865d40616ca7666215f72f89fd31b642a6837d62a97f2d204dbdbfdcd7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 16e27f865d40616ca7666215f72f89fd31b642a6837d62a97f2d204dbdbfdcd7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-34a524ce0c81",
+    "container": "6b1228c9bc8c405d84f0a28c3986fc7f343a18e8d56a094952df02270d506a33",
+    "argv": [
+      "docker",
+      "inspect",
+      "6b1228c9bc8c405d84f0a28c3986fc7f343a18e8d56a094952df02270d506a33"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 6b1228c9bc8c405d84f0a28c3986fc7f343a18e8d56a094952df02270d506a33\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-351fae1c0b5c",
+    "container": "34357446d05ccc856108db775b3ccf1b37f5a6c7e47437326fa9ecde38507920",
+    "argv": [
+      "docker",
+      "inspect",
+      "34357446d05ccc856108db775b3ccf1b37f5a6c7e47437326fa9ecde38507920"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 34357446d05ccc856108db775b3ccf1b37f5a6c7e47437326fa9ecde38507920\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-35dbfcdce546",
+    "container": "c75767777da0a909eb99d6084a5997220f051e2efde35e361edc29431e8f101d",
+    "argv": [
+      "docker",
+      "inspect",
+      "c75767777da0a909eb99d6084a5997220f051e2efde35e361edc29431e8f101d"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c75767777da0a909eb99d6084a5997220f051e2efde35e361edc29431e8f101d\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-373c1372c687",
+    "container": "1791a732af4a449dc015d99edadb22d200939241a800207aac58f0fabdbabc94",
+    "argv": [
+      "docker",
+      "inspect",
+      "1791a732af4a449dc015d99edadb22d200939241a800207aac58f0fabdbabc94"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 1791a732af4a449dc015d99edadb22d200939241a800207aac58f0fabdbabc94\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-38cfd0165052",
+    "container": "8a8d88ebd4419d2e62f1fc2da1a6820255c00a199020d3edaade421c5b524d7a",
+    "argv": [
+      "docker",
+      "inspect",
+      "8a8d88ebd4419d2e62f1fc2da1a6820255c00a199020d3edaade421c5b524d7a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 8a8d88ebd4419d2e62f1fc2da1a6820255c00a199020d3edaade421c5b524d7a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-391ae1a082f3",
+    "container": "edeeb440b3bcbde81e5d0f963b1f5004aeeba510faf4618b9f313fac8c3c4034",
+    "argv": [
+      "docker",
+      "inspect",
+      "edeeb440b3bcbde81e5d0f963b1f5004aeeba510faf4618b9f313fac8c3c4034"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: edeeb440b3bcbde81e5d0f963b1f5004aeeba510faf4618b9f313fac8c3c4034\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-394223964eac",
+    "container": "71f54f00d0494aa34add064588d2ef0bfd07c82a69db65c5b17a7a2f7db541e3",
+    "argv": [
+      "docker",
+      "inspect",
+      "71f54f00d0494aa34add064588d2ef0bfd07c82a69db65c5b17a7a2f7db541e3"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 71f54f00d0494aa34add064588d2ef0bfd07c82a69db65c5b17a7a2f7db541e3\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-3a9361fbab8a",
+    "container": "59a56390b22fbeba3659264181975f02742a299e5d9bd01026637e612d5946b9",
+    "argv": [
+      "docker",
+      "inspect",
+      "59a56390b22fbeba3659264181975f02742a299e5d9bd01026637e612d5946b9"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 59a56390b22fbeba3659264181975f02742a299e5d9bd01026637e612d5946b9\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-3c3c8844dee1",
+    "container": "272a7d789244330c40e80d959bbb10f58ac183ca77a7f8416e48faa34248ec6a",
+    "argv": [
+      "docker",
+      "inspect",
+      "272a7d789244330c40e80d959bbb10f58ac183ca77a7f8416e48faa34248ec6a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 272a7d789244330c40e80d959bbb10f58ac183ca77a7f8416e48faa34248ec6a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-416f3ba2e83f",
+    "container": "ff80d1e50a26c28dd97d53c2cccde3c47b72d3e8bc077336559b8d5be288a10e",
+    "argv": [
+      "docker",
+      "inspect",
+      "ff80d1e50a26c28dd97d53c2cccde3c47b72d3e8bc077336559b8d5be288a10e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: ff80d1e50a26c28dd97d53c2cccde3c47b72d3e8bc077336559b8d5be288a10e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-43411d1de3e5",
+    "container": "8113929b6fcece1facc059e0c7086d453203ca52f2befcf1718fb0359fe677be",
+    "argv": [
+      "docker",
+      "inspect",
+      "8113929b6fcece1facc059e0c7086d453203ca52f2befcf1718fb0359fe677be"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 8113929b6fcece1facc059e0c7086d453203ca52f2befcf1718fb0359fe677be\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-43d7851dcbef",
+    "container": "d38defd18980167963c3eef29c9e47f17525628705ae64a5e7cdcf5c28614920",
+    "argv": [
+      "docker",
+      "inspect",
+      "d38defd18980167963c3eef29c9e47f17525628705ae64a5e7cdcf5c28614920"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d38defd18980167963c3eef29c9e47f17525628705ae64a5e7cdcf5c28614920\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-49057db496c9",
+    "container": "59dc479226eb4a59c9235a2441b1a412346fd72243d33c29c07ae5cc10e29dd2",
+    "argv": [
+      "docker",
+      "inspect",
+      "59dc479226eb4a59c9235a2441b1a412346fd72243d33c29c07ae5cc10e29dd2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 59dc479226eb4a59c9235a2441b1a412346fd72243d33c29c07ae5cc10e29dd2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-4a29692189a1",
+    "container": "f68f9d4bc3f31ccb1984f6ddbec0afff9834be87287a6658a7c06bc1f1521e4c",
+    "argv": [
+      "docker",
+      "inspect",
+      "f68f9d4bc3f31ccb1984f6ddbec0afff9834be87287a6658a7c06bc1f1521e4c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f68f9d4bc3f31ccb1984f6ddbec0afff9834be87287a6658a7c06bc1f1521e4c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-4b6585548b7b",
+    "container": "e344ce0e3714bea60814d18c2cc7d29917d6f3899b52e2320f08dc1322c9e68e",
+    "argv": [
+      "docker",
+      "inspect",
+      "e344ce0e3714bea60814d18c2cc7d29917d6f3899b52e2320f08dc1322c9e68e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: e344ce0e3714bea60814d18c2cc7d29917d6f3899b52e2320f08dc1322c9e68e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-4c6cba7b6605",
+    "container": "f7eef9d7de254a1770e13b534fcd63eed9d3abd0ec6a04aac43a318060d85384",
+    "argv": [
+      "docker",
+      "inspect",
+      "f7eef9d7de254a1770e13b534fcd63eed9d3abd0ec6a04aac43a318060d85384"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f7eef9d7de254a1770e13b534fcd63eed9d3abd0ec6a04aac43a318060d85384\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-4d94be1a114b",
+    "container": "f3d3c46cac983cb8d372ad54fe68ff0ac74ee4d287f09098e6eb7429ee547dfc",
+    "argv": [
+      "docker",
+      "inspect",
+      "f3d3c46cac983cb8d372ad54fe68ff0ac74ee4d287f09098e6eb7429ee547dfc"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f3d3c46cac983cb8d372ad54fe68ff0ac74ee4d287f09098e6eb7429ee547dfc\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-508d5185ad53",
+    "container": "6b28f2b8698f6029c1c2fbb7e234604a297196d3b4d6c80610eb319e68af7e97",
+    "argv": [
+      "docker",
+      "inspect",
+      "6b28f2b8698f6029c1c2fbb7e234604a297196d3b4d6c80610eb319e68af7e97"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 6b28f2b8698f6029c1c2fbb7e234604a297196d3b4d6c80610eb319e68af7e97\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5269a07f5471",
+    "container": "cabbee73d8003dd4ed6837b2ca684818fd082da7ef8e93be0b5972a6b1c6a886",
+    "argv": [
+      "docker",
+      "inspect",
+      "cabbee73d8003dd4ed6837b2ca684818fd082da7ef8e93be0b5972a6b1c6a886"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: cabbee73d8003dd4ed6837b2ca684818fd082da7ef8e93be0b5972a6b1c6a886\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-52f20a5c7a92",
+    "container": "7766f2b7f23538b53616d60a7c94f5a15aff981eb3c2accf85c3f878a251d54e",
+    "argv": [
+      "docker",
+      "inspect",
+      "7766f2b7f23538b53616d60a7c94f5a15aff981eb3c2accf85c3f878a251d54e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7766f2b7f23538b53616d60a7c94f5a15aff981eb3c2accf85c3f878a251d54e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-53ad7283c72d",
+    "container": "4fc0f6f5a6d8e7ccdd15a89fd50163dbb175895b26fc1b57a4a25d0f161b132c",
+    "argv": [
+      "docker",
+      "inspect",
+      "4fc0f6f5a6d8e7ccdd15a89fd50163dbb175895b26fc1b57a4a25d0f161b132c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 4fc0f6f5a6d8e7ccdd15a89fd50163dbb175895b26fc1b57a4a25d0f161b132c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-53fcbf3a6be3",
+    "container": "7499ff7325df2ff03e5939314546bf4c74798058ec5a75b8dba16ab84af2bc60",
+    "argv": [
+      "docker",
+      "inspect",
+      "7499ff7325df2ff03e5939314546bf4c74798058ec5a75b8dba16ab84af2bc60"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7499ff7325df2ff03e5939314546bf4c74798058ec5a75b8dba16ab84af2bc60\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-57de6c480420",
+    "container": "ef36af1ca9eea78ac11ad588a3e254cdbb19d1b03e77e318407c90fa53e7086a",
+    "argv": [
+      "docker",
+      "inspect",
+      "ef36af1ca9eea78ac11ad588a3e254cdbb19d1b03e77e318407c90fa53e7086a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: ef36af1ca9eea78ac11ad588a3e254cdbb19d1b03e77e318407c90fa53e7086a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-57ff7182f82e",
+    "container": "1ddd0bfa68c3c01f8f10aa4f8226dc3f1edf223169f5ba2ae0e8553d10d19db7",
+    "argv": [
+      "docker",
+      "inspect",
+      "1ddd0bfa68c3c01f8f10aa4f8226dc3f1edf223169f5ba2ae0e8553d10d19db7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 1ddd0bfa68c3c01f8f10aa4f8226dc3f1edf223169f5ba2ae0e8553d10d19db7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-58c80ab26d3f",
+    "container": "36d4d697d8c684f12150200fa6e3b60db7028e4e237add888b7c6bd6b3f1b7c7",
+    "argv": [
+      "docker",
+      "inspect",
+      "36d4d697d8c684f12150200fa6e3b60db7028e4e237add888b7c6bd6b3f1b7c7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 36d4d697d8c684f12150200fa6e3b60db7028e4e237add888b7c6bd6b3f1b7c7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5af5bea31475",
+    "container": "a406b331d207741663556de8da96efaac5c36fb719fc1abf7cb81acb3d2c3e42",
+    "argv": [
+      "docker",
+      "inspect",
+      "a406b331d207741663556de8da96efaac5c36fb719fc1abf7cb81acb3d2c3e42"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a406b331d207741663556de8da96efaac5c36fb719fc1abf7cb81acb3d2c3e42\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5b06bbb415ef",
+    "container": "0e79db36248e5b08110ffaf50f0eb9902da98113985ef464055f9a43044ec20e",
+    "argv": [
+      "docker",
+      "inspect",
+      "0e79db36248e5b08110ffaf50f0eb9902da98113985ef464055f9a43044ec20e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 0e79db36248e5b08110ffaf50f0eb9902da98113985ef464055f9a43044ec20e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5bd07d96710d",
+    "container": "a5aa2c6fc938c748ba9396dbd6ddc85473a2d98c6d4c08e7b377daa00b30919c",
+    "argv": [
+      "docker",
+      "inspect",
+      "a5aa2c6fc938c748ba9396dbd6ddc85473a2d98c6d4c08e7b377daa00b30919c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a5aa2c6fc938c748ba9396dbd6ddc85473a2d98c6d4c08e7b377daa00b30919c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5ddf17f9cc05",
+    "container": "ba725e4005337b856fd550f154586b8091b9f1a28457b1a4ede25a9b8e26fcad",
+    "argv": [
+      "docker",
+      "inspect",
+      "ba725e4005337b856fd550f154586b8091b9f1a28457b1a4ede25a9b8e26fcad"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: ba725e4005337b856fd550f154586b8091b9f1a28457b1a4ede25a9b8e26fcad\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5fdf42e278b1",
+    "container": "c539384f100ada30570ffe9d7c89edb4ad269df86109c46f89732b3febe6b947",
+    "argv": [
+      "docker",
+      "inspect",
+      "c539384f100ada30570ffe9d7c89edb4ad269df86109c46f89732b3febe6b947"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c539384f100ada30570ffe9d7c89edb4ad269df86109c46f89732b3febe6b947\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-5ff56686eb81",
+    "container": "d447e3a8969d1b18e046b431c999c1b351bdf4bf195bb4590f96cdd73690b68c",
+    "argv": [
+      "docker",
+      "inspect",
+      "d447e3a8969d1b18e046b431c999c1b351bdf4bf195bb4590f96cdd73690b68c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d447e3a8969d1b18e046b431c999c1b351bdf4bf195bb4590f96cdd73690b68c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-610b16a730f7",
+    "container": "e9a0512877463c367138c27c4110977a06ddf2a5665ee4779ac1bcf57e0ae3fe",
+    "argv": [
+      "docker",
+      "inspect",
+      "e9a0512877463c367138c27c4110977a06ddf2a5665ee4779ac1bcf57e0ae3fe"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: e9a0512877463c367138c27c4110977a06ddf2a5665ee4779ac1bcf57e0ae3fe\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6225cba69ffd",
+    "container": "e748ba1ed5a374888d4158e28575f5565562d7f14dc76a60c47788a8a488325e",
+    "argv": [
+      "docker",
+      "inspect",
+      "e748ba1ed5a374888d4158e28575f5565562d7f14dc76a60c47788a8a488325e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: e748ba1ed5a374888d4158e28575f5565562d7f14dc76a60c47788a8a488325e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-62398fa0c11c",
+    "container": "c59bf11df61c094980f397c02ba2dcc3e52b127c91f89ea404fb1bd8d9a88f92",
+    "argv": [
+      "docker",
+      "inspect",
+      "c59bf11df61c094980f397c02ba2dcc3e52b127c91f89ea404fb1bd8d9a88f92"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c59bf11df61c094980f397c02ba2dcc3e52b127c91f89ea404fb1bd8d9a88f92\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6735bd634f4f",
+    "container": "42bb1d8f7b75018fcf3b722d75359e8ecf9274803651fec9c9cbeab5eb1a824e",
+    "argv": [
+      "docker",
+      "inspect",
+      "42bb1d8f7b75018fcf3b722d75359e8ecf9274803651fec9c9cbeab5eb1a824e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 42bb1d8f7b75018fcf3b722d75359e8ecf9274803651fec9c9cbeab5eb1a824e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-67d7b9814922",
+    "container": "ffae0a67540beada6671220296b4ee5d17c6c313f3b6a83fd876f43a79ddbb0c",
+    "argv": [
+      "docker",
+      "inspect",
+      "ffae0a67540beada6671220296b4ee5d17c6c313f3b6a83fd876f43a79ddbb0c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: ffae0a67540beada6671220296b4ee5d17c6c313f3b6a83fd876f43a79ddbb0c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6a314a6cf9a3",
+    "container": "214b15ea7226a90629f3842727de30e6658085efe6735af37139b8da7a1c2d5e",
+    "argv": [
+      "docker",
+      "inspect",
+      "214b15ea7226a90629f3842727de30e6658085efe6735af37139b8da7a1c2d5e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 214b15ea7226a90629f3842727de30e6658085efe6735af37139b8da7a1c2d5e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6a55190cb775",
+    "container": "1e1f37793661ae770bde12e607affb516d011219648be97e3e0374de10eae80f",
+    "argv": [
+      "docker",
+      "inspect",
+      "1e1f37793661ae770bde12e607affb516d011219648be97e3e0374de10eae80f"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 1e1f37793661ae770bde12e607affb516d011219648be97e3e0374de10eae80f\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6b7eb7d03d08",
+    "container": "34344cf293388a09fce22ad149d48c11e86dfd8c7387e5f7b69f9fbfbc78a465",
+    "argv": [
+      "docker",
+      "inspect",
+      "34344cf293388a09fce22ad149d48c11e86dfd8c7387e5f7b69f9fbfbc78a465"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 34344cf293388a09fce22ad149d48c11e86dfd8c7387e5f7b69f9fbfbc78a465\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6d65ac293536",
+    "container": "02894da39f5323ac58290afd868320d74061d69f694778edc47b7a765970fb9a",
+    "argv": [
+      "docker",
+      "inspect",
+      "02894da39f5323ac58290afd868320d74061d69f694778edc47b7a765970fb9a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 02894da39f5323ac58290afd868320d74061d69f694778edc47b7a765970fb9a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6eb657d92a8a",
+    "container": "d7bed3aeb0c0ea44b1a7281f7c747454598e389a92db3be41ad609576b4d1785",
+    "argv": [
+      "docker",
+      "inspect",
+      "d7bed3aeb0c0ea44b1a7281f7c747454598e389a92db3be41ad609576b4d1785"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d7bed3aeb0c0ea44b1a7281f7c747454598e389a92db3be41ad609576b4d1785\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-6eeec52782bd",
+    "container": "dc5d6a8d81c236eac11ecb22efdb867ccfb6305a989b416b996dd3a97a5cd1f2",
+    "argv": [
+      "docker",
+      "inspect",
+      "dc5d6a8d81c236eac11ecb22efdb867ccfb6305a989b416b996dd3a97a5cd1f2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: dc5d6a8d81c236eac11ecb22efdb867ccfb6305a989b416b996dd3a97a5cd1f2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-7145c736814d",
+    "container": "ee3b0474e8fcfdd17c094971229a3f99b3efea4996fa03539e5d99449d7c0cdc",
+    "argv": [
+      "docker",
+      "inspect",
+      "ee3b0474e8fcfdd17c094971229a3f99b3efea4996fa03539e5d99449d7c0cdc"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: ee3b0474e8fcfdd17c094971229a3f99b3efea4996fa03539e5d99449d7c0cdc\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-718795097a06",
+    "container": "8e9bc411167f138602b95f92b53e8befbd59e20ad7a53ff5966596769b7db293",
+    "argv": [
+      "docker",
+      "inspect",
+      "8e9bc411167f138602b95f92b53e8befbd59e20ad7a53ff5966596769b7db293"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 8e9bc411167f138602b95f92b53e8befbd59e20ad7a53ff5966596769b7db293\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-71dc9ca76469",
+    "container": "226d97a3b460512f907b137ce2e207b575c3ae7cfd7615ac598a3c84aa43d5c2",
+    "argv": [
+      "docker",
+      "inspect",
+      "226d97a3b460512f907b137ce2e207b575c3ae7cfd7615ac598a3c84aa43d5c2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 226d97a3b460512f907b137ce2e207b575c3ae7cfd7615ac598a3c84aa43d5c2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-73824357c689",
+    "container": "3df149027e46478ddee65572778f1654b161464e28dadbb320be5f0b0a0c4a98",
+    "argv": [
+      "docker",
+      "inspect",
+      "3df149027e46478ddee65572778f1654b161464e28dadbb320be5f0b0a0c4a98"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 3df149027e46478ddee65572778f1654b161464e28dadbb320be5f0b0a0c4a98\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-74672407f7b8",
+    "container": "a65114aa17dc76ee7b5082d2009d17d8791544774dec8771257f95e50e79717c",
+    "argv": [
+      "docker",
+      "inspect",
+      "a65114aa17dc76ee7b5082d2009d17d8791544774dec8771257f95e50e79717c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a65114aa17dc76ee7b5082d2009d17d8791544774dec8771257f95e50e79717c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-74e26bf5b6e7",
+    "container": "c0cb8147c037dbea6dc09b4806bd8ed3edad791f89da6e2cedd972eeea399f5b",
+    "argv": [
+      "docker",
+      "inspect",
+      "c0cb8147c037dbea6dc09b4806bd8ed3edad791f89da6e2cedd972eeea399f5b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c0cb8147c037dbea6dc09b4806bd8ed3edad791f89da6e2cedd972eeea399f5b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-77951c828a3f",
+    "container": "669b6b4d21a97eaf2bdcf479694217a2cc127611a551132e695f660a96d41c4b",
+    "argv": [
+      "docker",
+      "inspect",
+      "669b6b4d21a97eaf2bdcf479694217a2cc127611a551132e695f660a96d41c4b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 669b6b4d21a97eaf2bdcf479694217a2cc127611a551132e695f660a96d41c4b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-7a46777a0ff6",
+    "container": "57e73dc47e4f4feec1485af2d56c6afcc5d933739fa63e1867873d78e4ca021c",
+    "argv": [
+      "docker",
+      "inspect",
+      "57e73dc47e4f4feec1485af2d56c6afcc5d933739fa63e1867873d78e4ca021c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 57e73dc47e4f4feec1485af2d56c6afcc5d933739fa63e1867873d78e4ca021c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-8157481e0726",
+    "container": "b22ac93642c37b94a85b5b8281f359b82d10a983bf6a1c09138f3dde12960cad",
+    "argv": [
+      "docker",
+      "inspect",
+      "b22ac93642c37b94a85b5b8281f359b82d10a983bf6a1c09138f3dde12960cad"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: b22ac93642c37b94a85b5b8281f359b82d10a983bf6a1c09138f3dde12960cad\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-82b479532f39",
+    "container": "a43712b30a6ae68c369c7e9516620050a55a43797cf2dd817ed0efca6425b460",
+    "argv": [
+      "docker",
+      "inspect",
+      "a43712b30a6ae68c369c7e9516620050a55a43797cf2dd817ed0efca6425b460"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a43712b30a6ae68c369c7e9516620050a55a43797cf2dd817ed0efca6425b460\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-834bd04ca730",
+    "container": "59ad53d3f78f4329cb2bd7281eb4478c0851f0a0b1620fbf07c07a9a02733751",
+    "argv": [
+      "docker",
+      "inspect",
+      "59ad53d3f78f4329cb2bd7281eb4478c0851f0a0b1620fbf07c07a9a02733751"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 59ad53d3f78f4329cb2bd7281eb4478c0851f0a0b1620fbf07c07a9a02733751\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-83dcd95864b5",
+    "container": "6285be83a331ed448d7d9c683bbed0ccb2780b5139e59a10eb0b2758784eda77",
+    "argv": [
+      "docker",
+      "inspect",
+      "6285be83a331ed448d7d9c683bbed0ccb2780b5139e59a10eb0b2758784eda77"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 6285be83a331ed448d7d9c683bbed0ccb2780b5139e59a10eb0b2758784eda77\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-850be0198d49",
+    "container": "cad771f40c9bfaca38fc1396a4d4c1ece04b4027e948e5998ad017a93c6f3d8f",
+    "argv": [
+      "docker",
+      "inspect",
+      "cad771f40c9bfaca38fc1396a4d4c1ece04b4027e948e5998ad017a93c6f3d8f"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: cad771f40c9bfaca38fc1396a4d4c1ece04b4027e948e5998ad017a93c6f3d8f\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-8ab58bc1492f",
+    "container": "726cb41330a4b4b65847de067ce663aafe6ccdabc2f17a31eeb99f7c5555c2c2",
+    "argv": [
+      "docker",
+      "inspect",
+      "726cb41330a4b4b65847de067ce663aafe6ccdabc2f17a31eeb99f7c5555c2c2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 726cb41330a4b4b65847de067ce663aafe6ccdabc2f17a31eeb99f7c5555c2c2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-8dff185fe029",
+    "container": "91ad37b2d7067ba5d89cbfd0b4d4580759fda78cce2547d4a50484e42020f106",
+    "argv": [
+      "docker",
+      "inspect",
+      "91ad37b2d7067ba5d89cbfd0b4d4580759fda78cce2547d4a50484e42020f106"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 91ad37b2d7067ba5d89cbfd0b4d4580759fda78cce2547d4a50484e42020f106\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-95f1e0cae92b",
+    "container": "eccf517cb53e3a773f5b657207f9ba25803be1b5c87ba3b1cf2cef6b39ea0397",
+    "argv": [
+      "docker",
+      "inspect",
+      "eccf517cb53e3a773f5b657207f9ba25803be1b5c87ba3b1cf2cef6b39ea0397"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: eccf517cb53e3a773f5b657207f9ba25803be1b5c87ba3b1cf2cef6b39ea0397\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-9744439300e2",
+    "container": "eba76775a2c1f564b9c29b13134682c8aded0c1809eef761ae3971e206b25a05",
+    "argv": [
+      "docker",
+      "inspect",
+      "eba76775a2c1f564b9c29b13134682c8aded0c1809eef761ae3971e206b25a05"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: eba76775a2c1f564b9c29b13134682c8aded0c1809eef761ae3971e206b25a05\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-98a4e3d78e4a",
+    "container": "32251ea1ac309ff1a4e8168c76639b65a4d84ca9ddd61d676f3e6d291aa45258",
+    "argv": [
+      "docker",
+      "inspect",
+      "32251ea1ac309ff1a4e8168c76639b65a4d84ca9ddd61d676f3e6d291aa45258"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 32251ea1ac309ff1a4e8168c76639b65a4d84ca9ddd61d676f3e6d291aa45258\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-99728283232d",
+    "container": "7f582ca7236947c22e2ab9a9a663872829c331534ca4d171e1be2accf78d3651",
+    "argv": [
+      "docker",
+      "inspect",
+      "7f582ca7236947c22e2ab9a9a663872829c331534ca4d171e1be2accf78d3651"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7f582ca7236947c22e2ab9a9a663872829c331534ca4d171e1be2accf78d3651\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-9a59097fbd95",
+    "container": "5dcc660ecea49e793809a7a6ad952367149fc708ea8e3f7b6a88b20513eb6dcb",
+    "argv": [
+      "docker",
+      "inspect",
+      "5dcc660ecea49e793809a7a6ad952367149fc708ea8e3f7b6a88b20513eb6dcb"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 5dcc660ecea49e793809a7a6ad952367149fc708ea8e3f7b6a88b20513eb6dcb\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-9a759515fcd2",
+    "container": "daa87bfb08748927239cc968a4626224756fd16ee9566229bae599409fb33da0",
+    "argv": [
+      "docker",
+      "inspect",
+      "daa87bfb08748927239cc968a4626224756fd16ee9566229bae599409fb33da0"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: daa87bfb08748927239cc968a4626224756fd16ee9566229bae599409fb33da0\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-9d07ac26450a",
+    "container": "77325c453a29fe1e421085815d386195196ea1c80757ec7c9b5954b3b7b475dd",
+    "argv": [
+      "docker",
+      "inspect",
+      "77325c453a29fe1e421085815d386195196ea1c80757ec7c9b5954b3b7b475dd"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 77325c453a29fe1e421085815d386195196ea1c80757ec7c9b5954b3b7b475dd\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-9f1abbe76c5f",
+    "container": "3bca12f5ff235e301ba8fcc0f3e6e392f8dd98e7c311e7eadb6ca5ad22cd9d38",
+    "argv": [
+      "docker",
+      "inspect",
+      "3bca12f5ff235e301ba8fcc0f3e6e392f8dd98e7c311e7eadb6ca5ad22cd9d38"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 3bca12f5ff235e301ba8fcc0f3e6e392f8dd98e7c311e7eadb6ca5ad22cd9d38\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-a15eb52e8f76",
+    "container": "87cd506d250d1d1cb7a4e84cf2ed5a3c4f5897ee8641af28d135ba8d5d4d2446",
+    "argv": [
+      "docker",
+      "inspect",
+      "87cd506d250d1d1cb7a4e84cf2ed5a3c4f5897ee8641af28d135ba8d5d4d2446"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 87cd506d250d1d1cb7a4e84cf2ed5a3c4f5897ee8641af28d135ba8d5d4d2446\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-a22a54e7d71f",
+    "container": "d81ad142f942bae59779c136b4e21c1abe9d40a2cc2ff57ae5d97f6dab3e3e8f",
+    "argv": [
+      "docker",
+      "inspect",
+      "d81ad142f942bae59779c136b4e21c1abe9d40a2cc2ff57ae5d97f6dab3e3e8f"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d81ad142f942bae59779c136b4e21c1abe9d40a2cc2ff57ae5d97f6dab3e3e8f\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-a242297bdd80",
+    "container": "a605dea77fdf5fcc50eef14ca30891faf1b918769ed19d7d541e4022d232d10a",
+    "argv": [
+      "docker",
+      "inspect",
+      "a605dea77fdf5fcc50eef14ca30891faf1b918769ed19d7d541e4022d232d10a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a605dea77fdf5fcc50eef14ca30891faf1b918769ed19d7d541e4022d232d10a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-a43efca9b2bf",
+    "container": "abd67439b3f6380d8a34763b7ba7baa00233a2221781eb03962662d5a5697c00",
+    "argv": [
+      "docker",
+      "inspect",
+      "abd67439b3f6380d8a34763b7ba7baa00233a2221781eb03962662d5a5697c00"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: abd67439b3f6380d8a34763b7ba7baa00233a2221781eb03962662d5a5697c00\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-a7cf0105f334",
+    "container": "7359fee377585ceb0d90574f34c30e4a47747844703c18570abf7db4963a28f7",
+    "argv": [
+      "docker",
+      "inspect",
+      "7359fee377585ceb0d90574f34c30e4a47747844703c18570abf7db4963a28f7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7359fee377585ceb0d90574f34c30e4a47747844703c18570abf7db4963a28f7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-ad33f9bf0734",
+    "container": "7ea8390eefd929126e27c58bbdf634f8309d07a0657a188c8b54f97d78d7edf5",
+    "argv": [
+      "docker",
+      "inspect",
+      "7ea8390eefd929126e27c58bbdf634f8309d07a0657a188c8b54f97d78d7edf5"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 7ea8390eefd929126e27c58bbdf634f8309d07a0657a188c8b54f97d78d7edf5\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-ad668936f2c4",
+    "container": "80ae1250d576f40cef53708159343435cd6b0cfa8e1535225e44400014779fde",
+    "argv": [
+      "docker",
+      "inspect",
+      "80ae1250d576f40cef53708159343435cd6b0cfa8e1535225e44400014779fde"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 80ae1250d576f40cef53708159343435cd6b0cfa8e1535225e44400014779fde\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-aeb0fe34e1c0",
+    "container": "d9ac46a8883fb15e89775bc041efff8230e260d9b4cde1280faf3c06c1031c01",
+    "argv": [
+      "docker",
+      "inspect",
+      "d9ac46a8883fb15e89775bc041efff8230e260d9b4cde1280faf3c06c1031c01"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d9ac46a8883fb15e89775bc041efff8230e260d9b4cde1280faf3c06c1031c01\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-aedb81fa71b9",
+    "container": "26becb5d35b3b7d2105fdb115c13e49fc2eedf1b10605f49fc5fa70a1d3ede4a",
+    "argv": [
+      "docker",
+      "inspect",
+      "26becb5d35b3b7d2105fdb115c13e49fc2eedf1b10605f49fc5fa70a1d3ede4a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 26becb5d35b3b7d2105fdb115c13e49fc2eedf1b10605f49fc5fa70a1d3ede4a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-aeec4a43701b",
+    "container": "39e2689a41f56e66a2511a6f8741ceb539d2ca9d9cb6f4f72d512dae2d34ee28",
+    "argv": [
+      "docker",
+      "inspect",
+      "39e2689a41f56e66a2511a6f8741ceb539d2ca9d9cb6f4f72d512dae2d34ee28"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 39e2689a41f56e66a2511a6f8741ceb539d2ca9d9cb6f4f72d512dae2d34ee28\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b255fb5e088f",
+    "container": "9e446aee4a7ecf68d43afca3895de554f8c812c56cc21805bbd151126fc9d19b",
+    "argv": [
+      "docker",
+      "inspect",
+      "9e446aee4a7ecf68d43afca3895de554f8c812c56cc21805bbd151126fc9d19b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 9e446aee4a7ecf68d43afca3895de554f8c812c56cc21805bbd151126fc9d19b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b33316760d54",
+    "container": "ac7783f964adb0dcfe4e3523e98f42a6ea659d83cbf2bc5032a59442be6526cd",
+    "argv": [
+      "docker",
+      "inspect",
+      "ac7783f964adb0dcfe4e3523e98f42a6ea659d83cbf2bc5032a59442be6526cd"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: ac7783f964adb0dcfe4e3523e98f42a6ea659d83cbf2bc5032a59442be6526cd\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b3c2cdb28072",
+    "container": "0fd76786a93160f0c891cdff14a903633092892899f788f47b2cda0579751ab2",
+    "argv": [
+      "docker",
+      "inspect",
+      "0fd76786a93160f0c891cdff14a903633092892899f788f47b2cda0579751ab2"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 0fd76786a93160f0c891cdff14a903633092892899f788f47b2cda0579751ab2\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b4486ee465e6",
+    "container": "73d80d0ceb86b3eecf4b18144fe1901ee8884f54a09e1588e5f30b61e4d35582",
+    "argv": [
+      "docker",
+      "inspect",
+      "73d80d0ceb86b3eecf4b18144fe1901ee8884f54a09e1588e5f30b61e4d35582"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 73d80d0ceb86b3eecf4b18144fe1901ee8884f54a09e1588e5f30b61e4d35582\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b486ba065ad4",
+    "container": "0a444312d9cce4611c03c60c8d7f8dc8f23dd33769582e56d5528f8704aa910a",
+    "argv": [
+      "docker",
+      "inspect",
+      "0a444312d9cce4611c03c60c8d7f8dc8f23dd33769582e56d5528f8704aa910a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 0a444312d9cce4611c03c60c8d7f8dc8f23dd33769582e56d5528f8704aa910a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b5faeaea9343",
+    "container": "2d7cf3dd6f3425b9bc769f680f976ce4ff2f9284bc72343ebd6b431d616d6d9e",
+    "argv": [
+      "docker",
+      "inspect",
+      "2d7cf3dd6f3425b9bc769f680f976ce4ff2f9284bc72343ebd6b431d616d6d9e"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 2d7cf3dd6f3425b9bc769f680f976ce4ff2f9284bc72343ebd6b431d616d6d9e\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b6a41902f5e5",
+    "container": "3793496c31d24adb76cb0b80c4ab8ed373a132f2408e719fd89c4d3c2df1eff4",
+    "argv": [
+      "docker",
+      "inspect",
+      "3793496c31d24adb76cb0b80c4ab8ed373a132f2408e719fd89c4d3c2df1eff4"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 3793496c31d24adb76cb0b80c4ab8ed373a132f2408e719fd89c4d3c2df1eff4\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b75c21df88c5",
+    "container": "bd735df7c109fda9c685bac8029c8c6b3497493fde518cecf247c581f317e8c0",
+    "argv": [
+      "docker",
+      "inspect",
+      "bd735df7c109fda9c685bac8029c8c6b3497493fde518cecf247c581f317e8c0"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: bd735df7c109fda9c685bac8029c8c6b3497493fde518cecf247c581f317e8c0\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b775e8b65dc8",
+    "container": "37daa83779a8ad106c0b405622990f02edaab3c97e470c3bb6a10a82af9d943a",
+    "argv": [
+      "docker",
+      "inspect",
+      "37daa83779a8ad106c0b405622990f02edaab3c97e470c3bb6a10a82af9d943a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 37daa83779a8ad106c0b405622990f02edaab3c97e470c3bb6a10a82af9d943a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b822e592cb4a",
+    "container": "09235cdc927dac940a1b491052fe5fc4422a04ae27588704f1b3505c793858d8",
+    "argv": [
+      "docker",
+      "inspect",
+      "09235cdc927dac940a1b491052fe5fc4422a04ae27588704f1b3505c793858d8"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 09235cdc927dac940a1b491052fe5fc4422a04ae27588704f1b3505c793858d8\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b9315b499463",
+    "container": "471d01a781064ee57bd1307572a10989582bed8949b9f4890307a1c44a652dc3",
+    "argv": [
+      "docker",
+      "inspect",
+      "471d01a781064ee57bd1307572a10989582bed8949b9f4890307a1c44a652dc3"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 471d01a781064ee57bd1307572a10989582bed8949b9f4890307a1c44a652dc3\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-b995cfbc7515",
+    "container": "5758a25595cbf10bd36a7ca0ff0e9905841ba29ee83dcccb07f7834f126f3bbf",
+    "argv": [
+      "docker",
+      "inspect",
+      "5758a25595cbf10bd36a7ca0ff0e9905841ba29ee83dcccb07f7834f126f3bbf"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 5758a25595cbf10bd36a7ca0ff0e9905841ba29ee83dcccb07f7834f126f3bbf\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-c1960dfd8d68",
+    "container": "a0fe2aa3130e15ef71f8f3104c3bd26d751a4e7aa9aeaff85da2dc02dfa83fb6",
+    "argv": [
+      "docker",
+      "inspect",
+      "a0fe2aa3130e15ef71f8f3104c3bd26d751a4e7aa9aeaff85da2dc02dfa83fb6"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a0fe2aa3130e15ef71f8f3104c3bd26d751a4e7aa9aeaff85da2dc02dfa83fb6\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-c3934975ecc9",
+    "container": "84beab295318aa9cdcf5139e88fc4bba510dbee06e31e701c6b33f0da674d3f7",
+    "argv": [
+      "docker",
+      "inspect",
+      "84beab295318aa9cdcf5139e88fc4bba510dbee06e31e701c6b33f0da674d3f7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 84beab295318aa9cdcf5139e88fc4bba510dbee06e31e701c6b33f0da674d3f7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-c425ac7f57e6",
+    "container": "a999385bc6de86b8d0f2fee2f73975c14ad482f645c3d70c273186dcfdac619a",
+    "argv": [
+      "docker",
+      "inspect",
+      "a999385bc6de86b8d0f2fee2f73975c14ad482f645c3d70c273186dcfdac619a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a999385bc6de86b8d0f2fee2f73975c14ad482f645c3d70c273186dcfdac619a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-c9719f96601d",
+    "container": "69dac0fc9742ce167c1171c2a75484a7eaf5f4888730f27bb0ca932cb1288cff",
+    "argv": [
+      "docker",
+      "inspect",
+      "69dac0fc9742ce167c1171c2a75484a7eaf5f4888730f27bb0ca932cb1288cff"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 69dac0fc9742ce167c1171c2a75484a7eaf5f4888730f27bb0ca932cb1288cff\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-c99c561c56b3",
+    "container": "2bbadbc1b958bfb3caa4ed866469c0bde0015f8df9f36dff16f51f74465f265f",
+    "argv": [
+      "docker",
+      "inspect",
+      "2bbadbc1b958bfb3caa4ed866469c0bde0015f8df9f36dff16f51f74465f265f"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 2bbadbc1b958bfb3caa4ed866469c0bde0015f8df9f36dff16f51f74465f265f\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-cad7bda2e702",
+    "container": "21b29d3922823414ffa5a6b5d5059dc9d85f63512a33e417f51366bf85102880",
+    "argv": [
+      "docker",
+      "inspect",
+      "21b29d3922823414ffa5a6b5d5059dc9d85f63512a33e417f51366bf85102880"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 21b29d3922823414ffa5a6b5d5059dc9d85f63512a33e417f51366bf85102880\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d077c8b3b97a",
+    "container": "60111efd4d63451149eadc04b04af5e0257e8df34cb8356cb34f1d9dec9cbfab",
+    "argv": [
+      "docker",
+      "inspect",
+      "60111efd4d63451149eadc04b04af5e0257e8df34cb8356cb34f1d9dec9cbfab"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 60111efd4d63451149eadc04b04af5e0257e8df34cb8356cb34f1d9dec9cbfab\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d0c5dad6f7fc",
+    "container": "cfd1a7f94a25d67f26a00e44adc514592cf5f36a1ebda0d35fc51f1656ca1a2c",
+    "argv": [
+      "docker",
+      "inspect",
+      "cfd1a7f94a25d67f26a00e44adc514592cf5f36a1ebda0d35fc51f1656ca1a2c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: cfd1a7f94a25d67f26a00e44adc514592cf5f36a1ebda0d35fc51f1656ca1a2c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d4292a79475b",
+    "container": "6a5c43df5061647f04ad9500579979e7ede223f7956afc3de6c2533f5e2a38a5",
+    "argv": [
+      "docker",
+      "inspect",
+      "6a5c43df5061647f04ad9500579979e7ede223f7956afc3de6c2533f5e2a38a5"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 6a5c43df5061647f04ad9500579979e7ede223f7956afc3de6c2533f5e2a38a5\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d4b57aeb0fa2",
+    "container": "2128f20b09aa8dc934c8b1528ab97ef459b0e3c0c9c31335f81cedce2738d515",
+    "argv": [
+      "docker",
+      "inspect",
+      "2128f20b09aa8dc934c8b1528ab97ef459b0e3c0c9c31335f81cedce2738d515"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 2128f20b09aa8dc934c8b1528ab97ef459b0e3c0c9c31335f81cedce2738d515\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d7ce27e145fe",
+    "container": "5c3a372cd580b2110c176e72cd17d03bf4f9d4fb6cb04e612ddd592401b45d91",
+    "argv": [
+      "docker",
+      "inspect",
+      "5c3a372cd580b2110c176e72cd17d03bf4f9d4fb6cb04e612ddd592401b45d91"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 5c3a372cd580b2110c176e72cd17d03bf4f9d4fb6cb04e612ddd592401b45d91\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d8e6e1229429",
+    "container": "2c234ef08f2433e1a09d746c243a7906174cd22de1d7f12a80669a343d2d8cff",
+    "argv": [
+      "docker",
+      "inspect",
+      "2c234ef08f2433e1a09d746c243a7906174cd22de1d7f12a80669a343d2d8cff"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 2c234ef08f2433e1a09d746c243a7906174cd22de1d7f12a80669a343d2d8cff\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-d93370d632c9",
+    "container": "08006a9d0361f20d3d14f2d30eaa670c6ecbb4ef56af41b600e62f767b9bdfda",
+    "argv": [
+      "docker",
+      "inspect",
+      "08006a9d0361f20d3d14f2d30eaa670c6ecbb4ef56af41b600e62f767b9bdfda"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 08006a9d0361f20d3d14f2d30eaa670c6ecbb4ef56af41b600e62f767b9bdfda\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-dbfcaac0f8d1",
+    "container": "a52976b39d198b3af8db920d7130637d2d956e07935f31f3f28709ea9b41bded",
+    "argv": [
+      "docker",
+      "inspect",
+      "a52976b39d198b3af8db920d7130637d2d956e07935f31f3f28709ea9b41bded"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a52976b39d198b3af8db920d7130637d2d956e07935f31f3f28709ea9b41bded\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-dcad610a441f",
+    "container": "b196b87b38bd0980e19ca07493f5087fc4a72e3d6ca691885fa01a77a618e092",
+    "argv": [
+      "docker",
+      "inspect",
+      "b196b87b38bd0980e19ca07493f5087fc4a72e3d6ca691885fa01a77a618e092"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: b196b87b38bd0980e19ca07493f5087fc4a72e3d6ca691885fa01a77a618e092\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e19065d9fc8b",
+    "container": "3b26c04b91feb688738f826145985c34001c86a60036571a7ef079df11c8841b",
+    "argv": [
+      "docker",
+      "inspect",
+      "3b26c04b91feb688738f826145985c34001c86a60036571a7ef079df11c8841b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 3b26c04b91feb688738f826145985c34001c86a60036571a7ef079df11c8841b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e191d9abd6e2",
+    "container": "c6bc6ac39dc3601700462dfd815b88ea928efba1708efff731c45e1b3b452cac",
+    "argv": [
+      "docker",
+      "inspect",
+      "c6bc6ac39dc3601700462dfd815b88ea928efba1708efff731c45e1b3b452cac"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: c6bc6ac39dc3601700462dfd815b88ea928efba1708efff731c45e1b3b452cac\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e291b4466945",
+    "container": "858c5eac1fe01ba9d3ac2562932e5412f8c21f66fe2753afdb35a06241a343ad",
+    "argv": [
+      "docker",
+      "inspect",
+      "858c5eac1fe01ba9d3ac2562932e5412f8c21f66fe2753afdb35a06241a343ad"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 858c5eac1fe01ba9d3ac2562932e5412f8c21f66fe2753afdb35a06241a343ad\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e4b35138f859",
+    "container": "1c03b5659c2e62ac43ec812d6ac6645beb035ed4fb468eaf92452d12fd4121a1",
+    "argv": [
+      "docker",
+      "inspect",
+      "1c03b5659c2e62ac43ec812d6ac6645beb035ed4fb468eaf92452d12fd4121a1"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 1c03b5659c2e62ac43ec812d6ac6645beb035ed4fb468eaf92452d12fd4121a1\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e7d8305fa053",
+    "container": "f3fecde594d68dc9c7e5fe7fcad9852fa718b9b131675494a3691bf76a9dee10",
+    "argv": [
+      "docker",
+      "inspect",
+      "f3fecde594d68dc9c7e5fe7fcad9852fa718b9b131675494a3691bf76a9dee10"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f3fecde594d68dc9c7e5fe7fcad9852fa718b9b131675494a3691bf76a9dee10\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e805c0732d7c",
+    "container": "83ff46b9bbe81f1df5053ee289f8fc067582117650edfcac5c228537538e498c",
+    "argv": [
+      "docker",
+      "inspect",
+      "83ff46b9bbe81f1df5053ee289f8fc067582117650edfcac5c228537538e498c"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 83ff46b9bbe81f1df5053ee289f8fc067582117650edfcac5c228537538e498c\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e952f36c3c6a",
+    "container": "d55e57f2127cd811d4cde253c679c99579e8cf84dbe219f3bf2de880caecacac",
+    "argv": [
+      "docker",
+      "inspect",
+      "d55e57f2127cd811d4cde253c679c99579e8cf84dbe219f3bf2de880caecacac"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: d55e57f2127cd811d4cde253c679c99579e8cf84dbe219f3bf2de880caecacac\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-e9670e5a99a0",
+    "container": "dd923ba2b752cec5431fc6772fdc7f2befff5bc2cab2461c3a624d52d67431ba",
+    "argv": [
+      "docker",
+      "inspect",
+      "dd923ba2b752cec5431fc6772fdc7f2befff5bc2cab2461c3a624d52d67431ba"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: dd923ba2b752cec5431fc6772fdc7f2befff5bc2cab2461c3a624d52d67431ba\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-eb2b07672543",
+    "container": "188009e9e8ff3ea9f3facb1bc4469a584d8be1c70b961e631235a8e53ca31f3b",
+    "argv": [
+      "docker",
+      "inspect",
+      "188009e9e8ff3ea9f3facb1bc4469a584d8be1c70b961e631235a8e53ca31f3b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 188009e9e8ff3ea9f3facb1bc4469a584d8be1c70b961e631235a8e53ca31f3b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-ebefa8816f13",
+    "container": "f92be7cafbd32674212f465cfcdf61c3e2fee624c43f9e8b543460953251dcf0",
+    "argv": [
+      "docker",
+      "inspect",
+      "f92be7cafbd32674212f465cfcdf61c3e2fee624c43f9e8b543460953251dcf0"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f92be7cafbd32674212f465cfcdf61c3e2fee624c43f9e8b543460953251dcf0\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-ec1d41e03962",
+    "container": "cc90644e6e6515459c21783463f6554148b8b219ba5f0b8cb0f077985400031b",
+    "argv": [
+      "docker",
+      "inspect",
+      "cc90644e6e6515459c21783463f6554148b8b219ba5f0b8cb0f077985400031b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: cc90644e6e6515459c21783463f6554148b8b219ba5f0b8cb0f077985400031b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-ee43c3a5168c",
+    "container": "482a91f5ba892c19d69d9960809c1a7b0a932de87c154f4fbd3f92ac851684da",
+    "argv": [
+      "docker",
+      "inspect",
+      "482a91f5ba892c19d69d9960809c1a7b0a932de87c154f4fbd3f92ac851684da"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 482a91f5ba892c19d69d9960809c1a7b0a932de87c154f4fbd3f92ac851684da\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f1090db6e699",
+    "container": "5d28bcd528ee8cbafa97db2463336befab9e89e55185a44df0713e32e12611f5",
+    "argv": [
+      "docker",
+      "inspect",
+      "5d28bcd528ee8cbafa97db2463336befab9e89e55185a44df0713e32e12611f5"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 5d28bcd528ee8cbafa97db2463336befab9e89e55185a44df0713e32e12611f5\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f124f1101cdf",
+    "container": "f71f1a08887991dc7f2c42b82fa1b068f8c1510eb9930bee28b59d4f617c9f0b",
+    "argv": [
+      "docker",
+      "inspect",
+      "f71f1a08887991dc7f2c42b82fa1b068f8c1510eb9930bee28b59d4f617c9f0b"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: f71f1a08887991dc7f2c42b82fa1b068f8c1510eb9930bee28b59d4f617c9f0b\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f13715af3be1",
+    "container": "cffabe75e10f85caee7a4087ff5e6f130bd410dea74c71a03e1a1983f30987d7",
+    "argv": [
+      "docker",
+      "inspect",
+      "cffabe75e10f85caee7a4087ff5e6f130bd410dea74c71a03e1a1983f30987d7"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: cffabe75e10f85caee7a4087ff5e6f130bd410dea74c71a03e1a1983f30987d7\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f2449348149d",
+    "container": "fc7e45fe323ecf941e041cfdbd8bf653ff384f32897ebb238bec527a82183379",
+    "argv": [
+      "docker",
+      "inspect",
+      "fc7e45fe323ecf941e041cfdbd8bf653ff384f32897ebb238bec527a82183379"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: fc7e45fe323ecf941e041cfdbd8bf653ff384f32897ebb238bec527a82183379\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f2cb921fcc90",
+    "container": "5c76847df3a2eb439e5276dfdc79004088ef29243dd07153bdc58ece99d6c2fe",
+    "argv": [
+      "docker",
+      "inspect",
+      "5c76847df3a2eb439e5276dfdc79004088ef29243dd07153bdc58ece99d6c2fe"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 5c76847df3a2eb439e5276dfdc79004088ef29243dd07153bdc58ece99d6c2fe\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f44dfe76427e",
+    "container": "b89b5c818be382f9e5183343a64183e9d14d90e16b4325141659421e44cc5adb",
+    "argv": [
+      "docker",
+      "inspect",
+      "b89b5c818be382f9e5183343a64183e9d14d90e16b4325141659421e44cc5adb"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: b89b5c818be382f9e5183343a64183e9d14d90e16b4325141659421e44cc5adb\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-f877345907ea",
+    "container": "66384dd8168bb33c1a93127255b32101036fc336b9e65bb8a6469f8ee73a950a",
+    "argv": [
+      "docker",
+      "inspect",
+      "66384dd8168bb33c1a93127255b32101036fc336b9e65bb8a6469f8ee73a950a"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 66384dd8168bb33c1a93127255b32101036fc336b9e65bb8a6469f8ee73a950a\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-fe19ee30ad2f",
+    "container": "4cde10d7cebbc2baef07ba33cd98511f3289d08ab9c594ce08fc60503a69d1d1",
+    "argv": [
+      "docker",
+      "inspect",
+      "4cde10d7cebbc2baef07ba33cd98511f3289d08ab9c594ce08fc60503a69d1d1"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 4cde10d7cebbc2baef07ba33cd98511f3289d08ab9c594ce08fc60503a69d1d1\n",
+    "exact_absent": true
+  },
+  {
+    "invocation": "invocation-ffa1b87f2e4a",
+    "container": "a489cd3d837805dd87ad3762df3e13f953979a0e7a64ff99b08e0054e057a671",
+    "argv": [
+      "docker",
+      "inspect",
+      "a489cd3d837805dd87ad3762df3e13f953979a0e7a64ff99b08e0054e057a671"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: a489cd3d837805dd87ad3762df3e13f953979a0e7a64ff99b08e0054e057a671\n",
+    "exact_absent": true
+  }
+]

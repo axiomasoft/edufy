@@ -1,0 +1,11 @@
+{
+  "status": "REPRODUCED_LA2_D1_EXACT_WHITELIST_DEFECT",
+  "observed_generator": "prepare-context.py lines84-86 emits ** then directory exceptions !inputs/ and !inputs/conf.d/ before literal file exceptions",
+  "observed_context_inventory": "Exact inventory validator rejects extra files and types on prepare and immediate pre-build validation; independent controls all passed",
+  "defect": "Genuine pinned Moby matcher admits all nine tested extra inputs descendants through directory exceptions; both MatchesOrParentMatches and MatchesUsingParentResults agree. Literal file exceptions alone also admit descendants if those paths were directories, so proposed exact-path fix denies file descendants after each file exception.",
+  "engine_invocations": 0,
+  "network_scope": "Root explicitly expanded read-only official-source HTTP and pinned pure Go matcher experiment; no Docker/native build",
+  "simulated_matcher_used": false,
+  "evidence": ["moby-source-receipt.json", "moby-matcher-results.json", "moby-matcher-commands.json"],
+  "evidence_limit": "This executes genuine Moby matcher semantics, with parent propagation, on inert literal paths; no actual Docker context export or native output is claimed."
+}

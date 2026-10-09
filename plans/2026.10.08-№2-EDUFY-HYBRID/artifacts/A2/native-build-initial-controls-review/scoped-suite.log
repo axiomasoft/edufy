@@ -1,0 +1,11 @@
+test_exact_context_rejects_extra_corrupt_and_link (peer_scoped_tests.PreflightControls.test_exact_context_rejects_extra_corrupt_and_link) ... ok
+test_no_caller_receipt_controls_expected_inputs (peer_scoped_tests.PreflightControls.test_no_caller_receipt_controls_expected_inputs) ... ok
+test_oci_blob_substitution_rejected (peer_scoped_tests.PreflightControls.test_oci_blob_substitution_rejected) ... ok
+test_schema_rejects_acceptance_flag_and_unknown_module (peer_scoped_tests.PreflightControls.test_schema_rejects_acceptance_flag_and_unknown_module) ... ok
+test_signed_index_duplicates_reject (peer_scoped_tests.PreflightControls.test_signed_index_duplicates_reject) ... ok
+test_write_scope_and_parent_link_rejected (peer_scoped_tests.PreflightControls.test_write_scope_and_parent_link_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.190s
+
+OK

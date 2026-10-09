@@ -173,13 +173,17 @@
           }
         ]
       }
+    },
+    "di": {
+      "$ref": "source-di.schema.json"
     }
   },
   "required": [
     "scanner",
     "php_files",
     "sites",
-    "classifications"
+    "classifications",
+    "di"
   ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Exact staged PHP source coverage"

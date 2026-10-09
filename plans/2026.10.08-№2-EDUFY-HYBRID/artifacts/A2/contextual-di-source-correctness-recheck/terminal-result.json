@@ -1,0 +1,150 @@
+{
+  "status": "INDEPENDENT_BOUNDED_RED_CDS_R2_EXECUTABLE_ARRAY_OMISSIONS",
+  "findings_closed_bounded": [
+    "CDS-R1"
+  ],
+  "findings_open": [
+    "CDS-R2-numbered-array-execution",
+    "CDS-R2-coalesce-execution"
+  ],
+  "report": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-correctness-recheck.md",
+  "report_sha256": "1be835b14e2533297c8d071c2359790739164bfefcc1e1c10f536aa33b11397c",
+  "evidence_index_sha256": "eb2d8865b0d27585681b492a7d3de421f130452d91767ffe31388d3cf54678eb",
+  "evidence_files": 348,
+  "source_hashes": {
+    "scripts/hybrid/source-di.php": "d2843b02e8689dfc9deb344cfd2065dda82a66622e1b167f727efbcd2b3b6f6d",
+    "scripts/hybrid/source-di.py": "2c5f01f063440614f52c1518f599fb2bab3771c55abf2c717f670a26a8945461",
+    "scripts/hybrid/test-source-di.py": "0d93a98d16aea4dee1beb25c4384b86dd2279dd527e1d71e64d6f90b37783771",
+    "scripts/hybrid/source-scan.php": "42e9c5681673ba47b8d83bb2c4ba43d828983c34d821f7b7a82eab21214e10b4"
+  },
+  "frozen_author_hashes": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/terminal-result.json": "9ad0bc90e08d8e98ae6d08437b1896fa26ce19926b0054727cba03fb175a0de0",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/evidence-index.json": "8d67b73ac69a8b4968972768dfb1baf85d0aa431675aea54720aa142e8e299ca",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-contextual-di-source-correctness-fix.md": "03e4e1c5545fe5c4a29eb691b107c6eb8cbe1c2eb427027b013a0007a733a3c9"
+  },
+  "cases": 20,
+  "unexpected": [
+    {
+      "case": "mandatory_DI_keyed_private",
+      "outcome": "pass",
+      "result": {
+        "status": "di_source_verified",
+        "protected_sites": 0
+      },
+      "expected": "denied",
+      "met": false
+    },
+    {
+      "case": "mandatory_DI_wrapped_private",
+      "outcome": "pass",
+      "result": {
+        "status": "di_source_verified",
+        "protected_sites": 0
+      },
+      "expected": "denied",
+      "met": false
+    }
+  ],
+  "target_invocations": 29,
+  "owned_ids": [
+    "cc252bf07d265782a0965794df5549065f7a5aacabf4148dcccfb0844c5bb794",
+    "490a663c2e843dabbb3bc076a42cbc60be46461bc1c31c10b3d6f0409301556a",
+    "253f649efe3be45cd271b9398662928b79793424b12b6a6ffa96e6e9c3107353",
+    "95896ebcf1de890dfeb6c97fcd5e48f7141086b2369e48116939f21c39f8c9a7",
+    "0aa8b21347c0f6341b647fd3e8cf31d14526ce8a581fd05fb4625f5c0891cfdf",
+    "a87caac89e4184f0f524c42641192506aebf0c50c5b42c81655ef22d5f58dbbd",
+    "72ffc8988d656f48926dfff07badca12f5c84c8db37986544615c030dd77834e",
+    "aa8e0e5c13cbc3bc1eb74d40336ec52f00cfdf7dda810ab6e225e9101c44ed74",
+    "65829dc7c218564a2b823e9e56a2c4fad1d4592b5703b132ff7006639c299279",
+    "ed0ab25e5bff346774673904c9ae5c46dfe6cb540cf515dac414d1d46c68fe72",
+    "ce000c165b1eb7cacec8f91c789ab0340304a6ffcc907f9ca4f27ec92a922a6a",
+    "d07e3a8fffefb2ed04f73cdca68dd0843945e8b119abd9579eef45bebae4ae8f",
+    "4bb0f8329cc2cb56de756d4271ec37c5ec4acce9643d98a573a1676650510ef4",
+    "9322c777042fdf0c265508aa7cca7b17d2819e1d7358c8b88e1fd6a9540f9adb",
+    "a7ab6276b44407142535fddbf59a7256c19ba8ec1256111c5d3ff267d9101561",
+    "cf53a474342b2d1d53c52e75f9d9d9b61023adecf2c7b94111f1a644c9a997a6",
+    "6bb301813eeb25e98f6408eb54af1522569b47f79aa48c28e2d23e513ad68616",
+    "3bbbbad07861de44a49c2f7c1e1b1ae88e78c477ad25239fa9e454601c3cd07d",
+    "a12b6cdf1daa77865c66f86e64808926041b875d5c9284b7f422ab0d9323652a",
+    "88e21842f316be999d587a8df4d2aba69c45c6c0b7e3af59c6176a7cd4e9d357",
+    "f991063b148a73f0ff25ed0d5f86494d9fada1ec40527fdd8729128bbcd655ce",
+    "d13214cb82cf7c665615d323faee9c2a5d23c0b23ffbaeafcba39d4a15f37326",
+    "bee2e2f4987a7b3ff1a6bd240f39b270227f41b05b594fd69ffc66e3a0618cac",
+    "dd32de8853c73629e219acdc7feeabf31a2f93262d5f2b10a0dfce7efa792472",
+    "f413b21a5ff97dce756db5d08fa5dcfc81df83b35c370b2d8c9024fc0c08a3d2",
+    "6a0ede7c02e3be31461c158faae88a08b1a20e6d7ca74a4fc035f45068c4ce8a",
+    "595e5055654e1ea73085fbf4aec35b217df895d917a1562103398b1544446837",
+    "a358a2ec2af229061e246250e2cfb6b96a4e3a5cef05ad5883b631df587dcaef",
+    "fc13801283b2816a408af4147d379cd8d41175c6980b53ec15b7e7d815f98fd6"
+  ],
+  "cleanup_sha256": "f43930680158c4904c0a0714c064214caba757383423108eeebfd2fae578b681",
+  "all_exact_owned_ids_absent": true,
+  "immutable_inputs": true,
+  "original_source_symbols_v1_equal_HEAD": true,
+  "six_field_audit_nine_field_members_preserved": true,
+  "eighteen_recipes_two_replacements_preserved": true,
+  "technical_stage_status": "RED_Unresolved_dynamic_static_DI_dispatch_unavailable",
+  "remaining_dependencies_sha256": "da41ca6b0771171845f12d50b0bfcd18260fddd90206c1f9f0978b42f534d3d6",
+  "remaining_dependencies_count": 11,
+  "remaining_dependencies_equal_frozen_author": true,
+  "actual_command_exits": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-recheck/recheck.py'",
+      "exit": 1,
+      "scope": "20 completed cases and29 isolated target invocations; final cleanup bookkeeping KeyError: container_id; actual receipt key is container; no replay"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-recheck/finish.py'",
+      "exit": 0,
+      "scope": "recorded completed cases, exact29ID absence and unchanged inputs; no target replay"
+    },
+    {
+      "command": [
+        "docker",
+        "inspect",
+        "cc252bf07d265782a0965794df5549065f7a5aacabf4148dcccfb0844c5bb794",
+        "490a663c2e843dabbb3bc076a42cbc60be46461bc1c31c10b3d6f0409301556a",
+        "253f649efe3be45cd271b9398662928b79793424b12b6a6ffa96e6e9c3107353",
+        "95896ebcf1de890dfeb6c97fcd5e48f7141086b2369e48116939f21c39f8c9a7",
+        "0aa8b21347c0f6341b647fd3e8cf31d14526ce8a581fd05fb4625f5c0891cfdf",
+        "a87caac89e4184f0f524c42641192506aebf0c50c5b42c81655ef22d5f58dbbd",
+        "72ffc8988d656f48926dfff07badca12f5c84c8db37986544615c030dd77834e",
+        "aa8e0e5c13cbc3bc1eb74d40336ec52f00cfdf7dda810ab6e225e9101c44ed74",
+        "65829dc7c218564a2b823e9e56a2c4fad1d4592b5703b132ff7006639c299279",
+        "ed0ab25e5bff346774673904c9ae5c46dfe6cb540cf515dac414d1d46c68fe72",
+        "ce000c165b1eb7cacec8f91c789ab0340304a6ffcc907f9ca4f27ec92a922a6a",
+        "d07e3a8fffefb2ed04f73cdca68dd0843945e8b119abd9579eef45bebae4ae8f",
+        "4bb0f8329cc2cb56de756d4271ec37c5ec4acce9643d98a573a1676650510ef4",
+        "9322c777042fdf0c265508aa7cca7b17d2819e1d7358c8b88e1fd6a9540f9adb",
+        "a7ab6276b44407142535fddbf59a7256c19ba8ec1256111c5d3ff267d9101561",
+        "cf53a474342b2d1d53c52e75f9d9d9b61023adecf2c7b94111f1a644c9a997a6",
+        "6bb301813eeb25e98f6408eb54af1522569b47f79aa48c28e2d23e513ad68616",
+        "3bbbbad07861de44a49c2f7c1e1b1ae88e78c477ad25239fa9e454601c3cd07d",
+        "a12b6cdf1daa77865c66f86e64808926041b875d5c9284b7f422ab0d9323652a",
+        "88e21842f316be999d587a8df4d2aba69c45c6c0b7e3af59c6176a7cd4e9d357",
+        "f991063b148a73f0ff25ed0d5f86494d9fada1ec40527fdd8729128bbcd655ce",
+        "d13214cb82cf7c665615d323faee9c2a5d23c0b23ffbaeafcba39d4a15f37326",
+        "bee2e2f4987a7b3ff1a6bd240f39b270227f41b05b594fd69ffc66e3a0618cac",
+        "dd32de8853c73629e219acdc7feeabf31a2f93262d5f2b10a0dfce7efa792472",
+        "f413b21a5ff97dce756db5d08fa5dcfc81df83b35c370b2d8c9024fc0c08a3d2",
+        "6a0ede7c02e3be31461c158faae88a08b1a20e6d7ca74a4fc035f45068c4ce8a",
+        "595e5055654e1ea73085fbf4aec35b217df895d917a1562103398b1544446837",
+        "a358a2ec2af229061e246250e2cfb6b96a4e3a5cef05ad5883b631df587dcaef",
+        "fc13801283b2816a408af4147d379cd8d41175c6980b53ec15b7e7d815f98fd6"
+      ],
+      "exit": 1,
+      "scope": "all29 exact owned IDs absent"
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        "HEAD:scripts/hybrid/source-symbols.php"
+      ],
+      "exit": 0,
+      "scope": "original source-symbols v1 bytes equal current"
+    }
+  ],
+  "next_dependency": "Exact bounded CDS-R2 repair of numbered callable arrays and value-selecting executable expressions, then fresh independent recheck; separately reviewed contract/design for eleven unsupported availability mechanisms before any new source lease.",
+  "whole_source_projection_native_boot_A2_accepted": false
+}

@@ -9,8 +9,8 @@ helper and artifact projection. Fresh cheap tasks have distinct exact leases.
 | Common helper | exact50326 reviewed and postapply PASS, 25 actual calls | preserved; no reimplementation |
 | Contextual DI detail | corrected detail independently PASS4c9317 | preserved |
 | DI runtime | repair independently PASS b01d/2c24; root62 evidence/33 source hashes and5 cleanup | bounded source integrated/pushed671eb28c |
-| DI source | author14 +2 witness refresh complete, unaccepted | peer review RED CDS-R1/R2; exact4path repair LIVE, then independent recheck |
-| Native authority | author detail64d02/e0b9, unbuilt8442 recipe | peer detail RED LA2-D1/D2; new detail-only repair LIVE, then independent recheck; build held |
+| DI source | bounded expression repair independently PASS a78e/09814; root205 hashes/4 source/15 cleanup; source14 integration in progress | fresh availability26 detail00ad, then independent review; authentic stage RED |
+| Native authority | corrected detail/whitelist independently PASS; signed60 acquisition, no compile; initial controls peer RED NB-IC1/NB-IC2 | same author repair00ae, freeze, independent controls recheck before compile |
 | Artifact projection | root/integrator only | accepted runtime/source join, then actual staged replay |
 | Remaining source owners | held common dependency | source/native readiness then owner closures |
 | Whole A2 | all15 source/15trees/56compositions/112boots pending | integrate and independently verify |

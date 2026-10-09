@@ -1,0 +1,218 @@
+[
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-d2290614c6bc",
+    "php_argv": [
+      "-r",
+      "echo json_encode(['php'=>PHP_VERSION,'sapi'=>PHP_SAPI,'product_loaded'=>class_exists('App\\\\Runtime\\\\RuntimeApplication',false)],JSON_THROW_ON_ERROR);"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "6642ffef22723671854109bb6669575d78c991643b1ea3cd2d1237b126ae9693"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-5d7cabfcfd77",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "1e54aa681903606c769b6820625382116125003ca5200326833809bacd9242a9"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-1228747bc982",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-mz9r72_q/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-mz9r72_q/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "04d101a52a3a3f7c6c0980e3094336002fb90a9a759b611a500402e83c66b0b6"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-3dbaeb23e227",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "cb7b1973896b97a6635e46c3eabfd521470600fe13a4c23cba0d8e43a5531161"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-c318e264a7f7",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-kufvhg1x/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-kufvhg1x/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "7adb04d666efc285d28ce7a4f884637ea90e0b9ccc2f4c2103ca381db9fe7a4c"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-93bc2772c690",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "63f68db959399158e57a7c799ef69dd17367d9b71201b1baf725a3a9d60464bd"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-7bce12432172",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-o_c2wtli/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-o_c2wtli/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "7aa3f8660d9fd18180879ef23a4511abc8683bb10f5b3cc01e1dff0a2a4db32a"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-341aad81f464",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "279b9743412dc48badd77a6417597e8d079533e12ac3ac7995a794b6e30c3dc6"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-1e8ff685657e",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-7szf8m9f/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-7szf8m9f/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "8b2d1f9cc7e51bb4dcd202a8f275333bfe5cf2c26ccbc052f1dfea31a16ab58d"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-fdb2939e9510",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "c648a1519978360645c90038d029ebdbdd385858c4b719334480df286e5b3c6a"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-7405aebcdafa",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-c3er2ty2/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-c3er2ty2/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "d29704ed255a9f38720ab9ec0ceccd31dbacf7ab8abf2927afe82ce854118a87"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-974360691ab8",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "5b8377a838a243f2fd913a92c0efeb64f6cd88544cafd78777cf2d5bf895697a"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-f056d3552e58",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-egnrybc0/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-egnrybc0/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "0e2f0738102fcb273d2f2ad8818a3a51e8950c76cf66ded4c176b02d4a328448"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-73768582ea12",
+    "php_argv": [
+      "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "618a1443011902fd072150c53e2458e8817cecc99474360cd7fc14b2e0c51752"
+    }
+  },
+  {
+    "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-recheck/target-invocations/invocation-79d29532998e",
+    "php_argv": [
+      "-r",
+      "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+      "--",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-3yiw_i5l/request.json",
+      "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-executable-expression-peer-20261009-c9ef/scan-3yiw_i5l/result.json",
+      "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+    ],
+    "exit": 0,
+    "cleanup": {
+      "absent": true,
+      "compose_down_exit": 0,
+      "container": "91eb005ace97a7f8e4dcd8af68785fe211ad33d01f1257f27312237c745a9efe"
+    }
+  }
+]

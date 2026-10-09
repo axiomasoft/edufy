@@ -1,0 +1,81 @@
+{
+  "all_11_modules_preserved_before_cleanup": [
+    {
+      "manifest_sha256": "05e5e8abdfdd6b36e5f0c2c4a46a63ad4a6f24f5cdda1d08f6a7448c2cbeb48e",
+      "module": "bcmath",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "f877d169c9f139d5b5a8d5d3eb8b2f1769bea274a1ab45469ed42e33bb9346a6",
+      "module": "exif",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "3d6682d1f589d086efb0f6800c6697166ff403166fcfd8183a5062567a94d1e9",
+      "module": "gd",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "f42bd6c770cb22180bfa1a3799a25dacb9befb4faefc1d45def793423925aa2d",
+      "module": "intl",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "a98ba483521b25b0514026467ffbc731c0f27af9b780b80a3653455b0defd559",
+      "module": "pcntl",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "91f8a81c4aefd02de5d137e2f6d4a7adf006d65a861d4181ffbe81c926b7ec24",
+      "module": "pdo_mysql",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "154af52683b7a916ae94926d4e135054daff3a65dfbcd3cebe9434e3d5c4cf77",
+      "module": "pdo_pgsql",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "9f41f71a0cc8cbcbb442802a0cc80c4ab857e147aa0f4abc82536d9b6f4d648f",
+      "module": "pgsql",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "6aa56d67e90bf5112645c101ff440013e85e322063d0561132e78e0a7e76d529",
+      "module": "sockets",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "2882dae4f55d39fa419b6a1fd05f5378e4963244ceb149ecf76aaf5bf5986866",
+      "module": "zip",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    },
+    {
+      "manifest_sha256": "6ab4992b9e3dff550f93ffefeeb8f896181e930d7b11a96afe7303610bd0b017",
+      "module": "redis",
+      "no_compilation": true,
+      "source_deleted_after_retention": true
+    }
+  ],
+  "corrupt_archive_prepare_and_prebuild_rejected": true,
+  "exact_literal_whitelist_and_16_ini_copy": true,
+  "extra_directory_prepare_and_prebuild_rejected": true,
+  "extra_php_prepare_and_prebuild_rejected": true,
+  "fifo_prepare_and_prebuild_rejected": true,
+  "fresh_and_repeat_identical": true,
+  "python_and_all_recipe_shell_syntax": true,
+  "required_file_wrong_type_rejected": true,
+  "seventeenth_ini_prepare_and_prebuild_rejected": true,
+  "source_archive_hash_guard_rejected": true,
+  "symlink_prepare_and_prebuild_rejected": true
+}

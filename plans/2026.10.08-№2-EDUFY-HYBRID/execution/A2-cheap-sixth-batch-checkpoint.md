@@ -1,38 +1,40 @@
 # A2 — проверенный checkpoint и продолжение дешёвыми моделями
 
-## Текущий проверенный checkpoint — runtime опубликован, два ремонта LIVE
+## Текущий checkpoint — source repair принят, native controls исправляются
 
-Runtime repair независимо PASS и принят bounded; actual source commit/push
-`671eb28c1ea9fe5e1cd010c7764fa4933cfc8139`, remote equality подтверждён.
-74 functional observations,122 AST/declaration checks и author116/original76
-replay; root62 evidence/33 source hashes и5 exact cleanup. См.
-root-runtime-correctness-recheck-readback.json /runtime-source-push-receipt.json.
+Runtime671eb bounded accepted/pushed; last verified remote a3bbd735 before this
+checkpoint. Independent expression peer a78e607c/09814dec passed19 cases with
+seven actual private mandatory contexts and15 target invocations. Root verified
+205 evidence hashes, current4 source hashes and all15 exact container IDs absent.
+Ignored scratch is retained as explicitly reported. Source14 bounded scanner,
+compiler and mandatory consumer are being integrated; original9 paths unchanged,
+four repaired paths and the reviewed18-recipe runtime witness authenticated.
+This accepts the mechanism, not source closure. Authentic stage remains RED26.
 
-Source peer review RED: report1ebeb4ab/terminal6834284d. Root проверил9 inputs,
-22 current sources,31 evidence hashes иexact cleanup. CDS-R1 — CALL/CaLl обходит
-mandatory consumer; CDS-R2 — обычные data literals блокируют настоящий staged
-runtime как ложные static callables. Fresh cheap_source_di_correctness_repair
-LIVE: exact4paths source-di.php/source-di.py/test-source-di.py/source-scan.php,
-сохранение literal descriptors и case-insensitive identity joins; schemas и
-source-symbols v1 unchanged. После author terminal — независимый recheck.
+Fresh cheap_source_availability26_detail follows prompt00ad: concrete contracts,
+source/span/origin/phase/scope joins and exact negatives for all26 expression
+sites. Only new detail/evidence are writable. Independent detail review precedes
+any availability implementation; unresolved execution remains unavailable.
 
-Native recipe peer review RED: report60c1697d/terminal85c63486; root4 evidence,
-56 original author hashes и6 held sources. LA2-D1 — context сохраняет extra PHP /
-17th INI; LA2-D2 — удаляется generated configure evidence. Fresh
-cheap_native_recipe_detail_repair LIVE только new correction report/artifacts
-иown scratch; original56/report/recipe immutable. Nativebuild lease HELD.
-После нового detail terminal — независимый recheck, затем отдельный buildlease.
+Native detail/whitelist add658/fecfc8 independently accepted for BUILD ONLY.
+Actual signed historical Release/Packages and60 debs acquired; no native compile.
+Initial controls peer f224f431/8a7779f7 is RED NB-IC1/NB-IC2. Root verified its15
+evidence hashes and frozen4. Same native author resumed via followup/prompt00ae
+to fix the complete precompile lock gate, actual consumed helper pin, exact
+exporter attestation/9192 subjects, computed18 diff_ids and official base/keyring
+binding. Current original frozen recipe86c4/helper7bd/schema1158/testsbf1f and
+224 evidence checkpoint remain immutable; initial helper9f44 snapshot is stale.
+Author writes only exact4 source paths and new correction evidence; it must freeze
+and end its turn for independent control recheck before any offline compile.
 
-Новый diagnostic dependency source repair: после ложных data rows настоящий
-framework callback/late-static остаётся unsupported. Это отдельная source
-availability задача; unknown execution deny сохраняется. Bounded CDS-R1/R2
-приёмка не заменяет whole source14 approval. Recheck prompts00v/00w сохранены.
+Exact owned builder/volume/acquisition outputs remain retained by lease. Do not
+restart acquisition/builder solely because the previous author turn ended. New
+native4 implementation remains unaccepted; output/schema/closure/repeat/final
+review pending. No native current authority is granted by signed acquisition.
 
-Helper50326 и ранее принятый Academy сохранены. Root projection ждёт source
-acceptance;1962 pins по-прежнему относятся кprior2ac source. A1 accepted;
-A2 in_progress; A3–D4 planned; all15 source/LA1-LA2/112boots/fullA2 pending.
-Промпты00t/00u сохранены; оставшиеся A3–D4 prompts не удалены. Не дублировать
-live authors ине повторять accepted runtime/helper/baseline.
+All15source/nativeoutput/authority/startup/112boots/fullA2 pending; A1done/A2active /
+A3–D4planned,V1–V7open,K1/K2/E1/G1intact,SocKitgenuineC5blocker. Never repeat
+archived154/143/29 suites; live jobs and precise next step are in status.json.
 
 Ниже сохранена история batch; актуальные leases/live tasks — в status.json.
 

@@ -1,0 +1,298 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "abstract": {
+            "type": "string",
+            "minLength": 1
+          },
+          "api": {
+            "enum": [
+              "bind",
+              "singleton",
+              "scoped"
+            ]
+          },
+          "concrete_kind": {
+            "enum": [
+              "class",
+              "closure"
+            ]
+          },
+          "concrete": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lifetime": {
+            "enum": [
+              "transient",
+              "shared",
+              "scoped"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phase": {
+            "enum": [
+              "base_bindings",
+              "provider_register",
+              "runtime_init"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "console",
+                "http",
+                "realtime",
+                "scheduler",
+                "worker"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ]
+          },
+          "call_span": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "enclosing_symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "closure_witness": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "byte_span": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "start_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "end_line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "ast_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "parameters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "ordinal": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "type": {},
+                        "default": {},
+                        "variadic": {
+                          "type": "boolean"
+                        },
+                        "by_reference": {
+                          "type": "boolean"
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {}
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "ordinal",
+                        "type",
+                        "default",
+                        "variadic",
+                        "by_reference",
+                        "attributes"
+                      ]
+                    }
+                  },
+                  "captures": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "by_reference": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "by_reference"
+                      ]
+                    }
+                  },
+                  "enclosing_symbol": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "byte_span",
+                  "start_line",
+                  "end_line",
+                  "ast_sha256",
+                  "parameters",
+                  "captures",
+                  "enclosing_symbol"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relay_sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "byte_span": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ],
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "required": [
+                "path",
+                "sha256",
+                "symbol",
+                "byte_span"
+              ]
+            }
+          },
+          "replaces": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "abstract",
+          "api",
+          "concrete_kind",
+          "concrete",
+          "lifetime",
+          "provider",
+          "phase",
+          "roles",
+          "source",
+          "call_span",
+          "enclosing_symbol",
+          "closure_witness",
+          "relay_sites",
+          "replaces"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "recipes"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Finite actual technical binding recipes"
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "class": "required_file",
+    "path": ".dockerignore"
+  },
+  {
+    "class": "required_file",
+    "path": "Dockerfile"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/InRelease"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/build-extensions.sh"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/composer.phar"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-fpm.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-bcmath.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-exif.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-gd.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-intl.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-pcntl.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-pdo_mysql.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-pdo_pgsql.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-pgsql.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-redis.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-sockets.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-sodium.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/docker-php-ext-zip.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/serversideup-docker-php.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/zzz-serversideup-docker-php-debug.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/conf.d/zzz-upload.ini"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/php-8.5.8.tar.xz"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/redis-6.3.0.tgz"
+  },
+  {
+    "class": "required_file",
+    "path": "inputs/sha256sums"
+  },
+  {
+    "class": "required_directory",
+    "path": "inputs"
+  },
+  {
+    "class": "required_directory",
+    "path": "inputs/conf.d"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/conf.d/extra.ini"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/subdirectory/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/conf.d/nested/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/arbitrary"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/subdirectory"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/conf.d/nested"
+  },
+  {
+    "class": "extra",
+    "path": "unexpected.php"
+  },
+  {
+    "class": "extra",
+    "path": "other/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/php-8.5.8.tar.xz/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/conf.d/docker-php-ext-gd.ini/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/conf.d/a/b/c/owner.php"
+  },
+  {
+    "class": "extra",
+    "path": "Dockerfile/a/b"
+  },
+  {
+    "class": "extra",
+    "path": ".dockerignore/a/b"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/build-extensions.sh/a/b"
+  },
+  {
+    "class": "extra",
+    "path": "inputs/composer.phar/deeper/file"
+  },
+  {
+    "class": "extra",
+    "path": "unknown-root/a/b/c"
+  },
+  {
+    "class": "extra",
+    "path": "inputs2"
+  },
+  {
+    "class": "extra",
+    "path": "inputs2/conf.d/extra.ini"
+  }
+]

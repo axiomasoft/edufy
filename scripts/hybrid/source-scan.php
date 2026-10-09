@@ -14,6 +14,7 @@ spl_autoload_register(static function (string $class) use ($parserRoot): void {
     }
 });
 require __DIR__.'/source-symbols.php';
+require __DIR__.'/source-di.php';
 
 function canonical(mixed $value): string
 {
@@ -320,7 +321,9 @@ try {
     }
     $parser = (new PhpParser\ParserFactory())->createForVersion(PhpParser\PhpVersion::fromString('8.5'));
     $result = ['php_files' => [], 'sites' => []];
-    $declarations = ['classes' => [], 'symbolic_events' => []];
+    $declarations = ['classes' => [], 'symbolic_events' => [], 'di_methods' => []];
+    $di = ['schema_version' => 1, 'files' => [], 'members' => [], 'registrations' => [], 'attributes' => [], 'guard_bridges' => []];
+    $diMethods = [];
     $mode = $input['mode'] ?? 'scan';
     $inventory = new SourceSymbols('', '');
     $native = ['functions' => [], 'constants' => []];
@@ -374,6 +377,7 @@ try {
             $ast = $resolver->traverse($ast ?? []);
             $traverser = new PhpParser\NodeTraverser();
             $traverser->addVisitor($visitor);
+            $traverser->addVisitor($diVisitor = new SourceDI($path, hash('sha256', $bytes), $bytes));
             $traverser->traverse($ast);
             if (($input['mode'] ?? 'scan') === 'declarations') {
                 foreach ((new PhpParser\NodeFinder())->findInstanceOf($ast, PhpParser\Node\Stmt\ClassLike::class) as $class) {
@@ -404,6 +408,8 @@ try {
                         'abstract' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->isAbstract(),
                         'parent' => $class instanceof PhpParser\Node\Stmt\Class_ && $class->extends !== null
                             ? (string) ($class->extends->getAttribute('resolvedName') ?? $class->extends) : null,
+                        'interfaces' => array_map(static fn ($name): string => (string) ($name->getAttribute('resolvedName') ?? $name), $class instanceof PhpParser\Node\Stmt\Class_ ? $class->implements : ($class instanceof PhpParser\Node\Stmt\Interface_ ? $class->extends : [])),
+                        'attributes' => SourceDI::fingerprint($class->attrGroups),
                         'traits' => $traits, 'aliases' => $aliases, 'methods' => (object) $methods];
                 }
                 $declarations['symbolic_events'][$path] = $visitor->symbolicEvents;
@@ -417,11 +423,54 @@ try {
         $result['php_files'][$path] = ['sha256' => hash('sha256', $bytes), 'parse_status' => $status,
             'sites_digest' => hash('sha256', canonical((object) $visitor->sites)), 'site_ids' => array_keys($visitor->sites)];
         $result['sites'] += $visitor->sites;
+        $di['files'][$path] = hash('sha256', $bytes);
+        if ($status === 'parsed') {
+            $di['members'] += $diVisitor->joinedMembers($visitor->sites);
+            $di['registrations'] += $diVisitor->registrations;
+            $di['attributes'] += $diVisitor->attributes;
+            $diMethods += $diVisitor->methods;
+        }
         $inventory->lookups += $visitor->lookups;
         $inventory->callbacks += $visitor->callbacks;
     }
     ksort($result['php_files']);
     ksort($result['sites']);
+    // Relays and bridges are fresh AST relations across the complete scanned subject.
+    $diMethodIdentities = [];
+    foreach ($diMethods as $symbol => $method) { $diMethodIdentities[strtolower($symbol)] = $method; }
+    $container = 'illuminate\\container\\container::';
+    foreach ($di['registrations'] as &$registration) {
+        foreach (['singleton' => ['bind'], 'scoped' => ['singleton', 'bind'], 'bind' => [], 'extend' => [], 'registerContextual' => []][$registration['api']] ?? [] as $relay) {
+            foreach ($di['members'] as $member) {
+                $expected = $relay === 'singleton' ? 'scoped' : ($registration['api'] === 'scoped' ? 'singleton' : $registration['api']);
+                if (strtolower($member['enclosing_symbol']) === $container.strtolower($expected) && strtolower($member['member'] ?? '') === $relay) {
+                    $registration['relay_sites'][] = ['path' => $member['path'], 'sha256' => $member['sha256'], 'symbol' => $member['enclosing_symbol'], 'byte_span' => $member['call_span']];
+                }
+            }
+        }
+        if ($registration['concrete_kind'] === 'class' && isset($diMethodIdentities[$container.'getclosure'])) { $registration['relay_sites'][] = $diMethodIdentities[$container.'getclosure']['descriptor']; }
+    }
+    unset($registration);
+    $joinedRegistrations = [];
+    foreach ($di['registrations'] as $registration) { $joinedRegistrations[hash('sha256', canonical($registration))] = $registration; }
+    $di['registrations'] = $joinedRegistrations;
+    $guardNames = ['assertDIIntegrity', 'resolve', 'build', 'call', 'resolveDependencies', 'getContextualConcrete', 'findInContextualBindings', 'when', 'addContextualBinding', 'whenHasAttribute', 'afterResolvingAttribute', 'resolveFromAttribute', 'fireAfterResolvingAttributeCallbacks', 'resolveConcreteFromAttributes'];
+    $guards = [];
+    foreach ($guardNames as $name) { if (isset($diMethodIdentities['app\\runtime\\runtimeapplication::'.strtolower($name)])) { $guards[] = $diMethodIdentities['app\\runtime\\runtimeapplication::'.strtolower($name)]['descriptor']; } }
+    if (count($guards) === count($guardNames)) {
+        foreach ($di['members'] as $id => $member) {
+            $build = strtolower($member['enclosing_symbol']) === $container.'resolve' && strtolower($member['member'] ?? '') === 'build';
+            $call = strtolower($member['enclosing_symbol']) === $container.'call' && strtolower($member['static_class'] ?? '') === 'illuminate\\container\\boundmethod' && strtolower($member['member'] ?? '') === 'call';
+            if ($build || $call) {
+                $bridge = ['entry' => $diMethodIdentities['app\\runtime\\runtimeapplication::'.($build ? 'build' : 'call')]['descriptor'],
+                    'callee' => ['path' => $member['path'], 'sha256' => $member['sha256'], 'symbol' => $member['enclosing_symbol'], 'byte_span' => $member['call_span']], 'static_site_id' => $id, 'guard_descriptors' => $guards];
+                $di['guard_bridges'][hash('sha256', canonical($bridge))] = $bridge;
+            }
+        }
+    }
+    foreach (['files', 'members', 'registrations', 'attributes', 'guard_bridges'] as $map) { ksort($di[$map]); $di[$map] = (object) $di[$map]; }
+    $result['di'] = $di;
+    $declarations['di_methods'] = (object) $diMethods;
     $result['php_files'] = (object) $result['php_files'];
     $result['sites'] = (object) $result['sites'];
     if (($input['mode'] ?? 'scan') === 'declarations') {

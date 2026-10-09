@@ -1,0 +1,62 @@
+[
+  {
+    "path": "app/Runtime/SourceDIAdmission.php",
+    "sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+    "span": [
+      13566,
+      13633
+    ],
+    "bytes": "'Illuminate\\\\Routing\\\\RoutingServiceProvider::registerUrlGenerator'",
+    "callable_rows": []
+  },
+  {
+    "path": "app/Runtime/SourceDIAdmission.php",
+    "sha256": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+    "span": [
+      21051,
+      21118
+    ],
+    "bytes": "'Illuminate\\\\Routing\\\\RoutingServiceProvider::registerUrlGenerator'",
+    "callable_rows": []
+  },
+  {
+    "path": "app/Runtime/RuntimeApplication.php",
+    "sha256": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+    "span": [
+      3502,
+      3518
+    ],
+    "bytes": "['blade', 'php']",
+    "callable_rows": []
+  },
+  {
+    "path": "app/Runtime/ContextualAdmission.php",
+    "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "span": [
+      838,
+      878
+    ],
+    "bytes": "['target_source', 'registration_source']",
+    "callable_rows": []
+  },
+  {
+    "path": "app/Runtime/ContextualAdmission.php",
+    "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "span": [
+      3118,
+      3158
+    ],
+    "bytes": "['target_source', 'registration_source']",
+    "callable_rows": []
+  },
+  {
+    "path": "app/Runtime/BindingAdmission.php",
+    "sha256": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+    "span": [
+      6240,
+      6262
+    ],
+    "bytes": "['concrete', 'shared']",
+    "callable_rows": []
+  }
+]

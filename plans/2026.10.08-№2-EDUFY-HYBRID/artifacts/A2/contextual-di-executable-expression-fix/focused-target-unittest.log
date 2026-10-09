@@ -1,0 +1,6 @@
+test_executable_expression_targets_require_finite_public_static_proof (target_expression_tests.SourceDITests.test_executable_expression_targets_require_finite_public_static_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 11.626s
+
+OK

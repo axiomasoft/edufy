@@ -1,0 +1,5 @@
+{
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/check.py",
+  "exit": 1,
+  "reason": "Source identity changed during the CALL case while final AST/ASCII identity refinements were being applied; staged canonical projection correctly rejected that drift. Stop edits, reset owned fixture stage and rerun with frozen four source hashes."
+}

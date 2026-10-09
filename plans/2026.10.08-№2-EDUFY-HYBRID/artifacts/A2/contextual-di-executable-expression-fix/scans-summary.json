@@ -1,0 +1,78 @@
+[
+  {
+    "subject": "di-fixtures-a1neddh6",
+    "files": {
+      "fixture.php": "2d8b6a742e7408afe308703ae959e2191bf0d227ff1ad0386a3619e6fb3cf27a"
+    },
+    "members": 12,
+    "dynamic": 5
+  },
+  {
+    "subject": "numbered_private-6k9c__h7",
+    "files": {
+      "entry.php": "576be216d0d165388075c5001d992df5ba3559ba6bfd21273c2429a8531f7a2f"
+    },
+    "members": 1,
+    "dynamic": 0
+  },
+  {
+    "subject": "coalesce_private-b8rlhsog",
+    "files": {
+      "entry.php": "85b67ec0d072377dfbc705c15d430494c95df894e8daf48880ef11c780a0d01a"
+    },
+    "members": 2,
+    "dynamic": 0
+  },
+  {
+    "subject": "mixed_unknown-cnbbl1_0",
+    "files": {
+      "entry.php": "86eb6354c74dbfe7fc8a061b1ae224259f968f87992114f1b368c845fd94bca2"
+    },
+    "members": 3,
+    "dynamic": 1
+  },
+  {
+    "subject": "unknown_invocations-7sb4ps7t",
+    "files": {
+      "entry.php": "777d87fda461e8bcbfac86693b95939002ecf7b2210d52bdc64a705b5e843db6"
+    },
+    "members": 3,
+    "dynamic": 3
+  },
+  {
+    "subject": "public_controls-01ee4otf",
+    "files": {
+      "entry.php": "81835ed378c27c01fd957d39a6e2fa9e1c6c51a873d04f7708b5c21b46bafe4e"
+    },
+    "members": 7,
+    "dynamic": 0
+  },
+  {
+    "subject": "ordinary_data-voqzomix",
+    "files": {
+      "entry.php": "9f7e1b2fc269e6819b487e0282991a4ccd4fda6daeb2a1ffc40073446d35214f"
+    },
+    "members": 0,
+    "dynamic": 0
+  },
+  {
+    "subject": "technical-stage",
+    "files": {
+      "app/Runtime/BindingAdmission.php": "4b1654570fdb38dd76324f11bde7d6495f473341255fc56841962a7db905a68f",
+      "app/Runtime/ContextualAdmission.php": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+      "app/Runtime/RegistrationScope.php": "fe7461fc83bb8d755fcdc4dff679a59edacfd84506d18fc1e222162d82357e3b",
+      "app/Runtime/RuntimeApplication.php": "1bdc10c47642ea95271a417f2dff7e960d22af6c03bc3177b281d6ba29a73e08",
+      "app/Runtime/SourceDIAdmission.php": "97e87e3fed3ef37cf98b8446a0da5936b45cceb2c40ec61b4e417ce5ef531215",
+      "packages/kernel/src/Platform/Contracts/PersonalData.php": "51ad7c4201d7a543127d62877e0c5bc1802a695804199bea67344be9b44b045e",
+      "vendor/laravel/framework/src/Illuminate/Container/Container.php": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+      "vendor/laravel/framework/src/Illuminate/Database/Eloquent/Attributes/Table.php": "8c413956cc7d3affc6d131078fb186b9372fd6aaea75f9b848be41b395ac911d",
+      "vendor/laravel/framework/src/Illuminate/Events/EventServiceProvider.php": "ea3581fc74feb8adbc23461131b69ecd323ce5007ce92dbc8e131b83049d58f6",
+      "vendor/laravel/framework/src/Illuminate/Foundation/Application.php": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+      "vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php": "bc0426689d9cdf403ac088afc73ad415e804914862072efe31726cc9609ea011",
+      "vendor/laravel/framework/src/Illuminate/Log/LogServiceProvider.php": "babc436db498c1f3c78618938af6970f188e4c35e8064583d7e8fdf2f12c217d",
+      "vendor/laravel/framework/src/Illuminate/Routing/RoutingServiceProvider.php": "4727903abba49c9840ba9d7eec3936afc935f353fa9f33a46f7cc1620e00ff47"
+    },
+    "members": 193,
+    "dynamic": 24
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "/dev/null",
+      "scripts/hybrid/source-di.php"
+    ],
+    "exit": 1,
+    "expected_exit": "0 or 1 (normal file difference), no whitespace diagnostics"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "/dev/null",
+      "scripts/hybrid/source-di.py"
+    ],
+    "exit": 1,
+    "expected_exit": "0 or 1 (normal file difference), no whitespace diagnostics"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "/dev/null",
+      "scripts/hybrid/test-source-di.py"
+    ],
+    "exit": 1,
+    "expected_exit": "0 or 1 (normal file difference), no whitespace diagnostics"
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "/dev/null",
+      "scripts/hybrid/source-scan.php"
+    ],
+    "exit": 1,
+    "expected_exit": "0 or 1 (normal file difference), no whitespace diagnostics"
+  }
+]

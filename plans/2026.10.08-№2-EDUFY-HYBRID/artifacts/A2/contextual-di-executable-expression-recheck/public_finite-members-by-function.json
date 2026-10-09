@@ -1,0 +1,98 @@
+{
+  "coalesced": [
+    {
+      "call_span": [
+        241,
+        281
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\coalesced",
+      "member": "READY",
+      "path": "entry.php",
+      "sha256": "cf815c86a3443463e024191f0610cbb936791e5005b3cf888a4f9418b7fb73a5",
+      "site_ids": [
+        "d775cd662c469cfec5fad069a725e3f5c24e3f45081e25d1ff324332424a2031"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    },
+    {
+      "call_span": [
+        286,
+        306
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\coalesced",
+      "member": "Ready",
+      "path": "entry.php",
+      "sha256": "cf815c86a3443463e024191f0610cbb936791e5005b3cf888a4f9418b7fb73a5",
+      "site_ids": [
+        "b52890bf4e319f4741451029be3ba4d08cdef40e8d6fc41e40d87061d45af86f"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    },
+    {
+      "call_span": [
+        203,
+        238
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\coalesced",
+      "member": "rEaDy",
+      "path": "entry.php",
+      "sha256": "cf815c86a3443463e024191f0610cbb936791e5005b3cf888a4f9418b7fb73a5",
+      "site_ids": [
+        "9cf1ec53bf2fe98486ff8a0d5d94fa63a67af8b5778a636fd0621714836f3a7c"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    }
+  ],
+  "named": [
+    {
+      "call_span": [
+        478,
+        509
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\named",
+      "member": "Ready",
+      "path": "entry.php",
+      "sha256": "cf815c86a3443463e024191f0610cbb936791e5005b3cf888a4f9418b7fb73a5",
+      "site_ids": [
+        "f9c20989bd3452be1d30c61bc0616124894225891317bcef21b66340faacf3e2"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    }
+  ],
+  "shorthand": [
+    {
+      "call_span": [
+        344,
+        375
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\shorthand",
+      "member": "Ready",
+      "path": "entry.php",
+      "sha256": "cf815c86a3443463e024191f0610cbb936791e5005b3cf888a4f9418b7fb73a5",
+      "site_ids": [
+        "bdfeb0c2bd13962fdbf6421cb523bf7b50f31e1b549500b7f1a7f6687d33928e"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    },
+    {
+      "call_span": [
+        379,
+        414
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\shorthand",
+      "member": "Ready",
+      "path": "entry.php",
+      "sha256": "cf815c86a3443463e024191f0610cbb936791e5005b3cf888a4f9418b7fb73a5",
+      "site_ids": [
+        "43284022faaf4ba680facb1a6c161308d0b97fc5b807c773531dcbbb958a7545"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    }
+  ]
+}

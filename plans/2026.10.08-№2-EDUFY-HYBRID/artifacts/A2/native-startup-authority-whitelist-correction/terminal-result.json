@@ -1,0 +1,48 @@
+{
+  "commands_exit_codes": [
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0
+  ],
+  "commands_total": 9,
+  "expected_rejection_exits": [
+    2,
+    2,
+    2
+  ],
+  "extra_paths_denied_by_both_apis": 11,
+  "helper_sha256": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+  "independent_recheck_required": true,
+  "inventory_sha256": "1b48dc05b278a4a946283d60549d37e98eb96577d55bd25394943449e8ef2885",
+  "moby_matcher_case_count": 37,
+  "moby_revision": "347bb8d8d557f90d1b75cd8bca3c0177f380a979",
+  "native_build_lease": "HELD",
+  "own_scratch_removed": "storage/hybrid/native-authority-whitelist-correction-31e7c4",
+  "preparer_sha256": "284583db32a2fc696f77ece53f71f04b0e26428994918a8486b906aa7ab2fcde",
+  "readback_sha256": "9e7a1299db5535fa59598cf0b19d60513bf5f1f761fce15824e45bd807fdfbf7",
+  "recipe_sha256": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+  "report": "execution/A2-native-startup-authority-whitelist-correction.md",
+  "report_sha256": "2ad2466c868cd72c84a0ae04fa7536224568262389b261a726c32aaeb021aef1",
+  "required_directories_admitted_by_both_apis": 2,
+  "required_files_admitted_by_both_apis": 24,
+  "safety": {
+    "commits": 0,
+    "database_calls": 0,
+    "docker_calls": 0,
+    "native_builds": 0,
+    "network_calls": 0,
+    "owner_operations": 0,
+    "prior_evidence_mutated": false,
+    "product_php_executions": 0,
+    "production_edits": false,
+    "pushes": 0
+  },
+  "schema_version": 1,
+  "status": "WHITELIST_CORRECTION_COMPLETE_FRESH_INDEPENDENT_RECHECK_REQUIRED"
+}

@@ -61,7 +61,7 @@ class ProjectionTests(unittest.TestCase):
 class TypedPipelineTests(unittest.TestCase):
     php = 'php'
 
-    def test_actual_artifact_pipeline_closes_internal_vendor_and_generated_sites(self):
+    def test_synthetic_artifact_cannot_claim_canonical_runtime(self):
         with tempfile.TemporaryDirectory(prefix='typed-pipeline-', dir=SCRATCH_ROOT) as directory:
             root = Path(directory)
             sources = {'valid.php': '<?php true; ("strlen")("value");\n',
@@ -111,8 +111,10 @@ class TypedPipelineTests(unittest.TestCase):
                        'config_sha256': a.digest(a.canonical({})), 'source_sha256': a.digest(a.canonical(source_files))}
             a.write_json(root / 'artifact.json', receipt)
             # Actual Composer inspection, actual scanner/internal collector and actual verify.
-            result = a.verify(root, shutil.which('composer'), self.php)
-            self.assertEqual(result['status'], 'materialized_source_verified')
+            # Explicit synthetic runtime: neither a forged accepted flag nor
+            # perfectly self-consistent hashes can invent canonical DI authority.
+            with self.assertRaisesRegex(ValueError, 'DI canonical runtime/role required'):
+                a.verify(root, shutil.which('composer'), self.php)
             original = (root / 'valid.php').read_bytes()
             (root / 'valid.php').write_bytes(original + b' false;\n')
             with self.assertRaisesRegex(ValueError, 'Artifact file inventory mismatch'):
@@ -123,7 +125,7 @@ class TypedPipelineTests(unittest.TestCase):
             a.write_json(root / 'runtime/source.json', spec)
             receipt['files']['runtime/source.json'] = a.digest((root / 'runtime/source.json').read_bytes())
             a.write_json(root / 'artifact.json', receipt)
-            with self.assertRaisesRegex(ValueError, 'Exact classified edge inventory'):
+            with self.assertRaisesRegex(ValueError, 'DI canonical runtime/role required'):
                 a.verify(root, shutil.which('composer'), self.php)
 
 
@@ -273,7 +275,7 @@ class FrameworkTests(unittest.TestCase):
         a.write_json(root / 'runtime/composition.json', self.composition)
         a.write_json(root / 'runtime/packages.json', {'schema_version': 1, 'packages': self.packages})
         a.write_json(root / 'runtime/contracts.json', {'schema_version': 1, 'contracts': []})
-        empty = {'scanner': self.coverage['scanner'], 'php_files': {}, 'sites': {}, 'classifications': {}}
+        empty = {'scanner': self.coverage['scanner'], 'php_files': {}, 'sites': {}, 'classifications': {}, 'di': self.coverage['di']}
         a.write_json(root / 'runtime/source-coverage.json', empty)
         spec['source_edges_coverage'] = {'path': 'runtime/source-coverage.json', 'sha256': a.digest((root / 'runtime/source-coverage.json').read_bytes())}
         a.write_json(root / 'runtime/source.json', spec)

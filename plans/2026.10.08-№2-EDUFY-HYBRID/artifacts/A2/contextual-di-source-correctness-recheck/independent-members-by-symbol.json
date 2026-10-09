@@ -1,0 +1,185 @@
+{
+  "Peer\\instanceEscape": [
+    {
+      "call_span": [
+        757,
+        789
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Peer\\instanceEscape",
+      "member": "InstanceOnly",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "37e96cedb6ad3a86dba77f3461fe1286add309b8e4149ff49da4a28b13efe80b"
+      ],
+      "static_class": "Peer\\Subject"
+    }
+  ],
+  "Peer\\instanceCase": [
+    {
+      "call_span": [
+        1272,
+        1291
+      ],
+      "dispatch": "instance_di",
+      "enclosing_symbol": "Peer\\instanceCase",
+      "member": "MaKe",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "258d258915766f50b1544e76423d97b46d228ed3c4c9718d9762fc601f3dd0d4"
+      ],
+      "static_class": null
+    },
+    {
+      "call_span": [
+        1293,
+        1333
+      ],
+      "dispatch": "instance_di",
+      "enclosing_symbol": "Peer\\instanceCase",
+      "member": "SiNgLeToN",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "669f52072702157e3a4cc8a2b3cb6b26942e99d146b1aae0d50420cf115fa46c",
+        "b3e5d822cd2f4fb13c99109a39b868fab2e74568afdff5e9fd13cd4b31efbffb"
+      ],
+      "static_class": null
+    }
+  ],
+  "Peer\\variableCall": [
+    {
+      "call_span": [
+        959,
+        976
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Peer\\variableCall",
+      "member": null,
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "926056af9bdde1c3150cb2467f7fb4b6650a29f97bc154813acc0415d0a1e4d0",
+        "ae13692635c188031cc67c37fa09f6c39e7e97e02117ee4b22dcadf8835d2e80"
+      ],
+      "static_class": null
+    }
+  ],
+  "Peer\\namedPrivate": [
+    {
+      "call_span": [
+        593,
+        619
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Peer\\namedPrivate",
+      "member": "Hidden",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "f835449f2b16f04badfc6f0423ed47fa4388243a2dc585b99cc4d5bfd917dca6"
+      ],
+      "static_class": "Peer\\Subject"
+    }
+  ],
+  "Peer\\publicFirst": [
+    {
+      "call_span": [
+        886,
+        907
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Peer\\publicFirst",
+      "member": "ALLOWED",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "1c3b3ea1bc0828655133356d138824c02c4d125071d69a87cc7b469f296f2af2"
+      ],
+      "static_class": "Peer\\Subject"
+    }
+  ],
+  "Peer\\unknownArray": [
+    {
+      "call_span": [
+        1028,
+        1061
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Peer\\unknownArray",
+      "member": null,
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "5d37f00b8f1fd536a8dd74da36ef6797b185839e05e18b397d81858274eeabfc"
+      ],
+      "static_class": null
+    },
+    {
+      "call_span": [
+        1043,
+        1060
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Peer\\unknownArray",
+      "member": null,
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [],
+      "static_class": null
+    }
+  ],
+  "Peer\\publicString": [
+    {
+      "call_span": [
+        826,
+        850
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Peer\\publicString",
+      "member": "ALLOWED",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "111105cd5bef3bee8dd3a4657d31199cc2c67335e2b09d751dd4388771299809"
+      ],
+      "static_class": "Peer\\Subject"
+    }
+  ],
+  "Peer\\namedGood": [
+    {
+      "call_span": [
+        483,
+        510
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "Peer\\namedGood",
+      "member": "aLLoWeD",
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "f1cde85b227a6843f676acdb4b85179d1c298f0ba376f9390a4d4b3d258f07e2"
+      ],
+      "static_class": "Peer\\Subject"
+    }
+  ],
+  "Peer\\namedUnknown": [
+    {
+      "call_span": [
+        657,
+        718
+      ],
+      "dispatch": "dynamic_static",
+      "enclosing_symbol": "Peer\\namedUnknown",
+      "member": null,
+      "path": "entry.php",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "96e028f9c2e202a7adc6ef33d3db00856ec5a7b8a62a1588848991b5fcf47cfc"
+      ],
+      "static_class": null
+    }
+  ]
+}

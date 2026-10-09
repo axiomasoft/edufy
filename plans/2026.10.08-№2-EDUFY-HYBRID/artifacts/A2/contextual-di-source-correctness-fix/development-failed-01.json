@@ -1,0 +1,6 @@
+{
+  "command": "python3 - <<'PY' (pre-driver current-stage diagnosis through c._analysis, c._canonical_selection and private DI context)",
+  "exit": 1,
+  "error": "composition.CompositionError: DI structural input failed: DI recipe AST abstract differs: di.base.recipe.03",
+  "cause": "Broad temporary text replacement accidentally applied callableUse predicate to literal value() helper. Restored literal value semantics before focused/final checks. Tool-call transcript retains exact inline command; no failed acceptance was claimed."
+}

@@ -1,0 +1,1 @@
+<?php namespace ExpressionFixture; class Subject { public static function Allowed() {} private static function Hidden() {} } function run($condition,$callback) { return ($condition ? ([Subject::class,'Allowed'] ?? $callback) : [Subject::class,'Allowed'])(); }

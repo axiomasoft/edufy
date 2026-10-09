@@ -1,0 +1,38 @@
+{
+  "implicit": [
+    {
+      "call_span": [
+        264,
+        296
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\implicit",
+      "member": "Secret",
+      "path": "entry.php",
+      "sha256": "20a88ae5ae509ce0022d4f4cc5573d7f4410d4ce0d81d099104ee08cd5027a39",
+      "site_ids": [
+        "4654915b4838232668484d888cb72d9eee86fecf710ac47a4dabe853c1ceaecd",
+        "911eeaabc84bcab9aad348ef3fb9c34a31c9711ab8dee616987aa6290729e7f7"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    }
+  ],
+  "numbered": [
+    {
+      "call_span": [
+        188,
+        227
+      ],
+      "dispatch": "static_callable",
+      "enclosing_symbol": "IndependentExpression\\numbered",
+      "member": "Secret",
+      "path": "entry.php",
+      "sha256": "20a88ae5ae509ce0022d4f4cc5573d7f4410d4ce0d81d099104ee08cd5027a39",
+      "site_ids": [
+        "9bc8745e5ee111410cc743c2e4457269410268a8d49614440b370c5fab2a5393",
+        "be9244df89ecba3cc1e491a250a6cbd17775dd92c6c701758bbae93537a4ae7d"
+      ],
+      "static_class": "IndependentExpression\\Endpoint"
+    }
+  ]
+}

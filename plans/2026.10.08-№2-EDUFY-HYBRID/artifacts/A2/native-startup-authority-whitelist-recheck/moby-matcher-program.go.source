@@ -1,0 +1,33 @@
+package main
+import (
+ "encoding/json"
+ "fmt"
+ "os"
+ "path/filepath"
+ "strings"
+ pm "github.com/moby/patternmatcher"
+)
+type Case struct { Path string `json:"path"`; Class string `json:"class"` }
+type Result struct { Path string `json:"path"`; Class string `json:"class"`; Direct bool `json:"MatchesOrParentMatches_ignored"`; Parents bool `json:"MatchesUsingParentResults_ignored"` }
+func main() {
+ raw, err := os.ReadFile(os.Args[1]); if err != nil { panic(err) }
+ var cases []Case; if err = json.Unmarshal(raw, &cases); err != nil { panic(err) }
+ rules, err := os.ReadFile(os.Args[2]); if err != nil { panic(err) }
+ results := []Result{}
+ for _, c := range cases {
+  direct, err := pm.New(strings.Split(string(rules), "\n")); if err != nil { panic(err) }
+  parents, err := pm.New(strings.Split(string(rules), "\n")); if err != nil { panic(err) }
+  a, err := direct.MatchesOrParentMatches(c.Path); if err != nil { panic(err) }
+  info := pm.MatchInfo{}
+  components := strings.Split(filepath.ToSlash(filepath.Dir(c.Path)), "/")
+  for i := range components {
+   parent := strings.Join(components[:i+1], "/"); if parent == "." { continue }
+   _, next, err := parents.MatchesUsingParentResults(parent, info); if err != nil { panic(err) }; info = next
+  }
+  b, _, err := parents.MatchesUsingParentResults(c.Path, info); if err != nil { panic(err) }
+  expected := c.Class == "extra"
+  if a != expected || b != expected { panic("whitelist defect: " + c.Path) }
+  results = append(results, Result{c.Path,c.Class,a,b})
+ }
+ encoded, err := json.MarshalIndent(results, "", "  "); if err != nil { panic(err) }; fmt.Println(string(encoded))
+}

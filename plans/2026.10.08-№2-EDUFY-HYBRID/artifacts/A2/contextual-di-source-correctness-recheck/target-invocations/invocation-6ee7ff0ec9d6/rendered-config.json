@@ -1,0 +1,64 @@
+{
+  "name": "edufy_hybrid_a2_invocation_6ee7ff0ec9d6",
+  "services": {
+    "tooling": {
+      "command": [
+        "-r",
+        "echo json_encode(['php'=\u003ePHP_VERSION,'sapi'=\u003ePHP_SAPI,'product_loaded'=\u003eclass_exists('App\\\\Runtime\\\\RuntimeApplication',false)],JSON_THROW_ON_ERROR);"
+      ],
+      "entrypoint": [
+        "php"
+      ],
+      "environment": {
+        "APP_ENV": "testing",
+        "COMPOSER_CACHE_DIR": "/app/storage/hybrid/a2-tooling/composer-cache",
+        "COMPOSER_DISABLE_NETWORK": "1",
+        "COMPOSER_HOME": "/app/storage/hybrid/a2-tooling/composer-home"
+      },
+      "healthcheck": {
+        "disable": true
+      },
+      "image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+      "labels": {
+        "net.edufy.purpose": "hybrid-a2-tooling"
+      },
+      "network_mode": "none",
+      "pull_policy": "never",
+      "read_only": true,
+      "tmpfs": [
+        "/tmp:mode=1777"
+      ],
+      "user": "1000:1000",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy",
+          "target": "/app",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6ee7ff0ec9d6",
+          "target": "/app/storage/hybrid/a2-tooling",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6ee7ff0ec9d6/composer-home",
+          "target": "/app/storage/hybrid/a2-tooling/composer-home",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/a2-tooling/invocation-6ee7ff0ec9d6/composer-cache",
+          "target": "/app/storage/hybrid/a2-tooling/composer-cache",
+          "type": "bind"
+        },
+        {
+          "source": "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-peer-20261009-bd17/version",
+          "target": "/app/storage/hybrid/contextual-di-source-correctness-peer-20261009-bd17/version",
+          "type": "bind"
+        }
+      ],
+      "working_dir": "/app"
+    }
+  }
+}

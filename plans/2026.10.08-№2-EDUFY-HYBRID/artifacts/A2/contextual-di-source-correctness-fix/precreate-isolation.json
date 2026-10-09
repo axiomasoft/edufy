@@ -1,0 +1,11 @@
+{
+  "pinned_image": "sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad",
+  "root_readonly": "/home/vostrikov/projects/edufy",
+  "network": "none",
+  "ports": [],
+  "no_DB": true,
+  "no_product_autoload": true,
+  "only_owned_writable_outputs": "storage/hybrid/contextual-di-source-correctness-fix-20261009/** scan/internals/version output and exact invocation cache/tmpfs",
+  "prestart_actual_inspection": "authenticated artifacts.target_php _target_container before docker start",
+  "helper_sha256": "50326f83ef74cd1b6ca814bd1eb898da2a99ebe0610505152ece9969b9d52431"
+}

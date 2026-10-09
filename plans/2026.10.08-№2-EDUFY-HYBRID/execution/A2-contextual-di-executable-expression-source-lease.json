@@ -1,0 +1,33 @@
+{
+  "status": "GRANTED_EXACT_EXECUTABLE_EXPRESSION_CORRECTNESS_REPAIR",
+  "owner": "cheap_source_expression_repair",
+  "paths": {
+    "scripts/hybrid/source-di.php": "d2843b02e8689dfc9deb344cfd2065dda82a66622e1b167f727efbcd2b3b6f6d",
+    "scripts/hybrid/test-source-di.py": "0d93a98d16aea4dee1beb25c4384b86dd2279dd527e1d71e64d6f90b37783771"
+  },
+  "review_report_sha256": "1be835b14e2533297c8d071c2359790739164bfefcc1e1c10f536aa33b11397c",
+  "review_terminal_sha256": "869c9b28a1c58aac6e5a9f708a9c9f57e7553108d1824001f554ca6c4f6199b8",
+  "report": "execution/A2-contextual-di-executable-expression-fix.md",
+  "artifacts": "artifacts/A2/contextual-di-executable-expression-fix/**",
+  "requirements": [
+    "Snapshot current exact2 source bytes/hash before changing; all original author/reviewer evidence immutable.",
+    "Total AST classification for invoked expression targets: each non-Name FuncCall target must have proved finite literal callable inventory or explicit unresolved execution row/denial; ordinary-data rules never silently omit an executable target. Preserve literal source spans and existing closed schemas.",
+    "Handle PHP valid callable arrays by logical0/1 indices, including explicit numbered keys/reordered keys; coalesce/ternary/value wrappers either propagate finite executable-use evidence or conservatively deny unresolved invocation. No fixture-specific exception or namespace/string allowlist.",
+    "Preserve real ordinary comparisons/foreach/alias/::class data positives, supported public static array/string/firstclass and named callbacks, raw case guard/controlled bridges/recipes/current runtime pins and source-symbols v1.",
+    "Actual privately minted fresh mandatory DI consumer denies both independently reproduced private numbered and wrapped forms; include few adjacent mixed wrappers/unknown targets and valid public static controls. Real technical-stage genuine unsupported mechanisms stay RED with exact diagnostic changes, not acceptance.",
+    "Focused pinnedPHP8.5.8/noautoload/noDB/networknone/noports readonly project/fixture/request/rootfs, owned output/cache only. Batch independent cases sensibly; do not replay author154 or peer29 full suites. Preserve all failures and exact owned cleanup."
+  ],
+  "protected_unchanged": {
+    "scripts/hybrid/source-di.py": "2c5f01f063440614f52c1518f599fb2bab3771c55abf2c717f670a26a8945461",
+    "scripts/hybrid/source-scan.php": "42e9c5681673ba47b8d83bb2c4ba43d828983c34d821f7b7a82eab21214e10b4"
+  },
+  "forbidden": [
+    "all other production/runtime/owner/recipe/helper/schema paths",
+    "original source-symbols v1",
+    "aggregate status/pins/manifests",
+    "native/product/DB/source-availability implementation",
+    "commit/push"
+  ],
+  "independent_recheck_required": true,
+  "whole_source_A2_accepted": false
+}

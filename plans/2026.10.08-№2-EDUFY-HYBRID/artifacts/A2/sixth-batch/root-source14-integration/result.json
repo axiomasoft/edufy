@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "composition38",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/hybrid/test-composition.py"
+      ],
+      "exit": 0,
+      "seconds": 10.728,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "b942df62e56d012d7dba4798665587aa444c8c8e2a73fe9005f48c707395953b"
+    },
+    {
+      "name": "coverage13",
+      "argv": [
+        "python3",
+        "-B",
+        "scripts/hybrid/test-source-coverage.py",
+        "--scratch-root",
+        "storage/hybrid/root-source14-integration-20261009-f41b"
+      ],
+      "exit": 0,
+      "seconds": 1.361,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "24062409e7bc83bd731a7e15bda7616d05e065180512322ffd7e7523287328d2"
+    }
+  ],
+  "source_inputs14_unchanged": true,
+  "own_scratch_retained_empty": "storage/hybrid/root-source14-integration-20261009-f41b",
+  "scope": "host pure AST/compiler regression only; not target PHP/native/owner/source release/A2 acceptance"
+}

@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import importlib.util
 
 ROOT = Path(__file__).resolve().parents[2]
 ROLES = {'http', 'worker', 'scheduler', 'console', 'realtime'}
@@ -23,11 +24,13 @@ FIELDS = {
     'morph': {'class'}, 'fsm': {'model', 'definition'}, 'lifecycle': {'model', 'callbacks'},
     'settings': {'callbacks'}, 'attachment': {'callbacks'}, 'migration': {'path'},
     'package': {'name'}, 'alias': {'class'},
+    'di_context': {'parameter', 'selector', 'lifetime', 'factory', 'target_source', 'registration_source'},
 }
 REQUIRED = {'provider': {'registration_mode'}, 'config': {'path'}, 'route': {'action', 'uri', 'methods'},
     'middleware': {'class'}, 'command': {'class'}, 'job': {'class'}, 'handler': {'event', 'provider'},
     'policy': {'model', 'class'}, 'ability': {'class', 'method', 'provider'}, 'morph': {'class'}, 'fsm': {'model'}, 'migration': {'path'},
-    'package': {'name'}, 'alias': {'class'}, 'binding': {'abstract'}, 'settings': {'callbacks', 'provider'}, 'attachment': {'callbacks', 'provider'}}
+    'package': {'name'}, 'alias': {'class'},
+    'binding': {'abstract'}, 'settings': {'callbacks', 'provider'}, 'attachment': {'callbacks', 'provider'}, 'di_context': {'provider', 'parameter', 'selector', 'lifetime', 'factory', 'target_source', 'registration_source'}}
 DISPOSITIONS = {'active', 'pending_capability', 'declaration_only', 'replaced'}
 ACTIVE = {'active', 'pending_capability'}
 _AST_METADATA = {}
@@ -38,7 +41,7 @@ def ast_metadata(root, path):
     data = local(root, path).read_bytes()
     key = (str(root), path, digest(data))
     if key not in _AST_METADATA:
-        scanner = root / 'scripts/hybrid/source-scan.php'
+        scanner = ROOT / 'scripts/hybrid/source-scan.php'
         request = {'root': str(root), 'paths': [path], 'mode': 'declarations'}
         result = subprocess.run(['php', str(scanner)], input=canonical(request), capture_output=True)
         require(result.returncode == 0, 'Offline AST metadata failed: ' + result.stderr.decode(errors='replace'))
@@ -283,7 +286,7 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
             require(record['capability'] in capabilities, 'Unknown capability: ' + record['capability'])
         if record['disposition'] == 'pending_capability':
             require(bool(record['capability']), 'Pending operation requires capability')
-            require(kind in {'route', 'command', 'job', 'handler', 'schedule', 'fsm', 'binding'}, 'Pending declaration cannot hide provider/config loading')
+            require(kind in {'route', 'command', 'job', 'handler', 'schedule', 'fsm', 'binding', 'di_context'}, 'Pending declaration cannot hide provider/config loading')
             if kind == 'binding':
                 require({'abstract', 'concrete', 'lifetime', 'provider'} <= set(record), 'Pending binding needs exact factory/provider/lifetime')
                 require(record['lifetime'] in {'bind', 'singleton', 'scoped'}, 'Invalid pending binding lifetime')
@@ -303,7 +306,7 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
             require(path.startswith(('vendor/', 'app/Runtime/', 'bootstrap/', 'config/', 'routes/', 'packages/kernel/')), 'Invalid shared technical source: ' + path)
         else:
             require(owner_match is not None or package is not None, 'Owner fragment needs local owner/package source: ' + path)
-        for key in FIELDS[kind] - {'callbacks', 'methods', 'middleware', 'deferred', 'when'}:
+        for key in FIELDS[kind] - {'callbacks', 'methods', 'middleware', 'deferred', 'when', 'factory', 'target_source', 'registration_source'}:
             if key in record:
                 require(isinstance(record[key], str), record['id'] + ': string field required: ' + key)
         for key in {'methods', 'middleware', 'when', 'deferred'} & set(record): strings(record[key], key)
@@ -344,6 +347,10 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
                     source(root, callback, record['id'] + ' callback')
                     require(callback['line'] <= len(local(root, callback['path']).read_text().splitlines()), 'Callback line outside source')
                     require(callback['path'] == path, 'Callback must stay in registering owner source')
+        if kind == 'di_context':
+            require(not shared, 'di_context requires exact owning runtime')
+            try: di_api().validate_context_record(root, record)
+            except ValueError as error: raise CompositionError(str(error)) from error
         class_fields = {'class', 'model', 'provider', 'concrete', 'action', 'event'} & set(record)
         if kind == 'handler':
             require(('class' in record) != ('callbacks' in record), 'Handler needs real class or closure listener, never both')
@@ -354,7 +361,8 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
                 require(record['event'] in ast_metadata(root, path)['symbolic_events'].get(path, []),
                         'Symbolic event needs exact AST Event::listen literal registration witness')
                 class_fields.discard('event')
-        if kind == 'provider': class_fields.add('target')
+        if kind in {'provider', 'di_context'}: class_fields.add('target')
+        if kind == 'di_context': class_fields.discard('provider')
         if 'abstract' in record and '\\' in record['abstract']: class_fields.add('abstract')
         require(all(isinstance(record[key], str) and record[key] for key in class_fields), 'Class fields must be nonempty strings')
         class_values = [record[key].split('@')[0] for key in class_fields]
@@ -382,7 +390,39 @@ def validate_fragment(root, fragment, profile, packages, known_modules, capabili
             callable_method(root, record['class'], record.get('method', 'handle'), resolve_class)
 
 
-def compile_documents(root=ROOT, strict=True):
+def di_api():
+    if 'edufy_source_di' not in sys.modules:
+        spec = importlib.util.spec_from_file_location('edufy_source_di', ROOT / 'scripts/hybrid/source-di.py')
+        module = importlib.util.module_from_spec(spec)
+        sys.modules['edufy_source_di'] = module
+        spec.loader.exec_module(module)
+    return sys.modules['edufy_source_di']
+
+
+_DI_INPUT_CACHE = {}
+
+def _di_inputs(root, profiles, records=None):
+    api = di_api()
+    recipe_file = root / api.RECIPE_PATH
+    recipes = read(recipe_file)
+    technical_paths = sorted({row['source']['path'] for row in recipes['recipes']} |
+                             set(api._GUARD_SOURCE_HASHES))
+    for record in (records or {}).values():
+        if record['kind'] == 'di_context':
+            technical_paths.extend([record['target_source']['path'], record['factory']['source']['path'], record['registration_source']['path']])
+    technical_paths = sorted(set(technical_paths))
+    key = digest(canonical({'files': {path: digest(local(root, path).read_bytes()) for path in technical_paths},
+                           'scanner': digest((ROOT / 'scripts/hybrid/source-scan.php').read_bytes()),
+                           'leaf': digest((ROOT / 'scripts/hybrid/source-di.php').read_bytes()), 'recipes': recipes}))
+    if key not in _DI_INPUT_CACHE:
+        analysis = api.scan_inputs(root, technical_paths)
+        api.validate_recipes(recipes, analysis)
+        require(len(recipes['recipes']) == 18, 'Exact18 actual technical DI recipes required')
+        _DI_INPUT_CACHE[key] = analysis
+    return recipes, _DI_INPUT_CACHE[key], digest(recipe_file.read_bytes())
+
+
+def compile_structure_inputs(root=ROOT, strict=True, *, di_subject=None):
     manifests = root / 'architecture/manifests'
     profiles = read(manifests / 'profiles.json')['profiles']
     module_doc = read(manifests / 'modules.json')['modules']
@@ -468,7 +508,7 @@ def compile_documents(root=ROOT, strict=True):
             seen = set()
             for record in [records[key] for key in selected]:
                 key = (record['kind'], record['target'])
-                require(key not in seen or record['kind'] in {'config', 'migration', 'package', 'binding'}, 'Ambiguous target in owner composition: ' + str(key))
+                require(key not in seen or record['kind'] in {'config', 'migration', 'package', 'binding', 'di_context'}, 'Ambiguous target in owner composition: ' + str(key))
                 seen.add(key)
             processes[role] = process
         models = set()
@@ -485,6 +525,31 @@ def compile_documents(root=ROOT, strict=True):
                     require(namespace and declaration and namespace[1] + '\\' + declaration[1] == class_name, 'Model FQN differs from actual source: ' + path)
                     models.add(class_name)
         compiled_profiles[runtime] = {'modules': profile['modules'], 'models': sorted(models), 'processes': processes}
+    try:
+        recipes, di_analysis, recipe_hash = _di_inputs(root, compiled_profiles, records)
+        for runtime, profile in compiled_profiles.items():
+            subject_analysis = di_analysis
+            if di_subject is not None and di_subject[2] == runtime:
+                subject_root, subject_analysis, _ = di_subject
+                di_api().validate_audit(subject_analysis)
+                require(all(digest(local(subject_root, path).read_bytes()) == hash_value for path, hash_value in subject_analysis['di']['files'].items()), 'DI staged structural source bytes differ')
+                di_api().validate_recipes(recipes, subject_analysis)
+            for role, process in profile['processes'].items():
+                selected = {'runtime': runtime, 'role': role, 'process': process,
+                            'records': {key: records[key] for key in process['records']}}
+                policy = di_api().derive_role_policy(subject_analysis, selected, recipes)
+                process['di_admission'] = {'schema_version': 1,
+                    'audit': {'path': 'runtime/di-admission.json', 'sha256': digest(di_api().audit_bytes(subject_analysis['di']))},
+                    'policy_sha256': digest(canonical(policy)), 'recipes_sha256': recipe_hash}
+                pairs = set()
+                for row in selected['records'].values():
+                    if row['kind'] == 'di_context':
+                        pair = (row['target'], row['parameter'])
+                        require(pair not in pairs, 'Duplicate di_context target/parameter for runtime/role')
+                        pairs.add(pair)
+                        di_api().validate_context_record(root, row, selected, subject_analysis)
+    except (ValueError, KeyError, TypeError) as error:
+        raise CompositionError('DI structural input failed: ' + str(error)) from error
     a1 = read(manifests / 'registrations.json')['registrations']
     inventory = {item['id']: item for item in a1}
     attributed = {}
@@ -507,16 +572,22 @@ def compile_documents(root=ROOT, strict=True):
         'status': 'structure_only_pending_runtime_and_source_closure', 'profiles': compiled_profiles, 'records': records,
         'capabilities': capabilities, 'source_edges': edges, 'source_edges_status': edge_statuses,
         'source_edges_coverage': edge_coverage}
-    if any(status == 'accepted' for status in edge_statuses.values()):
-        from artifacts import source_coverage_api
-        try:
-            source_coverage_api().verify_accepted_bundle(root, edge_coverage, edge_statuses, output)
-        except (ValueError, OSError, KeyError) as error:
-            raise CompositionError('Accepted staged source gate failed: ' + str(error)) from error
     return {'composition': output, 'activation': {'schema_version': 1, 'authority': 'historical_registration_to_current_target', 'registrations': activation},
         'capabilities': {'schema_version': 1, 'capabilities': capabilities}}, {'profiles': len(profiles), 'modules': len(modules),
         'process_pairs': sum(len(p['processes']) for p in compiled_profiles.values()), 'records': len(records), 'a1_total': len(inventory),
         'a1_attributed': len(attributed), 'a1_pending': len(pending), 'source_closure': 'accepted' if all(s == 'accepted' for s in edge_statuses.values()) else 'pending', 'runtime_trace': 'not_run'}
+
+
+def compile_documents(root=ROOT, strict=True):
+    documents, report = compile_structure_inputs(root, strict)
+    output = documents['composition']
+    if any(status == 'accepted' for status in output['source_edges_status'].values()):
+        from artifacts import source_coverage_api
+        try:
+            source_coverage_api().verify_accepted_bundle(root, output['source_edges_coverage'], output['source_edges_status'], output)
+        except (ValueError, OSError, KeyError) as error:
+            raise CompositionError('Accepted staged source gate failed: ' + str(error)) from error
+    return documents, report
 
 
 def main():

@@ -3,7 +3,7 @@
   "updated_at": "2026-10-09",
   "status": "active",
   "phase": "A",
-  "step": "A2_runtime_integrated_source_and_native_detail_repairs",
+  "step": "A2_bounded_source14_integration_native_controls_repair_availability26_detail",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -172,7 +172,44 @@
     "artifacts/A2/native-startup-authority-detail-review/terminal-result.json",
     "artifacts/A2/sixth-batch/root-native-recipe-peer-review-readback.json",
     "execution/A2-native-startup-authority-detail-correction-lease.json",
-    "artifacts/A2/sixth-batch/runtime-source-push-receipt.json"
+    "artifacts/A2/sixth-batch/runtime-source-push-receipt.json",
+    "execution/A2-contextual-di-source-correctness-fix.md",
+    "artifacts/A2/contextual-di-source-correctness-fix/terminal-result.json",
+    "artifacts/A2/contextual-di-source-correctness-fix/evidence-index.json",
+    "artifacts/A2/sixth-batch/root-source-correctness-author-readback.json",
+    "execution/A2-native-startup-authority-detail-correction.md",
+    "artifacts/A2/native-startup-authority-detail-correction/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-detail-correction-author-readback.json",
+    "execution/A2-native-startup-authority-detail-correction-recheck.md",
+    "artifacts/A2/native-startup-authority-detail-correction-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-detail-correction-review-readback.json",
+    "artifacts/A2/sixth-batch/dockerignore-perplexity.json",
+    "execution/A2-native-startup-authority-whitelist-correction-lease.json",
+    "execution/A2-contextual-di-source-correctness-recheck.md",
+    "artifacts/A2/contextual-di-source-correctness-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-source-correctness-review-readback.json",
+    "execution/A2-contextual-di-executable-expression-source-lease.json",
+    "execution/A2-native-startup-authority-whitelist-correction.md",
+    "artifacts/A2/native-startup-authority-whitelist-correction/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-whitelist-author-readback.json",
+    "artifacts/A2/sixth-batch/native-whitelist-author-evidence-index.json",
+    "execution/A2-native-startup-authority-whitelist-recheck.md",
+    "artifacts/A2/native-startup-authority-whitelist-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-whitelist-review-readback.json",
+    "execution/A2-native-sourcefree-build-source-lease.json",
+    "execution/A2-contextual-di-executable-expression-fix.md",
+    "artifacts/A2/contextual-di-executable-expression-fix/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-expression-repair-author-readback.json",
+    "execution/A2-contextual-di-executable-expression-recheck.md",
+    "artifacts/A2/contextual-di-executable-expression-recheck/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-expression-repair-review-readback.json",
+    "artifacts/A2/sixth-batch/root-source14-bounded-integration-readback.json",
+    "execution/A2-native-build-initial-controls-review.md",
+    "artifacts/A2/native-build-initial-controls-review/terminal-result.json",
+    "artifacts/A2/sixth-batch/root-native-initial-controls-review-readback.json",
+    "execution/cheap-models/prompts/00ad-source-expression-availability-detail.md",
+    "execution/cheap-models/prompts/00ae-native-initial-controls-correction.md",
+    "artifacts/A2/sixth-batch/root-source14-integration/result.json"
   ],
   "open_findings": [
     "V1",
@@ -186,7 +223,7 @@
   "a2_detail": "execution/A2-batches-draft.md",
   "a2_detail_review": "execution/A2-detail-review.md",
   "a2_execution": "execution/A2-execution.md",
-  "next_step": "Source exact4path CDS-R1/R2 repair and native new detail-only LA2-D1/D2 repair execute in parallel; fresh independent rechecks before source projection/build leases. Runtime accepted bounded and remote671eb28c confirmed. All15 source/native/112boots/fullA2 pending.",
+  "next_step": "Integrate reviewed bounded source14 mechanism and publish immutable checkpoints; await native exact4 controls correction freeze and source availability26 detail, dispatch separate independent reviews. All15source/nativeauthority/112boots/fullA2 remain pending.",
   "execution_mode": "architectural_checkpoint_and_cheaper_continuation",
   "checkpoint": "execution/A2-cheap-sixth-batch-checkpoint.md",
   "prompt_pack": "execution/cheap-models/README.md",
@@ -222,36 +259,34 @@
   "common_helper_source_lease": "EXACT_APPLIED_REVIEW_AND_POSTCHECKS_PASS_BOUNDED",
   "live_tasks": [
     {
-      "agent": "cheap_source_di_correctness_repair",
-      "scope": "CDS-R1/R2 exact source-di.php/source-di.py/test-source-di.py/source-scan.php repair; schemas unchanged",
-      "lease": "execution/A2-contextual-di-source-correctness-source-lease.json",
-      "prompt": "execution/cheap-models/prompts/00t-contextual-di-source-correctness-fix.md",
-      "report": "execution/A2-contextual-di-source-correctness-fix.md"
+      "agent": "cheap_native_sourcefree_build",
+      "scope": "same-author exact4 initial controls correction; retained acquisition/builder, freeze for peer before compile",
+      "prompt": "execution/cheap-models/prompts/00ae-native-initial-controls-correction.md",
+      "report": "execution/A2-native-build-controls-correction.md"
     },
     {
-      "agent": "cheap_native_recipe_detail_repair",
-      "scope": "LA2-D1/D2 new superseding detail-only copies, original immutable; no native build",
-      "lease": "execution/A2-native-startup-authority-detail-correction-lease.json",
-      "prompt": "execution/cheap-models/prompts/00u-native-authority-detail-correction.md",
-      "report": "execution/A2-native-startup-authority-detail-correction.md"
+      "agent": "cheap_source_availability26_detail",
+      "scope": "finite source-backed26 availability detail only before independent detail review",
+      "prompt": "execution/cheap-models/prompts/00ad-source-expression-availability-detail.md",
+      "report": "execution/A2-source-expression-availability-detail.md"
     }
   ],
   "queued_tasks": [
     {
-      "task": "fresh independent source correctness recheck",
-      "dependency": "exact4path repair terminal"
+      "task": "native controls correction independent recheck",
+      "dependency": "new frozen4 correction checkpoint; native compile forbidden until accepted"
     },
     {
-      "task": "fresh independent native recipe detail recheck",
-      "dependency": "superseding detail-only repair terminal; build lease remains HELD"
+      "task": "source availability26 independent detail review",
+      "dependency": "source-backed detail/proposed contracts/leases/negative controls"
     },
     {
-      "task": "root common build-projection integration",
-      "dependency": "accepted source and runtime implementations/current witnesses"
+      "task": "native actual offline compile/export/repeat then final independent implementation review",
+      "dependency": "accepted complete signed acquisition/lock/payload/OCI/base/keyring controls"
     },
     {
-      "task": "sourcefree native build and independent implementation review",
-      "dependency": "native corrected detail independently accepted plus exact separate build lease"
+      "task": "root source/projection/native authority join",
+      "dependency": "accepted availability/source/native actual subjects; no acceptance flags"
     }
   ],
   "contextual_di_detail_review": "execution/A2-contextual-di-admission-detail-review.md",
@@ -259,17 +294,29 @@
   "build_subject_finding_status": "BS-R1_closed_for_exact_applied_helper_only",
   "native_hook_finding_status": "PL-H1_roles_and_Composer_forgery_controls_closed_bounded; native_authority_pending",
   "contextual_di_correction_status": "INDEPENDENT_DETAIL_PASS_RUNTIME_IMPLEMENTATION_EXACT_LEASE_GRANTED",
-  "last_verified_published_head": "671eb28c1ea9fe5e1cd010c7764fa4933cfc8139",
+  "last_verified_published_head": "a3bbd7350c71a03056a615fb0f7019a39fa909f8",
   "common_helper_commit": "21121a6fb2dccd219423b87c7e2328dfb07e3c55",
   "common_helper_push_verified": true,
   "contextual_di_runtime_lease": "execution/A2-contextual-di-runtime-source-lease.json",
   "contextual_di_source_lease": "execution/A2-contextual-di-source-lease.json",
   "contextual_di_fixed_seam": "execution/A2-contextual-di-implementation-seam.json",
-  "native_authority_detail_status": "PEER_REVIEW_RED_LA2_D1_D2_FRESH_DETAIL_ONLY_REPAIR_LIVE",
+  "native_authority_detail_status": "INDEPENDENT_NATIVE_DETAIL_AND_EXACT_WHITELIST_PASS_ACCEPTED_BUILD_LEASE_GRANTED",
   "contextual_di_existing_url_extender_amendment": "execution/A2-contextual-di-existing-url-extender-amendment.json",
   "contextual_di_runtime_status": "INDEPENDENT_RUNTIME_PASS_INTEGRATED_AND_PUSHED_BOUNDED",
-  "contextual_di_source_status": "PEER_REVIEW_RED_CDS_R1_R2_EXACT_FOUR_PATH_REPAIR_LIVE",
+  "contextual_di_source_status": "INDEPENDENT_BOUNDED_MECHANISM_INTEGRATED_COMMIT_PENDING_GENUINE26_UNAVAILABLE",
   "contextual_di_runtime_commit": "671eb28c1ea9fe5e1cd010c7764fa4933cfc8139",
   "contextual_di_runtime_push_verified": true,
-  "source_repair_additional_dependency": "Authentic technical stage reveals genuine Container callback/late-static unsupported execution after false data rows; preserve failclosed and record exact callsite evidence. Exact4 repair closes CDS-R1/R2 only, not whole source14."
+  "source_repair_additional_dependency": "Authentic technical stage reveals genuine Container callback/late-static unsupported execution after false data rows; preserve failclosed and record exact callsite evidence. Exact4 repair closes CDS-R1/R2 only, not whole source14.",
+  "native_sourcefree_build_lease": "execution/A2-native-sourcefree-build-source-lease.json",
+  "native_sourcefree_build_status": "SIGNED60_ACQUISITION_INITIAL_PEER_RED_NB_IC1_NB_IC2_SAME_AUTHOR_CONTROLS_REPAIR_NO_COMPILE",
+  "retained_author_checkpoint": {
+    "agent": "cheap_native_sourcefree_build",
+    "status": "SAME_AUTHOR_RESUMED_INITIAL_CONTROLS_REPAIR_NO_COMPILE",
+    "report": "execution/A2-native-sourcefree-build-implementation.md",
+    "report_sha256": "f6379aee1acdcb28d61838b5ef47c6ade7cbed762eb36f8432100831e492fe87",
+    "frozen_source": "artifacts/A2/native-sourcefree-build-implementation/frozen-code.json",
+    "helper_sha256": "7bd5bcea6b198f62af79dd41354b27e2b80ec82cd2d05cb397b5f49b1ca6afb3",
+    "resources": "exact owned builder/volume/outputs retained by lease; no native compile",
+    "resume": "sameauthor followup delivered; original224 checkpoint/frozen4 retained, new correction evidence only; no duplicate builder/acquisition"
+  }
 }

@@ -1,0 +1,29 @@
+[
+  {
+    "argv": [
+      "php",
+      "-l",
+      "scripts/hybrid/source-di.php"
+    ],
+    "exit": 0,
+    "stdout": "No syntax errors detected in scripts/hybrid/source-di.php\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "scripts/hybrid/source-di.php",
+      "scripts/hybrid/test-source-di.py"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "check": "Python ast.parse exact final test-source-di.py",
+    "exit": 0
+  }
+]

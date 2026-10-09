@@ -1,0 +1,15 @@
+{
+  "status": "AUTHOR_WHITELIST_HASHES_VERIFIED_RECHECK_REQUIRED",
+  "terminal_sha256": "a16697304ca893b25480a063b2b53aa98b1cb032a691b7328098174ebf46b76e",
+  "report_sha256": "2ad2466c868cd72c84a0ae04fa7536224568262389b261a726c32aaeb021aef1",
+  "preparer_sha256": "284583db32a2fc696f77ece53f71f04b0e26428994918a8486b906aa7ab2fcde",
+  "recipe_sha256": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+  "helper_sha256": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+  "owned_files_hashed": 17,
+  "inventory_digest_semantics": "sha256(json.dumps(inventory_list, sort_keys=True).encode()), distinct from receipt file SHA",
+  "inventory_digest": "1b48dc05b278a4a946283d60549d37e98eb96577d55bd25394943449e8ef2885",
+  "inventory_receipt_file_sha256": "769f27374fb82bd770a1ffe1212fb4bb06f18e0169f899b6019a834889bbb71e",
+  "matcher_cases": 37,
+  "native_build_lease": "HELD",
+  "source_native_A2_accepted": false
+}

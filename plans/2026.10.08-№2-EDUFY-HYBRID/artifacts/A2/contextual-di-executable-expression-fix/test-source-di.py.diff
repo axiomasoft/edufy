@@ -1,0 +1,54 @@
+--- scripts/hybrid/test-source-di.py.before
++++ scripts/hybrid/test-source-di.py
+@@ -20,8 +20,8 @@
+ sys.modules[spec.name] = c
+ spec.loader.exec_module(c)
+ di = c.source_di
+-SCRATCH = ROOT / 'storage/hybrid/contextual-di-source-correctness-fix-tests-20261009'
+-EVIDENCE = ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix'
++SCRATCH = ROOT / 'storage/hybrid/contextual-di-executable-expression-fix-tests-20261009'
++EVIDENCE = ROOT / 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-executable-expression-fix'
+ 
+ 
+ def record_target(command, writable_root, *args, **kwargs):
+@@ -112,6 +112,40 @@
+             fresh, _, native = c._analysis(root, php=self.php, scratch=SCRATCH, _include_native=True)
+             self.assertFalse(fresh['di']['members'])
+             self.assertEqual(di.verify_di_admission(root, fresh, None, {'schema_version': 1, 'recipes': []}, _context=c._mint_context(root, fresh, native, None, None, None))['status'], 'di_source_verified')
++
++    def test_executable_expression_targets_require_finite_public_static_proof(self):
++        prefix = '<?php namespace ExpressionFixture; class Subject { public static function Allowed() {} private static function Hidden() {} } '
++        cases = {
++            'numbered_private': ("function run() { return ([0 => Subject::class, 1 => 'Hidden'])(); }", False, False),
++            'coalesce_private': ("function run() { return ([Subject::class,'Hidden'] ?? [Subject::class,'Allowed'])(); }", False, False),
++            'mixed_unknown': ("function run($condition,$callback) { return ($condition ? ([Subject::class,'Allowed'] ?? $callback) : [Subject::class,'Allowed'])(); }", False, True),
++            'unknown_invocations': ("function run($callback,$object,$key) { $callback(); ($object->callback)(); ($object[$key])(); }", False, True),
++            'public_controls': ("function run($condition) { ([1 => 'aLLoWeD', 0 => Subject::class])(); (['0' => Subject::class, 'Allowed'])(); ([Subject::class,'Allowed'] ?? 'ExpressionFixture\\\\Subject::Allowed')(); ($condition ? Subject::Allowed(...) : [Subject::class,'Allowed'])(); array_filter(array: [], callback: [1 => 'Allowed', 0 => Subject::class]); }", True, False),
++            'ordinary_data': ("function run($object) { foreach ([0 => 'blade', 1 => 'php'] as $value) {} $aliases = ['Alias' => Subject::class, 'Other' => Subject::class]; return ['concrete','shared'] === ['target_source','registration_source'] && 'ExpressionFixture\\\\Subject::Hidden' === 'ExpressionFixture\\\\Subject::Hidden' && $object::class; }", True, False),
++        }
++        for name, (body, public, unresolved) in cases.items():
++            with self.subTest(name=name), tempfile.TemporaryDirectory(prefix=name+'-', dir=SCRATCH) as directory:
++                root = Path(directory); (root/'entry.php').write_text(prefix+body)
++                fresh, _, native = c._analysis(root, php=self.php, scratch=SCRATCH, _include_native=True)
++                rows = list(fresh['di']['members'].values())
++                if name == 'ordinary_data':
++                    self.assertFalse(rows)
++                    self.assertEqual(di.verify_di_admission(root, fresh, None, {'schema_version':1,'recipes':[]}, _context=c._mint_context(root,fresh,native,None,None,None))['protected_sites'], 0)
++                    continue
++                self.assertTrue(rows)
++                self.assertEqual(any(row['dispatch']=='dynamic_static' for row in rows), unresolved)
++                if public:
++                    self.assertGreaterEqual(len(rows), 7)
++                    for row in rows:
++                        self.assertEqual(row['dispatch'], 'static_callable')
++                        di._verify_static_callable(root, fresh, row)
++                else:
++                    with self.assertRaisesRegex(ValueError, 'DI runtime/role/canonical'):
++                        di.verify_di_admission(root, fresh, None, {'schema_version':1,'recipes':[]}, _context=c._mint_context(root,fresh,native,None,None,None))
++                    if not unresolved:
++                        private = next(row for row in rows if row['member']=='Hidden')
++                        with self.assertRaisesRegex(ValueError, 'exact public static declaration'):
++                            di._verify_static_callable(root, fresh, private)
+ 
+     def test_complete_registration_closure_parameters_and_captures(self):
+         row = next(iter(self.analysis['di']['registrations'].values()))

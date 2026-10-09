@@ -1,0 +1,73 @@
+{
+  "accepted_owner_boots": 0,
+  "blocked_text_creation_attempts": 2,
+  "build_helper_sha256": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "-B",
+        "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/check-correction.py"
+      ],
+      "check_groups": 12,
+      "exit": 0,
+      "nested_commands": 48
+    }
+  ],
+  "evidence": {
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/Dockerfile.proposed": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/build-extensions.sh": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/check-correction.py": "df29a38315553de69f60a012883ecbb300083bdb585f4ac1ce06c7b29530db40",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/checks.json": "1c39c49143215c4213b0a3ccf6f15f31bcd2eae45ae5f018afa37d06fae99362",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/commands.json": "69e6a6eaa67b8f0b814d7695c245ea8c00c497237623d7f97c0e614fce4ee838",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/context-inventory.json": "727f17dded699ba904a968b44f3c6b753ba1d180f2d5fe2663289f002868e48d",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/final-checks.json": "5234b74ca917ca88951599a746f8888a3a320ea1591ea1862f908c110836fb51",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/future-command-contract.json": "5ea455f7ab7cc3080f7e2bc3d6d2f896270159240390a6b601db43ba9073145d",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/prepare-context.py": "efdf20e014a3c48aa7af511cf3685e31af36f12b2fc598ccb30e6d000394c182",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/read-only-after.json": "d2b2198bca063616020bf56c618788768580753774cb9b5144b28cc82a7d3209",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/read-only-before.json": "0b0de75b68f8bdce024664b7555cf4bb7c5432db804d155c64421143a49a3762",
+    "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail-correction.md": "fae8b424e0afd9933876e82a94b38b9f903e091e811f12cfa765d425c43970ef"
+  },
+  "findings_addressed": [
+    "LA2-D1",
+    "LA2-D2"
+  ],
+  "independent_recheck_required": true,
+  "limitations": [
+    "inert retention fixtures are not compiled output",
+    "offline acquisition-cache reuse untested",
+    "original empty SBOM/124/workflow404/nonreproducible upstream/local6313 gap preserved"
+  ],
+  "native_authority": "pending",
+  "native_build_lease": "HELD",
+  "preparer_sha256": "efdf20e014a3c48aa7af511cf3685e31af36f12b2fc598ccb30e6d000394c182",
+  "proposed_recipe_sha256": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+  "remaining": [
+    "actual signed Debian index/package closure and .deb lock",
+    "separate exact build lease",
+    "actual compile/input-output/export binding",
+    "independent native premise/admission",
+    "new-output primary/negatives",
+    "root authority/common adapter leases"
+  ],
+  "report": "plans/2026.10.08-\u21162-EDUFY-HYBRID/execution/A2-native-startup-authority-detail-correction.md",
+  "report_sha256": "fae8b424e0afd9933876e82a94b38b9f903e091e811f12cfa765d425c43970ef",
+  "safety": {
+    "commits": 0,
+    "containers_created": 0,
+    "database_access": false,
+    "docker_calls": 0,
+    "native_builds": 0,
+    "network_calls": 0,
+    "original56_author_evidence_preserved": true,
+    "original63_read_only_files_unchanged": true,
+    "own_scratch_removed": true,
+    "owner_mounts": 0,
+    "primary_boots": 0,
+    "product_sources_edited": false,
+    "pushes": 0
+  },
+  "schema_version": 1,
+  "scope": "LA2-D1 and LA2-D2 detail correction only",
+  "status": "DETAIL_CORRECTION_READY_FOR_INDEPENDENT_RECHECK"
+}

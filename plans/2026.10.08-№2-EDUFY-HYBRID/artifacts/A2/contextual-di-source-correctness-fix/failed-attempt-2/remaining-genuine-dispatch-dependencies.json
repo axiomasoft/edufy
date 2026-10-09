@@ -1,0 +1,176 @@
+[
+  {
+    "call_span": [
+      5991,
+      6018
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+    "member": "applicationBuilder",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "site_ids": [
+      "42667e87f8977e3f13c5da6f23c966ce4af76dcbfe5dedd8b893e6ade5069e73",
+      "bc246e7f5f4428f88c7d5621bdc8e71e62d6abebf0066c29f515317b77b027d1"
+    ],
+    "static_class": null,
+    "source_bytes": "static::$applicationBuilder"
+  },
+  {
+    "call_span": [
+      29939,
+      29958
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "Illuminate\\Foundation\\Application::bootProvider",
+    "member": "boot",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "site_ids": [],
+    "static_class": null,
+    "source_bytes": "[$provider, 'boot']"
+  },
+  {
+    "call_span": [
+      5934,
+      5957
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Foundation\\Application::configure",
+    "member": "inferBasePath",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "site_ids": [
+      "317de4e5990dcfff1d14116e1b229ecbd98957d17e0e8bb9a842cced82c496a2"
+    ],
+    "static_class": null,
+    "source_bytes": "static::inferBasePath()"
+  },
+  {
+    "call_span": [
+      51408,
+      51465
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Container\\Container::currentEnvironmentIs",
+    "member": null,
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "site_ids": [
+      "4b3a59d730cf33f8286c52619eb19b9bc6775d50816cf8473c11eb0ff32eeafe"
+    ],
+    "static_class": null,
+    "source_bytes": "call_user_func($this->environmentResolver, $environments)"
+  },
+  {
+    "call_span": [
+      11624,
+      11688
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Container\\Container::callMethodBinding",
+    "member": null,
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "site_ids": [
+      "84c80ca9cf4ac0c97796394d3c8144abbfb1394abfbba05ad2fa604baa69e06c"
+    ],
+    "static_class": null,
+    "source_bytes": "call_user_func($this->methodBindings[$method], $instance, $this)"
+  },
+  {
+    "call_span": [
+      7057,
+      7083
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Foundation\\Application::registerBaseBindings",
+    "member": "setInstance",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "site_ids": [
+      "8caade2dcfa81253aa22e4347eb11f869157bc03067d12849a7155e8b76ffeac"
+    ],
+    "static_class": null,
+    "source_bytes": "static::setInstance($this)"
+  },
+  {
+    "call_span": [
+      52095,
+      52112
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Container\\Container::getInstance",
+    "member": "instance",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "site_ids": [
+      "10a9013b37c7fef35ff808345fc814a80be86168dcb438ff11dea1876416833c"
+    ],
+    "static_class": null,
+    "source_bytes": "static::$instance"
+  },
+  {
+    "call_span": [
+      6875,
+      6890
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Foundation\\Application::version",
+    "member": "VERSION",
+    "path": "vendor/laravel/framework/src/Illuminate/Foundation/Application.php",
+    "sha256": "842ce90400eeba748b1821b3e33b5a23322e2ad9cc9381e0a980052fa0e352ba",
+    "site_ids": [
+      "c7d5d7b17ece6972efb550c672f36290a3d7e0a64a9b9a96e2369391662c51aa"
+    ],
+    "static_class": null,
+    "source_bytes": "static::VERSION"
+  },
+  {
+    "call_span": [
+      52370,
+      52387
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "Illuminate\\Container\\Container::setInstance",
+    "member": "instance",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "site_ids": [
+      "77f877f58851f5a1548031e1c4fa1424af00195df791ab84b04954e4dd8b7dff"
+    ],
+    "static_class": null,
+    "source_bytes": "static::$instance"
+  },
+  {
+    "call_span": [
+      3897,
+      3964
+    ],
+    "dispatch": "dynamic_static",
+    "enclosing_symbol": "closure@54",
+    "member": null,
+    "path": "app/Runtime/ContextualAdmission.php",
+    "sha256": "aab8e6d65e3833606a53f8feeeb087f7bd09aed6d01fce26be5319139e9c3f6b",
+    "site_ids": [
+      "1bb8decf56330211013a88e8c3ac1eecebfeb79f010e40bb288837b6c5b4ae65",
+      "e8a6b65b88aa768c2408bbf5af32116d5d38cd83733060e6b19d69056814e600"
+    ],
+    "static_class": null,
+    "source_bytes": "($record['factory']['class'])::{$record['factory']['method']}($app)"
+  },
+  {
+    "call_span": [
+      34963,
+      34989
+    ],
+    "dispatch": "static_callable",
+    "enclosing_symbol": "Illuminate\\Container\\Container::buildSelfBuildingInstance",
+    "member": "newInstance",
+    "path": "vendor/laravel/framework/src/Illuminate/Container/Container.php",
+    "sha256": "8bbfbc5955205f817106077355a493952e685bc376653236a7188f20ff634ea8",
+    "site_ids": [],
+    "static_class": null,
+    "source_bytes": "[$concrete, 'newInstance']"
+  }
+]

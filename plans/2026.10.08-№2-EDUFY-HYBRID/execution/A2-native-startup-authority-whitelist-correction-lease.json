@@ -1,0 +1,26 @@
+{
+  "status": "GRANTED_MECHANICAL_SUPERSEDING_WHITELIST_ONLY_CORRECTION",
+  "owner": "cheap_native_whitelist_repair",
+  "report": "execution/A2-native-startup-authority-whitelist-correction.md",
+  "artifacts": "artifacts/A2/native-startup-authority-whitelist-correction/**",
+  "read_only_preparer_sha256": "efdf20e014a3c48aa7af511cf3685e31af36f12b2fc598ccb30e6d000394c182",
+  "read_only_recipe_sha256": "96d3d2f91a6dea255be5c742100745a485abf2d6015e22d311c67fca65ff23c0",
+  "read_only_helper_sha256": "5d86b2320ae1244d802496f45a9f2c7f68a880085f2b46575da9487b7a134cce",
+  "review_report_sha256": "106dd8d9c34c0745e027176878a2480498113c1f34209ea81323bd290229fb06",
+  "review_terminal_sha256": "ce9caa0a21b59950aa65285ca4a4cab0625de464eaf39aaf94104776a65f758b",
+  "requirements": [
+    "New own correction directory contains byte-identical recipe96d3/helper5d86 copies and superseding prepare-context.py; preserve all earlier author/reviewer/report/terminal source bytes.",
+    "Change only whitelist generator and own context/scratch constant: **, !inputs/, inputs/**, !inputs/conf.d/, inputs/conf.d/**; each exact regular file !path immediately followed by path/**.",
+    "Actual pinned Moby37-case fixture from independent reviewer must admit exactly24files+2dirs and exclude11 extras including named-file descendants; use retained actual upstream source, Go env/cache/tmp owned and offline, no new network/Docker/PHP builds.",
+    "Fresh/repeat preparation and prebuild validator contamination checks continue passing; update own canonical inventory/readback hashes reflecting changed preparer/whitelist, no caller rehashed-manifest acceptance.",
+    "Leave all native feature/config retention/acquisition/build recipe/helper behavior unchanged; original63+correction/recheck files immutable; exact own scratch cleanup."
+  ],
+  "forbidden": [
+    "production code/docker/schema/authority/manifests",
+    "all original or correction/reviewer evidence mutation",
+    "network/Docker/native/PHP/DB/owner operations",
+    "commit/push/aggregate state"
+  ],
+  "fresh_independent_recheck_required": true,
+  "native_build_lease": "HELD"
+}

@@ -1,0 +1,319 @@
+{
+  "cases": [
+    {
+      "case": "current_eighteen_recipe_AST_joins",
+      "outcome": "pass",
+      "result": {
+        "count": 18,
+        "replacements": 2
+      },
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "controlled_bridge_call",
+      "outcome": "pass",
+      "result": null,
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "controlled_bridge_resolve_exact_callee_and_current_pins",
+      "outcome": "pass",
+      "result": {
+        "callee": "$this->build($concrete)",
+        "current_guard_pins": true
+      },
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "authentic_technical_stage_genuine_remaining_dispatch",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Unresolved dynamic static DI dispatch unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "mandatory_direct_raw_call",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Raw BoundMethod::call unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "mandatory_staged_raw_call",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Raw BoundMethod::call unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "mandatory_reused_raw_call",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Raw BoundMethod::call unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "mandatory_direct_raw_CALL",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Raw BoundMethod::call unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    },
+    {
+      "case": "mandatory_staged_raw_CALL",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI supplied/canonical selected projection differs"
+      },
+      "expected": "denied",
+      "expectation_met": false
+    },
+    {
+      "case": "mandatory_reused_raw_CALL",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Raw BoundMethod::call unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    }
+  ],
+  "invocations": [
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-718795097a06",
+      "command": [
+        "-r",
+        "echo json_encode(['php'=>PHP_VERSION,'sapi'=>PHP_SAPI,'product_loaded'=>class_exists('App\\\\Runtime\\\\RuntimeApplication',false)],JSON_THROW_ON_ERROR).PHP_EOL;"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "8e9bc411167f138602b95f92b53e8befbd59e20ad7a53ff5966596769b7db293"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-f44dfe76427e",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "b89b5c818be382f9e5183343a64183e9d14d90e16b4325141659421e44cc5adb"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-373c1372c687",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-vvrtddmw/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-vvrtddmw/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "1791a732af4a449dc015d99edadb22d200939241a800207aac58f0fabdbabc94"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-e9670e5a99a0",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "dd923ba2b752cec5431fc6772fdc7f2befff5bc2cab2461c3a624d52d67431ba"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-d93370d632c9",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-2ncks436/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-2ncks436/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "08006a9d0361f20d3d14f2d30eaa670c6ecbb4ef56af41b600e62f767b9bdfda"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-0235f079914a",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "cee2db7bd8c61b1129b9819fe4ccf7b0944a56cb4492edcde679c35b0a091cd2"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-35dbfcdce546",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-ilq62wr1/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-ilq62wr1/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "c75767777da0a909eb99d6084a5997220f051e2efde35e361edc29431e8f101d"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-f124f1101cdf",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "f71f1a08887991dc7f2c42b82fa1b068f8c1510eb9930bee28b59d4f617c9f0b"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-f2449348149d",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-v68sj50j/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-v68sj50j/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "fc7e45fe323ecf941e041cfdbd8bf653ff384f32897ebb238bec527a82183379"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-ec1d41e03962",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "cc90644e6e6515459c21783463f6554148b8b219ba5f0b8cb0f077985400031b"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-178635580aa6",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-a1kubg1c/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-a1kubg1c/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "62d8d1eb8ad849bc50332497c27da2969969e0a3cffb6bcdab35b3de6a490108"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-e191d9abd6e2",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "c6bc6ac39dc3601700462dfd815b88ea928efba1708efff731c45e1b3b452cac"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-d0c5dad6f7fc",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-853ygari/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-853ygari/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "cfd1a7f94a25d67f26a00e44adc514592cf5f36a1ebda0d35fc51f1656ca1a2c"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-203745de0309",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "bf9df147f0c3de7689a40b3eed9efb41db4057e8ad58a517eadcecf669a658e6"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-b6a41902f5e5",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-c7cp1sfz/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-c7cp1sfz/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "3793496c31d24adb76cb0b80c4ab8ed373a132f2408e719fd89c4d3c2df1eff4"
+      }
+    }
+  ]
+}

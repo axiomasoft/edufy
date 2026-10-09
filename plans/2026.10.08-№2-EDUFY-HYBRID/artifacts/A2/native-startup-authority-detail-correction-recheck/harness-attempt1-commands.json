@@ -1,0 +1,39 @@
+[
+  {
+    "argv": [
+      "git",
+      "rev-parse",
+      "--show-toplevel"
+    ],
+    "cwd": "/home/vostrikov/projects/edufy",
+    "exit": 0,
+    "expected_exit": 0,
+    "stderr": "",
+    "stdout": "/home/vostrikov/projects/edufy\n"
+  },
+  {
+    "argv": [
+      "git",
+      "check-ignore",
+      "/home/vostrikov/projects/edufy/storage/hybrid/native-detail-peer-47d821"
+    ],
+    "cwd": "/home/vostrikov/projects/edufy",
+    "exit": 0,
+    "expected_exit": 0,
+    "stderr": "",
+    "stdout": "/home/vostrikov/projects/edufy/storage/hybrid/native-detail-peer-47d821\n"
+  },
+  {
+    "argv": [
+      "python3",
+      "-B",
+      "/home/vostrikov/projects/edufy/storage/hybrid/native-detail-peer-47d821/context-runner.py",
+      "prepare"
+    ],
+    "cwd": "/home/vostrikov/projects/edufy",
+    "exit": 2,
+    "expected_exit": 0,
+    "stderr": "rejected: not the exact leased context\n",
+    "stdout": ""
+  }
+]

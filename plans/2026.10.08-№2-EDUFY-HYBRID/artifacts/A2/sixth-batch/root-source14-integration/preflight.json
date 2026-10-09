@@ -1,0 +1,29 @@
+{
+  "status": "ISOLATED_PURE_AST_AND_MEMORY_COMPILER_PREFLIGHT",
+  "no_database": true,
+  "no_product_autoload": true,
+  "no_network": true,
+  "no_docker_or_owner_boot": true,
+  "mutable_resources": [
+    "storage/hybrid/root-source14-integration-20261009-f41b",
+    "storage/hybrid/source-coverage/task-owned TemporaryDirectory fixture"
+  ],
+  "source_hashes14": {
+    "scripts/hybrid/composition.py": "9eacb5f98e70a2398133050181128f37638d750ae5107f456697159f149acea7",
+    "scripts/hybrid/composition.schema.json": "d679c5b428759831e573d46de7474141a53d7cb542ea443bf632027b25c924fc",
+    "scripts/hybrid/test-composition.py": "d0e9f85770554982aead0d66dd50721f49a0bc97b43c9bd0e6ad3e3352c0889b",
+    "architecture/composition/runtime-di-bindings.json": "59068236f9724b805385c43d18de40269652ce4cffdffd0adfb222906906fe13",
+    "scripts/hybrid/runtime-di-bindings.schema.json": "902a6216bdfaacaf8c45d324ec3cfa5ebb9c82f7f362e2920df902a25f6fb3be",
+    "scripts/hybrid/source-scan.php": "42e9c5681673ba47b8d83bb2c4ba43d828983c34d821f7b7a82eab21214e10b4",
+    "scripts/hybrid/source-di.php": "10b7b3b30c0f6e4d4dc3c9076606c0f365f2b09cb43458b3a0c3218924c6746e",
+    "scripts/hybrid/source-coverage.py": "795d9651678b6b3b72a77c80d78d27163730b4e7c59b6c094a5f3b408d50e2ea",
+    "scripts/hybrid/source-coverage.schema.json": "b1e8152632cbd14d095f266f693558e28f675101a5f9b1c40d39d5ef32426f6f",
+    "scripts/hybrid/source-di.py": "2c5f01f063440614f52c1518f599fb2bab3771c55abf2c717f670a26a8945461",
+    "scripts/hybrid/source-di.schema.json": "c101c9cc5d7cae3b68f859aaea11f3cb6556fbf3fe4a4facb6309fab69a396ae",
+    "scripts/hybrid/test-source-coverage.py": "6beecc72c51a91ef29d39c2825d1c32129323e0db9332e16d962360999d0672d",
+    "scripts/hybrid/test-staged-source-gate.py": "66007ed511b96f6c6788097bcc32d54fb9e897990b3e6eca2e7ede7050bb6e49",
+    "scripts/hybrid/test-source-di.py": "8a2d8035c99a035791b30653ff56317e392dcf7c0df9c66d386d162bb4ea484f"
+  },
+  "tested_code": "compiler mutates docs only in memory; own temporary callable AST fixtures; coverage explicit unique scratch; builtin-only collector",
+  "initial_command_rejection": "PreToolUse security.safe-dirs rejected explicit empty-directory removal before any execution; safer variant retains empty ignored scratch and requests no deletion"
+}

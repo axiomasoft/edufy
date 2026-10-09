@@ -39,6 +39,34 @@ class CompositionTests(unittest.TestCase):
                 self.assertEqual(len(c.digest(c.canonical({'process': process, 'records': {
                     key: documents['composition']['records'][key] for key in process['records']}}))), 64)
 
+    def test_di_admission_draft_closed_fields_and_distinct_policies(self):
+        documents, report = c.compile_structure_inputs(strict=False)
+        self.assertEqual(set(documents['composition']['source_edges_status'].values()), {'pending'})
+        hashes = set()
+        for profile in documents['composition']['profiles'].values():
+            for process in profile['processes'].values():
+                admission = process['di_admission']
+                self.assertEqual(set(admission), {'schema_version', 'audit', 'policy_sha256', 'recipes_sha256'})
+                self.assertEqual(admission['audit']['path'], 'runtime/di-admission.json')
+                hashes.add(admission['policy_sha256'])
+        self.assertEqual(len(hashes), report['process_pairs'])
+
+    def test_di_context_invalid_selector_capability_and_source_descriptor(self):
+        def mutate(documents, mode):
+            provider = self.fragment(documents)['records'][0]
+            descriptor = dict(provider['source'], symbol=provider['target'] + '::register', start_line=1, end_line=1)
+            descriptor.pop('line', None)
+            record = self.add_record(documents, 'di_context', target=provider['target'], provider=provider['id'],
+                capability='school.business', parameter='value', selector='parameter_name', lifetime='invocation',
+                factory={'class':provider['target'], 'method':'register', 'source':copy.deepcopy(descriptor)},
+                target_source=copy.deepcopy(descriptor), registration_source=copy.deepcopy(descriptor))
+            if mode == 'selector': record['selector']='type'
+            elif mode == 'capability': record['capability']=None
+            else: record['target_source']['accepted']=True
+        for mode, message in [('selector','selector/lifetime'), ('capability','capability required'), ('source','target_source fields')]:
+            with self.subTest(mode=mode):
+                self.run_mutation(lambda documents: mutate(documents,mode), message)
+
     def test_strict_fails_pending_coverage(self):
         with self.assertRaisesRegex(c.CompositionError, 'coverage incomplete'): c.compile_documents(strict=True)
 

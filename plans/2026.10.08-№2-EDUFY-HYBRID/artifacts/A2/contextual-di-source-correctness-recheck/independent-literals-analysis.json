@@ -1,0 +1,488 @@
+{
+  "scanner": {
+    "path": "scripts/hybrid/source-scan.php",
+    "sha256": "42e9c5681673ba47b8d83bb2c4ba43d828983c34d821f7b7a82eab21214e10b4",
+    "version": "ast-coverage-v2/php-parser-36de048d0fff60ed53cf20d0e827e31d9fe43ed35d4a15e09b5d5271f17472e9/symbols-57e450169036a36bc272bbf8dc43290f5616f2697b5d7f61e4a38ce38f461f1d/di-d2843b02e8689dfc9deb344cfd2065dda82a66622e1b167f727efbcd2b3b6f6d/di-consumer-2c5f01f063440614f52c1518f599fb2bab3771c55abf2c717f670a26a8945461/di-schema-c101c9cc5d7cae3b68f859aaea11f3cb6556fbf3fe4a4facb6309fab69a396ae/di-recipes-schema-902a6216bdfaacaf8c45d324ec3cfa5ebb9c82f7f362e2920df902a25f6fb3be/di-compiler-9eacb5f98e70a2398133050181128f37638d750ae5107f456697159f149acea7/collector-8d3ef3bda791ed5acfed1c74f5f1d9b2836cbe1b1e5da742bd3474ec9f7fc46e/native-3c8928cc958bbfa2f13da7ad0d04fb09d695985a065c9f701beeefe37fd2f77a"
+  },
+  "di": {
+    "attributes": {},
+    "files": {
+      "entry.php": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac"
+    },
+    "guard_bridges": {},
+    "members": {
+      "0528e3b1ae8bd3f8b2d19b33c9390d53982f258d0801eab8e0ddbb6fc799b522": {
+        "call_span": [
+          757,
+          789
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "Peer\\instanceEscape",
+        "member": "InstanceOnly",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "37e96cedb6ad3a86dba77f3461fe1286add309b8e4149ff49da4a28b13efe80b"
+        ],
+        "static_class": "Peer\\Subject"
+      },
+      "0c1a70edf35d12c4822b42864683fc297cec47bce38aa426441668f5b34b51b1": {
+        "call_span": [
+          1272,
+          1291
+        ],
+        "dispatch": "instance_di",
+        "enclosing_symbol": "Peer\\instanceCase",
+        "member": "MaKe",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "258d258915766f50b1544e76423d97b46d228ed3c4c9718d9762fc601f3dd0d4"
+        ],
+        "static_class": null
+      },
+      "2cbdf25886c7c3f4d53592befa3db3e0242c503df36567fb03a89d99bc8f0fc7": {
+        "call_span": [
+          959,
+          976
+        ],
+        "dispatch": "dynamic_static",
+        "enclosing_symbol": "Peer\\variableCall",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "926056af9bdde1c3150cb2467f7fb4b6650a29f97bc154813acc0415d0a1e4d0",
+          "ae13692635c188031cc67c37fa09f6c39e7e97e02117ee4b22dcadf8835d2e80"
+        ],
+        "static_class": null
+      },
+      "39a0c3434662cb5921efc1cb7c327b90bce85d4bb52fa20ae5587c7f9dd6f4da": {
+        "call_span": [
+          593,
+          619
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "Peer\\namedPrivate",
+        "member": "Hidden",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "f835449f2b16f04badfc6f0423ed47fa4388243a2dc585b99cc4d5bfd917dca6"
+        ],
+        "static_class": "Peer\\Subject"
+      },
+      "3d65048ff8252241817450d12fbbd0d9a9553ccadfbd2acfdab0068ea8cb45c9": {
+        "call_span": [
+          886,
+          907
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "Peer\\publicFirst",
+        "member": "ALLOWED",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "1c3b3ea1bc0828655133356d138824c02c4d125071d69a87cc7b469f296f2af2"
+        ],
+        "static_class": "Peer\\Subject"
+      },
+      "4287e8ce4ee4d60ed0d96adb646f0a35a9fabdec406a8dfbacd00781a6522bac": {
+        "call_span": [
+          1028,
+          1061
+        ],
+        "dispatch": "dynamic_static",
+        "enclosing_symbol": "Peer\\unknownArray",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "5d37f00b8f1fd536a8dd74da36ef6797b185839e05e18b397d81858274eeabfc"
+        ],
+        "static_class": null
+      },
+      "738044a36ee52042df1ef6e62b27ff34ffffe380a35e76355dd726753bcdf675": {
+        "call_span": [
+          1293,
+          1333
+        ],
+        "dispatch": "instance_di",
+        "enclosing_symbol": "Peer\\instanceCase",
+        "member": "SiNgLeToN",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "669f52072702157e3a4cc8a2b3cb6b26942e99d146b1aae0d50420cf115fa46c",
+          "b3e5d822cd2f4fb13c99109a39b868fab2e74568afdff5e9fd13cd4b31efbffb"
+        ],
+        "static_class": null
+      },
+      "9b03a8db6ce6d29c024446629f593874ded9c4f968ea8b224884094ee2804887": {
+        "call_span": [
+          1043,
+          1060
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "Peer\\unknownArray",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [],
+        "static_class": null
+      },
+      "ca0686fcdd998bc572a59877642ff05e493991a17e5c98bb080f47f09831493e": {
+        "call_span": [
+          826,
+          850
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "Peer\\publicString",
+        "member": "ALLOWED",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "111105cd5bef3bee8dd3a4657d31199cc2c67335e2b09d751dd4388771299809"
+        ],
+        "static_class": "Peer\\Subject"
+      },
+      "d7add31b71af6c3baab82e5cc141d9213c3c25ee60ebd8e19a2084487e84a77d": {
+        "call_span": [
+          483,
+          510
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "Peer\\namedGood",
+        "member": "aLLoWeD",
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "f1cde85b227a6843f676acdb4b85179d1c298f0ba376f9390a4d4b3d258f07e2"
+        ],
+        "static_class": "Peer\\Subject"
+      },
+      "eed0fd15b136b18a6972fd62f97c1c523d1109c92efe861453a44fd3672a340d": {
+        "call_span": [
+          657,
+          718
+        ],
+        "dispatch": "dynamic_static",
+        "enclosing_symbol": "Peer\\namedUnknown",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+        "site_ids": [
+          "96e028f9c2e202a7adc6ef33d3db00856ec5a7b8a62a1588848991b5fcf47cfc"
+        ],
+        "static_class": null
+      }
+    },
+    "registrations": {
+      "da9fe0ee37272e5645daf493c640299880e29cd20ead98bdced2de3de04eebb4": {
+        "abstract": "thing",
+        "api": "singleton",
+        "call_span": [
+          1293,
+          1333
+        ],
+        "closure_witness": null,
+        "concrete": "Peer\\Subject",
+        "concrete_kind": "class",
+        "enclosing_symbol": "Peer\\instanceCase",
+        "path": "entry.php",
+        "receiver": "$app",
+        "record_id": null,
+        "relay_sites": [],
+        "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac"
+      }
+    },
+    "schema_version": 1
+  },
+  "php_files": {
+    "entry.php": {
+      "parse_status": "parsed",
+      "sha256": "2a5491f1f63b70088c11bbf3250aaf9b14b52765c25d8a1c64a5fa6936cc84ac",
+      "site_ids": [
+        "072864b8651938063c9df8297095955d7a7e44f38333be8632e760ada3759081",
+        "0aa2ef3bfa71deb7971ecfb97ee76f6bee2d15a29e49d311b77d6090f6fbda73",
+        "0f750955cedee394c87594a11a66e6319b8c716c3c62da8f61e4b2d5b54af69b",
+        "111105cd5bef3bee8dd3a4657d31199cc2c67335e2b09d751dd4388771299809",
+        "1c3b3ea1bc0828655133356d138824c02c4d125071d69a87cc7b469f296f2af2",
+        "258d258915766f50b1544e76423d97b46d228ed3c4c9718d9762fc601f3dd0d4",
+        "37e96cedb6ad3a86dba77f3461fe1286add309b8e4149ff49da4a28b13efe80b",
+        "394e03672bb5ffa807e82853a80d37ff2fab63a1fe7d459880484d8c489275e1",
+        "511020500ee0e90b419aa7f0157d72a283f07d57350b501f7ef01b227811f464",
+        "57c578474a76755390344d841a892f75089c951fa3cd3cc12721b24ddc6f36ec",
+        "58e84dec4c9ad0faf5ee11efc05c9010271dc0724d2c548a2440e7d5bce06c14",
+        "5d37f00b8f1fd536a8dd74da36ef6797b185839e05e18b397d81858274eeabfc",
+        "669f52072702157e3a4cc8a2b3cb6b26942e99d146b1aae0d50420cf115fa46c",
+        "83b2111b1b31336776b28219427e08c361430844b26efdd43d712e6c2e6f0699",
+        "8956bfe1b443e7c332dea19835b5d1c35945d42668886f677839d391b3e94721",
+        "926056af9bdde1c3150cb2467f7fb4b6650a29f97bc154813acc0415d0a1e4d0",
+        "96e028f9c2e202a7adc6ef33d3db00856ec5a7b8a62a1588848991b5fcf47cfc",
+        "ae13692635c188031cc67c37fa09f6c39e7e97e02117ee4b22dcadf8835d2e80",
+        "af7139dd67b00dfa2297eebb0dc4cd6fcb15b3cad63dbda7b278091ffaac4e10",
+        "b3e5d822cd2f4fb13c99109a39b868fab2e74568afdff5e9fd13cd4b31efbffb",
+        "df200ba8128c3e0204d3c0637fa458869ae0465fd81a4540e481691106348992",
+        "ea65d3c12fdb895056e12c67a6400dcfeb6f5b357510b2a85ccad471f3123d66",
+        "f1cde85b227a6843f676acdb4b85179d1c298f0ba376f9390a4d4b3d258f07e2",
+        "f835449f2b16f04badfc6f0423ed47fa4388243a2dc585b99cc4d5bfd917dca6",
+        "fc88c31e99ecc867241d938161005164beb4497f19fbcfd2b1ee655deb4b0ad4"
+      ],
+      "sites_digest": "3c0d9c5e844bb3968bfee30a63aa07c8b41f27cb41f2bfc430b1fac766b9fdd9"
+    }
+  },
+  "sites": {
+    "072864b8651938063c9df8297095955d7a7e44f38333be8632e760ada3759081": {
+      "byte_span": [
+        1105,
+        1112
+      ],
+      "enclosing_symbol": "Peer\\keyedPrivate",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_literal"
+    },
+    "0aa2ef3bfa71deb7971ecfb97ee76f6bee2d15a29e49d311b77d6090f6fbda73": {
+      "byte_span": [
+        1179,
+        1186
+      ],
+      "enclosing_symbol": "Peer\\wrappedPrivate",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_literal"
+    },
+    "0f750955cedee394c87594a11a66e6319b8c716c3c62da8f61e4b2d5b54af69b": {
+      "byte_span": [
+        1099,
+        1135
+      ],
+      "enclosing_symbol": "Peer\\keyedPrivate",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_function"
+    },
+    "111105cd5bef3bee8dd3a4657d31199cc2c67335e2b09d751dd4388771299809": {
+      "byte_span": [
+        826,
+        850
+      ],
+      "enclosing_symbol": "Peer\\publicString",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject::ALLOWED",
+      "token_kind": "string_target"
+    },
+    "1c3b3ea1bc0828655133356d138824c02c4d125071d69a87cc7b469f296f2af2": {
+      "byte_span": [
+        886,
+        893
+      ],
+      "enclosing_symbol": "Peer\\publicFirst",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "static_access"
+    },
+    "258d258915766f50b1544e76423d97b46d228ed3c4c9718d9762fc601f3dd0d4": {
+      "byte_span": [
+        1283,
+        1290
+      ],
+      "enclosing_symbol": "Peer\\instanceCase",
+      "path": "entry.php",
+      "resolved_target": "thing",
+      "token_kind": "resolver_argument"
+    },
+    "37e96cedb6ad3a86dba77f3461fe1286add309b8e4149ff49da4a28b13efe80b": {
+      "byte_span": [
+        758,
+        765
+      ],
+      "enclosing_symbol": "Peer\\instanceEscape",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_literal"
+    },
+    "394e03672bb5ffa807e82853a80d37ff2fab63a1fe7d459880484d8c489275e1": {
+      "byte_span": [
+        460,
+        472
+      ],
+      "enclosing_symbol": "Peer\\namedGood",
+      "path": "entry.php",
+      "resolved_target": "array_filter",
+      "token_kind": "function_call"
+    },
+    "511020500ee0e90b419aa7f0157d72a283f07d57350b501f7ef01b227811f464": {
+      "byte_span": [
+        16,
+        20
+      ],
+      "enclosing_symbol": "<file>",
+      "path": "entry.php",
+      "resolved_target": "Peer",
+      "token_kind": "namespace_marker"
+    },
+    "57c578474a76755390344d841a892f75089c951fa3cd3cc12721b24ddc6f36ec": {
+      "byte_span": [
+        264,
+        271
+      ],
+      "enclosing_symbol": "Peer\\ordinary",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_literal"
+    },
+    "58e84dec4c9ad0faf5ee11efc05c9010271dc0724d2c548a2440e7d5bce06c14": {
+      "byte_span": [
+        1178,
+        1235
+      ],
+      "enclosing_symbol": "Peer\\wrappedPrivate",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_function"
+    },
+    "5d37f00b8f1fd536a8dd74da36ef6797b185839e05e18b397d81858274eeabfc": {
+      "byte_span": [
+        1028,
+        1042
+      ],
+      "enclosing_symbol": "Peer\\unknownArray",
+      "path": "entry.php",
+      "resolved_target": "call_user_func",
+      "token_kind": "function_call"
+    },
+    "669f52072702157e3a4cc8a2b3cb6b26942e99d146b1aae0d50420cf115fa46c": {
+      "byte_span": [
+        1309,
+        1316
+      ],
+      "enclosing_symbol": "Peer\\instanceCase",
+      "path": "entry.php",
+      "resolved_target": "thing",
+      "token_kind": "resolver_argument"
+    },
+    "83b2111b1b31336776b28219427e08c361430844b26efdd43d712e6c2e6f0699": {
+      "byte_span": [
+        559,
+        571
+      ],
+      "enclosing_symbol": "Peer\\namedPrivate",
+      "path": "entry.php",
+      "resolved_target": "array_filter",
+      "token_kind": "function_call"
+    },
+    "8956bfe1b443e7c332dea19835b5d1c35945d42668886f677839d391b3e94721": {
+      "byte_span": [
+        412,
+        419
+      ],
+      "enclosing_symbol": "Peer\\ordinary",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_class"
+    },
+    "926056af9bdde1c3150cb2467f7fb4b6650a29f97bc154813acc0415d0a1e4d0": {
+      "byte_span": [
+        967,
+        974
+      ],
+      "enclosing_symbol": "Peer\\variableCall",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_method"
+    },
+    "96e028f9c2e202a7adc6ef33d3db00856ec5a7b8a62a1588848991b5fcf47cfc": {
+      "byte_span": [
+        657,
+        677
+      ],
+      "enclosing_symbol": "Peer\\namedUnknown",
+      "path": "entry.php",
+      "resolved_target": "call_user_func_array",
+      "token_kind": "function_call"
+    },
+    "ae13692635c188031cc67c37fa09f6c39e7e97e02117ee4b22dcadf8835d2e80": {
+      "byte_span": [
+        959,
+        965
+      ],
+      "enclosing_symbol": "Peer\\variableCall",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_class"
+    },
+    "af7139dd67b00dfa2297eebb0dc4cd6fcb15b3cad63dbda7b278091ffaac4e10": {
+      "byte_span": [
+        385,
+        408
+      ],
+      "enclosing_symbol": "Peer\\ordinary",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject::Hidden",
+      "token_kind": "string_target"
+    },
+    "b3e5d822cd2f4fb13c99109a39b868fab2e74568afdff5e9fd13cd4b31efbffb": {
+      "byte_span": [
+        1318,
+        1325
+      ],
+      "enclosing_symbol": "Peer\\instanceCase",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_consumed"
+    },
+    "df200ba8128c3e0204d3c0637fa458869ae0465fd81a4540e481691106348992": {
+      "byte_span": [
+        357,
+        380
+      ],
+      "enclosing_symbol": "Peer\\ordinary",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject::Hidden",
+      "token_kind": "string_target"
+    },
+    "ea65d3c12fdb895056e12c67a6400dcfeb6f5b357510b2a85ccad471f3123d66": {
+      "byte_span": [
+        1209,
+        1216
+      ],
+      "enclosing_symbol": "Peer\\wrappedPrivate",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_literal"
+    },
+    "f1cde85b227a6843f676acdb4b85179d1c298f0ba376f9390a4d4b3d258f07e2": {
+      "byte_span": [
+        484,
+        491
+      ],
+      "enclosing_symbol": "Peer\\namedGood",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_consumed"
+    },
+    "f835449f2b16f04badfc6f0423ed47fa4388243a2dc585b99cc4d5bfd917dca6": {
+      "byte_span": [
+        594,
+        601
+      ],
+      "enclosing_symbol": "Peer\\namedPrivate",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_consumed"
+    },
+    "fc88c31e99ecc867241d938161005164beb4497f19fbcfd2b1ee655deb4b0ad4": {
+      "byte_span": [
+        237,
+        244
+      ],
+      "enclosing_symbol": "Peer\\ordinary",
+      "path": "entry.php",
+      "resolved_target": "Peer\\Subject",
+      "token_kind": "class_string_literal"
+    }
+  },
+  "classifications": {}
+}

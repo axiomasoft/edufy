@@ -1,0 +1,372 @@
+{
+  "scanner": {
+    "path": "scripts/hybrid/source-scan.php",
+    "sha256": "42e9c5681673ba47b8d83bb2c4ba43d828983c34d821f7b7a82eab21214e10b4",
+    "version": "ast-coverage-v2/php-parser-36de048d0fff60ed53cf20d0e827e31d9fe43ed35d4a15e09b5d5271f17472e9/symbols-57e450169036a36bc272bbf8dc43290f5616f2697b5d7f61e4a38ce38f461f1d/di-d2843b02e8689dfc9deb344cfd2065dda82a66622e1b167f727efbcd2b3b6f6d/di-consumer-2c5f01f063440614f52c1518f599fb2bab3771c55abf2c717f670a26a8945461/di-schema-c101c9cc5d7cae3b68f859aaea11f3cb6556fbf3fe4a4facb6309fab69a396ae/di-recipes-schema-902a6216bdfaacaf8c45d324ec3cfa5ebb9c82f7f362e2920df902a25f6fb3be/di-compiler-9eacb5f98e70a2398133050181128f37638d750ae5107f456697159f149acea7/collector-8d3ef3bda791ed5acfed1c74f5f1d9b2836cbe1b1e5da742bd3474ec9f7fc46e/native-3c8928cc958bbfa2f13da7ad0d04fb09d695985a065c9f701beeefe37fd2f77a"
+  },
+  "di": {
+    "attributes": {},
+    "files": {
+      "entry.php": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9"
+    },
+    "guard_bridges": {},
+    "members": {
+      "16dd050bac0be860e062abe79539100a8b02faeab892b665748b743d6d68a316": {
+        "call_span": [
+          767,
+          791
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\namedSupported",
+        "member": "Okay",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "793db863ad90079214c95a2e5cfc23fb415244d12c478f5d245ea667caf91269"
+        ],
+        "static_class": "RepairCallable\\Example"
+      },
+      "1e85506f9aa5d66d7f4079797769e5c7641a071e9095add9afb15722e08e66a3": {
+        "call_span": [
+          608,
+          635
+        ],
+        "dispatch": "dynamic_static",
+        "enclosing_symbol": "RepairCallable\\dynamic",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "8dfdefc06cd6343fdc85563363fe3f3fdf315ff66c25b0c7afaa8d696034c32e"
+        ],
+        "static_class": null
+      },
+      "3648210096dfef38e9694292c5bc488066a4897d651f7a0698bb8693f062afdc": {
+        "call_span": [
+          569,
+          586
+        ],
+        "dispatch": "dynamic_static",
+        "enclosing_symbol": "RepairCallable\\dynamic",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "003a9b0c67787a592ce684eea4074b726aefc9ffc64e85970817cb53cb144c1c",
+          "9a7dcd60f99dfbe85a2fa96053574c4dc37bec858b86d6a6baecbad1ebd366fe"
+        ],
+        "static_class": null
+      },
+      "3936c111c0b00dbf7e2a1f474f8550dd6f54350e270eb4ac6bf1875669513c3e": {
+        "call_span": [
+          183,
+          207
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\supported",
+        "member": "oKaY",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "1d9598fd6350b4ac9d8e4d9290e02ce5fe4794077faf218297910e83d6f60ba2"
+        ],
+        "static_class": "RepairCallable\\Example"
+      },
+      "39ba0087bfaa4af5dae381d1d2d77eb705b6c2dd63e36c31cdfa826c731e46de": {
+        "call_span": [
+          424,
+          456
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\instanceCallable",
+        "member": "instanceOnly",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "dcb651881766d777ceb06248be214b306b43be9f05af4412b82e67ad1ec4264a"
+        ],
+        "static_class": "RepairCallable\\Example"
+      },
+      "3ff9abac3e52a7794ad421c89f45d3dc542a5a49420ef114631dcd02413f44e0": {
+        "call_span": [
+          503,
+          520
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\unknown",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [],
+        "static_class": null
+      },
+      "45b324df59af938dff817bdc82f40a9b508e17fe5d8e7c97bf271395ae94d9d3": {
+        "call_span": [
+          863,
+          884
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\namedUnknown",
+        "member": "method",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [],
+        "static_class": "Missing"
+      },
+      "4eae2b7454081603ea73cad181b550b9cc769f7f454f6a9e8b49a44bf7b60b53": {
+        "call_span": [
+          237,
+          255
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\first",
+        "member": "OKAY",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "e78b1cd69284146cc560b518a96fc04eecbfe5953fbb92ff66fc01fbea3a877f"
+        ],
+        "static_class": "RepairCallable\\Example"
+      },
+      "6f984e73c5503a7ce145169fd4b9bbb716bd98ab0d14748cece298e913e7575e": {
+        "call_span": [
+          680,
+          704
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\sinks",
+        "member": "Okay",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "7c7a63a1ab8aad8eff562fcd9b3d9b95399574a64d33d548bee6b78f8b4c3924"
+        ],
+        "static_class": "RepairCallable\\Example"
+      },
+      "e5c2765e2c0859151d0f994c127ae6aa39fcf4c8a6b839c5e29fbedad919b834": {
+        "call_span": [
+          286,
+          317
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\quoted",
+        "member": "okay",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "399d6d128933488afd6796124ac0b363a03454b3ad12d2f44e523ee24a843ff7"
+        ],
+        "static_class": "RepairCallable\\example"
+      },
+      "f7c1ca6314ad5e419eea6fa29573cf1ce67f5b3d836223d92f12dfacb510d427": {
+        "call_span": [
+          588,
+          606
+        ],
+        "dispatch": "instance_di",
+        "enclosing_symbol": "RepairCallable\\dynamic",
+        "member": null,
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "cdd6b84ecc78d676eaf38aad7b483c6a601b61416975998340e32fbe6f195049"
+        ],
+        "static_class": null
+      },
+      "fbeb7d3091eb11b79f10cfcbcbe4b82803c5632c6277ee983579472d3d0309ba": {
+        "call_span": [
+          357,
+          383
+        ],
+        "dispatch": "static_callable",
+        "enclosing_symbol": "RepairCallable\\privateCallable",
+        "member": "Hidden",
+        "path": "entry.php",
+        "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+        "site_ids": [
+          "18a902036038fdc8559e8410f29b1707326f81900fdf86c23aea50715b077b19"
+        ],
+        "static_class": "RepairCallable\\Example"
+      }
+    },
+    "registrations": {},
+    "schema_version": 1
+  },
+  "php_files": {
+    "entry.php": {
+      "parse_status": "parsed",
+      "sha256": "66aca74bf9aa38c268c44eeae0d3d3a4d2fd08a6865c2f54b93444712d36f5e9",
+      "site_ids": [
+        "003a9b0c67787a592ce684eea4074b726aefc9ffc64e85970817cb53cb144c1c",
+        "09195d4dfa43a538199545d45e9448eb5fd38eb12f718aaa42c988ad94683ccf",
+        "18a902036038fdc8559e8410f29b1707326f81900fdf86c23aea50715b077b19",
+        "1d9598fd6350b4ac9d8e4d9290e02ce5fe4794077faf218297910e83d6f60ba2",
+        "2e707695653f14a33666049fb80b14862cbda5b51a5622ff21470bf4a9e40606",
+        "399d6d128933488afd6796124ac0b363a03454b3ad12d2f44e523ee24a843ff7",
+        "793db863ad90079214c95a2e5cfc23fb415244d12c478f5d245ea667caf91269",
+        "7c7a63a1ab8aad8eff562fcd9b3d9b95399574a64d33d548bee6b78f8b4c3924",
+        "83e630f4e27ed63b45c1f2a7c6b4a25764c28ada5a55cd55d03b3bc1b3f1cfc6",
+        "8dfdefc06cd6343fdc85563363fe3f3fdf315ff66c25b0c7afaa8d696034c32e",
+        "9a7dcd60f99dfbe85a2fa96053574c4dc37bec858b86d6a6baecbad1ebd366fe",
+        "a74a267f188e3d46d0e8f37dca7f1ed4b19d08b627af81427f0070eafbb1ac34",
+        "cdd6b84ecc78d676eaf38aad7b483c6a601b61416975998340e32fbe6f195049",
+        "dcb651881766d777ceb06248be214b306b43be9f05af4412b82e67ad1ec4264a",
+        "e78b1cd69284146cc560b518a96fc04eecbfe5953fbb92ff66fc01fbea3a877f"
+      ],
+      "sites_digest": "7b85c2c176de0b7cf494edca6934c571230b9ad1a992602b1982cffd7716295e"
+    }
+  },
+  "sites": {
+    "003a9b0c67787a592ce684eea4074b726aefc9ffc64e85970817cb53cb144c1c": {
+      "byte_span": [
+        577,
+        584
+      ],
+      "enclosing_symbol": "RepairCallable\\dynamic",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_method"
+    },
+    "09195d4dfa43a538199545d45e9448eb5fd38eb12f718aaa42c988ad94683ccf": {
+      "byte_span": [
+        744,
+        756
+      ],
+      "enclosing_symbol": "RepairCallable\\namedSupported",
+      "path": "entry.php",
+      "resolved_target": "array_filter",
+      "token_kind": "function_call"
+    },
+    "18a902036038fdc8559e8410f29b1707326f81900fdf86c23aea50715b077b19": {
+      "byte_span": [
+        358,
+        365
+      ],
+      "enclosing_symbol": "RepairCallable\\privateCallable",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\Example",
+      "token_kind": "class_string_literal"
+    },
+    "1d9598fd6350b4ac9d8e4d9290e02ce5fe4794077faf218297910e83d6f60ba2": {
+      "byte_span": [
+        184,
+        191
+      ],
+      "enclosing_symbol": "RepairCallable\\supported",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\Example",
+      "token_kind": "class_string_literal"
+    },
+    "2e707695653f14a33666049fb80b14862cbda5b51a5622ff21470bf4a9e40606": {
+      "byte_span": [
+        16,
+        30
+      ],
+      "enclosing_symbol": "<file>",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable",
+      "token_kind": "namespace_marker"
+    },
+    "399d6d128933488afd6796124ac0b363a03454b3ad12d2f44e523ee24a843ff7": {
+      "byte_span": [
+        286,
+        317
+      ],
+      "enclosing_symbol": "RepairCallable\\quoted",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\example::okay",
+      "token_kind": "string_target"
+    },
+    "793db863ad90079214c95a2e5cfc23fb415244d12c478f5d245ea667caf91269": {
+      "byte_span": [
+        768,
+        775
+      ],
+      "enclosing_symbol": "RepairCallable\\namedSupported",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\Example",
+      "token_kind": "class_string_consumed"
+    },
+    "7c7a63a1ab8aad8eff562fcd9b3d9b95399574a64d33d548bee6b78f8b4c3924": {
+      "byte_span": [
+        681,
+        688
+      ],
+      "enclosing_symbol": "RepairCallable\\sinks",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\Example",
+      "token_kind": "class_string_consumed"
+    },
+    "83e630f4e27ed63b45c1f2a7c6b4a25764c28ada5a55cd55d03b3bc1b3f1cfc6": {
+      "byte_span": [
+        665,
+        679
+      ],
+      "enclosing_symbol": "RepairCallable\\sinks",
+      "path": "entry.php",
+      "resolved_target": "call_user_func",
+      "token_kind": "function_call"
+    },
+    "8dfdefc06cd6343fdc85563363fe3f3fdf315ff66c25b0c7afaa8d696034c32e": {
+      "byte_span": [
+        608,
+        627
+      ],
+      "enclosing_symbol": "RepairCallable\\dynamic",
+      "path": "entry.php",
+      "resolved_target": "forward_static_call",
+      "token_kind": "function_call"
+    },
+    "9a7dcd60f99dfbe85a2fa96053574c4dc37bec858b86d6a6baecbad1ebd366fe": {
+      "byte_span": [
+        569,
+        575
+      ],
+      "enclosing_symbol": "RepairCallable\\dynamic",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_class"
+    },
+    "a74a267f188e3d46d0e8f37dca7f1ed4b19d08b627af81427f0070eafbb1ac34": {
+      "byte_span": [
+        840,
+        852
+      ],
+      "enclosing_symbol": "RepairCallable\\namedUnknown",
+      "path": "entry.php",
+      "resolved_target": "array_filter",
+      "token_kind": "function_call"
+    },
+    "cdd6b84ecc78d676eaf38aad7b483c6a601b61416975998340e32fbe6f195049": {
+      "byte_span": [
+        597,
+        604
+      ],
+      "enclosing_symbol": "RepairCallable\\dynamic",
+      "path": "entry.php",
+      "resolved_target": null,
+      "token_kind": "dynamic_method"
+    },
+    "dcb651881766d777ceb06248be214b306b43be9f05af4412b82e67ad1ec4264a": {
+      "byte_span": [
+        425,
+        432
+      ],
+      "enclosing_symbol": "RepairCallable\\instanceCallable",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\Example",
+      "token_kind": "class_string_literal"
+    },
+    "e78b1cd69284146cc560b518a96fc04eecbfe5953fbb92ff66fc01fbea3a877f": {
+      "byte_span": [
+        237,
+        244
+      ],
+      "enclosing_symbol": "RepairCallable\\first",
+      "path": "entry.php",
+      "resolved_target": "RepairCallable\\Example",
+      "token_kind": "static_access"
+    }
+  },
+  "classifications": {}
+}

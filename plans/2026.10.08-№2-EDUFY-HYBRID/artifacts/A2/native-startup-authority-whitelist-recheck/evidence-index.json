@@ -1,0 +1,21 @@
+{
+  "artifacts/A2/native-startup-authority-whitelist-recheck/check-recheck.py": "2b1d011e6749dd96197202228881618cfe53a02240e41bc2c288120db2c34e9a",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/cleanup.json": "996d96703124d98bb285f829cf8f4187aaa49c86c0d5918253460a3345275604",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/commands.json": "224c7bbcf4910d45e2f69ef8c0779d6f6b552df40863c6339ead672cf1a92a10",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/controls.json": "b2cd6eb3a9ac6571cc3439a199b7e9bcd224a557feae17852d0ef6c19214f6de",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/dockerignore-actual-generated.source": "f49c2e6f7691523cc4aeb335c400e545d4057f80edbc26d6439eb5e8c64eab1a",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/forged-caller-receipt.json": "3ce2a39ec0b37d999fc208df6bb11c8e632066a75a73b396d0f833ba5c99ab15",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/fresh-context-receipt.json": "fb68a110d0b5b7c64b9c54eea25ffa1a04e77ac5ee83ac3f1d9ed9e19333e50e",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/moby-go-mod.source": "986b32aff211290918c8226aaa6f1993609d3b7135d7d6930e24a144603a2a83",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/moby-matcher-cases.json": "69fe191f030ba123ac1ae6e01ae2b4216335e0c618f0b5b68d9cddabda97f2a0",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/moby-matcher-program.go.source": "46ac89a688a60bbeb1439c48664da210034683ea95289c8dd739629253f2d6c3",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/moby-matcher-results.json": "0e54370a8329046006f443586344a2457df9a354b69eeacf4c94e5fcafa2f767",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/moby-patternmatcher.source": "fc1b0f72111b7cd4eb32ebc0c8b5a1433fb6178eb0564b62280f1054af785222",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/moby-source-receipt.json": "5b3856eed23eea243fefc5b36cf530bb8b47196308e9a843e425de1e7b698759",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/protected-inputs-after.json": "bfd8ecd0a92f524eff65944b48c53eebed85b572e137f3be7537a296e11fa374",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/protected-inputs-before.json": "bfd8ecd0a92f524eff65944b48c53eebed85b572e137f3be7537a296e11fa374",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/scope-check.json": "aea114d87eeef5d4e243042cca7fa663d9144d00ab197e9bfe2f6f1122798270",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/suite-result.json": "3dd5a165246a8e7e78b18b11ee5443ec507200ff6e9c2b7d7dba97e1fe4ea358",
+  "artifacts/A2/native-startup-authority-whitelist-recheck/terminal-result.json": "fecfc852ab0bbec2e1a8d2057e6f99e47113ee98b9750c1c7de2c638964db007",
+  "execution/A2-native-startup-authority-whitelist-recheck.md": "add65850474fb2b9e135328f316a55c43d8ceb4189c6f7edda9d95d155855f67"
+}

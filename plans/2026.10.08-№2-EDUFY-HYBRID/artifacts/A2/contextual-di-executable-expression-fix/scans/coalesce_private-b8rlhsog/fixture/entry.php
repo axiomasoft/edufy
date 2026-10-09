@@ -1,0 +1,1 @@
+<?php namespace ExpressionFixture; class Subject { public static function Allowed() {} private static function Hidden() {} } function run() { return ([Subject::class,'Hidden'] ?? [Subject::class,'Allowed'])(); }

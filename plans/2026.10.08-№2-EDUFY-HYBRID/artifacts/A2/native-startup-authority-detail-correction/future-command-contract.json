@@ -1,0 +1,67 @@
+{
+  "builder": "edufy-native-authority-9e6d2a",
+  "commands": [
+    [
+      "python3",
+      "-B",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/prepare-context.py",
+      "prepare"
+    ],
+    [
+      "python3",
+      "-B",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/prepare-context.py",
+      "validate"
+    ],
+    [
+      "docker",
+      "buildx",
+      "build",
+      "--builder",
+      "edufy-native-authority-9e6d2a",
+      "--platform",
+      "linux/amd64",
+      "--network=default",
+      "--target",
+      "acquisition",
+      "--provenance=mode=max",
+      "--cache-to",
+      "type=local,dest=storage/hybrid/native-authority-detail-correction-9e6d2a/acquisition-cache,mode=max",
+      "--output",
+      "type=oci,dest=storage/hybrid/native-authority-detail-correction-9e6d2a/acquisition.oci.tar",
+      "-f",
+      "storage/hybrid/native-authority-detail-correction-9e6d2a/build-context/Dockerfile",
+      "storage/hybrid/native-authority-detail-correction-9e6d2a/build-context"
+    ],
+    [
+      "python3",
+      "-B",
+      "plans/2026.10.08-\u21162-EDUFY-HYBRID/artifacts/A2/native-startup-authority-detail-correction/prepare-context.py",
+      "validate"
+    ],
+    [
+      "docker",
+      "buildx",
+      "build",
+      "--builder",
+      "edufy-native-authority-9e6d2a",
+      "--platform",
+      "linux/amd64",
+      "--network=none",
+      "--target",
+      "cli-candidate",
+      "--provenance=mode=max",
+      "--cache-from",
+      "type=local,src=storage/hybrid/native-authority-detail-correction-9e6d2a/acquisition-cache",
+      "--output",
+      "type=oci,dest=storage/hybrid/native-authority-detail-correction-9e6d2a/cli-candidate.oci.tar",
+      "-f",
+      "storage/hybrid/native-authority-detail-correction-9e6d2a/build-context/Dockerfile",
+      "storage/hybrid/native-authority-detail-correction-9e6d2a/build-context"
+    ]
+  ],
+  "compile_RUN_network": "none",
+  "context": "storage/hybrid/native-authority-detail-correction-9e6d2a/build-context",
+  "executed": false,
+  "requires": "fresh independent detail recheck and exact separate build lease"
+}

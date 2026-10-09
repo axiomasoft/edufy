@@ -1,0 +1,24 @@
+{
+  "status": "ROOT_CONFIRMED_INITIAL_NATIVE_CONTROLS_RED_NO_COMPILE",
+  "report": "plans/2026.10.08-№2-EDUFY-HYBRID/execution/A2-native-build-initial-controls-review.md",
+  "report_sha256": "f224f431d6738289c50f00a2748c3cd38b31540b267e734dae228d9989461e1b",
+  "terminal_sha256": "8a7779f7a2243b34df228517eaee1ec98587c1b09d23842ec125d88ee684be82",
+  "evidence_index_sha256": "a2d687eaea1b984047f0c4d1407c22dc66ebaa545edc76a582c7520868c1ae3a",
+  "evidence_files_verified": 15,
+  "frozen_sources_verified": {
+    "docker/php/Dockerfile.cli-authority": "86c4c557e493ea31c82bede9f49c47c110f56a500471f7d6f6c3e95bc422a78b",
+    "scripts/hybrid/build-native-authority.py": "7bd5bcea6b198f62af79dd41354b27e2b80ec82cd2d05cb397b5f49b1ca6afb3",
+    "scripts/hybrid/native-build-record.schema.json": "1158617124df0db68c4ae4266579833cbd84e090358d0f1df8b9c8a5dc69bb08",
+    "scripts/hybrid/test-native-build-record.py": "bf1f901ef289f7687b2bc38599155bd503a96463230403257273efe0505039b9"
+  },
+  "findings": [
+    "NB-IC1",
+    "NB-IC2"
+  ],
+  "signed60_acquisition_checked_by_independent_peer": true,
+  "author224_checkpoint_inputs_unchanged_by_peer": true,
+  "native_compile_allowed": false,
+  "reviewer_scratch_absent": true,
+  "native_startup_source_boot_A2_accepted": false,
+  "next_step": "Same-author exact4 repair NB-IC1/NB-IC2 plus exact exporter attestation, computed diff_ids, base/keyring trust; freeze and independent recheck before compile"
+}

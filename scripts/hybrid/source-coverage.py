@@ -6,8 +6,19 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+from dataclasses import dataclass
+import sys
+import weakref
 
 from artifacts import ROOT, canonical, digest, file_inventory, local, require, safe_relative, target_php, write_json
+
+if 'edufy_source_di' not in sys.modules:
+    _di_spec = importlib.util.spec_from_file_location('edufy_source_di', ROOT / 'scripts/hybrid/source-di.py')
+    source_di = importlib.util.module_from_spec(_di_spec)
+    sys.modules['edufy_source_di'] = source_di
+    _di_spec.loader.exec_module(source_di)
+else:
+    source_di = sys.modules['edufy_source_di']
 
 SCANNER = ROOT / 'scripts/hybrid/source-scan.php'
 STAGES = {'declaration', 'boot', 'active_resolution', 'inert_body'}
@@ -18,9 +29,15 @@ NONLOADING = {'import_only': 'syntactic_import', 'namespace_marker': 'syntactic_
 RUNNER = ROOT / 'tests/Architecture/Runtime/SourceCoverage/entrypoint-runner.php'
 INTERNAL_COLLECTOR = ROOT / 'tests/Architecture/Runtime/SourceCoverage/internal-symbols.php'
 SYMBOL_HELPER = ROOT / 'scripts/hybrid/source-symbols.php'
+DI_HELPER = ROOT / 'scripts/hybrid/source-di.php'
 SCRATCH_ROOT = ROOT / 'storage/hybrid/source-coverage'
 IMAGE_DIGEST = 'sha256:6313fdf8e8192e71364a2f61ead32ae8cc4e16f586d55e2b8ff7c327ddb346ad'
 _SCANNED_SUBJECT = object()
+_FRESH_ANALYSES = {}
+
+
+class _FreshAnalysis(dict):
+    __slots__ = ('__weakref__',)
 
 
 def exact(value, fields, name):
@@ -33,6 +50,11 @@ def scanner_identity(native=None):
     return {'path': SCANNER.relative_to(ROOT).as_posix(), 'sha256': digest(SCANNER.read_bytes()),
             'version': 'ast-coverage-v2/php-parser-' + digest(canonical(parser))
                 + '/symbols-' + digest(SYMBOL_HELPER.read_bytes())
+                + '/di-' + digest(DI_HELPER.read_bytes())
+                + '/di-consumer-' + digest((ROOT / 'scripts/hybrid/source-di.py').read_bytes())
+                + '/di-schema-' + digest((ROOT / 'scripts/hybrid/source-di.schema.json').read_bytes())
+                + '/di-recipes-schema-' + digest((ROOT / 'scripts/hybrid/runtime-di-bindings.schema.json').read_bytes())
+                + '/di-compiler-' + digest((ROOT / 'scripts/hybrid/composition.py').read_bytes())
                 + '/collector-' + digest(INTERNAL_COLLECTOR.read_bytes())
                 + ('/native-' + digest(canonical(native)) if native is not None else '')}
 
@@ -78,13 +100,56 @@ def _analysis(root, *, php='target', scratch=None, _include_native=False):
         require(result.returncode == 0, 'AST scanner failed: ' + result.stderr[-2000:])
         data = result.stdout
     data = json.loads(data)
-    exact(data, {'php_files', 'sites', 'symbols'}, 'scanner result')
+    exact(data, {'php_files', 'sites', 'symbols', 'di'}, 'scanner result')
     symbols = data.pop('symbols')
     exact(symbols, {'schema_version', 'php_files', 'functions', 'constants', 'runtime_producers', 'lookups', 'callbacks'}, 'source symbols')
     require(type(symbols['schema_version']) is int and symbols['schema_version'] == 1, 'Source symbol schema')
     require(symbols['php_files'] == {p: meta['sha256'] for p, meta in data['php_files'].items()}, 'Source symbol inventory differs')
-    coverage = {'scanner': scanner_identity(native), **data, 'classifications': {}}
+    coverage = _FreshAnalysis({'scanner': scanner_identity(native), **data, 'classifications': {}})
+    source_di.validate_audit(coverage)
+    identity = id(coverage)
+    _FRESH_ANALYSES[identity] = (weakref.ref(coverage, lambda _: _FRESH_ANALYSES.pop(identity, None)),
+        digest(canonical(coverage)), id(native), digest(canonical(native)))
     return (coverage, symbols, native) if _include_native else (coverage, symbols)
+
+
+@dataclass(frozen=True, eq=False)
+class SourceAdmissionContext:
+    _key: object
+    root: str
+    analysis: object
+    analysis_sha256: str
+    scanner_sha256: str
+    native_sha256: str
+    selected_sha256: str
+    runtime: object
+    role: object
+
+
+def _canonical_selection(analysis, runtime, role, supplied=None, root=ROOT):
+    if runtime is None or role is None:
+        require(not source_di._protected(analysis['di']), 'DI runtime/role/canonical structural inputs required')
+        return None, {'schema_version': 1, 'recipes': []}
+    from composition import compile_structure_inputs
+    canon = compile_structure_inputs(ROOT, strict=False, di_subject=(root, analysis, runtime))[0]['composition']
+    require(runtime in canon['profiles'] and role in canon['profiles'][runtime]['processes'], 'DI canonical runtime/role required')
+    process = canon['profiles'][runtime]['processes'][role]
+    selected = {'runtime': runtime, 'role': role, 'process': process,
+                'records': {key: canon['records'][key] for key in process['records']}}
+    if supplied is not None:
+        require(supplied == {'process': process, 'records': selected['records']}, 'DI supplied/canonical selected projection differs')
+    recipes = json.loads((ROOT / source_di.RECIPE_PATH).read_bytes())
+    return selected, recipes
+
+
+def _mint_context(root, analysis, native, selected, runtime, role):
+    issued = _FRESH_ANALYSES.get(id(analysis))
+    require(issued is not None and issued[0]() is analysis and issued[1] == digest(canonical(analysis))
+            and issued[2] == id(native) and issued[3] == digest(canonical(native)), 'Only unchanged internally fresh analysis can mint DI context')
+    context = SourceAdmissionContext(source_di._CONTEXT_KEY, str(root), analysis, digest(canonical(analysis)),
+        digest(canonical(analysis['scanner'])), digest(canonical(native)), digest(canonical(selected)), runtime, role)
+    source_di._ISSUED_CONTEXTS[context] = True
+    return context
 
 
 def scan(root, *, php='target', scratch=None):
@@ -241,11 +306,14 @@ def verify_staged_gate(root, coverage, edges, composition, runtime, inspection, 
     results = {}
     for role, process in composition['profiles'][runtime]['processes'].items():
         selected = {'process': process, 'records': {key: records[key] for key in process['records']}}
+        canonical_selected, _ = _canonical_selection(rescanned, runtime, role, selected, root)
+        context = _mint_context(root, rescanned, symbols, canonical_selected, runtime, role)
         results[role] = verify_coverage(root, coverage, edges, classmap, symbols, php=php, packages=packages,
                                       process_composition=selected, records=records,
                                       proof_executor=trusted_execute, staged_composition=composition,
                                       runtime=runtime, role=role, _verified_scan=rescanned,
                                       _verified_symbols=source_inventory, _verified_native=symbols,
+                                      _verified_di=rescanned['di'], _di_context=context,
                                       _scan_authority=_SCANNED_SUBJECT, scratch=scratch)
     return {'status': 'staged_source_verified', 'processes': results}
 
@@ -367,7 +435,7 @@ def proof_schema(proof, edge, fingerprint, requirements, records):
 def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='target', packages=None,
                     process_composition=None, records=None, admission_requirements=None, proof_executor=None,
                     staged_composition=None, runtime=None, role=None, _verified_scan=None, _verified_symbols=None,
-                    _verified_native=None, _scan_authority=None, scratch=None):
+                    _verified_native=None, _verified_di=None, _di_context=None, _scan_authority=None, scratch=None):
     """Recompute every shipped PHP/site; accept no inventory or classification omissions.
 
     `classmap` comes from the builder's authoritative offline Composer inspection.
@@ -376,19 +444,31 @@ def verify_coverage(root, coverage, edges, classmap, internal_symbols, *, php='t
     and independently derived exact case requirements are integrated; JSON is no witness.
     """
     root = local(root)
-    exact(coverage, {'scanner', 'php_files', 'sites', 'classifications'}, 'coverage')
-    require((_verified_scan is None and _verified_symbols is None and _verified_native is None)
+    exact(coverage, {'scanner', 'php_files', 'sites', 'classifications', 'di'}, 'coverage')
+    require((_verified_scan is None and _verified_symbols is None and _verified_native is None and _verified_di is None and _di_context is None)
             or (_verified_scan is not None and _verified_symbols is not None and _verified_native is not None
-                and _scan_authority is _SCANNED_SUBJECT),
+                and _verified_di is not None and _di_context is not None and _scan_authority is _SCANNED_SUBJECT),
             'Untrusted supplied staged scan/symbols')
     if _verified_scan is None:
         current, source_inventory, native = _analysis(root, php=php, scratch=scratch, _include_native=True)
     else:
         current, source_inventory, native = _verified_scan, _verified_symbols, _verified_native
-    for field in ('scanner', 'php_files', 'sites'):
+    for field in ('scanner', 'php_files', 'sites', 'di'):
         require(coverage[field] == current[field], 'Coverage ' + field + ' differs from staged bytes')
     require(all(f['parse_status'] == 'parsed' for f in current['php_files'].values()), 'PHP parse uncertainty')
     require(set(coverage['classifications']) == set(current['sites']), 'Exact site classifications required')
+    exact(internal_symbols, {'classes', 'functions', 'constants'}, 'internal symbols')
+    require({kind: sorted(set(names)) for kind, names in internal_symbols.items()} == native,
+            'Supplied internal inventory differs from fresh native symbols')
+    selected, recipes = _canonical_selection(current, runtime, role, process_composition, root)
+    if _verified_scan is None:
+        context = _mint_context(root, current, native, selected, runtime, role)
+    else:
+        require(_verified_di is current['di'] and isinstance(_di_context, SourceAdmissionContext)
+                and _di_context.scanner_sha256 == digest(canonical(current['scanner']))
+                and _di_context.native_sha256 == digest(canonical(native)), 'DI internally scanned tuple/context differs')
+        context = _di_context
+    source_di.verify_di_admission(root, current, selected, recipes, _context=context)
     callback_companions = {}
     audited_calls = set()
     for callback_id, callback in source_inventory['callbacks'].items():

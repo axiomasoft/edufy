@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "case": "current_eighteen_recipe_AST_joins",
+      "outcome": "pass",
+      "result": {
+        "count": 18,
+        "replacements": 2
+      },
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "controlled_bridge_Illuminate\\Container\\Container::call",
+      "outcome": "pass",
+      "result": null,
+      "expected": "pass",
+      "expectation_met": true
+    },
+    {
+      "case": "controlled_bridge_Illuminate\\Container\\Container::resolve",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "DI controlled Container call entry differs"
+      },
+      "expected": "pass",
+      "expectation_met": false
+    },
+    {
+      "case": "authentic_technical_stage_genuine_remaining_dispatch",
+      "outcome": "denied",
+      "result": {
+        "type": "ValueError",
+        "message": "Unresolved dynamic static DI dispatch unavailable"
+      },
+      "expected": "denied",
+      "expectation_met": true
+    }
+  ],
+  "invocations": [
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-77951c828a3f",
+      "command": [
+        "-r",
+        "echo json_encode(['php'=>PHP_VERSION,'sapi'=>PHP_SAPI,'product_loaded'=>class_exists('App\\\\Runtime\\\\RuntimeApplication',false)],JSON_THROW_ON_ERROR).PHP_EOL;"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "669b6b4d21a97eaf2bdcf479694217a2cc127611a551132e695f660a96d41c4b"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-99728283232d",
+      "command": [
+        "/home/vostrikov/projects/edufy/tests/Architecture/Runtime/SourceCoverage/internal-symbols.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "7f582ca7236947c22e2ab9a9a663872829c331534ca4d171e1be2accf78d3651"
+      }
+    },
+    {
+      "path": "plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/contextual-di-source-correctness-fix/target-invocations/invocation-71dc9ca76469",
+      "command": [
+        "-r",
+        "$request=$argv[1];$output=$argv[2];$scanner=$argv[3];$argv=[$scanner,\"--input\",$request];ob_start();require $scanner;$bytes=ob_get_clean();if(file_put_contents($output,$bytes)!==strlen($bytes)){throw new RuntimeException(\"Scanner capture write failed\");}echo json_encode([\"sha256\"=>hash(\"sha256\",$bytes),\"bytes\"=>strlen($bytes)],JSON_THROW_ON_ERROR).\"\\n\";",
+        "--",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-0ko1g_4u/request.json",
+        "/home/vostrikov/projects/edufy/storage/hybrid/contextual-di-source-correctness-fix-20261009/scan-0ko1g_4u/result.json",
+        "/home/vostrikov/projects/edufy/scripts/hybrid/source-scan.php"
+      ],
+      "exit": 0,
+      "cleanup": {
+        "absent": true,
+        "compose_down_exit": 0,
+        "container": "226d97a3b460512f907b137ce2e207b575c3ae7cfd7615ac598a3c84aa43d5c2"
+      }
+    }
+  ]
+}

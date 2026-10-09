@@ -1,10 +1,12 @@
 # Продолжение дешёвыми моделями
 
-Latest actual state: runtime bounded source integrated/pushed671eb28c. Source
-review1ebeb/6834 RED → exact4path repair00t LIVE; native review60c1/85c6 RED →
-new detail-only repair00u LIVE, original proofs immutable. Each requires fresh
-independent recheck. Earlier queue paragraphs below are historical; use
-status.json and checkpoint for current dispatch. All15/native/112boots pending.
+Latest actual state: bounded expression independent PASS a78e/09814 (root205
+hashes/current4/all15 exact absence). Source14 integration in progress;
+availability26 detail00ad LIVE before independent review/implementation.
+Native signed60 acquisition retained, no compile; initial peer f224/8a77 RED
+NB-IC1/NB-IC2, same author repair00ae LIVE then freeze/independent recheck.
+Original frozen helper7bd, not9f. Do not restart builder/acquisition/reviews.
+All15source/nativeauthority/112boots/fullA2 pending; status/checkpoint authoritative.
 
 Скопируй промпт в новую сессию. Фактические commit/pin/push сведения находятся
 в status.json и текущем checkpoint; вся программа ещё не завершена.
@@ -36,12 +38,13 @@ literal callbacks/UTF-8 capture и bounded Learning/Public/Admin.
    Проверить опубликованный commit поGit/status;00f/00i не повторять.
 2. DI detail4c9317 accepted; runtime repair independent PASS b01d/2c24:
    74functional/122AST + author116 replay, root62evidence/33source/5cleanup.
-   Bounded runtime integration only. Source14 +2witness refresh completed;
-   fresh source peer review LIVE, reproduced ordinary-data callable confusion
-   and method-case bypass. Await terminal→narrow repair→independent recheck
-   →rootprojection. Do not duplicate runtime review or witness refresh.
-3. LA2 detail64d02/e0b9 unbuilt8442; fresh native recipe review00n LIVE
-   →exact sourcefree buildlease→independent implementationreview→rootauthority.
+   Bounded runtime671eb already integrated/pushed. Source14 + witness refresh
+   and case/data/expression repairs independently reviewed; integrate bounded
+   mechanism only. Authentic26 unavailable:00ad detail→independent review→exact
+   implementation→review, then root projection. Do not repeat archived suites.
+3. Native corrected detail/whitelist accepted BUILD ONLY. Signed60 acquisition
+   already retained; initial peer RED NB-IC1/NB-IC2. Same author00ae controls
+   repair→independent recheck→offline compile/export/repeat→final review→authority.
    Candidate launch/schema0 не успешный boot; production authority empty.
    Sourcev3 detail принят; contextual00e follows.
 4. Remaining owners/source closure→15trees/56compositions/112actual
