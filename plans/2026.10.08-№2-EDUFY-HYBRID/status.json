@@ -97,7 +97,7 @@
     "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
     "wire_endpoints_bound": 0,
     "wire_consumer_adapters": 1,
-    "ci": "impact-scoped blocking CI (.github/workflows/tests.yml) with aggregating required job ci-gate; draft PR to main (never merge): see grok/results/A-review-fix.json actions",
+    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; draft PR #14 to main (never merge); GitHub does not start any job of the repo since 2026-10-03 (external) — all job commands green locally and on a fresh clone",
     "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)",
     "sql_guards": "tenant/FSM/scope-ancestry SQL guards are chassis (packages/runtime) in every service with a schema (R1, 2026-10-09)",
     "state_machine": "Edufy\\Runtime\\StateMachine\\NamedStateMachine bound in all 15 services (R2); container-sweep known list = 0"
@@ -300,7 +300,7 @@
       "status": "ready_for_review",
       "round": 2,
       "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
-      "head": "(commit B SHA, see results/A-review-fix.json commits)",
+      "head": "609f99e205b51a032cb18ed2f8551ee5f62b0488 (+ docs commit)",
       "result": "grok/results/A-review-fix.json",
       "owner_decisions": {
         "R1": "accepted 2026-10-09",
@@ -310,7 +310,11 @@
       },
       "summary": "F1-F7 closed: R1 generic tenant/FSM/ancestry SQL guards in packages/runtime for every service with a schema (owner exemptions in modules, negative tests in all 15 component suites + SchoolOrg + runtime tests-pgsql); R2 NamedStateMachine in runtime, sweep 15/15 binding 0, known list empty; pint mass reformat commit; ci-gate + draft PR run.",
       "re_review_scope": "F1-F7 only (review.md: at most 2 cycles)",
-      "open": []
+      "open": [
+        "GitHub Actions: jobs not started by GitHub since 2026-10-03 (account/org level); green run pending owner",
+        "decision: contracts for platform ports AccountRetentionClock / LifecycleSchoolDirectory (B4.2)"
+      ],
+      "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
     }
   },
   "wave_A_review": {

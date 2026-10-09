@@ -42,7 +42,7 @@ deptrac 0 нарушений (1673 в baseline), static-arch 8 правил 0 fa
 
 ## 3. Не выполнено / blocked
 
-- GitHub Actions: workflow не запускался ни разу (триггеры не включают feature-ветку) — решение A5.2-5.
+- GitHub Actions: draft PR #14 (https://github.com/axiomasoft/edufy/pull/14) открыт; run 37988884854 — все jobs завершены за 2 с без runner (steps=[], runner_id=0), так же падает **каждый** run репозитория с 2026-10-03, включая main. Причина на уровне аккаунта/организации (billing / spending limit / политика Actions); текст аннотации токеном не читается (403). Нужен владелец.
 - Образы: полный цикл 15 образов + 56 ролей не повторялся после A2.5; в A5.2 — только school: inventory 0 нарушений, роли 4/4, контракты в образе.
 - A-review-fix раунд 2: R1/R2/pint/PR решены владельцем 2026-10-09; T5 и T3a выполнены; draft PR и прогон Actions — `results/A-review-fix.json` → `actions`.
 - db-clean-install в A5.2 не перезапускался (изменений БД нет); последний — A3.2 36/36.

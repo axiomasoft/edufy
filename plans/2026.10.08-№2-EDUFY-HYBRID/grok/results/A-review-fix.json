@@ -25,8 +25,9 @@
       "evidence": "SchoolOrg + ContentStudio Seeders mappings removed, apps/school + apps/content locks refreshed; fresh git clone: composer install x15, isolation+gate 15/15 (before T1 the school cda failed on the missing database/seeders/: exit 1, reproduced)."
     },
     "F4": {
-      "status": "pending_actions_run",
-      "fixed": "ci-gate job + negatives; pint decision executed (commit A); draft PR + Actions run: see actions"
+      "status": "fixed_in_code_actions_blocked_external",
+      "fixed": "ci-gate job (needs all 9 jobs, if: always()) + tools/tests/ci-gate.php + 11 negatives; pint whole-codebase gate green; draft PR #14 opened",
+      "open": "no GitHub runner starts any job of this repository since 2026-10-03 (see actions); green run pending on the owner restoring Actions"
     },
     "F5": {
       "status": "fixed",
@@ -97,7 +98,9 @@
       "test_runner": "18/18 (was 16/16)"
     },
     "T7": {
-      "status": "pending_actions_run"
+      "status": "blocked_external",
+      "done": "ci-gate + draft PR #14 (never merge)",
+      "blocked": "Actions jobs are not started by GitHub (account level); exact annotation unreadable with the token"
     },
     "T8": {
       "status": "done",
@@ -107,7 +110,7 @@
     },
     "T9": {
       "status": "done",
-      "image": "edufy/school:afix built, inventory 85 packages / 5388 classes / 0 violations, roles 4/4 (scheduler needs CACHE_STORE=array), image + base removed by label (0 left)"
+      "image": "edufy-arf2/school:local rebuilt after T3a/T5 (609f99e2): inventory 85 packages / 5400 classes / 0 violations; roles 4/4 (http /up 200 in 9.8 s via nginx+php-fpm, worker 0, scheduler 0, console 0; --network none, no DB — F9 limit, roles with DB in B1.1/D3.1); edufy/base:runtime restored to bc100dcac3c6; image removed by label"
     }
   },
   "regression": {
@@ -232,7 +235,8 @@
     "tools/bin/test": "f32469883b5d0dd6"
   },
   "not_run": [
-    "images/roles of services other than school; roles with a database under the runtime LOGIN (B1.1/D3.1 per review §6, now in the Done criteria)"
+    "green GitHub Actions run (blocked externally, see actions)",
+    "images/roles of the other 14 services; roles with a database under the runtime LOGIN (B1.1/D3.1 Done criteria)"
   ],
   "decisions_needed": [
     "platform ports AccountRetentionClock (identity data) and LifecycleSchoolDirectory (school data): no declared cross-service contract (README §2.4); Unavailable pending:B4.2 until the owner names the contract"
@@ -243,5 +247,82 @@
     "Legacy TenantSqlGuardMetadataTest ported to packages/runtime/tests-pgsql via a new runner kind `tools/bin/test package runtime|testing --suite pgsql` (also closes the never-run packages/testing pgsql suite)",
     "Guards are suspended only while this application runs migrations (MigrationsStarted..MigrationsEnded): owner data backfills in migrations (e.g. Contingent idt_enrollment_leaves) are not runtime tenant statements; covered by RuntimeTest",
     "deptrac uncovered 5183 / allowed 4775 (was 5194/4772)"
-  ]
+  ],
+  "commits": {
+    "round1": [
+      "dd73cd98",
+      "782afb8a"
+    ],
+    "A_pint": "333e7efe (style: pint mass reformat of the whole codebase)",
+    "B_R1_R2": "609f99e2 (fix(hybrid): A-review-fix round 2 — R1/R2)",
+    "C_docs": "this commit (fresh-clone + Actions facts)"
+  },
+  "pr": {
+    "url": "https://github.com/axiomasoft/edufy/pull/14",
+    "number": 14,
+    "draft": true,
+    "base": "main",
+    "head": "feat/edufy-hybrid-2026-10-08",
+    "note": "never merge, never mark ready (owner 2026-10-09)"
+  },
+  "actions": {
+    "status": "blocked_external",
+    "runs": [
+      {
+        "workflow": "Tests",
+        "id": 37988884854,
+        "url": "https://github.com/axiomasoft/edufy/actions/runs/37988884854",
+        "event": "pull_request",
+        "head": "609f99e2",
+        "conclusion": "failure",
+        "jobs": {
+          "impact": "failure (not started)",
+          "workspace": "failure (not started)",
+          "db-clean-install": "failure (not started)",
+          "test-contours": "failure (not started)",
+          "ci-negatives": "failure (not started)",
+          "contracts": "skipped (needs impact)",
+          "isolation": "skipped (needs impact)",
+          "service-suites": "skipped (needs impact)",
+          "quality": "skipped (needs impact)",
+          "ci-gate": "failure (needs failed)"
+        }
+      },
+      {
+        "workflow": "Pull Requests (laravel/.github reusable, pull_request_target)",
+        "id": 37988884026,
+        "url": "https://github.com/axiomasoft/edufy/actions/runs/37988884026",
+        "conclusion": "failure",
+        "jobs": "uneditable, draft: failure (not started)"
+      }
+    ],
+    "evidence": "every job completed 2 s after creation with steps=[], runner_id=0, runner_name='' (no runner was ever assigned; no log blob exists). The same instant failure hits every run of this repository since 2026-10-03, including main (schedule/push runs 37096050175 ... 37886897029, 3-4 s each), i.e. independent of this branch and of the workflow file. Before 2026-10-03 runs executed for 30+ s.",
+    "exact_error": "not readable with the available credentials: the job annotations (where GitHub states why a job was not started) need checks:read/actions:read; GITHUB_TOKEN_EDUFY answers 403 'Resource not accessible by personal access token' for /actions/runs, /check-runs/*/annotations, /commits/*/status and GraphQL CheckRun. Pattern (no runner, 0 steps, all workflows, since a fixed date) matches GitHub's account-level 'job was not started' state (billing / spending limit / Actions disabled for the org) — to be confirmed by the owner in Settings → Billing / Actions.",
+    "needed_from_owner": "restore Actions execution for axiomasoft (billing/spending limit or org Actions policy), then re-run run 37988884854 (or push any commit); optionally give GITHUB_TOKEN_EDUFY actions:read + checks:read so the run can be watched",
+    "local_equivalent": "every job's commands run locally on the main tree (b2) and on a fresh clone (fresh): all exit 0"
+  },
+  "fresh_clone": {
+    "path": "/workspace/edufy-arf2-fresh (git clone of 609f99e2, removed after the run)",
+    "private": "azguard-private copied at the manifest pin fb89b1b3 (Chatom ignored per owner)",
+    "composer_install": "20/20 exit 0 (tools, packages kernel/runtime/testing/wire, 15 apps)",
+    "workspace": 0,
+    "workspace_negatives": "17/0",
+    "contracts_check": 0,
+    "contracts_negatives": "20/0",
+    "contracts_doubles": 0,
+    "wire_phpunit": "13/819",
+    "chassis_phpunit": "kernel 19, runtime 24/66, testing 11/25",
+    "deptrac": "0 violations (uncovered 5183, allowed 4775)",
+    "static_arch": "8/0",
+    "pint": "3177 + 13 PASS",
+    "isolation_gate": "15/15 exit 0",
+    "ci_negatives": "45/0",
+    "test_ledger": "455: moved 17, obsolete 19, pending 398, replaced_by 21, violations 0",
+    "package_pgsql": "runtime 9/9, testing 1/1",
+    "test_runner": "20/0",
+    "module_independence": "42/0",
+    "service_suites": "108 suites: passed 69, no-tests 33, skeleton 6, failed 0 (15/15 exit 0)",
+    "container_sweep": "15/15 binding 0, known 0",
+    "db_clean_install": "36/0, matrix 824/824"
+  }
 }

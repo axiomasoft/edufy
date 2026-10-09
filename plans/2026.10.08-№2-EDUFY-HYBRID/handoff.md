@@ -279,7 +279,9 @@ codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `gro
   in packages/runtime for every service with a schema, owner exemptions in modules, negative tests in 15 component suites +
   SchoolOrg + runtime tests-pgsql), R2 (NamedStateMachine in runtime, sweep known = 0), `tools/bin/test package`, ledger
   `a_review_fix`, review §6 rules in 02-B/03-C/04-D/review.md.
-- Open: only decision_needed on the platform ports AccountRetentionClock / LifecycleSchoolDirectory (contract, B4.2).
+- Pushed 333e7efe (pint) + 609f99e2 (R1/R2) + docs commit; draft PR #14 (never merge). Fresh clone 609f99e2: all checks exit 0.
+- **Blocked (external):** GitHub starts no job of this repository since 2026-10-03 (run 37988884854: all jobs 0 steps, no runner; main fails the same). Owner: restore Actions (billing / spending limit / org policy), then re-run; token lacks actions:read/checks:read to read the annotation.
+- Open: decision_needed on the platform ports AccountRetentionClock / LifecycleSchoolDirectory (contract, B4.2).
 - Next: re-review limited to F1–F7 (review.md, ≤2 cycles). **B1.1 not started** (waits for acceptance of wave A).
 
 ## Wave A notes (collected for the wave-A summary after A5.2)
