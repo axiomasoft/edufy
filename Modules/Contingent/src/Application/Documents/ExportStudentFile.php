@@ -11,9 +11,9 @@ use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Identity\Contracts\SchoolPermissionReader;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ExportStudentFile implements StudentFileExport
 {

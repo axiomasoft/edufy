@@ -7,7 +7,7 @@ namespace Tests\Feature\Moderation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

@@ -28,11 +28,11 @@ use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Platform\Contracts\AuditKey;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support/PipelineSupport.php';
 require_once __DIR__.'/support/PublicationSupport.php';

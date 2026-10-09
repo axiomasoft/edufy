@@ -11,7 +11,7 @@ use Closure;
 use Messenger\Domain\Enums\ModerationVerdict;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class RecordModerationPipe implements MessagePipe
 {

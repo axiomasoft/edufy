@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Infrastructure\Detectors\DigestFlagWriterDetector;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

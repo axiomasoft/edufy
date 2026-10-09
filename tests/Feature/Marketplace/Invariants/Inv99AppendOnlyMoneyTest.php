@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../../Billing/Ledger/support.php';
 require_once __DIR__.'/../../Billing/Payments/support.php';

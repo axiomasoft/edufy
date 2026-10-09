@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 uses(RefreshDatabase::class);
 

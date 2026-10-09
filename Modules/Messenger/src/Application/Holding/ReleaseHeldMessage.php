@@ -8,7 +8,7 @@ use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ReleaseHeldMessage
 {

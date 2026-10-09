@@ -6,8 +6,8 @@ namespace AiCore\Domain\Fsm;
 
 use AiCore\Application\Run\AiTaskRunGuard;
 use AiCore\Application\Run\AiTaskRunWriter;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class AiTaskMachine
 {

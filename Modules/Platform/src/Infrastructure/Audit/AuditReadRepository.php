@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Audit;
 
-use Platform\Contracts\AuditKey;
+use Edufy\Kernel\Audit\AuditKey;
 use Platform\Contracts\AuditReadFeed;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Domain\Models\AuditLog;
 
 final readonly class AuditReadRepository implements AuditReadFeed

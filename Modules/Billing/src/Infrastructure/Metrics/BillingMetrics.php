@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Metrics;
 
 use Illuminate\Support\Facades\Cache;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class BillingMetrics
 {

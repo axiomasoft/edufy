@@ -10,7 +10,7 @@ use App\Runtime\CompositionManifest;
 use AzGuard\Roles\BaseRole;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MembershipRoleSource
 {

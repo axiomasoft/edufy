@@ -12,13 +12,13 @@ use Clubs\Domain\Models\ClubMember;
 use Identity\Contracts\ParentRelationshipReader;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ClubMembershipWriter implements ClubMembershipService
 {

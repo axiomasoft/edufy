@@ -9,8 +9,8 @@ use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RefundPurchase
 {
@@ -19,7 +19,7 @@ final readonly class RefundPurchase
     public function execute(string $purchaseId, ?string $actorId = null): void
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.execute');
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'course.refund',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,

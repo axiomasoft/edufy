@@ -7,7 +7,7 @@ namespace Clubs\Domain\Detectors;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class OrphanSchoolMembershipDetector
 {

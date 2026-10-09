@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
 use Timetable\Contracts\LessonChangeInput;

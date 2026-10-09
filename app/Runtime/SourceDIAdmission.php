@@ -474,7 +474,7 @@ final readonly class SourceDIAdmission
     {
         $metadata = [
             'Illuminate\\Database\\Eloquent\\Attributes\\Table' => ['vendor/laravel/framework/src/Illuminate/Database/Eloquent/Attributes/Table.php', '8c413956cc7d3affc6d131078fb186b9372fd6aaea75f9b848be41b395ac911d'],
-            'Platform\\Contracts\\PersonalData' => ['packages/kernel/src/Platform/Contracts/PersonalData.php', '51ad7c4201d7a543127d62877e0c5bc1802a695804199bea67344be9b44b045e'],
+            'Edufy\\Kernel\\Lifecycle\\PersonalData' => ['packages/kernel/src/Platform/Contracts/PersonalData.php', '51ad7c4201d7a543127d62877e0c5bc1802a695804199bea67344be9b44b045e'],
         ];
         foreach ($names as $name) {
             if (in_array($name, ['Attribute', 'SensitiveParameter', 'Deprecated', 'Override', 'ReturnTypeWillChange', 'AllowDynamicProperties'], true)) { continue; }

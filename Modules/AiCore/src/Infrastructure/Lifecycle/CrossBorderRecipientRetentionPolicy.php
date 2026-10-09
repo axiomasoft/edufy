@@ -6,8 +6,8 @@ namespace AiCore\Infrastructure\Lifecycle;
 
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use Carbon\CarbonImmutable;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final readonly class CrossBorderRecipientRetentionPolicy implements RetentionPolicy
 {

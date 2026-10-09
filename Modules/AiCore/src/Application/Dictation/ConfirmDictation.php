@@ -14,8 +14,8 @@ use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConfirmDictation
 {
@@ -58,7 +58,7 @@ final readonly class ConfirmDictation
                 throw new DictationRouteUnavailable(route: 'soc_posts');
             }
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
                 subjectId: $taskId,

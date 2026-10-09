@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string|null $entry_order_id

@@ -22,7 +22,7 @@ use Journal\Domain\Models\GiaAdmission;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\ClassSubject;

@@ -11,7 +11,7 @@ use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/live-helpers.php';
 

@@ -11,7 +11,7 @@ use AzGuard\Contracts\PermissionResolverInterface;
 use Identity\Contracts\SchoolPermissionReader;
 use Identity\Domain\Models\User;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MembershipPermissionReader implements SchoolPermissionReader
 {

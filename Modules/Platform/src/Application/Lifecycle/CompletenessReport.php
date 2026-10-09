@@ -7,7 +7,7 @@ namespace Platform\Application\Lifecycle;
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasurePortResult;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final readonly class CompletenessReport
 {

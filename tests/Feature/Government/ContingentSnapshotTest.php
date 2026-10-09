@@ -17,7 +17,7 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use InvalidArgumentException;
 use Opis\JsonSchema\Validator;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;

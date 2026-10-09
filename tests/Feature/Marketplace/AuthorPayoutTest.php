@@ -16,8 +16,8 @@ use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 
 /** @return array{User, User, MktAuthorProfile} */

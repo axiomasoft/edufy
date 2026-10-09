@@ -11,7 +11,7 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 

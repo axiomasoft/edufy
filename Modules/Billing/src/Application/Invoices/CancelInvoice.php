@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Billing\Application\Invoices;
 
 use Billing\Domain\Models\Invoice;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class CancelInvoice
 {
@@ -22,7 +22,7 @@ final readonly class CancelInvoice
         \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
             $snapshot = Invoice::query()->whereKey($invoiceId)->firstOrFail()->attributesToArray();
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'invoice.cancel',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,

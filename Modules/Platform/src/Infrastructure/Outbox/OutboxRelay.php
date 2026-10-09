@@ -10,10 +10,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LogicException;
-use Platform\Contracts\EventEnvelopeData;
-use Platform\Contracts\EventRegistry;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\SetDefinition;
 use Throwable;
 

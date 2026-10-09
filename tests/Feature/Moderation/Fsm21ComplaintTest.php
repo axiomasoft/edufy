@@ -11,7 +11,7 @@ use LogicException;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\Report;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

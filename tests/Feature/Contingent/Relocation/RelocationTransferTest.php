@@ -6,7 +6,7 @@ use Contingent\Contracts\RelocationRouter;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 
 require_once __DIR__.'/../../../../Modules/Contingent/tests/Feature/Enrollment/bootstrap.php';

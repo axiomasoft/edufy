@@ -12,11 +12,11 @@ use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ResetGrants
 {
@@ -107,9 +107,9 @@ final readonly class ResetGrants
                                         periodKey: $previousPeriodKey,
                                     );
 
-                                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new GrantExpired(
+                                    \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new GrantExpired(
                                         tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                                        registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                                        registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                                         payload: [
                                             'account_id' => $account->id,
                                             'entry_id' => $expiryEntry->id,
@@ -126,9 +126,9 @@ final readonly class ResetGrants
                             periodKey: $periodKey,
                         );
 
-                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new GrantApplied(
+                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new GrantApplied(
                             tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                             payload: [
                                 'account_id' => $account->id,
                                 'entry_id' => $grantEntry->id,

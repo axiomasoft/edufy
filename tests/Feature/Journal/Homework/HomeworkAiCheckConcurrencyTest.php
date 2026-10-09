@@ -18,7 +18,7 @@ use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use Symfony\Component\Process\Process;

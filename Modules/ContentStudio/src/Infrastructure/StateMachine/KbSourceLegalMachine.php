@@ -6,8 +6,8 @@ namespace ContentStudio\Infrastructure\StateMachine;
 
 use ContentStudio\Application\Knowledge\Legal\KbSourceLegalPolicy;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
-use Platform\Contracts\NamedTransition;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class KbSourceLegalMachine
 {

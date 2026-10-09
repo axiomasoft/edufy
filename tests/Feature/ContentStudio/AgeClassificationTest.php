@@ -13,9 +13,9 @@ use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\AuditKey;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 
 require_once __DIR__.'/support/PublicationSupport.php';
 

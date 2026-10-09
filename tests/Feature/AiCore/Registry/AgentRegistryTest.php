@@ -14,7 +14,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

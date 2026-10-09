@@ -10,7 +10,7 @@ use Identity\Contracts\SchoolContextResolver;
 use Identity\Database\Factories\UserRecords;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;

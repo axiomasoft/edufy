@@ -14,14 +14,14 @@ use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\PrivacyReviewAuthority;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\ErasureReviewSource;
 use Platform\Contracts\RetentionHoldFacts;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ConsentExclusionReview
 {
@@ -129,7 +129,7 @@ final readonly class ConsentExclusionReview
                     'episode_kind' => $target['episode_kind'], 'target_type' => $targetType, 'target_id' => $targetId,
                     'actor_id' => $actorId, 'actor_role' => $role, 'decision' => $decision, 'reason' => $reason, 'resolved_at' => now(),
                 ]);
-                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(action: 'ai.privacy_review.resolved', actorId: $actorId,
+                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(action: 'ai.privacy_review.resolved', actorId: $actorId,
                     actorRole: $role, schoolId: $schoolId, objectType: 'ai_privacy_review_resolution', objectId: $resolution->id,
                     payload: ['episode_id' => $episodeId, 'target_id' => $targetId, 'decision' => $decision, 'retention_basis' => $hold]));
 

@@ -56,9 +56,10 @@ jobs:
           extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pgsql, pdo_pgsql
           coverage: none
 
-      # Private sources at exact commits from architecture/manifests/private-packages.json (P0).
-      # Same script as locally; no floating branches. Secrets: AZGUARD_TOKEN, CHATOM_TOKEN
-      # (read access to axiomasoft/azguard-private and axiomasoft/chatom). Missing token -> exit 2
+      # Private sources at exact commits from architecture/manifests/private-packages.json
+      # (default-branch HEADs pinned by `fetch-private --bump`). Same script as locally; no floating
+      # branches. Secrets: CHATOM_TOKEN (required, axiomasoft/chatom); AZGUARD_TOKEN is optional —
+      # axiomasoft/azguard-private is public and fetched anonymously. Missing required token -> exit 2
       # with a precise diagnostic before any clone.
       - name: Fetch pinned private packages
         env:
@@ -67,7 +68,8 @@ jobs:
         run: |
           php tools/bin/fetch-private
           php tools/bin/fetch-private --check
-          # Legacy root composer.lock records path-dist /opt/<repo> until A2.3 regenerates locks.
+          # Legacy root composer.lock records path-dist /opt/<repo> of the superseded P0 pins
+          # (axioma-studio/* names); it no longer matches the A2.1 pins. Per-app locks: A2.3; root removed: A2.5.
           sudo ln -sfn "$GITHUB_WORKSPACE/.private/azguard-private" /opt/azguard
           sudo ln -sfn "$GITHUB_WORKSPACE/.private/chatom" /opt/chatom
 

@@ -7,9 +7,9 @@ namespace Platform\Infrastructure\Outbox;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\Cancellable;
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 
 final readonly class OutboxWriter

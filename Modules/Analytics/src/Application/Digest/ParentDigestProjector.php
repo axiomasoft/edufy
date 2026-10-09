@@ -11,8 +11,8 @@ use Identity\Contracts\ParentRelationshipReader;
 use Illuminate\Support\Str;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Contracts\ParentVisibility;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentDigestProjector
 {

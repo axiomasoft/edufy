@@ -7,10 +7,10 @@ namespace AiCore\Application\Interactive;
 use AiCore\Domain\Events\AiSessionClosed;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AbortSession
 {
@@ -29,7 +29,7 @@ final readonly class AbortSession
             return;
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'session.abort',
             subjectType: 'ai_session',
             subjectId: $sessionId,
@@ -51,9 +51,9 @@ final readonly class AbortSession
             'duration_sec' => (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0),
         ])->save();
         $actorId = is_string($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new AiSessionClosed(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new AiSessionClosed(
             tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Platform\Contracts\EventRegistry::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['session_id' => $session->id, 'status' => 'aborted'],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

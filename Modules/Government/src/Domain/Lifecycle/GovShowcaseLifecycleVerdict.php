@@ -7,8 +7,8 @@ namespace Government\Domain\Lifecycle;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 
 /** Explicit erasure verdict: gov vitrines are aggregates, not child personal data (inv. 82 / P13.5). */
 final readonly class GovShowcaseLifecycleVerdict implements ErasureHandler

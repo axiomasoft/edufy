@@ -14,11 +14,11 @@ use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Models\PrivacyReviewResolution;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Platform\Contracts\ErasureReviewSource;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class AiErasureHandler implements ErasureHandler
 {

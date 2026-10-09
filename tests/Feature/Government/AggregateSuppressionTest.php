@@ -6,7 +6,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);

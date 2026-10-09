@@ -26,7 +26,7 @@ use Billing\Presentation\Console\ProcessWebhooksCommand;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

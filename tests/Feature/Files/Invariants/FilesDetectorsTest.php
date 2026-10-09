@@ -10,7 +10,7 @@ use Files\Domain\Detectors\OrphanFilesDetector;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

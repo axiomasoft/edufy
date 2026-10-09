@@ -8,17 +8,49 @@
         "edufy"
     ],
     "license": "MIT",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "packages/kernel",
+            "options": {
+                "versions": {
+                    "edufy/kernel": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/runtime",
+            "options": {
+                "versions": {
+                    "edufy/runtime": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "packages/testing",
+            "options": {
+                "versions": {
+                    "edufy/testing": "dev-main"
+                }
+            }
+        }
+    ],
     "require": {
         "php": "^8.4",
         "axioma-studio/azguard-context": "@dev",
         "axioma-studio/azguard-core": "@dev",
         "axioma-studio/chatom": "dev-main",
+        "edufy/kernel": "dev-main",
+        "edufy/runtime": "dev-main",
         "laravel/framework": "^13.8",
         "laravel/tinker": "^3.0",
         "opis/json-schema": "^2.4.1"
     },
     "require-dev": {
         "deptrac/deptrac": "^3.0",
+        "edufy/testing": "dev-main",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.12",
         "laravel/pail": "^1.2.5",
@@ -71,54 +103,6 @@
             "packages/contracts/platform/src/LifecycleSchoolDirectory.php",
             "packages/contracts/platform/src/RetentionDays.php",
             "packages/contracts/platform/src/SettingsPort.php",
-            "packages/kernel/src/Attachments/AttachmentRegistrar.php",
-            "packages/kernel/src/Attachments/LocalAttachmentRegistry.php",
-            "packages/kernel/src/KernelServiceProvider.php",
-            "packages/kernel/src/Lifecycle/LifecycleRegistrar.php",
-            "packages/kernel/src/Lifecycle/LocalLifecycleRegistry.php",
-            "packages/kernel/src/Lifecycle/LocalRetentionReaderRegistry.php",
-            "packages/kernel/src/Lifecycle/RetentionReaderRegistrar.php",
-            "packages/kernel/src/Platform/Contracts/AuditKey.php",
-            "packages/kernel/src/Platform/Contracts/AuditPort.php",
-            "packages/kernel/src/Platform/Contracts/AuditRecord.php",
-            "packages/kernel/src/Platform/Contracts/DomainEvent.php",
-            "packages/kernel/src/Platform/Contracts/ErasureHandler.php",
-            "packages/kernel/src/Platform/Contracts/ErasureReport.php",
-            "packages/kernel/src/Platform/Contracts/EventBus.php",
-            "packages/kernel/src/Platform/Contracts/EventEnvelopeData.php",
-            "packages/kernel/src/Platform/Contracts/EventRegistry.php",
-            "packages/kernel/src/Platform/Contracts/NamedCreationTransition.php",
-            "packages/kernel/src/Platform/Contracts/NamedStateCarrier.php",
-            "packages/kernel/src/Platform/Contracts/NamedTransition.php",
-            "packages/kernel/src/Platform/Contracts/PersonalData.php",
-            "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolver.php",
-            "packages/kernel/src/Platform/Contracts/PersonalDataSubjectResolvers.php",
-            "packages/kernel/src/Platform/Contracts/RetentionHoldLookupFailed.php",
-            "packages/kernel/src/Platform/Contracts/RetentionHoldReader.php",
-            "packages/kernel/src/Platform/Contracts/RetentionPolicy.php",
-            "packages/kernel/src/Platform/Contracts/RetentionResult.php",
-            "packages/kernel/src/Platform/Contracts/SettingsScopeRegistrar.php",
-            "packages/kernel/src/Platform/Contracts/StateMachinePort.php",
-            "packages/kernel/src/Platform/Contracts/TenantContext.php",
-            "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemption.php",
-            "packages/kernel/src/Platform/Contracts/TenantSqlOwnerExemptions.php",
-            "packages/kernel/src/Platform/Domain/Models/BelongsToRelatedSchool.php",
-            "packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php",
-            "packages/kernel/src/Platform/Domain/Models/ModelSnapshot.php",
-            "packages/kernel/src/Platform/Domain/Models/RelatedSchoolQueryBuilder.php",
-            "packages/kernel/src/Platform/Domain/Models/RelatedSchoolRecord.php",
-            "packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php",
-            "packages/kernel/src/Platform/Infrastructure/Lifecycle/PersonalDataSubjectResolverRegistry.php",
-            "packages/kernel/src/Platform/Infrastructure/StateMachine/HasStateMachine.php",
-            "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachinePolicyDenied.php",
-            "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineRegistry.php",
-            "packages/kernel/src/Platform/Infrastructure/StateMachine/StateMachineSqlGuard.php",
-            "packages/kernel/src/Platform/Infrastructure/Tenancy/BelongsToSchoolScope.php",
-            "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantContextResolver.php",
-            "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlOwnerExemptionRegistry.php",
-            "packages/kernel/src/Platform/Infrastructure/Tenancy/TenantSqlWriteOwnerRegistry.php",
-            "packages/kernel/src/Settings/LocalSettingsScopeRegistry.php",
-            "packages/kernel/src/StateMachine/StateMachineRegistrar.php",
             "packages/contracts/government/src/TerritoryReader.php",
             "packages/contracts/government/src/TerritorySelection.php",
             "packages/contracts/files/src/AttachableVisibility.php",
@@ -126,7 +110,6 @@
             "packages/contracts/files/src/AttachmentKind.php",
             "packages/contracts/files/src/ScanStatus.php",
             "packages/contracts/files/src/FileVisibility.php",
-            "packages/kernel/src/Platform/Infrastructure/Lifecycle/Concerns/PurgesRowsByRetentionDays.php",
             "packages/contracts/notifications/src/CategoryRegistrar.php",
             "packages/contracts/notifications/src/CategoryRegistry.php",
             "packages/contracts/notifications/src/CategoryDefinition.php",

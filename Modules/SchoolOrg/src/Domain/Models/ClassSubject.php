@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use SchoolOrg\Database\Factories\ClassSubjectFactory;
 
 /**

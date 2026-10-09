@@ -7,9 +7,9 @@ namespace Identity\Application\Authorization;
 use App\Runtime\CompositionManifest;
 use Closure;
 use Identity\Contracts\SchoolPermissionReader;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AuditedContingentRead
 {

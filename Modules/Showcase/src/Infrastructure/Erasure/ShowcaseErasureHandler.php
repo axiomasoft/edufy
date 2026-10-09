@@ -7,8 +7,8 @@ namespace Showcase\Infrastructure\Erasure;
 use App\Runtime\CompositionManifest;
 use Closure;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Showcase\Domain\Models\EnrollmentRequest;
 
 final readonly class ShowcaseErasureHandler implements ErasureHandler

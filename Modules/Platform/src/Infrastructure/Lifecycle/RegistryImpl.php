@@ -9,10 +9,10 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class RegistryImpl implements DataLifecycleRegistry
 {

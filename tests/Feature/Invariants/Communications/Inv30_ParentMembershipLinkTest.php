@@ -8,7 +8,7 @@ use Messenger\Application\Gate\GateConnectionContext;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Infrastructure\Detectors\HiddenWithoutModeratorDetector;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

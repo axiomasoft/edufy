@@ -9,7 +9,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Journal\Domain\Models\AcademicDebt;
 use Journal\Domain\Models\GiaAdmission;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;

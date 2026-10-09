@@ -14,7 +14,7 @@ use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Domain\Models\School;
 

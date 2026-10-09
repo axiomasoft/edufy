@@ -8,8 +8,8 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SweepStaleRunsJob
 {
@@ -49,7 +49,7 @@ final readonly class SweepStaleRunsJob
                                 return;
                             }
 
-                            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+                            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                                 edge: 'task.timeout',
                                 subjectType: 'ai_task',
                                 subjectId: (string) $current->id,

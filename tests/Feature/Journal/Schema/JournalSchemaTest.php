@@ -15,7 +15,7 @@ use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;

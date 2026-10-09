@@ -6,7 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Carbon\CarbonImmutable;
 use Marketplace\Infrastructure\Market\MktCommissionScheduleStoreRepository;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AnnounceCommissionChange
 {

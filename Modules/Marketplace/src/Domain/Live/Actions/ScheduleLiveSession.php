@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use Marketplace\Domain\Live\Services\LiveSessionGuard;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ScheduleLiveSession
 {

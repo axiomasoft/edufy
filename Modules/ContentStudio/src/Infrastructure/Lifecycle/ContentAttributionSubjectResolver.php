@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\Lifecycle;
 
-use Platform\Contracts\PersonalDataSubjectResolver;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver;
 
 final readonly class ContentAttributionSubjectResolver implements PersonalDataSubjectResolver
 {

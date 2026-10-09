@@ -9,8 +9,8 @@ use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 
 require_once __DIR__.'/../Lifecycle/support.php';

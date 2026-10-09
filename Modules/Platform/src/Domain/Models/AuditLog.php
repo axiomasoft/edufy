@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use Platform\Database\Factories\AuditLogFactory;
 
 /**

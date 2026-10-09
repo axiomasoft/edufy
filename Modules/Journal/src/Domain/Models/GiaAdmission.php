@@ -13,8 +13,8 @@ use Journal\Database\Factories\GiaAdmissionFactory;
 use Journal\Domain\Enums\GiaAdmissionStatus;
 use Journal\Domain\Enums\GiaEntranceTestKind;
 use Journal\Domain\Enums\GiaEntranceTestResult;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Detectors;
 
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 /**
  * Inv. 41 partial until P9: credit_entry_id column and bil_credit_entries do not exist yet.

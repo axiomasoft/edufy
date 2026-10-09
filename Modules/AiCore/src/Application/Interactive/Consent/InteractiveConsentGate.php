@@ -13,8 +13,8 @@ use Identity\Contracts\ConsentService;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class InteractiveConsentGate
 {
@@ -100,7 +100,7 @@ final readonly class InteractiveConsentGate
                 throw new LogicException('У текущего медиа-режима нет соседней нижней ступени.');
             }
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'ai_session_media',
                 subjectId: $session->id,

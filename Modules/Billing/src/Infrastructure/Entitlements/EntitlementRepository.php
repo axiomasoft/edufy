@@ -10,7 +10,7 @@ use Billing\Domain\Models\Entitlement;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class EntitlementRepository
 {

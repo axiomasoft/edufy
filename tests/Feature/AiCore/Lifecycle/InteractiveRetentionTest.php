@@ -31,7 +31,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Platform\Application\Lifecycle\RunRetentionPurge;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

@@ -13,7 +13,7 @@ use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\SettingsPort;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class WriteCheckpoints
 {

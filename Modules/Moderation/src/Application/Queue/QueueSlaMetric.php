@@ -6,7 +6,7 @@ namespace Moderation\Application\Queue;
 
 use Moderation\Contracts\ModerationQueue;
 use Platform\Contracts\SettingsPort;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class QueueSlaMetric
 {

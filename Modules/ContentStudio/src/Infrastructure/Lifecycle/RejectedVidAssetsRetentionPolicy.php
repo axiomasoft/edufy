@@ -9,8 +9,8 @@ use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final readonly class RejectedVidAssetsRetentionPolicy implements RetentionPolicy
 {

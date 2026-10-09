@@ -6,11 +6,11 @@ namespace Billing\Application\Reconciliation;
 
 use Billing\Domain\Events\ChainBreakDetected;
 use Billing\Infrastructure\Metrics\BillingMetrics;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ChainBreakIncident
 {
@@ -28,7 +28,7 @@ final readonly class ChainBreakIncident
     public function record(string $accountId, string $entryId, string $reason, array $details = []): void
     {
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.reconciliation.chainbreakincident.record');
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
             action: 'billing.reconcile.chain_break',
             actorId: null,
             schoolId: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
@@ -41,9 +41,9 @@ final readonly class ChainBreakIncident
             ],
         ));
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ChainBreakDetected(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ChainBreakDetected(
             tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: [
                 'account_id' => $accountId,
                 'entry_id' => $entryId,

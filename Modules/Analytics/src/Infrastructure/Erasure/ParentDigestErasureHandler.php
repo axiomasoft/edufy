@@ -6,9 +6,9 @@ namespace Analytics\Infrastructure\Erasure;
 
 use Analytics\Domain\Models\ParentDigest;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentDigestErasureHandler implements ErasureHandler
 {

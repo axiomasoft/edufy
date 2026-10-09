@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Platform\Application\Erasure;
 
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\ErasureRequest;
 
 final readonly class SubmitErasureRequest

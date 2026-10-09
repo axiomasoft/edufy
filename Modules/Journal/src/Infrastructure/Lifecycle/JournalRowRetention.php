@@ -9,8 +9,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Journal\Domain\Models\Mark;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 /** Journal marks retain at least five calendar years; archival snapshots are independent. */
 final readonly class JournalRowRetention implements RetentionPolicy

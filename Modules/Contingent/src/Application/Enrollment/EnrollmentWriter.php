@@ -19,7 +19,7 @@ use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolClassReader;
 
 /** The owner write path; callers must be Actions of canonical named edges. */

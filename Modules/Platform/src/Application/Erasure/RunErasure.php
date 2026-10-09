@@ -6,8 +6,8 @@ namespace Platform\Application\Erasure;
 
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Domain\Erasure\ErasureStatus;
 use Platform\Domain\Models\ErasureRequest;

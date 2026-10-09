@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\AttendanceFactory;
 use Journal\Domain\Enums\AttendanceStatus;
 use Journal\Domain\Enums\ExcuseType;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

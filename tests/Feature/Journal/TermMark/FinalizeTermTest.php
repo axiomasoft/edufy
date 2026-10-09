@@ -12,7 +12,7 @@ use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

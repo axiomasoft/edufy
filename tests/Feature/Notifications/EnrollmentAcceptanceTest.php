@@ -18,7 +18,7 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Infrastructure\Outbox\OutboxRelay;

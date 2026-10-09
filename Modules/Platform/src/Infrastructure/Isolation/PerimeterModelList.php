@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Platform\Infrastructure\Isolation;
 
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use ReflectionClass;
 
 /** Explicit isolation perimeter for invariant 80 (inv. 77/80, P8.6). */

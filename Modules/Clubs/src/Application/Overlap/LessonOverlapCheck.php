@@ -9,8 +9,8 @@ use Clubs\Contracts\ClubOverlapResult;
 use DateTimeImmutable;
 use Journal\Contracts\StudentLessonReader;
 use Journal\Contracts\StudentLessonReadState;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\SettingsPort;
 
 final readonly class LessonOverlapCheck

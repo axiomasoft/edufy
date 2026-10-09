@@ -13,7 +13,7 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Identity\Contracts\CrisisStakeholderReader;
 use Identity\Contracts\ParentRelationshipReader;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholderReader

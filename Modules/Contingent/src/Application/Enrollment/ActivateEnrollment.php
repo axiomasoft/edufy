@@ -12,10 +12,10 @@ use Contingent\Domain\Events\Enrolled;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ActivateEnrollment
 {

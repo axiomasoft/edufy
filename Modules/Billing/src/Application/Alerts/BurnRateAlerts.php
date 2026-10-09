@@ -9,10 +9,10 @@ use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Events\CreditBurnRateAlert;
 use Billing\Domain\Models\CreditEntry;
 use Illuminate\Support\Facades\Cache;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class BurnRateAlerts
 {
@@ -69,9 +69,9 @@ final readonly class BurnRateAlerts
 
             Cache::put($cacheKey, true, now()->addDays(40));
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CreditBurnRateAlert(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new CreditBurnRateAlert(
                 tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                 payload: [
                     'account_id' => $accountId,
                     'period_start' => $periodKey.'-01',

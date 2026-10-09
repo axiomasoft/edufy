@@ -124,8 +124,8 @@ use Illuminate\Support\ServiceProvider;
 use App\Runtime\RuntimeSelection;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Platform\Contracts\NamedStateCarrier;
-use Platform\Contracts\PersonalDataSubjectResolvers;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,

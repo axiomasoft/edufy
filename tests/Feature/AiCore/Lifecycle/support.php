@@ -13,7 +13,7 @@ use AiCore\Domain\Models\AiTask;
 use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;

@@ -8,7 +8,7 @@ use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
 use Identity\Domain\Models\Consent;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConsentHistoryReader implements ConsentHistory
 {

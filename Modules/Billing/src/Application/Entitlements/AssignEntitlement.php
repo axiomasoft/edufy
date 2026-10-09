@@ -6,9 +6,9 @@ namespace Billing\Application\Entitlements;
 
 use Billing\Domain\Models\Entitlement;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AssignEntitlement
 {
@@ -43,7 +43,7 @@ final readonly class AssignEntitlement
                 resetInterval: $resetInterval,
             );
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
                 action: 'billing.entitlement.assigned',
                 actorId: $actorId,
                 objectType: 'credit_entitlement',

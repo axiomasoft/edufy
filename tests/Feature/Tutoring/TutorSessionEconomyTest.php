@@ -17,7 +17,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;

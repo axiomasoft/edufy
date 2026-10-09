@@ -11,7 +11,7 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Infrastructure\Detectors\IssuedPurchaseWhenPrepaidDetector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Payments/support.php';

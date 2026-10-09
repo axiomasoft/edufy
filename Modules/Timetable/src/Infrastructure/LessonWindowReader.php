@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use LogicException;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolReader;
 use Timetable\Application\Materialization\BuildSessionCandidates;
 use Timetable\Contracts\LessonPeriodRequest;

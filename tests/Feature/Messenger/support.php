@@ -16,7 +16,7 @@ use Messenger\Application\Policies\ConnectionPolicyResolver;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Database\Seeders\MessengerPolicySeeder;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ClassTeachingReader;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;

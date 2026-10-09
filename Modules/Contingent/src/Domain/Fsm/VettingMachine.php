@@ -10,8 +10,8 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\Vetting\VettingProcessHandler;
 use Contingent\Domain\Fsm\Guards\VettingGuard;
 use Contingent\Domain\Fsm\Policies\VettingPolicy;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class VettingMachine
 {

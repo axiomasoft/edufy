@@ -63,3 +63,34 @@ legacy tooling и удаляются в A2.5. Что из прежних иде�
   compose file — legacy, removed in A2.5.
 - Open for later: SocKit repository not reachable with the provided token (C5.2).
 - Next: **A2.1** (chassis packages kernel/runtime/testing).
+
+## A2.1 — ready_for_review (2026-10-09)
+
+- `packages/kernel` (`edufy/kernel`): 40 classes from `Platform\Contracts|Domain\Models|Infrastructure\{Lifecycle,StateMachine,Tenancy}`
+  renamed to `Edufy\Kernel\{Audit,Events,Lifecycle,StateMachine,Settings,Support,Tenancy}` (map in `grok/results/A2.1.json`),
+  no `class_alias`; school tenancy in `Edufy\Kernel\Tenancy` (documented exception). `KernelServiceProvider` is a plain provider
+  (local = autoloadable in the service); the App\Runtime witness/admission is gone, so `scripts/hybrid/test-kernel.php` and
+  `test-registry-provenance.php` (legacy) no longer pass — removed in A2.5.
+- `packages/runtime` (`edufy/runtime`): `Service::configure()`, `/up`, JSON errors, `CapabilityUnavailable` → 503 envelope,
+  `UnavailableAction/Command`, principal guard failing closed until B2, service-prefixed defaults, no event discovery.
+- `packages/testing` (`edufy/testing`): generic `TestResourceGuard`, `ModuleTestProcess`, `ModuleTestCase` (Testbench);
+  `tests/Support/TestResourceGuard.php` is a root adapter (same call sites; `TEST_LEGACY_COMPOSITION` retired).
+  `ModuleTestSelection` stays in root (domain lists) → decisions_needed.
+- Root `composer.json`: path repos + `edufy/kernel|runtime` (require) and `edufy/testing` (dev); kernel classmap removed; lock +7 packages.
+- Ledger: `architecture/ledger/hybrid-progress.json` (kernel 40 symbols / 2755 links; contracts 40 `pending:A5.1`, 2 `pending:A2.2`).
+- Deptrac on Modules identical to base (35 violations, 232 uncovered). Legacy suite not_run (root unbootable as in P0).
+- Owner instructions 2026-10-09 applied:
+  - AzGuard is public: `fetch-private` fetches it anonymously (`"public": true`), `AZGUARD_TOKEN` optional; CHATOM_TOKEN still required.
+  - Latest HEADs pinned (exact SHA): azguard-private `fb89b1b3` (main, 2026-10-09; package now `axiomasoft/azguard`,
+    `azguard-context` removed), chatom `8d6b2ac0` (2026-10-08; package `axiomasoft/chatom`). Re-pin with
+    `php tools/bin/fetch-private --bump [--only=<id>]` (fetch + verify before rewriting the manifest). P0 pins kept in
+    `superseded_pins` (legacy baseline only). The legacy root lock no longer matches the checkouts (root CI lane was already red).
+  - Incompatibilities to adapt in the owning services (not in legacy): Chatom rejects `school_messenger` sharing storage with
+    `default` → community uses `aliasOf('default')` or dedicated space tables; AzGuard `AzGuard\Context\*` (8 edufy files) is gone
+    → identity/school/government/moderation adapt to the new API. When: per-app locks in A2.3, code in the owning B2.x/C iterations.
+  - SocKit: not implemented yet (`not_yet_implemented`, no access blocker); C5.2 records it as decisions_needed.
+  - Proposal (A2.3, not done now): keep Chatom as an exact-SHA checkout + Composer `path` repo per app
+    (`../../.private/chatom/packages/core`, `options.versions` pinned) — Composer `vcs` cannot consume a monorepo subdirectory.
+    Simpler long-term alternatives need the Chatom owner: a split repo / tags per package (then `type: vcs` + exact tag, token via
+    `COMPOSER_AUTH`), or a private Composer registry. fetch-private stays the single auth point.
+- Next: **A2.2** (module packages / in-service contracts).

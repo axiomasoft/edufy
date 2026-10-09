@@ -9,7 +9,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 uses(RefreshDatabase::class);
 

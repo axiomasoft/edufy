@@ -6,8 +6,8 @@ namespace AiCore\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 /** Доказательная база проверки трансграничной передачи удерживается, а не вычищается джобом. */
 final readonly class CrossBorderEvidenceRetentionPolicy implements RetentionPolicy

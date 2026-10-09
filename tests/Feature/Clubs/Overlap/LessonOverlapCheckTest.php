@@ -7,8 +7,8 @@ use Journal\Contracts\StudentLessonData;
 use Journal\Contracts\StudentLessonReader;
 use Journal\Contracts\StudentLessonReadResult;
 use Journal\Contracts\StudentLessonReadState;
-use Platform\Contracts\AuditKey;
-use Platform\Contracts\AuditPort;
+use Edufy\Kernel\Audit\AuditKey;
+use Edufy\Kernel\Audit\AuditPort;
 use Platform\Contracts\SettingsPort;
 
 afterEach(function (): void {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Billing\Application\Invoices;
 
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class ResolvePostpaidInvoicing

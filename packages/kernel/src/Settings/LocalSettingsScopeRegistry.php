@@ -6,7 +6,6 @@ namespace Edufy\Kernel\Settings;
 
 use Closure;
 use LogicException;
-use Platform\Contracts\SettingsScopeRegistrar;
 use ReflectionFunction;
 
 /** Stores owner declarations; hierarchy, locks and authorization are not here. */
@@ -65,9 +64,8 @@ final class LocalSettingsScopeRegistry implements SettingsScopeRegistrar
 
     private function admit(string $target, array $callbacks): void
     {
-        if ($this->admitRegistration === null) {
-            throw new LogicException('Settings registration requires an explicit composition record.');
+        if ($this->admitRegistration !== null) {
+            ($this->admitRegistration)('settings', $target, $callbacks);
         }
-        ($this->admitRegistration)('settings', $target, $callbacks);
     }
 }

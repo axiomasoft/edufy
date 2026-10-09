@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Billing\Domain\Models\CreditAccount;
 use Mockery\MockInterface;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Ledger/support.php';

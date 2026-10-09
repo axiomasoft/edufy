@@ -6,7 +6,7 @@ namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Compliance\CrossBorderReport;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class CrossBorderReportCommand extends Command
 {
@@ -18,7 +18,7 @@ final class CrossBorderReportCommand extends Command
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.crossborderreportcommand');
         $report = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($report, \AiCore\Application\Compliance\CrossBorderReport::class);
-        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

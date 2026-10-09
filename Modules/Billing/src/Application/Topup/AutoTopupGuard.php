@@ -11,8 +11,8 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class AutoTopupGuard

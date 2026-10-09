@@ -12,10 +12,10 @@ use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ReadPendingSnapshot
 {
@@ -40,7 +40,7 @@ final readonly class ReadPendingSnapshot
                     'contour' => 'platform', 'ttl_hours' => $hours], createdAt: $readAt->toDateTimeImmutable());
 
             // AuditPort commits the event before the callback; a caller transaction is rejected.
-            $result = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->sensitiveRead(record: $record, read: function () use ($snapshotId, $caseId): string {
+            $result = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->sensitiveRead(record: $record, read: function () use ($snapshotId, $caseId): string {
                 return DB::transaction(function () use ($snapshotId, $caseId): string {
                     Report::query()->whereKey($caseId)->lockForUpdate()->firstOrFail();
                     $this->validate(snapshotId: $snapshotId, caseId: $caseId);

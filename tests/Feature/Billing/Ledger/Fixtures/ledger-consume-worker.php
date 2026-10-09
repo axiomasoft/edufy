@@ -6,7 +6,7 @@ use Billing\Contracts\CreditLedger;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 5);

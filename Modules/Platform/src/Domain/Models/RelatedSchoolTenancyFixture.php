@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
+use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
+use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
 use Illuminate\Database\Eloquent\Model;
 
 /**

@@ -12,7 +12,7 @@ use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ApplyAbsenceEpisode
 {

@@ -6,7 +6,7 @@ namespace Analytics\Domain\Policies;
 
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use Identity\Contracts\SchoolMembershipReader;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SchoolAnalyticsPolicy
 {

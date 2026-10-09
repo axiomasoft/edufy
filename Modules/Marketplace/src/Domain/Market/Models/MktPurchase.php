@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktPurchaseFactory;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
-use Platform\Contracts\PersonalData;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).

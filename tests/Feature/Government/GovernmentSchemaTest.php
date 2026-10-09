@@ -14,9 +14,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\BelongsToSchool;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

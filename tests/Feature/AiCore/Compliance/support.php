@@ -13,7 +13,7 @@ use DateTimeImmutable;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 /** @return array{school: School, student: User, actor: User} */

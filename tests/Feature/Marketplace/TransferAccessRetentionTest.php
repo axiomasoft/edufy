@@ -14,7 +14,7 @@ use Marketplace\Domain\Market\Models\MktPurchase;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\EnrollmentOrderFixture;
 use Tests\Support\Scenarios\TransferWorld;
 use Tests\TestCase;

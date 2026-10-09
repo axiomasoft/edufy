@@ -9,9 +9,9 @@ use App\Runtime\CompositionManifest;
 
 use Identity\Contracts\SchoolCreationAuthorizer;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 use RuntimeException;
 use SchoolOrg\Contracts\SchoolOnboarder;
 use SchoolOrg\Contracts\TerritoryReader;

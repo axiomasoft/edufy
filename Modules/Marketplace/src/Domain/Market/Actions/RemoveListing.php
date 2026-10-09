@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Actions;
 
 use Marketplace\Domain\Market\Services\MarketNotice;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RemoveListing
 {
@@ -45,7 +45,7 @@ final readonly class RemoveListing
     private function edge(string $edge, string $listingId, string $actorId): string
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.removelisting.edge');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_listing',
             subjectId: $listingId,

@@ -7,7 +7,7 @@ use AiCore\Domain\Sessions\Enums\VlmTriggerType;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
 use Illuminate\Support\Facades\Artisan;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/SessionLifecycleTest.php';
 

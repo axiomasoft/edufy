@@ -7,7 +7,7 @@ namespace Files\Infrastructure\Tenancy;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
 use Illuminate\Database\Connection;
-use Platform\Contracts\TenantSqlOwnerExemption;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 
 /** Same narrow Files reads the SQL guard used to name inline. */
 final class FilesTenantSqlExemption implements TenantSqlOwnerExemption

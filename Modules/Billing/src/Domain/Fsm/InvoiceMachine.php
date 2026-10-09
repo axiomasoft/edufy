@@ -7,7 +7,7 @@ namespace Billing\Domain\Fsm;
 use Billing\Application\Invoices\InvoiceTransitionWriter;
 use Billing\Domain\Models\Invoice;
 use Closure;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class InvoiceMachine
 {

@@ -7,8 +7,8 @@ namespace Platform\Application\Events;
 use Illuminate\Contracts\Container\Container;
 use LogicException;
 use Platform\Contracts\Cancellable;
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventRegistry;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventRegistry;
 
 /**
  * Компилятор объявлений Modules/<Owner>/resources/events-registry.json.

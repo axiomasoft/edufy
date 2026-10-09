@@ -11,7 +11,7 @@ use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\Building;

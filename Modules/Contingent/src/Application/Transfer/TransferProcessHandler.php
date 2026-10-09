@@ -23,12 +23,12 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * @phpstan-type TransferSubject array{id: string, student_id: string, from_school_id: string|null, to_school_id: string|null, from_enrollment_id: string|null, to_enrollment_id: string|null, initiated_by: string, agreed_exit_date: string|null, exit_order_id: string|null}

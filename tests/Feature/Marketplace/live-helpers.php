@@ -14,7 +14,7 @@ use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/market-helpers.php';
 

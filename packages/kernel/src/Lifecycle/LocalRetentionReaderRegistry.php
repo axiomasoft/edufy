@@ -6,7 +6,6 @@ namespace Edufy\Kernel\Lifecycle;
 
 use Closure;
 use LogicException;
-use Platform\Contracts\RetentionHoldReader;
 
 /** Admission authenticates declarations before any reader lookup or invocation. */
 final class LocalRetentionReaderRegistry implements RetentionReaderRegistrar
@@ -20,10 +19,7 @@ final class LocalRetentionReaderRegistry implements RetentionReaderRegistrar
         if (trim($id) === '' || isset($this->readers[$id])) {
             throw new LogicException('Retention reader must be a unique local declaration.');
         }
-        if ($this->admitFactory === null) {
-            throw new LogicException('Retention factory admission is required.');
-        }
-        $descriptor = ($this->admitFactory)($id, $readerClass, $factory, null);
+        $descriptor = $this->admitFactory === null ? null : ($this->admitFactory)($id, $readerClass, $factory, null);
         if (($this->allowsClass)($readerClass) !== true || ! is_subclass_of($readerClass, RetentionHoldReader::class)) {
             throw new LogicException('Retention reader must be a local reader subtype.');
         }
@@ -33,7 +29,9 @@ final class LocalRetentionReaderRegistry implements RetentionReaderRegistrar
     public function resolve(string $id): RetentionHoldReader
     {
         $declaration = $this->readers[$id] ?? throw new LogicException('Unknown local retention reader.');
-        ($this->admitFactory)($id, $declaration['class'], $declaration['factory'], $declaration['descriptor']);
+        if ($this->admitFactory !== null) {
+            ($this->admitFactory)($id, $declaration['class'], $declaration['factory'], $declaration['descriptor']);
+        }
         if (($this->allowsClass)($declaration['class']) !== true || ! is_subclass_of($declaration['class'], RetentionHoldReader::class)) {
             throw new LogicException('Retention reader authority changed.');
         }

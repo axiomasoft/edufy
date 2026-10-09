@@ -16,7 +16,7 @@ use Billing\Domain\Models\PaymentWebhook;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Throwable;
 
 final readonly class ProcessWebhookEvent

@@ -16,7 +16,7 @@ use Billing\Domain\Models\PaymentWebhook;
 use Database\Seeders\SetDefinitionsSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;

@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\TermMarkFinalizer;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

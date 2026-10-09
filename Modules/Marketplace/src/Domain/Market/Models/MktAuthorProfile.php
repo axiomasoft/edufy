@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Marketplace\Database\Factories\MktAuthorProfileFactory;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktAuthorTaxStatus;
-use Platform\Contracts\PersonalData;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).

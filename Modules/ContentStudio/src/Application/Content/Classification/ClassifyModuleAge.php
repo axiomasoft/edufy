@@ -8,8 +8,8 @@ use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 
 final readonly class ClassifyModuleAge
 {
@@ -39,7 +39,7 @@ final readonly class ClassifyModuleAge
                 'age_rated_at' => now('UTC'),
             ])->save();
 
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.age_classified',
                 actorId: $actorId,
                 objectType: 'cnt_module',

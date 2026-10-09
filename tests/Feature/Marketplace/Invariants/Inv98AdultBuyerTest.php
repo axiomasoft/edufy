@@ -6,7 +6,7 @@ use Identity\Domain\Models\User;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
 use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../../Billing/Ledger/support.php';
 require_once __DIR__.'/../../Billing/Payments/support.php';

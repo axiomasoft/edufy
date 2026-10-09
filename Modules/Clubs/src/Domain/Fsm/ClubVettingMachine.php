@@ -7,8 +7,8 @@ namespace Clubs\Domain\Fsm;
 use Clubs\Application\Vetting\ClubVettingProcessHandler;
 use Clubs\Domain\Fsm\Guards\ClubVettingGuard;
 use Clubs\Domain\Fsm\Policies\ClubVettingPolicy;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 /** Все callbacks разрешают текущие scoped bindings при исполнении, а не во время boot. */
 final readonly class ClubVettingMachine

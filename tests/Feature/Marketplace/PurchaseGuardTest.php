@@ -11,7 +11,7 @@ use Marketplace\Domain\Market\Actions\WithdrawListing;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Billing/Ledger/support.php';
 require_once __DIR__.'/../Billing/Payments/support.php';

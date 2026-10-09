@@ -7,7 +7,7 @@ use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Domain\Models\StudentEnrollment;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;

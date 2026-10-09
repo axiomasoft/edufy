@@ -9,10 +9,10 @@ use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\ModerationRecord;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Lifecycle\ErasureSchoolQuery;
 
 final readonly class MessengerErasureHandler implements ErasureHandler

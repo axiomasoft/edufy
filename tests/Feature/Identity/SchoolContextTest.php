@@ -25,7 +25,7 @@ use Identity\Infrastructure\Authorization\StudentRole;
 use Identity\Infrastructure\Authorization\TeacherRole;
 use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;

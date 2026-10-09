@@ -10,7 +10,7 @@ use Illuminate\Contracts\Container\Container;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SanctionsPolicy
 {

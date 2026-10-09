@@ -7,7 +7,7 @@ namespace Platform\Infrastructure\Lifecycle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final readonly class RetentionMetrics
 {

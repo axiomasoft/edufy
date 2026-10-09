@@ -9,8 +9,8 @@ use Illuminate\Support\Str;
 use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Domain\Enums\ReportStatus;
 use Moderation\Domain\Enums\SanctionStatus;
-use Platform\Contracts\RetentionHoldLookupFailed;
-use Platform\Contracts\RetentionHoldReader;
+use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Throwable;
 
 final readonly class ModerationRetentionHoldReader implements ActiveComplaintReader, RetentionHoldReader

@@ -11,9 +11,9 @@ use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Support\ModelSnapshot;
 use RuntimeException;
 
 final readonly class FileErasureHandler implements ErasureHandler

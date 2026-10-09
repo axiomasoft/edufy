@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\RetentionResult;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Lifecycle\RetentionMetrics;
 use Throwable;
 

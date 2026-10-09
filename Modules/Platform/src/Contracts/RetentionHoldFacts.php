@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Contracts;
 
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Illuminate\Database\Eloquent\Model;
 
 interface RetentionHoldFacts

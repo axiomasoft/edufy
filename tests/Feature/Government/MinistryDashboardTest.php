@@ -12,7 +12,7 @@ use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 

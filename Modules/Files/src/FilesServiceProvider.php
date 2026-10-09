@@ -28,7 +28,7 @@ use Files\Infrastructure\Scan\PendingByDefaultScanner;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\TenantSqlOwnerExemptions;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.

@@ -6,8 +6,8 @@ namespace SchoolOrg\Infrastructure;
 
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;

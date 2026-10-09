@@ -10,7 +10,7 @@ use AiCore\Domain\Models\AiTask;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class ConfirmAgentRun implements TaskConfirmation
 {
@@ -28,7 +28,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 throw ValidationException::withMessages(['task_id' => ['Подтверждение доступно только из awaiting_confirmation.']]);
             }
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
                 subjectId: $taskId,
@@ -56,7 +56,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 throw ValidationException::withMessages(['task_id' => ['Отклонение доступно только из awaiting_confirmation.']]);
             }
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'task.reject',
                 subjectType: 'ai_task',
                 subjectId: $taskId,

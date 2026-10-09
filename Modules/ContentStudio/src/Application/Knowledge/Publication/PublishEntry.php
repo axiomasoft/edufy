@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Publication;
 
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class PublishEntry
 {
@@ -19,7 +19,7 @@ final readonly class PublishEntry
         \ContentStudio\Infrastructure\Composition\OwnerAdmission::require('content.application.knowledge.publication.publishentry.execute');
         \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->publishContext, \ContentStudio\Application\Knowledge\Publication\KbPublishContext::class)->reset();
 
-        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        return \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'kb_entry.publish',
             subjectType: 'kb_entry',
             subjectId: $entryId,

@@ -12,7 +12,7 @@ use AzGuard\Contracts\PermissionResolverInterface;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ExplicitSchoolContextResolver implements SchoolContextResolver
 {

@@ -15,7 +15,7 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
 use Marketplace\Domain\Market\Services\DecimalString;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;

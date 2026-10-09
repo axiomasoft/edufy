@@ -7,7 +7,7 @@ use Illuminate\Validation\ValidationException;
 use Marketplace\Domain\Market\Actions\AcceptPartnerAgreement;
 use Marketplace\Domain\Market\Services\CommissionResolver;
 use Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/market-helpers.php';
 

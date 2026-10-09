@@ -7,7 +7,7 @@ namespace Messenger\Infrastructure\Chatom;
 use Chatom\Data\Attachments\AttachmentData;
 use Chatom\Enums\Attachments\AttachmentType;
 use Chatom\Models\Messages\Message;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use ValueError;
 
 /**

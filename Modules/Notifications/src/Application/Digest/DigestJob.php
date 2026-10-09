@@ -18,7 +18,7 @@ use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class DigestJob
 {
@@ -38,11 +38,11 @@ final readonly class DigestJob
         NotificationsAdmission::require('notifications.digest.prepare');
         $count = 0;
         foreach (NotificationsAdmission::resolve($this->schools, \Platform\Contracts\LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
-            $delivered = NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+            $delivered = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
             $count += $delivered;
         }
 
-        $platform = NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+        $platform = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
 
         return $count + $platform;
     }
@@ -89,7 +89,7 @@ final readonly class DigestJob
         $window = DigestWindow::endingAt(endsAt: $now->setTime($sendHour, (int) $now->format('i'), 0), hours: $hours);
 
         return DB::transaction(function () use ($userId, $window): bool {
-            $schoolId = NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->schoolId();
+            $schoolId = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId();
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['digest:'.$userId.':'.($schoolId ?? 'platform').':'.$window->endsAt->getTimestamp()]);
             if (NotificationDeliveryIntent::query()->where('kind', 'digest')->where('recipient_id', $userId)
                 ->where('window_starts_at', $window->startsAt)->where('window_ends_at', $window->endsAt)->exists()) {

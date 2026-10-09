@@ -7,7 +7,7 @@ use Clubs\Application\Materialization\SessionUpsert;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

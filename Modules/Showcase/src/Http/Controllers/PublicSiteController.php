@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Showcase\Http\Controllers;
 
 use Illuminate\Http\Response;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Showcase\Application\News\PublicNewsReader;
 use Showcase\Application\Sites\PublicSiteReader;
 use Showcase\Domain\Enums\PageStatus;

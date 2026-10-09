@@ -8,7 +8,7 @@ use Contingent\Domain\Models\EnrollmentOrder;
 use Files\Contracts\AttachFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RegisterOrder
 {

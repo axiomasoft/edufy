@@ -21,12 +21,12 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use Carbon\CarbonImmutable;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class CloseSession
 {
@@ -52,7 +52,7 @@ final readonly class CloseSession
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if ($session->status === AiSessionStatus::Active) {
             try {
-                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                     edge: 'session.end',
                     subjectType: 'ai_session',
                     subjectId: $sessionId,
@@ -119,9 +119,9 @@ final readonly class CloseSession
         $session->duration_sec = (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0);
         $session->save();
         $this->updateProfile(session: $session);
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new AiSessionClosed(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new AiSessionClosed(
             tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Platform\Contracts\EventRegistry::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: [
                 'session_id' => $session->id,
                 'task_id' => $session->ai_task_id,
@@ -211,7 +211,7 @@ final readonly class CloseSession
     private function recordGuardHit(AiSession $session, string $reason, ?string $actorId): void
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.interactive.closesession.recordGuardHit');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
             action: 'aicore.session.socratic_guard_hit',
             actorId: $actorId,
             schoolId: $session->school_id,

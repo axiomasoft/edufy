@@ -28,7 +28,7 @@ use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
 use Platform\Application\Lifecycle\RunRetentionPurge;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use Tests\Feature\Journal\Marks\JournalFixture;

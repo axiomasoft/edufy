@@ -7,7 +7,7 @@ namespace Billing\Domain\Fsm;
 use Billing\Application\Payments\PaymentTransitionWriter;
 use Billing\Domain\Models\Payment;
 use Closure;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class PaymentMachine
 {

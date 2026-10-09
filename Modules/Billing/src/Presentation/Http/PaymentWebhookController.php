@@ -8,7 +8,7 @@ use Billing\Application\Webhooks\ReceiveProviderWebhook;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use LogicException;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class PaymentWebhookController
 {

@@ -11,7 +11,7 @@ use Billing\Contracts\CreditLedger;
 use Closure;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class CreditLedgerService implements CreditLedger
 {

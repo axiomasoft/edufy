@@ -13,9 +13,9 @@ use Government\Contracts\MinistrySeeLevel;
 use Government\Contracts\MinistryVisibilityTarget;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Identity\Domain\Models\User;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MinistrySchoolDashboardReader
 {

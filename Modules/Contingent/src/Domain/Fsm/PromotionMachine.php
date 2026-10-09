@@ -10,7 +10,7 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\Promotion\PromotionProcessHandler;
 use Contingent\Domain\Fsm\Guards\PromotionGuard;
 use Contingent\Domain\Fsm\Policies\PromotionPolicy;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class PromotionMachine
 {

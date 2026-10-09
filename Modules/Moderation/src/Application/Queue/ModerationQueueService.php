@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Models\HeldContent;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ModerationQueueService implements ModerationQueue
 {

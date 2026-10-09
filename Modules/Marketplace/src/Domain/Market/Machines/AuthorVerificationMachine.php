@@ -9,7 +9,7 @@ use Marketplace\Domain\Market\Actions\SuspendAuthor;
 use Marketplace\Domain\Market\Actions\VerifyAuthor;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class AuthorVerificationMachine
 {

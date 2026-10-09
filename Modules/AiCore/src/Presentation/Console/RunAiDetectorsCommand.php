@@ -16,7 +16,7 @@ use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class RunAiDetectorsCommand extends Command
 {
@@ -50,7 +50,7 @@ final class RunAiDetectorsCommand extends Command
         $publishedWithoutEntitlement = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($publishedWithoutEntitlement, \AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector::class);
         $creditAccountXor = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($creditAccountXor, \AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector::class);
         $partialConsumeLedger = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($partialConsumeLedger, \AiCore\Infrastructure\Detectors\PartialConsumeLedgerDetector::class);
-        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
         $findings = $tenant->runPlatform(operation: fn (): array => [
             'atomic_homework_submissions' => $atomicHomework->submissionIds(),
             'atomic_homework_marks' => $atomicHomework->markIds(),

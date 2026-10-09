@@ -19,7 +19,7 @@ use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\Mark;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;

@@ -6,7 +6,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Eloquent\Builder;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/bootstrap.php';
 

@@ -9,7 +9,7 @@ use AiCore\Domain\Models\AiTaskSlot;
 use Billing\Contracts\SlotReservation;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class EloquentSlotReservationRepository implements SlotReservationRepository
 {

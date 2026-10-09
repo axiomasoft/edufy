@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 use Journal\Database\Factories\BehaviorNoteFactory;
 use Journal\Domain\Enums\BehaviorNoteKind;
 use Journal\Domain\Enums\BehaviorSeverity;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

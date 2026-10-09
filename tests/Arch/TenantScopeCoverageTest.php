@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 
 uses(RefreshDatabase::class);
 

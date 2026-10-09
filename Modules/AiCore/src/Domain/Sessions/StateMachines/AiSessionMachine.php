@@ -7,8 +7,8 @@ namespace AiCore\Domain\Sessions\StateMachines;
 use AiCore\Application\Interactive\AbortSession;
 use AiCore\Application\Interactive\CloseSession;
 use AiCore\Application\Interactive\StartSession;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class AiSessionMachine
 {

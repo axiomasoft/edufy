@@ -11,7 +11,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use RuntimeException;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

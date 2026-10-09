@@ -27,11 +27,11 @@ final class UnknownAttributeTarget { public function __construct(#[\RuntimeAdmis
 #[\Illuminate\Container\Attributes\BindWhen(\stdClass::class, 'unknown')]
 final class BindTarget {}
 #[\Illuminate\Database\Eloquent\Attributes\Table('runtime_fixture')]
-#[\Platform\Contracts\PersonalData(subject: 'subject_id')]
+#[\Edufy\Kernel\Lifecycle\PersonalData(subject: 'subject_id')]
 final class MetadataTarget { public function __construct(public string $value = 'default') {} }
 #[\Platform\Contracts\PersonalDataExtra(subject: 'subject_id')]
 final class MetadataLookalikeTarget {}
-final class WrongMetadataScopeTarget { public function __construct(#[\Platform\Contracts\PersonalData(subject: 'subject_id')] public string $value = 'default') {} }
+final class WrongMetadataScopeTarget { public function __construct(#[\Edufy\Kernel\Lifecycle\PersonalData(subject: 'subject_id')] public string $value = 'default') {} }
 final class FixtureConfiguration extends \Illuminate\Foundation\Bootstrap\LoadConfiguration
 {
     protected function loadConfigurationFiles(\Illuminate\Contracts\Foundation\Application $app, \Illuminate\Contracts\Config\Repository $repository)

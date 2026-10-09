@@ -7,7 +7,7 @@ namespace Billing\Infrastructure\Detectors;
 use Billing\Domain\Models\Payment;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class RefundedPaymentWithoutLedgerDetector
 {

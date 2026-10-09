@@ -12,7 +12,7 @@ use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 
 require_once __DIR__.'/../Lifecycle/support.php';

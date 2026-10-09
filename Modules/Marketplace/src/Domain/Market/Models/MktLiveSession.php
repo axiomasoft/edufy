@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Marketplace\Database\Factories\MktLiveSessionFactory;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).

@@ -6,7 +6,7 @@ namespace Platform\Infrastructure\Lifecycle;
 
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\RetentionHoldFacts;
-use Platform\Contracts\RetentionHoldReader;
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Throwable;
 
 final class CommunicationsRetentionGuard implements RetentionHoldFacts

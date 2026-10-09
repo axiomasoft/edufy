@@ -7,7 +7,7 @@ namespace AiCore\Application\Compliance;
 use AiCore\Contracts\InteractiveTransferPort;
 use AiCore\Domain\Models\AiPrimaryCollection;
 use DateTimeImmutable;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Сначала запись первичного сбора в базе РФ, затем гейт, и только потом внешний вызов. */
 final readonly class DispatchInteractiveTransfer

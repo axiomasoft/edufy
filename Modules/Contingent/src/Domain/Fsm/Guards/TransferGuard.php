@@ -7,7 +7,7 @@ namespace Contingent\Domain\Fsm\Guards;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
 final readonly class TransferGuard

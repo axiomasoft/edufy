@@ -14,7 +14,7 @@ use Journal\Contracts\TermMarkFinalizer;
 use Journal\Domain\Calculation\TermMarkCalculator;
 use Journal\Domain\Models\Mark;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;

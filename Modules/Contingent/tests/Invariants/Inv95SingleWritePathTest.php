@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Contracts\EnrollmentException;
 use Contingent\Domain\Models\SchoolEnrollment;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/bootstrap.php';
 require_once __DIR__.'/../Feature/Enrollment/bootstrap.php';

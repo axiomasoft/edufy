@@ -8,8 +8,8 @@ use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use Identity\Contracts\ConsentHistory;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final class KnowledgeMapStoreRepository
 {

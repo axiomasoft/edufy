@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Platform\Contracts;
 
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Illuminate\Database\Eloquent\Model;
 
 interface DataLifecycleRegistry

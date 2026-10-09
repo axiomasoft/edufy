@@ -7,8 +7,8 @@ namespace Showcase\Infrastructure\Lifecycle;
 use App\Runtime\CompositionManifest;
 use Carbon\CarbonImmutable;
 use Closure;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
 use Showcase\Domain\Models\EnrollmentRequest;
 

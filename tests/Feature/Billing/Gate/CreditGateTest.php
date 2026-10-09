@@ -23,9 +23,9 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
 use Notifications\Domain\Models\Notification;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 

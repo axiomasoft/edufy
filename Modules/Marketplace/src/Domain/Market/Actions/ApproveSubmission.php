@@ -6,8 +6,8 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Marketplace\Application\Run\ComposeCourseTransition;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ApproveSubmission
 {
@@ -20,7 +20,7 @@ final readonly class ApproveSubmission
     public function handle(string $submissionId, string $actorId): string
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.actions.approvesubmission.handle');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'course.approve',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,

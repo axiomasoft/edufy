@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

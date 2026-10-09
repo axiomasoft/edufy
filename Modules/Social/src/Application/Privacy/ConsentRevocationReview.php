@@ -8,11 +8,11 @@ use Carbon\CarbonImmutable;
 use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\PrivacyReviewAuthority;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;
 use Social\Domain\Models\ConsentReviewResolution;
@@ -104,7 +104,7 @@ final readonly class ConsentRevocationReview
                 'episode_kind' => 'consent', 'target_type' => 'post', 'target_id' => $targetId,
                 'actor_id' => $actorId, 'actor_role' => $role, 'decision' => $decision, 'reason' => $reason, 'resolved_at' => now(),
             ]);
-            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(action: 'social.consent_review.resolved', actorId: $actorId,
+            \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(action: 'social.consent_review.resolved', actorId: $actorId,
                 actorRole: $role, schoolId: \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(), objectType: 'soc_consent_review_resolution',
                 objectId: $resolution->id, payload: ['episode_id' => $episodeId, 'target_id' => $targetId, 'decision' => $decision]));
             if ($decision === 'hide') {

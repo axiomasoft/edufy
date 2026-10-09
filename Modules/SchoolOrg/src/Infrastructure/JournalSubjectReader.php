@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolOrg\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\JournalPeriodData;
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader as Reader;

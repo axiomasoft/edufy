@@ -10,9 +10,9 @@ use ContentStudio\Domain\Content\Enums\QaReviewVerdict;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class PublicationGuards
 {
@@ -119,7 +119,7 @@ final readonly class PublicationGuards
         if ($schoolId === null) {
             $line = 'инв. 45 — n/a (platform-scope, держателя нет)';
             $report->entitlementOutcome = $line;
-            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+            \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.publication.entitlement_na',
                 schoolId: \ContentStudio\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
                 objectType: 'cnt_module',

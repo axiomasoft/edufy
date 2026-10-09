@@ -15,7 +15,7 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Database\Factories\NotificationPreferenceFactory;
 use Notifications\Infrastructure\Casts\CategoryCast;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

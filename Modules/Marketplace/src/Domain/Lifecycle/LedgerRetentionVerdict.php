@@ -9,8 +9,8 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPartnerAgreement;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final class LedgerRetentionVerdict
 {

@@ -9,7 +9,7 @@ use Billing\Domain\Models\PaymentWebhook;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Illuminate\Support\Str;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ReceiveProviderWebhook
 {

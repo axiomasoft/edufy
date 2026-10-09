@@ -16,7 +16,7 @@ use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use LogicException;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * Иностранный интерактивный вызов проходит только при четырёх раздельных фактах

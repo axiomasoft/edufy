@@ -10,7 +10,7 @@ use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class RegisterPayment

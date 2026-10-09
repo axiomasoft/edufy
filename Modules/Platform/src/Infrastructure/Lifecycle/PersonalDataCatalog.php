@@ -7,7 +7,7 @@ namespace Platform\Infrastructure\Lifecycle;
 use App\Runtime\RuntimeSelection;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use ReflectionClass;
 
 final class PersonalDataCatalog

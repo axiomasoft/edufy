@@ -7,9 +7,9 @@ namespace ContentStudio\Infrastructure\Lifecycle;
 use Carbon\CarbonImmutable;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
-use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final readonly class KbPretrainingCompletionRetentionPolicy implements RetentionPolicy
 {

@@ -8,7 +8,7 @@ use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class)->group('GovernmentInvariants');

@@ -15,7 +15,7 @@ use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
 use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
 use App\Runtime\RuntimeSelection;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\SettingsScopeRegistrar;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use SchoolOrg\Application\Onboarding\EnsureSchool;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;

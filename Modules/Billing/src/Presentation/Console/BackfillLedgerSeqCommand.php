@@ -6,7 +6,7 @@ namespace Billing\Presentation\Console;
 
 use Billing\Application\Ledger\BackfillLedgerSeq;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class BackfillLedgerSeqCommand extends Command
 {
@@ -18,7 +18,7 @@ final class BackfillLedgerSeqCommand extends Command
     {
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.console.backfillledgerseqcommand');
         $backfill = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($backfill, \Billing\Application\Ledger\BackfillLedgerSeq::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
+        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

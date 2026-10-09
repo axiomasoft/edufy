@@ -37,7 +37,7 @@ use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

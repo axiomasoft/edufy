@@ -7,8 +7,8 @@ namespace Platform\Database\Factories;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Collection;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Domain\Models\AuditLog;
 
 /** @extends Factory<AuditLog> */

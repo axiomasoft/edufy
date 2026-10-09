@@ -12,7 +12,7 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -64,7 +64,7 @@ $app = require 'bootstrap/app.php';
 $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 \Tests\Support\TestResourceGuard::assertSafe($app);
 \Illuminate\Support\Facades\DB::select("SELECT set_config('application_name', 'edufy-p56-approval-worker', false)");
-$result = app(\Platform\Contracts\TenantContext::class)->runPlatform(fn () => app(\Government\Contracts\MinistryVettingProcess::class)->fire(
+$result = app(\Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(fn () => app(\Government\Contracts\MinistryVettingProcess::class)->fire(
     edge: 'gov_vetting.approve', verificationId: $argv[1], payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $argv[2]));
 echo $result;
 WORKER;

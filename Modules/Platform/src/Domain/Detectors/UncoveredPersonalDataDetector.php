@@ -6,7 +6,7 @@ namespace Platform\Domain\Detectors;
 
 use Illuminate\Database\Eloquent\Model;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 
 final readonly class UncoveredPersonalDataDetector
 {

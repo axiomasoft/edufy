@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Marketplace\Database\Factories\MktListingFactory;
 use Marketplace\Domain\Market\Enums\MktListingStatus;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).

@@ -83,7 +83,7 @@ $app = $makeApp();
 $trace = $app->compositionTrace->snapshot($app);
 $check($trace['registries']['tenant_sql_owner_exemptions'] === null
     && $trace['registry_evidence']['tenant_sql_owner_exemptions'] === ['resolved' => false, 'entries' => []], 'public unresolved SQL trace');
-$sql = $app->make(Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry::class);
+$sql = $app->make(Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry::class);
 $trace = $app->compositionTrace->snapshot($app);
 $check($trace['registries']['tenant_sql_owner_exemptions'] === []
     && $trace['registry_evidence']['tenant_sql_owner_exemptions'] === ['resolved' => true, 'entries' => []], 'public resolved empty SQL trace');
@@ -129,16 +129,16 @@ spl_autoload_unregister($foreignLoader);
 // Direct lifecycle checks use inert callback hooks and actual side-effect-free objects.
 $allows = static fn (string $class): bool => true;
 $exemption = new Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
-$otherExemption = new class implements Platform\Contracts\TenantSqlOwnerExemption {
+$otherExemption = new class implements Edufy\Kernel\Tenancy\TenantSqlOwnerExemption {
     public function bypassesStatement(string $sql): bool { throw new LogicException('Exemption method forbidden'); }
     public function bypassesPlatformRead(string $sql, array $frames): bool { throw new LogicException('Exemption method forbidden'); }
     public function bypassesSelect(string $table, array $frames): bool { throw new LogicException('Exemption method forbidden'); }
     public function bypassesSchoolCarrier(string $sql, array $bindings, string $table, array $frames, Illuminate\Database\Connection $connection): bool { throw new LogicException('Exemption method forbidden'); }
 };
-$deny(fn () => new Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry($allows, static fn (): array => [], null), 'half configured SQL hooks', 'together');
+$deny(fn () => new Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry($allows, static fn (): array => [], null), 'half configured SQL hooks', 'together');
 foreach (['false-guard', 'throw-guard', 'throw-admission', 'throw-publication'] as $failure) {
     $calls = ['guard' => 0, 'admission' => 0, 'publication' => 0];
-    $registry = new Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry(
+    $registry = new Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry(
         static function () use (&$calls, $failure): bool { $calls['guard']++; if ($failure === 'throw-guard') { throw new LogicException($failure); } return $failure !== 'false-guard'; },
         static function () use (&$calls, $failure): array { $calls['admission']++; if ($failure === 'throw-admission') { throw new LogicException($failure); } return []; },
         static function () use (&$calls, $failure): void { $calls['publication']++; throw new LogicException($failure); });
@@ -148,7 +148,7 @@ foreach (['false-guard', 'throw-guard', 'throw-admission', 'throw-publication'] 
         && $calls['publication'] === ($failure === 'throw-publication' ? 1 : 0), 'SQL callback ordering '.$failure);
 }
 $counts = ['guard' => 0, 'admission' => 0, 'publication' => 0];
-$successful = new Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry(
+$successful = new Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry(
     static function () use (&$counts): bool { $counts['guard']++; return true; },
     static function () use (&$counts): array { $counts['admission']++; return ['class' => Files\Infrastructure\Tenancy\FilesTenantSqlExemption::class]; },
     static function () use (&$counts): void { $counts['publication']++; });
@@ -161,7 +161,7 @@ for ($attempt = 0; $attempt < 3; $attempt++) {
 foreach (['guard', 'admission', 'publication'] as $phase) {
     $registry = null;
     $nested = static function () use (&$registry, $otherExemption): never { $registry->register($otherExemption); throw new LogicException('nested unexpectedly passed'); };
-    $registry = new Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry(
+    $registry = new Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry(
         static function () use ($nested, $phase): bool { if ($phase === 'guard') { $nested(); } return true; },
         static function () use ($nested, $phase): array { if ($phase === 'admission') { $nested(); } return []; },
         static function () use ($nested, $phase): void { if ($phase === 'publication') { $nested(); } });
@@ -169,12 +169,12 @@ foreach (['guard', 'admission', 'publication'] as $phase) {
     $check($registry->snapshot() === [], 'SQL reentry rollback '.$phase);
 }
 $legacy = $makeApp();
-$legacySql = new Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry($allows);
+$legacySql = new Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry($allows);
 $legacySql->register($exemption);
-$legacy->instance(Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry::class, $legacySql);
+$legacy->instance(Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry::class, $legacySql);
 $deny(fn () => $legacy->compositionTrace->snapshot($legacy), 'legacy populated registry cannot invent evidence', 'committed evidence');
 $foreignApp = $makeApp();
-$foreignApp->instance(Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry::class, $sql);
+$foreignApp->instance(Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry::class, $sql);
 $deny(fn () => $foreignApp->compositionTrace->snapshot($foreignApp), 'distinct applications cannot borrow SQL commits', 'committed evidence');
 
 // Inert inline source fixtures are included in the fresh Composer projection.
@@ -305,10 +305,10 @@ $rollbackKernel = new Edufy\Kernel\KernelServiceProvider($rollbackApp);
 $validate = (new ReflectionMethod($rollbackKernel, 'revalidateSql'))->getClosure($rollbackKernel);
 $badDescriptor = $committedSql; $badDescriptor['map_sha256'] = str_repeat('0', 64);
 $publisher = null;
-$rollbackRegistry = new Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry($allows,
+$rollbackRegistry = new Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry($allows,
     static fn (): array => $badDescriptor, static function ($registry, array $descriptor) use (&$publisher): void { $publisher($registry, $descriptor); });
 $publisher = $rollbackApp->compositionTrace->sqlPublisher($rollbackRegistry, $rollbackApp, $rollbackApp->selection, $validate);
-$rollbackApp->instance(Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry::class, $rollbackRegistry);
+$rollbackApp->instance(Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry::class, $rollbackRegistry);
 $deny(fn () => $rollbackApp->registrationScope->run(Files\FilesServiceProvider::class, fn () => $rollbackRegistry->register($exemption)), 'actual trace publication failure rolls back registry', 'registry-classmap-stale');
 $rollbackTrace = $rollbackApp->compositionTrace->snapshot($rollbackApp);
 $check($rollbackRegistry->snapshot() === [] && $rollbackTrace['registry_evidence']['tenant_sql_owner_exemptions'] === ['resolved' => true, 'entries' => []], 'failed actual publisher leaves both states empty');

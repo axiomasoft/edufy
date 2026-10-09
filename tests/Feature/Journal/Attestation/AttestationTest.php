@@ -17,7 +17,7 @@ use Journal\Domain\Models\AcademicDebtAttempt;
 use Journal\Domain\Models\GiaAdmission;
 use Journal\Domain\Models\GiaResult;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;

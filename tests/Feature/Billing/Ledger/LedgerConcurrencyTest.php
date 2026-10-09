@@ -9,7 +9,7 @@ use Billing\Domain\Models\CreditEntry;
 use Database\Seeders\SetDefinitionsSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Symfony\Component\Process\Process;
 use Tests\Support\TestResourceGuard;

@@ -8,7 +8,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use ReflectionClass;
 
 /** Explicit isolation perimeter for billing B2C holders and personal-data carriers (inv. 80). */

@@ -10,8 +10,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\PartitionRetentionPort;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final readonly class AiTaskPayloadRetentionPolicy implements RetentionPolicy
 {

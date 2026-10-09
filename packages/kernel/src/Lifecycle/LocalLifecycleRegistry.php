@@ -7,8 +7,6 @@ namespace Edufy\Kernel\Lifecycle;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\RetentionPolicy;
 
 /** Descriptors only: no container resolution, traversal or purge decision. */
 final class LocalLifecycleRegistry implements LifecycleRegistrar

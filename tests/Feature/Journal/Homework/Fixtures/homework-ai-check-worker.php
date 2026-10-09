@@ -6,7 +6,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Homework\ConfirmAiCheck;
 use Journal\Application\Homework\RejectAiCheck;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 5);

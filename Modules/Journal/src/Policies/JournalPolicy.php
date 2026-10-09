@@ -8,7 +8,7 @@ use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\ClassSession;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader;
 

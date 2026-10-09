@@ -18,7 +18,7 @@ use Notifications\Domain\Models\NotificationCategoryRecord;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../../Support/NotificationFixtures.php';
 

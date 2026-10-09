@@ -12,9 +12,9 @@ use Illuminate\Database\Eloquent\Model;
 use Moderation\Database\Factories\SanctionFactory;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

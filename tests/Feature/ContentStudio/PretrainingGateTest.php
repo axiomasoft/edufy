@@ -10,7 +10,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

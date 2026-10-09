@@ -11,7 +11,7 @@ use Government\Domain\Models\Country;
 use Government\Domain\Models\Region;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\AcademicYear;

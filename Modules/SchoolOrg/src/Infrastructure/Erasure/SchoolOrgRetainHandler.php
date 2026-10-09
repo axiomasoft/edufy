@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure\Erasure;
 
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final readonly class SchoolOrgRetainHandler implements ErasureHandler
 {

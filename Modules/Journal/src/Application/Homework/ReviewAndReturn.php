@@ -12,7 +12,7 @@ use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class ReviewAndReturn
 {

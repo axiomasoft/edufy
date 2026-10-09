@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Platform\Application\Events;
 
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventBus;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
 use Platform\Infrastructure\Outbox\OutboxWriter;
 
 final readonly class PublishDomainEvent implements EventBus

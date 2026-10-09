@@ -10,7 +10,7 @@ use Identity\Contracts\PlatformModerationReader;
 use Identity\Contracts\PrivacyReviewAuthority;
 use Identity\Contracts\SchoolPermissionReader;
 use Illuminate\Auth\Access\AuthorizationException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class PrivacyReviewAuthorizer implements PrivacyReviewAuthority
 {

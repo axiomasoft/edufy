@@ -9,7 +9,7 @@ use Billing\Contracts\AiTaskCreditScan;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class EloquentAiTaskCreditScan implements AiTaskCreditScan
 {

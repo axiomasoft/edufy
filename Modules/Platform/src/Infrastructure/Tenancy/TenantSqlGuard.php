@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Tenancy;
 
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Outbox\DeadLetterStore;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use Platform\Infrastructure\Outbox\OutboxRelay;

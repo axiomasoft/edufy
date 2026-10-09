@@ -13,10 +13,10 @@ use Journal\Domain\Events\HomeworkSubmitted;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class Submit implements SubmissionWriter
 {

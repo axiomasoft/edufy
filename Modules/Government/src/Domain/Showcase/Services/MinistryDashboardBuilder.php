@@ -13,8 +13,8 @@ use DateTimeImmutable;
 use Government\Domain\Showcase\GovColumnAllowlist;
 use Government\Domain\Showcase\GovSourceRegistry;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class MinistryDashboardBuilder

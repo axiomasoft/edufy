@@ -8,8 +8,8 @@ use Billing\Contracts\AgentDefaultStateReader;
 use Billing\Contracts\EntitlementPort;
 use Billing\Domain\Enums\EntitlementFeature;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 
 final readonly class ResolveEntitlement implements EntitlementPort
 {
@@ -37,7 +37,7 @@ final readonly class ResolveEntitlement implements EntitlementPort
         $agent = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->agentDefaults, \Billing\Contracts\AgentDefaultStateReader::class)->find(agentCode: $agentCode);
         $enabled = $agent !== null && $agent->enabled;
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
             action: 'billing.entitlement.agent_unchecked',
             schoolId: $schoolId,
             objectType: 'ai_agent',

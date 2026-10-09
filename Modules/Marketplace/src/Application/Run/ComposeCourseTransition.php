@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Application\Run;
 
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 /** Вложенный fire разрешён платформой только из Application\Run. */
 final readonly class ComposeCourseTransition
@@ -14,7 +14,7 @@ final readonly class ComposeCourseTransition
     public function publish(string $listingId, string $submissionId): string
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.application.run.composecoursetransition.publish');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'course.publish',
             subjectType: 'mkt_listing',
             subjectId: $listingId,
@@ -26,7 +26,7 @@ final readonly class ComposeCourseTransition
     public function returnToDraft(string $listingId, string $submissionId): string
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.application.run.composecoursetransition.returnToDraft');
-        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        return \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'course.return_to_draft',
             subjectType: 'mkt_listing',
             subjectId: $listingId,

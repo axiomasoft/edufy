@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../../Billing/Ledger/support.php';
 require_once __DIR__.'/../../Billing/Payments/support.php';

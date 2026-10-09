@@ -39,7 +39,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Opis\JsonSchema\Validator;
-use Platform\Contracts\SettingsScopeRegistrar;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Contracts\TerritoryReader;
 

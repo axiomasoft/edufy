@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "A2.1",
+  "next_iteration": "A2.2",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -136,6 +136,13 @@
       "head": null,
       "commit_subject": "feat(hybrid): P0 pinned private sources, tools project and legacy baseline",
       "result": "grok/results/P0.json"
+    },
+    "A2.1": {
+      "status": "ready_for_review",
+      "base": "fd98017f7cff2bd68e7bad20e97a39573cdf3406",
+      "head": null,
+      "commit_subject": "feat(hybrid): A2.1 chassis packages kernel/runtime/testing",
+      "result": "grok/results/A2.1.json"
     }
   }
 }

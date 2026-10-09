@@ -18,7 +18,7 @@ use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;

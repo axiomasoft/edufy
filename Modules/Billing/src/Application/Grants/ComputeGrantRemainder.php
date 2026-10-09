@@ -7,7 +7,7 @@ namespace Billing\Application\Grants;
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ComputeGrantRemainder
 {

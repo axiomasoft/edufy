@@ -21,7 +21,7 @@ use Journal\Contracts\AttendanceWriter;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\AbsenceEpisode;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\Feature\Journal\Marks\JournalFixture;
 

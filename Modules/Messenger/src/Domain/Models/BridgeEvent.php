@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Messenger\Database\Factories\BridgeEventFactory;
 use Messenger\Domain\Enums\BridgeEventStatus;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $event_id

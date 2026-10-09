@@ -13,8 +13,8 @@ use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Database\Factories\NotificationFactory;
 use Notifications\Infrastructure\Casts\CategoryCast;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

@@ -9,12 +9,12 @@ use Government\Domain\Models\MinistryStaff;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
-use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final class MinistryStaffRetentionHandler
 {

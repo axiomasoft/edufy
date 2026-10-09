@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Social\Contracts\PostPublicationStatus;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;

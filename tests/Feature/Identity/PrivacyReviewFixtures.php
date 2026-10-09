@@ -13,7 +13,7 @@ use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 

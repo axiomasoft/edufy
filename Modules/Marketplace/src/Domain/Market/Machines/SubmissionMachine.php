@@ -9,7 +9,7 @@ use Marketplace\Domain\Market\Actions\RejectSubmission;
 use Marketplace\Domain\Market\Actions\SendListingToModeration;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class SubmissionMachine
 {

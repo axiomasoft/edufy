@@ -10,7 +10,7 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Domain\Fsm\Guards\CanActivateEnrollment;
 use Contingent\Domain\Fsm\Policies\CanEnrollStudent;
-use Platform\Contracts\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
 
 final readonly class EnrollmentMachine
 {

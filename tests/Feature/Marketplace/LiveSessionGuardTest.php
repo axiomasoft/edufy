@@ -21,7 +21,7 @@ use Marketplace\Domain\Market\Models\MktLiveSession;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/live-helpers.php';

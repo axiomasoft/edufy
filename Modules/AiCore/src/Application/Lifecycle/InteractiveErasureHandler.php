@@ -9,8 +9,8 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 
 /** Стирает person-level производные сессии и сохраняет агрегат расхода в ai_tasks (D108). */
 final readonly class InteractiveErasureHandler implements ErasureHandler

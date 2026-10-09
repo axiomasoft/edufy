@@ -10,9 +10,9 @@ use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntStyleProfile;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
 use Identity\Application\Users\UserRecordWriter;
-use Platform\Contracts\ErasureHandler as ErasureHandlerContract;
-use Platform\Contracts\ErasureReport;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ContentErasureHandler implements ErasureHandlerContract
 {

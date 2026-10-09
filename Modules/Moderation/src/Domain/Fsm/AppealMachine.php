@@ -8,8 +8,8 @@ use Moderation\Application\Processes\SanctionsProcessHandler;
 use Moderation\Domain\Enums\AppealStatus;
 use Moderation\Domain\Fsm\Guards\SanctionsGuard;
 use Moderation\Domain\Fsm\Policies\SanctionsPolicy;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class AppealMachine
 {

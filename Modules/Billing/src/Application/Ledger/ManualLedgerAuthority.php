@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Billing\Application\Ledger;
 
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 
 final readonly class ManualLedgerAuthority
 {
@@ -19,7 +19,7 @@ final readonly class ManualLedgerAuthority
             return;
         }
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
             action: $action.'.denied',
             actorId: $actorId,
             payload: [

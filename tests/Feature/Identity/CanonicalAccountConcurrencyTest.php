@@ -8,7 +8,7 @@ use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;

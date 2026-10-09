@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Contracts\StudentLessonReadState;
 use Journal\Domain\Models\ClassSession;
 use Journal\Infrastructure\StudentLessonReader;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\SchoolData;
 use SchoolOrg\Contracts\SchoolReader;

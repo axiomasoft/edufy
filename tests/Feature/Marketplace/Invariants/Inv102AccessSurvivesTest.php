@@ -10,7 +10,7 @@ use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../../Billing/Ledger/support.php';
 require_once __DIR__.'/../../Billing/Payments/support.php';

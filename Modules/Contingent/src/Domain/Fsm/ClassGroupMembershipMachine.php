@@ -9,8 +9,8 @@ use App\Runtime\CompositionManifest;
 
 use Contingent\Application\ClassTransfer\ClassGroupMembershipProcessHandler;
 use Contingent\Domain\Fsm\Policies\CanManageClassGroupMembership;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class ClassGroupMembershipMachine
 {

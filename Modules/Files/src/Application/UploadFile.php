@@ -11,7 +11,7 @@ use Files\Contracts\ScanStatus;
 use Files\Contracts\UploadFile as UploadFileContract;
 use Files\Domain\Models\File;
 use InvalidArgumentException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class UploadFile implements UploadFileContract
 {

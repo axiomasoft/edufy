@@ -66,9 +66,9 @@ use Illuminate\Support\ServiceProvider;
 use LogicException;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use App\Runtime\RuntimeSelection;
-use Platform\Contracts\NamedStateCarrier;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
-use Platform\Contracts\TenantSqlOwnerExemptions;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 

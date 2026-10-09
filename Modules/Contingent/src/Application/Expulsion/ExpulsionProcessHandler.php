@@ -14,10 +14,10 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
 use LogicException;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ExpulsionProcessHandler implements ExpulsionProcess
 {

@@ -19,7 +19,7 @@ use Billing\Infrastructure\Detectors\RefundedPaymentWithoutLedgerDetector;
 use Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector;
 use Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class RunBillingDetectorsCommand extends Command
 {
@@ -59,7 +59,7 @@ final class RunBillingDetectorsCommand extends Command
         $duplicateWebhook = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($duplicateWebhook, \Billing\Infrastructure\Detectors\DuplicateWebhookInboxDetector::class);
         $equationCWaiver = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($equationCWaiver, \Billing\Infrastructure\Detectors\EquationCWaiverDetector::class);
         $b2cExposure = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($b2cExposure, \Billing\Infrastructure\Detectors\B2cBillingHolderExposureDetector::class);
-        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
+        $tenant = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
         $findings = $tenant->runPlatform(operation: fn (): array => [
             'account_balance_mismatch' => $balanceMismatch->accountIds(),
             'unconsumed_completed_tasks' => $unconsumedCompleted->taskIds(),

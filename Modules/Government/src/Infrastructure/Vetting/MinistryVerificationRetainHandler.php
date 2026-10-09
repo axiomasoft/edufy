@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\Vetting;
 
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 
 final readonly class MinistryVerificationRetainHandler implements ErasureHandler
 {

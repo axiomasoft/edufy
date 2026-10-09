@@ -20,7 +20,7 @@ use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Illuminate\Database\Eloquent\Collection;
 use Journal\Contracts\SchoolAttestationCountsReader;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\SchoolClass;
 

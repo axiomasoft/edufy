@@ -8,8 +8,8 @@ use Closure;
 use Edufy\Kernel\Settings\LocalSettingsScopeRegistry;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\SettingsScopeRegistrar;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Владелец носителя регистрирует проверку доступа до активации ступени. */
 final class SettingsScopeRegistry implements SettingsScopeRegistrar

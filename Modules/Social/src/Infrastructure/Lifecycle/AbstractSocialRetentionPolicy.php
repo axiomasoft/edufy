@@ -6,8 +6,8 @@ namespace Social\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
 
 abstract readonly class AbstractSocialRetentionPolicy implements RetentionPolicy

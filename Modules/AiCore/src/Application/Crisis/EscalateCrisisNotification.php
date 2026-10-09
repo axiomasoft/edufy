@@ -6,7 +6,7 @@ namespace AiCore\Application\Crisis;
 
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class EscalateCrisisNotification
 {

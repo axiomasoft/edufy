@@ -10,7 +10,7 @@ use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use Tests\Support\EnrollmentOrderFixture;
 

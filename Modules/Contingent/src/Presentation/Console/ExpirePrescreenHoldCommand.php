@@ -7,8 +7,8 @@ namespace Contingent\Presentation\Console;
 use Contingent\Domain\Models\StaffVerification;
 use Illuminate\Console\Command;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class ExpirePrescreenHoldCommand extends Command
 {

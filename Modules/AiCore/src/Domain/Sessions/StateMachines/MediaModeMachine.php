@@ -7,7 +7,7 @@ namespace AiCore\Domain\Sessions\StateMachines;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Exceptions\AvatarModeUnavailable;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class MediaModeMachine
 {

@@ -10,7 +10,7 @@ use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
 use LogicException;
-use Platform\Contracts\TenantSqlOwnerExemption;
+use Edufy\Kernel\Tenancy\TenantSqlOwnerExemption;
 use ReflectionClass;
 
 /** Same narrow Contingent exceptions the SQL guard used to name inline. */

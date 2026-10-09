@@ -26,7 +26,7 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
 use Notifications\Domain\Models\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;

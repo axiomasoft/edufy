@@ -7,8 +7,8 @@ namespace Billing\Application\Invoices;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
 use LogicException;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class IssueInvoice
@@ -45,7 +45,7 @@ final readonly class IssueInvoice
                 throw new LogicException('Invoice identifier must be a UUID string.');
             }
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'invoice.issue',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,

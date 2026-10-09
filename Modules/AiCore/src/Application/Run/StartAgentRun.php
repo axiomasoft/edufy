@@ -25,8 +25,8 @@ use Billing\Contracts\EntitlementPort;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class StartAgentRun implements AgentRunner
 {
@@ -113,7 +113,7 @@ final readonly class StartAgentRun implements AgentRunner
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
                 $creditAccountId = $gate->accountId;
 
-                return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->create(
+                return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->create(
                     edge: 'task.create',
                     subjectType: 'ai_task',
                     payload: [
@@ -143,7 +143,7 @@ final readonly class StartAgentRun implements AgentRunner
             $this->dispatchLlm(taskId: $taskId, request: $request, definition: $definition);
         } catch (LogicException $exception) {
             if (AiTask::query()->whereKey($taskId)->where('status', AiTaskStatus::Running->value)->exists()) {
-                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+                \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                     edge: 'task.fail',
                     subjectType: 'ai_task',
                     subjectId: $taskId,
@@ -172,7 +172,7 @@ final readonly class StartAgentRun implements AgentRunner
     private function dispatchLlm(string $taskId, AgentRunRequest $request, AgentDefinition $definition): void
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.startagentrun.dispatchLlm');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'task.start',
             subjectType: 'ai_task',
             subjectId: $taskId,
@@ -190,7 +190,7 @@ final readonly class StartAgentRun implements AgentRunner
         $output = $decoded;
 
         if ($definition->confirmRequired) {
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'task.await_confirmation',
                 subjectType: 'ai_task',
                 subjectId: $taskId,

@@ -17,7 +17,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 uses(RefreshDatabase::class);
 

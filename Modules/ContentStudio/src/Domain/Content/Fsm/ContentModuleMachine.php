@@ -9,8 +9,8 @@ use ContentStudio\Application\Content\Pipeline\ContentModuleGuards;
 use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
 use ContentStudio\Application\Content\Publication\ModulePublicationActions;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
-use Platform\Contracts\NamedTransition;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ContentModuleMachine
 {

@@ -15,7 +15,7 @@ use Billing\Domain\Models\PaymentWebhook;
 use Billing\Infrastructure\Detectors\DuplicateWebhookInboxDetector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Payments/support.php';

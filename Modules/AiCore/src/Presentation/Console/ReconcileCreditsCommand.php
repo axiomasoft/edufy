@@ -6,7 +6,7 @@ namespace AiCore\Presentation\Console;
 
 use AiCore\Application\Reconciliation\ReconcileCreditBijection;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class ReconcileCreditsCommand extends Command
 {
@@ -18,7 +18,7 @@ final class ReconcileCreditsCommand extends Command
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.console.reconcilecreditscommand');
         $reconciler = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($reconciler, \AiCore\Application\Reconciliation\ReconcileCreditBijection::class);
-        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Platform\Contracts\TenantContext::class);
+        $tenant = \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($tenant, \Edufy\Kernel\Tenancy\TenantContext::class);
         if (! $tenant->isPlatform()) {
             $this->error('Команда требует platform-контекст.');
 

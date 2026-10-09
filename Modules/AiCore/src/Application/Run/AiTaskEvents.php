@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AiTaskEvents
 {
@@ -25,9 +25,9 @@ final readonly class AiTaskEvents
     public function publish(string $class, array $payload, array $actor = ['type' => 'system', 'id' => null]): void
     {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.application.run.aitaskevents.publish');
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new $class(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new $class(
             tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: $payload,
             actor: $actor,
         ));

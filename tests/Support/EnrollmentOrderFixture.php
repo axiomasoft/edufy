@@ -6,7 +6,7 @@ namespace Tests\Support;
 
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\StudentTransfer;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Explicit registry orders for existing successful movement scenarios. */
 final class EnrollmentOrderFixture

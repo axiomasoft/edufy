@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Domain\Detectors\MissingTenantScopeDetector;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 it('Inv07 keeps transfers as the sole related-school tenancy exception', function (): void {
     $source = File::get(base_path('Modules/Contingent/src/Domain/Models/StudentTransfer.php'));

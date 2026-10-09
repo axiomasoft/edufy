@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Messenger\Database\Factories\HeldMessageFactory;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 
 /**
  * @property string $id

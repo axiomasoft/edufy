@@ -7,7 +7,7 @@ namespace ContentStudio\Infrastructure\Detectors;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 /** Invariant 67 — published modules inherit kb legal gate. */
 final readonly class PublishedContentWithoutLegalApprovalDetector

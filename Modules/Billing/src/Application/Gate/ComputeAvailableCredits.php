@@ -7,8 +7,8 @@ namespace Billing\Application\Gate;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ComputeAvailableCredits
 {

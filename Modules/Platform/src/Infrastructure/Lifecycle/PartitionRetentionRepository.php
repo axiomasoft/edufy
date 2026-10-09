@@ -8,8 +8,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\PartitionRetentionPort;
-use Platform\Contracts\RetentionResult;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\RetentionPartitionStep;
 
 /** Owns only catalog-proven RANGE(created_at) children and persisted recovery OIDs. */

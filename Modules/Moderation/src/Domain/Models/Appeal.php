@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Moderation\Database\Factories\AppealFactory;
 use Moderation\Domain\Enums\AppealStatus;
-use Platform\Contracts\PersonalData;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

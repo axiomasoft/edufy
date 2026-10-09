@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class ExpireClubPrescreenHoldCommand extends Command
 {

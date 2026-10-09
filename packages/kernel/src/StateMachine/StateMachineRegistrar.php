@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Edufy\Kernel\StateMachine;
 
 use Closure;
-use Platform\Contracts\NamedStateCarrier;
 
 /** Local registration only. Execution and authorization remain owner actions. */
 interface StateMachineRegistrar

@@ -9,7 +9,7 @@ use Billing\Application\Gate\ReserveCredits;
 use Billing\Contracts\CreditGate;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Contracts\GateDecision;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class CreditGateService implements CreditGate
 {

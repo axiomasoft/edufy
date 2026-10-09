@@ -14,9 +14,9 @@ use AiCore\Domain\Enums\AgentCode;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use Moderation\Domain\Events\ModerationCrisisForkFailed;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Throwable;
 
 final readonly class CrisisFork
@@ -53,9 +53,9 @@ final readonly class CrisisFork
             ]);
             $surface = $request['surface'] ?? 'unknown';
 
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ModerationCrisisForkFailed(
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationCrisisForkFailed(
                 tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                 payload: [
                     'school_id' => $request['school_id'] ?? null,
                     'prescreen_task_id' => $prescreenTaskId,

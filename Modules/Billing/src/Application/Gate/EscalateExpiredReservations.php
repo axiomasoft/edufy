@@ -9,11 +9,11 @@ use Billing\Domain\Events\ReservationExpired;
 use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class EscalateExpiredReservations
 {
@@ -45,9 +45,9 @@ final readonly class EscalateExpiredReservations
                 \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
                     schoolId: $schoolId,
                     operation: function () use ($slot): void {
-                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ReservationExpired(
+                        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ReservationExpired(
                             tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                             payload: [
                                 'task_id' => $slot->taskId,
                                 'agent_code' => $slot->agentCode,

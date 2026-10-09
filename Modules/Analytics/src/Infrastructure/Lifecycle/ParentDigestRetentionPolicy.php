@@ -6,8 +6,8 @@ namespace Analytics\Infrastructure\Lifecycle;
 
 use Analytics\Domain\Models\ParentDigest;
 use Carbon\CarbonImmutable;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 use Platform\Infrastructure\Lifecycle\TombstoneRetentionRunner;
 
 final readonly class ParentDigestRetentionPolicy implements RetentionPolicy

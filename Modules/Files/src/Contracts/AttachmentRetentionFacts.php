@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Contracts;
 
-use Platform\Contracts\RetentionHoldLookupFailed;
+use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
 
 interface AttachmentRetentionFacts
 {

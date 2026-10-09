@@ -12,8 +12,8 @@ use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentVisibilityPolicy implements ParentVisibility
 {

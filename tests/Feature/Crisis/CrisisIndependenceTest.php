@@ -14,10 +14,10 @@ use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Events\ModerationCrisisForkFailed;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../AiCore/Lifecycle/support.php';
 require_once __DIR__.'/support.php';

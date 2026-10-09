@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Journal\Application\Marks;
 
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class JournalEvents
 {

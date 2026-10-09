@@ -15,7 +15,7 @@ final class CompositionTrace
     private ?\WeakMap $sqlRegistrations = null;
 
     /** Kernel obtains the publisher when it creates the concrete registry. */
-    public function sqlPublisher(\Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry $registry,
+    public function sqlPublisher(\Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry $registry,
         RuntimeApplication $app, RuntimeSelection $selection, Closure $revalidate): Closure
     {
         if ($app->selection !== $selection || $app->compositionTrace !== $this) {
@@ -44,7 +44,7 @@ final class CompositionTrace
 
     private function sqlSnapshot(RuntimeApplication $app): array
     {
-        $class = \Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry::class;
+        $class = \Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry::class;
         if (! $app->resolved($class)) {
             return [null, ['resolved' => false, 'entries' => []]];
         }
@@ -117,7 +117,7 @@ final class CompositionTrace
         }
         $registries = [];
         foreach ([
-            'fsm' => 'Platform\\Infrastructure\\StateMachine\\StateMachineRegistry',
+            'fsm' => 'Edufy\\Kernel\\StateMachine\\StateMachineRegistry',
             'lifecycle' => 'Edufy\\Kernel\\Lifecycle\\LocalLifecycleRegistry',
             'settings' => 'Edufy\\Kernel\\Settings\\LocalSettingsScopeRegistry',
             'attachments' => 'Edufy\\Kernel\\Attachments\\LocalAttachmentRegistry',

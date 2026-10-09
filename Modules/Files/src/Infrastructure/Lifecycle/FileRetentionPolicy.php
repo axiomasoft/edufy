@@ -10,9 +10,9 @@ use Files\Domain\Models\File;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 use RuntimeException;
 
 final readonly class FileRetentionPolicy implements RetentionPolicy

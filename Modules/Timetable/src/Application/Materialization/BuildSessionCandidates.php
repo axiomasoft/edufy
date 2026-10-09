@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use LogicException;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleCalendarDay;
 use SchoolOrg\Contracts\ScheduleSource;

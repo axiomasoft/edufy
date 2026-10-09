@@ -8,7 +8,7 @@ use Messenger\Contracts\GateDecision;
 use Messenger\Contracts\GateDenyCode;
 use Messenger\Domain\Enums\MessagePermission;
 use Messenger\Domain\Models\MessagePolicy;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConnectionPolicyResolver
 {

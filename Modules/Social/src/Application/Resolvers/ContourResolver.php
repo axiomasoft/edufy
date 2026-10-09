@@ -8,7 +8,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Identity\Contracts\ParentRelationshipReader;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\SchoolClass;
 

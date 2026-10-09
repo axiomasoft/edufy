@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Detectors;
 
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 /**
  * D94 (adapted): partial unique index ai_tasks_active_subject_uniq replaces ai_task_slots.

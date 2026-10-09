@@ -8,8 +8,8 @@ use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class MinorWithoutParentApprovalDetector
 {

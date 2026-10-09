@@ -7,10 +7,10 @@ namespace Billing\Application\Alerts;
 use Billing\Domain\Events\CreditBalanceLow;
 use Billing\Domain\Models\CreditAccount;
 use Illuminate\Support\Facades\Cache;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class LowBalanceAlerts
 {
@@ -50,9 +50,9 @@ final readonly class LowBalanceAlerts
 
         Cache::forever($cacheKey, true);
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CreditBalanceLow(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new CreditBalanceLow(
             tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: [
                 'account_id' => $accountId,
                 'balance_after' => (float) $balanceAfter,

@@ -14,7 +14,7 @@ use Notifications\Application\Routing\EventRoutingRegistry;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 use Tests\Support\ReadOnlySettings;
 
 uses(RefreshDatabase::class);

@@ -13,9 +13,9 @@ use Moderation\Database\Factories\ReportFactory;
 use Moderation\Domain\Enums\ReportReason;
 use Moderation\Domain\Enums\ReportResolution;
 use Moderation\Domain\Enums\ReportStatus;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
-use Platform\Infrastructure\StateMachine\HasStateMachine;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\StateMachine\HasStateMachine;
 
 /**
  * @property string $id

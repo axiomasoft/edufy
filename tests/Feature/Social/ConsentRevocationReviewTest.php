@@ -8,7 +8,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Social\Application\Posts\PublishPost;
 use Social\Application\Privacy\ConsentRevocationReview;
 use Social\Contracts\SocialSurface;

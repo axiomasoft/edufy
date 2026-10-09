@@ -8,9 +8,9 @@ use Carbon\CarbonImmutable;
 use Identity\Contracts\PrivacyReviewAuthority;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Platform\Contracts\AuditKey;
+use Edufy\Kernel\Audit\AuditKey;
 use Platform\Contracts\AuditReadFeed;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Throwable;
 
 final readonly class PendingSnapshotReadDetector

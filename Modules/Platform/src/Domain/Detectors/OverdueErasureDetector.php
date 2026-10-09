@@ -6,7 +6,7 @@ namespace Platform\Domain\Detectors;
 
 use Carbon\CarbonImmutable;
 use Platform\Domain\Models\ErasureRequest;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class OverdueErasureDetector
 {

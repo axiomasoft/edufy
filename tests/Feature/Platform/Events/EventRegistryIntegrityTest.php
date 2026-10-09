@@ -11,7 +11,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 use Platform\Application\Events\EventRegistryReader;
-use Platform\Contracts\DomainEvent;
+use Edufy\Kernel\Events\DomainEvent;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 

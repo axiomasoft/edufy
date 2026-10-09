@@ -6,9 +6,9 @@ namespace Government\Application\Ministry;
 
 use Government\Domain\Ministry\Events\SchoolJurisdictionChanged;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class GovernmentEvents
 {

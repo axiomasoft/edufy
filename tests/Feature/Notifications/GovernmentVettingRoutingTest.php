@@ -15,9 +15,9 @@ use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Contracts\NotificationData;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
-use Platform\Contracts\EventEnvelopeData;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 
 uses(RefreshDatabase::class);

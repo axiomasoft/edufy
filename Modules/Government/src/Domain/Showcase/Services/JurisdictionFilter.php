@@ -7,7 +7,7 @@ namespace Government\Domain\Showcase\Services;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Illuminate\Database\Eloquent\Builder;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * Active history row for a date (inv. 84) — history table only, no denorm, no JOIN.

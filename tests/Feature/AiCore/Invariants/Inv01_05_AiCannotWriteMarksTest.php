@@ -8,7 +8,7 @@ use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Detectors\AiConfirmedMarkDetector;
 use Journal\Domain\Models\Mark;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Feature\Journal\Marks\JournalFixture;
 
 require_once __DIR__.'/../Lifecycle/support.php';

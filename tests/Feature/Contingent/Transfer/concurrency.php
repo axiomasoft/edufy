@@ -14,7 +14,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Notifications\Contracts\NotificationChannel;
 use Notifications\Domain\Models\NotificationPreference;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
 use Tests\Support\EnrollmentOrderFixture;

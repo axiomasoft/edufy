@@ -8,8 +8,8 @@ use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Platform\Infrastructure\Lifecycle\ErasureSchoolQuery;
 
 final readonly class ModerationErasureHandler implements ErasureHandler

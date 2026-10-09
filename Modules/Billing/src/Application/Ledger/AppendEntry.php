@@ -16,12 +16,12 @@ use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Support\ResolvedSetting;
 
 final readonly class AppendEntry
@@ -98,7 +98,7 @@ final readonly class AppendEntry
         $balanceAfter = \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->balanceAfter, \Billing\Application\Ledger\ComputeBalanceAfter::class)->execute(account: $account, tail: $tail, delta: $draft->delta);
 
         if ($draft->entryType === CreditEntryType::Adjustment) {
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
                 action: 'billing.ledger.adjustment',
                 actorId: $draft->actorId,
                 schoolId: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
@@ -129,9 +129,9 @@ final readonly class AppendEntry
 
         $account->forceFill(['balance' => $balanceAfter])->save();
 
-        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CreditEntryAppended(
+        \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new CreditEntryAppended(
             tenant: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: [
                 'entry_id' => $entry->id,
                 'account_id' => $draft->accountId,

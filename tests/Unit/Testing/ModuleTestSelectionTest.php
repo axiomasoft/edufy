@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Platform\Application\Registry\ModuleRegistryReader;
-use Tests\Support\ModuleTestProcess;
+use Edufy\Testing\ModuleTestProcess;
 use Tests\Support\ModuleTestSelection;
 
 function moduleSelectionFixture(

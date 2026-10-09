@@ -6,8 +6,8 @@ namespace AiCore\Infrastructure\Lifecycle;
 
 use AiCore\Domain\Models\AiPrimaryCollection;
 use Carbon\CarbonImmutable;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 /** Числовой срок хранения первичного сбора назначает P14.8. До него запись удерживается и удаляется только стиранием субъекта. */
 final readonly class PrimaryCollectionRetentionPolicy implements RetentionPolicy

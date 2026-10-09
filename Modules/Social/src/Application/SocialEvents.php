@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Social\Application;
 
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SocialEvents
 {
@@ -20,9 +20,9 @@ final readonly class SocialEvents
     public function publish(string $class, array $payload, string $actorId): void
     {
         \Social\Infrastructure\Composition\OwnerAdmission::require('community.application.socialevents.publish');
-        \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new $class(
+        \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new $class(
             tenant: \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Social\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: $payload,
             actor: ['type' => 'user', 'id' => $actorId],
         ));

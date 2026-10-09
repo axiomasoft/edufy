@@ -12,7 +12,7 @@ use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolReader;
 
 require_once __DIR__.'/bootstrap.php';

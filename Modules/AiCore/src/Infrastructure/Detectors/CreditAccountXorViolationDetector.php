@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Detectors;
 
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class CreditAccountXorViolationDetector
 {

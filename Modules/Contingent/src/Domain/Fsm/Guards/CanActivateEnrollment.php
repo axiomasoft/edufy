@@ -12,7 +12,7 @@ use DateTimeImmutable;
 use Identity\Contracts\AccountReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolClassReader;
 
 final readonly class CanActivateEnrollment

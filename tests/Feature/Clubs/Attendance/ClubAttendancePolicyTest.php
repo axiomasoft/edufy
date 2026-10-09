@@ -13,7 +13,7 @@ use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolReader;
 use SchoolOrg\Domain\Models\School;
 

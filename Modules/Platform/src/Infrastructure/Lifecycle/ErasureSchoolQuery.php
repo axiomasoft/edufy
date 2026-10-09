@@ -6,7 +6,7 @@ namespace Platform\Infrastructure\Lifecycle;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ErasureSchoolQuery
 {

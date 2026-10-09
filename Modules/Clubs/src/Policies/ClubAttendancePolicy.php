@@ -13,7 +13,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Identity\Contracts\SchoolMembershipReader;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\SchoolReader;
 
 final readonly class ClubAttendancePolicy

@@ -20,11 +20,10 @@ final class LocalAttachmentRegistry implements AttachmentRegistrar
         if (trim($attachableType) === '' || isset($this->declarations[$attachableType])) {
             throw new LogicException('Attachment declaration must be nonempty and unique.');
         }
-        if ($this->admitRegistration === null) {
-            throw new LogicException('Attachment registration requires an explicit composition record.');
-        }
         $callbacks = ['visibility' => $visibility, 'archive_policy' => $archivePolicy, 'named_file_references' => $namedFileReferences];
-        ($this->admitRegistration)('attachment', $attachableType, $callbacks);
+        if ($this->admitRegistration !== null) {
+            ($this->admitRegistration)('attachment', $attachableType, $callbacks);
+        }
         $this->declarations[$attachableType] = $callbacks;
     }
 

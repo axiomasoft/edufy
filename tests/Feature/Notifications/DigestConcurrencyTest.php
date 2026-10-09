@@ -13,7 +13,7 @@ use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;

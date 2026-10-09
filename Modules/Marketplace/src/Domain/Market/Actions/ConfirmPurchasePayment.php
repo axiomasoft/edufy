@@ -14,8 +14,8 @@ use Marketplace\Domain\Market\Services\CommissionResolver;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
 use Marketplace\Infrastructure\Market\MktPurchaseReadRepository;
 use Marketplace\Infrastructure\Market\MktPurchaseStoreRepository;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConfirmPurchasePayment
 {
@@ -38,7 +38,7 @@ final readonly class ConfirmPurchasePayment
             return;
         }
 
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'course.confirm_payment',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,

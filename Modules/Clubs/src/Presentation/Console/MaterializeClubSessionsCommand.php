@@ -8,7 +8,7 @@ use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Application\Materialization\MaterializeClubSessionsJob;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class MaterializeClubSessionsCommand extends Command
 {

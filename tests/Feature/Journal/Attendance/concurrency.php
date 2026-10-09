@@ -10,7 +10,7 @@ use Journal\Contracts\AttendanceInput;
 use Journal\Contracts\AttendanceWriter;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use Tests\Feature\Journal\Marks\JournalFixture;
 use Tests\Support\TestResourceGuard;

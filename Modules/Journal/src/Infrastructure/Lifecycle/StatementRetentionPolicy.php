@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 /** Personal-file statements: 50 years after education ends, independently of source journal rows. */
 final readonly class StatementRetentionPolicy implements RetentionPolicy

@@ -7,7 +7,7 @@ namespace Journal\Policies;
 use Identity\Contracts\SchoolMembershipReader;
 use Journal\Contracts\DisputeResolver;
 use Journal\Contracts\JournalException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AuthorOrHomeroomDisputeResolver implements DisputeResolver
 {

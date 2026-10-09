@@ -10,8 +10,8 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\EducationForm\EducationFormProcessHandler;
 use Contingent\Domain\Fsm\Guards\FormGuard;
 use Contingent\Domain\Fsm\Policies\FormPolicy;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class AttestationMachine
 {

@@ -8,7 +8,7 @@ use Billing\Application\Entitlements\ResolveEntitlement;
 use Billing\Contracts\EntitlementPort;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Grants/support.php';

@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Platform\Application\Erasure\SubmitErasureRequest;
 use Platform\Contracts\RetentionHoldFacts;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 use Symfony\Component\Process\Process;
 use Tests\Feature\Identity\PrivacyReviewFixtures;
@@ -180,7 +180,7 @@ $app->instance(\Identity\Contracts\PrivacyReviewAuthority::class, new class impl
     public function authorize(string $actorId, bool $platformOnly = false): string { return 'platform_moderator'; }
 });
 \Illuminate\Support\Facades\DB::select("SELECT set_config('application_name', 'edufy-p57-review-worker', false)");
-app(\Platform\Contracts\TenantContext::class)->runPlatform(function () use ($argv): void {
+app(\Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(function () use ($argv): void {
     $row = app(\AiCore\Application\Profile\ConsentExclusionReview::class)->resolve($argv[1], $argv[2], 'knowledge', $argv[3], $argv[4], 'exclude', 'Revoked', null);
     echo $row->episode_id;
 });

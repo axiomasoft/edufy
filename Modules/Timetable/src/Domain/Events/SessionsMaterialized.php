@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Timetable\Domain\Events;
 
-use Platform\Contracts\DomainEvent;
+use Edufy\Kernel\Events\DomainEvent;
 
 final class SessionsMaterialized extends DomainEvent
 {

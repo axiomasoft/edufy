@@ -19,7 +19,7 @@ use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use Tests\Support\ReadOnlySettings;
 

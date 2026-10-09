@@ -7,8 +7,8 @@ namespace Billing\Application\Invoices;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\Invoice;
 use LogicException;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MarkInvoicePaid
 {
@@ -31,7 +31,7 @@ final readonly class MarkInvoicePaid
                 default => throw new LogicException('Invoice must be issued or overdue before marking paid.'),
             };
 
-            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'invoice',
                 subjectId: $invoiceId,

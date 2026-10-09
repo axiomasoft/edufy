@@ -9,7 +9,7 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Contingent\Contracts\PrescreenPort;
 use Illuminate\Support\Str;
 use Moderation\Application\Prescreen\HeldWithoutCase;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class KbPrescreenAdapter

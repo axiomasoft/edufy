@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Application\Lifecycle\CompletenessReport;
 use Platform\Contracts\DataLifecycleRegistry;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 
 uses(RefreshDatabase::class)->group('ContentLifecycle');

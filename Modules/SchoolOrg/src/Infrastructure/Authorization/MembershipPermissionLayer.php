@@ -14,7 +14,7 @@ use BackedEnum;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MembershipPermissionLayer implements PermissionLayer
 {

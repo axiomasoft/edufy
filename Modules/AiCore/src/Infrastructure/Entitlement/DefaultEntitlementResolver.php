@@ -6,8 +6,8 @@ namespace AiCore\Infrastructure\Entitlement;
 
 use AiCore\Domain\Models\AiAgent;
 use Billing\Contracts\EntitlementPort;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 
 final readonly class DefaultEntitlementResolver implements EntitlementPort
 {
@@ -20,7 +20,7 @@ final readonly class DefaultEntitlementResolver implements EntitlementPort
 
         $enabled = $agent !== null && $agent->is_active && $agent->default_enabled;
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
             action: 'billing.entitlement.agent_unchecked',
             schoolId: $schoolId,
             objectType: 'ai_agent',

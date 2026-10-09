@@ -28,8 +28,8 @@ use Journal\Domain\Queries\ActiveTeachingsQuery;
 use Journal\Domain\Queries\EffectiveMarkQuery;
 use Journal\Policies\JournalPolicy;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\JournalSubjectReader;
 
 final readonly class FinalizeTerm implements TermMarkFinalizer

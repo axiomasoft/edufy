@@ -7,8 +7,8 @@ namespace Journal\Infrastructure\Ai;
 use AiCore\Contracts\HomeworkIntegrityScan;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegrityScan
 {

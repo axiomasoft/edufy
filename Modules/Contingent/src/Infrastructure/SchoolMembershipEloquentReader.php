@@ -15,7 +15,7 @@ use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolMembershipData;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\HomeroomClassReader;
 
 final readonly class SchoolMembershipEloquentReader implements SchoolMembershipReader

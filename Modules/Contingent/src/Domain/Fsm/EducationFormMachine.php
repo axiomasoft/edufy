@@ -10,7 +10,7 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\EducationForm\EducationFormProcessHandler;
 use Contingent\Domain\Fsm\Guards\FormGuard;
 use Contingent\Domain\Fsm\Policies\FormPolicy;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class EducationFormMachine
 {

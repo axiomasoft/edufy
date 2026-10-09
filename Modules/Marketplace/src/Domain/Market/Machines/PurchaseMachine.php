@@ -11,8 +11,8 @@ use Marketplace\Domain\Market\Actions\RevokePurchaseAccess;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class PurchaseMachine
 {

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Journal\Domain\Models\Mark;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** @extends Builder<Mark> */
 final class MarkQueryBuilder extends Builder

@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\StateMachine;
 
+use Edufy\Kernel\StateMachine\StateMachinePolicyDenied;
+use Edufy\Kernel\StateMachine\StateMachineRegistry;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\NamedStateCarrier;
-use Platform\Contracts\NamedTransition;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 /** Временная синхронная опора: 2026.08.06-EDUFY-BUILD D21; формат 00_FSM_PATTERN §1. Durable-слоя нет. */
 final readonly class NamedStateMachine implements StateMachinePort

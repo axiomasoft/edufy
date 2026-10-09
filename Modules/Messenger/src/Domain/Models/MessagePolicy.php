@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Messenger\Database\Factories\MessagePolicyFactory;
 use Messenger\Domain\Enums\MessagePermission;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id

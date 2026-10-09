@@ -14,7 +14,7 @@ use Identity\Contracts\SchoolMembershipReader;
 use Journal\Contracts\NotificationAudienceReader;
 use Journal\Contracts\ParentVisibility;
 use Notifications\Application\ResolveCrisisRecipients;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 
 final readonly class ResolveRecipients
 {

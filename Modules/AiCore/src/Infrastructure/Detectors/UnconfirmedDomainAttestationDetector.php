@@ -6,7 +6,7 @@ namespace AiCore\Infrastructure\Detectors;
 
 use AiCore\Contracts\HomeworkIntegrityScan;
 use AiCore\Domain\Models\AiTask;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class UnconfirmedDomainAttestationDetector
 {

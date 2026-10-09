@@ -12,7 +12,7 @@ use Journal\Domain\Enums\SubmissionStatus;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentDigestEloquentReader implements ParentDigestReader
 {

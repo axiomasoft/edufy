@@ -6,7 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Carbon\CarbonImmutable;
 use Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AcceptPartnerAgreement
 {

@@ -8,7 +8,7 @@ use Identity\Contracts\AccountReader;
 use Identity\Contracts\ParentRelationshipReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
 final readonly class TransferPolicy

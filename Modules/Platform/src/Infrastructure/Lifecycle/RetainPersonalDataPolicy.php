@@ -6,8 +6,8 @@ namespace Platform\Infrastructure\Lifecycle;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final readonly class RetainPersonalDataPolicy implements RetentionPolicy
 {

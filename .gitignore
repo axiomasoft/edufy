@@ -56,3 +56,9 @@ Thumbs.db
 !/apps/*/storage/**/
 !/apps/*/storage/**/.gitignore
 /modules/*/*/vendor/
+
+# Chassis packages (A2.1): per-package dev installs and run-owned test storage are local only
+/packages/*/vendor/
+/packages/*/composer.lock
+/packages/*/.phpunit.cache/
+/packages/*/storage/

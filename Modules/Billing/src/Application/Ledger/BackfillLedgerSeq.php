@@ -7,7 +7,7 @@ namespace Billing\Application\Ledger;
 use Billing\Domain\Models\CreditAccount;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 /**
  * Deterministic seq backfill by prev_entry_id walk. Does not sort leftovers by created_at.

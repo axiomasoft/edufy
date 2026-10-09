@@ -16,7 +16,7 @@ use ContentStudio\Domain\Knowledge\ValueObjects\ExtractionChecklist;
 use Contingent\Contracts\PrescreenPort;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Seeder;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Database\Factories\OrgRecords;
 
 final class KbDemoCorpusSeeder extends Seeder

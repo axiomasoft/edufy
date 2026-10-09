@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Crisis;
 
 use AiCore\Domain\Models\AiCrisisEvent;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 
 final readonly class CrisisAuditReader
 {
@@ -22,7 +22,7 @@ final readonly class CrisisAuditReader
         ?string $sourceType = null,
     ): mixed {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readEvent');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->sensitiveRead(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->sensitiveRead(
             record: new AuditRecord(
                 action: 'aicore.crisis_event.read',
                 actorId: $actorId,
@@ -51,7 +51,7 @@ final readonly class CrisisAuditReader
         ?string $sourceType = null,
     ): mixed {
         \AiCore\Infrastructure\Composition\OwnerAdmission::require('ai.infrastructure.crisis.crisisauditreader.readFragment');
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->sensitiveRead(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->sensitiveRead(
             record: new AuditRecord(
                 action: 'aicore.crisis_event.transcript.read',
                 actorId: $actorId,

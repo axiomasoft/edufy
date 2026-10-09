@@ -7,8 +7,8 @@ namespace ContentStudio\Infrastructure\StateMachine;
 use ContentStudio\Application\Knowledge\Publication\KbEntryPublicationActions;
 use ContentStudio\Application\Knowledge\Publication\PublicationGuards;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
-use Platform\Contracts\NamedTransition;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class KbEntryStatusMachine
 {

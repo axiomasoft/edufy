@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Infrastructure;
 
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\HomeroomClassReader;
 use SchoolOrg\Domain\Models\SchoolClass;
 

@@ -9,7 +9,7 @@ use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Domain\Enums\AgentCode;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RouteDictationDraft
 {

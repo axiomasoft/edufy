@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace SchoolOrg\Infrastructure;
 
 use LogicException;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleCalendarDay;
 use SchoolOrg\Contracts\ScheduleSource;

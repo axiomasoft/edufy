@@ -6,8 +6,8 @@ namespace Journal\Domain\Detectors;
 
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Mark;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class MarkScaleMismatchDetector
 {

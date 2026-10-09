@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Contingent\Contracts\EducationFormProcess;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\AuditLog;
 use Tests\Support\EnrollmentOrderFixture;
 

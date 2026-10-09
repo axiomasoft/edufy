@@ -44,8 +44,8 @@ use Identity\Infrastructure\Composition\UnavailableSchoolPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Illuminate\Support\ServiceProvider;
-use Platform\Contracts\SettingsScopeRegistrar;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Settings\SettingsScopeRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.

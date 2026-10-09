@@ -6,11 +6,11 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Infrastructure\Audit\AuditRepository;
 use Platform\Infrastructure\StateMachine\NamedStateMachine;
 use Platform\Infrastructure\Tenancy\TenantSchoolColumnMetadataCache;
-use Platform\Infrastructure\Tenancy\TenantSqlWriteOwnerRegistry;
+use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);

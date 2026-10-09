@@ -6,7 +6,7 @@ namespace Journal\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Journal\Domain\Models\GradeScale;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class GradeScalePresetSeeder extends Seeder
 {

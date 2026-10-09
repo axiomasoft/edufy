@@ -6,7 +6,7 @@ use Identity\Domain\Models\User;
 use Marketplace\Domain\Live\Actions\StartLiveSession;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../live-helpers.php';
 

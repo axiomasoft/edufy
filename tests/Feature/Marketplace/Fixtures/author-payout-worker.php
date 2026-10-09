@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Marketplace\Contracts\RecordAuthorPayout;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 4);

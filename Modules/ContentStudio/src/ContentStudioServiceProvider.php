@@ -88,10 +88,10 @@ use App\Runtime\RuntimeSelection;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
-use Platform\Contracts\NamedStateCarrier;
-use Platform\Contracts\PersonalDataSubjectResolvers;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
-use Platform\Infrastructure\StateMachine\StateMachineRegistry;
+use Edufy\Kernel\StateMachine\StateMachineRegistry;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.

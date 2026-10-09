@@ -10,7 +10,7 @@ use AiCore\Domain\Enums\CrisisSourceType;
 use LogicException;
 use Moderation\Domain\Enums\ReportReason;
 use Moderation\Domain\Models\Report;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ManualCrisisEscalation
 {

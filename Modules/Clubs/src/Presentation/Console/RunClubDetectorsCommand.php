@@ -14,7 +14,7 @@ use Clubs\Domain\Detectors\SessionOnExcludedDayDetector;
 use Clubs\Domain\Detectors\StatusFlagMismatchDetector;
 use Clubs\Domain\Detectors\WrongVerificationPointerDetector;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class RunClubDetectorsCommand extends Command
 {

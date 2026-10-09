@@ -14,10 +14,10 @@ use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Identity\Domain\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ContingentSnapshotExporter
 {

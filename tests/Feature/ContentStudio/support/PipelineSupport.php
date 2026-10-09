@@ -16,7 +16,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Database\Seeders\SchoolOrgScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;

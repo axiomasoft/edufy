@@ -9,7 +9,7 @@ use Files\Contracts\FileData;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MinistryVerificationAttachable implements AttachableVisibility
 {

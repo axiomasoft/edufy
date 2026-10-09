@@ -9,7 +9,7 @@ use AzGuard\Registry\Values\PermissionSet;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Identity owns platform account rules; school grants stay with school. */
 final readonly class IdentityPermissionLayer implements PermissionLayer

@@ -11,7 +11,7 @@ use Journal\Domain\Models\BehaviorNote;
 use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\Mark;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 
 final readonly class NotificationAudienceReader implements Reader

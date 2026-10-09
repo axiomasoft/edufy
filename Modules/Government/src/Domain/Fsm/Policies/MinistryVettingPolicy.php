@@ -9,7 +9,7 @@ use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Identity\Contracts\AccountReader;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MinistryVettingPolicy
 {

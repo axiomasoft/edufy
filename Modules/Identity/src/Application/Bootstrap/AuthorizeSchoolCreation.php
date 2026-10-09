@@ -12,7 +12,7 @@ use Identity\Contracts\SchoolCreationAuthorizer;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Auth\Access\AuthorizationException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AuthorizeSchoolCreation implements SchoolCreationAuthorizer
 {

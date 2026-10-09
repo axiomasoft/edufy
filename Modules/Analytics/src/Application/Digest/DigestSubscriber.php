@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Analytics\Application\Digest;
 
 use LogicException;
-use Platform\Contracts\EventEnvelopeData;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class DigestSubscriber
 {

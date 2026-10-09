@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\DB;
 use Marketplace\Contracts\RecordAuthorPayout as RecordAuthorPayoutContract;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
 {
@@ -63,7 +63,7 @@ final readonly class RecordAuthorPayout implements RecordAuthorPayoutContract
             );
             $entry = $outcome['entry'];
             if ($outcome['created']) {
-                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(new AuditRecord(
+                \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(new AuditRecord(
                     action: 'marketplace.author_payout.recorded',
                     actorId: $actorId,
                     actorRole: 'platform_admin',

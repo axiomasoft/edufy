@@ -8,7 +8,7 @@ use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Illuminate\Validation\ValidationException;
 use Platform\Contracts\ErasureReviewSource;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ConsentRevocationHandler
 {

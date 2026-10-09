@@ -6,7 +6,7 @@ namespace Government\Domain\Showcase\Services;
 
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * Two-level aggregate suppression for gov vitrine (internal platform risk measure, not a legal norm).

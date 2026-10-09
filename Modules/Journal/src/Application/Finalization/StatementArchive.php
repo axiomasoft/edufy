@@ -13,7 +13,7 @@ use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\Mark;
 use Journal\Policies\JournalPolicy;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Captures complete statements in the same transaction as the human finalization. */
 final readonly class StatementArchive

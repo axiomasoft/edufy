@@ -8,10 +8,10 @@ use Carbon\CarbonImmutable;
 use Identity\Application\Users\UserRecordWriter;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 
 final class PurchaseLifecycleHandler
 {

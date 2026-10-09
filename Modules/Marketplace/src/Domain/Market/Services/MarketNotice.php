@@ -11,10 +11,10 @@ use Marketplace\Domain\Market\Events\ModerationRequested;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
-use Platform\Contracts\DomainEvent;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MarketNotice
 {
@@ -31,7 +31,7 @@ final readonly class MarketNotice
         $profile = MktAuthorProfile::query()->findOrFail($profileId);
         $this->publish(new AuthorVerified(
             tenant: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['user_id' => $profile->user_id, 'author_profile_id' => $profile->id, 'status' => 'verified'],
             actor: $this->actor($actorId),
         ));
@@ -43,7 +43,7 @@ final readonly class MarketNotice
         $profile = MktAuthorProfile::query()->findOrFail($profileId);
         $this->publish(new AuthorSuspended(
             tenant: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['user_id' => $profile->user_id, 'author_profile_id' => $profile->id, 'status' => 'suspended'],
             actor: $this->actor($actorId),
         ));
@@ -61,7 +61,7 @@ final readonly class MarketNotice
         if (is_string($submissionId)) {
             $payload['submission_id'] = $submissionId;
         }
-        $this->publish(new ListingPublished(tenant: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class), registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class), payload: $payload, actor: ['type' => 'system', 'id' => null]));
+        $this->publish(new ListingPublished(tenant: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class), registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class), payload: $payload, actor: ['type' => 'system', 'id' => null]));
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class MarketNotice
             }
             $this->publish(new ModerationRequested(
                 tenant: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                 payload: $payload,
                 actor: ['type' => 'system', 'id' => null],
             ));
@@ -102,7 +102,7 @@ final readonly class MarketNotice
         }
         $this->publish(new ModerationRequested(
             tenant: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['user_id' => $authorId, 'listing_id' => $listingId, 'status' => $status],
             actor: ['type' => 'system', 'id' => null],
         ));
@@ -111,7 +111,7 @@ final readonly class MarketNotice
     private function publish(DomainEvent $event): void
     {
         \Marketplace\Infrastructure\Composition\OwnerAdmission::require('commerce.domain.market.services.marketnotice.publish');
-        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish($event);
+        \Marketplace\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish($event);
     }
 
     /** @return array{type: string, id: ?string} */

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Timetable\Application\Materialization;
 
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use Timetable\Application\Jobs\MaterializeScheduleJob;
 use Timetable\Domain\Models\LessonChange;

@@ -6,8 +6,8 @@ namespace Messenger\Infrastructure\Lifecycle;
 
 use Illuminate\Support\Facades\DB;
 use Moderation\Contracts\ActiveComplaintReader;
-use Platform\Contracts\RetentionHoldLookupFailed;
-use Platform\Contracts\RetentionHoldReader;
+use Edufy\Kernel\Lifecycle\RetentionHoldLookupFailed;
+use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Throwable;
 
 final readonly class MessengerRetentionHoldReader implements RetentionHoldReader

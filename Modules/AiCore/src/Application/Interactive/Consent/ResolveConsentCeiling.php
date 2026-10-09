@@ -9,7 +9,7 @@ use Identity\Contracts\ConsentRecord;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Contracts\StudentAgeReader;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * Потолок медиа-режима и право дать согласие.

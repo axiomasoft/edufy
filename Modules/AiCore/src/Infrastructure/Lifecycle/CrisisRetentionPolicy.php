@@ -7,9 +7,9 @@ namespace AiCore\Infrastructure\Lifecycle;
 use AiCore\Domain\Models\AiCrisisEvent;
 use Carbon\CarbonImmutable;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
-use Platform\Infrastructure\Lifecycle\Concerns\PurgesRowsByRetentionDays;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 
 final readonly class CrisisRetentionPolicy implements RetentionPolicy
 {

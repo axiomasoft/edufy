@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Showcase\Application\News;
 
 use LogicException;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Showcase\Domain\Events\SocialDriverUnavailable;
 use Social\Contracts\SocialPort;
 use Social\Domain\Enums\PostMetaKind;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Events;
 
-use Platform\Contracts\DomainEvent;
+use Edufy\Kernel\Events\DomainEvent;
 
 final class ModerationRequested extends DomainEvent
 {

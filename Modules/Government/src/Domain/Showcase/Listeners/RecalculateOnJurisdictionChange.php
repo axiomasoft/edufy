@@ -9,7 +9,7 @@ use Government\Infrastructure\Composition\GovernmentAdmission;
 use DateTimeImmutable;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
 use LogicException;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 
 final readonly class RecalculateOnJurisdictionChange
 {

@@ -7,8 +7,8 @@ namespace AiCore\Application\Jobs;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SweepIdleSessionsJob
 {
@@ -42,7 +42,7 @@ final readonly class SweepIdleSessionsJob
                             continue;
                         }
 
-                        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+                        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                             edge: 'session.expire',
                             subjectType: 'ai_session',
                             subjectId: (string) $current->id,

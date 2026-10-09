@@ -13,7 +13,7 @@ use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\CategoryKey;
 use Notifications\Contracts\NotificationBus;
 use Notifications\Contracts\NotificationCategory;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 
 final readonly class RouteDomainEventListener
 {

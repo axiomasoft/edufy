@@ -7,9 +7,9 @@ namespace Moderation\Application\Prescreen;
 use Illuminate\Support\Str;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Domain\Events\ModerationProviderUnconfigured;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class HeldWithoutCase
 {
@@ -46,9 +46,9 @@ final readonly class HeldWithoutCase
                 $eventPayload['school_id'] = $request['school_id'];
             }
 
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ModerationProviderUnconfigured(
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationProviderUnconfigured(
                 tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                 payload: $eventPayload,
             ));
         }

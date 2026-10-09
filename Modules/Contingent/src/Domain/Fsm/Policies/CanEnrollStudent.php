@@ -8,7 +8,7 @@ use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentException;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Support\Str;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class CanEnrollStudent
 {

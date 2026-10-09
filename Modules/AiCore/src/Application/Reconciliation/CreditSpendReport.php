@@ -10,7 +10,7 @@ use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditLedgerQuery;
 use DateTimeInterface;
 use Illuminate\Support\Collection;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class CreditSpendReport
 {

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Queue;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Mark;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use Tests\Feature\Journal\Marks\JournalFixture;
 use Tests\Support\TestResourceGuard;

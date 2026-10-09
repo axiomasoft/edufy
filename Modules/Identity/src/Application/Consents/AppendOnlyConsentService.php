@@ -16,9 +16,9 @@ use Identity\Contracts\ConsentWriteAuthorizer;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use InvalidArgumentException;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class AppendOnlyConsentService implements ConsentService
 {

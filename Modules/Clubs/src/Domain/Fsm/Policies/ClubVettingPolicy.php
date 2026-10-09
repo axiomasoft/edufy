@@ -10,7 +10,7 @@ use Clubs\Domain\Models\ClubStaff;
 use Identity\Contracts\PlatformModerationReader;
 use Identity\Contracts\SchoolPermissionReader;
 use Illuminate\Contracts\Container\Container;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ClubVettingPolicy
 {

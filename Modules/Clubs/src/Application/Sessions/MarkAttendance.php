@@ -13,9 +13,9 @@ use Clubs\Domain\Models\ClubSession;
 use Clubs\Policies\ClubAttendancePolicy;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MarkAttendance implements ClubAttendanceWriter
 {

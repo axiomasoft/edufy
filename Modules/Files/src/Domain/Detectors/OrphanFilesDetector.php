@@ -6,7 +6,7 @@ namespace Files\Domain\Detectors;
 
 use Carbon\CarbonImmutable;
 use Files\Domain\Models\File;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class OrphanFilesDetector
 {

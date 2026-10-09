@@ -13,7 +13,7 @@ use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Policies\JournalPolicy;
 use LogicException;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class SubmissionMachine
 {

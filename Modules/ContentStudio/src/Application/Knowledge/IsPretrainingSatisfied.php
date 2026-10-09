@@ -7,7 +7,7 @@ namespace ContentStudio\Application\Knowledge;
 use ContentStudio\Contracts\PretrainingGate;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class IsPretrainingSatisfied implements PretrainingGate
 {

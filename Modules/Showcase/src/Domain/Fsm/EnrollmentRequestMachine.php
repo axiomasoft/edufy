@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Showcase\Domain\Fsm;
 
 use App\Runtime\CompositionManifest;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 use Showcase\Application\ShowcaseWriter;
 use Showcase\Domain\Enums\EnrollmentRequestStatus;
 use Showcase\Domain\Fsm\Guards\EnrollmentRequestGuard;

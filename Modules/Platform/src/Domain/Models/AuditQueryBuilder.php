@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
+use Edufy\Kernel\Tenancy\SchoolQueryBuilder;
 use LogicException;
 
 /** Audit restrictions stay with the audit owner, before any SQL. */

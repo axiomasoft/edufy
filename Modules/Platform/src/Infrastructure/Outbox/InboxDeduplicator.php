@@ -6,7 +6,7 @@ namespace Platform\Infrastructure\Outbox;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 
 final readonly class InboxDeduplicator
 {

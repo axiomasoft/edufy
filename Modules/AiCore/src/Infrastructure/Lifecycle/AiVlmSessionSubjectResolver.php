@@ -7,7 +7,7 @@ namespace AiCore\Infrastructure\Lifecycle;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use Illuminate\Database\Eloquent\Model;
-use Platform\Contracts\PersonalDataSubjectResolver;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver;
 
 final readonly class AiVlmSessionSubjectResolver implements PersonalDataSubjectResolver
 {

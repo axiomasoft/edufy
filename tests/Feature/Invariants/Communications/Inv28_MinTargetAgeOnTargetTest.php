@@ -7,7 +7,7 @@ use Illuminate\Validation\ValidationException;
 use Messenger\Domain\Models\MessagePolicy;
 use Messenger\Infrastructure\Detectors\SchoolMinTargetAgeTooLowDetector;
 use Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';

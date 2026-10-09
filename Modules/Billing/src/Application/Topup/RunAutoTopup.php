@@ -9,7 +9,7 @@ use Billing\Application\Invoices\MarkInvoicePaid;
 use Billing\Application\Payments\ConfirmPayment;
 use Billing\Application\Payments\RegisterPayment;
 use Billing\Domain\Models\CreditAccount;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class RunAutoTopup

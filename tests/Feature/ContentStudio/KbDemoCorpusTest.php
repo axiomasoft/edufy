@@ -9,7 +9,7 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use Contingent\Contracts\PrescreenPort;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 uses(RefreshDatabase::class);
 

@@ -7,7 +7,7 @@ use AiCore\Contracts\KnowledgeAggregate;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\Discipline;
 
 require_once __DIR__.'/support.php';

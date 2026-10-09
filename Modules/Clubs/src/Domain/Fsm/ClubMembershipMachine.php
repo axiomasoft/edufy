@@ -7,8 +7,8 @@ namespace Clubs\Domain\Fsm;
 use Clubs\Application\Membership\ClubMembershipWriter;
 use Clubs\Domain\Fsm\Guards\ClubMembershipGuard;
 use Clubs\Domain\Fsm\Policies\ClubMembershipPolicy;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class ClubMembershipMachine
 {

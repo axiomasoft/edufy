@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\EventEnvelopeData;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
 

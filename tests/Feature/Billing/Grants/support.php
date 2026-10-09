@@ -8,7 +8,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Entitlement;
 use Illuminate\Support\Str;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Ledger/support.php';

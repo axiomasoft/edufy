@@ -7,7 +7,7 @@ namespace Platform\Infrastructure\Outbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class DeadLetterStore
 {

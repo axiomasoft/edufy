@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Edufy\Runtime\Tests;
+
+use Edufy\Runtime\Auth\PrincipalGuard;
+use Edufy\Runtime\Auth\PrincipalResolver;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Service;
+use Edufy\Runtime\ServiceIdentity;
+use Edufy\Runtime\UnavailableAction;
+use Edufy\Runtime\UnavailableCommand;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\HandleExceptions;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Route;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\HttpFoundation\Response;
+
+final class RuntimeTest extends TestCase
+{
+    private string $base;
+
+    protected function setUp(): void
+    {
+        $run = getenv('TEST_RUN_ID');
+        if (! is_string($run) || preg_match('/^[a-z0-9][a-z0-9_]{2,40}$/D', $run) !== 1) {
+            self::fail('TEST_RUN_ID (^[a-z0-9][a-z0-9_]{2,40}$) is required: runtime tests write only to a run-owned temp dir.');
+        }
+        $this->base = sys_get_temp_dir().'/edufy-runtime-'.$run.'/'.bin2hex(random_bytes(4));
+        foreach (['bootstrap/cache', 'storage/framework/cache', 'storage/framework/views', 'storage/logs'] as $dir) {
+            mkdir($this->base.'/'.$dir, 0o755, true);
+        }
+        putenv('APP_KEY=base64:'.base64_encode(str_repeat('k', 32)));
+        putenv('APP_DEBUG=false');
+        putenv('APP_ENV=testing');
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (['CACHE_PREFIX', 'APP_KEY', 'APP_DEBUG', 'APP_ENV'] as $env) {
+            putenv($env);
+        }
+        HandleExceptions::flushState($this);
+        Facade::clearResolvedInstances();
+        Container::setInstance(null);
+        $this->rmTree(dirname($this->base));
+    }
+
+    private function app(string $id = 'demo', ?callable $routes = null): Application
+    {
+        $app = Service::configure(basePath: $this->base, id: $id)->create();
+        $app->make(HttpKernel::class)->bootstrap();
+        if ($routes !== null) {
+            $routes();
+            $app['router']->getRoutes()->refreshNameLookups();
+        }
+
+        return $app;
+    }
+
+    private function get(Application $app, string $uri, string $method = 'GET'): Response
+    {
+        return $app->make(HttpKernel::class)->handle(Request::create($uri, $method, server: ['HTTP_ACCEPT' => 'text/html']));
+    }
+
+    public function test_health_endpoint_reports_service(): void
+    {
+        $response = $this->get($this->app('government'), '/up');
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['status' => 'up', 'service' => 'government'], json_decode((string) $response->getContent(), true));
+    }
+
+    public function test_service_prefixed_defaults_and_env_override(): void
+    {
+        putenv('CACHE_PREFIX=custom_');
+        $app = $this->app('journal');
+        self::assertSame('journal', $app['config']->get('app.name'));
+        self::assertSame('custom_', $app['config']->get('cache.prefix'));
+        self::assertSame('journal', $app['config']->get('database.connections.pgsql.search_path'));
+        self::assertSame('journal_session', $app['config']->get('session.cookie'));
+        self::assertSame('journal_redis_', $app['config']->get('database.redis.options.prefix'));
+        self::assertFalse($app->bound('events.discovered'));
+    }
+
+    public function test_unavailable_action_renders_503_envelope(): void
+    {
+        $app = $this->app('demo', static function (): void {
+            Route::post('/pending', UnavailableAction::class)->defaults('capability', ['operation' => 'demo.pending', 'owner' => 'demo', 'reason' => 'implementation_pending']);
+        });
+        $response = $this->get($app, '/pending', 'POST');
+        self::assertSame(503, $response->getStatusCode());
+        self::assertSame(['error' => ['code' => 'capability_unavailable', 'operation' => 'demo.pending', 'owner' => 'demo', 'reason' => 'implementation_pending']], json_decode((string) $response->getContent(), true));
+    }
+
+    public function test_errors_render_as_json_without_debug_details(): void
+    {
+        $app = $this->app('demo', static function (): void {
+            Route::get('/boom', static fn () => throw new RuntimeException('secret-detail'));
+            Route::post('/bad-capability', UnavailableAction::class);
+        });
+        foreach ([['/boom', 'GET'], ['/bad-capability', 'POST']] as [$uri, $method]) {
+            $response = $this->get($app, $uri, $method);
+            self::assertSame(500, $response->getStatusCode());
+            self::assertSame('application/json', $response->headers->get('Content-Type'));
+            self::assertStringNotContainsString('secret-detail', (string) $response->getContent());
+        }
+        $missing = $this->get($app, '/missing');
+        self::assertSame(404, $missing->getStatusCode());
+        self::assertSame('application/json', $missing->headers->get('Content-Type'));
+    }
+
+    public function test_principal_guard_fails_closed_until_identity_protocol(): void
+    {
+        $app = $this->app();
+        $guard = new PrincipalGuard($app->make(PrincipalResolver::class));
+        try {
+            $guard->check();
+            self::fail('expected CapabilityUnavailable');
+        } catch (CapabilityUnavailable $e) {
+            self::assertSame('identity.principal.validate', $e->operation);
+            self::assertSame('B2_protocol_pending', $e->reason);
+        }
+    }
+
+    public function test_unavailable_command_fails_with_capability(): void
+    {
+        $app = $this->app();
+        $command = new UnavailableCommand('demo:pending', 'demo.pending', 'demo');
+        $command->setLaravel($app);
+        $this->expectException(CapabilityUnavailable::class);
+        $command->run(new ArrayInput([]), new BufferedOutput);
+    }
+
+    public function test_console_kernel_boots_without_discovery(): void
+    {
+        $app = $this->app();
+        self::assertSame(0, $app->make(ConsoleKernel::class)->call('list'));
+    }
+
+    public function test_service_identity_is_validated(): void
+    {
+        self::assertSame('ai_core', (new ServiceIdentity('ai_core'))->id);
+        $this->expectException(InvalidArgumentException::class);
+        new ServiceIdentity('Bad-Id');
+    }
+
+    private function rmTree(string $path): void
+    {
+        if (! is_dir($path) || ! str_contains($path, '/edufy-runtime-')) {
+            return;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($it as $file) {
+            $file->isDir() && ! $file->isLink() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
+        rmdir($path);
+    }
+}

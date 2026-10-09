@@ -25,7 +25,7 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /**
  * @return array{0: User, 1: User, 2: MktAuthorProfile, 3: MktListing}

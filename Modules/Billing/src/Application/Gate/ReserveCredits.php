@@ -12,7 +12,7 @@ use Billing\Infrastructure\Gate\OverdueInvoiceChecker;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ReserveCredits
 {

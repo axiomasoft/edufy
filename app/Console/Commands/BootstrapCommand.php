@@ -9,7 +9,7 @@ use AzGuard\Context\AuthorizationContextManager;
 use Identity\Contracts\BootstrapAdmin;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use RuntimeException;
 use SchoolOrg\Contracts\SchoolOnboarder;
 use SchoolOrg\Contracts\TerritoryReader;

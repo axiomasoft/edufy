@@ -7,8 +7,8 @@ namespace AiCore\Infrastructure\Lifecycle;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use AiCore\Infrastructure\Lifecycle\Concerns\ReadsPlatformRetentionFloor;
 use Carbon\CarbonImmutable;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
 use Platform\Contracts\SettingsPort;
 
 /** Пол 0 до вердикта P0.13: джоб выполняется и не удаляет строки. */

@@ -8,9 +8,9 @@ use Government\Application\Vetting\MinistryVettingProcessHandler;
 use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedStateCarrier;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedStateCarrier;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class MinistryVettingMachine
 {

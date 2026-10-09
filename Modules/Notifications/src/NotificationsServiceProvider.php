@@ -29,11 +29,11 @@ use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
-use Platform\Contracts\AuditPort;
+use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use App\Runtime\RuntimeSelection;
 use Notifications\Infrastructure\Composition\NotificationsOperations;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.

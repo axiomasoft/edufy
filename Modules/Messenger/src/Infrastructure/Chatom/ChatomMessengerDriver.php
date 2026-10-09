@@ -19,7 +19,7 @@ use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Platform\Contracts\ErasurePortResult;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ChatomMessengerDriver implements MessengerPort
 {

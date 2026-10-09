@@ -7,7 +7,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 
 /** @return array{school: School, student: User, actor: User, topic: KbTopic} */

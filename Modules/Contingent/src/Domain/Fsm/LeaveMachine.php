@@ -10,7 +10,7 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\Leave\LeaveProcessHandler;
 use Contingent\Domain\Fsm\Guards\LeaveGuard;
 use Contingent\Domain\Fsm\Policies\LeavePolicy;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 final readonly class LeaveMachine
 {

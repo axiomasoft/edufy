@@ -10,9 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Schema;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\PersonalData;
-use Platform\Contracts\PersonalDataSubjectResolvers;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Platform\Infrastructure\Lifecycle\PersonalDataCatalog;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
 

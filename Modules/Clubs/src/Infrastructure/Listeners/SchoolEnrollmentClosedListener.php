@@ -7,7 +7,7 @@ namespace Clubs\Infrastructure\Listeners;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Contracts\ClubMembershipService;
 use LogicException;
-use Platform\Contracts\EventEnvelopeData;
+use Edufy\Kernel\Events\EventEnvelopeData;
 
 final readonly class SchoolEnrollmentClosedListener
 {

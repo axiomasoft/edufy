@@ -13,7 +13,7 @@ use Identity\Domain\Models\ParentLink;
 use InvalidArgumentException;
 use LogicException;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SettingsSchoolOnboardingService implements SchoolOnboardingService
 {

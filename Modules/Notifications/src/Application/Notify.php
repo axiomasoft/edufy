@@ -26,10 +26,10 @@ use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
-use Platform\Contracts\AuditPort;
-use Platform\Contracts\AuditRecord;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class Notify implements NotificationBus, TransferNotifier
 {
@@ -54,7 +54,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
     {
         NotificationsAdmission::require('notifications.delivery.transfer');
         $this->authorize(category: NotificationCategory::Enrollment);
-        NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->assertSchool($schoolId);
+        NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->assertSchool($schoolId);
         foreach (NotificationsAdmission::resolve($this->accounts, \Identity\Contracts\AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $recipientId) {
             $this->saveNotification(recipientId: $recipientId, category: NotificationCategory::Enrollment, payload: $payload, schoolId: $schoolId, deferDelivery: true);
         }
@@ -74,7 +74,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
     public function enqueueDigest(string $recipientId, ?string $schoolId, string $notificationId, DateTimeImmutable $notificationCreatedAt, DateTimeImmutable $windowStartsAt, DateTimeImmutable $windowEndsAt, array $channels): int
     {
         NotificationsAdmission::require('notifications.digest.enqueue');
-        NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->assertSchool($schoolId);
+        NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->assertSchool($schoolId);
         $created = 0;
         foreach ($channels as $channel) {
             $intent = NotificationDeliveryIntent::query()->firstOrCreate([
@@ -181,7 +181,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
     {
         NotificationsAdmission::require('notifications.delivery.parent');
         $this->authorize(category: $category);
-        NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->assertSchool($schoolId);
+        NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->assertSchool($schoolId);
         if (NotificationsAdmission::resolve($this->accounts, \Identity\Contracts\AccountReader::class)->notificationRecipientIds(userIds: [$parentId]) === []) {
             return;
         }
@@ -244,7 +244,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
         if ($visibility === null) {
             return true;
         }
-        if ($entityId === null || NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->schoolId() === null) {
+        if ($entityId === null || NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId() === null) {
             return false;
         }
 
@@ -357,8 +357,8 @@ final readonly class Notify implements NotificationBus, TransferNotifier
     /** @param array<string, mixed> $payload */
     private function saveNotification(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId, bool $deferDelivery): Notification
     {
-        $resolvedSchoolId = $schoolId ?? NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->schoolId();
-        NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->assertSchool($resolvedSchoolId);
+        $resolvedSchoolId = $schoolId ?? NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId();
+        NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->assertSchool($resolvedSchoolId);
         $notification = Notification::query()->create(attributes: [
             'type' => $category->value, 'notifiable_type' => 'Identity\\Domain\\Models\\User', 'notifiable_id' => $recipientId,
             'data' => $payload, 'category' => $category, 'school_id' => $resolvedSchoolId, 'delivered_in_digest' => false,
@@ -396,7 +396,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
     private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId, NotificationCategory|CategoryKey $category): void
     {
-        NotificationsAdmission::resolve($this->audit, \Platform\Contracts\AuditPort::class)->write(record: new AuditRecord(
+        NotificationsAdmission::resolve($this->audit, \Edufy\Kernel\Audit\AuditPort::class)->write(record: new AuditRecord(
             action: 'notifications.channel_rejected',
             schoolId: $schoolId,
             objectType: Notification::class,

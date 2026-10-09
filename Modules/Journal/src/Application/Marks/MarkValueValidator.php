@@ -6,7 +6,7 @@ namespace Journal\Application\Marks;
 
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\GradeScale;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class MarkValueValidator
 {

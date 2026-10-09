@@ -18,10 +18,10 @@ use Moderation\Domain\Events\ModerationSanctionIssued;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class SanctionsProcessHandler
 {
@@ -48,9 +48,9 @@ final readonly class SanctionsProcessHandler
             'comment' => $payload['comment'] ?? null,
             'status' => ReportStatus::Open,
         ]);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ModerationComplaintReported(
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationComplaintReported(
             tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['report_id' => $report->id, 'school_id' => $report->school_id, 'reportable_id' => $report->reportable_id],
             actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId],
         ));
@@ -106,7 +106,7 @@ final readonly class SanctionsProcessHandler
             'resolution' => ReportResolution::Sanction,
         ]);
 
-        $sanctionId = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->create(
+        $sanctionId = \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->create(
             edge: 'sanctions.issue',
             subjectType: 'mod_sanction',
             payload: [
@@ -158,9 +158,9 @@ final readonly class SanctionsProcessHandler
                 \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->platformBanStaffMembership, \Contingent\Contracts\PlatformBanStaffMembership::class)->deactivateAllForUser(userId: $userId);
             }
 
-            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ModerationSanctionIssued(
+            \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationSanctionIssued(
                 tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                 payload: array_filter([
                     'sanction_id' => $sanction->id,
                     'user_id' => $sanction->user_id,
@@ -223,9 +223,9 @@ final readonly class SanctionsProcessHandler
             'resolution_notes' => $payload['resolution_notes'] ?? null,
             'resolved_at' => now('UTC'),
         ]);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new ModerationAppealResolved(
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new ModerationAppealResolved(
             tenant: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+            registry: \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['appeal_id' => $subject['id'], 'sanction_id' => $subject['sanction_id'], 'user_id' => $sanction->user_id, 'status' => $status->value],
             actor: ['type' => ($payload['_actor_id'] ?? null) === null ? 'system' : 'user', 'id' => $payload['_actor_id'] ?? null],
         ));
@@ -239,7 +239,7 @@ final readonly class SanctionsProcessHandler
     {
         \Moderation\Infrastructure\Composition\OwnerAdmission::require('moderation.application.processes.sanctionsprocesshandler.appealOverturnAction');
         $this->appealResolveAction(subject: $subject, payload: $payload, status: AppealStatus::Overturned);
-        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        \Moderation\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'sanctions.revoke',
             subjectType: 'mod_sanction',
             subjectId: $this->stringField(data: $subject, key: 'sanction_id'),

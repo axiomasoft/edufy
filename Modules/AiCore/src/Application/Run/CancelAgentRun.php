@@ -7,7 +7,7 @@ namespace AiCore\Application\Run;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Illuminate\Validation\ValidationException;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class CancelAgentRun
 {
@@ -27,7 +27,7 @@ final readonly class CancelAgentRun
             throw ValidationException::withMessages(['task_id' => ['Отмена недоступна из текущего статуса.']]);
         }
 
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
             edge: 'task.cancel',
             subjectType: 'ai_task',
             subjectId: $taskId,

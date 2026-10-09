@@ -13,7 +13,7 @@ use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Illuminate\Support\Facades\Log;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RebuildMinistryStatsDailyJob
 {

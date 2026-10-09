@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolEvent;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;

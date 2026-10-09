@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Social\Infrastructure\Erasure;
 
-use Platform\Contracts\ErasureHandler;
-use Platform\Contracts\ErasureReport;
+use Edufy\Kernel\Lifecycle\ErasureHandler;
+use Edufy\Kernel\Lifecycle\ErasureReport;
 use Platform\Contracts\LifecycleSchoolDirectory;
-use Platform\Contracts\TenantContext;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Support\ModelSnapshot;
 use Social\Contracts\SocialPort;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PollVote;

@@ -7,7 +7,7 @@ use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Identity\Domain\Models\User;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 function kbRunDetector(callable $operation): mixed
 {

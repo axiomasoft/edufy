@@ -15,10 +15,10 @@ use AiCore\Domain\Sessions\Services\AiDisclosureService;
 use Identity\Contracts\SchoolMembershipReader;
 use Illuminate\Validation\ValidationException;
 use LogicException;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class StartSession
 {
@@ -68,7 +68,7 @@ final readonly class StartSession
             throw ValidationException::withMessages(['context' => ['Нужна тема или опубликованный модуль курса.']]);
         }
 
-        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->create(
+        return \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->create(
             edge: 'session.start',
             subjectType: 'ai_session',
             payload: [
@@ -109,9 +109,9 @@ final readonly class StartSession
             'disclosure_shown_at' => [],
         ]);
         \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->disclosure, \AiCore\Domain\Sessions\Services\AiDisclosureService::class)->recordInitial($session);
-        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new AiSessionStarted(
+        \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new AiSessionStarted(
             tenant: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Platform\Contracts\EventRegistry::class),
+            registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->eventRegistry, \Edufy\Kernel\Events\EventRegistry::class),
             payload: ['session_id' => $session->id, 'student_id' => $session->student_id],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

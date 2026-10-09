@@ -9,7 +9,7 @@ use Journal\Contracts\PlannedSession;
 use Journal\Contracts\SessionWriteResult;
 use Journal\Domain\Models\ClassSession;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ScheduleSource;
 use Timetable\Contracts\ScheduleSlots;
 

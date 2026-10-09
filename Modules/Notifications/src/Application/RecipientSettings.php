@@ -8,7 +8,7 @@ use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 use Identity\Contracts\SchoolMembershipReader;
 use Platform\Contracts\SettingsPort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 /** Исторический адресат получает системные defaults; чужой user scope не обходится. */
 final readonly class RecipientSettings
@@ -33,11 +33,11 @@ final readonly class RecipientSettings
     public function resolve(string $key, string $recipientId): mixed
     {
         NotificationsAdmission::require('notifications.settings.recipient');
-        $schoolId = NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->schoolId();
+        $schoolId = NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->schoolId();
         if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, \Identity\Contracts\SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
             return NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
         }
 
-        return NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key));
+        return NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, \Platform\Contracts\SettingsPort::class)->resolve(key: $key));
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Billing\Infrastructure\Detectors\EquationCWaiverDetector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

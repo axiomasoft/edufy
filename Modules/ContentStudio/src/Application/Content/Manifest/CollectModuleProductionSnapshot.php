@@ -15,7 +15,7 @@ use ContentStudio\Domain\Content\Models\VidStoryboard;
 use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
 use DateTimeImmutable;
 use Illuminate\Support\Collection;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class CollectModuleProductionSnapshot
 {

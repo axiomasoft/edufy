@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Application\Payments;
 
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class RefundPayment
 {
@@ -18,7 +18,7 @@ final readonly class RefundPayment
     {
         \Billing\Infrastructure\Composition\OwnerAdmission::require('commerce.application.payments.refundpayment.execute');
         \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
-            fn () => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Platform\Contracts\StateMachinePort::class)->fire(
+            fn () => \Billing\Infrastructure\Composition\OwnerAdmission::resolve($this->machines, \Edufy\Kernel\StateMachine\StateMachinePort::class)->fire(
                 edge: 'payment.refund',
                 subjectType: 'payment',
                 subjectId: $paymentId,

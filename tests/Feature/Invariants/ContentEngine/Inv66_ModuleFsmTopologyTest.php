@@ -6,7 +6,7 @@ use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Infrastructure\Detectors\IllegalModuleStatusTransitionDetector;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

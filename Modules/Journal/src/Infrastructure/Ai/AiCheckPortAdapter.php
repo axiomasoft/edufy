@@ -11,7 +11,7 @@ use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Platform\Contracts\StateMachinePort;
+use Edufy\Kernel\StateMachine\StateMachinePort;
 
 final readonly class AiCheckPortAdapter implements AiCheckPort
 {

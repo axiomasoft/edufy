@@ -10,9 +10,9 @@ use Carbon\CarbonImmutable;
 use Notifications\Domain\Models\Notification;
 use Platform\Contracts\PartitionRetentionPort;
 use Platform\Contracts\RetentionDays;
-use Platform\Contracts\RetentionPolicy;
-use Platform\Contracts\RetentionResult;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\RetentionPolicy;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class NotificationRetentionPolicy implements RetentionPolicy
 {
@@ -64,7 +64,7 @@ final readonly class NotificationRetentionPolicy implements RetentionPolicy
                     return null;
                 };
                 /** @var string|null $reason */
-                $reason = $row->school_id === null ? $check() : NotificationsAdmission::resolve($this->tenant, \Platform\Contracts\TenantContext::class)->runForSchool(schoolId: $row->school_id, operation: $check);
+                $reason = $row->school_id === null ? $check() : NotificationsAdmission::resolve($this->tenant, \Edufy\Kernel\Tenancy\TenantContext::class)->runForSchool(schoolId: $row->school_id, operation: $check);
                 if ($reason !== null) {
                     return $reason;
                 }

@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Platform\Contracts\LifecycleSchoolDirectory;
 use Platform\Contracts\RetentionDays;
 use Platform\Contracts\RetentionHoldFacts;
-use Platform\Contracts\RetentionResult;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class TombstoneRetentionRunner
 {

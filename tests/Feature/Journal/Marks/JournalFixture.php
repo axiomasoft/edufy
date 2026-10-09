@@ -14,7 +14,7 @@ use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\MarkInput;
 use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\GradeScale;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;

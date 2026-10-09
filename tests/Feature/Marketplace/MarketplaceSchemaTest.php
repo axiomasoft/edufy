@@ -13,7 +13,7 @@ use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Platform\Infrastructure\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
 
 uses(RefreshDatabase::class);
 

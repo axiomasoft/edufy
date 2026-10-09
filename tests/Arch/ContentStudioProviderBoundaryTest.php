@@ -6,7 +6,7 @@ use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Contracts\TtsAdapter;
 use ContentStudio\Contracts\VideoGenAdapter;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 
 it('forbids provider SDK imports outside ContentStudio Infrastructure/Providers', function (): void {
     $allowPrefix = 'Modules/ContentStudio/src/Infrastructure/Providers/';

@@ -10,9 +10,9 @@ use AiCore\Domain\Events\CrisisDetected;
 use AiCore\Domain\Models\AiCrisisEvent;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class CrisisReporterImpl implements CrisisReporter
 {
@@ -48,9 +48,9 @@ final readonly class CrisisReporterImpl implements CrisisReporter
                 'ai_session_id' => $data->aiSessionId,
             ]);
 
-            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Platform\Contracts\EventBus::class)->publish(new CrisisDetected(
+            \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->events, \Edufy\Kernel\Events\EventBus::class)->publish(new CrisisDetected(
                 tenant: $this->tenant,
-                registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Platform\Contracts\EventRegistry::class),
+                registry: \AiCore\Infrastructure\Composition\OwnerAdmission::resolve($this->registry, \Edufy\Kernel\Events\EventRegistry::class),
                 payload: [
                     'crisis_event_id' => (string) $event->id,
                     'student_id' => $data->studentId,

@@ -17,8 +17,8 @@ spl_autoload_register(static function (string $class) use ($map): void {
 }, true, true);
 $app = new Illuminate\Container\Container;
 Illuminate\Container\Container::setInstance($app);
-$tenant = new Platform\Infrastructure\Tenancy\TenantContextResolver;
-$app->instance(Platform\Contracts\TenantContext::class, $tenant);
+$tenant = new Edufy\Kernel\Tenancy\TenantContextResolver;
+$app->instance(Edufy\Kernel\Tenancy\TenantContext::class, $tenant);
 $school = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 $other = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 $checks = 0;
@@ -53,8 +53,8 @@ $query = static fn () => new Illuminate\Database\Query\Builder($connection, $con
 $file = new Files\Domain\Models\File;
 $file->setDateFormat('Y-m-d H:i:s');
 $builder = static fn () => $file->newEloquentBuilder($query())->setModel($file);
-$check($builder() instanceof Platform\Domain\Models\SchoolQueryBuilder, 'real Files model retains generic tenant builder');
-$check((new ReflectionClass(Platform\Domain\Models\BelongsToSchool::class))->getFileName() === $root.'/packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php', 'one physical trait implementation');
+$check($builder() instanceof Edufy\Kernel\Tenancy\SchoolQueryBuilder, 'real Files model retains generic tenant builder');
+$check((new ReflectionClass(Edufy\Kernel\Tenancy\BelongsToSchool::class))->getFileName() === $root.'/packages/kernel/src/Platform/Domain/Models/BelongsToSchool.php', 'one physical trait implementation');
 $tenant->runForSchool($school, function () use ($tenant, $other, $school, $builder, $connection, $reject, $check): void {
     $reject(fn () => $builder()->update(['school_id' => $other]), 'Доступ к другой школе запрещён.');
     $reject(fn () => $builder()->insert(['school_id' => $other]), 'Доступ к другой школе запрещён.');
@@ -74,7 +74,7 @@ $tenant->runForSchool($school, function () use ($tenant, $other, $school, $build
     $check(count($logs) === 1 && in_array($school, $logs[0]['bindings'], true), 'valid insert stays allowed with explicit school');
 });
 $scoped = $builder();
-$tenant->runForSchool($school, fn () => (new Platform\Infrastructure\Tenancy\BelongsToSchoolScope)->apply($scoped, $file));
+$tenant->runForSchool($school, fn () => (new Edufy\Kernel\Tenancy\BelongsToSchoolScope)->apply($scoped, $file));
 $check(in_array($school, $scoped->getQuery()->getBindings(), true), 'scope applies current tenant binding');
 $tenant->runForSchool($other, fn () => $reject(fn () => $scoped->getQuery()->applyBeforeQueryCallbacks(), 'Доступ к другой школе запрещён.'));
 $audit = new Platform\Domain\Models\AuditLog;
@@ -87,5 +87,5 @@ $check($effects === 0, 'all behavior verified before PDO resolution');
 $check(! str_contains(file_get_contents($root.'/packages/kernel/src/Platform/Domain/Models/SchoolQueryBuilder.php'), 'AuditLog'), 'generic builder contains no audit business reference');
 echo json_encode(['status' => 'PASS', 'php' => PHP_VERSION, 'assertions' => $checks,
     'resources' => 'in_memory_query_compilation_and_pretend_only_no_database', 'database_resolution_effects' => $effects,
-    'kernel_trio' => ['Platform\\Domain\\Models\\BelongsToSchool', 'Platform\\Domain\\Models\\SchoolQueryBuilder', 'Platform\\Infrastructure\\Tenancy\\BelongsToSchoolScope'],
+    'kernel_trio' => ['Edufy\\Kernel\\Tenancy\\BelongsToSchool', 'Edufy\\Kernel\\Tenancy\\SchoolQueryBuilder', 'Edufy\\Kernel\\Tenancy\\BelongsToSchoolScope'],
     'audit_builder' => $auditBuilder::class], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";

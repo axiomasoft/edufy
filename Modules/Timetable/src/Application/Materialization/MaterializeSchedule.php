@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Timetable\Application\Materialization;
 
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Timetable\Contracts\ClassSessionWriter;
 use Timetable\Contracts\SessionWriteResult;
 

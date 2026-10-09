@@ -10,7 +10,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ApprovedStaffVerificationReaderImpl implements ApprovedStaffVerificationReader
 {

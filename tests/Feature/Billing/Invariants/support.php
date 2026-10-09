@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/../Ledger/support.php';
 

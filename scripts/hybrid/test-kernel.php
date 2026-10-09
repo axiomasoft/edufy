@@ -25,7 +25,7 @@ namespace {
 namespace HybridKernelTest {
     class Model extends \Illuminate\Database\Eloquent\Model
     {
-        use \Platform\Infrastructure\StateMachine\HasStateMachine;
+        use \Edufy\Kernel\StateMachine\HasStateMachine;
 
         public function __construct(array $attributes = [])
         {
@@ -33,25 +33,25 @@ namespace HybridKernelTest {
         }
     }
 
-    class Policy implements \Platform\Contracts\RetentionPolicy
+    class Policy implements \Edufy\Kernel\Lifecycle\RetentionPolicy
     {
         public function model(): string { return Model::class; }
         public function mechanism(): string { return 'test'; }
         public function settingKey(): string { return 'test'; }
         public function guards(): array { return []; }
-        public function purge(\Carbon\CarbonImmutable $at): \Platform\Contracts\RetentionResult { throw new \LogicException('Policy execution is forbidden in metadata probes.'); }
+        public function purge(\Carbon\CarbonImmutable $at): \Edufy\Kernel\Lifecycle\RetentionResult { throw new \LogicException('Policy execution is forbidden in metadata probes.'); }
     }
 
-    class Handler implements \Platform\Contracts\ErasureHandler
+    class Handler implements \Edufy\Kernel\Lifecycle\ErasureHandler
     {
-        public function erase(string $subjectUserId, ?float $deadline = null): ?\Platform\Contracts\ErasureReport { throw new \LogicException('Handler execution is forbidden in metadata probes.'); }
+        public function erase(string $subjectUserId, ?float $deadline = null): ?\Edufy\Kernel\Lifecycle\ErasureReport { throw new \LogicException('Handler execution is forbidden in metadata probes.'); }
     }
 
     class WrongType {}
 
     class RetainedModel extends Model {}
 
-    class Reader implements \Platform\Contracts\RetentionHoldReader
+    class Reader implements \Edufy\Kernel\Lifecycle\RetentionHoldReader
     {
         public function skipReason(string $table, string $rowId): ?string
         {
@@ -59,12 +59,12 @@ namespace HybridKernelTest {
         }
     }
 
-    class PersonalResolver implements \Platform\Contracts\PersonalDataSubjectResolver
+    class PersonalResolver implements \Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver
     {
         public function key(): string { return 'test-subject'; }
     }
 
-    class Exemption implements \Platform\Contracts\TenantSqlOwnerExemption
+    class Exemption implements \Edufy\Kernel\Tenancy\TenantSqlOwnerExemption
     {
         public function bypassesStatement(string $sql): bool { throw new \LogicException('Unexpected exemption effect.'); }
         public function bypassesPlatformRead(string $sql, array $frames): bool { throw new \LogicException('Unexpected exemption effect.'); }
@@ -86,13 +86,13 @@ namespace {
     use HybridKernelTest\Reader;
     use HybridKernelTest\RetainedModel;
     use HybridKernelTest\WrongType;
-    use Platform\Contracts\NamedStateCarrier;
-    use Platform\Contracts\NamedTransition;
-    use Platform\Infrastructure\Lifecycle\PersonalDataSubjectResolverRegistry;
-    use Platform\Infrastructure\StateMachine\StateMachineRegistry;
-    use Platform\Infrastructure\Tenancy\TenantContextResolver;
-    use Platform\Infrastructure\Tenancy\TenantSqlOwnerExemptionRegistry;
-    use Platform\Infrastructure\Tenancy\TenantSqlWriteOwnerRegistry;
+    use Edufy\Kernel\StateMachine\NamedStateCarrier;
+    use Edufy\Kernel\StateMachine\NamedTransition;
+    use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolverRegistry;
+    use Edufy\Kernel\StateMachine\StateMachineRegistry;
+    use Edufy\Kernel\Tenancy\TenantContextResolver;
+    use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry;
+    use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 
     $checks = 0;
     $check = static function (bool $condition, string $name) use (&$checks): void {

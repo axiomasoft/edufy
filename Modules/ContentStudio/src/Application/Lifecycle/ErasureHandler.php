@@ -8,9 +8,9 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use Identity\Application\Users\UserRecordWriter;
-use Platform\Contracts\ErasureHandler as ErasureHandlerContract;
-use Platform\Contracts\ErasureReport;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
+use Edufy\Kernel\Lifecycle\ErasureReport;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final readonly class ErasureHandler implements ErasureHandlerContract
 {

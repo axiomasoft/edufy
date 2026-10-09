@@ -7,7 +7,7 @@ namespace Government\Infrastructure\Isolation;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\File;
-use Platform\Contracts\PersonalData;
+use Edufy\Kernel\Lifecycle\PersonalData;
 use ReflectionClass;
 
 /**

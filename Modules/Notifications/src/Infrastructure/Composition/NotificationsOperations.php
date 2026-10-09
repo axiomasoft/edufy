@@ -30,7 +30,7 @@ final class NotificationsOperations
             \Platform\Contracts\DataLifecycleRegistry::class => 'notifications.lifecycle.contexts',
             \Platform\Contracts\PartitionRetentionPort::class => 'notifications.lifecycle.purge',
             \Platform\Contracts\RetentionDays::class => 'notifications.lifecycle.retention',
-            \Platform\Contracts\EventRegistry::class => 'notifications.events.attest',
+            \Edufy\Kernel\Events\EventRegistry::class => 'notifications.events.attest',
         ];
     }
 }

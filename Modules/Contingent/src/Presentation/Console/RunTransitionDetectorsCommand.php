@@ -15,7 +15,7 @@ use Contingent\Domain\Detectors\OrphanClassEnrollmentsDetector;
 use Contingent\Domain\Detectors\StatusFlagMismatchDetector;
 use Contingent\Domain\Detectors\UnverifiedActiveStaffDetector;
 use Illuminate\Console\Command;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 final class RunTransitionDetectorsCommand extends Command
 {

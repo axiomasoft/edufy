@@ -7,7 +7,7 @@ namespace Marketplace\Infrastructure\Lifecycle;
 use Illuminate\Database\Eloquent\Model;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Platform\Contracts\PersonalDataSubjectResolver;
+use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolver;
 
 /** Resolves paid students for a live session via listing purchases (inv. 101 / erasure contour). */
 final readonly class LiveSessionStudentSubjectResolver implements PersonalDataSubjectResolver

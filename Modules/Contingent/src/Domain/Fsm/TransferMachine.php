@@ -10,8 +10,8 @@ use App\Runtime\CompositionManifest;
 use Contingent\Application\Transfer\TransferProcessHandler;
 use Contingent\Domain\Fsm\Guards\TransferGuard;
 use Contingent\Domain\Fsm\Policies\TransferPolicy;
-use Platform\Contracts\NamedCreationTransition;
-use Platform\Contracts\NamedTransition;
+use Edufy\Kernel\StateMachine\NamedCreationTransition;
+use Edufy\Kernel\StateMachine\NamedTransition;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
 final readonly class TransferMachine

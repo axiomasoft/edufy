@@ -8,10 +8,10 @@ use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\ClassGroupMembershipProcess;
 use Contingent\Domain\Events\ClassGroupMembershipChanged;
 use Contingent\Domain\Models\StudentEnrollment;
-use Platform\Contracts\EventBus;
-use Platform\Contracts\EventRegistry;
-use Platform\Contracts\StateMachinePort;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
 use SchoolOrg\Domain\Models\ClassGroup;
 

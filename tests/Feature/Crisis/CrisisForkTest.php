@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Moderation\Contracts\PrescreenGate;
 use Notifications\Contracts\NotificationCategory;
 use Notifications\Domain\Models\Notification;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 require_once __DIR__.'/support.php';
 

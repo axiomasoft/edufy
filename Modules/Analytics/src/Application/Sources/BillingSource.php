@@ -9,7 +9,7 @@ use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Contracts\CreditLedgerQuery;
 use DateTimeImmutable;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class BillingSource
 {

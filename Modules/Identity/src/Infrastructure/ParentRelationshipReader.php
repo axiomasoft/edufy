@@ -6,7 +6,7 @@ namespace Identity\Infrastructure;
 
 use Identity\Contracts\ParentRelationshipReader as Reader;
 use Identity\Domain\Models\ParentLink;
-use Platform\Domain\Models\ModelSnapshot;
+use Edufy\Kernel\Support\ModelSnapshot;
 
 final readonly class ParentRelationshipReader implements Reader
 {

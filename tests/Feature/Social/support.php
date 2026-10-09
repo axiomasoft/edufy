@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 
 function socialUseFakeDriver(): void
 {

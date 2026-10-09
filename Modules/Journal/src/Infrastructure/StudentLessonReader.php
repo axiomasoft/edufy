@@ -14,7 +14,7 @@ use Journal\Contracts\StudentLessonReadResult;
 use Journal\Contracts\StudentLessonReadState;
 use Journal\Domain\Models\ClassSession;
 use LogicException;
-use Platform\Contracts\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\SchoolReader;
 use Throwable;

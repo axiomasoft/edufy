@@ -14,8 +14,8 @@ use Journal\Database\Factories\AbsenceEpisodeFactory;
 use Journal\Domain\Enums\AbsenceEpisodeStatus;
 use Journal\Domain\Enums\AbsenceExcuseKind;
 use Journal\Domain\Enums\AbsenceReason;
-use Platform\Contracts\PersonalData;
-use Platform\Domain\Models\BelongsToSchool;
+use Edufy\Kernel\Lifecycle\PersonalData;
+use Edufy\Kernel\Tenancy\BelongsToSchool;
 
 /**
  * @property string $id
