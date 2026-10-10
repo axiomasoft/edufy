@@ -391,7 +391,7 @@
     "B3.1": {
       "status": "done",
       "base": "df651352eda7d150029c196617eb768294724612",
-      "head": "PENDING_HEAD",
+      "head": "037bf7fae6dc21a37a3f5a27b8342c3b9e8ffbcc",
       "commit_subject": "feat(hybrid): B3.1 files upload scan prepare download",
       "result": "grok/results/B3.1.json",
       "review_gate": false,

@@ -2,7 +2,7 @@
   "id": "B3.1",
   "status": "done",
   "base": "df651352eda7d150029c196617eb768294724612",
-  "head": "PENDING_HEAD",
+  "head": "037bf7fae6dc21a37a3f5a27b8342c3b9e8ffbcc",
   "test_run_id": ["b31app2", "b31int2", "b31guard", "b31jrnu", "b31cntu", "b31clbu", "b31govu2"],
   "checks": [
     {"cmd": "TEST_RUN_ID=b31app2 php tools/bin/test module Files --suite application", "exit": 0, "counts": "14 passed, 100 assertions, failed 0, skipped 0, deferred 0"},
