@@ -11,6 +11,7 @@
         "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
         "edufy/timetable": "dev-main",
+        "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13"
     },

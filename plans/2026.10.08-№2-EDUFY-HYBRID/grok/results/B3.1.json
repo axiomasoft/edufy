@@ -1,0 +1,37 @@
+{
+  "id": "B3.1",
+  "status": "done",
+  "base": "df651352eda7d150029c196617eb768294724612",
+  "head": "PENDING_HEAD",
+  "test_run_id": ["b31app2", "b31int2", "b31guard", "b31jrnu", "b31cntu", "b31clbu", "b31govu2"],
+  "checks": [
+    {"cmd": "TEST_RUN_ID=b31app2 php tools/bin/test module Files --suite application", "exit": 0, "counts": "14 passed, 100 assertions, failed 0, skipped 0, deferred 0"},
+    {"cmd": "TEST_RUN_ID=b31int2 php tools/bin/test module Files --suite integration", "exit": 0, "counts": "14 passed, 100 assertions, failed 0, skipped 0, deferred 0"},
+    {"cmd": "TEST_RUN_ID=b31guard php tools/bin/test service files --suite component", "exit": 0, "counts": "7 passed, 44 assertions, failed 0, skipped 0"},
+    {"cmd": "TEST_RUN_ID=b31jrnu php tools/bin/test module Journal --suite unit --filter=HttpFiles", "exit": 0, "counts": "6 passed, 9 assertions, failed 0, skipped 0"},
+    {"cmd": "TEST_RUN_ID=b31cntu php tools/bin/test module Contingent --suite unit --filter=HttpFiles", "exit": 0, "counts": "2 passed, 3 assertions, failed 0, skipped 0"},
+    {"cmd": "TEST_RUN_ID=b31clbu php tools/bin/test module Clubs --suite unit --filter=HttpFiles", "exit": 0, "counts": "1 passed, 1 assertion, failed 0, skipped 0"},
+    {"cmd": "TEST_RUN_ID=b31govu2 php tools/bin/test module Government --suite unit --filter=HttpFiles", "exit": 0, "counts": "2 passed, 5 assertions, failed 0, skipped 0"},
+    {"cmd": "php8.5 tools/bin/test ledger", "exit": 0, "counts": "463 files, moved 37, obsolete 19, pending 384, replaced_by 23, violations 0"},
+    {"cmd": "php8.5 tools/bin/workspace check", "exit": 0, "counts": "OK"},
+    {"cmd": "php8.5 tools/bin/contracts check", "exit": 0, "counts": "operations 215, events 43, errors 0"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php files", "exit": 0, "counts": "classes=47 ok=37 unavailable=2 binding=0 skipped=8"},
+    {"cmd": "php8.5 tools/vendor/bin/pint --test on touched PHP", "exit": 0, "counts": "style clean"}
+  ],
+  "not_run": [
+    "service images",
+    "GitHub Actions",
+    "db-clean-install and privilege matrix",
+    "full Journal, Contingent, Clubs and Government suites beyond the HttpFiles filter"
+  ],
+  "blocked": [],
+  "decisions_needed": [],
+  "ledger": {"b3_1": {"api": 107}, "test_migration_pending_B3_1": 0},
+  "notes": [
+    "Upload bytes are a files-only POST /internal/v1/uploads/{id}/bytes. The version id is the upload id. A hash or size mismatch keeps no version. A second different write is rejected.",
+    "Scan job queue is files, tries=1. A missing or throwing scanner leaves scan_status pending and writes no clean verdict.",
+    "Object permission uses school.visibility.check, academy.visibility.check and content.visibility.check. The returned revision is compared with the revision stored at prepare or attach. Government has no visibility.check and is denied. No new operation was added.",
+    "Prepare stores the exact set, caller, actor account and expected revisions and does not consume it. Download storage_key is an opaque receipt. Bytes are served only after a fresh permission, clean verdict and expiry check.",
+    "files.attachments.owner-contract is available. K2 binding remains B3.2. Component suite ran on disposable project edufy-test-b31guard because edufy-k1b22a still holds unmarked database edufy_clean_k1clean2. Dev database was not used."
+  ]
+}

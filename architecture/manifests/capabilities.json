@@ -3457,9 +3457,9 @@
       "reason": "Owner business protocols and integration acceptance pending."
     },
     "files.attachments.owner-contract": {
-      "available": false,
+      "available": true,
       "owner": "files",
-      "reason": "B3 owner object authorization and K2 binding protocol pending."
+      "reason": "B3.1 owner authorization API is available. K2 binding is still B3.2."
     },
     "files.retention.settings": {
       "available": false,

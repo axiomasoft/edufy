@@ -1,0 +1,298 @@
+<?php
+
+declare(strict_types=1);
+
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\WireKernel;
+use Files\Application\Downloads\RevokeReceipt;
+use Files\Application\Permissions\CanonicalActor;
+use Files\Application\Permissions\ObjectPermission;
+use Files\Application\Scans\ScanRecords;
+use Files\Contracts\AntivirusScanner;
+use Files\Contracts\FileVisibility;
+use Files\Contracts\ScanStatus;
+use Files\Domain\Models\DownloadReceipt;
+use Files\Domain\Models\File;
+use Files\Domain\Models\PreparedAttachment;
+use Files\Domain\Models\PreparedAttachmentFile;
+use Files\Domain\Models\ScanVerdict;
+use Files\Domain\Models\UploadIntent;
+use Files\Infrastructure\Clients\HttpObjectPermission;
+use Files\Infrastructure\Scan\ScanFileVersionJob;
+use Files\Infrastructure\Storage\FilesDisk;
+use Files\Tests\Support\AllowPermission;
+use Files\Tests\Support\FixedActor;
+use Files\Tests\Support\FixedScanner;
+use Files\Tests\Support\ThrowingScanner;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
+
+const FILES_SCHOOL = '01920000-0000-7000-8000-0000000000a1';
+const FILES_BEARER = 'files-school-bearer-secret-32b!!';
+
+function filesCanonicalStub(): void
+{
+    DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
+    DB::unprepared(<<<'SQL'
+CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
+LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+SQL);
+}
+
+function filesBoot(): AllowPermission
+{
+    filesCanonicalStub();
+    config()->set('files.wire.credentials', [[
+        'caller' => 'school',
+        'sha256' => hash('sha256', FILES_BEARER),
+        'operations' => [
+            'files.uploads.create', 'files.scans.status', 'files.attachments.prepare', 'files.downloads.authorize',
+            'files.attach_file.attach', 'files.replace_attachments.replace', 'files.archive_attachments.archive',
+            'files.archive_attachments.archive_file_if_archived', 'files.archive_attachments.release_expired',
+            'files.has_attachment.has_attachment',
+        ],
+        'testing' => true,
+    ]]);
+    app()->forgetInstance(WireKernel::class);
+    app()->forgetInstance(CredentialStore::class);
+    $permission = new AllowPermission;
+    app()->instance(ObjectPermission::class, $permission);
+    app()->instance(CanonicalActor::class, new FixedActor);
+
+    return $permission;
+}
+
+/** @param array<string, mixed> $payload */
+function filesEnvelope(string $purpose, array $payload, ?int $expected = null): array
+{
+    return [
+        'operation_id' => (string) Str::uuid7(),
+        'correlation_id' => (string) Str::uuid7(),
+        'causation_id' => null,
+        'actor_credential' => FixedActor::SECRET,
+        'scope' => ['type' => 'school', 'owner' => 'files', 'id' => FILES_SCHOOL, 'purpose' => $purpose],
+        'reason' => null,
+        'payload' => $payload,
+        'expected_revision' => $expected,
+    ];
+}
+
+beforeEach(function (): void {
+    $this->permission = filesBoot();
+});
+
+it('keeps no version when declared bytes do not match and rejects a second different write', function (): void {
+    $bytes = 'abcd';
+    $hash = hash('sha256', $bytes);
+    $created = $this->withToken(FILES_BEARER)->postJson('/internal/v1/uploads/create', filesEnvelope('uploads.create', [
+        'purpose' => 'proof',
+        'content_type' => 'application/pdf',
+        'size_bytes' => strlen($bytes),
+        'sha256' => $hash,
+    ]));
+    $created->assertOk();
+    $uploadId = $created->json('data.result.upload_id');
+    expect($uploadId)->toBeString()
+        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId)))->toBeNull()
+        ->and(UploadIntent::query()->find($uploadId))->not->toBeNull();
+
+    $mismatch = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'CONTENT_TYPE' => 'application/octet-stream',
+    ], 'abce');
+    expect($mismatch->getStatusCode())->toBe(422)
+        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId)))->toBeNull()
+        ->and(app(FilesDisk::class)->exists('versions/'.$uploadId))->toBeFalse();
+
+    $ok = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'CONTENT_TYPE' => 'application/octet-stream',
+    ], $bytes);
+    expect($ok->getStatusCode())->toBe(204);
+    $file = app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId));
+    expect($file)->not->toBeNull()
+        ->and($file->id)->toBe($uploadId)
+        ->and($file->sha256)->toBe($hash)
+        ->and((int) $file->version_number)->toBe(1)
+        ->and($file->scan_status)->toBe(ScanStatus::Pending)
+        ->and(app(FilesDisk::class)->get('versions/'.$uploadId))->toBe($bytes);
+
+    $again = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'CONTENT_TYPE' => 'application/octet-stream',
+    ], 'zzzz');
+    expect($again->getStatusCode())->toBe(409)
+        ->and(app(FilesDisk::class)->get('versions/'.$uploadId))->toBe($bytes)
+        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId)?->sha256))->toBe($hash);
+
+    $same = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'CONTENT_TYPE' => 'application/octet-stream',
+    ], $bytes);
+    expect($same->getStatusCode())->toBe(204)
+        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->whereKey($uploadId)->count()))->toBe(1);
+});
+
+it('queues a scan on files and leaves the version pending when the scanner throws', function (): void {
+    Bus::fake();
+    $bytes = 'scan';
+    $uploadId = uploadBytes($this, $bytes);
+    Bus::assertDispatched(ScanFileVersionJob::class, fn (ScanFileVersionJob $job): bool => $job->queue === 'files' && $job->fileVersionId === $uploadId);
+
+    app()->bind(AntivirusScanner::class, ThrowingScanner::class);
+    $job = new ScanFileVersionJob($uploadId, FILES_SCHOOL);
+    $job->handle(app(ScanRecords::class), app(TenantContext::class));
+    $file = app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->findOrFail($uploadId));
+    expect($file->scan_status)->toBe(ScanStatus::Pending)
+        ->and(app(ScanRecords::class)->current($uploadId))->toBeNull();
+});
+
+it('does not treat skipped as clean and blocks pending, infected, expired, and public-without-permission downloads', function (): void {
+    $uploadId = uploadBytes($this, 'file');
+    $status = $this->withToken(FILES_BEARER)->postJson('/internal/v1/scans/status', filesEnvelope('scans.status', [
+        'file_version_id' => $uploadId,
+    ]));
+    $status->assertOk();
+    expect($status->json('data.result.scan_status'))->toBe('pending')
+        ->and($status->json('data.result.sha256'))->toBe(hash('sha256', 'file'));
+
+    $download = authorize($this, $uploadId);
+    $download->assertOk();
+    expect($download->json('data.result'))->toBeNull();
+
+    app()->bind(AntivirusScanner::class, fn () => new FixedScanner(ScanStatus::Skipped));
+    (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
+    expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
+    $skipped = app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->findOrFail($uploadId));
+    expect($skipped->scan_status)->toBe(ScanStatus::Skipped);
+
+    app(TenantContext::class)->runForSchool(FILES_SCHOOL, function () use ($uploadId): void {
+        File::query()->findOrFail($uploadId)->forceFill(['scan_status' => ScanStatus::Pending, 'scan_revision' => 0])->save();
+        ScanVerdict::query()->where('file_version_id', $uploadId)->delete();
+    });
+    (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
+    app()->bind(AntivirusScanner::class, fn () => new FixedScanner(ScanStatus::Infected));
+    (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
+    expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
+
+    $this->permission->allow = false;
+    app(TenantContext::class)->runForSchool(FILES_SCHOOL, function () use ($uploadId): void {
+        app(ScanRecords::class)->record($uploadId, ScanStatus::Clean);
+        File::query()->findOrFail($uploadId)->forceFill(['visibility' => FileVisibility::Public])->save();
+    });
+    expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
+});
+
+it('authorizes only a current clean file, hides a foreign school, and denies a stale revision, revoked permission, and revoked receipt', function (): void {
+    $uploadId = uploadBytes($this, 'clean');
+    app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => app(ScanRecords::class)->record($uploadId, ScanStatus::Clean));
+    $object = '01920000-0000-7000-8000-0000000000b1';
+    $attached = $this->withToken(FILES_BEARER)->postJson('/internal/v1/attach-file/attach', filesEnvelope('attach_file.attach', [
+        'file_id' => $uploadId,
+        'attachable_type' => 'note',
+        'attachable_id' => $object,
+    ]));
+    $attached->assertOk();
+    expect($attached->json('data.result.storage_key'))->toBe($uploadId)
+        ->and($attached->json('data.result.storage_key'))->not->toContain('/');
+
+    $ok = authorize($this, $uploadId);
+    $ok->assertOk();
+    $receipt = $ok->json('data.result.storage_key');
+    expect($receipt)->toBeString()->and($receipt)->not->toContain('versions')
+        ->and($ok->json('data.result.scan_status'))->toBe('clean')
+        ->and($ok->json('data.result.visibility'))->toBe('private');
+
+    $bytes = $this->call('GET', '/internal/v1/downloads/'.$receipt, [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'HTTP_X_ACTOR_CREDENTIAL' => FixedActor::SECRET,
+    ]);
+    expect($bytes->getStatusCode())->toBe(200)->and($bytes->getContent())->toBe('clean');
+
+    $stale = authorize($this, $uploadId, 0);
+    expect($stale->getStatusCode())->toBe(409)->and($stale->json('code'))->toBe('stale_revision');
+
+    $this->permission->allow = false;
+    expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
+    $revokedBytes = $this->call('GET', '/internal/v1/downloads/'.$receipt, [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'HTTP_X_ACTOR_CREDENTIAL' => FixedActor::SECRET,
+    ]);
+    expect($revokedBytes->getStatusCode())->toBe(403);
+
+    $this->permission->allow = true;
+    DownloadReceipt::query()->whereKey($receipt)->update(['expires_at' => now()->subMinute()]);
+    $expired = $this->call('GET', '/internal/v1/downloads/'.$receipt, [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'HTTP_X_ACTOR_CREDENTIAL' => FixedActor::SECRET,
+    ]);
+    expect($expired->getStatusCode())->toBe(403);
+    DownloadReceipt::query()->whereKey($receipt)->update(['expires_at' => now()->addMinutes(10)]);
+    app(RevokeReceipt::class)->execute($receipt);
+    $after = $this->call('GET', '/internal/v1/downloads/'.$receipt, [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'HTTP_X_ACTOR_CREDENTIAL' => FixedActor::SECRET,
+    ]);
+    expect($after->getStatusCode())->toBe(403);
+
+    $other = '01920000-0000-7000-8000-0000000000c1';
+    $envelope = filesEnvelope('downloads.authorize', ['file_id' => $uploadId, 'actor_id' => FixedActor::ACCOUNT]);
+    $envelope['scope']['id'] = $other;
+    $foreign = $this->withToken(FILES_BEARER)->postJson('/internal/v1/downloads/authorize', $envelope);
+    expect($foreign->json('data.result'))->toBeNull();
+});
+
+it('prepares an exact set without binding it and denies an owner with no visibility check', function (): void {
+    $uploadId = uploadBytes($this, 'prep');
+    $object = '01920000-0000-7000-8000-0000000000d1';
+    $prepared = $this->withToken(FILES_BEARER)->postJson('/internal/v1/attachments/prepare', filesEnvelope('attachments.prepare', [
+        'file_version_ids' => [$uploadId],
+        'target_type' => 'note',
+        'target_id' => $object,
+    ]));
+    $prepared->assertOk();
+    $operation = $prepared->json('data.result.prepared_operation_id');
+    expect($operation)->toBeString();
+    app(TenantContext::class)->runForSchool(FILES_SCHOOL, function () use ($uploadId, $operation): void {
+        $file = File::query()->findOrFail($uploadId);
+        expect($file->attachable_id)->toBeNull();
+        $row = PreparedAttachment::query()->where('operation_id', $operation)->first();
+        expect($row)->not->toBeNull()
+            ->and($row->actor_account_id)->toBe(FixedActor::ACCOUNT)
+            ->and($row->caller_service)->toBe('school')
+            ->and(PreparedAttachmentFile::query()->where('prepared_id', $row->id)->value('expected_scan_revision'))->toBe(0);
+    });
+
+    $permission = app(HttpObjectPermission::class);
+    expect($permission->allows('government', 'note', $object, FixedActor::SECRET, 'downloads.authorize', 1))->toBeFalse();
+});
+
+function uploadBytes(object $test, string $bytes): string
+{
+    $created = $test->withToken(FILES_BEARER)->postJson('/internal/v1/uploads/create', filesEnvelope('uploads.create', [
+        'purpose' => 'proof',
+        'content_type' => 'text/plain',
+        'size_bytes' => strlen($bytes),
+        'sha256' => hash('sha256', $bytes),
+    ]));
+    $created->assertOk();
+    $id = $created->json('data.result.upload_id');
+    $written = $test->call('POST', '/internal/v1/uploads/'.$id.'/bytes', [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'CONTENT_TYPE' => 'application/octet-stream',
+    ], $bytes);
+    expect($written->getStatusCode())->toBe(204);
+
+    return $id;
+}
+
+function authorize(object $test, string $fileId, ?int $expected = null): TestResponse
+{
+    return $test->withToken(FILES_BEARER)->postJson('/internal/v1/downloads/authorize', filesEnvelope('downloads.authorize', [
+        'file_id' => $fileId,
+        'actor_id' => FixedActor::ACCOUNT,
+    ], $expected));
+}

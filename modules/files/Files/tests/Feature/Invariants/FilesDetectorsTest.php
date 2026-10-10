@@ -3,31 +3,51 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Contingent\Domain\Models\EnrollmentOrder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Files\Contracts\AttachableRegistry;
+use Files\Contracts\Hold;
+use Files\Contracts\NamedFileReference;
 use Files\Domain\Detectors\HeldPurgeCandidatesDetector;
 use Files\Domain\Detectors\MorphlessFkDetector;
 use Files\Domain\Detectors\OrphanFilesDetector;
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
-
-uses(RefreshDatabase::class);
+use Files\Infrastructure\Registry\FilesLocalVisibility;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 it('returns deliberately corrupted file rows from every operational detector', function (): void {
-    $school = School::factory()->create();
-    $uploader = User::factory()->create();
+    DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
+    DB::unprepared(<<<'SQL'
+CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
+LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+SQL);
+    $school = (string) Str::uuid7();
+    $uploader = (string) Str::uuid7();
     $now = CarbonImmutable::parse('2026-09-14 12:00:00 UTC');
+    $carrier = (string) Str::uuid7();
+    $otherCarrier = (string) Str::uuid7();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $uploader, $now): void {
-        $orphan = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $uploader->id, 'created_at' => $now->subDays(2)]);
-        $partialMorph = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $uploader->id, 'attachable_type' => 'journal.absence_episode', 'attachable_id' => null]);
-        $morphlessNamedReference = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $uploader->id]);
-        $mismatchedNamedReference = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $uploader->id, 'attachable_type' => EnrollmentOrder::class, 'attachable_id' => fake()->uuid()]);
-        EnrollmentOrder::factory()->create(['school_id' => $school->id, 'signed_by' => $uploader->id, 'file_id' => $morphlessNamedReference->id]);
-        EnrollmentOrder::factory()->create(['school_id' => $school->id, 'signed_by' => $uploader->id, 'file_id' => $mismatchedNamedReference->id]);
-        $held = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $uploader->id, 'created_at' => $now->subYears(2), 'retention_hold_reason' => 'academic_archive', 'retention_hold_until' => $now->addDay()]);
+    app(TenantContext::class)->runForSchool($school, function () use ($school, $uploader, $now, $carrier, $otherCarrier): void {
+        $orphan = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader, 'created_at' => $now->subDays(2)]);
+        $partialMorph = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader]);
+        $partialMorph->forceFill(['attachable_type' => 'Files\\LocalCarrier', 'attachable_id' => null])->save();
+        $morphlessNamedReference = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader]);
+        $mismatchedNamedReference = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader]);
+        $mismatchedNamedReference->forceFill(['attachable_type' => 'Files\\LocalCarrier', 'attachable_id' => $otherCarrier])->save();
+        $held = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader]);
+        $held->forceFill(['created_at' => $now->subYears(2)])->save();
+        app(Hold::class)->hold(fileId: $held->id, until: now()->addDay(), reason: 'academic_archive');
+
+        app(AttachableRegistry::class)->register(
+            attachableType: 'Files\\LocalCarrier',
+            visibility: new FilesLocalVisibility,
+            namedFileReferences: function () use ($carrier, $morphlessNamedReference, $mismatchedNamedReference): array {
+                return [
+                    new NamedFileReference('Files\\LocalCarrier', $carrier, $morphlessNamedReference->id),
+                    new NamedFileReference('Files\\LocalCarrier', $carrier, $mismatchedNamedReference->id),
+                ];
+            },
+        );
 
         expect(app(OrphanFilesDetector::class)->idsOlderThan(before: $now->subDay()))->toContain($orphan->id)
             ->and(app(MorphlessFkDetector::class)->ids())->toContain($partialMorph->id)

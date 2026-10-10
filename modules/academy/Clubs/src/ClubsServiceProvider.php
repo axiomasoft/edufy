@@ -30,11 +30,11 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
+use Clubs\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
 use Clubs\Infrastructure\Erasure\ClubRetainHandler;
 use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
-use Clubs\Infrastructure\Unavailable\FilesReplaceAttachments;
 use Clubs\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Clubs\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
@@ -55,6 +55,11 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -160,7 +165,7 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(StudentLessonReader::class, SchoolStudentLessonReader::class);
         $this->app->bind(ApprovedStaffVerificationReader::class, SchoolApprovedStaffVerificationReader::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
-        $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
+        $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(SanctionGate::class, SchoolSanctionGate::class);
         $this->app->bind(TeachingSanctionReader::class, SchoolTeachingSanctionReader::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
@@ -169,5 +174,38 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+    }
+
+    private function filesClient(): WireClient
+    {
+        $secret = getenv('ACADEMY_FILES_CREDENTIAL');
+        $url = getenv('ACADEMY_FILES_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('academy.files.replace_attachments.replace', 'files', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('academy', 'files', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function filesContext(): \Closure
+    {
+        return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'academy', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 }

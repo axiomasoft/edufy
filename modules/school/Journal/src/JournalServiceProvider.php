@@ -7,7 +7,12 @@ use Contingent\Contracts\StudentAcademicRecordReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -80,6 +85,10 @@ use Journal\Domain\Models\MarkDispute;
 use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Ai\AiCheckPortAdapter;
 use Journal\Infrastructure\Ai\HomeworkIntegrityScanAdapter;
+use Journal\Infrastructure\Authorization\LocalSchoolMembershipReader;
+use Journal\Infrastructure\Clients\Files\HttpFilesArchiveAttachments;
+use Journal\Infrastructure\Clients\Files\HttpFilesAttachFile;
+use Journal\Infrastructure\Clients\Files\HttpFilesHasAttachment;
 use Journal\Infrastructure\Dictation\DictatedBehaviorNoteWriter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
@@ -89,13 +98,9 @@ use Journal\Infrastructure\Unavailable\AiAgentRunCancellation;
 use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
-use Journal\Infrastructure\Unavailable\FilesArchiveAttachments;
-use Journal\Infrastructure\Unavailable\FilesAttachFile;
-use Journal\Infrastructure\Unavailable\FilesHasAttachment;
 use Journal\Infrastructure\Unavailable\IdentityAccountReader;
 use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Journal\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Journal\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Journal\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
@@ -187,11 +192,11 @@ final class JournalServiceProvider extends ServiceProvider
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(AttachFile::class, FilesAttachFile::class);
-        $this->app->bind(HasAttachment::class, FilesHasAttachment::class);
+        $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
+        $this->app->bind(HasAttachment::class, fn (): HasAttachment => new HttpFilesHasAttachment($this->filesClient(), $this->filesContext()));
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
-        $this->app->bind(SchoolMembershipReader::class, \Journal\Infrastructure\Authorization\LocalSchoolMembershipReader::class);
-        $this->app->bind(ArchiveAttachments::class, FilesArchiveAttachments::class);
+        $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
+        $this->app->bind(ArchiveAttachments::class, fn (): ArchiveAttachments => new HttpFilesArchiveAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(AgentRunCancellation::class, AiAgentRunCancellation::class);
         $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
         $this->app->bind(TaskConfirmation::class, AiTaskConfirmation::class);
@@ -201,5 +206,45 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+    }
+
+    private function filesClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_FILES_CREDENTIAL');
+        $url = getenv('SCHOOL_FILES_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.files', 'files', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'files', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function filesContext(): \Closure
+    {
+        return fn (string $purpose): CallContext => new CallContext(
+            operationId: CallContext::uuid(),
+            correlationId: CallContext::uuid(),
+            scope: ['type' => 'school', 'owner' => 'files', 'id' => null, 'purpose' => $purpose],
+        );
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 }

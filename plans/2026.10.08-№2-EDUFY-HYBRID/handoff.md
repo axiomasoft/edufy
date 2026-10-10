@@ -5,9 +5,20 @@
 
 ## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B2.2 done.** Дальше B3.1.
+Источник правды — [status.json](status.json). **B3.1 done.** Дальше B3.2.
 Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
 и волну B не останавливает.
+
+## B3.1 — done
+
+- Files принимает `uploads/create` без байтов. Байты пишет только `POST /internal/v1/uploads/{id}/bytes` на диск files. sha256 и размер должны совпасть, иначе версии нет. Идентификатор версии равен upload id. Повторная запись других байтов отвергается.
+- Job сканера стоит в очереди `files` (`tries=1`). Нет сканера или он бросает исключение — статус остаётся `pending`, `clean` не пишется. Скачивание разрешено только при текущем `clean`.
+- Разрешение владельца объекта — существующие `school.visibility.check`, `academy.visibility.check`, `content.visibility.check`. Files сравнивает возвращённую ревизию с сохранённой. У government такой операции нет, вызов отклоняется. Новая операция не добавлялась.
+- Prepare хранит точный набор (до 100), вызывающий сервис, объект, канонический account id, ожидаемые ревизии файла и скана, operation id и срок. Набор не потребляется. Это не K2.
+- Download заново проверяет разрешение, чистый вердикт и срок. Публичная видимость этот шаг не пропускает. `storage_key` в ответе — непрозрачный receipt. Байты отдаёт маршрут files после тех же проверок. Отозванный receipt и чужая школа отвергаются.
+- Журнал, Contingent, Clubs и Government вызывают Files через WireClient и падают в `CapabilityUnavailable` до SQL, если вызов не успешен. `files.attachments.owner-contract` доступен. В причине указано, что K2 остаётся на B3.2.
+- Проверки: Files application `b31app2` 14/100 и integration `b31int2` 14/100, 0 skipped; component `b31guard` 7/44, включая tenant raw-SQL; Journal 6/9, Contingent 2/3, Clubs 1/1, Government 2/5; ledger 463 files, 0 violations; workspace OK; contracts check 215 ops, 0 errors; container-sweep files binding 0, known.json пуст.
+- Не запускались образы и GitHub Actions. Полные сьюты Journal, Contingent, Clubs и Government, кроме фильтра HttpFiles, не запускались. db-clean-install не запускался. Component шёл на свежем disposable-кластере `edufy-test-b31guard`: на `edufy-k1b22a` осталась неразмеченная база `edufy_clean_k1clean2`. Dev-БД не менялась.
 
 ## B2.2 — done
 

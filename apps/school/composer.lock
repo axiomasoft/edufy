@@ -586,12 +586,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Contingent",
-                "reference": "9cb6dcac226ef05e8df597e09899cf8ef5d9c3e7"
+                "reference": "1dd6e937d1b11e29df695d468f069206e8af8a7d"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
@@ -647,7 +648,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Journal",
-                "reference": "55915c75f1d4e0b4cad1e728b15f59d95d99be96"
+                "reference": "4758a88bbb85bccf351610203ca010a5d0e3b0dd"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -655,6 +656,7 @@
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "edufy/timetable": "dev-main",
+                "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",

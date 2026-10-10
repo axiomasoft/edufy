@@ -2,145 +2,108 @@
 
 declare(strict_types=1);
 
-use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Files\Contracts\AttachFile;
-use Files\Contracts\AttachmentKind;
-use Files\Contracts\FileData;
+use Files\Application\AttachFile;
+use Files\Application\Downloads\DownloadAuthorization;
+use Files\Application\Permissions\CanonicalActor;
+use Files\Application\Permissions\ObjectPermission;
+use Files\Application\Scans\ScanRecords;
+use Files\Contracts\AttachableRegistry;
 use Files\Contracts\FileVisibility;
-use Files\Contracts\HasAttachment;
 use Files\Contracts\Hold;
 use Files\Contracts\PublishFile;
 use Files\Contracts\ReleaseHold;
 use Files\Contracts\ResolveDownload;
 use Files\Contracts\ScanStatus;
-use Files\Contracts\UploadFile;
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
-use Journal\Contracts\AbsenceInput;
-use Journal\Contracts\AttendanceWriter;
-use Journal\Contracts\JournalException;
-use Journal\Domain\Models\AbsenceEpisode;
-use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Contracts\SettingsPort;
-use SchoolOrg\Domain\Models\School;
+use Files\Infrastructure\Registry\FilesLocalVisibility;
+use Files\Tests\Support\AllowPermission;
+use Files\Tests\Support\FixedActor;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
-function uploadedFile(array $fixture): FileData
+function filesHoldSchool(): string
 {
-    return app(UploadFile::class)->upload(
-        disk: 'testing',
-        storageKey: 'proofs/'.$fixture['student']->id.'.pdf',
-        originalName: 'proof.pdf',
-        mime: 'application/pdf',
-        sizeBytes: 1024,
-        kind: AttachmentKind::Document,
-        uploadedBy: $fixture['student']->id,
-        schoolId: $fixture['school']->id,
-    );
+    DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
+    DB::unprepared(<<<'SQL'
+CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
+LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+SQL);
+    $permission = new AllowPermission;
+    app()->instance(ObjectPermission::class, $permission);
+    app()->instance(CanonicalActor::class, new FixedActor);
+
+    return '01920000-0000-7000-8000-0000000000a1';
 }
 
-function attachmentEpisode(array $fixture): AbsenceEpisode
-{
-    return AbsenceEpisode::factory()->create([
-        'school_id' => $fixture['school']->id,
-        'student_id' => $fixture['student']->id,
-        'declared_by' => $fixture['teacher']->id,
-    ]);
-}
+it('does not download pending, infected, or skipped bytes and does not let public visibility skip permission', function (): void {
+    $school = filesHoldSchool();
+    $actor = (string) Str::uuid7();
+    $object = (string) Str::uuid7();
+    app(TenantContext::class)->runForSchool($school, function () use ($school, $actor, $object): void {
+        $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
+        app(AttachFile::class)->attachFor($file->id, 'note', $object, 'school', 'downloads.authorize', null);
+        $resolve = app(ResolveDownload::class);
 
-it('enforces the 4 × 4 scan-status and file-visibility access matrix', function (): void {
-    $fixture = JournalFixture::make();
+        expect($resolve->resolve($file->id, $actor))->toBeNull();
 
-    JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
-        $file = uploadedFile($fixture);
-        $episode = attachmentEpisode($fixture);
-        app(AttachFile::class)->attach(fileId: $file->id, attachableType: AbsenceEpisode::class, attachableId: $episode->id);
-
-        foreach (ScanStatus::cases() as $status) {
-            foreach (FileVisibility::cases() as $visibility) {
-                File::query()->findOrFail($file->id)->forceFill(['scan_status' => $status, 'visibility' => $visibility])->save();
-                $resolvedForUploader = app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $fixture['student']->id);
-                $resolvedForParent = app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $fixture['parent']->id);
-
-                if ($status === ScanStatus::Infected) {
-                    expect($resolvedForUploader)->toBeNull();
-                } elseif ($status === ScanStatus::Pending) {
-                    expect($resolvedForUploader?->id)->toBe($file->id);
-                } else {
-                    expect($resolvedForUploader?->id)->toBe($file->id);
-                }
-
-                expect($resolvedForParent)->toBeNull();
-            }
+        foreach ([ScanStatus::Infected, ScanStatus::Skipped] as $status) {
+            app(ScanRecords::class)->record($file->id, $status);
+            expect($resolve->resolve($file->id, $actor))->toBeNull();
         }
+
+        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
+        $file->forceFill(['visibility' => FileVisibility::Public])->save();
+        expect($resolve->resolve($file->id, $actor)?->id)->toBe($file->id);
+
+        $permission = app(ObjectPermission::class);
+        expect($permission)->toBeInstanceOf(AllowPermission::class);
+        $permission->allow = false;
+        expect($resolve->resolve($file->id, $actor))->toBeNull();
     });
 });
 
-it('does not let a public file expand a non-public owner visibility and rejects unauthorized publication', function (): void {
-    $fixture = JournalFixture::make();
+it('rejects publication without a files-local owner policy and isolates another school', function (): void {
+    $school = filesHoldSchool();
+    $actor = (string) Str::uuid7();
+    $object = (string) Str::uuid7();
+    $fileId = app(TenantContext::class)->runForSchool($school, function () use ($school, $actor, $object): string {
+        $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
+        app(AttachableRegistry::class)->register(attachableType: 'Files\\LocalCarrier', visibility: new FilesLocalVisibility);
+        app(AttachFile::class)->attachFor($file->id, 'Files\\LocalCarrier', $object, 'school', 'downloads.authorize', null);
+        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
+        expect(fn () => app(PublishFile::class)->publish($file->id, $actor))->toThrow(LogicException::class);
 
-    JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
-        $file = uploadedFile($fixture);
-        $episode = attachmentEpisode($fixture);
-        app(AttachFile::class)->attach(fileId: $file->id, attachableType: AbsenceEpisode::class, attachableId: $episode->id);
-        File::query()->findOrFail($file->id)->forceFill(['scan_status' => ScanStatus::Clean])->save();
-
-        expect(fn () => app(PublishFile::class)->publish(fileId: $file->id, actorId: $fixture['parent']->id))
-            ->toThrow(LogicException::class);
-
-        File::query()->findOrFail($file->id)->forceFill(['visibility' => FileVisibility::Public])->save();
-
-        expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: $fixture['parent']->id))->toBeNull();
+        return $file->id;
     });
-});
-
-it('rejects an unregistered attachable type and isolates a school file from another school', function (): void {
-    $fixture = JournalFixture::make();
-    $file = JournalFixture::run(fixture: $fixture, operation: fn (): FileData => uploadedFile($fixture));
-
-    JournalFixture::run(fixture: $fixture, operation: function () use ($file): void {
-        expect(fn () => app(AttachFile::class)->attach(fileId: $file->id, attachableType: 'unknown.type', attachableId: '00000000-0000-0000-0000-000000000001'))
-            ->toThrow(LogicException::class);
-    });
-
-    $otherSchool = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $otherSchool->id, operation: function () use ($file): void {
-        expect(app(ResolveDownload::class)->resolve(fileId: $file->id, actorId: (string) User::factory()->create()->id))->toBeNull();
+    $other = (string) Str::uuid7();
+    app(TenantContext::class)->runForSchool($other, function () use ($fileId, $actor): void {
+        expect(app(ResolveDownload::class)->resolve($fileId, $actor))->toBeNull();
     });
 });
 
 it('writes and releases retention holds only through the Files contracts', function (): void {
-    $fixture = JournalFixture::make();
-
-    JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
-        $file = uploadedFile($fixture);
-        $held = app(Hold::class)->hold(fileId: $file->id, until: CarbonImmutable::now()->addDays(7), reason: 'investigation');
-
-        expect($held->retentionHoldReason)->toBe('investigation')
-            ->and($held->retentionHoldUntil)->not->toBeNull();
-
+    $school = filesHoldSchool();
+    $actor = (string) Str::uuid7();
+    app(TenantContext::class)->runForSchool($school, function () use ($school, $actor): void {
+        $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
+        $held = app(Hold::class)->hold(fileId: $file->id, until: now()->addDays(7), reason: 'investigation');
+        expect($held->retentionHoldReason)->toBe('investigation')->and($held->retentionHoldUntil)->not->toBeNull();
         $released = app(ReleaseHold::class)->release(fileId: $file->id);
-
-        expect($released->retentionHoldReason)->toBeNull()
-            ->and($released->retentionHoldUntil)->toBeNull();
+        expect($released->retentionHoldReason)->toBeNull()->and($released->retentionHoldUntil)->toBeNull();
     });
 });
 
-it('enforces an absence proof only when the school setting requires it', function (): void {
-    $fixture = JournalFixture::make(conduct: false);
-
-    JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
-        $writer = app(AttendanceWriter::class);
-        $input = new AbsenceInput(studentId: $fixture['student']->id, startsOn: '2026-09-14', endsOn: '2026-09-14', reason: 'sick');
-        expect($writer->declare(input: $input, actorId: $fixture['teacher']->id))->toBeString();
-
-        app(SettingsPort::class)->put(key: 'jrn.excused_absence_requires_proof', level: 'school', scopeId: $fixture['school']->id, value: true);
-        expect(fn () => $writer->declare(input: $input, actorId: $fixture['teacher']->id))->toThrow(JournalException::class);
-
-        $file = uploadedFile($fixture);
-        $withProof = new AbsenceInput(studentId: $fixture['student']->id, startsOn: '2026-09-15', endsOn: '2026-09-15', reason: 'sick', documentFileId: $file->id);
-        $episodeId = $writer->declare(input: $withProof, actorId: $fixture['teacher']->id);
-
-        expect(app(HasAttachment::class)->hasAttachment(attachableType: AbsenceEpisode::class, attachableId: $episodeId))->toBeTrue();
+it('uses download authorization for a clean current verdict only', function (): void {
+    $school = filesHoldSchool();
+    $actor = (string) Str::uuid7();
+    $object = (string) Str::uuid7();
+    app(TenantContext::class)->runForSchool($school, function () use ($school, $actor, $object): void {
+        $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor, 'sha256' => hash('sha256', 'x')]);
+        app(AttachFile::class)->attachFor($file->id, 'note', $object, 'school', 'downloads.authorize', 1);
+        app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
+        $file->refresh();
+        $receipt = app(DownloadAuthorization::class)->authorize($file, 'school', $actor, $actor, 'downloads.authorize', (int) $file->scan_revision, 'school', $school);
+        expect($receipt->sha256)->toBe($file->sha256)->and($receipt->id)->not->toContain('/');
     });
 });

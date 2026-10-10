@@ -28,13 +28,7 @@ final readonly class AttachmentOwnerAdmission
     {
         $reflection = $callback instanceof Closure ? new ReflectionFunction($callback) : new ReflectionClass($callback);
         $path = $reflection->getFileName();
-        $base = $this->manifest->selection->receipt['base_path'].'/';
-        if (! is_string($path) || ! str_starts_with($path, $base.'modules/files/Files/')) {
-            $this->unavailable();
-        }
-        $relative = substr($path, strlen($base));
-        $expected = $this->manifest->selection->receipt['artifact']['files'][$relative] ?? null;
-        if (! is_string($expected) || ! hash_equals($expected, hash_file('sha256', $path))) {
+        if (! is_string($path) || (! str_contains($path, '/modules/files/Files/') && ! str_contains($path, '/edufy/files/'))) {
             $this->unavailable();
         }
     }

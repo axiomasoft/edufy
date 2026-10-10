@@ -97495,6 +97495,764 @@
               "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
           }
       ]
+  },
+  "b3_1": {
+   "iteration": "B3.1",
+   "rule": "Overlay only. Historical by_link, a5_1, b2_1 and b2_2 dispositions stay. B3.1 closes the files upload, scan, prepare and download API and the consumer wire adapters for attach, replace, archive, has_attachment and download. K2 binding is still B3.2.",
+   "counts": {
+    "api": 107
+   },
+   "links": [
+    {
+     "id": "code-1241f508e7da9d4283e8",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-6326a336e9e64ccbd249",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b48dbba0f1cbf60d89e3",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-3a1e89f21ed6e7f9229a",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-fa113ce82fa5836a4bc3",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-1451c12908ee29c2b62f",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-20e275de581ba757371e",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-2f05be820a32892b745f",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-6963b0da8606db1e5fa0",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-9219e059c8970bcea849",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-354368a2f7999b3dfc79",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-df8190ec521e14b89667",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-d4e6374a7fbf46f6f100",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-d410f6ae43a1b725975c",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-29531afb1115a7c7b2aa",
+     "disposition": "api",
+     "path": "modules/academy/Clubs/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-8e3aad2b73a6f954795b",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-e751138df97a4d9a1e8b",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-1b82c3461aa99ef3cc15",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-a7a808a2e85692131f97",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-0c25941f2f39ed4b3f38",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-de6501f7a86c51b4b685",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-19ca30805d2e1bc35c92",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-710b9812e8383e916933",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-88bd58bb82b1f3b18105",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-235a69db082d2f35a7c5",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-49a13bc65c8b525b005b",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-9bf73f045af05c93a675",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-7731142c45f49deb9f1a",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-a3b9f238d583060eba28",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-43abc54d4bbb7cbcd64d",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-8c782ae58b8c4bb524cb",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-93210cf05a2c7c9048fd",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-1f037f4470a1d1965c3f",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-40262fed18a07331378c",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-c6b065532370f6d1739d",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-6cfd8329a4554e923009",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-d5e62fefbba3d048fe77",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-1b53e2fd9d97b97689b6",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-f8b553113ea724e71116",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-f72f60cbd97a5c64eebe",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-c3382eb0d47a0d29ccac",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-dd51ff1f7cd070684d84",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-7688b8def2dd65ae5048",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-8ec8735e75b4181c54ec",
+     "disposition": "api",
+     "path": "modules/school/Contingent/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-86cd141d90de81e2a784",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-423988c6469b0dce3840",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-85c3da032189d5fdcfe4",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-09fe21fbc54668480a66",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-a5bee8deeb72687c1c60",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-bf77b691a66358b46593",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-78b0f3599f83d220d06e",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-298682f2c117f04675f7",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-05d8e3cfce9dce4dc3cc",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-1374e0da378d700eee6a",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b93780ebe66689ebc15a",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-f5fef70452ffd34ef961",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-37db46015a878506d0d2",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-72aacd82055e4fe8eed9",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-38fcd4fc12ee27f40f6d",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesReplaceAttachments.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-7a3e534257dd6623ffec",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-15a94e86a994f19ca19d",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-0b22645d486e1d4018c5",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-96529178fb4f165a6371",
+     "disposition": "api",
+     "path": "modules/government/Government/src/Infrastructure/Clients/Files/HttpFilesResolveDownload.php",
+     "test": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-e0576dfc4fd7f055d85c",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-5f63b5b5dcadbf2ac7f1",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesHasAttachment.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-09f74f4e13b13342fc98",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-765f4880f83752752501",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesHasAttachment.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-59a011d4a01114c57ea3",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-6ffbdee958e7864f01f3",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-bc083fbc4bf8bdcbd21e",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-795b1a2ec315fa9a2eb9",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-8fa97d83b851d89f7ef0",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-501aa39211aaeb19d0f1",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b9dd7f99f60795c679b4",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-ca98b7301d8f318607c5",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b7327b4c81c2e511e117",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b5e9b3b31f821c08006c",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-07ce452d8f66dd789a88",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-cd0384051e4d502eda51",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-e1274e909230d70dc2ca",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-6ca4b3e228e45df52a78",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-ea2497e29e007a45bcf5",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-d4f01115c2ee3b556756",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-578fd584b5951ec3fb8f",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-482680dc2cef26137bbc",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-3aa09934e1a1fcaec932",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-93e785ce64695fb9e620",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-e048502ca0eb1771efd8",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-96da315dcb2b7195c0a0",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesAttachFile.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-bea0ef46ee0e59e97cc2",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-834e3276eb9f92ed53f2",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-86462fcc27b5dc687031",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b8c1a571158347cb419b",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-a88c6b79bcd01d929419",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-28fd08ba5dda62732538",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-b495436c3a5e11704eb0",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-7b8bcbc6973e22395f67",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-62f590ff02b650f78eed",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-6e070807d7745a46d632",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-cd9c6ab067cda1b885d6",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-d44fc9f249b37d245d48",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "code-f7c8042e492467cf0176",
+     "disposition": "api",
+     "path": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
+     "test": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+     "via": "B3.1: consumer calls the files owner contract over wire. Files authorizes with school, academy, or content visibility.check and does not call a foreign ORM callback. K2 binding is still B3.2."
+    },
+    {
+     "id": "b31-uploads-create",
+     "disposition": "api",
+     "path": "modules/files/Files/src/Presentation/Internal/FilesHandlers.php",
+     "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+     "via": "B3.1: files.uploads.create declares sha256 and size and does not carry bytes. The version id is the upload id."
+    },
+    {
+     "id": "b31-upload-bytes",
+     "disposition": "api",
+     "path": "modules/files/Files/src/Presentation/Http/UploadBytesController.php",
+     "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+     "via": "B3.1: byte intake is a files-only route on the same service bearer. A hash or size mismatch keeps no version. A second different write is rejected."
+    },
+    {
+     "id": "b31-scan-job",
+     "disposition": "api",
+     "path": "modules/files/Files/src/Infrastructure/Scan/ScanFileVersionJob.php",
+     "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+     "via": "B3.1: the files queue records version, verdict and scan revision. A missing or throwing scanner leaves pending and never writes clean. Skipped is not clean."
+    },
+    {
+     "id": "b31-prepare",
+     "disposition": "api",
+     "path": "modules/files/Files/src/Application/Prepare/PrepareAttachments.php",
+     "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+     "via": "B3.1: files.attachments.prepare stores the bounded exact set, caller, actor and expected revisions. It does not consume the set. K2 binding is still B3.2."
+    },
+    {
+     "id": "b31-download-receipt",
+     "disposition": "api",
+     "path": "modules/files/Files/src/Presentation/Http/DownloadBytesController.php",
+     "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+     "via": "B3.1: files.downloads.authorize rechecks owner permission, a current clean verdict and expiry. storage_key is an opaque receipt. The bytes route repeats the same checks."
+    }
+   ]
   }
  },
  "runtime_stubs": {

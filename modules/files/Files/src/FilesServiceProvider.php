@@ -8,6 +8,13 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
+use Files\Application\Permissions\CanonicalActor;
+use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Ports\Platform\DataLifecycleRegistry;
 use Files\Application\Ports\Platform\RetentionDays;
 use Files\Contracts\AntivirusScanner;
@@ -22,6 +29,8 @@ use Files\Contracts\ReleaseHold;
 use Files\Contracts\ResolveDownload;
 use Files\Contracts\UploadFile;
 use Files\Domain\Models\File;
+use Files\Infrastructure\Clients\HttpCanonicalActor;
+use Files\Infrastructure\Clients\HttpObjectPermission;
 use Files\Infrastructure\Erasure\FileErasureHandler;
 use Files\Infrastructure\Lifecycle\AttachmentRetentionHoldReader;
 use Files\Infrastructure\Lifecycle\FileRetentionPolicy;
@@ -30,6 +39,7 @@ use Files\Infrastructure\Scan\PendingByDefaultScanner;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Files\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Files\Infrastructure\Unavailable\PlatformRetentionDays;
+use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,7 +49,42 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
         $this->registerUnavailableAdapters();
+        $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
+        $this->app->singleton(CredentialStore::class, function (): CredentialStore {
+            $entries = config('files.wire.credentials');
+
+            return new CredentialStore('files', is_array($entries) ? $entries : [], $this->app->environment('production'));
+        });
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = $this->app->make(ContractCatalog::class);
+            $handlers = new HandlerRegistry($catalog, 'files');
+            foreach ([
+                'files.uploads.create' => 'createUpload',
+                'files.scans.status' => 'scanStatus',
+                'files.attachments.prepare' => 'prepare',
+                'files.downloads.authorize' => 'authorizeDownload',
+                'files.attach_file.attach' => 'attach',
+                'files.replace_attachments.replace' => 'replace',
+                'files.archive_attachments.archive' => 'archive',
+                'files.archive_attachments.archive_file_if_archived' => 'archiveFileIfArchived',
+                'files.archive_attachments.release_expired' => 'releaseExpired',
+                'files.has_attachment.has_attachment' => 'hasAttachment',
+            ] as $operation => $method) {
+                $handlers->bind($operation, fn ($request) => $this->app->make(FilesHandlers::class)->{$method}($request));
+            }
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'files',
+                credentials: $this->app->make(CredentialStore::class),
+                handlers: $handlers,
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
+        $this->app->bind(ObjectPermission::class, HttpObjectPermission::class);
+        $this->app->bind(CanonicalActor::class, HttpCanonicalActor::class);
         $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachments::class);
         $this->app->singleton(abstract: AttachableRegistry::class, concrete: AttachableRegistryImpl::class);
         $this->app->bind(abstract: AntivirusScanner::class, concrete: PendingByDefaultScanner::class);
@@ -85,6 +130,21 @@ final class FilesServiceProvider extends ServiceProvider
         $modulePath = dirname(__DIR__);
 
         $this->loadMigrationsFrom($modulePath.'/database/migrations');
+        $this->loadRoutesFrom($modulePath.'/routes.php');
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */

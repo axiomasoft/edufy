@@ -13,9 +13,9 @@
       "reason": "B3 Files visibility execution pending"
     },
     "files.attachments.owner-contract": {
-      "available": false,
+      "available": true,
       "owner": "files",
-      "reason": "B3 owner object authorization and K2 binding protocol pending."
+      "reason": "B3.1 owner authorization API is available. K2 binding is still B3.2."
     },
     "files.business": {
       "available": false,

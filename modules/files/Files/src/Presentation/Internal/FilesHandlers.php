@@ -1,0 +1,268 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Files\Presentation\Internal;
+
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\WireException;
+use Files\Application\ArchiveAttachments;
+use Files\Application\AttachFile;
+use Files\Application\Downloads\DownloadAuthorization;
+use Files\Application\Downloads\DownloadDenied;
+use Files\Application\Permissions\CanonicalActor;
+use Files\Application\Permissions\ObjectPermission;
+use Files\Application\Prepare\PrepareAttachments;
+use Files\Application\Prepare\PrepareRejected;
+use Files\Application\ReplaceAttachments;
+use Files\Application\ScopeTenant;
+use Files\Application\Uploads\CreateUpload;
+use Files\Application\Uploads\UploadRejected;
+use Files\Domain\Models\DownloadReceipt;
+use Files\Domain\Models\File;
+use LogicException;
+use Throwable;
+
+/** Owner handlers for the files v1 contract. No foreign module class is referenced. */
+final readonly class FilesHandlers
+{
+    public function __construct(
+        private CreateUpload $uploads,
+        private ScopeTenant $scopes,
+        private AttachFile $attach,
+        private ReplaceAttachments $replace,
+        private ArchiveAttachments $archive,
+        private PrepareAttachments $prepare,
+        private DownloadAuthorization $downloads,
+        private CanonicalActor $actors,
+        private ObjectPermission $permission,
+    ) {}
+
+    public function createUpload(OperationRequest $request): HandlerResult
+    {
+        try {
+            $upload = $this->uploads->execute(
+                callerService: $request->caller->service,
+                purpose: (string) $request->payload['purpose'],
+                contentType: (string) $request->payload['content_type'],
+                sizeBytes: (int) $request->payload['size_bytes'],
+                sha256: (string) $request->payload['sha256'],
+                scopeType: $request->scope['type'],
+                scopeId: $request->scope['id'],
+            );
+        } catch (UploadRejected) {
+            throw new WireException(ErrorCode::Invalid);
+        }
+
+        return new HandlerResult(['result' => [
+            'upload_id' => $upload->id,
+            'expires_at' => FileWireView::date($upload->expires_at),
+        ]]);
+    }
+
+    public function scanStatus(OperationRequest $request): HandlerResult
+    {
+        $id = (string) $request->payload['file_version_id'];
+        $file = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => File::query()->find($id));
+        if (! $file instanceof File || $file->sha256 === null) {
+            throw new WireException(ErrorCode::NotFound);
+        }
+
+        return new HandlerResult(['result' => [
+            'file_version_id' => $file->id,
+            'scan_status' => FileWireView::scanStatus($file->scan_status),
+            'sha256' => (string) $file->sha256,
+        ]]);
+    }
+
+    public function prepare(OperationRequest $request): HandlerResult
+    {
+        $account = $this->actors->accountId($request->actorCredential);
+        if ($account === null) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        /** @var list<string> $ids */
+        $ids = array_values($request->payload['file_version_ids']);
+        try {
+            $prepared = $this->prepare->execute(
+                operationId: $request->operationId,
+                callerService: $request->caller->service,
+                objectType: (string) $request->payload['target_type'],
+                objectId: (string) $request->payload['target_id'],
+                actorAccountId: $account,
+                fileVersionIds: $ids,
+                expectedObjectRevision: $request->expectedRevision,
+                purpose: $request->scope['purpose'],
+                principal: $request->actorCredential,
+                scopeType: $request->scope['type'],
+                scopeId: $request->scope['id'],
+            );
+        } catch (PrepareRejected $e) {
+            throw new WireException($e->reason === 'missing_version' ? ErrorCode::NotFound : ErrorCode::Forbidden);
+        }
+
+        return new HandlerResult(['result' => [
+            'prepared_operation_id' => $prepared->operation_id,
+            'expires_at' => FileWireView::date($prepared->expires_at),
+        ]]);
+    }
+
+    public function authorizeDownload(OperationRequest $request): HandlerResult
+    {
+        $account = $this->actors->accountId($request->actorCredential);
+        $claimed = $request->payload['actor_id'] ?? null;
+        if ($account === null || ! is_string($claimed) || $claimed !== $account) {
+            return new HandlerResult(['result' => null]);
+        }
+        $fileId = (string) $request->payload['file_id'];
+
+        try {
+            $receipt = $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request, $fileId, $account): DownloadReceipt {
+                $file = File::query()->find($fileId);
+                if (! $file instanceof File) {
+                    throw new DownloadDenied('missing');
+                }
+
+                return $this->downloads->authorize(
+                    file: $file,
+                    callerService: $request->caller->service,
+                    actorAccountId: $account,
+                    principal: $request->actorCredential,
+                    purpose: $request->scope['purpose'],
+                    expectedRevision: $request->expectedRevision,
+                    scopeType: $request->scope['type'],
+                    scopeId: $request->scope['id'],
+                );
+            });
+        } catch (DownloadDenied $e) {
+            if ($e->reason === 'stale') {
+                throw new WireException(ErrorCode::StaleRevision);
+            }
+
+            return new HandlerResult(['result' => null]);
+        }
+        $file = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => File::query()->findOrFail($fileId));
+
+        return new HandlerResult(['result' => FileWireView::file($file->toData(), $receipt->id)]);
+    }
+
+    public function attach(OperationRequest $request): HandlerResult
+    {
+        $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
+        try {
+            $data = $this->scopes->run($request->scope['type'], $request->scope['id'], fn () => $this->attach->attachFor(
+                fileId: (string) $request->payload['file_id'],
+                attachableType: (string) $request->payload['attachable_type'],
+                attachableId: (string) $request->payload['attachable_id'],
+                ownerService: $request->caller->service,
+                purpose: $request->scope['purpose'],
+                expectedRevision: $request->expectedRevision,
+            ));
+        } catch (LogicException) {
+            throw new WireException(ErrorCode::Invalid);
+        } catch (Throwable) {
+            throw new WireException(ErrorCode::NotFound);
+        }
+
+        return new HandlerResult(['result' => FileWireView::file($data, $data->id)]);
+    }
+
+    public function replace(OperationRequest $request): HandlerResult
+    {
+        $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
+        try {
+            $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request): void {
+                $this->replace->replace(
+                    attachableType: (string) $request->payload['attachable_type'],
+                    attachableId: (string) $request->payload['attachable_id'],
+                    fileIds: is_array($request->payload['file_ids']) ? $request->payload['file_ids'] : [],
+                    ownerService: $request->caller->service,
+                    purpose: $request->scope['purpose'],
+                    expectedRevision: $request->expectedRevision,
+                );
+            });
+        } catch (LogicException) {
+            throw new WireException(ErrorCode::Invalid);
+        }
+
+        return new HandlerResult([]);
+    }
+
+    public function archive(OperationRequest $request): HandlerResult
+    {
+        $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
+        $this->scopes->run($request->scope['type'], $request->scope['id'], function () use ($request): void {
+            $this->archive->archive(
+                attachableType: (string) $request->payload['attachable_type'],
+                attachableId: (string) $request->payload['attachable_id'],
+            );
+        });
+
+        return new HandlerResult([]);
+    }
+
+    public function archiveFileIfArchived(OperationRequest $request): HandlerResult
+    {
+        $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
+        $held = $this->scopes->run($request->scope['type'], $request->scope['id'], fn (): bool => $this->archive->archiveFileIfArchived(
+            attachableType: (string) $request->payload['attachable_type'],
+            attachableId: (string) $request->payload['attachable_id'],
+            fileId: (string) $request->payload['file_id'],
+        ));
+
+        return new HandlerResult(['result' => $held]);
+    }
+
+    public function releaseExpired(OperationRequest $request): HandlerResult
+    {
+        $this->guardObject($request, (string) $request->payload['attachable_type'], (string) $request->payload['attachable_id']);
+        try {
+            $released = $this->scopes->run($request->scope['type'], $request->scope['id'], fn (): bool => $this->archive->releaseExpired(
+                attachableType: (string) $request->payload['attachable_type'],
+                attachableId: (string) $request->payload['attachable_id'],
+            ));
+        } catch (LogicException) {
+            throw new WireException(ErrorCode::Conflict);
+        }
+
+        return new HandlerResult(['result' => $released]);
+    }
+
+    public function hasAttachment(OperationRequest $request): HandlerResult
+    {
+        $type = (string) $request->payload['attachable_type'];
+        $id = (string) $request->payload['attachable_id'];
+        if (! $this->permission->allows(
+            ownerService: $request->caller->service,
+            objectType: $type,
+            objectId: $id,
+            principal: $request->actorCredential,
+            purpose: $request->scope['purpose'],
+            expectedRevision: $request->expectedRevision,
+        )) {
+            return new HandlerResult(['result' => false]);
+        }
+        $exists = $this->scopes->run($request->scope['type'], $request->scope['id'], fn (): bool => $this->attach->hasAttachment(
+            attachableType: $type,
+            attachableId: $id,
+        ));
+
+        return new HandlerResult(['result' => $exists]);
+    }
+
+    private function guardObject(OperationRequest $request, string $type, string $id): void
+    {
+        if (! $this->permission->allows(
+            ownerService: $request->caller->service,
+            objectType: $type,
+            objectId: $id,
+            principal: $request->actorCredential,
+            purpose: $request->scope['purpose'],
+            expectedRevision: $request->expectedRevision,
+        )) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+    }
+}

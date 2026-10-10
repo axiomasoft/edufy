@@ -21,7 +21,7 @@ use LogicException;
 /**
  * @property string $id
  * @property string|null $school_id
- * @property string $uploaded_by
+ * @property string|null $uploaded_by
  * @property string|null $attachable_type
  * @property string|null $attachable_id
  * @property string $disk
@@ -29,6 +29,12 @@ use LogicException;
  * @property string $original_name
  * @property string $mime
  * @property int $size_bytes
+ * @property string|null $sha256
+ * @property int $version_number
+ * @property int $scan_revision
+ * @property string|null $owner_service
+ * @property string|null $owner_purpose
+ * @property int|null $expected_object_revision
  * @property AttachmentKind $kind
  * @property ScanStatus $scan_status
  * @property FileVisibility $visibility
@@ -59,6 +65,10 @@ final class File extends Model
             'kind' => AttachmentKind::class,
             'scan_status' => ScanStatus::class,
             'visibility' => FileVisibility::class,
+            'size_bytes' => 'integer',
+            'version_number' => 'integer',
+            'scan_revision' => 'integer',
+            'expected_object_revision' => 'integer',
         ];
     }
 
@@ -85,7 +95,7 @@ final class File extends Model
         return new FileData(
             id: $this->id,
             schoolId: $this->school_id,
-            uploadedBy: (string) $this->uploaded_by,
+            uploadedBy: (string) ($this->uploaded_by ?? ''),
             disk: (string) $this->disk,
             storageKey: (string) $this->storage_key,
             originalName: (string) $this->original_name,

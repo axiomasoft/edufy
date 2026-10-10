@@ -9,6 +9,11 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
 use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
 use Government\Application\Ports\Files\ReplaceAttachments;
@@ -46,11 +51,11 @@ use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Government\Infrastructure\Authorization\LocalMinistryAuthorization;
+use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
+use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
-use Government\Infrastructure\Unavailable\FilesReplaceAttachments;
-use Government\Infrastructure\Unavailable\FilesResolveDownload;
 use Government\Infrastructure\Unavailable\IdentityAccountReader;
 use Government\Infrastructure\Unavailable\IdentityPlatformAdministratorDirectory;
 use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
@@ -193,8 +198,8 @@ final class GovernmentServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
-        $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
-        $this->app->bind(ResolveDownload::class, FilesResolveDownload::class);
+        $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
+        $this->app->bind(ResolveDownload::class, fn (): ResolveDownload => new HttpFilesResolveDownload($this->filesClient(), $this->filesContext()));
         $this->app->bind(PlatformAdministratorDirectory::class, IdentityPlatformAdministratorDirectory::class);
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
@@ -205,5 +210,38 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
         $this->app->bind(GovernmentSchoolFacts::class, SchoolGovernmentSchoolFacts::class);
+    }
+
+    private function filesClient(): WireClient
+    {
+        $secret = getenv('GOVERNMENT_FILES_CREDENTIAL');
+        $url = getenv('GOVERNMENT_FILES_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('government.files', 'files', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('government', 'files', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function filesContext(): \Closure
+    {
+        return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'government', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 }

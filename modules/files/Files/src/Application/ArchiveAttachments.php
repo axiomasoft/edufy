@@ -24,7 +24,7 @@ final readonly class ArchiveAttachments implements ArchiveAttachmentsContract
 
     public function archive(string $attachableType, string $attachableId): void
     {
-        if (! $this->registry->isArchived(attachableType: $attachableType, attachableId: $attachableId)) {
+        if (LocalAttachable::is($attachableType) && (! $this->registry->has($attachableType) || ! $this->registry->isArchived(attachableType: $attachableType, attachableId: $attachableId))) {
             return;
         }
 
@@ -45,7 +45,7 @@ final readonly class ArchiveAttachments implements ArchiveAttachmentsContract
 
     public function archiveFileIfArchived(string $attachableType, string $attachableId, string $fileId): bool
     {
-        if (! $this->registry->isArchived(attachableType: $attachableType, attachableId: $attachableId)) {
+        if (LocalAttachable::is($attachableType) && (! $this->registry->has($attachableType) || ! $this->registry->isArchived(attachableType: $attachableType, attachableId: $attachableId))) {
             return false;
         }
 
@@ -56,7 +56,7 @@ final readonly class ArchiveAttachments implements ArchiveAttachmentsContract
 
     public function releaseExpired(string $attachableType, string $attachableId): bool
     {
-        if ($this->registry->isArchived(attachableType: $attachableType, attachableId: $attachableId)) {
+        if (LocalAttachable::is($attachableType) && $this->registry->has($attachableType) && $this->registry->isArchived(attachableType: $attachableType, attachableId: $attachableId)) {
             throw new LogicException('Archive retention has not expired.');
         }
         $files = File::query()->where('attachable_type', $attachableType)->where('attachable_id', $attachableId)->orderBy('id')->lockForUpdate()->get();

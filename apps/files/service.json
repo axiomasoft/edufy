@@ -41,6 +41,10 @@
   },
   "consumes": {
     "http": [
+      "identity.principals.validate",
+      "school.visibility.check",
+      "academy.visibility.check",
+      "content.visibility.check",
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",

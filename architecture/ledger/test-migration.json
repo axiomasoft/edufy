@@ -13854,5 +13854,176 @@
       {"file": "tests/Arch/ConsentAppendOnlyTest.php", "kind": "test", "status": "replaced_by:modules/identity/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php", "note": "B2.1: append-only scan runs in the identity module test."},
       {"file": "tests/Arch/IdentityParentConsentOwnershipTest.php", "kind": "test", "status": "replaced_by:modules/identity/Identity/tests/Feature/ParentConsentOwnershipTest.php", "note": "B2.1: ownership and canonical-reference guards run in the identity module. The monolith trigger count is not the identity schema."}
     ]
+  },
+  "b3_1": {
+    "iteration": "B3.1",
+    "note": "B3.1 files upload/scan/prepare/download. Files application b31app2 and integration b31int2: 14 passed, 0 skipped, 100 assertions. Component b31guard: 7 passed, 44 assertions, 0 skipped, including the tenant raw-SQL negative.",
+    "files": [
+      {
+        "file": "modules/files/Files/tests/Feature/AcademicArchiveLifecycleTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "B3.1: hold/release stays in Files. Erasure and retention settings stay fail-closed. application b31filesapp7 and integration b31filesint7: 2 passed, 0 skipped.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/ClubVettingAttachmentsTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "B3.1: replace rollback and school isolation without Clubs classes. application+integration: 2 passed, 0 skipped.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/FilesTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "B3.1: pending is not downloadable. Public visibility does not skip permission. Retention holds and school isolation kept. application+integration: 4 passed, 0 skipped.",
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/Invariants/FilesDetectorsTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "B3.1: orphan, morphless and held detectors use a Files-local named reference. application+integration: 1 passed, 0 skipped.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "B3.1: immutable bytes, scanner pending, unclean, foreign school, stale revision, revoked permission and receipt, prepare without bind. application+integration: 5 passed, 0 skipped.",
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Journal/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "B3.1: Journal wire adapters fail closed. unit b31journalu: 6 passed, 0 skipped.",
+        "result": {
+          "unit": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Contingent/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "B3.1: Contingent wire adapters fail closed. unit b31contu: 2 passed, 0 skipped.",
+        "result": {
+          "unit": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/academy/Clubs/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+        "kind": "test",
+        "service": "academy",
+        "status": "moved",
+        "note": "B3.1: Clubs wire adapter fails closed. unit b31clubsu: 1 passed, 0 skipped.",
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Unit/Clients/Files/HttpFilesClientTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "B3.1: Government wire adapters fail closed. unit b31govu: 2 passed, 0 skipped.",
+        "result": {
+          "unit": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

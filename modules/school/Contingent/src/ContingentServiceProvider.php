@@ -60,18 +60,18 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
 use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
+use Contingent\Infrastructure\Authorization\LocalSchoolPermissionReader;
+use Contingent\Infrastructure\Clients\Files\HttpFilesAttachFile;
+use Contingent\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
-use Contingent\Infrastructure\Unavailable\FilesAttachFile;
-use Contingent\Infrastructure\Unavailable\FilesReplaceAttachments;
 use Contingent\Infrastructure\Unavailable\IdentityAccountReader;
 use Contingent\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Contingent\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Contingent\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
 use Contingent\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Contingent\Infrastructure\Unavailable\PlatformSettingsPort;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
@@ -80,7 +80,12 @@ use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -226,13 +231,46 @@ final class ContingentServiceProvider extends ServiceProvider
     {
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
-        $this->app->bind(SchoolPermissionReader::class, \Contingent\Infrastructure\Authorization\LocalSchoolPermissionReader::class);
-        $this->app->bind(AttachFile::class, FilesAttachFile::class);
-        $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
+        $this->app->bind(SchoolPermissionReader::class, LocalSchoolPermissionReader::class);
+        $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
+        $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(Contracts\PrescreenPort::class, Infrastructure\Unavailable\ModerationPrescreenPort::class);
         $this->app->bind(Contracts\TransferNotifier::class, Infrastructure\Unavailable\NotificationsTransferNotifier::class);
+    }
+
+    private function filesClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_FILES_CREDENTIAL');
+        $url = getenv('SCHOOL_FILES_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.files', 'files', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'files', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function filesContext(): \Closure
+    {
+        return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 }

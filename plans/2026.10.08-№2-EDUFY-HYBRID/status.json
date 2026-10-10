@@ -3,7 +3,7 @@
   "updated_at": "2026-10-11",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B3.1",
+  "step": "B3.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B3.1",
+  "next_iteration": "B3.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -387,6 +387,15 @@
       "result": "grok/results/B2.2.json",
       "review_gate": false,
       "summary": "identity.assert_canonical_reference_v1 locks the canonical account on the caller transaction. Merged and absent accounts are refused. The caller gets no PII and no UPDATE on users. New references use an explicit registry; historical rows and online auth stay as they were."
+    },
+    "B3.1": {
+      "status": "done",
+      "base": "df651352eda7d150029c196617eb768294724612",
+      "head": "PENDING_HEAD",
+      "commit_subject": "feat(hybrid): B3.1 files upload scan prepare download",
+      "result": "grok/results/B3.1.json",
+      "review_gate": false,
+      "summary": "Files upload, scan, prepare and download are a files API. Bytes stay on the files disk. Scan failure stays pending. Owner permission is visibility.check. Prepare does not bind. K2 waits for B3.2."
     }
   },
   "wave_A_review": {

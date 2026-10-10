@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Files\Infrastructure\Clients;
+
+use Edufy\Wire\Client\CallContext;
+use Files\Application\Permissions\ObjectPermission;
+use Throwable;
+
+/**
+ * Object permission is an existing visibility.check. visible=false, a revision mismatch, an unbound owner,
+ * or any wire error denies. visibility.check is a query, so the expected revision is compared to the returned revision.
+ */
+final readonly class HttpObjectPermission implements ObjectPermission
+{
+    /** @var array<string, string> */
+    private const array OPERATIONS = [
+        'school' => 'school.visibility.check',
+        'academy' => 'academy.visibility.check',
+        'content' => 'content.visibility.check',
+    ];
+
+    public function __construct(private WireCaller $wire) {}
+
+    public function allows(string $ownerService, string $objectType, string $objectId, ?string $principal, string $purpose, ?int $expectedRevision): bool
+    {
+        $operation = self::OPERATIONS[$ownerService] ?? null;
+        if ($operation === null) {
+            return false;
+        }
+        $client = $this->wire->client($ownerService);
+        if ($client === null || $principal === null || $principal === '') {
+            return false;
+        }
+        try {
+            $result = $client->call($operation, [
+                'object_type' => $objectType,
+                'object_id' => $objectId,
+            ], new CallContext(
+                operationId: CallContext::uuid(),
+                correlationId: CallContext::uuid(),
+                scope: ['type' => $ownerService, 'owner' => $ownerService, 'id' => null, 'purpose' => $purpose],
+                actorCredential: $principal,
+            ));
+        } catch (Throwable) {
+            return false;
+        }
+        if (! $result->ok() || ! is_array($result->data)) {
+            return false;
+        }
+        $body = $result->data['result'] ?? null;
+        if (! is_array($body) || ($body['visible'] ?? null) !== true) {
+            return false;
+        }
+        if ($expectedRevision !== null && ($body['revision'] ?? null) !== $expectedRevision) {
+            return false;
+        }
+
+        return true;
+    }
+}
