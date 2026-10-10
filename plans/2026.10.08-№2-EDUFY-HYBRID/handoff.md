@@ -308,6 +308,13 @@ codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `gro
   grant the fine-grained PAT Actions: Read, Checks: Read, Commit statuses: Read (and Secrets: Read and write only if a
   secret must be set — the workflow currently needs none: azguard-private is fetched anonymously, CHATOM_TOKEN is unused).
 - B1.1 still not started (needs a green Tests run and an explicit owner "go").
+- **Checkpoint 2026-10-10 (token updated: actions/runs, jobs, logs readable; actions/permissions still 403):**
+  A5.2-5 green run on mirror main: **https://github.com/edufier/edufy/actions/runs/38025715493** (push of 3c9ddbf6, impact full) — 38/38 jobs success:
+  impact, workspace, db-clean-install, test-contours, contracts, quality, ci-negatives, isolation ×15, suites ×15, ci-gate
+  ("ci-gate: OK (9 blocking jobs)"). Numbers from the job logs: service-suites 108/69/33/6/0, isolation-gate 15/15, sweep
+  15/15, ci-negatives 45/0, workspace negatives 18/0, install-rerun 18/0, db matrix 824/824, contracts negatives 20/0,
+  wire 13/819, deptrac 0, pint 3177+12 PASS. Second run https://github.com/edufier/edufy/actions/runs/38025728592 (cb38883e, docs only, matrix skipped by impact,
+  ci-gate success). No workflow or code fix was needed. Remaining before B1.1: explicit owner "go".
 
 ## Wave A notes (collected for the wave-A summary after A5.2)
 

@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.1 — blocked: B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'",
+  "next_iteration": "B1.1 — waits for an explicit owner \"go\" (green Tests run exists: https://github.com/edufier/edufy/actions/runs/38025715493)",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -97,7 +97,7 @@
     "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
     "wire_endpoints_bound": 0,
     "wire_consumer_adapters": 1,
-    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; working repo is now the private mirror edufier/edufy (main); A5.2-5 = one green Tests run on mirror main — result not observable until the mirror token gets Actions/Checks read",
+    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; working repo = private mirror edufier/edufy main; first green full run https://github.com/edufier/edufy/actions/runs/38025715493 (38/38 jobs incl. ci-gate)",
     "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)",
     "sql_guards": "tenant/FSM/scope-ancestry SQL guards are chassis (packages/runtime) in every service with a schema (R1, 2026-10-09)",
     "state_machine": "Edufy\\Runtime\\StateMachine\\NamedStateMachine bound in all 15 services (R2); container-sweep known list = 0"
@@ -311,7 +311,6 @@
       "summary": "F1-F7 closed: R1 generic tenant/FSM/ancestry SQL guards in packages/runtime for every service with a schema (owner exemptions in modules, negative tests in all 15 component suites + SchoolOrg + runtime tests-pgsql); R2 NamedStateMachine in runtime, sweep 15/15 binding 0, known list empty; pint mass reformat commit; ci-gate + draft PR run.",
       "re_review_scope": "F1-F7 only (review.md: at most 2 cycles)",
       "open": [
-        "A5.2-5: green GitHub Actions Tests run on PR #14 — blocked_external, reason: account billing (\"recent account payments have failed or your spending limit needs to be increased\"); owner action",
         "decision: contracts for platform ports AccountRetentionClock / LifecycleSchoolDirectory (B4.2)"
       ],
       "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)",
@@ -340,7 +339,8 @@
         }
       },
       "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
-      "b1_1_gate": "B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'"
+      "b1_1_gate": "green Tests run: done (https://github.com/edufier/edufy/actions/runs/38025715493); explicit owner \"go\": pending",
+      "a5_2_5": "green Tests run on mirror main: https://github.com/edufier/edufy/actions/runs/38025715493"
     }
   },
   "wave_A_review": {
@@ -363,16 +363,23 @@
     "head": "A5.2 commit",
     "post_review_fix": "F1-F7 closed (review r2, 9e183204); needs_changes only for A5.2-5 (Actions, account billing, owner action); B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'",
     "a5_2_5": {
-      "status": "blocked_external",
+      "status": "green_run_recorded (pending reviewer/owner confirmation)",
       "reason": "account billing / spending limit (check-run annotation, review r2)",
       "evidence": "runs 37988884854, 37990922425: runner_id=0, steps=0; main fails the same since 2026-10-03",
       "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)",
       "satisfied_by": "a green Tests run (incl. ci-gate) on edufier/edufy main (owner 2026-10-10); run URL to be recorded here",
-      "mirror_status": "blocked_external: runs cannot be observed — GITHUB_TOKEN_EDUFIER (fine-grained) lacks Actions: read (actions/runs, workflows), Checks: read and Commit statuses: read (403, x-accepted-github-permissions); secrets need Secrets: read/write",
       "mirror_runs_triggered_by": [
         "push 3c9ddbf6 (seed)",
         "push of this commit"
-      ]
+      ],
+      "green_run": "https://github.com/edufier/edufy/actions/runs/38025715493",
+      "green_run_head": "3c9ddbf695724024d79a2cb898ba3705798e030f",
+      "green_run_event": "push to edufier/edufy main (seed; before=0 → impact full, all 15 services)",
+      "green_run_jobs": "38/38 success: impact, workspace, db-clean-install, test-contours, contracts, quality, ci-negatives, isolation ×15, service-suites ×15, ci-gate (\"ci-gate: OK (9 blocking jobs)\")",
+      "green_run_numbers": "service-suites 108 (69 passed, 33 no-tests, 6 skeleton, 0 failed); isolation-gate 15/15; container sweep 15/15; ci-negatives 45/0; workspace negatives 18/0 (incl. COMPOSER_NEGATIVE); install-rerun 18/0; db matrix 824/824; contracts 215 ops/14 owners/43 events, negatives 20/0; wire 13/819; deptrac 0 violations; pint 3177 + 12 files PASS",
+      "second_run": "https://github.com/edufier/edufy/actions/runs/38025728592 (cb38883e, docs only: impact any=false, isolation/suites matrix skipped as allowed by ci-gate; other 8 jobs + ci-gate success)",
+      "fixes_needed": "none — the workflow passed unchanged on the mirror",
+      "token_note": "GITHUB_TOKEN_EDUFIER reads actions/runs, jobs and logs (200); actions/permissions still 403"
     }
   },
   "repository": {

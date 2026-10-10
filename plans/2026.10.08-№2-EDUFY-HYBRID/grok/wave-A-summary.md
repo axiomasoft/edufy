@@ -12,6 +12,8 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 needs_changes только из-за **A5.2-5** (зелёный прогон Actions): open, **blocked_external**, причина — биллинг / spending limit аккаунта
 (действие владельца). Цифры — r2 §3. **B1.1 не начинать**, пока нет зелёного прогона Tests на PR #14 **и** явного «go» владельца.
 
+**A5.2-5 (2026-10-10):** рабочий репозиторий — приватное зеркало `edufier/edufy` (main). Зелёный полный прогон Tests: https://github.com/edufier/edufy/actions/runs/38025715493 (push 3c9ddbf6, impact full) — 38/38 jobs success, включая isolation ×15, suites ×15 и `ci-gate`; цифры совпали с локальными (service-suites 108/69/33/6/0, ci-negatives 45/0, матрица 824/824). Правок workflow и кода не понадобилось. До B1.1 осталось явное «go» владельца.
+
 ## 1. Итерации и коммиты
 
 | ID | Коммит | Итог |
