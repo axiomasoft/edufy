@@ -389,5 +389,32 @@
     "iteration": "A4.2",
     "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
   },
+  "b1_1": {
+    "note": "B1.1 (2026-10-10): domain_event_outbox/domain_event_inbox/audit_log (+ audit_log partitions/identity sequence) are owner-local framework carriers (owner_service runtime) created in every service schema by edufy/outbox; the technical schema integration (owner_service integration) holds the transport catalog and deliveries.",
+    "carriers": [
+      "audit_log",
+      "audit_log_id_seq",
+      "audit_log_y{YEAR}_m{MONTH}",
+      "domain_event_inbox",
+      "domain_event_outbox"
+    ],
+    "integration_objects": [
+      "int_service_roles",
+      "int_catalog_versions",
+      "int_catalog_events",
+      "int_catalog_subscriptions",
+      "int_events",
+      "int_deliveries",
+      "int_caller_service",
+      "int_require_catalog_owner",
+      "int_publish_catalog",
+      "int_append",
+      "int_claim",
+      "int_ack",
+      "int_retry",
+      "int_backfill",
+      "int_tombstone"
+    ]
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service files)"
 }

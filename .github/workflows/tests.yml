@@ -258,9 +258,9 @@ jobs:
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$s install --prefer-dist --no-interaction --no-progress
           done
 
-      - name: Chassis packages kernel, runtime, testing (unit; owner decisions R1/R2 — SQL guards and state machine are chassis)
+      - name: Chassis packages kernel, runtime, testing, outbox (unit; owner decisions R1/R2 — SQL guards and state machine are chassis; B1.1 transport)
         run: |
-          for p in kernel runtime testing; do
+          for p in kernel runtime testing outbox; do
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d packages/$p install --prefer-dist --no-interaction --no-progress
             docker compose -f docker/compose.tools.yaml run --rm -T -e TEST_RUN_ID=ci_pkg_$p --entrypoint bash tools -c "cd packages/$p && vendor/bin/phpunit"
           done
@@ -268,10 +268,11 @@ jobs:
       - name: Disposable PostgreSQL 16
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db up -d --wait pgsql
 
-      - name: Chassis database suites (runtime tenant guard + metadata cache, testing guarded ModuleTestCase) on run-owned databases
+      - name: Chassis database suites (runtime tenant guard + metadata cache, testing guarded ModuleTestCase, outbox relay against the integration SQL) on run-owned databases
         run: |
           docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_runtime test package runtime --suite pgsql
           docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_testing test package testing --suite pgsql
+          docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_pkg_outbox test package outbox --suite pgsql
 
       - name: Test-migration ledger is complete
         run: docker compose -f docker/compose.tools.yaml -p edufy-ci-test --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_ledger test ledger

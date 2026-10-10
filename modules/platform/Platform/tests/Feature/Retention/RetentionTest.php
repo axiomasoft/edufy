@@ -9,6 +9,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Outbox\DeadLetterStore;
 use Files\Contracts\Hold;
 use Files\Domain\Models\File;
 use Government\Domain\Models\Country;
@@ -34,7 +35,6 @@ use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Domain\Models\RetentionPartitionStep;
-use Platform\Infrastructure\Outbox\DeadLetterStore;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

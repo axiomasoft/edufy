@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Edufy\Runtime;
 
 use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
+use Edufy\Runtime\Audit\SchemalessAuditPort;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\Auth\UnavailablePrincipalResolver;
@@ -22,9 +21,6 @@ use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
 use Edufy\Runtime\Database\Tenancy\TenantSqlGuard;
 use Edufy\Runtime\Http\HealthController;
 use Edufy\Runtime\StateMachine\NamedStateMachine;
-use Edufy\Runtime\Unavailable\UnavailableAuditPort;
-use Edufy\Runtime\Unavailable\UnavailableEventBus;
-use Edufy\Runtime\Unavailable\UnavailableEventRegistry;
 use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
@@ -80,11 +76,12 @@ final class RuntimeServiceProvider extends ServiceProvider
         if (! $this->app->bound(PrincipalResolver::class)) {
             $this->app->singleton(PrincipalResolver::class, UnavailablePrincipalResolver::class);
         }
-        // Review F2 (interim until B1.1): kernel ports a use case injects resolve to a named fail-closed adapter
-        // instead of a raw BindingResolutionException; a service that binds its own implementation keeps it.
-        $this->app->bindIf(EventBus::class, UnavailableEventBus::class);
-        $this->app->bindIf(EventRegistry::class, UnavailableEventRegistry::class);
-        $this->app->bindIf(AuditPort::class, UnavailableAuditPort::class);
+        // B1.1: EventBus / EventRegistry / AuditPort are owner-local (edufy/outbox OutboxServiceProvider in every service
+        // with a schema); the review-F2 interim fail-closed defaults are removed. A service without a schema (admin BFF)
+        // owns no data and no audit carrier: its AuditPort is the named fail-closed SchemalessAuditPort.
+        if ($schema === null) {
+            $this->app->bindIf(AuditPort::class, SchemalessAuditPort::class);
+        }
         // Review F2 / owner decision R2 (2026-10-09): the named state machine is chassis, bound in every service.
         // The in-process tenant context holder its edges need (KernelServiceProvider binds the same class in owner
         // services; a schema-less BFF has no kernel provider).

@@ -151,12 +151,22 @@ check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL' "$ou
 # ---- B6 workspace static architecture rules (ported root tests/Arch) ---------------------------------------------
 mkdir -p "$TMP/sa"
 find modules -mindepth 3 -maxdepth 3 -type d -name src -exec cp -r --parents {} "$TMP/sa"/ \;
-cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
+cp -r --parents packages/kernel/src packages/runtime/src architecture/manifests/data-ownership.json architecture/ledger/hybrid-progress.json "$TMP/sa"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 LLM SDK import outside AiCore Infrastructure/Llm fails" 1 $rc 'FAIL AiCoreLlmBoundaryTest.php.*' "$out"
+rm "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
+# B1.1 TableOwnership: a module naming another service's table in SQL fails; a pinned baseline site that disappears fails (shrink-only)
+printf '<?php\n\nnamespace Journal\\Application;\n\nuse Illuminate\\Support\\Facades\\DB;\n\nfinal class B11OwnershipProbe\n{\n    public function n(): int\n    {\n        return DB::table(%s)->count();\n    }\n}\n' "'users'" > "$TMP/sa/modules/school/Journal/src/Application/B11OwnershipProbe.php"
+out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
+check "B6 a module naming a foreign table (identity users) in SQL fails TableOwnership" 1 $rc 'FAIL TableOwnershipTest.php.*' "$out"
+rm "$TMP/sa/modules/school/Journal/src/Application/B11OwnershipProbe.php"
+pinned=$(php -r 'preg_match("#\x27(modules/[^|\x27]+\.php)\|#", file_get_contents("tools/tests/static-arch/TableOwnershipTest.php"), $m); echo $m[1] ?? "";')
+[ -n "$pinned" ] && printf '<?php\n' > "$TMP/sa/$pinned"
+out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
+check "B6 a baseline pin whose site is gone fails TableOwnership (shrink-only)" 1 $rc 'stale baseline pin' "$out"
 out=$(STATIC_ARCH_ROOT="$TMP/nowhere" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 scanning a missing tree is an error, not a pass" 2 $rc 'does not exist' "$out"
 

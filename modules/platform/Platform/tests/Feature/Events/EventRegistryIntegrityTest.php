@@ -6,13 +6,13 @@ namespace Platform\Tests\Feature\Events;
 
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Support\ModulePath;
+use Edufy\Outbox\LocalEventRegistry as EventRegistryReader;
 use Illuminate\Support\Facades\File;
 use PhpParser\Node;
 use PhpParser\NodeFinder;
 use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
-use Platform\Application\Events\EventRegistryReader;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 

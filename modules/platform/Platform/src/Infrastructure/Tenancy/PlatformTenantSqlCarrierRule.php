@@ -8,53 +8,22 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
 use Illuminate\Database\Connection;
 use LogicException;
-use Platform\Infrastructure\Outbox\DeadLetterStore;
-use Platform\Infrastructure\Outbox\InboxDeduplicator;
-use Platform\Infrastructure\Outbox\OutboxRelay;
 use Platform\Infrastructure\Settings\CachedSettingsRepository;
 
-/** Platform carriers the generic tenant SQL guard cannot decide alone (former inline branches, review A F1). */
+/**
+ * Platform carriers the generic tenant SQL guard cannot decide alone (former inline branches, review A F1).
+ * B1.1: domain_event_outbox / audit_log moved to the owner-local chassis rule Edufy\Outbox\Tenancy\OutboxTenantSqlCarrierRule.
+ */
 final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
 {
     public function tables(): array
     {
-        return ['domain_event_outbox', 'set_values', 'audit_log'];
+        return ['set_values'];
     }
 
     public function decide(string $sql, array $bindings, string $table, array $frames, Connection $connection, TenantContext $tenant): bool
     {
-        return match ($table) {
-            'domain_event_outbox' => $this->outbox(frames: $frames, tenant: $tenant),
-            'set_values' => $this->settings(sql: $sql, frames: $frames, tenant: $tenant),
-            'audit_log' => $this->audit(sql: $sql),
-            default => false,
-        };
-    }
-
-    /**
-     * The only cross-school outbox exception: relay infrastructure in an explicit platform context. A handler or
-     * afterCommit callback under InboxDeduplicator::process does not inherit the relay's right to read all schools.
-     *
-     * @param  list<array<string, mixed>>  $frames
-     */
-    private function outbox(array $frames, TenantContext $tenant): bool
-    {
-        if (! $tenant->isPlatform()) {
-            return false;
-        }
-        foreach ($frames as $frame) {
-            $class = $frame['class'] ?? '';
-            $function = $frame['function'] ?? '';
-            if ($class === InboxDeduplicator::class && $function === 'process') {
-                return false;
-            }
-            if ($class === OutboxRelay::class && in_array($function, ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'], true)
-                || $class === DeadLetterStore::class && in_array($function, ['replay', 'acknowledge', 'alertOverdue'], true)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $table === 'set_values' && $this->settings(sql: $sql, frames: $frames, tenant: $tenant);
     }
 
     /**
@@ -75,15 +44,6 @@ final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
         }
         if (preg_match('/"scope_id" is null/i', $sql) !== 1) {
             throw new LogicException('Platform-чтение set_values требует scope_id IS NULL.');
-        }
-
-        return false;
-    }
-
-    private function audit(string $sql): bool
-    {
-        if (preg_match('/^\s*(update|delete)/i', $sql) === 1) {
-            throw new LogicException('AuditLog — append-only; raw UPDATE/DELETE запрещены.');
         }
 
         return false;

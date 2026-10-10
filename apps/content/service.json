@@ -51,7 +51,6 @@
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure",
-      "platform.event_outbox_reader.payloads_by_name",
       "platform.retention_days.days",
       "platform.scope_level_registry.active_levels_for",
       "platform.settings_catalog_sync.synchronize",

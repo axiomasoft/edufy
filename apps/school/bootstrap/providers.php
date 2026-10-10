@@ -6,6 +6,7 @@ use Analytics\AnalyticsServiceProvider;
 use AzGuard\AzGuardServiceProvider;
 use Contingent\ContingentServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
+use Edufy\Outbox\OutboxServiceProvider;
 use Journal\JournalServiceProvider;
 use SchoolOrg\SchoolOrgServiceProvider;
 use Timetable\TimetableServiceProvider;
@@ -14,6 +15,7 @@ use Timetable\TimetableServiceProvider;
 // order: chassis, pinned third-party, modules in service.json order. Edufy\Runtime\RuntimeServiceProvider is added by Service::configure().
 return [
     KernelServiceProvider::class,
+    OutboxServiceProvider::class,
     AzGuardServiceProvider::class,
     SchoolOrgServiceProvider::class,
     ContingentServiceProvider::class,

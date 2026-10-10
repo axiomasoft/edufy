@@ -166,7 +166,8 @@ function check(string $root): array
     }
     foreach ((is_file($ownership) ? json_decode((string) file_get_contents($ownership), true)['objects'] ?? [] : []) as $object) {
         $name = (string) ($object['name'] ?? '');
-        if (! in_array($object['owner_service'] ?? null, [null, 'runtime'], true) && preg_match('/^[a-z][a-z0-9]*_[a-z0-9_]+$/', $name) === 1) {
+        // B1.1: 'integration' is the technical transport schema whose sanctioned client is the chassis edufy/outbox.
+        if (! in_array($object['owner_service'] ?? null, [null, 'runtime', 'integration'], true) && preg_match('/^[a-z][a-z0-9]*_[a-z0-9_]+$/', $name) === 1) {
             $ownedTables[$name] = true;
         }
     }

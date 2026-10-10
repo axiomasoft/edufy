@@ -1,0 +1,61 @@
+{
+ "id": "B1.1",
+ "title": "Transport schema and owner-local carriers (edufy/outbox, integration schema, owner-local EventBus/EventRegistry/AuditPort in all 14 owner services)",
+ "status": "ready_for_review",
+ "base": "7ce656cfa4b24787ffee8e80f67c6b3cc15a685f",
+ "head": "this commit (reported with the push)",
+ "owner_decisions": {
+  "wave_B_go": "explicit owner GO for wave B (Дмитрий, 2026-10-10)",
+  "stop_after": "B1.1 — B1.2 not started (owner steering 2026-10-10)"
+ },
+ "done": [
+  "packages/outbox (edufy/outbox): OutboxWriter, OutboxRelay, InboxDeduplicator, DeadLetterStore, DomainEventDeliveryJob, RelayOutboxJob, OutboxEventBus, LocalEventRegistry, OwnerAuditLog, OutboxReader, OutboxSettings (config outbox.*), IntegrationClient, OutboxTenantSqlCarrierRule, outbox:relay + outbox:audit-partitions; moved from the Platform module; owner-local carriers domain_event_outbox/domain_event_inbox/audit_log (+partitions) in every owner schema",
+  "technical schema integration (packages/outbox/database/integration/integration.sql): versioned catalog, int_events UNIQUE(producer,event_id), deliveries UNIQUE(event_id,consumer_key), SECURITY DEFINER append/claim/ack/retry for runtime LOGINs only; catalog publish/backfill/tombstone only for platform_maintenance; re-publishing an older catalog creates a new version (retirement)",
+  "tools/bin/db: integration provisioning, transport-catalog/-publish/-backfill/-tombstone, matrix integration group",
+  "kernel EventEnvelopeCodec + Cancellable; relay: idempotent append then CAS mark, local delivery job, ack; afterCommit wake-up + scheduler outbox:relay every minute",
+  "runtime Unavailable{EventBus,EventRegistry,AuditPort} stubs deleted; Platform bindings removed; schema-less admin BFF gets the named fail-closed SchemalessAuditPort only when db.schema is null",
+  "tools/bin/new-service + 14 owner apps require edufy/outbox and register OutboxServiceProvider; 15 composer.lock updated; vendor synced",
+  "static rule TableOwnership (tools/static-arch) with shrink-only baseline of 19 pins; ci-negatives B6 adds a foreign-table probe and a stale-pin probe",
+  "contracts: new ai aicore.task.completed v1; school/academy consumes.events completed; content drops platform.event_outbox_reader consumption (reads its own outbox via OwnEventOutboxReader)",
+  "data-ownership.json: 5 carriers owner runtime per service schema; 6 integration tables + 9 functions; hybrid-progress.json: 2 links removed, 18 api links re-assigned to B4.1 (D-B1.1-2), runtime_stubs[0..2] removed:B1.1",
+  "ledger tests: TenantSqlGuardMetadataTest moved (live); pending:B1.1 = 0",
+  "grok/wave-B-proposals.md: 17 B1.1 proposals + 26 questions for B1.2–D4.1"
+ ],
+ "checks": {
+  "container_sweep": "15/15 binding=0, container-sweep.known.json empty (admin initially binding=1 -> fixed by SchemalessAuditPort)",
+  "service_suites": "15/15 exit 0: 108 suites, passed 69, no-tests 33, skeleton 6 (not counted), failed 0; component suites include ServiceComponentTestCase::test_tenant_sql_guard_denies_raw_and_foreign_school_sql per service",
+  "package_unit": "kernel 19/0, runtime 18/0 (64 assertions), testing 11/0, outbox 6/0",
+  "package_pgsql": "runtime 9/0, testing 1/0, outbox 8/0 (rollback removes outbox+audit, veto refusal, relay append once + local delivery once, crash after/before append, duplicate publication)",
+  "db_clean_install": "43 pass / 0 fail (C10 catalog+publish idempotent, C11 audit partitions maintenance-only, C12 transport-flow 27/0, matrix 970/0, matrix negative for a grant on integration.int_events)",
+  "ci_negatives": "47 pass / 0 fail",
+  "contracts_negatives": "20 pass / 0 fail",
+  "contracts_check": "errors 0 (215 operations, 44 events, unmarked 0)",
+  "workspace": "check OK, manifest --check OK",
+  "ledger": "tools/bin/test ledger: violations 0 (moved 17, obsolete 19, pending 398, replaced_by 21)",
+  "test_runner": "20 pass / 0 fail",
+  "module_independence": "42 pass / 0 fail",
+  "pint": "whole codebase pass",
+  "image_roles_with_db": {
+   "method": "storage/hybrid/B1.1/image-db-roles.sh: service image on the disposable PG16 (edufy_b11img_test, provisioned+migrated+transport catalog v1 44 events/45 subscriptions), DB_USERNAME=<s>_runtime, QUEUE_CONNECTION=database",
+   "school": "http /up 200; publish contingent.enrollment.activated -> RelayOutboxJob in school.jobs; queue:work --once DONE; outbox delivered+appended, integration.int_events from school >= 1, failed_jobs 0; scheduler lists outbox:relay; console outbox:relay exit 0",
+   "ai,commerce,community": "http 200; publish (aicore.session.started / billing.entry.appended / social.post.published, local-only events) -> RelayOutboxJob -> worker DONE -> outbox row delivered (no remote subscribers, so correctly not appended); scheduler outbox:relay listed; console exit 0. First oracle wrongly required an integration append for local-only events; probe now prefers remote-subscribed events",
+   "not_run": "academy, content, files, government, identity, learning, moderation, notifications, platform, public: the shared box disk was at 100% (0 MB available to the user; usage not from Edufy artifacts) — images could not be built/run"
+  }
+ },
+ "not_run": [
+  "image roles with DB for 10 services (disk exhausted on the shared box)",
+  "isolation (PHPStan) per app locally — left to CI",
+  "final local db-clean-install rerun after the SchemalessAuditPort change (CI runs it)"
+ ],
+ "decisions_needed": [
+  "D-B1.1-2: confirm re-assignment of 18 content->platform api links (13 settings_port, 5 retention_days) to B4.1",
+  "AccountRetentionClock / LifecycleSchoolDirectory contract owner (B4.2)",
+  "Q-D-1: one cluster with schemas vs database per service (affects K1/K2/integration/B1.2 atomicity)",
+  "Q-B1.2-2: consumer pump process role",
+  "P-B1.1-4: worker+scheduler for learning/public",
+  "P-B1.1-15: base image pin for tools/bin/image"
+ ],
+ "proposals": "grok/wave-B-proposals.md",
+ "next_iteration": "B1.2 — per-consumer retry/fencing and replay (NOT started; owner stop after B1.1)",
+ "secrets_in_diff": "scanned before push (both tokens + ghp_/github_pat_ regex) = 0"
+}

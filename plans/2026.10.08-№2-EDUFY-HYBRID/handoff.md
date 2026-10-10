@@ -396,6 +396,53 @@ git restore --source=85e63cec -- plans/archive               # one bundle
 After pulling: `git clean -ndX -- plans/archive audits/2026-09-19-execution plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts'`
 (dry run), then `-fdX`.
 
+## Wave B — owner GO (Дмитрий, 2026-10-10)
+
+Explicit owner GO for wave B; historical bundles retired (cleanup commit 7ce656cf, CI run 38033300006 green, 38/38).
+Owner guidance: aim for the ideal target (flexible, properly distributed microservices); execute the plan as written and
+record every global problem/doubt/deviation in **Global questions & improvement proposals** below and in
+[grok/wave-B-proposals.md](grok/wave-B-proposals.md) for the end-of-wave review — no out-of-plan global rework.
+
+## B1.1 — ready_for_review (2026-10-10) — result grok/results/B1.1.json
+
+Done locally (not yet committed): `packages/outbox` (edufy/outbox) with the moved Platform outbox/inbox/relay/dead-letter/
+registry/audit + owner-local carriers in every schema; technical schema `integration` (tools/bin/db provision,
+transport-catalog/-publish/-backfill/-tombstone, matrix group); kernel EventEnvelopeCodec/Cancellable; runtime Unavailable
+stubs removed; new-service + 14 apps require edufy/outbox; TableOwnership rule (baseline 19); contract aicore.task.completed
++ consumes of school/academy; ledger hybrid-progress pending:B1.1 closed. Green so far: db-clean-install 43/0 (C10–C12 new,
+transport-flow 27/0, matrix 970/0), package outbox unit 6/6 + pgsql 8/8, workspace check/manifest, static-arch 9/0,
+deptrac 0, pint, contracts check 0 errors.
+
+Checkpoint 2026-10-10 ~08:40 UTC: container sweep 15/15 binding=0 (admin first FAILED: NamedStateMachine needs AuditPort and
+admin has no schema → runtime binds the named fail-closed `Edufy\Runtime\Audit\SchemalessAuditPort` only when
+db.schema is null; RuntimeTest covers both: owner service without outbox → BindingResolutionException, BFF → fail-closed
+without running the read callback). Package unit kernel 19/runtime 18/testing 11/outbox 6 green, pgsql runtime 9/testing
+1/outbox 8 green. Service suites running (first pass failed only because my disposable cluster still held clean-install
+databases — dropped, rerun). Image roles with DB: storage/hybrid/B1.1/image-db-roles.sh (ignored) prepared.
+Checkpoint 09:25 UTC: suites 15/15 green (108 suites, 0 failed), ci-negatives 47/0, contracts-negatives 20/0, ledger 0
+violations, test-runner 20/0, module-independence 42/0, workspace/manifest/contracts OK. Image roles with DB: school, ai,
+commerce, community green (probe oracle fixed: local-only events are delivered without an integration append); the
+other 10 services not run — shared box disk at 100% (not Edufy artifacts; I only removed my own PHPStan temp caches under
+storage/hybrid/*/isolation). Isolation (PHPStan) left to CI. Owner: STOP after B1.1, B1.2 not started; maximal question list
+in grok/wave-B-proposals.md. Next: commit, push to mirror main, CI green.
+
+## Global questions & improvement proposals (wave B)
+
+Full entries (context, why, options, recommendation): [grok/wave-B-proposals.md](grok/wave-B-proposals.md).
+
+Summary (B1.1): P-B1.1-1 subscriptions declared by the producer (move to consumer, B5.1); -2 Platform tenancy allowlist is
+a cross-service table catalogue; -3 transport settings via config, not Platform SettingsPort; -4 public has no scheduler
+and learning has neither worker nor scheduler (relay backstop missing); -5 no maintenance process role for audit
+partitions; -6 31 registry events without contracts (mark local-only); -7 18 platform api links re-assigned to B4.1
+(D-B1.1-2) + orphan `platform.event_outbox_reader`; -8 `integration` DDL not versioned; -9 catalog owner hard-coded;
+-10 W3 exemption for `integration` is chassis-wide; -11 schema-less BFF and chassis ports (split runtime-core/-data);
+-12 no sanctioned ops view of owner outbox/DLQ; -13 content port misnomer; -14 package pgsql single admin user;
+-15 image build rebuilds base and moves edufy/base:runtime; -16 shared-box disk/CPU make local gates flaky; -17 outbox
+jobs share the business queue. Plus 26 questions for B1.2–D4.1 (retry owner, consumer pump role, cross-database
+atomicity, aggregate revision, Identity token model, K1/K2 vs database-per-service, settings snapshot distribution,
+typed tenancy key, maintenance role, C-iteration sizes, realtime, private packages in CI, load/partitioning, base pin,
+rollback with catalog versions).
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.

@@ -43,7 +43,8 @@
     ],
     "events": [
       "aicore.credit.bijection_repair",
-      "aicore.crisis.detected"
+      "aicore.crisis.detected",
+      "aicore.task.completed"
     ]
   },
   "consumes": {

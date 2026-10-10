@@ -740,8 +740,6 @@ deptrac:
       - Notifications\Infrastructure\Casts\CategoryCast
     Notifications\Domain\Models\NotificationPreference:
       - Notifications\Infrastructure\Casts\CategoryCast
-    Platform\Application\Events\PublishDomainEvent:
-      - Platform\Infrastructure\Outbox\OutboxWriter
     Platform\Application\Lifecycle\ResolveEffectiveRetention:
       - Platform\Infrastructure\Settings\SettingsCatalog
     Platform\Application\Lifecycle\RunRetentionPurge:

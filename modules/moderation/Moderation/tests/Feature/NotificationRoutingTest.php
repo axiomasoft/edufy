@@ -9,6 +9,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Outbox\InboxDeduplicator;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +26,6 @@ use Notifications\Domain\Models\NotificationPreference;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 

@@ -28,6 +28,7 @@
                 "reference": "config",
                 "versions": {
                     "edufy/kernel": "dev-main",
+                    "edufy/outbox": "dev-main",
                     "edufy/runtime": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"

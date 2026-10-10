@@ -91,6 +91,7 @@ use ContentStudio\Infrastructure\Knowledge\SessionKnowledgeAdapter;
 use ContentStudio\Infrastructure\Knowledge\TopicResolutionAdapter;
 use ContentStudio\Infrastructure\Lifecycle\ContentAttributionSubjectResolver;
 use ContentStudio\Infrastructure\Moderation\KbPrescreenAdapter;
+use ContentStudio\Infrastructure\Outbox\OwnEventOutboxReader;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use ContentStudio\Infrastructure\Providers\ContentProviderBootstrap;
 use ContentStudio\Infrastructure\Providers\ProviderRegistry;
@@ -105,7 +106,6 @@ use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
 use ContentStudio\Infrastructure\Unavailable\ModerationHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use ContentStudio\Infrastructure\Unavailable\PlatformEventOutboxReader;
 use ContentStudio\Infrastructure\Unavailable\PlatformRetentionDays;
 use ContentStudio\Infrastructure\Unavailable\PlatformScopeLevelRegistry;
 use ContentStudio\Infrastructure\Unavailable\PlatformSettingsCatalogSync;
@@ -297,7 +297,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
         $this->app->bind(HeldPrescreenQueue::class, ModerationHeldPrescreenQueue::class);
         $this->app->bind(ClassDirectory::class, SchoolClassDirectory::class);
-        $this->app->bind(EventOutboxReader::class, PlatformEventOutboxReader::class);
+        $this->app->bind(EventOutboxReader::class, OwnEventOutboxReader::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 }

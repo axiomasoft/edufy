@@ -2,23 +2,14 @@
 
 namespace Platform;
 
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
-use Edufy\Kernel\Support\ModulePath;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
-use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
-use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use JsonException;
-use Platform\Application\Events\EventRegistryReader;
-use Platform\Application\Events\PublishDomainEvent;
 use Platform\Application\Lifecycle\ResolveEffectiveRetention;
 use Platform\Application\Registry\ModuleRegistryReader;
 use Platform\Application\Settings\SettingsResolver;
@@ -36,7 +27,6 @@ use Platform\Contracts\SettingsPort;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Audit\AuditReadRepository;
-use Platform\Infrastructure\Audit\AuditRepository;
 use Platform\Infrastructure\Erasure\ErasureReviewReader;
 use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\AuditLogRetentionPolicy;
@@ -49,10 +39,8 @@ use Platform\Infrastructure\Tenancy\PlatformTenantSqlExemption;
 use Platform\Infrastructure\Unavailable\UnavailableAccountRetentionClock;
 use Platform\Infrastructure\Unavailable\UnavailableLifecycleSchoolDirectory;
 use Platform\Presentation\Console\MakeModuleCommand;
-use Platform\Presentation\Console\RelaySweepCommand;
 use Platform\Presentation\Console\RetentionPurgeCommand;
 use Platform\Presentation\Console\RunErasureCommand;
-use RuntimeException;
 
 final class PlatformServiceProvider extends ServiceProvider
 {
@@ -66,33 +54,12 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->bindIf(LifecycleSchoolDirectory::class, UnavailableLifecycleSchoolDirectory::class);
         $this->app->scoped(abstract: SettingsPort::class, concrete: SettingsResolver::class);
         $this->app->singleton(abstract: ScopeLevelRegistry::class, concrete: EloquentScopeLevelRegistry::class);
-        $this->app->scoped(abstract: AuditPort::class, concrete: AuditRepository::class);
         $this->app->scoped(abstract: AuditReadFeed::class, concrete: AuditReadRepository::class);
         $this->app->scoped(abstract: ErasureReviewSource::class, concrete: ErasureReviewReader::class);
         $this->app->singleton(SettingsScopeRegistry::class);
         $this->app->singleton(ModuleCatalog::class, fn (): ModuleRegistryReader => ModuleRegistryReader::fromProjectMap());
-        $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);
-        $this->app->singleton(EventRegistry::class, function (Application $app): EventRegistryReader {
-            $modules = array_values(array_filter(ModuleRegistryReader::fromProjectMap()->modules(),
-                static fn (array $module): bool => ServiceCatalog::ownsModule($module['name'])));
-            $documents = [];
-            foreach ($modules as $module) {
-                $path = ModulePath::resolve(base_path(), $module['name'].'/resources/events-registry.json');
-                if (is_file($path)) {
-                    $contents = file_get_contents($path);
-                    if ($contents === false) {
-                        throw new RuntimeException("Cannot read event registry {$path}.");
-                    }
-                    $document = json_decode($contents, true, flags: JSON_THROW_ON_ERROR);
-                    if (! is_array($document)) {
-                        throw new JsonException("Event registry {$path} must contain a JSON object.");
-                    }
-                    $documents[$module['name']] = $document;
-                }
-            }
-
-            return new EventRegistryReader(container: $app, documents: $documents, modules: $modules);
-        });
+        // B1.1: EventBus / EventRegistry / AuditPort are owner-local chassis (edufy/outbox, OutboxServiceProvider) in every
+        // service with a schema; Platform keeps only the catalog/transport maintenance role (tools/bin/db transport-*).
     }
 
     public function boot(): void
@@ -100,8 +67,6 @@ final class PlatformServiceProvider extends ServiceProvider
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new PlatformTenantSqlExemption);
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new PlatformTenantSqlCarrierRule);
-        $owners = $this->app->make(TenantSqlWriteOwnerRegistry::class);
-        $owners->register(AuditRepository::class, 'write');
 
         // The generic SQL guards and their metadata cache are chassis (edufy/runtime, review A F1 / R1); retention
         // commands of this owner start on a fresh school-column metadata cache.
@@ -115,7 +80,7 @@ final class PlatformServiceProvider extends ServiceProvider
         // ADR-006: one application per service; every role of the image registers the service's own surface.
         // Routes/migrations/schedules are inert outside their role; commands only exist in the console.
         if ($this->app->runningInConsole()) {
-            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class, RelaySweepCommand::class]);
+            $this->commands([RetentionPurgeCommand::class, RunErasureCommand::class, MakeModuleCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('erasure:run')->everyFiveMinutes()->withoutOverlapping();

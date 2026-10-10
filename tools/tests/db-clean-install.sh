@@ -7,7 +7,8 @@
 # Checks: C1 provision + migrate of every service (reverse order), C2 tools/bin/db verify (V1-V6), C3 school-local FKs,
 # C4 re-migrating one service leaves every other schema byte-identical, C5 migrator isolation, C6 verify negatives,
 # C7 privilege matrix under the real LOGINs (+ negatives: a broad grant / a membership make it fail),
-# C8 maintenance DDL only with the maintenance credential, C9 worker connection hygiene under the runtime LOGIN.
+# C8 maintenance DDL only with the maintenance credential, C9 worker connection hygiene under the runtime LOGIN,
+# C10 (B1.1) transport catalog compiled + published idempotently, C12 transport flow under the real LOGINs, C11 (B1.1) owner-local audit partitions are maintenance DDL.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"
@@ -52,11 +53,25 @@ as_runtime ai php apps/ai/artisan ai:ensure-partitions > "$out/maintenance-as-ru
 [ $rc -ne 0 ] && grep -qiE 'permission denied|must be owner' "$out/maintenance-as-runtime.log"; ok $? "C8 ai:ensure-partitions as ai_runtime is denied by PostgreSQL"
 php tools/bin/db maintenance ai ai:ensure-partitions > "$out/maintenance-ai.log" 2>&1; ok $? "C8 ai:ensure-partitions via db maintenance (ai_maintenance)"
 
+# C10 (B1.1): the transport catalog (contracts/<owner>/events × service.json consumes.events × producer registries) is
+# published by platform_maintenance before the matrix (its integration group checks the published recipients); a second
+# publication of the same catalog is idempotent (same version).
+php tools/bin/db transport-catalog --out="$out/transport-catalog.json" > "$out/transport-catalog.log" 2>&1; ok $? "C10 transport catalog compiles (0 errors)"
+php tools/bin/db transport-publish > "$out/transport-publish.log" 2>&1; ok $? "C10 transport catalog published as platform_maintenance"
+php tools/bin/db transport-publish > "$out/transport-republish.log" 2>&1 && [ "$(grep -o 'version [0-9]*' "$out/transport-publish.log")" = "$(grep -o 'version [0-9]*' "$out/transport-republish.log")" ]; ok $? "C10 re-publishing the same catalog keeps the version"
+# C12 (B1.1): transport semantics under the real LOGINs (idempotent append, refusals, lease fencing, new/retired subscriber)
+php tools/tests/transport-flow.php > "$out/transport-flow.log" 2>&1; rc=$?; tail -1 "$out/transport-flow.log"; ok $rc "C12 transport flow (append/claim/ack/retry/backfill/tombstone) under the real LOGINs"
+# C11 (B1.1): monthly audit_log partitions of an owner-local carrier are DDL — refused to the runtime LOGIN, created by maintenance
+as_runtime school php apps/school/artisan outbox:audit-partitions --months=4 > "$out/audit-partitions-as-runtime.log" 2>&1; rc=$?
+[ $rc -ne 0 ] && grep -qiE 'permission denied|must be owner' "$out/audit-partitions-as-runtime.log"; ok $? "C11 outbox:audit-partitions as school_runtime is denied by PostgreSQL"
+php tools/bin/db maintenance school outbox:audit-partitions --months=4 > "$out/audit-partitions-school.log" 2>&1; ok $? "C11 outbox:audit-partitions via db maintenance (school_maintenance)"
+
 php tools/bin/db matrix --out="$out/matrix.json" > "$out/matrix.log" 2>&1; rc=$?; tail -1 "$out/matrix.log"; ok $rc "C7 privilege matrix under the real LOGINs"
 matrix_neg() { psql_admin "$1"; php tools/bin/db matrix --out="$out/matrix-neg-$2.json" > /dev/null 2>&1; local rc=$?
   php -r '$m=json_decode(file_get_contents($argv[1]),true); foreach ($m["misses"] as $x) if ($x["group"]===$argv[2]) exit(0); exit(1);' "$out/matrix-neg-$2.json" "$2"; local hit=$?; psql_admin "$3"; [ $rc -ne 0 ] && [ $hit = 0 ]; }
 matrix_neg 'GRANT USAGE ON SCHEMA identity TO school_runtime; GRANT SELECT ON identity.users TO school_runtime' foreign 'REVOKE SELECT ON identity.users FROM school_runtime; REVOKE USAGE ON SCHEMA identity FROM school_runtime'; ok $? "C7 matrix fails on a broad foreign grant"
 matrix_neg 'GRANT school_owner TO school_runtime' membership 'REVOKE school_owner FROM school_runtime'; ok $? "C7 matrix fails on a runtime role membership"
+matrix_neg 'GRANT SELECT ON integration.int_events TO school_runtime' foreign 'REVOKE SELECT ON integration.int_events FROM school_runtime'; ok $? "C7 matrix fails on a table grant in the technical schema integration (B1.1)"
 matrix_neg 'GRANT USAGE ON SCHEMA school TO PUBLIC' public 'REVOKE USAGE ON SCHEMA school FROM PUBLIC'; ok $? "C7 matrix fails on a PUBLIC grant"
 
 as_runtime school php tools/tests/db-connection-hygiene.php school > "$out/hygiene.log" 2>&1; rc=$?; grep -c '^PASS' "$out/hygiene.log" | sed 's/^/  hygiene assertions passed: /'; ok $rc "C9 worker connection hygiene under school_runtime"

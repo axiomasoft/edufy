@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Outbox\InboxDeduplicator;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Infrastructure\Outbox\InboxDeduplicator;
 
 require dirname(__DIR__, 6).'/tests/bootstrap.php';
 $app = require dirname(__DIR__, 6).'/bootstrap/app.php';

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime\Tests;
 
-use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
@@ -18,6 +16,7 @@ use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
+use Edufy\Runtime\Audit\SchemalessAuditPort;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -28,6 +27,7 @@ use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Runtime\UnavailableAction;
 use Edufy\Runtime\UnavailableCommand;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Connection;
@@ -44,7 +44,6 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use LogicException;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -214,56 +213,19 @@ final class RuntimeTest extends TestCase
         new ServiceIdentity('Bad-Id');
     }
 
-    /** @return iterable<string, array{0: class-string, 1: string, 2: list<mixed>, 3: string}> */
-    public static function kernelPorts(): iterable
-    {
-        yield 'event bus publish' => [EventBus::class, 'publish', [], 'runtime.events.publish'];
-        yield 'event registry all' => [EventRegistry::class, 'all', [], 'runtime.events.register'];
-        yield 'event registry definition' => [EventRegistry::class, 'definition', ['x', 1], 'runtime.events.register'];
-        yield 'event registry subscriber' => [EventRegistry::class, 'subscriber', ['k'], 'runtime.events.register'];
-        yield 'audit write' => [AuditPort::class, 'write', [], 'runtime.audit.record'];
-        yield 'audit sensitive read' => [AuditPort::class, 'sensitiveRead', [], 'runtime.audit.record'];
-        yield 'audit find' => [AuditPort::class, 'find', [], 'runtime.audit.record'];
-    }
-
     /**
-     * Review F2: a use case that injects a kernel port gets a named fail-closed adapter, never a raw
-     * BindingResolutionException; the adapter throws before it reads the callback / touches SQL.
-     *
-     * @param  class-string  $port
-     * @param  list<mixed>  $args
+     * B1.1 (closes review-A T3b): the interim fail-closed Unavailable{EventBus,EventRegistry,AuditPort} defaults are
+     * gone. The owner-local implementations come from edufy/outbox (OutboxServiceProvider) in every service with a
+     * schema; the runtime chassis itself binds none of the three, so a service without the outbox provider gets no
+     * silent adapter (the container sweep of an owner app catches a missing provider).
      */
-    #[DataProvider('kernelPorts')]
-    public function test_kernel_ports_default_to_fail_closed_adapters(string $port, string $method, array $args, string $operation): void
+    public function test_runtime_does_not_bind_owner_local_event_and_audit_ports(): void
     {
-        $app = $this->app();
-        $args = match ($port.'::'.$method) {
-            EventBus::class.'::publish' => [$this->createStub(DomainEvent::class)],
-            EventRegistry::class.'::validate' => [$this->createStub(DomainEvent::class)],
-            AuditPort::class.'::write' => [new AuditRecord(action: 'x')],
-            AuditPort::class.'::sensitiveRead' => [new AuditRecord(action: 'x'), static fn (): never => throw new RuntimeException('read must not run')],
-            AuditPort::class.'::find' => [new AuditKey(1, new \DateTimeImmutable)],
-            default => $args,
-        };
-        try {
-            $app->make($port)->{$method}(...$args);
-            self::fail('expected CapabilityUnavailable');
-        } catch (CapabilityUnavailable $e) {
-            self::assertSame($operation, $e->operation);
-            self::assertSame('pending:B1.1', $e->reason);
+        foreach ([$this->app(), $this->app('school')] as $app) {
+            foreach ([EventBus::class, EventRegistry::class, AuditPort::class] as $port) {
+                self::assertFalse($app->bound($port), $port);
+            }
         }
-    }
-
-    public function test_a_service_binding_wins_over_the_fail_closed_default(): void
-    {
-        $own = new class implements EventBus
-        {
-            public function publish(DomainEvent $event): void {}
-        };
-        $app = Service::configure(basePath: $this->base, id: 'demo')->create();
-        $app->singleton(EventBus::class, static fn () => $own);
-        $app->make(HttpKernel::class)->bootstrap();
-        self::assertSame($own, $app->make(EventBus::class));
     }
 
     public function test_schema_service_binds_the_named_state_machine_and_the_generic_sql_guards(): void
@@ -271,6 +233,14 @@ final class RuntimeTest extends TestCase
         // Review A F1/F2, owner decisions R1/R2: chassis in every service with a schema.
         $app = $this->app('school');
 
+        // B1.1: the runtime provides no AuditPort for an owner service (no fallback); the owner's edufy/outbox binds it.
+        try {
+            $app->make(StateMachinePort::class);
+            self::fail('an owner service without its owner-local AuditPort must not build the state machine');
+        } catch (BindingResolutionException $e) {
+            self::assertStringContainsString(AuditPort::class, $e->getMessage());
+        }
+        $app->instance(AuditPort::class, $this->createStub(AuditPort::class));
         self::assertInstanceOf(NamedStateMachine::class, $app->make(StateMachinePort::class));
         self::assertTrue($app->make(TenantSqlWriteOwnerRegistry::class)->allowsFrame(NamedStateMachine::class, 'writeStatus'));
         self::assertTrue($app->make(TenantSqlWriteOwnerRegistry::class)->allowsFrame(NamedStateMachine::class, 'writeState'));
@@ -284,6 +254,19 @@ final class RuntimeTest extends TestCase
 
         self::assertInstanceOf(NamedStateMachine::class, $app->make(StateMachinePort::class));
         self::assertFalse($app['events']->hasListeners(ConnectionEstablished::class));
+        // B1.1: no audit carrier without a schema; the named adapter fails closed and never runs the read callback.
+        self::assertInstanceOf(SchemalessAuditPort::class, $app->make(AuditPort::class));
+        self::assertFalse($app->bound(EventBus::class));
+        $read = false;
+        try {
+            $app->make(AuditPort::class)->sensitiveRead(new AuditRecord(action: 'admin.probe', accessKind: 'read'), function () use (&$read): void {
+                $read = true;
+            });
+            self::fail('SchemalessAuditPort must fail closed');
+        } catch (CapabilityUnavailable $e) {
+            self::assertSame('schemaless_service', $e->reason);
+        }
+        self::assertFalse($read);
     }
 
     public function test_generic_tenant_guard_reads_owner_policies_on_the_service_connection(): void

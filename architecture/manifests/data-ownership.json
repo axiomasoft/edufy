@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "authority": "A1 static ownership target, reconciled with the A3.1 clean-install catalog (tools/bin/db catalog/verify on disposable PostgreSQL 16)",
-  "catalog_source": "plans/2026.10.08-№2-EDUFY-HYBRID/service-catalog.json",
+  "catalog_source": "plans/2026.10.08-\u21162-EDUFY-HYBRID/service-catalog.json",
   "discovery": {
     "module_migrations": 207,
     "root_migrations": 2,
@@ -10597,13 +10597,14 @@
       "id": "partition_family:audit_log_y{YEAR}_m{MONTH}",
       "name": "audit_log_y{YEAR}_m{MONTH}",
       "kind": "partition_family",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
       "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
@@ -10619,20 +10620,16 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "reviewed constructor and authoritative parent table; manual family, not finite table count",
-      "owning_slice": "A3",
+      "ownership_basis": "B1.1: owner-local technical carrier (contracts.md E1/R2) in every service schema, created by edufy/outbox migrations; models listed are Platform-local readers of the platform instance only",
+      "owning_slice": "B1.1",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:audit_log",
       "name_pattern": "^audit_log_y[0-9]{4}_m[0-9]{2}$",
-      "availability": "source-declared object; existence/applied migration state not queried",
-      "installed_partitions": [
-        "audit_log_y2026_m10",
-        "audit_log_y2026_m11"
-      ]
+      "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
       "id": "partition_family:notifications_y{YEAR}_m{MONTH}",
@@ -10678,13 +10675,14 @@
       "id": "sequence:audit_log_id_seq",
       "name": "audit_log_id_seq",
       "kind": "sequence",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
       "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
@@ -10700,13 +10698,13 @@
       ],
       "altering_migrations": [],
       "models": [],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
+      "ownership_basis": "B1.1: owner-local technical carrier (contracts.md E1/R2) in every service schema, created by edufy/outbox migrations; models listed are Platform-local readers of the platform instance only",
+      "owning_slice": "B1.1",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "parent_object": "table:audit_log",
       "derivation": "PostgreSQL identity column implicit sequence; A3 verifies catalog name",
       "availability": "source-declared object; existence/applied migration state not queried"
@@ -11794,13 +11792,14 @@
       "id": "table:audit_log",
       "name": "audit_log",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
       "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "Modules/Platform/database/migrations/2026_09_12_010030_create_audit_log_table.php",
@@ -11828,13 +11827,13 @@
           "sha256": "0cd26493f869b740265da931665b98088c876429b124e20100ac5e3f7978b9d9"
         }
       ],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
+      "ownership_basis": "B1.1: owner-local technical carrier (contracts.md E1/R2) in every service schema, created by edufy/outbox migrations; models listed are Platform-local readers of the platform instance only",
+      "owning_slice": "B1.1",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -11842,10 +11841,10 @@
           "schema": "school",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "school_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11853,10 +11852,10 @@
           "schema": "government",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11864,10 +11863,10 @@
           "schema": "academy",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11875,10 +11874,10 @@
           "schema": "learning",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "learning_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11886,10 +11885,10 @@
           "schema": "content",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "content_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11897,10 +11896,10 @@
           "schema": "community",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "community_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11908,10 +11907,10 @@
           "schema": "moderation",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "moderation_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11919,10 +11918,10 @@
           "schema": "commerce",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "commerce_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11930,10 +11929,10 @@
           "schema": "ai",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "ai_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11941,10 +11940,10 @@
           "schema": "identity",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "identity_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11952,10 +11951,10 @@
           "schema": "files",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "files_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11963,10 +11962,10 @@
           "schema": "notifications",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "notifications_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11974,10 +11973,10 @@
           "schema": "public_portal",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "public_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -11985,10 +11984,10 @@
           "schema": "platform",
           "object": "audit_log",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "platform_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         }
       ],
@@ -13703,13 +13702,14 @@
       "id": "table:domain_event_inbox",
       "name": "domain_event_inbox",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
       "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "Modules/Platform/database/migrations/2026_09_13_010050_create_domain_event_inbox_table.php",
@@ -13732,13 +13732,13 @@
           "sha256": "c477d69003bfdd92b3d1f5a39fa92c249735ce321c7b5dd84e5437deaa5441de"
         }
       ],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
+      "ownership_basis": "B1.1: owner-local technical carrier (contracts.md E1/R2) in every service schema, created by edufy/outbox migrations; models listed are Platform-local readers of the platform instance only",
+      "owning_slice": "B1.1",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -13746,10 +13746,10 @@
           "schema": "school",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "school_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13757,10 +13757,10 @@
           "schema": "government",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13768,10 +13768,10 @@
           "schema": "academy",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13779,10 +13779,10 @@
           "schema": "learning",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "learning_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13790,10 +13790,10 @@
           "schema": "content",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "content_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13801,10 +13801,10 @@
           "schema": "community",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "community_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13812,10 +13812,10 @@
           "schema": "moderation",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "moderation_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13823,10 +13823,10 @@
           "schema": "commerce",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "commerce_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13834,10 +13834,10 @@
           "schema": "ai",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "ai_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13845,10 +13845,10 @@
           "schema": "identity",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "identity_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13856,10 +13856,10 @@
           "schema": "files",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "files_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13867,10 +13867,10 @@
           "schema": "notifications",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "notifications_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13878,10 +13878,10 @@
           "schema": "public_portal",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "public_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13889,10 +13889,10 @@
           "schema": "platform",
           "object": "domain_event_inbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "platform_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         }
       ],
@@ -13902,13 +13902,14 @@
       "id": "table:domain_event_outbox",
       "name": "domain_event_outbox",
       "kind": "table",
-      "owner_module": "Platform",
-      "owner_service": "platform",
-      "schema": "platform",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
       "current_schema": "A3.1 disposable clean install (tools/bin/db catalog), PostgreSQL 16",
       "creator": {
-        "migration_owner": "Platform",
-        "target_role": "platform_migrator"
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations",
+        "target_role": "<service>_migrator"
       },
       "source": {
         "path": "Modules/Platform/database/migrations/2026_09_13_010040_create_domain_event_outbox_table.php",
@@ -13940,13 +13941,13 @@
           "sha256": "9db9b57ecf2c2b25eb6f3f267ab178a9e18297a0da6023c6550159ce9525fd4d"
         }
       ],
-      "ownership_basis": "creating migration module; model corroboration, never prefix",
-      "owning_slice": "A3",
+      "ownership_basis": "B1.1: owner-local technical carrier (contracts.md E1/R2) in every service schema, created by edufy/outbox migrations; models listed are Platform-local readers of the platform instance only",
+      "owning_slice": "B1.1",
       "verification": [
         "owner fresh-install",
         "real LOGIN CRUD/foreign denial"
       ],
-      "status": "installed_A3.1",
+      "status": "installed_per_service_schema",
       "technical_carrier": true,
       "target_instances": [
         {
@@ -13954,10 +13955,10 @@
           "schema": "school",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "school_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13965,10 +13966,10 @@
           "schema": "government",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "government_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13976,10 +13977,10 @@
           "schema": "academy",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "academy_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13987,10 +13988,10 @@
           "schema": "learning",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "learning_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -13998,10 +13999,10 @@
           "schema": "content",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "content_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14009,10 +14010,10 @@
           "schema": "community",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "community_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14020,10 +14021,10 @@
           "schema": "moderation",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "moderation_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14031,10 +14032,10 @@
           "schema": "commerce",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "commerce_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14042,10 +14043,10 @@
           "schema": "ai",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "ai_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14053,10 +14054,10 @@
           "schema": "identity",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "identity_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14064,10 +14065,10 @@
           "schema": "files",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "files_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14075,10 +14076,10 @@
           "schema": "notifications",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "notifications_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14086,10 +14087,10 @@
           "schema": "public_portal",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "public_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         },
         {
@@ -14097,10 +14098,10 @@
           "schema": "platform",
           "object": "domain_event_outbox",
           "ownership_kind": "service_owned_technical_carrier",
-          "code_owner": "kernel",
-          "migration_owner": "service composition technical migrations",
+          "code_owner": "packages/outbox",
+          "migration_owner": "edufy/outbox (packages/outbox/database/migrations)",
           "creator_role": "platform_migrator",
-          "state": "planned_A3",
+          "state": "installed_B1.1",
           "basis": "R2/E1 per-service carrier; no business module chosen by catalog order"
         }
       ],
@@ -25170,6 +25171,336 @@
       "verification": [
         "tools/bin/db verify V1/V5"
       ]
+    },
+    {
+      "id": "table:integration.int_service_roles",
+      "name": "int_service_roles",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport: runtime LOGIN -> service map written by provisioning",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "table:integration.int_catalog_versions",
+      "name": "int_catalog_versions",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport: immutable transport catalog versions",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "table:integration.int_catalog_events",
+      "name": "int_catalog_events",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport: catalog: events per version (contracts/<owner>/events)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "table:integration.int_catalog_subscriptions",
+      "name": "int_catalog_subscriptions",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport: catalog: consumer subscriptions per version (service.json consumes.events)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "table:integration.int_events",
+      "name": "int_events",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport: published E1 envelopes, unique (producer, event_id), pinned catalog version",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "table:integration.int_deliveries",
+      "name": "int_deliveries",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport: per-consumer deliveries, unique (event_id, consumer_key)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_caller_service",
+      "name": "int_caller_service",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_require_catalog_owner",
+      "name": "int_require_catalog_owner",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_publish_catalog",
+      "name": "int_publish_catalog",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_append",
+      "name": "int_append",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_claim",
+      "name": "int_claim",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_ack",
+      "name": "int_ack",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_retry",
+      "name": "int_retry",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_backfill",
+      "name": "int_backfill",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
+    },
+    {
+      "id": "function:integration.int_tombstone",
+      "name": "int_tombstone",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "current_schema": "B1.1 disposable clean install (tools/bin/db provision), PostgreSQL 16",
+      "creator": {
+        "provisioning": "tools/bin/db provision",
+        "path": "packages/outbox/database/integration/integration.sql",
+        "target_role": "integration_owner"
+      },
+      "ownership_basis": "B1.1 transport API (SECURITY DEFINER, search_path pinned)",
+      "owning_slice": "B1.1",
+      "verification": [
+        "tools/bin/db verify V1/V2/V5/V6",
+        "tools/bin/db matrix group integration"
+      ],
+      "status": "installed_B1.1",
+      "availability": "technical transport schema; reachable only through the int_* SECURITY DEFINER functions"
     }
   ],
   "migrations": [
@@ -31163,5 +31494,32 @@
   "a4_2": {
     "iteration": "A4.2",
     "note": "A4.1-3: same-service FK migrations moved to the module owning the referenced table (SchoolOrg -> Contingent 020140 FK-only + SchoolOrg 020139 column; SchoolOrg -> Journal 040109). Object owners unchanged; paths keep the A1 Modules/<Module>/ notation."
+  },
+  "b1_1": {
+    "note": "B1.1 (2026-10-10): domain_event_outbox/domain_event_inbox/audit_log (+ audit_log partitions/identity sequence) are owner-local framework carriers (owner_service runtime) created in every service schema by edufy/outbox; the technical schema integration (owner_service integration) holds the transport catalog and deliveries.",
+    "carriers": [
+      "audit_log",
+      "audit_log_id_seq",
+      "audit_log_y{YEAR}_m{MONTH}",
+      "domain_event_inbox",
+      "domain_event_outbox"
+    ],
+    "integration_objects": [
+      "int_service_roles",
+      "int_catalog_versions",
+      "int_catalog_events",
+      "int_catalog_subscriptions",
+      "int_events",
+      "int_deliveries",
+      "int_caller_service",
+      "int_require_catalog_owner",
+      "int_publish_catalog",
+      "int_append",
+      "int_claim",
+      "int_ack",
+      "int_retry",
+      "int_backfill",
+      "int_tombstone"
+    ]
   }
 }

@@ -172,6 +172,8 @@
       "platform.settings_port.resolve_many",
       "public.enrollment_funnel_reader.pending_request_count"
     ],
-    "events": []
+    "events": [
+      "aicore.task.completed"
+    ]
   }
 }

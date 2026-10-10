@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/events/aicore.task.completed/v1.schema.json",
+  "title": "aicore.task.completed",
+  "$comment": "E1 event; payload from AiCore events-registry; contract added in B1.1 (transport catalog: consumer school/analytics.digest_project).",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "aicore.task.completed"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "ai"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "agent_code",
+        "credits_cost"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "agent_code": {
+          "enum": [
+            "homework_check",
+            "lesson_summary",
+            "report_dictation",
+            "recommendations",
+            "moderation",
+            "crisis",
+            "tutor",
+            "tutor_realtime_media",
+            "school_copilot",
+            "content_script_writer",
+            "content_video_gen",
+            "content_tts_gen",
+            "content_consistency_check",
+            "content_assembly"
+          ]
+        },
+        "credits_cost": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e0b1",
+      "name": "aicore.task.completed",
+      "version": 1,
+      "producer": "ai",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "ai",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "event.delivery"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "task_id": "01920000-0000-7000-8000-000000000001",
+        "agent_code": "homework_check",
+        "credits_cost": 1
+      }
+    }
+  ]
+}

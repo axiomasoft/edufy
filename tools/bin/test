@@ -48,7 +48,7 @@ require __DIR__.'/lib/workspace.php';
 
 const SUITES = ['module' => ['unit', 'application', 'integration'], 'service' => ['boot', 'component'], 'package' => ['pgsql']];
 /** Chassis package suites that need the run-owned database: package => suite => phpunit configuration. */
-const PACKAGE_SUITES = ['runtime' => ['pgsql' => 'phpunit.pgsql.xml'], 'testing' => ['pgsql' => 'phpunit.pgsql.xml']];
+const PACKAGE_SUITES = ['runtime' => ['pgsql' => 'phpunit.pgsql.xml'], 'testing' => ['pgsql' => 'phpunit.pgsql.xml'], 'outbox' => ['pgsql' => 'phpunit.pgsql.xml']];
 const RUN_ID = '/^[a-z][a-z0-9_]{0,31}$/D';
 const LEDGER = 'architecture/ledger/test-migration.json';
 /** External drivers that module tests must never reach (the same values the legacy harness pinned). */
@@ -70,7 +70,7 @@ function usage(): never
 {
     fwrite(STDERR, "Usage: tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]\n"
         ."       tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]\n"
-        ."       tools/bin/test package runtime|testing --suite pgsql [--keep] [--out=<file>]\n"
+        ."       tools/bin/test package runtime|testing|outbox --suite pgsql [--keep] [--out=<file>]\n"
         ."       tools/bin/test ledger [--out=<file>]\n");
     exit(64);
 }

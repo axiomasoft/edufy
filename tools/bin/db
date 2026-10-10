@@ -17,7 +17,11 @@ declare(strict_types=1);
  *                    role; USAGE on its schema, SELECT/INSERT/UPDATE/DELETE on its tables (not `migrations`),
  *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
  *                    <s>_owner plus `db grants` for objects that already exist
- *   integration_owner NOLOGIN; owns the technical schema `integration` (empty until B1.1; no grants)
+ *   integration_owner NOLOGIN; owns the technical schema `integration` and every object in it (B1.1 transport,
+ *                    packages/outbox/database/integration/integration.sql). No table privilege for anyone; each
+ *                    <s>_runtime gets USAGE + EXECUTE on int_append/int_claim/int_ack/int_retry only, platform_owner
+ *                    (the platform_maintenance session) EXECUTE on int_publish_catalog/int_backfill/int_tombstone,
+ *                    which accept only the platform_maintenance session user
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
  * service functions, no USAGE on service types (default privileges of every owner revoke them).
  *
@@ -37,6 +41,13 @@ declare(strict_types=1);
  *   db roles                     planned roles and connection caps (no DB access)
  *   db digest <schema>...        admin: digest of each schema's catalog (used to prove migrate isolation)
  *   db reset <service>           admin, disposable targets only: DROP SCHEMA <schema> CASCADE and provision again
+ *   db transport-catalog [--out=<file>]
+ *                                B1.1: compile the transport catalog (no DB): events = contracts/<owner>/events/<name>/v<N>,
+ *                                subscriptions = apps/<s>/service.json consumes.events × the producer registry's subscriber
+ *                                keys of a module of <s>; every remote subscriber must be declared both ways (exit 1 otherwise)
+ *   db transport-publish         as platform_maintenance: publish the compiled catalog (new immutable version when changed)
+ *   db transport-backfill <consumer_key> <since>   as platform_maintenance: explicit backfill of a new subscriber
+ *   db transport-tombstone <consumer_key>          as platform_maintenance: tombstone undelivered rows of a retired consumer
  *
  * Env: EDUFY_DB_HOST, EDUFY_DB_PORT (5432), EDUFY_DB_DATABASE, EDUFY_DB_ADMIN_USER, EDUFY_DB_ADMIN_PASSWORD,
  *      EDUFY_DB_PASSWORD_<ROLE> per LOGIN role (e.g. EDUFY_DB_PASSWORD_SCHOOL_RUNTIME). Secrets only from the
@@ -235,7 +246,8 @@ function provision(): void
         $db->exec('ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC');
         $db->exec('ALTER DEFAULT PRIVILEGES FOR ROLE '.ident($owner).' REVOKE USAGE ON TYPES FROM PUBLIC');
         if (in_array($schema, TECHNICAL_SCHEMAS, true)) {
-            echo "db: technical schema {$schema} (owner {$owner}, no grants)\n";
+            $functions = integration($db);
+            echo "db: technical schema {$schema} (owner {$owner}; {$functions} transport functions, no table grants)\n";
 
             continue;
         }
@@ -262,6 +274,121 @@ function provision(): void
     }
     printf("db: roles %d (login %d), connection caps %d of budget %d (max_connections %d)\n", count($plan['roles']),
         count(array_filter($plan['roles'], static fn (array $r): bool => $r['login'])), $plan['sum'], $plan['budget'], $plan['max']);
+}
+
+/** Runtime-callable transport functions and the catalog-maintenance ones (signatures as installed). */
+const INTEGRATION_RUNTIME_FUNCTIONS = ['int_append(uuid, text, integer, uuid, jsonb)', 'int_claim(text, integer, integer)', 'int_ack(bigint, uuid)', 'int_retry(bigint, uuid, integer, text)'];
+const INTEGRATION_CATALOG_FUNCTIONS = ['int_publish_catalog(jsonb)', 'int_backfill(text, timestamp with time zone)', 'int_tombstone(text)'];
+
+/**
+ * B1.1: installs the transport schema as integration_owner (idempotent), maps every <s>_runtime to its service and
+ * grants exactly the narrow API: USAGE on the schema, EXECUTE on the runtime functions; catalog functions to
+ * platform_owner (session role of platform_maintenance; the functions themselves accept only that session user).
+ */
+function integration(\PDO $db): int
+{
+    $sql = file_get_contents(root().'/packages/outbox/database/integration/integration.sql');
+    $sql === false && fail('db: packages/outbox/database/integration/integration.sql is missing');
+    $db->exec('SET ROLE '.ident(role('integration', 'owner')));
+    try {
+        $db->exec('SET search_path = integration');
+        $db->exec($sql);
+    } finally {
+        $db->exec('RESET ROLE');
+        $db->exec('RESET search_path');
+    }
+    $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA integration FROM PUBLIC');
+    $db->exec('REVOKE ALL ON ALL SEQUENCES IN SCHEMA integration FROM PUBLIC');
+    $db->exec('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA integration FROM PUBLIC');
+    $db->exec('DELETE FROM integration.int_service_roles');
+    $map = $db->prepare('INSERT INTO integration.int_service_roles (role_name, service) VALUES (?, ?)');
+    foreach (schemas() as $service => $schema) {
+        $runtime = role($schema, 'runtime');
+        $map->execute([$runtime, $service]);
+        $db->exec('GRANT USAGE ON SCHEMA integration TO '.ident($runtime));
+        foreach (INTEGRATION_RUNTIME_FUNCTIONS as $function) {
+            $db->exec('GRANT EXECUTE ON FUNCTION integration.'.$function.' TO '.ident($runtime));
+        }
+    }
+    $catalogOwner = isset(schemas()['platform']) ? role(schemas()['platform'], 'owner') : fail('db: the transport catalog owner (platform) has no schema');
+    $db->exec('GRANT USAGE ON SCHEMA integration TO '.ident($catalogOwner));
+    foreach (INTEGRATION_CATALOG_FUNCTIONS as $function) {
+        $db->exec('GRANT EXECUTE ON FUNCTION integration.'.$function.' TO '.ident($catalogOwner));
+    }
+
+    return count(INTEGRATION_RUNTIME_FUNCTIONS) + count(INTEGRATION_CATALOG_FUNCTIONS);
+}
+
+/**
+ * B1.1 transport catalog compiled from the repository (no DB). events: every contracts/<owner>/events/<name>/v<N>;
+ * subscriptions: for each service <s> and each event in apps/<s>/service.json consumes.events, the producer registry's
+ * subscriber keys whose module belongs to <s>. A remote subscriber in a registry that its service does not consume
+ * (or without a contract), or a consumed event without a subscriber key of the consumer, is an error.
+ *
+ * @return array{catalog: array{events: list<array{name: string, version: int, producer: string}>, subscriptions: list<array{name: string, version: int, consumer_service: string, consumer_key: string}>}, errors: list<string>}
+ */
+function transportCatalog(): array
+{
+    $root = root();
+    $serviceOfShort = [];
+    foreach (readJson($root.'/architecture/manifests/modules.json')['modules'] as $m) {
+        $serviceOfShort[$m['module_short']] = $m['service'];
+    }
+    $events = [];
+    foreach (glob($root.'/contracts/*/events/*/v*.schema.json') ?: [] as $file) {
+        [$owner, , $name, $v] = explode('/', substr($file, strlen($root.'/contracts/')));
+        $events[$name.':'.(int) substr($v, 1)] = ['name' => $name, 'version' => (int) substr($v, 1), 'producer' => $owner];
+    }
+    $errors = [];
+    $subscriptions = [];
+    $declared = [];
+    foreach (glob($root.'/modules/*/*/resources/events-registry.json') ?: [] as $file) {
+        $producer = explode('/', substr($file, strlen($root.'/modules/')))[0];
+        foreach (readJson($file)['events'] ?? [] as $e) {
+            foreach ($e['subscribers'] ?? [] as $key) {
+                $consumer = $serviceOfShort[(string) strtok($key, '.')] ?? null;
+                if ($consumer === null) {
+                    $errors[] = "{$e['name']}: subscriber {$key} belongs to no module";
+                } elseif ($consumer !== $producer) {
+                    $declared[$consumer][$e['name']][] = ['key' => $key, 'version' => (int) $e['schema_version'], 'producer' => $producer];
+                }
+            }
+        }
+    }
+    foreach (services() as $id => $service) {
+        $consumes = $service['consumes']['events'] ?? [];
+        foreach ($declared[$id] ?? [] as $name => $subs) {
+            in_array($name, $consumes, true) || $errors[] = "apps/{$id}: registry subscriber ".implode(',', array_column($subs, 'key'))." of {$name} is not in consumes.events";
+        }
+        foreach ($consumes as $name) {
+            $subs = $declared[$id][$name] ?? [];
+            $subs !== [] || $errors[] = "apps/{$id}: consumes {$name} without a subscriber key of its modules in the producer registry";
+            foreach ($subs as $sub) {
+                $event = $events[$name.':'.$sub['version']] ?? null;
+                if ($event === null || $event['producer'] !== $sub['producer']) {
+                    $errors[] = "{$name}/v{$sub['version']}: no contract of producer {$sub['producer']}";
+
+                    continue;
+                }
+                $subscriptions[] = ['name' => $name, 'version' => $sub['version'], 'consumer_service' => $id, 'consumer_key' => $sub['key']];
+            }
+        }
+    }
+    ksort($events);
+    usort($subscriptions, static fn (array $a, array $b): int => [$a['name'], $a['version'], $a['consumer_key']] <=> [$b['name'], $b['version'], $b['consumer_key']]);
+
+    return ['catalog' => ['events' => array_values($events), 'subscriptions' => $subscriptions], 'errors' => $errors];
+}
+
+/** Runs one catalog function as platform_maintenance (its own credential; session role platform_owner). */
+function asCatalogOwner(string $sql, array $bind): mixed
+{
+    $schema = schemas()['platform'] ?? fail('db: platform has no schema');
+    $db = login(role($schema, 'maintenance'));
+    $st = $db->prepare($sql);
+    $st->execute($bind);
+
+    return $st->fetchColumn();
 }
 
 /** @param array{roles: list<array<string, mixed>>} $plan */
@@ -395,7 +522,9 @@ function verify(array $catalog): array
 {
     $ownership = readJson(root().'/architecture/manifests/data-ownership.json');
     $schemas = schemas();
-    $serviceOf = array_flip($schemas);
+    // Technical schemas (B1.1 `integration`) are classified like an owner: data-ownership owner_service = schema name,
+    // every object owned by <schema>_owner.
+    $serviceOf = array_flip($schemas) + array_combine(TECHNICAL_SCHEMAS, TECHNICAL_SCHEMAS);
     $owner = [];
     foreach ($ownership['objects'] as $o) {
         if (in_array($o['kind'], ['table', 'sequence', 'function', 'trigger', 'partition_family', 'extension', 'type'], true)) {
@@ -514,12 +643,13 @@ function verify(array $catalog): array
     foreach ($catalog['functions'] as $f) {
         $installed[$f['schema'].'.'.$f['name']] = true;
     }
+    $schemaOfOwner = $schemas + array_combine(TECHNICAL_SCHEMAS, TECHNICAL_SCHEMAS);
     foreach ($ownership['objects'] as $o) {
         if (! in_array($o['kind'], ['table', 'sequence', 'function', 'partition_family'], true) || in_array($o['status'], NOT_INSTALLED, true)
-            || $o['owner_service'] === 'runtime' || ! isset($schemas[$o['owner_service']])) {
+            || $o['owner_service'] === 'runtime' || ! isset($schemaOfOwner[$o['owner_service']])) {
             continue;
         }
-        $schema = $schemas[$o['owner_service']];
+        $schema = $schemaOfOwner[$o['owner_service']];
         $name = $o['kind'] === 'partition_family' ? explode('_y', $o['name'])[0] : $o['name'];
         if (! isset($installed[$schema.'.'.$name])) {
             $add('V5', "{$schema}.{$o['name']}", "{$o['kind']} owned by {$o['owner_service']} is not installed");
@@ -635,6 +765,12 @@ function matrix(): array
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
             UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
             UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
+        // B1.1: the only sanctioned foreign privilege of a runtime LOGIN is the transport API of `integration` (schema
+        // USAGE + EXECUTE on int_append/int_claim/int_ack/int_retry); its exact shape is asserted in the integration group.
+        if ($r['kind'] === 'runtime') {
+            $sanctioned = array_merge(['integration'], array_map(static fn (string $f): string => 'integration.'.strstr($f, '(', true), INTEGRATION_RUNTIME_FUNCTIONS));
+            $leak = array_values(array_filter($leak, static fn (array $x): bool => ! in_array($x['object'], $sanctioned, true)));
+        }
         $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
         if ($r['kind'] === 'runtime') {
             $own = $q("SELECT c.relname, has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE') AS crud, has_table_privilege(:r, c.oid, 'TRUNCATE,REFERENCES,TRIGGER') AS ddlish,
@@ -671,7 +807,7 @@ function matrix(): array
         $denied($runtime, "CREATE FUNCTION public.{$tag}() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'PUBLIC spoof: function in public');
         $denied($runtime, 'CREATE TEMP TABLE cache (key text)', $g, 'temp spoof: shadow own table');
         $denied($runtime, "CREATE SCHEMA {$tag}", $g, 'CREATE SCHEMA');
-        $denied($runtime, "SELECT 1 FROM integration.{$tag}", $g, 'technical schema integration');
+        $denied($runtime, 'SELECT 1 FROM integration.int_events', $g, 'technical schema integration (no table privilege)');
         $denied($runtime, 'SET ROLE '.role($s, 'owner'), $g, 'SET ROLE own owner');
         $denied($runtime, 'SET ROLE '.role($f, 'runtime'), $g, 'SET ROLE foreign runtime');
         $denied($runtime, 'SET SESSION AUTHORIZATION '.role($f, 'runtime'), $g, 'SET SESSION AUTHORIZATION');
@@ -750,6 +886,47 @@ function matrix(): array
         $allowed($maintenance, 'DELETE FROM jrn_finalized_statement_entries WHERE statement_id = '.$db->quote($id).'; DELETE FROM jrn_finalized_statements WHERE id = '.$db->quote($id), 'actor', 'school_maintenance with the purge marker deletes it');
         $maintenance->commit();
         unset($maintenance);
+    }
+
+    // B1.1 transport: no table privilege in `integration` for any LOGIN, only the narrow functions; an unassigned consumer
+    // and a foreign producer are denied by SQL (42501); the catalog functions only for the platform_maintenance session.
+    $catalog = $q("SELECT (SELECT max(version) FROM integration.int_catalog_versions) AS version,
+        (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace, aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
+          WHERE n.nspname = 'integration' AND a.grantee = 0) AS public_exec")[0];
+    $record('integration', 'a transport catalog is published (tools/bin/db transport-publish)', $catalog['version'] !== null, 'version '.($catalog['version'] ?? 'none'));
+    $record('integration', 'PUBLIC has no EXECUTE on integration functions', (int) $catalog['public_exec'] === 0, 'grants '.$catalog['public_exec']);
+    $subs = $catalog['version'] === null ? [] : $q('SELECT consumer_service, consumer_key, name, schema_version FROM integration.int_catalog_subscriptions WHERE version = ? ORDER BY 1, 2', [$catalog['version']]);
+    $producers = $catalog['version'] === null ? [] : $q('SELECT name, schema_version, producer FROM integration.int_catalog_events WHERE version = ? ORDER BY 1', [$catalog['version']]);
+    foreach (schemas() as $service => $s) {
+        $runtime = login(role($s, 'runtime'));
+        $g = "integration {$s}";
+        foreach (['int_events', 'int_deliveries', 'int_catalog_versions', 'int_service_roles'] as $table) {
+            $denied($runtime, "SELECT * FROM integration.{$table}", $g, "SELECT integration.{$table}");
+        }
+        $denied($runtime, "INSERT INTO integration.int_events (producer, event_id, name, schema_version, catalog_version, envelope) VALUES ('{$service}', gen_random_uuid(), 'x.y.z', 1, 1, '{}')", $g, 'INSERT integration.int_events');
+        $denied($runtime, "UPDATE integration.int_deliveries SET status = 'completed'", $g, 'UPDATE integration.int_deliveries');
+        $denied($runtime, "SELECT integration.int_publish_catalog('{}'::jsonb)", $g, 'catalog publish');
+        $denied($runtime, "SELECT * FROM integration.int_claim('zz_unassigned.consumer', 1, 30)", $g, 'claim of an unassigned consumer key');
+        $foreignSub = array_values(array_filter($subs, static fn (array $x): bool => $x['consumer_service'] !== $service))[0] ?? null;
+        if ($foreignSub !== null) {
+            $denied($runtime, 'SELECT * FROM integration.int_claim('.$db->quote($foreignSub['consumer_key']).', 1, 30)', $g, "claim of {$foreignSub['consumer_key']} (assigned to {$foreignSub['consumer_service']})");
+        }
+        $ownSub = array_values(array_filter($subs, static fn (array $x): bool => $x['consumer_service'] === $service))[0] ?? null;
+        if ($ownSub !== null) {
+            $allowed($runtime, 'SELECT * FROM integration.int_claim('.$db->quote($ownSub['consumer_key']).', 1, 30)', $g, "claim of its own consumer {$ownSub['consumer_key']}");
+        }
+        $foreignEvent = array_values(array_filter($producers, static fn (array $x): bool => $x['producer'] !== $service))[0] ?? null;
+        if ($foreignEvent !== null) {
+            $denied($runtime, sprintf("SELECT integration.int_append(gen_random_uuid(), %s, %d, NULL, '{}'::jsonb)", $db->quote($foreignEvent['name']), (int) $foreignEvent['schema_version']),
+                $g, "append of {$foreignEvent['name']} (producer {$foreignEvent['producer']})");
+        }
+        unset($runtime);
+    }
+    $platform = schemas()['platform'] ?? null;
+    if ($platform !== null) {
+        $migrator = login(role($platform, 'migrator'));
+        $denied($migrator, "SELECT integration.int_publish_catalog('{}'::jsonb)", 'integration catalog', 'platform_migrator session cannot publish a catalog');
+        unset($migrator);
     }
 
     $misses = array_values(array_filter($checks, static fn (array $c): bool => $c['result'] !== 'pass'));
@@ -835,6 +1012,30 @@ try {
             admin()->exec('DROP SCHEMA IF EXISTS '.ident($schema).' CASCADE');
             provision();
             exit(0);
+        case 'transport-catalog':
+            $compiled = transportCatalog();
+            foreach ($compiled['errors'] as $error) {
+                echo "ERROR {$error}\n";
+            }
+            isset($opts['out']) ? writeJson((string) $opts['out'], $compiled['catalog'], 1) : print encodeJson($compiled['catalog'], 1);
+            printf("db transport-catalog: %s; %d events, %d subscriptions, %d errors\n", $compiled['errors'] === [] ? 'OK' : 'FAIL',
+                count($compiled['catalog']['events']), count($compiled['catalog']['subscriptions']), count($compiled['errors']));
+            exit($compiled['errors'] === [] ? 0 : 1);
+        case 'transport-publish':
+            $compiled = transportCatalog();
+            $compiled['errors'] === [] || fail("db: transport catalog has errors:\n  ".implode("\n  ", $compiled['errors']));
+            $version = asCatalogOwner('SELECT integration.int_publish_catalog(?::jsonb)', [encodeJson($compiled['catalog'], 0)]);
+            printf("db transport-publish: catalog version %d (%d events, %d subscriptions)\n", (int) $version, count($compiled['catalog']['events']), count($compiled['catalog']['subscriptions']));
+            exit(0);
+        case 'transport-backfill':
+            $key = $args[1] ?? fail('Usage: tools/bin/db transport-backfill <consumer_key> <since>', 64);
+            $since = $args[2] ?? fail('Usage: tools/bin/db transport-backfill <consumer_key> <since>', 64);
+            printf("db transport-backfill %s: %d deliveries\n", $key, (int) asCatalogOwner('SELECT integration.int_backfill(?, ?::timestamptz)', [$key, $since]));
+            exit(0);
+        case 'transport-tombstone':
+            $key = $args[1] ?? fail('Usage: tools/bin/db transport-tombstone <consumer_key>', 64);
+            printf("db transport-tombstone %s: %d deliveries\n", $key, (int) asCatalogOwner('SELECT integration.int_tombstone(?)', [$key]));
+            exit(0);
         case 'digest':
             $db = admin();
             foreach (array_slice($args, 1) as $schema) {
@@ -842,7 +1043,7 @@ try {
             }
             exit(0);
         default:
-            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | grants <service>|all | maintenance <service> <command> [args] | catalog [--out=f] | verify --catalog=f [--out=f] | matrix [--out=f] | roles | digest <schema>... | reset <service>\n");
+            fwrite(STDOUT, "Usage: tools/bin/db provision | migrate <service>|all | grants <service>|all | maintenance <service> <command> [args] | catalog [--out=f] | verify --catalog=f [--out=f] | matrix [--out=f] | roles | digest <schema>... | reset <service> | transport-catalog [--out=f] | transport-publish | transport-backfill <key> <since> | transport-tombstone <key>\n");
             exit(64);
     }
 } catch (\PDOException $e) {

@@ -8025,7 +8025,7 @@
    "code-22af66b132377b49402a": "pending:A2.4",
    "code-22b8b92abf2fc356b15d": "kernel",
    "code-22ce1f957bd5d2bbd174": "kernel",
-   "code-22d537c4439818fdf121": "pending:B1.1",
+   "code-22d537c4439818fdf121": "removed:B1.1",
    "code-22efb497bf468ee9c2e4": "pending:A5.1",
    "code-22f50a0df35541ca8a89": "pending:C4.2",
    "code-22fe840f0e0cc48f4d33": "local",
@@ -12135,7 +12135,7 @@
    "code-e1442460782cd54f2720": "pending:A5.1",
    "code-e1450cb1c1c2f63a5b95": "kernel",
    "code-e1459d0033eda5ab09ee": "kernel",
-   "code-e14d3818f25b1170f1fa": "pending:B1.1",
+   "code-e14d3818f25b1170f1fa": "removed:B1.1",
    "code-e1509076bebbdf34fee4": "pending:C5.2",
    "code-e164b011558476bdcfb3": "kernel",
    "code-e1778421ed2b153892d5": "kernel",
@@ -19376,8 +19376,8 @@
      "consumer_service": "content",
      "owner_service": "platform",
      "symbol": "Platform\\Domain\\Models\\DomainEventOutbox",
-     "disposition": "pending:B1.1",
-     "via": "manual consumer port(s): ContentStudio\\Application\\Ports\\Platform\\EventOutboxReader, ContentStudio\\Application\\Ports\\Platform\\SettingsCatalogSync"
+     "disposition": "removed:B1.1",
+     "via": "B1.1: ContentStudio reads its OWN owner-local outbox (ModuleStatusChanged is a content event) through ContentStudio\\Infrastructure\\Outbox\\OwnEventOutboxReader over edufy/outbox OutboxReader; no Platform capability or Platform table remains"
     },
     {
      "id": "code-22f50a0df35541ca8a89",
@@ -24440,8 +24440,8 @@
      "consumer_service": "content",
      "owner_service": "platform",
      "symbol": "Platform\\Domain\\Models\\DomainEventOutbox",
-     "disposition": "pending:B1.1",
-     "via": "manual consumer port(s): ContentStudio\\Application\\Ports\\Platform\\EventOutboxReader, ContentStudio\\Application\\Ports\\Platform\\SettingsCatalogSync"
+     "disposition": "removed:B1.1",
+     "via": "B1.1: ContentStudio reads its OWN owner-local outbox (ModuleStatusChanged is a content event) through ContentStudio\\Infrastructure\\Outbox\\OwnEventOutboxReader over edufy/outbox OutboxReader; no Platform capability or Platform table remains"
     },
     {
      "id": "code-e1509076bebbdf34fee4",
@@ -31239,20 +31239,19 @@
    "counts": {
     "K1": 161,
     "K2": 3,
-    "api": 1641,
+    "api": 1639,
     "blocked": 122,
     "event": 43,
-    "removed": 3794
+    "removed": 3796
    },
    "total": 5764,
    "by_kind_iteration": {
     "K1:B2.2": 161,
     "K2:B3.2": 3,
-    "api:B1.1": 20,
     "api:B2.1": 402,
     "api:B2.2": 46,
     "api:B3.1": 102,
-    "api:B4.1": 280,
+    "api:B4.1": 298,
     "api:B4.2": 157,
     "api:B5.1": 145,
     "api:C1.1": 130,
@@ -47978,46 +47977,49 @@
      "id": "code-c47e83028f88a9726c5f",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-61314a7b4f312262cfa2",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-d9e71ced2c25fff0b3aa",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-48d44a7808852905f31d",
@@ -48068,121 +48070,129 @@
      "id": "code-1281bc09794e2081b038",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-14273f5956297a3d89e4",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-4d7ed9a868c4d7c64042",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-8300460554b88603b90f",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-a632f6c3e5e1c7a4c216",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-adcf443b6696459f4628",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-243c4c22c0e285432fdf",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-530e45ece264a79d549a",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-b82b05e68923f0c87b34",
@@ -48287,16 +48297,17 @@
      "id": "code-4cd34a0c1e0eaf2047fd",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-467330a23912654bb878",
@@ -48311,16 +48322,17 @@
      "id": "code-16bc4717d7f74aee90ef",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-a513e13289ebac79d1f0",
@@ -49848,23 +49860,19 @@
      "id": "code-22d537c4439818fdf121",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:B1.1",
-     "kind": "api",
-     "iteration": "B1.1",
-     "contract": [
-      "platform.event_outbox_reader.payloads_by_name"
-     ]
+     "previous": "api:B1.1",
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "B1.1: ContentStudio reads its OWN owner-local outbox (ModuleStatusChanged is a content event) through ContentStudio\\Infrastructure\\Outbox\\OwnEventOutboxReader over edufy/outbox OutboxReader; no Platform capability or Platform table remains"
     },
     {
      "id": "code-e14d3818f25b1170f1fa",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:B1.1",
-     "kind": "api",
-     "iteration": "B1.1",
-     "contract": [
-      "platform.event_outbox_reader.payloads_by_name"
-     ]
+     "previous": "api:B1.1",
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "B1.1: ContentStudio reads its OWN owner-local outbox (ModuleStatusChanged is a content event) through ContentStudio\\Infrastructure\\Outbox\\OwnEventOutboxReader over edufy/outbox OutboxReader; no Platform capability or Platform table remains"
     },
     {
      "id": "code-ab95e49719246beb7eaf",
@@ -50039,12 +50047,13 @@
      "id": "code-96b4c138759526739aa5",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-b469f6f30899c8155506",
@@ -50095,12 +50104,13 @@
      "id": "code-21b00ca9bce425ab9614",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-38973efe5928a365dc12",
@@ -50115,12 +50125,13 @@
      "id": "code-67a098aed5333df02826",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-5a72b40500b599095d43",
@@ -50153,12 +50164,13 @@
      "id": "code-822e029b3e208a998ebf",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-907e294e8bd194f908c2",
@@ -50173,12 +50185,13 @@
      "id": "code-53ee7cf00fa6335fb787",
      "consumer_service": "content",
      "owner_service": "platform",
-     "previous": "pending:A5.1",
+     "previous": "api:B1.1",
      "kind": "api",
-     "iteration": "B1.1",
+     "iteration": "B4.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "reason": "B1.1 (2026-10-10): Platform settings/retention API is settings semantics (02-B.md B4.1 settings/floors), not transport; re-assigned to B4.1, raised as wave-B decision D-B1.1-2"
     },
     {
      "id": "code-6a9917dddac2e3afec69",
@@ -93028,7 +93041,7 @@
    ],
    "ports": {
     "counts": {
-     "contract": 400,
+     "contract": 399,
      "blocked": 67
     },
     "by_operation": {
@@ -93946,10 +93959,6 @@
      "content.platform.data_lifecycle_registry.registerErasure": {
       "contract": "platform.data_lifecycle_registry.register_erasure",
       "iteration": "B4.2"
-     },
-     "content.platform.event_outbox_reader.payloadsByName": {
-      "contract": "platform.event_outbox_reader.payloads_by_name",
-      "iteration": "B1.1"
      },
      "content.platform.retention_days.days": {
       "contract": "platform.retention_days.days",
@@ -94979,22 +94988,22 @@
     "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableEventBus",
     "implements": "Edufy\\Kernel\\Events\\EventBus",
     "path": "packages/runtime/src/Unavailable/UnavailableEventBus.php",
-    "disposition": "pending:B1.1",
-    "note": "bound with bindIf in RuntimeServiceProvider; owner-local outbox bus replaces it in B1.1 (every service with an owner schema)"
+    "disposition": "removed:B1.1",
+    "note": "bound with bindIf in RuntimeServiceProvider; owner-local outbox bus replaces it in B1.1 (every service with an owner schema); B1.1: deleted — Edufy\\Outbox\\OutboxServiceProvider binds the owner-local implementation in all 14 services with an owner schema (container sweep 0)"
    },
    {
     "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableEventRegistry",
     "implements": "Edufy\\Kernel\\Events\\EventRegistry",
     "path": "packages/runtime/src/Unavailable/UnavailableEventRegistry.php",
-    "disposition": "pending:B1.1",
-    "note": "bound with bindIf; owner-local event registry replaces it in B1.1"
+    "disposition": "removed:B1.1",
+    "note": "bound with bindIf; owner-local event registry replaces it in B1.1; B1.1: deleted — Edufy\\Outbox\\OutboxServiceProvider binds the owner-local implementation in all 14 services with an owner schema (container sweep 0)"
    },
    {
     "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableAuditPort",
     "implements": "Edufy\\Kernel\\Audit\\AuditPort",
     "path": "packages/runtime/src/Unavailable/UnavailableAuditPort.php",
-    "disposition": "pending:B1.1",
-    "note": "bound with bindIf; owner-local audit writer replaces it in B1.1; sensitiveRead never runs the read callback"
+    "disposition": "removed:B1.1",
+    "note": "bound with bindIf; owner-local audit writer replaces it in B1.1; sensitiveRead never runs the read callback; B1.1: deleted — Edufy\\Outbox\\OutboxServiceProvider binds the owner-local implementation in all 14 services with an owner schema (container sweep 0)"
    },
    {
     "symbol": "Platform\\Infrastructure\\Unavailable\\UnavailableAccountRetentionClock",

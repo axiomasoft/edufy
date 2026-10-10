@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-10",
-  "status": "awaiting_wave_A_review",
-  "phase": "A",
-  "step": "wave_A_review",
+  "status": "B1.1_ready_for_review",
+  "phase": "B",
+  "step": "B1.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -16,7 +16,7 @@
     "A3": "ready_for_review",
     "A4": "ready_for_review",
     "A5": "ready_for_review",
-    "B1": "planned",
+    "B1": "in_progress",
     "B2": "planned",
     "B3": "planned",
     "B4": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.1 — waits for an explicit owner \"go\" (green Tests run exists: https://github.com/edufier/edufy/actions/runs/38025715493)",
+  "next_iteration": "B1.2 — per-consumer retry/fencing and replay; NOT started (owner: stop after B1.1, end-of-wave review decides grok/wave-B-proposals.md)",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -341,6 +341,14 @@
       "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
       "b1_1_gate": "green Tests run: done (https://github.com/edufier/edufy/actions/runs/38025715493); explicit owner \"go\": pending",
       "a5_2_5": "green Tests run on mirror main: https://github.com/edufier/edufy/actions/runs/38025715493"
+    },
+    "B1.1": {
+      "status": "ready_for_review",
+      "base": "7ce656cfa4b24787ffee8e80f67c6b3cc15a685f",
+      "head": "B1.1 commit (reported with the push)",
+      "result": "grok/results/B1.1.json",
+      "proposals": "grok/wave-B-proposals.md",
+      "summary": "edufy/outbox owner-local outbox/inbox/audit in 14 owner schemas, integration technical schema (versioned catalog, narrow append/claim/ack/retry), runtime Unavailable stubs removed, sweep 15/15 binding 0, suites 15/15 green, TableOwnership baseline 19, image roles with DB for school/ai/commerce/community (rest blocked by shared-box disk)."
     }
   },
   "wave_A_review": {

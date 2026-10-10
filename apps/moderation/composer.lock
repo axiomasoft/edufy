@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "47b6d9a6ad1d778a3900129b53cc7484",
+    "content-hash": "3467c5a8d2b8e34876d0b2766c7f7ec2",
     "packages": [
         {
             "name": "brick/math",
@@ -450,7 +450,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/kernel",
-                "reference": "a3dd48480bfbeb4ce61d9c88b33ac435e33951fd"
+                "reference": "5342e9b2b2279c1becacde0293c3ede47196a4e7"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -552,12 +552,56 @@
             }
         },
         {
+            "name": "edufy/outbox",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/outbox",
+                "reference": "d7d31ac9738b955df42d40bb310427dcb49ad224"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "edufy/runtime": "dev-main",
+                "laravel/framework": "^13.8",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.2"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Edufy\\Outbox\\OutboxServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Edufy\\Outbox\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Edufy\\Outbox\\Tests\\": "tests/",
+                    "Edufy\\Outbox\\TestsPgsql\\": "tests-pgsql/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "B1.1 transport chassis: owner-local outbox/inbox/audit carriers on the owner's connection (atomic with the business commit), local event registry (own handlers only), relay that appends idempotently to the technical `integration` schema through narrow role-bound SQL functions, then marks the owner outbox. No business effects, no broker (no RabbitMQ/LISTEN/NOTIFY).",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "edufy/runtime",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "b355f82b4282b10e634b9f1152e09e9013c0c112"
+                "reference": "6e7b78ae59f5bb3c9943a08ef4744393f4df7340"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -6207,7 +6251,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "116afb599c228f86994ccf41d11e302fb688d672"
+                "reference": "48dd6ce47c88650ea9f8362a673bb19863ff7ece"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -9638,6 +9682,7 @@
     "stability-flags": {
         "edufy/kernel": 20,
         "edufy/moderation": 20,
+        "edufy/outbox": 20,
         "edufy/runtime": 20,
         "edufy/testing": 20
     },
