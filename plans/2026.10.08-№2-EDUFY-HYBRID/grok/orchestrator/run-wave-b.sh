@@ -21,10 +21,10 @@ export GROK_TIMEOUT="${GROK_TIMEOUT:-21600}"
 cd "$REPO_ROOT"
 
 if [[ "${1:-}" == "--status" ]]; then
-  exec "$RUNNER" --status
+  exec bash "$RUNNER" --status
 fi
 if [[ "${1:-}" == "--dry-run" ]]; then
-  exec "$RUNNER" --dry-run --only B1.1 --once
+  exec bash "$RUNNER" --dry-run --only B1.1 --once
 fi
 if [[ $# -gt 0 ]]; then
   echo "Неизвестный аргумент: $1" >&2
@@ -51,7 +51,7 @@ for id in "${IDS[@]}"; do
     continue
   fi
   echo "==== $id ===="
-  "$RUNNER" --only "$id" --once
+  bash "$RUNNER" --only "$id" --once
 done
 
 echo "Волна B: цикл завершён. Если B5.1 в ready_for_review — передайте Codex (grok/review.md)."
