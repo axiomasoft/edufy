@@ -50,8 +50,11 @@
         "new subscriber backfill and retired drain",
         "unknown external payment/email/LLM effect recovery"
       ],
-      "status": "defined_implementation_pending",
-      "evidence": []
+      "status": "delivery_protocol_B1.2",
+      "evidence": [
+        "tools/tests/delivery-fence.sh"
+      ],
+      "note": "B1.2 proves per-consumer lease, fence-before-effect, independent retry, quarantine and deferred intent. INV-120 historical PASS is not rewritten. Backfill/retire remains the B1.1 proof. External provider reconciliation remains B5."
     },
     {
       "id": "IDENTITY-AUTH",

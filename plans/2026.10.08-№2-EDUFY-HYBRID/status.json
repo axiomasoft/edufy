@@ -3,7 +3,7 @@
   "updated_at": "2026-10-10",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B1.2",
+  "step": "B2.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -16,7 +16,7 @@
     "A3": "ready_for_review",
     "A4": "ready_for_review",
     "A5": "ready_for_review",
-    "B1": "planned",
+    "B1": "done",
     "B2": "planned",
     "B3": "planned",
     "B4": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.2",
+  "next_iteration": "B2.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -360,6 +360,15 @@
       "result": "grok/results/B1.1.json",
       "review_gate": false,
       "summary": "packages/outbox carriers and integration catalog; owner-local EventBus/EventRegistry/AuditPort on 14 schema services; TableOwnership baseline 17; db-clean-install 36/36; matrix 824/0"
+    },
+    "B1.2": {
+      "status": "done",
+      "base": "c4d7a78d81bf5d68cf4c3fa65d57ea47952d5202",
+      "head": "HEAD_PLACEHOLDER",
+      "commit_subject": "feat(hybrid): B1.2 per-consumer delivery fence",
+      "result": "grok/results/B1.2.json",
+      "review_gate": false,
+      "summary": "integration delivery lease/fence is the only retry owner; inbox, local effect and ack commit together; deferred intent is outside that lock; db-clean-install 36/36; matrix 824/0"
     }
   },
   "wave_A_review": {

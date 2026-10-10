@@ -10,7 +10,7 @@ final class SweepCommand extends Command
 {
     protected $signature = 'edufy:outbox:sweep';
 
-    protected $description = 'Append due local outbox rows to integration, then run the local relay';
+    protected $description = 'Append due local outbox rows, then take one pass of local delivery leases';
 
     public function handle(Relay $relay): int
     {

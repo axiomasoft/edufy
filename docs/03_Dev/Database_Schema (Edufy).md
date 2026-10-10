@@ -3598,7 +3598,7 @@ Seed-настройки v2 — стартовый реестр v1 (12 ключе
 | ntf.retention_days | notifications | int (0=бессрочно) | 365 | school | P0.4/F-7 — окно `notifications` перед `DETACH`+`DROP` партиции; операционная ценность, не контент переписки — не `privacy.*` |
 | audit.retention_days | audit | int (min 1095) | 1095 | — (platform) | P0.4/F-4 — окно `audit_log` перед `DETACH`+`DROP`; `constraints.platform_minimum=1095` — легальный пол ФЗ-152 «≥3 года» (уже в §0), ключ не может опустить ниже |
 | platform.outbox_relay_batch_size | platform | int (1–1000) | 100 | — (platform) | P0.9/F-48 — размер пачки, которую relay-sweep захватывает `FOR UPDATE SKIP LOCKED` за один проход (§3.20) |
-| platform.outbox_max_attempts | platform | int (1–20) | 8 | — (platform) | P0.9/F-48 — после этого числа попыток строка переходит в `dead` (dead-letter, инв. 121); relay — единственный владелец счётчика (инв. 119) |
+| platform.outbox_max_attempts | platform | int (1–20) | 8 | — (platform) | P0.9/F-48 — после этого числа попыток delivery переходит в `dead` (dead-letter, инв. 121); владелец счётчика — delivery protocol (инв. 119) |
 | platform.outbox_backoff_base_seconds | platform | int (1–300) | 5 | — (platform) | P0.9/F-48 — база экспоненциального backoff `base·2^(attempts−1)`, потолок 1 час; детерминирован, не случаен |
 | platform.outbox_delivered_retention_hours | platform | int (1–720) | 72 | — (platform) | P0.9/F-48 — окно удержания `delivered`-строк до физической очистки; `dead`-строки НЕ удаляются по времени (только после `acknowledged_at`) |
 | platform.outbox_dead_letter_alert_after_minutes | platform | int (1–1440) | 15 | — (platform) | P0.9/F-48 — возраст неподтверждённого dead-letter, поднимающий алерт (инв. 121: «мёртвое не молчит») |
@@ -5197,7 +5197,7 @@ per валюта: «выплатить баланс автора» без ука
 | `payload` | jsonb | Тело события. Гигиена §3 контракта: uuid + enum-строки + числа/даты, БЕЗ ПДн (инв. 125) |
 | `occurred_at` | timestamptz | Момент доменного факта (не доставки) |
 | `status` | string(10) = `pending` | `pending` / `delivering` / `delivered` / `dead` |
-| `attempts` | smallint = 0 | Счётчик попыток; владелец — ТОЛЬКО relay-sweep (инв. 119) |
+| `attempts` | smallint = 0 | Счётчик попыток локальной публикации. Повтор consumer-доставки считает delivery protocol (инв. 119), не этот столбец и не очередь |
 | `next_attempt_at` | timestamptz, index | Момент следующей попытки; экспоненциальный backoff (§4 контракта) |
 | `claimed_at` | timestamptz? | Момент захвата пачки relay'ем |
 | `claimed_by` | string(60)? | Идентификатор воркера-владельца пачки |
@@ -6443,11 +6443,16 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
      доменного события в теле транзакции. Без этого инварианта реализуется ровно
      сценарий отказа F-48: агрегат закоммичен, событие потеряно, подписчик никогда
      не узнал о факте.
-119. **Единственный владелец ретраев — relay-sweep.** Счётчик `attempts`,
-     `next_attempt_at` и переход в `dead` меняет ТОЛЬКО фоновый relay;
-     job-подписчика не ретраит себя сам (`release()`, `$tries > 1`, повторный
-     dispatch — запрещены), транспорт `LISTEN`/`NOTIFY` не используется. Два
-     владельца ретраев гонятся за одной строкой и дают двойную доставку.
+119. **Единственный владелец ретраев — delivery protocol.** Счётчик `attempts`,
+     `available_at` и переход в recoverable `dead` меняет только per-consumer
+     delivery в schema `integration` (lease token и срок, проверка fence до
+     эффекта). Job очереди не ретраит себя (`tries = 1`, без `release()` и
+     повторного dispatch), локальный relay не ведёт второй цикл на ту же
+     delivery, `LISTEN`/`NOTIFY` не используется. Неизвестный `schema_version`
+     остаётся в `dead` вместе с payload. Два владельца ретраев гонятся за одной
+     строкой и дают двойную доставку. Исторический PASS инв. 120 (inbox
+     `INSERT ON CONFLICT` в той же транзакции, что эффект) этой правкой не
+     переписывается.
 120. **Потребитель идемпотентен по `(event_id, consumer_key)`.** Обработка события
      начинается claim'ом `INSERT ... ON CONFLICT DO NOTHING` в `domain_event_inbox`
      (§3.20) В ТОЙ ЖЕ транзакции, что и эффект; форма `if (! exists) insert`

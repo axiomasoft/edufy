@@ -64,6 +64,18 @@
       "technical_carrier": true
     },
     {
+      "id": "table:carrier_intents",
+      "name": "carrier_intents",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100200_delivery_fence_carriers.php"},
+      "ownership_basis": "B1.2 local intent for work that runs outside the delivery lock",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
       "id": "table:catalog",
       "name": "catalog",
       "kind": "table",
@@ -156,6 +168,61 @@
       "owner_service": "integration",
       "schema": "integration",
       "status": "installed_B1.1"
+    },
+    {
+      "id": "table:cursors",
+      "name": "cursors",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "ownership_basis": "B1.2 per-consumer aggregate revision cursor",
+      "status": "installed_B1.2"
+    },
+    {
+      "id": "function:lockdelivery",
+      "name": "lockdelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.2"
+    },
+    {
+      "id": "function:releasedelivery",
+      "name": "releasedelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.2"
+    },
+    {
+      "id": "function:quarantine",
+      "name": "quarantine",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.2"
+    },
+    {
+      "id": "function:replaydelivery",
+      "name": "replaydelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.2"
+    },
+    {
+      "id": "function:reclaimdelivery",
+      "name": "reclaimdelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.2"
     },
     {
       "id": "absent_table_reference:crs_courses",

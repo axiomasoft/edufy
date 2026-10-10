@@ -5,9 +5,19 @@
 
 ## Сейчас (2026-10-10)
 
-Источник правды — [status.json](status.json). **B1.1 done.** Дальше B1.2.
+Источник правды — [status.json](status.json). **B1.2 done.** Дальше B2.1.
 Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
 и волну B не останавливает.
+
+## B1.2 — done
+
+- Delivery в `integration`: `pending → leased → completed`, отдельно `dead`. Lease token и срок 30 с, attempts и `available_at` меняет только протокол. Очередь (`tries=1`) и локальный outbox больше не ведут второй retry.
+- Короткая транзакция: `lockdelivery` проверяет fence до inbox и эффекта; inbox, эффект и ack коммитятся вместе. Откат не меняет retry; `retrydelivery` — отдельный шаг. Reclaim берёт тот же `FOR UPDATE` и не обходит удерживаемый lock.
+- Долгий эффект пишется как `carrier_intents` и выполняется `IntentWorker` вне lock. Global delivered — все pinned recipients в `completed`, не публикация и не внешний вызов.
+- Порядок по `integration.cursors` и aggregate revision. Stale и gap получают явную disposition. Unknown version остаётся в `dead` с payload; `replaydelivery` возвращает её в `pending`.
+- Inbox retention 14 дней покрывает 8 попыток × 3600 с. Инв. 120 и его исторический PASS не переписывались.
+- Проверки: delivery-fence 20/0 (`TEST_RUN_ID=b12fence2`); outbox-transport 8/8 и worker `jobs_left=0` (`b12keep1`); db-clean-install 36/36, verify relations=385 functions=29 fks=215 violations=[], matrix 824/0 (`b12clean1`); workspace 0; static-arch 9/0; ledger 455/0; container-sweep platform/school/notifications binding 0.
+- Не запускались образы сервисов и GitHub Actions. `pending:B1.2` в test ledger не было. Dev-БД не менялась.
 
 ## B1.1 — done
 

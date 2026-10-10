@@ -165,8 +165,9 @@ DB::transaction(function () {
    idempotency либо unknown-outcome reconciliation проверяется у реального
    adapter. DB inbox не является exactly-once внешнего эффекта.
 
-Эта целевая редакция реализуется B1/B5/C4 и проверяется D2; старый
-event-wide claim не получает соответствующий GREEN без повторного proof.
+B1.2 реализует пункты 3–5 для delivery (proof `tools/tests/delivery-fence.sh`).
+Инв. 120 и его исторический PASS не переписываются. Внешний email/LLM остаётся
+отдельным intent (B5). Старый event-wide claim не получает GREEN без этого proof.
 
 **Backoff** — экспоненциальный от `platform.outbox_backoff_base_seconds`:
 `base * 2^(attempts-1)`, потолок — 1 час. Детерминирован (не случаен): предсказуемость

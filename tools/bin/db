@@ -17,7 +17,7 @@ declare(strict_types=1);
  *                    role; USAGE on its schema, SELECT/INSERT/UPDATE/DELETE on its tables (not `migrations`),
  *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
  *                    <s>_owner plus `db grants` for objects that already exist
- *   integration_owner NOLOGIN; owns schema `integration` (B1.1 catalog/deliveries; runtime EXECUTE on the narrow functions only)
+ *   integration_owner NOLOGIN; owns schema `integration` (B1.1 catalog/deliveries; B1.2 lease/fence functions; runtime EXECUTE on the narrow functions only)
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
  * service functions, no USAGE on service types (default privileges of every owner revoke them).
  *
@@ -176,7 +176,7 @@ function roleExists(\PDO $db, string $role): bool
     return $has->fetchColumn() !== false;
 }
 
-/** B1.1 transport catalog. Tables have no grants; runtime roles get USAGE plus EXECUTE on the six functions. */
+/** Transport catalog. Tables have no grants; runtime roles get USAGE plus EXECUTE on the narrow functions only. */
 function installIntegration(\PDO $db): void
 {
     $owner = ident(role('integration', 'owner'));
@@ -198,6 +198,14 @@ CREATE TABLE IF NOT EXISTS integration.publications (
     name text NOT NULL,
     version integer NOT NULL,
     recipients text[] NOT NULL,
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    aggregate_id text,
+    aggregate_revision bigint,
+    occurred_at timestamptz,
+    actor_type text,
+    actor_id uuid,
+    school_id uuid,
+    delivered_at timestamptz,
     PRIMARY KEY (producer, event_id)
 );
 CREATE TABLE IF NOT EXISTS integration.deliveries (
@@ -206,14 +214,42 @@ CREATE TABLE IF NOT EXISTS integration.deliveries (
     producer text NOT NULL,
     state text NOT NULL DEFAULT 'pending',
     attempts integer NOT NULL DEFAULT 0,
+    available_at timestamptz NOT NULL DEFAULT now(),
+    lease_token uuid,
+    lease_expires_at timestamptz,
+    last_error text,
+    disposition text,
     PRIMARY KEY (event_id, consumer_key)
 );
 CREATE TABLE IF NOT EXISTS integration.consumers (
     consumer_key text PRIMARY KEY,
     role_name text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS integration.cursors (
+    consumer_key text NOT NULL,
+    aggregate_id text NOT NULL,
+    revision bigint NOT NULL,
+    PRIMARY KEY (consumer_key, aggregate_id)
+);
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS aggregate_id text;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS aggregate_revision bigint;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS occurred_at timestamptz;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_type text;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS actor_id uuid;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS school_id uuid;
+ALTER TABLE integration.publications ADD COLUMN IF NOT EXISTS delivered_at timestamptz;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS available_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_token uuid;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS lease_expires_at timestamptz;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS last_error text;
+ALTER TABLE integration.deliveries ADD COLUMN IF NOT EXISTS disposition text;
 SQL);
     $db->exec(<<<'SQL'
+DO $do$ BEGIN
+    ALTER TABLE integration.deliveries ADD CONSTRAINT deliveries_state_chk CHECK (state IN ('pending','leased','completed','dead'));
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $do$;
 CREATE OR REPLACE FUNCTION integration.regconsumer(p_key text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
 BEGIN
@@ -227,7 +263,11 @@ BEGIN
     END IF;
 END;
 $body$;
-CREATE OR REPLACE FUNCTION integration.appendevt(p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[]) RETURNS boolean
+CREATE OR REPLACE FUNCTION integration.appendevt(
+    p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[],
+    p_payload jsonb, p_aggregate_id text, p_revision bigint, p_occurred_at timestamptz,
+    p_actor_type text, p_actor_id uuid, p_school_id uuid
+) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
 DECLARE
     pinned text[];
@@ -240,8 +280,13 @@ BEGIN
     ON CONFLICT (producer, name, version) DO NOTHING;
     SELECT ARRAY(SELECT r FROM unnest(recipients) AS r WHERE NOT (r = ANY(tombstones))) INTO pinned
     FROM integration.catalog WHERE producer = p_producer AND name = p_name AND version = p_version;
-    INSERT INTO integration.publications (producer, event_id, name, version, recipients)
-    VALUES (p_producer, p_event_id, p_name, p_version, pinned)
+    INSERT INTO integration.publications (
+        producer, event_id, name, version, recipients, payload, aggregate_id, aggregate_revision,
+        occurred_at, actor_type, actor_id, school_id
+    ) VALUES (
+        p_producer, p_event_id, p_name, p_version, pinned, COALESCE(p_payload, '{}'::jsonb),
+        p_aggregate_id, p_revision, p_occurred_at, p_actor_type, p_actor_id, p_school_id
+    )
     ON CONFLICT (producer, event_id) DO NOTHING;
     IF NOT FOUND THEN
         RETURN false;
@@ -252,14 +297,90 @@ BEGIN
     RETURN true;
 END;
 $body$;
-CREATE OR REPLACE FUNCTION integration.claimdelivery(p_key text)
-RETURNS TABLE (event_id uuid, producer text)
+CREATE OR REPLACE FUNCTION integration.appendevt(p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[]) RETURNS boolean
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+        RAISE EXCEPTION 'appendevt denied' USING ERRCODE = '42501';
+    END IF;
+    RETURN integration.appendevt(p_producer, p_event_id, p_name, p_version, p_recipients, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+END;
+$body$;
+DROP FUNCTION IF EXISTS integration.claimdelivery(text);
+CREATE FUNCTION integration.claimdelivery(p_key text)
+RETURNS TABLE (event_id uuid, producer text, lease_token uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_event uuid;
+    v_producer text;
+    v_attempts integer;
+    v_token uuid;
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'claimdelivery denied' USING ERRCODE = '42501';
     END IF;
-    RETURN QUERY SELECT d.event_id, d.producer FROM integration.deliveries d WHERE d.consumer_key = p_key AND d.state = 'pending';
+    SELECT d.event_id, d.producer, d.attempts INTO v_event, v_producer, v_attempts
+    FROM integration.deliveries d
+    WHERE d.consumer_key = p_key
+      AND ((d.state = 'pending' AND d.available_at <= clock_timestamp())
+        OR (d.state = 'leased' AND d.lease_expires_at <= clock_timestamp()))
+    ORDER BY d.available_at, d.event_id
+    FOR UPDATE SKIP LOCKED
+    LIMIT 1;
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+    IF v_attempts >= 8 THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', last_error = 'exhausted', disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        WHERE deliveries.event_id = v_event AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    v_token := gen_random_uuid();
+    UPDATE integration.deliveries
+    SET state = 'leased', attempts = attempts + 1, lease_token = v_token,
+        lease_expires_at = clock_timestamp() + interval '30 seconds', last_error = NULL
+    WHERE deliveries.event_id = v_event AND consumer_key = p_key;
+    event_id := v_event;
+    producer := v_producer;
+    lease_token := v_token;
+    RETURN NEXT;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.lockdelivery(p_event_id uuid, p_key text, p_token uuid)
+RETURNS TABLE (event_id uuid, name text, version integer, payload jsonb, aggregate_id text, aggregate_revision bigint, cursor_revision bigint, occurred_at timestamptz, actor_type text, actor_id uuid, school_id uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_delivery integration.deliveries%ROWTYPE;
+    v_publication integration.publications%ROWTYPE;
+    v_cursor bigint;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'lockdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT * INTO v_delivery FROM integration.deliveries d
+    WHERE d.event_id = p_event_id AND d.consumer_key = p_key
+    FOR UPDATE;
+    IF NOT FOUND OR v_delivery.state IS DISTINCT FROM 'leased' OR v_delivery.lease_token IS DISTINCT FROM p_token OR v_delivery.lease_expires_at <= clock_timestamp() THEN
+        RETURN;
+    END IF;
+    SELECT * INTO v_publication FROM integration.publications p
+    WHERE p.event_id = v_delivery.event_id AND p.producer = v_delivery.producer;
+    SELECT c.revision INTO v_cursor FROM integration.cursors c
+    WHERE c.consumer_key = p_key AND c.aggregate_id IS NOT DISTINCT FROM v_publication.aggregate_id
+      AND v_publication.aggregate_id IS NOT NULL;
+    event_id := p_event_id;
+    name := v_publication.name;
+    version := v_publication.version;
+    payload := v_publication.payload;
+    aggregate_id := v_publication.aggregate_id;
+    aggregate_revision := v_publication.aggregate_revision;
+    cursor_revision := v_cursor;
+    occurred_at := v_publication.occurred_at;
+    actor_type := v_publication.actor_type;
+    actor_id := v_publication.actor_id;
+    school_id := v_publication.school_id;
+    RETURN NEXT;
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text) RETURNS void
@@ -268,7 +389,75 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'ackdelivery denied' USING ERRCODE = '42501';
     END IF;
-    UPDATE integration.deliveries SET state = 'completed' WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text, p_token uuid, p_disposition text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_expires timestamptz;
+    v_aggregate text;
+    v_revision bigint;
+    v_cursor bigint;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'ackdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    IF p_disposition NOT IN ('applied', 'stale', 'deferred') THEN
+        RAISE EXCEPTION 'ackdelivery disposition' USING ERRCODE = '22023';
+    END IF;
+    SELECT d.state, d.lease_token, d.lease_expires_at, p.aggregate_id, p.aggregate_revision
+    INTO v_state, v_token, v_expires, v_aggregate, v_revision
+    FROM integration.deliveries d
+    JOIN integration.publications p ON p.event_id = d.event_id AND p.producer = d.producer
+    WHERE d.event_id = p_event_id AND d.consumer_key = p_key
+    FOR UPDATE OF d;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
+        RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
+    END IF;
+    IF p_disposition IN ('applied', 'deferred') AND v_aggregate IS NOT NULL AND v_revision IS NOT NULL THEN
+        SELECT revision INTO v_cursor FROM integration.cursors WHERE consumer_key = p_key AND aggregate_id = v_aggregate FOR UPDATE;
+        IF NOT FOUND THEN
+            IF v_revision <> 1 THEN
+                RAISE EXCEPTION 'gap' USING ERRCODE = 'P0001';
+            END IF;
+            INSERT INTO integration.cursors (consumer_key, aggregate_id, revision) VALUES (p_key, v_aggregate, v_revision);
+        ELSIF v_revision = v_cursor + 1 THEN
+            UPDATE integration.cursors SET revision = v_revision WHERE consumer_key = p_key AND aggregate_id = v_aggregate;
+        ELSIF v_revision <= v_cursor THEN
+            RAISE EXCEPTION 'stale revision' USING ERRCODE = 'P0001';
+        ELSE
+            RAISE EXCEPTION 'gap' USING ERRCODE = 'P0001';
+        END IF;
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'completed', disposition = p_disposition, lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+    IF NOT EXISTS (SELECT 1 FROM integration.deliveries WHERE event_id = p_event_id AND state IS DISTINCT FROM 'completed') THEN
+        UPDATE integration.publications SET delivered_at = clock_timestamp() WHERE event_id = p_event_id AND delivered_at IS NULL;
+    END IF;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.releasedelivery(p_event_id uuid, p_key text, p_token uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_expires timestamptz;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'releasedelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_token, lease_expires_at INTO v_state, v_token, v_expires
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
+        RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'pending', disposition = 'out_of_order', available_at = clock_timestamp() + interval '1 second',
+        lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text) RETURNS void
@@ -277,7 +466,101 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
         RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
     END IF;
-    UPDATE integration.deliveries SET state = 'pending', attempts = attempts + 1 WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text, p_token uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_attempts integer;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_token, attempts INTO v_state, v_token, v_attempts
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token THEN
+        RETURN;
+    END IF;
+    IF v_attempts >= 8 THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', last_error = COALESCE(last_error, 'exhausted'), disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        WHERE event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'pending',
+        available_at = clock_timestamp() + make_interval(secs => least(3600, (5 * power(2, GREATEST(v_attempts - 1, 0)))::int)),
+        lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.quarantine(p_event_id uuid, p_key text, p_token uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_token uuid;
+    v_expires timestamptz;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'quarantine denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_token, lease_expires_at INTO v_state, v_token, v_expires
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_token IS DISTINCT FROM p_token OR v_expires <= clock_timestamp() THEN
+        RAISE EXCEPTION 'fence' USING ERRCODE = '40001';
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'dead', last_error = 'unknown-version', disposition = 'unknown_version', lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.replaydelivery(p_event_id uuid, p_key text) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_count integer;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'replaydelivery denied' USING ERRCODE = '42501';
+    END IF;
+    UPDATE integration.deliveries
+    SET state = 'pending', attempts = 0, available_at = clock_timestamp(), last_error = NULL, disposition = NULL,
+        lease_token = NULL, lease_expires_at = NULL
+    WHERE event_id = p_event_id AND consumer_key = p_key AND state = 'dead';
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+    RETURN v_count = 1;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.reclaimdelivery(p_event_id uuid, p_key text)
+RETURNS TABLE (lease_token uuid)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    v_state text;
+    v_expires timestamptz;
+    v_attempts integer;
+    v_token uuid;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'reclaimdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    SELECT state, lease_expires_at, attempts INTO v_state, v_expires, v_attempts
+    FROM integration.deliveries WHERE event_id = p_event_id AND consumer_key = p_key FOR UPDATE;
+    IF NOT FOUND OR v_state IS DISTINCT FROM 'leased' OR v_expires > clock_timestamp() THEN
+        RETURN;
+    END IF;
+    IF v_attempts >= 8 THEN
+        UPDATE integration.deliveries
+        SET state = 'dead', last_error = 'exhausted', disposition = 'exhausted', lease_token = NULL, lease_expires_at = NULL
+        WHERE deliveries.event_id = p_event_id AND consumer_key = p_key;
+        RETURN;
+    END IF;
+    v_token := gen_random_uuid();
+    UPDATE integration.deliveries
+    SET attempts = attempts + 1, lease_token = v_token, lease_expires_at = clock_timestamp() + interval '30 seconds', last_error = NULL
+    WHERE deliveries.event_id = p_event_id AND consumer_key = p_key;
+    lease_token := v_token;
+    RETURN NEXT;
 END;
 $body$;
 CREATE OR REPLACE FUNCTION integration.retirerecipient(p_producer text, p_name text, p_version integer, p_key text) RETURNS void
@@ -298,9 +581,17 @@ SQL);
     $fns = [
         'regconsumer(text)',
         'appendevt(text, uuid, text, integer, text[])',
+        'appendevt(text, uuid, text, integer, text[], jsonb, text, bigint, timestamp with time zone, text, uuid, uuid)',
         'claimdelivery(text)',
+        'lockdelivery(uuid, text, uuid)',
         'ackdelivery(uuid, text)',
+        'ackdelivery(uuid, text, uuid, text)',
+        'releasedelivery(uuid, text, uuid)',
         'retrydelivery(uuid, text)',
+        'retrydelivery(uuid, text, uuid)',
+        'quarantine(uuid, text, uuid)',
+        'replaydelivery(uuid, text)',
+        'reclaimdelivery(uuid, text)',
         'retirerecipient(text, text, integer, text)',
     ];
     foreach (array_values(schemas()) as $schema) {
@@ -310,7 +601,7 @@ SQL);
             $db->exec('GRANT EXECUTE ON FUNCTION integration.'.$fn.' TO '.$runtime);
         }
     }
-    echo "db: integration catalog, publications, deliveries, narrow functions\n";
+    echo "db: integration catalog, publications, deliveries, cursors, narrow functions\n";
 }
 
 function provision(): void
@@ -800,7 +1091,7 @@ function matrix(): array
                 AND (CASE WHEN c.relkind = 'S' THEN has_sequence_privilege(:r, c.oid, 'USAGE,SELECT,UPDATE') ELSE has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') END)
             UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
-                AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','ackdelivery','retrydelivery','retirerecipient'))
+                AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','lockdelivery','ackdelivery','releasedelivery','retrydelivery','quarantine','replaydelivery','reclaimdelivery','retirerecipient'))
             UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
             UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
         $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));

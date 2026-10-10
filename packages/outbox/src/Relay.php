@@ -10,11 +10,11 @@ use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Outbox\Jobs\OutboxPublishedJob;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use LogicException;
 use Throwable;
 
@@ -28,6 +28,9 @@ use Throwable;
 class Relay
 {
     public const CLAIM_TIMEOUT_SECONDS = 300;
+
+    /** 12-arg append. The 5-arg overload stays for rows that have no envelope fields. */
+    public const APPEND_SQL = 'SELECT integration.appendevt(?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid) AS created';
 
     public function __construct(
         private readonly TenantContext $tenant,
@@ -46,48 +49,47 @@ class Relay
             throw new LogicException('Sweep запускается после коммита, вне доменной транзакции.');
         }
         $this->publishPending();
-
-        /** @var int $claimed */
-        $claimed = $this->tenant->runPlatform(function (): int {
-            $size = $this->limit('outbox_relay_batch_size', 100, 1000);
-            DB::transaction(function () use ($size): void {
-                $stale = DB::table($this->outboxTable)->where('status', 'delivering')
-                    ->where('claimed_at', '<=', now()->subSeconds(self::CLAIM_TIMEOUT_SECONDS))
-                    ->orderBy('claimed_at')->orderBy('id')->limit($size)->lock('FOR UPDATE SKIP LOCKED')->get();
-                foreach ($stale as $row) {
-                    $this->failLocked(row: $row, error: 'claim-expired');
-                }
-            });
-            $token = (string) Str::uuid7();
-            $rows = DB::transaction(function () use ($size, $token): array {
-                $rows = DB::table($this->outboxTable)->where('status', 'pending')->where('next_attempt_at', '<=', now())
-                    ->orderBy('next_attempt_at')->orderBy('id')->limit($size)->lock('FOR UPDATE SKIP LOCKED')->get();
-                foreach ($rows as $row) {
-                    DB::table($this->outboxTable)->where('id', $row->id)->update([
-                        'status' => 'delivering', 'claimed_at' => now(), 'claimed_by' => $token, 'updated_at' => now(),
-                    ]);
-                }
-
-                return $rows->all();
-            });
-            foreach ($rows as $row) {
-                try {
-                    $subscribers = $this->registry->definition(name: $row->name, version: (int) $row->schema_version)['subscribers'];
-                    foreach ($subscribers as $key) {
-                        $jobClass = $this->deliveryJob;
-                        Bus::dispatch((new $jobClass(eventId: $row->id, claimToken: $token, consumerKey: $key))->afterCommit());
-                    }
-                    $this->acknowledge(eventId: $row->id, token: $token);
-                } catch (Throwable $error) {
-                    $this->fail(eventId: $row->id, token: $token, error: $error);
-                }
-            }
+        $consumed = 0;
+        foreach ($this->localConsumerKeys() as $key) {
+            $consumed += $this->consumeLocal($key);
+        }
+        $this->tenant->runPlatform(function (): void {
             $this->deadLetters->alertOverdue($this->limit('outbox_dead_letter_alert_after_minutes', 15, 1440));
-
-            return count($rows);
         });
 
-        return $claimed;
+        return $consumed;
+    }
+
+    /** Claim and apply deliveries for one local consumer. The queue does not retry this. */
+    public function consumeLocal(string $consumerKey, int $limit = 20): int
+    {
+        if ($limit < 1) {
+            throw new LogicException('Некорректный размер доставки.');
+        }
+        try {
+            DB::select('SELECT integration.regconsumer(?)', [$consumerKey]);
+        } catch (QueryException $error) {
+            $state = (string) ($error->errorInfo[0] ?? '');
+            if ($state === '42501' || $state === '42883') {
+                return 0;
+            }
+            throw $error;
+        }
+        $done = 0;
+        $consumer = $this->fenced();
+        for ($i = 0; $i < $limit; $i++) {
+            $outcome = $consumer->consume(
+                consumerKey: $consumerKey,
+                known: fn (string $name, int $version): bool => $this->known($name, $version),
+                handler: fn (object $row): mixed => $this->runHandler($consumerKey, $row),
+            );
+            if ($outcome === 'empty') {
+                break;
+            }
+            $done++;
+        }
+
+        return $done;
     }
 
     /**
@@ -113,7 +115,7 @@ class Relay
 
     private function publishRows(): int
     {
-        $rows = DB::table($this->outboxTable)->where('status', 'pending')->whereNull('relayed_at')->orderBy('id')->limit(100)->get();
+        $rows = DB::table($this->outboxTable)->whereNull('relayed_at')->whereIn('status', ['pending', 'delivering'])->orderBy('id')->limit(100)->get();
         $published = 0;
         foreach ($rows as $row) {
             try {
@@ -125,7 +127,7 @@ class Relay
                 return $published;
             }
             DB::table($this->outboxTable)->where('id', $row->id)->whereNull('relayed_at')->update([
-                'relayed_at' => now(), 'updated_at' => now(),
+                'relayed_at' => now(), 'status' => 'pending', 'claimed_at' => null, 'claimed_by' => null, 'updated_at' => now(),
             ]);
             Bus::dispatch(new OutboxPublishedJob(eventId: (string) $row->id));
             $published++;
@@ -138,11 +140,17 @@ class Relay
     private function appendIntegration(object $row, array $recipients): bool
     {
         $literal = '{'.implode(',', array_map(static fn (string $key): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $key).'"', $recipients)).'}';
+        $payload = property_exists($row, 'payload') ? $row->payload : '{}';
+        if (! is_string($payload)) {
+            $payload = json_encode($payload, JSON_THROW_ON_ERROR);
+        }
+        $field = static fn (object $source, string $name): mixed => property_exists($source, $name) ? $source->{$name} : null;
         try {
-            DB::selectOne(
-                'SELECT integration.appendevt(?::text, ?::uuid, ?::text, ?::int, ?::text[]) AS created',
-                [explode('.', (string) $row->name, 2)[0], $row->id, $row->name, (int) $row->schema_version, $literal],
-            );
+            DB::selectOne(self::APPEND_SQL, [
+                explode('.', (string) $row->name, 2)[0], $row->id, $row->name, (int) $row->schema_version, $literal,
+                $payload === '' ? '{}' : $payload, $field($row, 'aggregate_id'), $field($row, 'aggregate_revision'),
+                $field($row, 'occurred_at'), $field($row, 'actor_type'), $field($row, 'actor_id'), $field($row, 'school_id'),
+            ]);
         } catch (QueryException $error) {
             // Module-test databases are not provisioned and have no integration.appendevt. 42501 is a real denial.
             if (($error->errorInfo[0] ?? '') === '42883') {
@@ -152,6 +160,77 @@ class Relay
         }
 
         return true;
+    }
+
+    /** @return list<string> */
+    private function localConsumerKeys(): array
+    {
+        try {
+            $entries = $this->registry->all();
+        } catch (CapabilityUnavailable) {
+            return [];
+        }
+        $keys = [];
+        foreach ($entries as $entry) {
+            foreach ($entry['subscribers'] as $key) {
+                try {
+                    $this->registry->subscriber($key);
+                    $keys[$key] = true;
+                } catch (CapabilityUnavailable) {
+                    // A subscriber key with no local handler is a remote recipient.
+                }
+            }
+        }
+
+        return array_keys($keys);
+    }
+
+    private function known(string $name, int $version): bool
+    {
+        try {
+            $this->registry->definition($name, $version);
+
+            return true;
+        } catch (LogicException|CapabilityUnavailable) {
+            return false;
+        }
+    }
+
+    private function runHandler(string $consumerKey, object $row): mixed
+    {
+        $payload = json_decode((string) $row->payload, true, flags: JSON_THROW_ON_ERROR);
+        if (! is_array($payload)) {
+            throw new LogicException('Payload доставки должен быть объектом.');
+        }
+        if (! is_string($row->occurred_at ?? null) || $row->occurred_at === '') {
+            throw new LogicException('У доставки нет occurred_at.');
+        }
+        $actorType = is_string($row->actor_type ?? null) && $row->actor_type !== '' ? $row->actor_type : 'system';
+        $actorId = $row->actor_id ?? null;
+        $event = new EventEnvelopeData(
+            eventId: (string) $row->event_id,
+            name: (string) $row->name,
+            schemaVersion: (int) $row->version,
+            occurredAt: new DateTimeImmutable($row->occurred_at),
+            schoolId: is_string($row->school_id ?? null) && $row->school_id !== '' ? $row->school_id : null,
+            actor: ['type' => $actorType, 'id' => is_string($actorId) && $actorId !== '' ? $actorId : null],
+            payload: $payload,
+        );
+        $callable = $this->registry->subscriber($consumerKey);
+        if (is_array($callable) && ($callable[0] ?? null) instanceof RecordsIntent) {
+            return $callable[0]->intent($event);
+        }
+        $callable($event);
+
+        return null;
+    }
+
+    private function fenced(): FencedConsumer
+    {
+        return new FencedConsumer(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            transaction: static fn (callable $callback): string => DB::transaction($callback),
+        );
     }
 
     public function deliver(string $eventId, string $token, string $consumerKey): void

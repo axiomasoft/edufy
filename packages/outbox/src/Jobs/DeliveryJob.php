@@ -7,9 +7,8 @@ namespace Edufy\Outbox\Jobs;
 use Edufy\Outbox\Relay;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Throwable;
 
-/** Queued payload is only the event id. The relay owns retries; this job does not. */
+/** tries=1. Retry state belongs to the delivery protocol, not to a second queue cycle. */
 class DeliveryJob implements ShouldQueue
 {
     use Queueable;
@@ -24,10 +23,6 @@ class DeliveryJob implements ShouldQueue
 
     public function handle(Relay $relay): void
     {
-        try {
-            $relay->deliver(eventId: $this->eventId, token: $this->claimToken, consumerKey: $this->consumerKey);
-        } catch (Throwable $error) {
-            $relay->fail(eventId: $this->eventId, token: $this->claimToken, error: $error);
-        }
+        $relay->consumeLocal($this->consumerKey);
     }
 }
