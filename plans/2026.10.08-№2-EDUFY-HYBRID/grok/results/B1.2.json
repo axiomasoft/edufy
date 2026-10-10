@@ -2,7 +2,7 @@
   "id": "B1.2",
   "status": "done",
   "base": "c4d7a78d81bf5d68cf4c3fa65d57ea47952d5202",
-  "head": "HEAD_PLACEHOLDER",
+  "head": "9f79a3f0bf46f3d859e2cf378e2cb78475bba60a",
   "test_run_id": ["b12fence2", "b12keep1", "b12clean1"],
   "checks": [
     {"cmd": "php8.5 tools/bin/workspace check", "exit": 0, "counts": "OK"},
