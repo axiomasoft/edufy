@@ -373,7 +373,7 @@
     "B2.1": {
       "status": "done",
       "base": "7a482b9ca4102e58c99744a93814cd78c9873d19",
-      "head": "this commit",
+      "head": "1c84e407fe668b42cf3c24f8cffb03f8d73621d3",
       "commit_subject": "feat(hybrid): B2.1 identity principal boundary",
       "result": "grok/results/B2.1.json",
       "review_gate": false,

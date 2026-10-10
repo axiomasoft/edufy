@@ -2,7 +2,7 @@
   "id": "B2.1",
   "status": "done",
   "base": "7a482b9ca4102e58c99744a93814cd78c9873d19",
-  "head": "this commit",
+  "head": "1c84e407fe668b42cf3c24f8cffb03f8d73621d3",
   "test_run_id": ["b21verify1", "b21verify2"],
   "checks": [
     {"cmd": "TEST_RUN_ID=b21verify1 docker compose -f docker/compose.tools.yaml -p edufy-test-b21verify1 --profile db run --rm test module Identity --suite integration --filter=PrincipalProtocolTest|CanonicalAccount|AuditedContingent|AppendOnlyConsent|SettingsSchoolOnboarding|ParentConsentOwnership|SchoolContextTest|UserSchemaTest", "exit": 0, "counts": "33 passed, 188 assertions, failed 0, skipped 0, deferred 0"},
