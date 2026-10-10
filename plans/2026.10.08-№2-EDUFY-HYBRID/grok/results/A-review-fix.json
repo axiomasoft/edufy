@@ -241,7 +241,7 @@
   "decisions_needed": [
     "platform ports AccountRetentionClock (identity data) and LifecycleSchoolDirectory (school data): no declared cross-service contract (README §2.4); Unavailable pending:B4.2 until the owner names the contract"
   ],
-  "round": 2,
+  "round": 3,
   "differences_from_reviewer_expectations": [
     "SettingsAncestrySqlGuard: reviewer suggested keeping it in platform until B4.1; owner R1 says generic parts of settings guards go to runtime -> generic ScopeAncestrySqlGuard in runtime, tables registered by owners (SchoolOrg, Government); platform keeps no settings SQL guard",
     "Legacy TenantSqlGuardMetadataTest ported to packages/runtime/tests-pgsql via a new runner kind `tools/bin/test package runtime|testing --suite pgsql` (also closes the never-run packages/testing pgsql suite)",
@@ -324,5 +324,57 @@
     "service_suites": "108 suites: passed 69, no-tests 33, skeleton 6, failed 0 (15/15 exit 0)",
     "container_sweep": "15/15 binding 0, known 0",
     "db_clean_install": "36/0, matrix 824/824"
+  },
+  "round3": {
+    "date": "2026-10-10",
+    "trigger": "review-A-verdict-r2.md (9e183204) residual notes R-1, R-2; verdict recorded",
+    "commit": "fbd75dce (code + verdict docs); this results file in the following commit",
+    "verdict_r2": {
+      "F1-F7": "closed",
+      "A2.5": "accepted",
+      "A5.2": "accepted on code",
+      "wave_A": "accepted on code",
+      "open": "A5.2-5 green Actions run — blocked_external (account billing / spending limit)",
+      "b1_1_gate": "green Tests run on PR #14 AND explicit owner go"
+    },
+    "R-1": {
+      "status": "fixed",
+      "approach": "MigrationsStarted records whether the framework Migrator fired it; such a suspension window lasts only while a Migrator frame is on the call stack — the first statement outside it ends the window (flag reset, metadata cache flushed) and is checked. MigrationsEnded still ends it. No guard architecture change.",
+      "test": "packages/runtime/tests/RuntimeTest.php::test_tenant_guard_comes_back_after_a_failed_migration (real artisan migrate with a fixture migration that backfills, then throws; raw update afterwards → LogicException)",
+      "control": "same test against the previous RuntimeServiceProvider: FAIL \"raw cross-school SQL was allowed after a failed migration\"",
+      "unchanged": "test_tenant_guard_is_suspended_only_while_this_application_runs_migrations (denied / allowed / denied) passes unchanged",
+      "limit": "a MigrationsStarted dispatched by hand outside the Migrator (test fixture) keeps the previous window semantics until MigrationsEnded"
+    },
+    "R-2": {
+      "status": "documented",
+      "files": [
+        "tools/tests/isolation-gate.php",
+        "tools/bin/isolation"
+      ],
+      "logic_changed": false
+    },
+    "R-3": "no action (data files, harmless)",
+    "R-4": "no action",
+    "fresh_clone": {
+      "commit": "fbd75dce",
+      "composer_install": "20/20 exit 0",
+      "packages/runtime phpunit": "25 tests / 68 assertions, exit 0",
+      "test package runtime --suite pgsql": "9/9 (17 assertions), exit 0",
+      "test service school --suite component": "7/7 (92 assertions), exit 0",
+      "ci-negatives": "45/0, exit 0",
+      "isolation + isolation-gate": "15/15, exit 0",
+      "container sweep": "15/15, binding 0, known 0, exit 0",
+      "pint --test (whole codebase)": "3177 files + 13 tools/bin files PASS, exit 0"
+    },
+    "not_run": [
+      "workspace / contracts / wire / deptrac / static-arch",
+      "kernel and testing chassis phpunit; package testing pgsql",
+      "service-suites for the other 14 services and school unit/application/integration",
+      "db-clean-install",
+      "test-runner, module-independence, ledger",
+      "image build / roles",
+      "GitHub Actions (blocked_external)"
+    ],
+    "note": "first fresh-clone attempt hit \"No space left on device\" on the shared box (disk filled by other workloads); re-run from clean state after space was freed — all green"
   }
 }
