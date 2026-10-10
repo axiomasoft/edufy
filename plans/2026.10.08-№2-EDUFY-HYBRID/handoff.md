@@ -531,3 +531,13 @@ Running list of problems, open decisions and attention points:
   non-ASCII plan paths → impact would select everything; fixed. pint (870 files) and deptrac (1673) legacy debt handled as gates on changed
   files / ratchet. Image base rebuild failed once on apt mirrors (external) and re-tagged edufy/base:runtime — restored. commands.md
   documented a non-existent `tools/bin/image run` — fixed. GitHub Actions still never ran on this branch.
+
+## Остановка 2026-10-10 (после B1.1)
+
+Владелец остановил работу после B1.1 для review. Новых итераций нет.
+- Волна A: принята (r2 + green CI run 38025715493); статусы A2.1…A5.2 и A-review-fix → done/accepted.
+- B1.1: 9dc18af4 + 78cf0f19, CI run 38042138894 green 38/38; ready_for_review.
+  Хвост: роли из образов с БД не проверены для 10 сервисов (academy, content, files, government,
+  identity, learning, moderation, notifications, platform, public) — диск общего компьютера.
+- Вопросы для review: grok/wave-B-proposals.md (17 из B1.1 + 26 по B1.2–D4.1).
+- Продолжение: grok/CONTINUE.md.

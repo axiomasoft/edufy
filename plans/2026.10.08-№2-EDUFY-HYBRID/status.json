@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-10",
-  "status": "B1.1_ready_for_review",
+  "status": "paused_for_owner_review_after_B1.1",
   "phase": "B",
-  "step": "B1.1",
+  "step": "owner_stop_2026-10-10",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.2 — per-consumer retry/fencing and replay; NOT started (owner: stop after B1.1, end-of-wave review decides grok/wave-B-proposals.md)",
+  "next_iteration": "B1.2 — NOT started. Owner stopped work after B1.1 (2026-10-10) for review of B1.1 + grok/wave-B-proposals.md. Resume only via grok/CONTINUE.md after owner/reviewer decisions.",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -170,18 +170,22 @@
       "result": "grok/results/P0.json"
     },
     "A2.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "fd98017f7cff2bd68e7bad20e97a39573cdf3406",
       "head": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
       "commit_subject": "feat(hybrid): A2.1 chassis packages kernel/runtime/testing",
-      "result": "grok/results/A2.1.json"
+      "result": "grok/results/A2.1.json",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A2.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
       "head": "02fa766cba3a3181136607ce4ef2d8eb56461883",
       "commit_subject": "feat(hybrid): A2.2 modules as packages in modules/<service>/<Module>",
-      "result": "grok/results/A2.2.json"
+      "result": "grok/results/A2.2.json",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A2.3": {
       "status": "done",
@@ -197,7 +201,7 @@
       "review_note": "Owner personally reviewed and accepted A2.3 (\"A2.3 принимаю, продолжай с A2.4\"); no separate Codex run. Open decisions A2.3-1..8 / A2.1-1..4 stay open (not answered)."
     },
     "A2.4": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
       "head": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
       "commit_subject": "feat(hybrid): A2.4 isolate platform, identity, files, notifications, moderation, ai, commerce",
@@ -210,17 +214,19 @@
         "A2.4-3",
         "A2.4-4",
         "A2.4-5"
-      ]
+      ],
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A2.5": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
       "head": "f280a3ed207e387ae4cabca19a732de5d724166d",
       "commit_subject": "feat(hybrid): A2.5 isolate product owners, owner install commands, remove legacy root app",
       "result": "grok/results/A2.5.json",
       "boot_result": "grok/results/A2.5-boot.json",
       "review_gate": true,
-      "review": "deferred_to_owner_wave_A_review",
+      "review": "accepted",
       "review_note": "Per owner instruction (Дмитрий, 2026-10-09) the A2.5 gate review is deferred to the owner's wave-A review after A5.2; A3.1+ proceed with A2.5 at ready_for_review.",
       "deviation": "DEVIATION authorised by the owner (2026-10-09) from 01-A.md 'A3.1 depends on A2.5 accepted'.",
       "summary": "15/15 isolation 0 (phpstan+cda, blocking CI gate); 15 images 0 inventory violations; 55/56 roles from images (/up 200 15/15, boot SQL 0; community realtime not startable until C5.2); legacy root app + A2 mechanism removed; edufy:bootstrap split into identity:first-admin + school:onboard + resumable tools/bin/install",
@@ -239,65 +245,78 @@
         "A2.5-5",
         "A2.5-6",
         "A2.5-7"
-      ]
+      ],
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A3.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "f280a3ed207e387ae4cabca19a732de5d724166d",
       "head": "6570885d94ba0458800227dc6e692cae1613a75e",
       "commit_subject": "feat(hybrid): A3.1 owner schemas, per-service migrators, cross-service FKs removed, clean install",
       "result": "grok/results/A3.1.json",
       "review_gate": false,
       "dependency_note": "Depends on A2.5 accepted (01-A.md); A2.5 is ready_for_review — proceeding per the owner-authorised DEVIATION (2026-10-09), A2.5 gate deferred to the wave-A review.",
-      "summary": "14 owner schemas installed on a fresh PG16 by each app as <service>_migrator; catalog 310 relations / 215 FKs all local, 0 cross-schema FKs, 0 verify violations; db-clean-install 28/28 (CI job added); one-service re-migrate leaves other schemas unchanged; isolation 15/15, Boot 15/15"
+      "summary": "14 owner schemas installed on a fresh PG16 by each app as <service>_migrator; catalog 310 relations / 215 FKs all local, 0 cross-schema FKs, 0 verify violations; db-clean-install 28/28 (CI job added); one-service re-migrate leaves other schemas unchanged; isolation 15/15, Boot 15/15",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A3.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "6570885d94ba0458800227dc6e692cae1613a75e",
       "head": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
       "commit_subject": "feat(hybrid): A3.2 LOGIN roles, grants, maintenance credential, privilege matrix",
       "result": "grok/results/A3.2.json",
       "review_gate": false,
-      "summary": "per schema owner/migrator/maintenance/runtime roles (57, 42 LOGIN, caps 96<=121); PUBLIC revoked; matrix under real LOGINs 824/0 miss; maintenance-only DDL; worker connection hygiene; journal purge actor fixed; db-clean-install 36/36"
+      "summary": "per schema owner/migrator/maintenance/runtime roles (57, 42 LOGIN, caps 96<=121); PUBLIC revoked; matrix under real LOGINs 824/0 miss; maintenance-only DDL; worker connection hygiene; journal purge actor fixed; db-clean-install 36/36",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A4.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
       "head": "71a1ab0074b346562b5cbf795a53da8a8c373501",
       "commit_subject": "feat(hybrid): A4.1 module/service test contours, tools/bin/test, ledger completion",
       "result": "grok/results/A4.1.json",
       "review_gate": false,
-      "summary": "tools/bin/test module unit/application/integration + service boot/component + ledger; ServiceTestCase/ServiceComponentTestCase; run-owned DB/storage with markers and refusals; component 15/15 + boot 15/15; runner 16/16; ledger 451 files, 0 violations (moved 12, pending 410); CI job test-contours"
+      "summary": "tools/bin/test module unit/application/integration + service boot/component + ledger; ServiceTestCase/ServiceComponentTestCase; run-owned DB/storage with markers and refusals; component 15/15 + boot 15/15; runner 16/16; ledger 451 files, 0 violations (moved 12, pending 410); CI job test-contours",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A4.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "71a1ab0074b346562b5cbf795a53da8a8c373501",
       "head": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
       "review_gate": false,
       "commit_subject": "feat(hybrid): A4.2 independent module runs, run trace, same-service FK migration placement",
       "result": "grok/results/A4.2.json",
-      "summary": "FK migrations moved inside school (A4.1-3) + W9 rule; AssertsRunIsolation + Journal/Government isolation tests; run trace; module-independence 42/42; batch 19 passed/0 failed/44 no-tests; db-clean-install 36/36"
+      "summary": "FK migrations moved inside school (A4.1-3) + W9 rule; AssertsRunIsolation + Journal/Government isolation tests; run trace; module-independence 42/42; batch 19 passed/0 failed/44 no-tests; db-clean-install 36/36",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A5.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
       "head": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
       "review_gate": false,
       "commit_subject": "feat(hybrid): A5.1 contracts, packages/wire, doubles, full link marking",
       "result": "grok/results/A5.1.json",
-      "summary": "contracts 215 ops/43 events over 14 owners; packages/wire (client, kernel, idempotency, validator, doubles); contracts check 0 errors, doubles 215×6 = 1582 calls 0 errors, negatives 11/11, wire phpunit 13/819; ledger a5_1 marks all 5764 links (blocked 122); pilot SchoolOrg→government.territories.read 7/7"
+      "summary": "contracts 215 ops/43 events over 14 owners; packages/wire (client, kernel, idempotency, validator, doubles); contracts check 0 errors, doubles 215×6 = 1582 calls 0 errors, negatives 11/11, wire phpunit 13/819; ledger a5_1 marks all 5764 links (blocked 122); pilot SchoolOrg→government.territories.read 7/7",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A5.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
-      "head": "this commit (reported with the push; record in the next status update)",
+      "head": "b6c6e715def4ac6eec780d89cb28334552722dcd",
       "review_gate": true,
       "commit_subject": "feat(hybrid): A5.2 impact-scoped blocking CI, contract N/N-1, task envelope, wave A review package",
       "result": "grok/results/A5.2.json",
-      "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package"
+      "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "A-review-fix": {
-      "status": "ready_for_review",
+      "status": "done",
       "round": 3,
       "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
       "head": "00242dc51b9314f5a4bf108074fe127874d82a43",
@@ -340,15 +359,20 @@
       },
       "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
       "b1_1_gate": "green Tests run: done (https://github.com/edufier/edufy/actions/runs/38025715493); explicit owner \"go\": pending",
-      "a5_2_5": "green Tests run on mirror main: https://github.com/edufier/edufy/actions/runs/38025715493"
+      "a5_2_5": "green Tests run on mirror main: https://github.com/edufier/edufy/actions/runs/38025715493",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493"
     },
     "B1.1": {
       "status": "ready_for_review",
       "base": "7ce656cfa4b24787ffee8e80f67c6b3cc15a685f",
-      "head": "B1.1 commit (reported with the push)",
+      "head": "9dc18af4f1c3e517dd321a67e64671fc541f3d07",
       "result": "grok/results/B1.1.json",
       "proposals": "grok/wave-B-proposals.md",
-      "summary": "edufy/outbox owner-local outbox/inbox/audit in 14 owner schemas, integration technical schema (versioned catalog, narrow append/claim/ack/retry), runtime Unavailable stubs removed, sweep 15/15 binding 0, suites 15/15 green, TableOwnership baseline 19, image roles with DB for school/ai/commerce/community (rest blocked by shared-box disk)."
+      "summary": "edufy/outbox owner-local outbox/inbox/audit in 14 owner schemas, integration technical schema (versioned catalog, narrow append/claim/ack/retry), runtime Unavailable stubs removed, sweep 15/15 binding 0, suites 15/15 green, TableOwnership baseline 19, image roles with DB for school/ai/commerce/community (rest blocked by shared-box disk).",
+      "ci_fix_head": "78cf0f19243daebd9d57257fc3c0eae3df0557a9",
+      "ci_run": "https://github.com/edufier/edufy/actions/runs/38042138894 (success 38/38)",
+      "done_criteria_gap": "Image roles with DB under runtime LOGIN + QUEUE_CONNECTION=database proven only for school (end-to-end), ai, commerce, community; NOT run for academy, content, files, government, identity, learning, moderation, notifications, platform, public (shared-box disk full). Must be completed before B1.1 can be accepted."
     }
   },
   "wave_A_review": {
@@ -414,5 +438,7 @@
     "list": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10-b.txt",
     "restore_from": "85e63cec",
     "doc": "handoff.md § Removed from tree, batch 2"
-  }
+  },
+  "continue_prompt": "grok/CONTINUE.md",
+  "working_repository": "https://github.com/edufier/edufy (main). axiomasoft/edufy is frozen."
 }
