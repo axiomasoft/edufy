@@ -284,6 +284,17 @@ codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `gro
 - Open: decision_needed on the platform ports AccountRetentionClock / LifecycleSchoolDirectory (contract, B4.2).
 - Next: re-review limited to F1–F7 (review.md, ≤2 cycles). **B1.1 not started** (waits for acceptance of wave A).
 
+### Review r2 (grok/review-A-verdict-r2.md, 9e183204) and round 3 (2026-10-10)
+
+- Verdict: **F1–F7 closed**; A2.5 accepted; A5.2 and wave A accepted on code. needs_changes only for **A5.2-5** (green
+  Actions run) — **open, blocked_external**, reason: account billing ("recent account payments have failed or your spending
+  limit needs to be increased"); owner action. Numbers: review r2 §3 (all matched).
+- **B1.1 must not start** until a green Tests run on PR #14 **and** an explicit owner "go".
+- Round 3 (residual notes): R-1 — tenant/FSM/ancestry guard re-arms after a failed migration (window opened by the Migrator
+  lasts only while a Migrator frame is on the stack; RuntimeTest `test_tenant_guard_comes_back_after_a_failed_migration`);
+  R-2 — limit of `scanned_php_files` documented in tools/tests/isolation-gate.php and tools/bin/isolation (no logic change).
+  R-3/R-4: no action. Facts: `grok/results/A-review-fix.json` → `round3`.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.

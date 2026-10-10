@@ -8,6 +8,10 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 **После независимого ревью (`grok/review-A-verdict.md`, needs_changes)** исправления собраны в итерации `A-review-fix`
 (`grok/results/A-review-fix.json`, `grok/iteration.md`); разделы §2–§4 и §7 ниже приведены к факту. Что закрыто, а что нет — в таблице §3 «Находки ревью».
 
+**Повторное ревью r2 (`grok/review-A-verdict-r2.md`, 9e183204):** F1–F7 **closed**; A2.5 accepted; A5.2 и волна A accepted по коду.
+needs_changes только из-за **A5.2-5** (зелёный прогон Actions): open, **blocked_external**, причина — биллинг / spending limit аккаунта
+(действие владельца). Цифры — r2 §3. **B1.1 не начинать**, пока нет зелёного прогона Tests на PR #14 **и** явного «go» владельца.
+
 ## 1. Итерации и коммиты
 
 | ID | Коммит | Итог |
@@ -195,7 +199,7 @@ Head волны: коммит A5.2 (SHA — в `status.json` → `iterations.A5.
 - A5.2-2 — deptrac ratchet 1673 → **принять**; baseline только сокращается.
 - A5.2-3 — правила impact (architecture/**, packages, tools → все; docs/plans → ничего; неизвестное → все) → **принять**.
 - A5.2-4 — no-tests не валит job только при `discovered == deferred > 0` или объявлении в `service.json` `suites_absent`; пустой discovery иначе = failed (F7, закрыто); skeleton не считается passed.
-- A5.2-5 — Actions: условие приёмки волны A — draft PR в `main` + один зелёный прогон `ci-gate` (PR разрешён владельцем 2026-10-09; ссылка на run — `results/A-review-fix.json` → `actions`).
+- A5.2-5 — Actions: условие приёмки волны A — draft PR в `main` + один зелёный прогон `ci-gate` (PR разрешён владельцем 2026-10-09; ссылка на run — `results/A-review-fix.json` → `actions`). **open, blocked_external** (review r2): jobs не стартуют из-за биллинга / spending limit аккаунта — действие владельца; до зелёного прогона Tests на PR #14 и «go» владельца B1.1 не начинается.
 - A5.2-6 — TenantBypass baseline (4) → **принять как shrink-only; EnsureTaskPartitions перевести на явный контекст в B4.1**.
 - A5.2-7 — ModuleBoundary/TableOwnership правила → перенести в **B1.1** (grants ловят чужой SQL только в runtime; статический gate нужен до C-волны).
 - A5.2-8 — строгость compat (новое поле ответа в закрытом объекте = breaking) → **принять**.

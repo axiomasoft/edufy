@@ -47,3 +47,8 @@ blocked: зелёный прогон Actions — GitHub Actions: draft PR #14 (h
 not_run: роли из образов с БД под runtime LOGIN и образы 14 сервисов кроме school — B1.1/D3.1 (теперь в «Готово» этих итераций).
 decisions_needed: порты platform `AccountRetentionClock` (данные identity) и `LifecycleSchoolDirectory` (данные school) — нет межсервисного контракта (README §2.4); сейчас Unavailable `pending:B4.2`.
 rollback: `git revert` коммита B, затем коммита A (форматирование); БД/образы не затронуты (одноразовые).
+
+## Повторное ревью r2 (`review-A-verdict-r2.md`, 9e183204) и раунд 3 (2026-10-10)
+Вердикт: **F1–F7 closed**; A2.5 accepted; A5.2 и волна A accepted по коду. needs_changes только из-за **A5.2-5** (зелёный прогон Actions) — open, **blocked_external**, причина — биллинг аккаунта («recent account payments have failed or your spending limit needs to be increased»), действие владельца. Цифры — r2 §3.
+**B1.1 не начинать**, пока нет зелёного прогона Tests на PR #14 **и** явного «go» владельца.
+Раунд 3 (остаточные замечания r2): R-1 — guard снова включается после упавшей миграции (окно, открытое Migrator'ом, живёт только пока Migrator есть в стеке вызовов); тест `RuntimeTest::test_tenant_guard_comes_back_after_a_failed_migration`, тест «denied / allowed / denied» не изменён. R-2 — предел `scanned_php_files` описан в `tools/tests/isolation-gate.php` и `tools/bin/isolation` (логика не менялась). R-3/R-4 — без действий. Факты — `results/A-review-fix.json` → `round3`.

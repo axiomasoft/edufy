@@ -7,6 +7,9 @@ declare(strict_types=1);
 // Fails unless the report is named after its service, covers exactly the manifest modules, analysed at least one
 // PHP file, has 0 unknown class references and 0 other PHPStan errors, and composer-dependency-analyser exits 0 for
 // every module. A service without modules (bff, e.g. admin) needs no PHPStan run.
+// Limit (review r2 R-2): "analysed at least one PHP file" is checked via scanned_php_files, which counts the *.php
+// files under the paths handed to PHPStan, not the files PHPStan actually parsed (its JSON output lists only files
+// with findings). An excludePaths/ignore that drops every input file is therefore not detected by this gate.
 // Usage: php tools/tests/isolation-gate.php <report.json>   (exit 1 FAIL, 2 unreadable input)
 
 $file = $argv[1] ?? '';

@@ -31,6 +31,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\MigrationsStarted;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,9 @@ final class RuntimeServiceProvider extends ServiceProvider
 {
     /** True between MigrationsStarted and MigrationsEnded of this application (see registerSqlGuards). */
     private bool $migrating = false;
+
+    /** True when that MigrationsStarted was fired by the framework Migrator (review r2 R-1, see registerSqlGuards). */
+    private bool $migratorRun = false;
 
     /**
      * Service-prefixed defaults: config key => [env override, default with {id}].
@@ -157,8 +161,14 @@ final class RuntimeServiceProvider extends ServiceProvider
                 }
                 // Schema migrations (the migrator login, Migrator events) backfill owner data across schools; the
                 // tenant/FSM/ancestry rules govern runtime statements, so they are suspended only while it runs.
+                // Review r2 R-1: a migration that throws never fires MigrationsEnded, so a window opened by the
+                // Migrator lasts only while a Migrator frame is on the stack; the first statement outside it
+                // closes the window and is checked.
                 if ($this->migrating) {
-                    return;
+                    if (! $this->migratorRun || self::insideMigrator()) {
+                        return;
+                    }
+                    $this->endMigrations();
                 }
                 /** @var array<int, mixed> $bindings */
                 $this->app->make(ScopeAncestrySqlGuard::class)->check(sql: $sql, bindings: $bindings, connection: $connection);
@@ -168,10 +178,28 @@ final class RuntimeServiceProvider extends ServiceProvider
         });
         $this->app['events']->listen(MigrationsStarted::class, function (): void {
             $this->migrating = true;
+            $this->migratorRun = self::insideMigrator();
         });
         $this->app['events']->listen(MigrationsEnded::class, function (): void {
-            $this->migrating = false;
-            $this->app->make(TenantSchoolColumnMetadataCache::class)->flush();
+            $this->endMigrations();
         });
+    }
+
+    private function endMigrations(): void
+    {
+        $this->migrating = false;
+        $this->migratorRun = false;
+        $this->app->make(TenantSchoolColumnMetadataCache::class)->flush();
+    }
+
+    private static function insideMigrator(): bool
+    {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            if (isset($frame['class']) && is_a($frame['class'], Migrator::class, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

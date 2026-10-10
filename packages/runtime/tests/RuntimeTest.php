@@ -349,6 +349,47 @@ final class RuntimeTest extends TestCase
         $denied();
     }
 
+    public function test_tenant_guard_comes_back_after_a_failed_migration(): void
+    {
+        $app = $this->app('school');
+        $app['config']->set('database.connections.fx', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'search_path' => 'fx']);
+        $db = $app->make(DatabaseManager::class)->connection('fx');
+        $db->statement('create table fx_carriers (id text primary key, school_id text)');
+        $dir = $this->base.'/failing-migrations';
+        mkdir($dir);
+        // The backfill inside the migration is allowed (Migrator window); then the migration throws, so the
+        // Migrator never fires MigrationsEnded.
+        file_put_contents($dir.'/2026_10_10_000000_failing_backfill.php', <<<'PHP'
+            <?php
+
+            use Illuminate\Database\Migrations\Migration;
+            use Illuminate\Support\Facades\DB;
+
+            return new class extends Migration
+            {
+                public function up(): void
+                {
+                    DB::connection('fx')->update('update fx_carriers set school_id = school_id');
+                    throw new RuntimeException('fixture migration failed');
+                }
+            };
+            PHP);
+
+        try {
+            $app->make(ConsoleKernel::class)->call('migrate', ['--database' => 'fx', '--path' => $dir, '--realpath' => true, '--force' => true]);
+            self::fail('the failing fixture migration succeeded');
+        } catch (RuntimeException $e) {
+            self::assertSame('fixture migration failed', $e->getMessage());
+        }
+
+        try {
+            $db->update('update fx_carriers set school_id = school_id');
+            self::fail('raw cross-school SQL was allowed after a failed migration');
+        } catch (LogicException $e) {
+            self::assertStringNotContainsString('fixture', $e->getMessage());
+        }
+    }
+
     public function test_scope_ancestry_guard_needs_a_transaction_and_one_uuid_for_registered_tables(): void
     {
         $app = $this->app('school');

@@ -121,6 +121,8 @@ if ($paths !== []) {
         }
     }
     // `files` below counts files WITH findings; `scanned_php_files` is the analysed input, so a gate can tell "clean" from "nothing analysed".
+    // Limit (review r2 R-2): it counts the *.php files under PHPStan's input paths, not the files PHPStan actually
+    // parsed (PHPStan reports no such list); input files dropped by excludePaths/ignores are still counted.
     $phpstan = ['exit' => $code, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
     if (! is_array($json)) {
         $phpstan['general_errors'][] = 'phpstan produced no JSON (see phpstan.stderr): '.substr(trim((string) @file_get_contents($work.'/phpstan.stderr')), 0, 600);

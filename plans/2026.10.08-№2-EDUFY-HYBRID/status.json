@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-09",
+  "updated_at": "2026-10-10",
   "status": "awaiting_wave_A_review",
   "phase": "A",
   "step": "wave_A_review",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.1 (after Codex/owner acceptance of wave A)",
+  "next_iteration": "B1.1 — blocked: B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'",
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -97,7 +97,7 @@
     "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
     "wire_endpoints_bound": 0,
     "wire_consumer_adapters": 1,
-    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; draft PR #14 to main (never merge); GitHub does not start any job of the repo since 2026-10-03 (external) — all job commands green locally and on a fresh clone",
+    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; draft PR #14 to main (never merge); A5.2-5 blocked_external: GitHub starts no job (account billing / spending limit, since 2026-10-03) — all job commands green locally and on a fresh clone",
     "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)",
     "sql_guards": "tenant/FSM/scope-ancestry SQL guards are chassis (packages/runtime) in every service with a schema (R1, 2026-10-09)",
     "state_machine": "Edufy\\Runtime\\StateMachine\\NamedStateMachine bound in all 15 services (R2); container-sweep known list = 0"
@@ -300,7 +300,7 @@
       "status": "ready_for_review",
       "round": 2,
       "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
-      "head": "609f99e205b51a032cb18ed2f8551ee5f62b0488 (+ docs commit)",
+      "head": "00242dc51b9314f5a4bf108074fe127874d82a43",
       "result": "grok/results/A-review-fix.json",
       "owner_decisions": {
         "R1": "accepted 2026-10-09",
@@ -311,10 +311,36 @@
       "summary": "F1-F7 closed: R1 generic tenant/FSM/ancestry SQL guards in packages/runtime for every service with a schema (owner exemptions in modules, negative tests in all 15 component suites + SchoolOrg + runtime tests-pgsql); R2 NamedStateMachine in runtime, sweep 15/15 binding 0, known list empty; pint mass reformat commit; ci-gate + draft PR run.",
       "re_review_scope": "F1-F7 only (review.md: at most 2 cycles)",
       "open": [
-        "GitHub Actions: jobs not started by GitHub since 2026-10-03 (account/org level); green run pending owner",
+        "A5.2-5: green GitHub Actions Tests run on PR #14 — blocked_external, reason: account billing (\"recent account payments have failed or your spending limit needs to be increased\"); owner action",
         "decision: contracts for platform ports AccountRetentionClock / LifecycleSchoolDirectory (B4.2)"
       ],
-      "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
+      "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)",
+      "review_r2": {
+        "doc": "grok/review-A-verdict-r2.md",
+        "commit": "9e183204",
+        "reviewed_head": "00242dc5",
+        "verdict": {
+          "F1": "closed",
+          "F2": "closed",
+          "F3": "closed",
+          "F4": "closed (code)",
+          "F5": "closed",
+          "F6": "closed",
+          "F7": "closed",
+          "A2.5": "accepted",
+          "A5.2": "accepted on code; needs_changes only for Actions",
+          "wave_A": "accepted on code; needs_changes only for Actions"
+        },
+        "numbers": "review-A-verdict-r2.md §3 (all matched)",
+        "residual_notes": {
+          "R-1": "migrating flag reset only on MigrationsEnded — fixed in round 3",
+          "R-2": "isolation-gate scanned_php_files limit — documented in round 3",
+          "R-3": "ai sweep unloadable=2 data files (harmless, no action)",
+          "R-4": "install-rerun.sh host-only (no action)"
+        }
+      },
+      "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
+      "b1_1_gate": "B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'"
     }
   },
   "wave_A_review": {
@@ -324,17 +350,23 @@
     "notes": "handoff.md § Wave A notes",
     "a2_5_gate": "deferred to the owner's wave-A review after A5.2 (owner instruction 2026-10-09)",
     "deviation": "DEVIATION authorised by owner (Дмитрий, 2026-10-09): the rule 'A3.1 depends on A2.5 accepted' (01-A.md A3.1) is waived; A3.1+ proceed with A2.5 at ready_for_review; A2.5 gate review happens in the owner's wave-A review after A5.2",
-    "a2_5_status": "ready_for_review; gate deferred (owner, 2026-10-09)",
+    "a2_5_status": "accepted (review r2, 9e183204)",
     "a3_1_status": "ready_for_review",
     "a3_2_status": "ready_for_review",
     "a4_1_status": "ready_for_review",
     "a4_2_status": "ready_for_review",
     "a5_1_status": "ready_for_review",
-    "a5_2_status": "ready_for_review (review gate, end of wave A)",
+    "a5_2_status": "accepted on code (review r2, 9e183204); A5.2-5 (green Actions run) open — blocked_external, account billing",
     "summary_doc": "grok/wave-A-summary.md",
     "review_package": "grok/review-A.md",
     "base": "e1fe53d9 (parent of P0; replan 2d14039e)",
     "head": "A5.2 commit",
-    "post_review_fix": "A-review-fix ready_for_review; re-review by the reviewer on F1-F7 only (review.md: <=2 cycles); owner answers R1/R2/COMMIT first"
+    "post_review_fix": "F1-F7 closed (review r2, 9e183204); needs_changes only for A5.2-5 (Actions, account billing, owner action); B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'",
+    "a5_2_5": {
+      "status": "blocked_external",
+      "reason": "account billing / spending limit (check-run annotation, review r2)",
+      "evidence": "runs 37988884854, 37990922425: runner_id=0, steps=0; main fails the same since 2026-10-03",
+      "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
+    }
   }
 }
