@@ -6,7 +6,6 @@ namespace Identity\Application\Onboarding;
 
 use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\OnboardingChannel;
 use Identity\Contracts\OnboardingDecision;
@@ -25,8 +24,6 @@ final readonly class SettingsSchoolOnboardingService implements SchoolOnboarding
 
     public function choosePath(string $schoolId, OnboardingChannel $channel): OnboardingDecision
     {
-        ServiceCatalog::requireCapability('identity.school_onboarding');
-
         $this->tenant()->assertSchool($schoolId);
         $mode = $this->settings()->resolve(key: 'idt.child_account_creation_mode', scopeIds: ['school' => $schoolId]);
 
@@ -55,8 +52,6 @@ final readonly class SettingsSchoolOnboardingService implements SchoolOnboarding
 
     public function linkParent(string $schoolId, string $parentId, string $studentId): OnboardingDecision
     {
-        ServiceCatalog::requireCapability('identity.school_onboarding');
-
         $decision = $this->choosePath(schoolId: $schoolId, channel: OnboardingChannel::ParentSelfService);
 
         ParentLink::query()->firstOrCreate(

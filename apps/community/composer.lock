@@ -4,8 +4,183 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "95166bb2f1e369ccaefd67ad4762173b",
+    "content-hash": "cd6611a9d0abc2c60b6d60e90fd2504e",
     "packages": [
+        {
+            "name": "axiomasoft/chatom",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../.private/chatom/packages/core",
+                "reference": "e5c39c339a5fd1fe838b0370613a4cd0d6a8747c"
+            },
+            "require": {
+                "ext-filter": "*",
+                "ext-mbstring": "*",
+                "illuminate/auth": "^12.0|^13.0",
+                "illuminate/bus": "^12.0|^13.0",
+                "illuminate/collections": "^12.0|^13.0",
+                "illuminate/console": "^12.0|^13.0",
+                "illuminate/container": "^12.0|^13.0",
+                "illuminate/contracts": "^12.0|^13.0",
+                "illuminate/database": "^12.0|^13.0",
+                "illuminate/filesystem": "^12.0|^13.0",
+                "illuminate/http": "^12.0|^13.0",
+                "illuminate/pagination": "^12.0|^13.0",
+                "illuminate/routing": "^12.0|^13.0",
+                "illuminate/support": "^12.0|^13.0",
+                "illuminate/validation": "^12.0|^13.0",
+                "laravel/framework": "^12.0|^13.0",
+                "nesbot/carbon": "^3.0",
+                "php": "^8.4",
+                "ramsey/uuid": "^4.9",
+                "symfony/console": "^7.0|^8.0",
+                "symfony/http-foundation": "^7.0|^8.1",
+                "symfony/http-kernel": "^7.0|^8.1"
+            },
+            "require-dev": {
+                "axiomasoft/chatom-testkit": "self.version",
+                "opis/json-schema": "2.3.0",
+                "orchestra/testbench": "^10.12|^11.3",
+                "orchestra/testbench-core": "^10.12|^11.3",
+                "pestphp/pest": "^5.0",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "symfony/process": "^7.0|^8.0"
+            },
+            "suggest": {
+                "axiomasoft/chatom-search": "Database message search. Without axiomasoft/chatom-search the search driver stays null.",
+                "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Chatom\\ChatomServiceProvider"
+                    ]
+                },
+                "chatom": {
+                    "owns": {
+                        "namespaces": [
+                            "Chatom\\"
+                        ],
+                        "tables": [
+                            "chatom_audit_records",
+                            "chatom_channels",
+                            "chatom_members",
+                            "chatom_mentions",
+                            "chatom_messages",
+                            "chatom_pins",
+                            "chatom_reactions",
+                            "chatom_receipts",
+                            "chatom_space_state",
+                            "chatom_outbox"
+                        ],
+                        "config": [
+                            "chatom"
+                        ],
+                        "publish-tags": [
+                            "chatom-config"
+                        ],
+                        "commands": [
+                            "chatom:install",
+                            "chatom:make-extension",
+                            "chatom:make-space",
+                            "chatom:nodes:upgrade",
+                            "chatom:schema:sync",
+                            "chatom:schema:status",
+                            "chatom:schema:doctor",
+                            "chatom:schema:repair",
+                            "chatom:schema:uninstall",
+                            "chatom:prune",
+                            "chatom:doctor",
+                            "chatom:repair",
+                            "chatom:restore-rehearse",
+                            "chatom:optimize",
+                            "chatom:pipelines",
+                            "chatom:clear"
+                        ],
+                        "routes": [
+                            "chatom.channels.index",
+                            "chatom.channels.store",
+                            "chatom.channels.show",
+                            "chatom.channels.update",
+                            "chatom.channels.destroy",
+                            "chatom.channels.archive",
+                            "chatom.channels.unarchive",
+                            "chatom.channels.recovery",
+                            "chatom.channels.pins",
+                            "chatom.channels.members.*",
+                            "chatom.messages.*",
+                            "chatom.mentions.*",
+                            "chatom.reactions.*",
+                            "chatom.nodes.*",
+                            "chatom.pins.*",
+                            "chatom.reads.*"
+                        ],
+                        "event-types": [
+                            "message.*",
+                            "channel.*",
+                            "member.*",
+                            "reaction.*",
+                            "extension.*",
+                            "viewer.*",
+                            "presence.*",
+                            "typing.*"
+                        ],
+                        "npm": [
+                            "@axiomasoft/chatom"
+                        ]
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Chatom\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Chatom\\Core\\Tests\\": "tests/"
+                },
+                "classmap": [
+                    "tests/Fixtures/"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "@php -d memory_limit=1G vendor/bin/pest"
+                ],
+                "deps": [
+                    "vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Dmitry Vostrikov",
+                    "email": "dv.vostrikov@gmail.com"
+                }
+            ],
+            "description": "Embeddable, transport-agnostic Laravel chat domain core — spaces, channels, members, messages, swappable drivers.",
+            "homepage": "https://github.com/axiomasoft/chatom",
+            "keywords": [
+                "channels",
+                "chat",
+                "chatom",
+                "laravel",
+                "messaging",
+                "realtime"
+            ],
+            "support": {
+                "issues": "https://github.com/axiomasoft/chatom/issues",
+                "source": "https://github.com/axiomasoft/chatom"
+            },
+            "transport-options": {
+                "relative": true
+            }
+        },
         {
             "name": "brick/math",
             "version": "1.0.0",
@@ -492,9 +667,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "9bfebe02872288f47b645e2c540bdff82f3675ea"
+                "reference": "8647dd0f468de013f18f6246b023c336a59529f4"
             },
             "require": {
+                "axiomasoft/chatom": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
@@ -9728,6 +9904,7 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
+        "axiomasoft/chatom": 20,
         "edufy/kernel": 20,
         "edufy/messenger": 20,
         "edufy/outbox": 20,

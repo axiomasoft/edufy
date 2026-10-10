@@ -179,7 +179,7 @@ final class RuntimeTest extends TestCase
         self::assertSame('application/json', $missing->headers->get('Content-Type'));
     }
 
-    public function test_principal_guard_fails_closed_until_identity_protocol(): void
+    public function test_principal_guard_fails_closed_when_identity_is_unreachable(): void
     {
         $app = $this->app();
         $guard = new PrincipalGuard($app->make(PrincipalResolver::class));
@@ -188,8 +188,10 @@ final class RuntimeTest extends TestCase
             self::fail('expected CapabilityUnavailable');
         } catch (CapabilityUnavailable $e) {
             self::assertSame('identity.principal.validate', $e->operation);
-            self::assertSame('B2_protocol_pending', $e->reason);
+            self::assertSame('identity', $e->owner);
+            self::assertSame('identity_unreachable', $e->reason);
         }
+        self::assertFalse($guard->hasUser());
     }
 
     public function test_unavailable_command_fails_with_capability(): void

@@ -6,7 +6,6 @@ namespace Identity\Application\Authorization;
 
 use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
@@ -23,8 +22,6 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function availableSchools(string $userId): array
     {
-        ServiceCatalog::requireCapability('identity.school_context');
-
         if (User::query()->whereKey($userId)->whereNotNull('merged_into_id')->exists()) {
             return [];
         }
@@ -34,8 +31,6 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function resolve(string $userId, ?string $explicitSchoolId): string
     {
-        ServiceCatalog::requireCapability('identity.school_context');
-
         if ($explicitSchoolId === null) {
             throw new SchoolContextException('school-context-required');
         }
@@ -48,8 +43,6 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
 
     public function runForSchool(string $userId, string $schoolId, callable $operation): mixed
     {
-        ServiceCatalog::requireCapability('identity.school_context');
-
         $schoolId = $this->resolve(userId: $userId, explicitSchoolId: $schoolId);
         $user = User::query()->findOrFail($userId);
 

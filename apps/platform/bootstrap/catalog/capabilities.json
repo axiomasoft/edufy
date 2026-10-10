@@ -37,11 +37,6 @@
       "owner": "platform",
       "reason": "B4_settings_protocol_pending"
     },
-    "identity.consent_audit": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B1_B4_owner_audit_protocol_pending"
-    },
     "notifications.categories.producer_identity": {
       "available": false,
       "owner": "platform",

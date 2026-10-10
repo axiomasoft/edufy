@@ -94969,6 +94969,1144 @@
      }
     }
    }
+  },
+  "b2_1": {
+   "iteration": "B2.1",
+   "rule": "Overlay only. by_link and a2_4/a2_5/a5_1 stay historical. A link is listed here only when B2.1 code closes it: school membership and school permission read school tables; ministry grants read government tables through AzGuard 0.6; identity admin checks call AzGuard 0.6 and do not grant school, ministry or club object rights; principal exchange/validate are the existing identity wire operations. Parent links, consents, account readers and non-owning school-membership adapters stay on their previous disposition.",
+   "counts": {
+    "local": 73,
+    "removed": 85,
+    "api": 3
+   },
+   "links": [
+    {
+     "id": "code-91c156afbf0f13e7d0bc",
+     "disposition": "local",
+     "path": "modules/school/Analytics/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Analytics reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-a706092d82210fc4248f",
+     "disposition": "local",
+     "path": "modules/school/Analytics/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Analytics reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-15925644528fae1aed68",
+     "disposition": "local",
+     "path": "modules/school/Analytics/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Analytics reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-e2e222f371104c54f2f5",
+     "disposition": "local",
+     "path": "modules/school/Analytics/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Analytics reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-7bf8e9f8d95020d6ee39",
+     "disposition": "local",
+     "path": "modules/school/Analytics/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Analytics reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-1ab8e730270c60732bc5",
+     "disposition": "local",
+     "path": "modules/school/Analytics/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Analytics reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-b2f27981f0ba9f3ae8a5",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-d9fa00bfc466880518fb",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-2e97aea324042bec0302",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-6cceefdbd6e317c6d905",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-2ec24ef906aec437ced1",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-b3c72eaff30ecd5a69ab",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-596fe94bddbe49406bb0",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-9ed8a80832254127d2a9",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-55746e4ce477a73a66b7",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-74ebe6900859676b10bb",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-047fdf973a095bff9e26",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-49b8d089017c7ee8f9e8",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-994aa353bc3a29e6619d",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-7fda4d79bed8aad27449",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-4f4999844e6a86cd1fee",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-b7056ced1e0bc7339a38",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-11dbaba4f5b1b8cf2181",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-b7ed31619347bfd700fc",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-92a07009c26ccee1047a",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-1042ae1fee0123674ee3",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-64827be7c738658b05d4",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-5b4cdbfca19016f9a3ba",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-ff280ce48a29e0e882a3",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-98b31a476835f4c9801b",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-f97c141b51c1d0736b71",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-530af78f79362f2c084f",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-bec9534a696027403c7d",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-6051ec3c1736287db408",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-68ea6a35bf20d3535cad",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-87f2feca4f05f38cf368",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/Authorization/LocalSchoolPermissionReader.php",
+     "test": null,
+     "via": "B2.1: Contingent school permission is a school-local read of SchoolOrg position permissions. Identity is not called."
+    },
+    {
+     "id": "code-ba0f9f8f047a9418e431",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-235301629ebb546e99ca",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Infrastructure/SchoolMembershipEloquentReader.php",
+     "test": null,
+     "via": "B2.1: Contingent reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-fab6b73df59923032682",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-27f9fb5a7ab06490dd79",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-d174c1fce5c33c48535c",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-53b0bc56062d3f5ad25e",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-ef200e850816369d8b5f",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-a2221021d19664b68f23",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-11c533123e9650cc191e",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-8a83f986d96220398684",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-2adbbf23404c12bbcdee",
+     "disposition": "local",
+     "path": "modules/school/Journal/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: Journal reads school membership from school tables (Contingent enrollments/staff). Identity is not called."
+    },
+    {
+     "id": "code-5d87c119796d1a4fa497",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContext is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-4dac2d13f156922a1a84",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-2a8cae7de090c4188d0d",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-3bf1bd81b927138f68b7",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-8c8e491c5e01bcf1b2e4",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-3b2a25f09f00c1380c51",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-1578cf13877882b62284",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-01bb3df0d1e78952bc29",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContext is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-842a8e6c195480f6d451",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-82bbff83fe70cc36e83e",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-961102ee69b9d25a38a0",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-725abe60f187200971ee",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-dbdd66a0c34cb905cdf2",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-a52f59193f48efe19616",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-eaeec62f1e4a097ba174",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-470e005ef514f7cc89ab",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-841abcc4fef52792524c",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-8cd16d74d9b89116d03c",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-6145b7bc61b70907f039",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-892a84f29672e32c7321",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Concerns\\HasPermissions is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-21e0ffef775694a57edf",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Concerns\\HasPermissions is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-239f37c658763efdb557",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionLayer is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-5093a7db1f8c93984273",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\PermissionCatalog is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-4fb5b09d032e3d01e462",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionLayer is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-ff0c8592c1554ac6c794",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionLayer is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-944536082fa66ca77a7f",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\PermissionCatalog is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-a0b6735368ec52c5ad59",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-e82bf96dc7bf6a50b69e",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-fcbc19628f6df2e495ee",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-d268a231d7f76ea7836b",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-e1d516e5f77a2298b728",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\PermissionCatalogBuilder is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-d08f945bdbe150b8eeb3",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Definitions\\SimplePermissionDefinition is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-c5ee964f5e94173ab3c3",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\PermissionCatalogBuilder is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-c0f5963cb075c83bfbeb",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Definitions\\SimplePermissionDefinition is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-34e3e9041abe162eac77",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\AzGuardManager is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-00e9832ef1e878e1b8a9",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-835a2fec07deac18a400",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-e48468cdc975449e2afb",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-218054641d1767b8e056",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-35620b83fec6fa684851",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-060ca7bb8e43d45c7d2a",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\AzGuardManager is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-2ca5d5c1aaf41b775150",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-c72ed8982d36b80e503b",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-a2e920dd7d2ea5b2d001",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-b9e8459038c6583bd61a",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is the AzGuard 0.6 public API. Identity AuthorizationEngine calls AzGuardManager::check on the admin panel (account.merge, school.create only)."
+    },
+    {
+     "id": "code-e0fa6c0b87394cd69ac6",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-cf00ccb76831be9958b3",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionLayer is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-d75ecb9a478d99d5a3d9",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-9611a9f376d0f9089695",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionLayer is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-4c69b5bf3ea48a9c0438",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-b32111cef5d998780e29",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-03c3ce3298cc6df1d57b",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-124a6aa9dc0114d7f3e7",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-8c69edd2a25f8437b532",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-bd6c3de078a8b04e96e8",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-2ac21e140c94f154c837",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-71045b3632e91b51c544",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-ab80b5de4a8f28a285d2",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-6b8cce13f2e66546d427",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-1eb32ac521cb0e1c23a0",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-5093867ca72b114c9441",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-531de620493846864235",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-9cb1b69ba66245ba4938",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-90674bd193e14e8d267d",
+     "disposition": "removed",
+     "path": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
+     "test": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from identity src. The admin check goes through AzGuard 0.6 and does not grant school, ministry, or club object rights."
+    },
+    {
+     "id": "code-008aba977883d6545726",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-00d3cba123926597730e",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-1315ed61ade7e7c909f8",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: government no longer imports Identity User. Ministry grants use a local account subject and government staff rows."
+    },
+    {
+     "id": "code-1b4e8d84cc103de66af7",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: government no longer imports Identity User. Ministry grants use a local account subject and government staff rows."
+    },
+    {
+     "id": "code-218a3c83237ac30c3809",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Roles\\BaseRole is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-248340aef4eb22b03b4d",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\AzGuardManager is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-2d92414c26da65cb2530",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-2f4b2d6a414f884c4b00",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-35d267afe3a45dfb68ef",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-39e7cbae2f864b4e9292",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\GrantPriority is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-3f38f59f7804d8302a8c",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Sources\\ClassRoleGrantSource is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-4802c761d99d647899aa",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-4cc942b428a22230e903",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\GrantSource is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-54197b2481d9b7d19148",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-543b55ed78a6f7763b17",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\GrantSource is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-550c28bd40a3acb8de5c",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-562de84d395cceaac9bd",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Sources\\ClassRoleGrantSource is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-5a2593fe008e65f3ba0f",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-767b18f2a6f2fc1c5188",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-7fd430c9d4e6a2ee0ae0",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-81f8b7662029def16b86",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: government no longer imports Identity User. Ministry grants use a local account subject and government staff rows."
+    },
+    {
+     "id": "code-8ddfb2f15a185d8f3182",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-9128fad3db2838ad8b67",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Panels\\PanelProvider is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-918ba884e4da6bf194b6",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Sources\\ClassRoleGrantSource is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-9235bb9760d217cd235e",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: government no longer imports Identity User. Ministry grants use a local account subject and government staff rows."
+    },
+    {
+     "id": "code-989eaafffb81001a13b3",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-9bccc8efa8c4cbc4d6f7",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-b2a2f9d7537cc0d2c0e3",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: government no longer imports Identity User. Ministry grants use a local account subject and government staff rows."
+    },
+    {
+     "id": "code-b708cbf50beacb6fbe83",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-b9bba2535b5bea5b501a",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-bae6b4ae9d508dabd8fa",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContext is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-c4c4323f66b196db40c3",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\AzGuardManager is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-c5e468cdb607676c1050",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: government no longer imports Identity User. Ministry grants use a local account subject and government staff rows."
+    },
+    {
+     "id": "code-c8aaf601655f78535e42",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Roles\\BaseRole is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-ca05534dfa452e84db36",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Contracts\\GrantPriority is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-cd53e84f22ed60106e12",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-cde63f6b041bfb19b29d",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-d559a196a4cc7c149c07",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Panels\\Panel is used by the government AzGuard 0.6 panel. Grants come from ministry staff rows inside a ministry scope, not from Identity."
+    },
+    {
+     "id": "code-dc74e06d12a99bcad728",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-df57965020b7b8196f46",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-e3c2a86c2ce4dc7cad8a",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Contracts\\PermissionResolverInterface is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-f37818afa34ef9e8429c",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Registry\\Values\\PermissionSet is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-f45ade01341dcb402f1a",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContext is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "code-fc4e9a54a18d44a98270",
+     "disposition": "removed",
+     "path": "modules/government/Government/src/Authorization/MinistryGrantSource.php",
+     "test": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+     "via": "B2.1: AzGuard\\Context\\AuthorizationContextManager is an AzGuard 0.5 symbol absent from government src. MinistryContextualRoleGrantSource feeds AzGuard 0.6 from government tables."
+    },
+    {
+     "id": "b21-identity.principals.exchange",
+     "disposition": "api",
+     "path": "modules/identity/Identity/src/Presentation/Internal/PrincipalHandlers.php",
+     "test": "modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php",
+     "via": "B2.1: identity.principals.exchange issues one opaque audience credential, 60 seconds, stored only as a sha256 hash. Service bearer and actor credential are different."
+    },
+    {
+     "id": "b21-identity.principals.validate",
+     "disposition": "api",
+     "path": "modules/identity/Identity/src/Application/Sessions/ValidateActorCredential.php",
+     "test": "modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php",
+     "via": "B2.1: identity.principals.validate checks audience, expiry, revocation, session revision, merged and blocked. It returns account id, revisions and expiry, not PII, and does not accept a trusted actor id."
+    },
+    {
+     "id": "b21-runtime-online-principal-resolver",
+     "disposition": "local",
+     "path": "packages/runtime/src/Auth/OnlinePrincipalResolver.php",
+     "test": "packages/runtime/tests/RuntimeTest.php",
+     "via": "B2.1: the bound resolver is OnlinePrincipalResolver. With no PrincipalDirectory it throws CapabilityUnavailable (identity_unreachable), never a guest. The principal is not Identity User."
+    },
+    {
+     "id": "b21-wire-principal-client",
+     "disposition": "api",
+     "path": "packages/wire/src/Client/PrincipalClient.php",
+     "test": "packages/wire/tests/PrincipalClientTest.php",
+     "via": "B2.1: the wire client calls exchange and validate and maps failure to deny. A successful validation is not cached. DeferredEffect validates again before the effect."
+    },
+    {
+     "id": "b21-messenger-principal-actor",
+     "disposition": "local",
+     "path": "modules/community/Messenger/src/Infrastructure/Chatom/PrincipalActorProvider.php",
+     "test": "modules/community/Messenger/tests/Unit/PrincipalActorProviderTest.php",
+     "via": "B2.1: Chatom Actor and ActorProvider are implemented from the principal account id only. Channel IO stays fail-closed until C5.2."
+    },
+    {
+     "id": "b21-schoolorg-local-school-membership",
+     "disposition": "local",
+     "path": "modules/school/SchoolOrg/src/Infrastructure/Authorization/LocalSchoolMembershipReader.php",
+     "test": null,
+     "via": "B2.1: SchoolOrg binds the local reader over Contingent school tables. The Identity school-membership adapter is no longer the binding."
+    }
+   ]
   }
  },
  "runtime_stubs": {

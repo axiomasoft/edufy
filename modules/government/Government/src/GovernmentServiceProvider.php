@@ -26,6 +26,8 @@ use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Application\Ports\School\SchoolMinistryDenormWriter;
 use Government\Application\Ports\School\SchoolReader;
 use Government\Authorization\MinistryContextualRoleGrantSource;
+use Government\Authorization\MinistryGrantSource;
+use Government\Authorization\MinistryPanelProvider;
 use Government\Contracts\MinistryJurisdiction;
 use Government\Contracts\TerritoryReader;
 use Government\Domain\Lifecycle\GovShowcaseLifecycleVerdict;
@@ -43,13 +45,13 @@ use Government\Domain\Showcase\Listeners\RecalculateOnJurisdictionChange;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
+use Government\Infrastructure\Authorization\LocalMinistryAuthorization;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
 use Government\Infrastructure\Unavailable\FilesReplaceAttachments;
 use Government\Infrastructure\Unavailable\FilesResolveDownload;
 use Government\Infrastructure\Unavailable\IdentityAccountReader;
-use Government\Infrastructure\Unavailable\IdentityMinistryAuthorization;
 use Government\Infrastructure\Unavailable\IdentityPlatformAdministratorDirectory;
 use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
@@ -86,6 +88,8 @@ final class GovernmentServiceProvider extends ServiceProvider
         });
         $this->app->bind(Contracts\MinistryVettingProcess::class, Application\Vetting\MinistryVettingProcessHandler::class);
         $this->app->singleton(MinistryContextualRoleGrantSource::class);
+        $this->app->singleton(MinistryGrantSource::class);
+        $this->app->register(MinistryPanelProvider::class);
         $this->app->bind(abstract: MinistryJurisdiction::class, concrete: MinistryJurisdictionEvaluator::class);
         $this->app->bind(abstract: TerritoryReader::class, concrete: EloquentTerritoryReader::class);
         $this->app->scoped(SchoolJurisdictionWriteGuard::class);
@@ -199,7 +203,7 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(SchoolAttestationCountsReader::class, SchoolSchoolAttestationCountsReader::class);
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
-        $this->app->bind(MinistryAuthorization::class, IdentityMinistryAuthorization::class);
+        $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
         $this->app->bind(GovernmentSchoolFacts::class, SchoolGovernmentSchoolFacts::class);
     }
 }

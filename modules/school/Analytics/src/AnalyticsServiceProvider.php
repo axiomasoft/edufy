@@ -103,7 +103,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);
         $this->app->bind(SchoolModerationAnalyticsReader::class, ModerationSchoolModerationAnalyticsReader::class);
         $this->app->bind(EnrollmentFunnelReader::class, PublicEnrollmentFunnelReader::class);
-        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, \Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
     }

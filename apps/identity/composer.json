@@ -9,6 +9,7 @@
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
         "ext-filter": "*",
         "ext-mbstring": "*",
         "ext-posix": "*",

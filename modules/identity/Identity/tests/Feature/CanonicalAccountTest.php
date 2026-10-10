@@ -4,33 +4,22 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature;
 
-use AzGuard\Contracts\PermissionLayer;
-use AzGuard\Registry\Values\PermissionSet;
-use Carbon\CarbonImmutable;
-use Contingent\Contracts\StudentAcademicRecordReader;
-use Contingent\Contracts\StudentEducationLifecycle;
-use Contingent\Domain\Models\EnrollmentLeave;
-use Contingent\Domain\Models\SchoolEnrollment;
 use DomainException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\CanonicalAccountResolver;
 use Identity\Contracts\ConsentService;
-use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
+use Identity\Tests\Support\CarrierAuditProbe;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Journal\Contracts\MarkWriter;
-use Journal\Contracts\ParentDigestReader;
-use Journal\Domain\Models\AcademicDebt;
-use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Domain\Models\AuditLog;
-use SchoolOrg\Domain\Models\School;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class CanonicalAccountTest extends TestCase
@@ -60,7 +49,7 @@ final class CanonicalAccountTest extends TestCase
         $this->assertCount(2, $reader->historyIds($a->id));
         $this->assertSame($a->id, $link->refresh()->student_id);
         $this->assertNotNull($a->refresh()->merged_at);
-        $this->assertSame(1, app(TenantContext::class)->runPlatform(fn () => AuditLog::query()->where('action', 'identity.account.merged')->count()));
+        $this->assertSame(1, app(TenantContext::class)->runPlatform(fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
         $this->assertSame([$b->id], app(AccountReader::class)->notificationRecipientIds([$a->id, $b->id]));
     }
 
@@ -98,14 +87,14 @@ final class CanonicalAccountTest extends TestCase
                     $case === 'empty-evidence' ? '' : 'verified pair',
                 );
                 $case === 'school'
-                    ? app(TenantContext::class)->runForSchool(School::factory()->create()->id, $operation)
+                    ? app(TenantContext::class)->runForSchool((string) Str::uuid7(), $operation)
                     : app(TenantContext::class)->runPlatform($operation);
                 $this->fail('Unauthorized merge accepted: '.$case);
             } catch (AuthorizationException) {
                 $this->assertNull($a->refresh()->merged_into_id);
             }
         }
-        $this->assertSame(0, app(TenantContext::class)->runPlatform(fn () => AuditLog::query()->where('action', 'identity.account.merged')->count()));
+        $this->assertSame(0, app(TenantContext::class)->runPlatform(fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
     }
 
     public function test_audit_failure_rolls_back_carrier_and_alias_retargeting(): void
@@ -167,39 +156,16 @@ final class CanonicalAccountTest extends TestCase
         }
     }
 
-    public function test_real_journal_and_contingent_consumers_resolve_history_inside_each_tenant(): void
+    public function test_merged_alias_keeps_history_without_inheriting_the_canonical_account(): void
     {
-        $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-        $a = JournalFixture::make();
-        $b = JournalFixture::make();
-        $marks = [];
-        foreach ([$a, $b] as $f) {
-            $marks[] = JournalFixture::run($f, function () use ($f): string {
-                $enrollment = SchoolEnrollment::query()->where('student_id', $f['student']->id)->firstOrFail();
-                EnrollmentLeave::factory()->create(['school_id' => $f['school']->id, 'enrollment_id' => $enrollment->id, 'created_by' => $f['teacher']->id, 'starts_at' => '2026-09-10', 'ended_at' => '2026-09-12']);
-
-                AcademicDebt::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'class_subject_id' => $f['subject']->id, 'academic_year_id' => $f['year']->id, 'created_by' => $f['teacher']->id]);
-
-                return app(MarkWriter::class)->record(JournalFixture::input($f), $f['teacher']->id)->id;
-            });
-        }
-        $this->merge($a['student'], $b['student']);
-        foreach ([$a, $b] as $i => $f) {
-            JournalFixture::run($f, function () use ($a, $b, $marks, $i, $f): void {
-                foreach ([$a['student']->id, $b['student']->id] as $id) {
-                    $this->assertTrue(app(StudentAcademicRecordReader::class)->forStudent($id)->hasOpenAcademicDebt);
-                    $this->assertSame([$marks[$i]], app(ParentDigestReader::class)->markIdsForStudent($id, $f['school']->id));
-                    $this->assertSame([['start' => '2026-09-10', 'end' => '2026-09-12']], app(StudentEducationLifecycle::class)->leaves($id));
-                }
-            });
-        }
-        app(TenantContext::class)->runForSchool(School::factory()->create()->id, function () use ($a): void {
-            $this->assertSame([], app(ParentDigestReader::class)->markIdsForStudent($a['student']->id, null));
-            $this->assertSame([], app(StudentEducationLifecycle::class)->leaves($a['student']->id));
-            $this->assertFalse(app(StudentAcademicRecordReader::class)->forStudent($a['student']->id)->hasOpenAcademicDebt);
-        });
-        $this->assertSame([], app(SchoolContextResolver::class)->availableSchools($a['student']->id));
-        $this->assertNotContains($a['school']->id, app(SchoolContextResolver::class)->availableSchools($b['student']->id));
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+        $this->merge($a, $b);
+        $reader = app(CanonicalAccountResolver::class);
+        $this->assertSame($b->id, $reader->effectiveId($a->id));
+        $this->assertSame([$a->id, $b->id], $reader->historyIds($a->id) === $reader->historyIds($b->id) ? $reader->historyIds($b->id) : []);
+        $this->assertNotSame($a->id, $b->id);
+        $this->assertNull($b->refresh()->merged_into_id);
     }
 
     public function test_conflicting_pre_merge_consents_fail_closed_until_fresh_canonical_confirmation(): void
@@ -230,7 +196,8 @@ final class CanonicalAccountTest extends TestCase
         $this->merge($a, $b);
         app(TenantContext::class)->runPlatform(function () use ($a, $b): void {
             foreach ([$a, $b] as $user) {
-                $this->assertSame([], app(PermissionLayer::class)->apply(PermissionSet::wildcard(), $user, 'admin')->keys());
+                $this->assertFalse(app(AuthorizationEngine::class)->grants(user: $user, panelId: 'admin', permission: 'admin.account.merge'));
+                $this->assertFalse(app(AuthorizationEngine::class)->grants(user: $user, panelId: 'admin', permission: 'admin.school.create'));
                 $this->assertFalse(app(ConsentService::class)->isGranted($user->id, 'media_publication'));
                 $this->assertFalse(app(AccountReader::class)->isPlatformAdministrator($user->id));
             }

@@ -6,13 +6,13 @@ namespace Edufy\Runtime\Auth;
 
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** Default until the identity client exists (B2.1): fails closed with 503, never a guest/anonymous fallback. */
+/** Explicit fail-closed resolver. The bound resolver is OnlinePrincipalResolver. */
 final class UnavailablePrincipalResolver implements PrincipalResolver
 {
     public function __construct(private readonly string $owner = 'identity') {}
 
     public function resolve(): never
     {
-        throw new CapabilityUnavailable('identity.principal.validate', $this->owner, 'B2_protocol_pending');
+        throw new CapabilityUnavailable('identity.principal.validate', $this->owner, 'identity_unreachable');
     }
 }

@@ -11,6 +11,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\ServiceCatalog;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
+use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -60,7 +61,13 @@ final readonly class MergeDuplicateAccounts
                 throw new DomainException('An alias cannot be merged again to another target.');
             }
             User::withTrashed()->where('merged_into_id', $sourceId)->update(['merged_into_id' => $targetId]);
-            $source->forceFill(['merged_into_id' => $targetId, 'merged_at' => now(), 'remember_token' => null])->save();
+            $source->forceFill([
+                'merged_into_id' => $targetId,
+                'merged_at' => now(),
+                'remember_token' => null,
+                'principal_revision' => $source->principal_revision + 1,
+            ])->save();
+            (new IdentitySessionGate)->revokeAccount($sourceId);
             $this->audit()->write(new AuditRecord(action: 'identity.account.merged', actorId: $actorId,
                 actorRole: 'platform_admin', panel: 'admin', objectType: 'user', objectId: $sourceId,
                 scopeType: 'platform', payload: ['source_id' => $sourceId, 'target_id' => $targetId, 'evidence' => $evidence]));

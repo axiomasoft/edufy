@@ -7,7 +7,13 @@ namespace Identity;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Identity\Application\Authorization\ExplicitSchoolContextResolver;
 use Identity\Application\Bootstrap\AuthorizeSchoolCreation;
 use Identity\Application\Bootstrap\EnsureBootstrapAdmin;
@@ -17,6 +23,7 @@ use Identity\Application\Consents\ParentOrEligibleStudentConsentAuthorizer;
 use Identity\Application\Consents\PrivacyReviewAuthorizer;
 use Identity\Application\Onboarding\SettingsSchoolOnboardingService;
 use Identity\Application\Ports\Platform\SettingsPort;
+use Identity\Application\Sessions\IdentityAudience;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\AccountRetentionClock;
 use Identity\Contracts\BootstrapAdmin;
@@ -31,18 +38,24 @@ use Identity\Contracts\SchoolMembershipReader;
 use Identity\Contracts\SchoolOnboardingService;
 use Identity\Contracts\SchoolPermissionReader;
 use Identity\Contracts\StudentAgeReader;
+use Identity\Domain\Models\ActorCredential;
 use Identity\Domain\Models\AuthSession;
 use Identity\Domain\Models\Consent;
+use Identity\Domain\Models\LoginSession;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\PasswordResetToken;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\AccountEloquentReader;
 use Identity\Infrastructure\AccountRetentionClockReader;
+use Identity\Infrastructure\Authorization\AzGuardAuthorizationEngine;
+use Identity\Infrastructure\Authorization\IdentityAdminPanelProvider;
 use Identity\Infrastructure\Composition\UnavailableSchoolMembershipReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
+use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
+use Identity\Presentation\Internal\PrincipalHandlers;
 use Illuminate\Support\ServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -53,6 +66,23 @@ final class IdentityServiceProvider extends ServiceProvider
     {
         $this->registerUnavailableAdapters();
         $this->mergeConfigFrom(dirname(__DIR__).'/config/auth.php', 'auth');
+        $this->app->register(IdentityAdminPanelProvider::class);
+        $this->app->scoped(Application\Ports\Authorization\AuthorizationEngine::class, AzGuardAuthorizationEngine::class);
+        $this->app->scoped(PrincipalDirectory::class, LocalPrincipalDirectory::class);
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = new ContractCatalog($this->contractsDir());
+            $entries = config('identity.wire.credentials');
+            $store = new CredentialStore('identity', is_array($entries) ? $entries : [], $this->app->environment('production'));
+            $handlers = new HandlerRegistry($catalog, 'identity');
+            $handlers->bind('identity.principals.exchange', function ($request) {
+                $session = app()->bound('identity.wire.session') ? app('identity.wire.session') : ['id' => null, 'account_id' => null];
+
+                return app(PrincipalHandlers::class)->exchange($request, $session['id'] ?? null, $session['account_id'] ?? null);
+            });
+            $handlers->bind('identity.principals.validate', fn ($request) => app(PrincipalHandlers::class)->validate($request));
+
+            return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
+        });
         $this->app->bind(Contracts\CanonicalAccountResolver::class, Infrastructure\CanonicalAccountReader::class);
         $this->app->scoped(ConsentHistory::class, ConsentHistoryReader::class);
         $this->app->scoped(PrivacyReviewAuthority::class, function (): PrivacyReviewAuthority {
@@ -92,7 +122,6 @@ final class IdentityServiceProvider extends ServiceProvider
             return $this->app->build(SettingsSchoolOnboardingService::class);
         });
         $this->app->scoped(abstract: SchoolPermissionReader::class, concrete: UnavailableSchoolPermissionReader::class);
-        $this->app->scoped(abstract: Application\Ports\Authorization\AuthorizationEngine::class, concrete: Infrastructure\Unavailable\AzGuardAuthorizationEngine::class);
         $this->app->scoped(SchoolMembershipReader::class, UnavailableSchoolMembershipReader::class);
 
         // Exact concrete admission also covers direct and nested container resolution.
@@ -148,11 +177,17 @@ final class IdentityServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        config([
+            'session.cookie' => IdentityAudience::COOKIE,
+            'auth.providers.users.model' => User::class,
+            'auth.principal_audience' => IdentityAudience::NAME,
+        ]);
+        $this->loadRoutesFrom(dirname(__DIR__).'/routes.php');
         if ($this->app->runningInConsole()) {
             $this->commands([Presentation\Console\FirstAdminCommand::class]);
         }
 
-        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'identity', handler: IdentityErasureHandler::class, models: [AuthSession::class, PasswordResetToken::class, User::class, Consent::class, ParentLink::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
+        $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'identity', handler: IdentityErasureHandler::class, models: [AuthSession::class, LoginSession::class, ActorCredential::class, PasswordResetToken::class, User::class, Consent::class, ParentLink::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
 
         $this->app->make(SettingsScopeRegistrar::class)->registerScope(level: 'user', authorize: function (?string $id, ?string $schoolId, bool $platform): bool {
             if ($id === null || (! $platform && $schoolId === null)) {
@@ -167,6 +202,20 @@ final class IdentityServiceProvider extends ServiceProvider
                 && ($platform || ($schoolId !== null && in_array($schoolId, $this->app->make(SchoolMembershipReader::class)->schoolIds(userId: $id), true)));
         });
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */

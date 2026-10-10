@@ -149,7 +149,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     {
         $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);
         $this->app->bind(TerritoryReader::class, GovernmentTerritoryReader::class);
-        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, \SchoolOrg\Infrastructure\Authorization\LocalSchoolMembershipReader::class);
         $this->app->bind(AccountGrants::class, IdentityAccountGrants::class);
     }
 }

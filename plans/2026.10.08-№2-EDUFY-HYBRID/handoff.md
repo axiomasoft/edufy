@@ -5,9 +5,17 @@
 
 ## Сейчас (2026-10-10)
 
-Источник правды — [status.json](status.json). **B1.2 done.** Дальше B2.1.
+Источник правды — [status.json](status.json). **B2.1 done.** Дальше B2.2.
 Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
 и волну B не останавливает.
+
+## B2.1 — done
+
+- Identity выдаёт cookie-сессию audience `identity` (cookie `identity_session`, CSRF), exchange opaque actor credential на 60 с (хранится только sha256) и online validate. Входной `actor_id` не становится principal. Merged, blocked, deleted, revoked и просроченная сессия не проходят. Отложенный эффект вызывает validate ещё раз. Недоступный Identity — `CapabilityUnavailable`, не гость.
+- Principal в `packages/runtime` несёт id, audience, scope, expiry и session revision. Это не `Identity\Domain\Models\User`. Потребители не подключают user provider Identity.
+- Школьные membership и permission читаются из таблиц school. Права министерства читает government через AzGuard 0.6 по своим staff-строкам. Админ-панель Identity даёт только `account.merge` и `school.create`. Клубные права academy не переносились в Identity. Chatom `Actor` в Messenger строится из account id; channel IO остаётся закрытым до C5.2.
+- Проверки: identity integration `b21verify1` 33/188, 0 failed, 0 skipped; government `MinistryAzGuardGrantTest` 1/5 (`b21verify2`, deferred 15 — другие файлы); identity component 7/49; Messenger unit 1/8; wire `PrincipalClientTest` 2/9; ledger 458/0 violations; container-sweep identity/school/government/academy/community binding 0; workspace check OK.
+- Не запускались образы и GitHub Actions. Журнал и contingent внутри identity не загружаются; кросс-сервисная функция K1 остаётся на B2.2. Чужие Unavailable-адаптеры school membership не заменялись wire-вызовом. Dev-БД не менялась.
 
 ## B1.2 — done
 

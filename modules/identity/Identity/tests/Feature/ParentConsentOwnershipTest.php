@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature;
 
+use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
@@ -15,8 +17,7 @@ use Identity\Domain\Models\User;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Platform\Contracts\DataLifecycleRegistry;
-use SchoolOrg\Domain\Models\School;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class ParentConsentOwnershipTest extends TestCase
@@ -27,8 +28,8 @@ final class ParentConsentOwnershipTest extends TestCase
     {
         $student = User::factory()->create();
         $parent = User::factory()->create();
-        $school = School::factory()->create();
-        $otherSchool = School::factory()->create();
+        $school = (object) ['id' => (string) Str::uuid7()];
+        $otherSchool = (object) ['id' => (string) Str::uuid7()];
         $firstId = '01900000-0000-7000-8000-000000000001';
         $lastId = '01900000-0000-7000-8000-000000000002';
         $attributes = ['parent_id' => $parent->id, 'student_id' => $student->id,
@@ -85,21 +86,22 @@ final class ParentConsentOwnershipTest extends TestCase
 
     public function test_identity_is_the_single_owner_of_parent_links_and_consents(): void
     {
+        $root = dirname(base_path(), 2);
         $this->assertSame(
-            [base_path('modules/identity/Identity/src/Domain/Models/ParentLink.php')],
-            glob(base_path('modules/*/*/src/Domain/Models/ParentLink.php')),
+            [$root.'/modules/identity/Identity/src/Domain/Models/ParentLink.php'],
+            glob($root.'/modules/*/*/src/Domain/Models/ParentLink.php'),
         );
         $this->assertSame(
-            [base_path('modules/identity/Identity/src/Domain/Models/Consent.php')],
-            glob(base_path('modules/*/*/src/Domain/Models/Consent.php')),
+            [$root.'/modules/identity/Identity/src/Domain/Models/Consent.php'],
+            glob($root.'/modules/*/*/src/Domain/Models/Consent.php'),
         );
         $this->assertSame(
-            [base_path('modules/identity/Identity/database/factories/ParentLinkFactory.php')],
-            glob(base_path('modules/*/*/database/factories/ParentLinkFactory.php')),
+            [$root.'/modules/identity/Identity/database/factories/ParentLinkFactory.php'],
+            glob($root.'/modules/*/*/database/factories/ParentLinkFactory.php'),
         );
         $this->assertSame(
-            [base_path('modules/identity/Identity/database/factories/ConsentFactory.php')],
-            glob(base_path('modules/*/*/database/factories/ConsentFactory.php')),
+            [$root.'/modules/identity/Identity/database/factories/ConsentFactory.php'],
+            glob($root.'/modules/*/*/database/factories/ConsentFactory.php'),
         );
 
         $this->assertInstanceOf(ParentLinkFactory::class, ParentLink::factory());
@@ -113,10 +115,11 @@ final class ParentConsentOwnershipTest extends TestCase
             '2026_09_13_020102_create_idt_consents_table',
         ];
 
+        $root = dirname(base_path(), 2);
         foreach ($migrationNames as $migrationName) {
             $this->assertSame(
-                [base_path("modules/identity/Identity/database/migrations/{$migrationName}.php")],
-                glob(base_path("modules/*/*/database/migrations/{$migrationName}.php")),
+                [$root."/modules/identity/Identity/database/migrations/{$migrationName}.php"],
+                glob($root."/modules/*/*/database/migrations/{$migrationName}.php"),
             );
         }
 
@@ -129,9 +132,26 @@ final class ParentConsentOwnershipTest extends TestCase
                 ->all(),
         );
 
-        $lifecycle = app(DataLifecycleRegistry::class);
+        $lifecycle = app(LifecycleRegistrar::class);
+        $this->assertInstanceOf(LocalLifecycleRegistry::class, $lifecycle);
+        $identity = $lifecycle->snapshot()['erasures']['identity'];
+        $this->assertSame(IdentityErasureHandler::class, $identity['handler']);
+        $this->assertContains(ParentLink::class, $identity['models']);
+        $this->assertContains(Consent::class, $identity['models']);
 
-        $this->assertInstanceOf(IdentityErasureHandler::class, $lifecycle->erasureFor(ParentLink::class));
-        $this->assertInstanceOf(IdentityErasureHandler::class, $lifecycle->erasureFor(Consent::class));
+        $missing = DB::select(<<<'SQL'
+            SELECT c.conrelid::regclass::text AS carrier, a.attname AS column_name
+            FROM pg_constraint c
+            JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
+            WHERE c.contype = 'f' AND c.confrelid = 'users'::regclass AND c.conrelid <> 'users'::regclass
+              AND NOT EXISTS (
+                SELECT 1 FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid
+                WHERE t.tgrelid = c.conrelid AND p.proname = 'idt_guard_canonical_reference'
+                  AND t.tgenabled = 'O' AND (t.tgtype::int & 23) = 23
+                  AND a.attname = ANY(string_to_array(encode(t.tgargs, 'escape'), E'\\000'))
+              )
+            SQL);
+        $this->assertSame([], $missing);
+        $this->assertNotEmpty(DB::select("SELECT oid FROM pg_trigger WHERE tgname = 'idt_canonical_reference' AND tgrelid = 'sessions'::regclass"));
     }
 }

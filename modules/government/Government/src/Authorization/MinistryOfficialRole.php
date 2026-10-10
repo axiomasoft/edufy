@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Government\Authorization;
 
+use AzGuard\Roles\Attributes\Role;
 use AzGuard\Roles\BaseRole;
 use Override;
 
+#[Role(key: 'official', label: 'Ministry official')]
 final class MinistryOfficialRole extends BaseRole
 {
     #[Override]

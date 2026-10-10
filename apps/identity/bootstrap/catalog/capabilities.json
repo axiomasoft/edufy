@@ -22,15 +22,10 @@
       "owner": "identity",
       "reason": "B2 scoped review authority boundary pending"
     },
-    "government.identity.ministry_context": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2_principal_protocol_pending"
-    },
     "identity.account_merge": {
-      "available": false,
+      "available": true,
       "owner": "identity",
-      "reason": "B2_owner_protocol_pending"
+      "reason": "B2.1: merge checks the admin panel through AzGuard 0.6 (account.merge) and revokes the login session."
     },
     "identity.audited_school_read": {
       "available": false,
@@ -141,6 +136,11 @@
       "available": false,
       "owner": "identity",
       "reason": "Owner business protocols and integration acceptance pending."
+    },
+    "identity.consent_audit": {
+      "available": true,
+      "owner": "identity",
+      "reason": "B2.1: consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection stays B4."
     },
     "identity.privacy_review": {
       "available": false,

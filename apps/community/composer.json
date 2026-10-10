@@ -4,6 +4,7 @@
     "type": "project",
     "license": "proprietary",
     "require": {
+        "axiomasoft/chatom": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/messenger": "dev-main",
         "edufy/outbox": "dev-main",
@@ -38,6 +39,16 @@
                     "edufy/runtime": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom": "dev-main"
                 }
             }
         },

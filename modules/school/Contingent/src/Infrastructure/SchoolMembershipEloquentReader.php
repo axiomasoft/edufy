@@ -13,7 +13,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Runtime\ServiceCatalog;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use SchoolOrg\Contracts\HomeroomClassReader;
 
@@ -28,14 +28,12 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     /** @return list<string> */
     public function schoolIds(string $userId): array
     {
-        ServiceCatalog::requireCapability('school.identity.parent_relationships');
-
         // Поимённое исключение TenantSqlGuard: только каталог школ данного аккаунта,
         // фиксированные SELECT без строк ПДн. Этот список никогда не резолвит контекст.
         $schoolIds = TypedArray::stringList(DB::table('idt_school_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'));
         $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
         $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_staff')->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
-        $children = $this->resolveParentLinks()->studentIdsForParent(parentId: $userId);
+        $children = $this->childrenOf(parentId: $userId);
         if ($children !== []) {
             $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_enrollments')->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'))];
             $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
@@ -46,12 +44,10 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        ServiceCatalog::requireCapability('school.identity.parent_relationships');
-
         $this->resolveTenant()->assertSchool($schoolId);
         $student = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
             || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->exists();
-        $children = $this->resolveParentLinks()->studentIdsForParent(parentId: $userId);
+        $children = $this->childrenOf(parentId: $userId);
         $parent = $children !== [] && (SchoolEnrollment::query()->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
             || StudentEnrollment::query()->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->exists());
         $staff = SchoolStaff::query()->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->get(['id', 'position']);
@@ -99,6 +95,16 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
         $dependency = $this->classes;
 
         return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(HomeroomClassReader::class));
+    }
+
+    /** Parent links stay with identity. When that port is down, parent-derived membership is denied, not invented. */
+    private function childrenOf(string $parentId): array
+    {
+        try {
+            return $this->resolveParentLinks()->studentIdsForParent(parentId: $parentId);
+        } catch (CapabilityUnavailable) {
+            return [];
+        }
     }
 
     private function resolveParentLinks(): ParentRelationshipReader

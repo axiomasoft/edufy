@@ -7,9 +7,9 @@ namespace Identity\Tests\Feature;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Domain\Models\User;
+use Identity\Tests\Support\CarrierAuditProbe;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\AuditLog;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -45,7 +45,7 @@ final class CanonicalAccountConcurrencyTest extends TestCase
         sort($statuses);
         $this->assertSame(['denied', 'ok'], $statuses);
         $this->assertTrue(($a->refresh()->merged_into_id === null) !== ($b->refresh()->merged_into_id === null));
-        $this->assertSame(1, app(TenantContext::class)->runPlatform(fn () => AuditLog::query()->where('action', 'identity.account.merged')->count()));
+        $this->assertSame(1, app(TenantContext::class)->runPlatform(fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
     }
 
     public function test_sql_insert_waits_for_merge_commit_then_rejects_alias(): void
@@ -80,7 +80,7 @@ final class CanonicalAccountConcurrencyTest extends TestCase
     {
         $name = 'p59-'.bin2hex(random_bytes(8));
         $input = json_encode(['mode' => $mode, 'source' => $source->id, 'target' => $target->id, 'actor' => $actor->id, 'name' => $name], JSON_THROW_ON_ERROR);
-        $worker = new Process([PHP_BINARY, base_path('modules/identity/Identity/tests/Feature/Fixtures/canonical-account-worker.php'), $input], base_path(), timeout: 30);
+        $worker = new Process([PHP_BINARY, __DIR__.'/Fixtures/canonical-account-worker.php', $input], base_path(), null, null, 30);
         $worker->start();
         $this->workers[] = $worker;
 

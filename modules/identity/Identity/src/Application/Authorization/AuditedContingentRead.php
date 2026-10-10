@@ -8,7 +8,6 @@ use Closure;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Runtime\ServiceCatalog;
 use Identity\Contracts\SchoolPermissionReader;
 
 final readonly class AuditedContingentRead
@@ -22,8 +21,6 @@ final readonly class AuditedContingentRead
 
     public function execute(string $actorId, string $permission, string $objectType, string $objectId, callable $read): mixed
     {
-        ServiceCatalog::requireCapability('identity.audited_school_read');
-
         $school = $this->tenant()->schoolId();
         $role = $this->permissions()->roleFor(actorId: $actorId, permission: $permission);
         if ($school === null || $role === null) {

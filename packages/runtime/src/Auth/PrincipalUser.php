@@ -9,12 +9,24 @@ use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use LogicException;
 
-/** Local framework adapter. A resolver must supply the verified identity. */
+/**
+ * Verified principal. It is not an identity user model: ids, scope, audience, expiry and session revision only.
+ *
+ * @param  array{type: string, owner: string, id: ?string, purpose: string}|null  $scope
+ */
 final class PrincipalUser implements Authenticatable, AuthorizableContract
 {
     use Authorizable;
 
-    public function __construct(private readonly string $id) {}
+    /** @param array{type: string, owner: string, id: ?string, purpose: string}|null $scope */
+    public function __construct(
+        private readonly string $id,
+        public readonly string $audience,
+        public readonly int $sessionRevision,
+        public readonly int $principalRevision,
+        public readonly string $expiresAt,
+        public readonly ?array $scope = null,
+    ) {}
 
     public function getAuthIdentifierName(): string
     {

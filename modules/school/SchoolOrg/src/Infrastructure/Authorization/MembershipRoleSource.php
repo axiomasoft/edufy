@@ -7,7 +7,7 @@ namespace SchoolOrg\Infrastructure\Authorization;
 use AzGuard\Roles\BaseRole;
 use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Runtime\ServiceCatalog;
+use Edufy\Runtime\CapabilityUnavailable;
 use SchoolOrg\Application\Ports\Identity\AccountGrants;
 use SchoolOrg\Application\Ports\Identity\SchoolMembershipReader;
 
@@ -21,10 +21,12 @@ final readonly class MembershipRoleSource
     /** @return list<class-string<BaseRole>> */
     public function roles(string $userId, ?string $classId = null): array
     {
-        ServiceCatalog::requireCapability('school.identity_account_validation');
-
-        if (app(AccountGrants::class)->isMerged($userId)) {
-            return [];
+        try {
+            if (app(AccountGrants::class)->isMerged($userId)) {
+                return [];
+            }
+        } catch (CapabilityUnavailable) {
+            // Merge confirmation stays with identity. School still reads its own membership rows.
         }
         $school = $this->resolveTenant()->schoolId();
         if ($school === null) {
@@ -56,8 +58,6 @@ final readonly class MembershipRoleSource
     /** @return list<string> */
     public function activeStaffUserIds(): array
     {
-        ServiceCatalog::requireCapability('school.identity_account_validation');
-
         return $this->resolveMemberships()->activeStaffUserIds();
     }
 

@@ -190,7 +190,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(AttachFile::class, FilesAttachFile::class);
         $this->app->bind(HasAttachment::class, FilesHasAttachment::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
-        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, \Journal\Infrastructure\Authorization\LocalSchoolMembershipReader::class);
         $this->app->bind(ArchiveAttachments::class, FilesArchiveAttachments::class);
         $this->app->bind(AgentRunCancellation::class, AiAgentRunCancellation::class);
         $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);

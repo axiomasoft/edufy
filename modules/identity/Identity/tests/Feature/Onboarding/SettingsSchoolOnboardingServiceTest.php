@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 namespace Identity\Tests\Feature\Onboarding;
 
-use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Identity\Application\Onboarding\SettingsSchoolOnboardingService;
 use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\OnboardingChannel;
-use Identity\Contracts\SchoolOnboardingService;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Str;
 use LogicException;
-use SchoolOrg\Database\Factories\OrgRecords;
 use Tests\TestCase;
 
 final class SettingsSchoolOnboardingServiceTest extends TestCase
@@ -22,13 +21,12 @@ final class SettingsSchoolOnboardingServiceTest extends TestCase
 
     public function test_it_implements_all_child_account_creation_modes(): void
     {
-        $this->seed(DatabaseSeeder::class);
+        $settings = $this->settings();
+        $onboarding = new SettingsSchoolOnboardingService(settings: $settings, tenant: app(TenantContext::class));
         $tenant = app(TenantContext::class);
-        $settings = app(SettingsPort::class);
-        $onboarding = app(SchoolOnboardingService::class);
 
         foreach (['admin_only', 'parent_self_service', 'hybrid'] as $mode) {
-            $school = $this->schoolId();
+            $school = (string) Str::uuid7();
             $tenant->runForSchool(schoolId: $school, operation: function () use ($mode, $onboarding, $school, $settings): void {
                 $settings->put(key: 'idt.child_account_creation_mode', level: 'school', scopeId: $school, value: $mode);
 
@@ -58,23 +56,55 @@ final class SettingsSchoolOnboardingServiceTest extends TestCase
 
     public function test_parent_self_service_links_existing_parent_and_child_accounts(): void
     {
-        $this->seed(DatabaseSeeder::class);
-        $school = $this->schoolId();
+        $school = (string) Str::uuid7();
         $parent = User::factory()->create()->id;
         $student = User::factory()->create()->id;
-        $tenant = app(TenantContext::class);
+        $settings = $this->settings();
+        $onboarding = new SettingsSchoolOnboardingService(settings: $settings, tenant: app(TenantContext::class));
 
-        $tenant->runForSchool(schoolId: $school, operation: function () use ($parent, $school, $student): void {
-            app(SettingsPort::class)->put(key: 'idt.child_account_creation_mode', level: 'school', scopeId: $school, value: 'parent_self_service');
-            $decision = app(SchoolOnboardingService::class)->linkParent(schoolId: $school, parentId: $parent, studentId: $student);
+        app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($parent, $school, $student, $settings, $onboarding): void {
+            $settings->put(key: 'idt.child_account_creation_mode', level: 'school', scopeId: $school, value: 'parent_self_service');
+            $decision = $onboarding->linkParent(schoolId: $school, parentId: $parent, studentId: $student);
 
             $this->assertTrue($decision->requiresParentLink);
-            $this->assertTrue(ParentLink::query()->where(column: 'parent_id', operator: '=', value: $parent)->where(column: 'student_id', operator: '=', value: $student)->exists());
+            $this->assertTrue(ParentLink::query()->where('parent_id', $parent)->where('student_id', $student)->exists());
         });
     }
 
-    private function schoolId(): string
+    private function settings(): SettingsPort
     {
-        return OrgRecords::school(['name' => 'Onboarding test school'])->id;
+        return new class implements SettingsPort
+        {
+            /** @var array<string, mixed> */
+            public array $values = [];
+
+            public function resolve(string $key, array $scopeIds = []): mixed
+            {
+                $scope = $scopeIds['school'] ?? 'platform';
+
+                return $this->values[$key.':'.$scope] ?? 'hybrid';
+            }
+
+            public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void
+            {
+                $this->values[$key.':'.$scopeId] = $value;
+            }
+
+            public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void {}
+
+            public function resolveMany(array $keys, array $scopeIds = []): array
+            {
+                return [];
+            }
+
+            public function explain(string $key, array $scopeIds = [], bool $authoritative = false): array
+            {
+                return [];
+            }
+
+            public function registerScope(string $level, callable $authorize): void {}
+
+            public function registerParents(string $level, callable $parents): void {}
+        };
     }
 }

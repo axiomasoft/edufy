@@ -13,7 +13,7 @@ use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use SchoolOrg\Database\Factories\OrgRecords;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 final class AppendOnlyConsentServiceTest extends TestCase
@@ -110,6 +110,25 @@ final class AppendOnlyConsentServiceTest extends TestCase
         });
     }
 
+    public function test_permits_no_production_update_or_delete_path_for_idt_consents(): void
+    {
+        $violations = [];
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 3).'/src'));
+        foreach ($iterator as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $source = (string) file_get_contents($file->getPathname());
+            $hasRawMutation = preg_match('/(?:UPDATE|DELETE\s+FROM)\s+["`]?idt_consents\b/i', $source) === 1;
+            $hasBuilderMutation = preg_match('/(?:DB::table|->from)\(\s*["\']idt_consents["\']\s*\).*?->\s*(?:update|delete|forceDelete)\s*\(/is', $source) === 1;
+            $hasModelMutation = preg_match('/\bConsent::(?:query\(\))?.*?->\s*(?:update|delete|forceDelete)\s*\(/is', $source) === 1;
+            if ($hasRawMutation || $hasBuilderMutation || $hasModelMutation) {
+                $violations[] = $file->getPathname();
+            }
+        }
+        $this->assertSame([], $violations);
+    }
+
     /** @return array{string, string, string} */
     private function schoolFamily(): array
     {
@@ -123,7 +142,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
 
     private function schoolId(): string
     {
-        return OrgRecords::school(['name' => 'Consent test school'])->id;
+        return (string) Str::uuid7();
     }
 
     private function request(string $actorId, string $studentId, string $schoolId): ConsentRequest

@@ -3,7 +3,7 @@
   "updated_at": "2026-10-10",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B2.1",
+  "step": "B2.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B2.1",
+  "next_iteration": "B2.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -369,6 +369,15 @@
       "result": "grok/results/B1.2.json",
       "review_gate": false,
       "summary": "integration delivery lease/fence is the only retry owner; inbox, local effect and ack commit together; deferred intent is outside that lock; db-clean-install 36/36; matrix 824/0"
+    },
+    "B2.1": {
+      "status": "done",
+      "base": "7a482b9ca4102e58c99744a93814cd78c9873d19",
+      "head": "this commit",
+      "commit_subject": "feat(hybrid): B2.1 identity principal boundary",
+      "result": "grok/results/B2.1.json",
+      "review_gate": false,
+      "summary": "Identity login/session, audience exchange and online validate; principal is a DTO, not the Identity user. School membership and ministry grants stay with their owners. AzGuard 0.6 admin panel is identity-local. Chatom actor adapter uses the account id only."
     }
   },
   "wave_A_review": {

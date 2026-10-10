@@ -13,9 +13,9 @@ use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
+use Edufy\Runtime\Auth\OnlinePrincipalResolver;
 use Edufy\Runtime\Auth\PrincipalGuard;
 use Edufy\Runtime\Auth\PrincipalResolver;
-use Edufy\Runtime\Auth\UnavailablePrincipalResolver;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Runtime\Database\ScopeAncestrySqlGuard;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
@@ -78,7 +78,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             $this->app->register(KernelServiceProvider::class);
         }
         if (! $this->app->bound(PrincipalResolver::class)) {
-            $this->app->singleton(PrincipalResolver::class, UnavailablePrincipalResolver::class);
+            $this->app->singleton(PrincipalResolver::class, OnlinePrincipalResolver::class);
         }
         // Review F2 (interim until B1.1): kernel ports a use case injects resolve to a named fail-closed adapter
         // instead of a raw BindingResolutionException; a service that binds its own implementation keeps it.

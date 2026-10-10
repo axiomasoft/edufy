@@ -226,7 +226,7 @@ final class ContingentServiceProvider extends ServiceProvider
     {
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
-        $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
+        $this->app->bind(SchoolPermissionReader::class, \Contingent\Infrastructure\Authorization\LocalSchoolPermissionReader::class);
         $this->app->bind(AttachFile::class, FilesAttachFile::class);
         $this->app->bind(ReplaceAttachments::class, FilesReplaceAttachments::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);

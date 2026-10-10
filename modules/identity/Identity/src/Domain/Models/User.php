@@ -23,6 +23,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
  * @property CarbonImmutable|null $birth_date
  * @property string|null $phone
  * @property bool $is_platform_admin
+ * @property CarbonImmutable|null $blocked_at
+ * @property int $principal_revision
  * @property string $locale
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password
@@ -38,13 +40,27 @@ final class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasUuids, SoftDeletes;
 
-    protected $guarded = ['deleted_at', 'merged_into_id', 'merged_at'];
+    protected $guarded = ['deleted_at', 'merged_into_id', 'merged_at', 'blocked_at', 'principal_revision'];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
-        return ['merged_at' => 'immutable_datetime', 'deleted_at' => 'immutable_datetime', 'birth_date' => 'date', 'email_verified_at' => 'immutable_datetime', 'is_platform_admin' => 'boolean'];
+        return [
+            'merged_at' => 'immutable_datetime',
+            'deleted_at' => 'immutable_datetime',
+            'birth_date' => 'date',
+            'email_verified_at' => 'immutable_datetime',
+            'is_platform_admin' => 'boolean',
+            'blocked_at' => 'immutable_datetime',
+            'principal_revision' => 'integer',
+        ];
+    }
+
+    /** AzGuard type alias: a class name is not a valid subject type. */
+    public function getMorphClass(): string
+    {
+        return 'identity_user';
     }
 
     protected static function newFactory(): UserFactory

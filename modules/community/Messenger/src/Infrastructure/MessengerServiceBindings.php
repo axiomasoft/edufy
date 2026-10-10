@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure;
 
+use Chatom\Actors\Contracts\ActorProvider;
 use Illuminate\Contracts\Foundation\Application;
 use Messenger\Application\Bridge\BridgeInbox;
 use Messenger\Application\Gate\MessengerGate;
@@ -17,6 +18,7 @@ use Messenger\Application\Policies\ConnectionPolicyResolver;
 use Messenger\Application\Policies\StoreSchoolMessagePolicy;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
+use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
 use Messenger\Infrastructure\Drivers\FakeMessengerDriver;
 use Messenger\Infrastructure\Drivers\MessengerDriverManager;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
@@ -30,6 +32,7 @@ final class MessengerServiceBindings
     {
         $app->singleton(FakeMessengerDriver::class, FakeMessengerDriver::class);
         $app->singleton(ChatomMessengerDriver::class, ChatomMessengerDriver::class);
+        $app->singleton(ActorProvider::class, PrincipalActorProvider::class);
         $app->scoped(MessengerPort::class, MessengerDriverManager::class);
         $app->scoped(ConnectionPolicyResolver::class, ConnectionPolicyResolver::class);
         $app->scoped(AgeGate::class, AgeGate::class);
