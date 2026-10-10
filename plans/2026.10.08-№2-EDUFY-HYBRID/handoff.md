@@ -424,7 +424,11 @@ violations, test-runner 20/0, module-independence 42/0, workspace/manifest/contr
 commerce, community green (probe oracle fixed: local-only events are delivered without an integration append); the
 other 10 services not run — shared box disk at 100% (not Edufy artifacts; I only removed my own PHPStan temp caches under
 storage/hybrid/*/isolation). Isolation (PHPStan) left to CI. Owner: STOP after B1.1, B1.2 not started; maximal question list
-in grok/wave-B-proposals.md. Next: commit, push to mirror main, CI green.
+in grok/wave-B-proposals.md. B1.1 commit 9dc18af4 pushed; CI run 38041230521 failed 4 jobs, root causes fixed in the follow-up commit: (1) pint
+`not_operator_with_successor_space` in RuntimeTest; (2) ContentStudio uses `Edufy\Outbox\OutboxReader` without requiring
+edufy/outbox (shadow dependency) → require added, apps/content lock updated; (3) Isolation community: artifact upload ELOOP
+on `isolation-report/<s>/vendor`, a self-referencing link Orchestra Testbench (Larastan fallback) creates in the work dir →
+tools/bin/isolation removes that link after PHPStan; (4) CI gate followed from 1-3.
 
 ## Global questions & improvement proposals (wave B)
 

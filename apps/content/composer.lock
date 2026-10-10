@@ -450,10 +450,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/content/ContentStudio",
-                "reference": "1a2913a0198c7a798d44652ececc45a8044f02d5"
+                "reference": "24da14aee95ccf373c361424335e84523bae78b1"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "ext-bcmath": "*",
                 "ext-ctype": "*",
