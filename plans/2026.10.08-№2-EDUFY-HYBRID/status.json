@@ -382,7 +382,7 @@
     "B2.2": {
       "status": "done",
       "base": "81012f13b6d3fd793d6e2949a3b3ff41cf9856be",
-      "head": "this commit",
+      "head": "eccbae9dbb4841a4675fe9c21a11b684558ae512",
       "commit_subject": "feat(hybrid): B2.2 identity canonical reference guard",
       "result": "grok/results/B2.2.json",
       "review_gate": false,

@@ -2,7 +2,7 @@
   "id": "B2.2",
   "status": "done",
   "base": "81012f13b6d3fd793d6e2949a3b3ff41cf9856be",
-  "head": "this commit",
+  "head": "eccbae9dbb4841a4675fe9c21a11b684558ae512",
   "test_run_id": ["k1b22c", "k1idapp", "k1idint", "k1idcomp", "k1clean2"],
   "allowlist": ["academy_runtime", "ai_runtime", "commerce_runtime", "community_runtime", "content_runtime", "files_runtime", "government_runtime", "identity_runtime", "moderation_runtime", "notifications_runtime", "platform_runtime", "public_portal_runtime", "school_runtime"],
   "registry": {"columns": 120, "tables": 81, "modules": 17, "triggers_including_partitions": 88},
