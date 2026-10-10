@@ -28,6 +28,136 @@
   },
   "objects": [
     {
+      "id": "table:carrier_outbox",
+      "name": "carrier_outbox",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"},
+      "ownership_basis": "B1.1 owner-local outbox carrier in every service schema",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:carrier_inbox",
+      "name": "carrier_inbox",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"},
+      "ownership_basis": "B1.1 owner-local inbox carrier in every service schema",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:carrier_audit",
+      "name": "carrier_audit",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"},
+      "ownership_basis": "B1.1 owner-local audit carrier in every service schema",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:catalog",
+      "name": "catalog",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "ownership_basis": "B1.1 versioned transport catalog",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "table:publications",
+      "name": "publications",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "ownership_basis": "B1.1 idempotent publication rows",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "table:deliveries",
+      "name": "deliveries",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "ownership_basis": "B1.1 per-consumer deliveries",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "table:consumers",
+      "name": "consumers",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "ownership_basis": "B1.1 consumer_key to runtime role",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "function:regconsumer",
+      "name": "regconsumer",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "function:appendevt",
+      "name": "appendevt",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "function:claimdelivery",
+      "name": "claimdelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "function:ackdelivery",
+      "name": "ackdelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "function:retrydelivery",
+      "name": "retrydelivery",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.1"
+    },
+    {
+      "id": "function:retirerecipient",
+      "name": "retirerecipient",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "status": "installed_B1.1"
+    },
+    {
       "id": "absent_table_reference:crs_courses",
       "name": "crs_courses",
       "kind": "absent_table_reference",

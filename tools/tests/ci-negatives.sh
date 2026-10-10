@@ -8,7 +8,7 @@
 #   B4 stale lock            -> impact: school;            gate: workspace check W6
 #   B5 formatting            -> pint --test on the changed file fails
 #   B7 test ledger           -> tools/bin/test ledger refuses a pending:<iteration> that already ran
-#   B6 static architecture   -> tools/tests/static-arch/run.php (ported root tests/Arch rules) fails on a forbidden import
+#   B6 static architecture   -> tools/tests/static-arch/run.php fails on a forbidden import or a foreign table (TableOwnership); a missing ownership manifest is an error, not a pass
 #   B8 container sweep       -> tools/tests/container-sweep.php fails on a class whose port has no binding
 #   B9 ci-gate               -> tools/tests/ci-gate.php (the one required check) fails on failed/cancelled/wrongly skipped jobs
 # Never edits tracked files: mutations go to disposable copies; B1 drops one probe file into the ignored mirror
@@ -148,17 +148,26 @@ mkdir -p "$TMP/pint"; printf '<?php\nfunction a52_probe( $x ){ return  $x ;}\n' 
 out=$(tools/vendor/bin/pint --test "$TMP/pint/Probe.php" 2>&1); rc=$?
 check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL' "$out"
 
-# ---- B6 workspace static architecture rules (ported root tests/Arch) ---------------------------------------------
+# ---- B6 workspace static architecture rules (ported root tests/Arch + TableOwnership) -----------------------------
 mkdir -p "$TMP/sa"
-find modules -mindepth 3 -maxdepth 3 -type d -name src -exec cp -r --parents {} "$TMP/sa"/ \;
+find modules -mindepth 2 -maxdepth 2 -type d -exec cp -r --parents {} "$TMP/sa"/ \;
 cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
+cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/hybrid-progress.json architecture/ledger/table-ownership-baseline.json "$TMP/sa"/
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 LLM SDK import outside AiCore Infrastructure/Llm fails" 1 $rc 'FAIL AiCoreLlmBoundaryTest.php.*' "$out"
+printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace Journal\\Application;\n\nuse Illuminate\\Support\\Facades\\DB;\n\nfinal class A52ForeignTableProbe\n{\n    public function leak(): void\n    {\n        DB::table('\''users'\'');\n    }\n}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52ForeignTableProbe.php"
+out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
+check "B6 foreign DB::table() fails TableOwnership" 1 $rc 'not in baseline: modules/school/Journal/src/Application/A52ForeignTableProbe.php:users' "$out"
 out=$(STATIC_ARCH_ROOT="$TMP/nowhere" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 scanning a missing tree is an error, not a pass" 2 $rc 'does not exist' "$out"
+mkdir -p "$TMP/sa-empty/modules/school/Journal/src"
+printf '<?php\n' > "$TMP/sa-empty/modules/school/Journal/src/Empty.php"
+cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa-empty"/
+out=$(STATIC_ARCH_ROOT="$TMP/sa-empty" php tools/tests/static-arch/run.php 2>&1); rc=$?
+check "B6 TableOwnership refuses a scan with no ownership manifest" 2 $rc 'data-ownership.json does not exist' "$out"
 
 # ---- B7 test-migration ledger: a deferral must not outlive its iteration ---------------------------------------
 mkdir -p "$TMP/tl/architecture/ledger"

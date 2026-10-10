@@ -3,7 +3,7 @@
   "updated_at": "2026-10-10",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B1.1",
+  "step": "B1.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.1",
+  "next_iteration": "B1.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -351,6 +351,15 @@
       },
       "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
       "b1_1_gate": "waived 2026-10-10 by owner: wave B may start; A5.2-5 Actions on PR #14 stays blocked_external (account billing) and is not a B blocker"
+    },
+    "B1.1": {
+      "status": "done",
+      "base": "5e3fd1f3ab98269d91f652695a16c3f47efd3865",
+      "head": "this commit",
+      "commit_subject": "feat(hybrid): B1.1 transport schema and local carriers",
+      "result": "grok/results/B1.1.json",
+      "review_gate": false,
+      "summary": "packages/outbox carriers and integration catalog; owner-local EventBus/EventRegistry/AuditPort on 14 schema services; TableOwnership baseline 17; db-clean-install 36/36; matrix 824/0"
     }
   },
   "wave_A_review": {

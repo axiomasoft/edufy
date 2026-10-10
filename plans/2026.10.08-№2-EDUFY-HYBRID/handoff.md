@@ -5,11 +5,20 @@
 
 ## Сейчас (2026-10-10)
 
-Источник правды — [status.json](status.json). Волна A по коду принята (review r2).
-Владелец разрешил волну B без зелёного Actions на draft PR #14: A5.2-5 остаётся
-внешним блокером биллинга и итерации B не останавливает. Запуск одной командой:
-`bash plans/2026.10.08-№2-EDUFY-HYBRID/grok/orchestrator/run-wave-b.sh`.
-Текст ниже — история входа в программу; текущее задание он не отменяет.
+Источник правды — [status.json](status.json). **B1.1 done.** Дальше B1.2.
+Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
+и волну B не останавливает.
+
+## B1.1 — done
+
+- `packages/outbox` (`edufy/outbox`): локальные carrier-таблицы `carrier_outbox` / `carrier_inbox` / `carrier_audit` в каждой owner-схеме, relay с идемпотентным `integration.appendevt`, job `OutboxPublishedJob` (`tries=1`).
+- Platform сохраняет свой outbox/audit (`domain_event_outbox`, `AuditRepository`) и вызывает тот же chassis-relay. `Cancellable` расширяет `Edufy\Kernel\Events\NotDurable` и в outbox не пишется.
+- Schema `integration`: catalog, publications, deliveries, consumers. Таблицам нет DML-грантов. Runtime получает только USAGE и EXECUTE шести функций. Чужой consumer — SQLSTATE 42501.
+- Первая публикация фиксирует получателей; новый подписчик старые события не меняет; retire не удаляет старую delivery.
+- TableOwnership (A5.2-7): baseline 17, shrink-only, cap 19. Ledger-blocked foreign SQL исключён.
+- Проверки: workspace 0; static-arch 9/0; ledger 455/0 violations; outbox-transport 8/8 и worker `jobs_left=0`; db-clean-install 36/36; matrix 824/0; container-sweep platform и school binding 0.
+- Не запускались образы сервисов (диск). `pending:B1.1` в test ledger не было.
+- Текст ниже — история входа в программу; текущее задание он не отменяет.
 
 ## Что изменилось в редакции 4
 

@@ -17,7 +17,7 @@ declare(strict_types=1);
  *                    role; USAGE on its schema, SELECT/INSERT/UPDATE/DELETE on its tables (not `migrations`),
  *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
  *                    <s>_owner plus `db grants` for objects that already exist
- *   integration_owner NOLOGIN; owns the technical schema `integration` (empty until B1.1; no grants)
+ *   integration_owner NOLOGIN; owns schema `integration` (B1.1 catalog/deliveries; runtime EXECUTE on the narrow functions only)
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
  * service functions, no USAGE on service types (default privileges of every owner revoke them).
  *
@@ -176,6 +176,143 @@ function roleExists(\PDO $db, string $role): bool
     return $has->fetchColumn() !== false;
 }
 
+/** B1.1 transport catalog. Tables have no grants; runtime roles get USAGE plus EXECUTE on the six functions. */
+function installIntegration(\PDO $db): void
+{
+    $owner = ident(role('integration', 'owner'));
+    $db->exec('SET ROLE '.$owner);
+    $db->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS integration.catalog (
+    producer text NOT NULL,
+    name text NOT NULL,
+    version integer NOT NULL,
+    recipients text[] NOT NULL,
+    tombstones text[] NOT NULL DEFAULT '{}',
+    status text NOT NULL DEFAULT 'active',
+    pinned_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (producer, name, version)
+);
+CREATE TABLE IF NOT EXISTS integration.publications (
+    producer text NOT NULL,
+    event_id uuid NOT NULL,
+    name text NOT NULL,
+    version integer NOT NULL,
+    recipients text[] NOT NULL,
+    PRIMARY KEY (producer, event_id)
+);
+CREATE TABLE IF NOT EXISTS integration.deliveries (
+    event_id uuid NOT NULL,
+    consumer_key text NOT NULL,
+    producer text NOT NULL,
+    state text NOT NULL DEFAULT 'pending',
+    attempts integer NOT NULL DEFAULT 0,
+    PRIMARY KEY (event_id, consumer_key)
+);
+CREATE TABLE IF NOT EXISTS integration.consumers (
+    consumer_key text PRIMARY KEY,
+    role_name text NOT NULL
+);
+SQL);
+    $db->exec(<<<'SQL'
+CREATE OR REPLACE FUNCTION integration.regconsumer(p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+        RAISE EXCEPTION 'regconsumer denied' USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO integration.consumers (consumer_key, role_name) VALUES (p_key, session_user)
+    ON CONFLICT (consumer_key) DO NOTHING;
+    IF NOT FOUND AND (SELECT role_name FROM integration.consumers WHERE consumer_key = p_key) IS DISTINCT FROM session_user THEN
+        RAISE EXCEPTION 'regconsumer denied' USING ERRCODE = '42501';
+    END IF;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.appendevt(p_producer text, p_event_id uuid, p_name text, p_version integer, p_recipients text[]) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+DECLARE
+    pinned text[];
+BEGIN
+    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+        RAISE EXCEPTION 'appendevt denied' USING ERRCODE = '42501';
+    END IF;
+    INSERT INTO integration.catalog (producer, name, version, recipients)
+    VALUES (p_producer, p_name, p_version, COALESCE(p_recipients, '{}'))
+    ON CONFLICT (producer, name, version) DO NOTHING;
+    SELECT ARRAY(SELECT r FROM unnest(recipients) AS r WHERE NOT (r = ANY(tombstones))) INTO pinned
+    FROM integration.catalog WHERE producer = p_producer AND name = p_name AND version = p_version;
+    INSERT INTO integration.publications (producer, event_id, name, version, recipients)
+    VALUES (p_producer, p_event_id, p_name, p_version, pinned)
+    ON CONFLICT (producer, event_id) DO NOTHING;
+    IF NOT FOUND THEN
+        RETURN false;
+    END IF;
+    INSERT INTO integration.deliveries (event_id, consumer_key, producer)
+    SELECT p_event_id, r, p_producer FROM unnest(pinned) AS r
+    ON CONFLICT DO NOTHING;
+    RETURN true;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.claimdelivery(p_key text)
+RETURNS TABLE (event_id uuid, producer text)
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'claimdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    RETURN QUERY SELECT d.event_id, d.producer FROM integration.deliveries d WHERE d.consumer_key = p_key AND d.state = 'pending';
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.ackdelivery(p_event_id uuid, p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'ackdelivery denied' USING ERRCODE = '42501';
+    END IF;
+    UPDATE integration.deliveries SET state = 'completed' WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.retrydelivery(p_event_id uuid, p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM integration.consumers WHERE consumer_key = p_key AND role_name = session_user) THEN
+        RAISE EXCEPTION 'retrydelivery denied' USING ERRCODE = '42501';
+    END IF;
+    UPDATE integration.deliveries SET state = 'pending', attempts = attempts + 1 WHERE event_id = p_event_id AND consumer_key = p_key;
+END;
+$body$;
+CREATE OR REPLACE FUNCTION integration.retirerecipient(p_producer text, p_name text, p_version integer, p_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = integration, pg_temp AS $body$
+BEGIN
+    IF session_user !~ '^[a-z0-9_]+_runtime$' THEN
+        RAISE EXCEPTION 'retirerecipient denied' USING ERRCODE = '42501';
+    END IF;
+    UPDATE integration.catalog
+    SET tombstones = CASE WHEN p_key = ANY(tombstones) THEN tombstones ELSE tombstones || ARRAY[p_key] END
+    WHERE producer = p_producer AND name = p_name AND version = p_version;
+END;
+$body$;
+SQL);
+    $db->exec('RESET ROLE');
+    $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA integration FROM PUBLIC');
+    $db->exec('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA integration FROM PUBLIC');
+    $fns = [
+        'regconsumer(text)',
+        'appendevt(text, uuid, text, integer, text[])',
+        'claimdelivery(text)',
+        'ackdelivery(uuid, text)',
+        'retrydelivery(uuid, text)',
+        'retirerecipient(text, text, integer, text)',
+    ];
+    foreach (array_values(schemas()) as $schema) {
+        $runtime = ident(role($schema, 'runtime'));
+        $db->exec('GRANT USAGE ON SCHEMA integration TO '.$runtime);
+        foreach ($fns as $fn) {
+            $db->exec('GRANT EXECUTE ON FUNCTION integration.'.$fn.' TO '.$runtime);
+        }
+    }
+    echo "db: integration catalog, publications, deliveries, narrow functions\n";
+}
+
 function provision(): void
 {
     $database = env('EDUFY_DB_DATABASE');
@@ -260,6 +397,7 @@ function provision(): void
         $db->exec('CREATE EXTENSION IF NOT EXISTS '.ident($extension['name']).' WITH SCHEMA '.ident($schema));
         echo "db: extension {$extension['name']} in {$schema}\n";
     }
+    installIntegration($db);
     printf("db: roles %d (login %d), connection caps %d of budget %d (max_connections %d)\n", count($plan['roles']),
         count(array_filter($plan['roles'], static fn (array $r): bool => $r['login'])), $plan['sum'], $plan['budget'], $plan['max']);
 }
@@ -431,6 +569,19 @@ function verify(array $catalog): array
         $where = "{$r['schema']}.{$r['name']}";
         $service = $serviceOf[$r['schema']] ?? null;
         if ($service === null) {
+            if (in_array($r['schema'], TECHNICAL_SCHEMAS, true)) {
+                if (($r['owner'] ?? null) !== role($r['schema'], 'owner')) {
+                    $add('V6', $where, 'owned by '.($r['owner'] ?? '?').', expected '.role($r['schema'], 'owner'));
+                }
+                if ($r['kind'] !== 'S') {
+                    $owners = $expect('table', $r['name']);
+                    if ($owners === null || ! in_array('integration', $owners, true)) {
+                        $add('V1', $where, 'technical relation is not classified as integration');
+                    }
+                }
+
+                continue;
+            }
             $add('V2', $where, 'object outside every service schema');
 
             continue;
@@ -474,7 +625,14 @@ function verify(array $catalog): array
         if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
             $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
         }
-        if ($service === null) {
+        if ($service === null && in_array($f['schema'], TECHNICAL_SCHEMAS, true)) {
+            if (($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
+                $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
+            }
+            if ($owners === null || ! in_array('integration', $owners, true)) {
+                $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'technical function is not classified as integration');
+            }
+        } elseif ($service === null) {
             $add('V2', "{$f['schema']}.{$f['name']}({$f['args']})", 'function outside every service schema');
         } elseif ($owners === null) {
             $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'function not classified in data-ownership.json');
@@ -530,6 +688,14 @@ function verify(array $catalog): array
             if (! isset($installed[$schema.'.'.$table])) {
                 $add('V5', "{$schema}.{$table}", 'framework table missing in service schema');
             }
+        }
+    }
+    foreach ($ownership['objects'] as $o) {
+        if (($o['owner_service'] ?? '') !== 'integration' || ! in_array($o['kind'], ['table', 'function'], true)) {
+            continue;
+        }
+        if (! isset($installed['integration.'.$o['name']])) {
+            $add('V5', 'integration.'.$o['name'], 'integration object is not installed');
         }
     }
     $local = [];
@@ -626,13 +792,15 @@ function matrix(): array
             continue;
         }
         $leak = $q("SELECT n.nspname AS object FROM pg_namespace n WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public')
-                AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE'))
+                AND ((n.nspname <> 'integration' AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE')))
+                  OR (n.nspname = 'integration' AND has_schema_privilege(:r, n.oid, 'CREATE')))
             UNION ALL SELECT n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                 WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public') AND c.relkind IN ('r','p','v','m','S','f')
                 AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
                 AND (CASE WHEN c.relkind = 'S' THEN has_sequence_privilege(:r, c.oid, 'USAGE,SELECT,UPDATE') ELSE has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') END)
             UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
+                AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','ackdelivery','retrydelivery','retirerecipient'))
             UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
             UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
         $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
@@ -671,7 +839,7 @@ function matrix(): array
         $denied($runtime, "CREATE FUNCTION public.{$tag}() RETURNS int LANGUAGE sql AS 'SELECT 1'", $g, 'PUBLIC spoof: function in public');
         $denied($runtime, 'CREATE TEMP TABLE cache (key text)', $g, 'temp spoof: shadow own table');
         $denied($runtime, "CREATE SCHEMA {$tag}", $g, 'CREATE SCHEMA');
-        $denied($runtime, "SELECT 1 FROM integration.{$tag}", $g, 'technical schema integration');
+        $denied($runtime, 'SELECT 1 FROM integration.catalog', $g, 'technical schema integration');
         $denied($runtime, 'SET ROLE '.role($s, 'owner'), $g, 'SET ROLE own owner');
         $denied($runtime, 'SET ROLE '.role($f, 'runtime'), $g, 'SET ROLE foreign runtime');
         $denied($runtime, 'SET SESSION AUTHORIZATION '.role($f, 'runtime'), $g, 'SET SESSION AUTHORIZATION');

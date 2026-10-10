@@ -4,15 +4,16 @@
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": "~8.5.0",
         "axiomasoft/azguard": "dev-main",
         "edufy/government": "dev-main",
         "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "ext-mbstring": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "opis/json-schema": "^2.4.1"
+        "opis/json-schema": "^2.4.1",
+        "php": "~8.5.0"
     },
     "require-dev": {
         "edufy/testing": "dev-main",
@@ -35,6 +36,7 @@
                 "reference": "config",
                 "versions": {
                     "edufy/kernel": "dev-main",
+                    "edufy/outbox": "dev-main",
                     "edufy/runtime": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"

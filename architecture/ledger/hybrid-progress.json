@@ -94978,23 +94978,23 @@
    {
     "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableEventBus",
     "implements": "Edufy\\Kernel\\Events\\EventBus",
-    "path": "packages/runtime/src/Unavailable/UnavailableEventBus.php",
-    "disposition": "pending:B1.1",
-    "note": "bound with bindIf in RuntimeServiceProvider; owner-local outbox bus replaces it in B1.1 (every service with an owner schema)"
+    "path": "packages/outbox/src/LocalEventBus.php",
+    "disposition": "local",
+    "note": "B1.1: owner-local Edufy\\Outbox\\LocalEventBus on carrier_outbox in every schema service except platform, which keeps PublishDomainEvent on domain_event_outbox. Runtime bindIf remains the fallback for admin."
    },
    {
     "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableEventRegistry",
     "implements": "Edufy\\Kernel\\Events\\EventRegistry",
-    "path": "packages/runtime/src/Unavailable/UnavailableEventRegistry.php",
-    "disposition": "pending:B1.1",
-    "note": "bound with bindIf; owner-local event registry replaces it in B1.1"
+    "path": "packages/outbox/src/LocalEventRegistry.php",
+    "disposition": "local",
+    "note": "B1.1: LocalEventRegistry loads only this service's handlers. Platform keeps EventRegistryReader. bindIf remains for admin."
    },
    {
     "symbol": "Edufy\\Runtime\\Unavailable\\UnavailableAuditPort",
     "implements": "Edufy\\Kernel\\Audit\\AuditPort",
-    "path": "packages/runtime/src/Unavailable/UnavailableAuditPort.php",
-    "disposition": "pending:B1.1",
-    "note": "bound with bindIf; owner-local audit writer replaces it in B1.1; sensitiveRead never runs the read callback"
+    "path": "packages/outbox/src/LocalAuditWriter.php",
+    "disposition": "local",
+    "note": "B1.1: LocalAuditWriter on carrier_audit for schema services except platform, which keeps AuditRepository. sensitiveRead still writes before the callback and refuses an open transaction."
    },
    {
     "symbol": "Platform\\Infrastructure\\Unavailable\\UnavailableAccountRetentionClock",

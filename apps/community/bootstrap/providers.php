@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\KernelServiceProvider;
+use Edufy\Outbox\OutboxServiceProvider;
 use Messenger\MessengerServiceProvider;
 use Social\SocialServiceProvider;
 
@@ -10,6 +11,7 @@ use Social\SocialServiceProvider;
 // order: chassis, pinned third-party, modules in service.json order. Edufy\Runtime\RuntimeServiceProvider is added by Service::configure().
 return [
     KernelServiceProvider::class,
+    OutboxServiceProvider::class,
     SocialServiceProvider::class,
     MessengerServiceProvider::class,
 ];

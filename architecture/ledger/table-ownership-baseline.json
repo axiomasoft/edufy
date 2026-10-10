@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "rule": "TableOwnership",
+  "note": "Exact set of non-blocked foreign table hits (path:table). Shrink-only: the rule rejects more than 19 entries and any set that is not identical to the current scan. Do not raise the cap; a new hit past 19 is decisions_needed. Ledger-blocked foreign SQL is excluded and is not listed here.",
+  "entries": [
+    "modules/ai/AiCore/tests/Feature/Voice/DictationFlowTest.php:bil_credit_entries",
+    "modules/commerce/Billing/tests/Feature/Gate/CreditGateTest.php:ai_agents",
+    "modules/commerce/Billing/tests/Feature/Gate/CreditGateTest.php:ai_task_slots",
+    "modules/commerce/Billing/tests/Feature/Gate/support.php:ai_agents",
+    "modules/commerce/Billing/tests/Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php:ai_agents",
+    "modules/commerce/Billing/tests/Feature/Invariants/Inv48_BalanceGateTest.php:ai_task_slots",
+    "modules/commerce/Billing/tests/Feature/Invariants/Inv78_PayingContextTest.php:ai_tasks",
+    "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:ai_tasks",
+    "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:set_definitions",
+    "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_task_payloads",
+    "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_tasks",
+    "modules/government/Government/tests/Feature/SchoolJurisdictionTest.php:org_schools",
+    "modules/platform/Platform/tests/Feature/Erasure/ErasureTest.php:notifications",
+    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:att_files",
+    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:notifications",
+    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:org_regions",
+    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:org_schools"
+  ]
+}

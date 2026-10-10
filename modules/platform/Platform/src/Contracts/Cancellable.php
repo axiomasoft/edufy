@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Platform\Contracts;
 
+use Edufy\Kernel\Events\NotDurable;
+
 /** Только синхронный pre-action режим; через outbox не доставляется. */
-interface Cancellable
+interface Cancellable extends NotDurable
 {
     public function cancel(): void;
 

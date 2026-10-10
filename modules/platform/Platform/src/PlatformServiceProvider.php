@@ -35,8 +35,14 @@ use Platform\Contracts\ScopeLevelRegistry;
 use Platform\Contracts\SettingsPort;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
+use Edufy\Outbox\DeadLetter;
+use Edufy\Outbox\InboxDeduplicator as CarrierInbox;
+use Edufy\Outbox\Relay;
 use Platform\Infrastructure\Audit\AuditReadRepository;
 use Platform\Infrastructure\Audit\AuditRepository;
+use Platform\Infrastructure\Outbox\DeadLetterStore;
+use Platform\Infrastructure\Outbox\InboxDeduplicator;
+use Platform\Infrastructure\Outbox\OutboxRelay;
 use Platform\Infrastructure\Erasure\ErasureReviewReader;
 use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\AuditLogRetentionPolicy;
@@ -72,6 +78,9 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsScopeRegistry::class);
         $this->app->singleton(ModuleCatalog::class, fn (): ModuleRegistryReader => ModuleRegistryReader::fromProjectMap());
         $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);
+        $this->app->bind(CarrierInbox::class, InboxDeduplicator::class);
+        $this->app->bind(DeadLetter::class, DeadLetterStore::class);
+        $this->app->bind(Relay::class, OutboxRelay::class);
         $this->app->singleton(EventRegistry::class, function (Application $app): EventRegistryReader {
             $modules = array_values(array_filter(ModuleRegistryReader::fromProjectMap()->modules(),
                 static fn (array $module): bool => ServiceCatalog::ownsModule($module['name'])));
