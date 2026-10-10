@@ -19,8 +19,8 @@
 #   GROK_CMD      команда запуска Grok CLI (выполняется через `bash -c`). Доступны:
 #                 $GROK_PROMPT (текст промпта), $GROK_PROMPT_FILE (файл с промптом),
 #                 $GROK_ITERATION (ID), $GROK_REPO_ROOT (корень репозитория).
-#                 ПО УМОЛЧАНИЮ — ПРЕДПОЛОЖЕНИЕ: grok -p "$GROK_PROMPT"
-#                 Проверьте `grok --help` и при необходимости переопределите.
+#                 По умолчанию — headless с --prompt-file и bypassPermissions.
+#                 Переопределите, только если нужен другой режим.
 #   GROK_TIMEOUT  лимит одной сессии в секундах (0 = без лимита; нужен `timeout`).
 #   GIT_REMOTE    имя remote (по умолчанию origin).
 #   ORCH_LOG_DIR  каталог логов (по умолчанию storage/hybrid-orchestrator/logs — игнорируется Git).
@@ -33,11 +33,10 @@ PLAN_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PLAN_REL="${PLAN_DIR#"$REPO_ROOT"/}"
 HELPER=(python3 "$SCRIPT_DIR/next_iteration.py" --plan-dir "$PLAN_DIR" --plan-rel "$PLAN_REL")
 
-# ПРЕДПОЛОЖЕНИЕ, а не проверенный факт: CLI принимает промпт флагом -p и работает
-# неинтерактивно до завершения. Сверьте с `grok --help` и переопределите GROK_CMD,
-# например: export GROK_CMD='grok --prompt "$GROK_PROMPT" --yes'
+# Headless: промпт из файла, полный цикл инструментов, процесс выходит сам.
+# bypassPermissions — stdin сессии закрыт, спрашивать некого.
 # shellcheck disable=SC2016  # переменные раскрываются позже, внутри bash -c
-DEFAULT_GROK_CMD='grok -p "$GROK_PROMPT"'
+DEFAULT_GROK_CMD='grok --permission-mode bypassPermissions --output-format plain --prompt-file "$GROK_PROMPT_FILE"'
 GROK_CMD="${GROK_CMD:-$DEFAULT_GROK_CMD}"
 GROK_TIMEOUT="${GROK_TIMEOUT:-0}"
 GIT_REMOTE="${GIT_REMOTE:-origin}"

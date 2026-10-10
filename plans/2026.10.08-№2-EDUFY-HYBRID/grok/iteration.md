@@ -45,10 +45,10 @@ checks (основное дерево, `storage/hybrid/ARF2/logs/b2`): | ком�
 
 blocked: зелёный прогон Actions — GitHub Actions: draft PR #14 (https://github.com/axiomasoft/edufy/pull/14) открыт; run 37988884854 — все jobs завершены за 2 с без runner (steps=[], runner_id=0), так же падает **каждый** run репозитория с 2026-10-03, включая main. Причина на уровне аккаунта/организации (billing / spending limit / политика Actions); текст аннотации токеном не читается (403). Нужен владелец.
 not_run: роли из образов с БД под runtime LOGIN и образы 14 сервисов кроме school — B1.1/D3.1 (теперь в «Готово» этих итераций).
-decisions_needed: порты platform `AccountRetentionClock` (данные identity) и `LifecycleSchoolDirectory` (данные school) — нет межсервисного контракта (README §2.4); сейчас Unavailable `pending:B4.2`.
+decisions_needed: нет
 rollback: `git revert` коммита B, затем коммита A (форматирование); БД/образы не затронуты (одноразовые).
 
 ## Повторное ревью r2 (`review-A-verdict-r2.md`, 9e183204) и раунд 3 (2026-10-10)
 Вердикт: **F1–F7 closed**; A2.5 accepted; A5.2 и волна A accepted по коду. needs_changes только из-за **A5.2-5** (зелёный прогон Actions) — open, **blocked_external**, причина — биллинг аккаунта («recent account payments have failed or your spending limit needs to be increased»), действие владельца. Цифры — r2 §3.
-**B1.1 не начинать**, пока нет зелёного прогона Tests на PR #14 **и** явного «go» владельца.
+**Волна B разрешена владельцем 2026-10-10.** Зелёный прогон Actions на PR #14 остаётся внешним блокером биллинга и волну B не останавливает. Порты `AccountRetentionClock` и `LifecycleSchoolDirectory` решаются в B4.2, до неё это не открытый вопрос.
 Раунд 3 (остаточные замечания r2): R-1 — guard снова включается после упавшей миграции (окно, открытое Migrator'ом, живёт только пока Migrator есть в стеке вызовов); тест `RuntimeTest::test_tenant_guard_comes_back_after_a_failed_migration`, тест «denied / allowed / denied» не изменён. R-2 — предел `scanned_php_files` описан в `tools/tests/isolation-gate.php` и `tools/bin/isolation` (логика не менялась). R-3/R-4 — без действий. Факты — `results/A-review-fix.json` → `round3`.

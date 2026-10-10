@@ -288,7 +288,14 @@ def cmd_prompt(plan: Plan, args):
         mode_note += ("\nПредыдущая попытка оркестратора завершилась неуспешно: "
                       f"{args.retry_reason}. Рабочее дерево могло остаться с незакоммиченными "
                       "изменениями — разберись с ними и доведи цикл до конца.")
-    text = (tpl.replace("{{ID}}", it_id)
+    note_path = Path(__file__).with_name("owner-go.md")
+    owner_go = ""
+    if note_path.is_file():
+        body = note_path.read_text(encoding="utf-8").strip()
+        if body:
+            owner_go = "\n" + body + "\n"
+    text = (tpl.replace("{{OWNER_GO}}", owner_go)
+               .replace("{{ID}}", it_id)
                .replace("{{PLAN}}", plan_rel)
                .replace("{{DOC}}", f"{plan_rel}/{plan.iteration_doc(it_id)}")
                .replace("{{BRANCH}}", str(plan.status.get("branch") or "feat/edufy-hybrid-2026-10-08"))

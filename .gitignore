@@ -40,6 +40,7 @@ Thumbs.db
 /.claude/skills/
 /.claude/.maind-feature-log.last
 .grok/config.toml
+.grok/state/
 .claude/settings.local.json
 .claude/agent-pack.lock.json
 

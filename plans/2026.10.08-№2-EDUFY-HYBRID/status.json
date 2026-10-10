@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-10",
-  "status": "awaiting_wave_A_review",
-  "phase": "A",
-  "step": "wave_A_review",
+  "status": "wave_B_authorized",
+  "phase": "B",
+  "step": "B1.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,15 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B1.1 — blocked: B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'",
+  "next_iteration": "B1.1",
+  "owner_authorization": {
+    "wave_B": {
+      "at": "2026-10-10",
+      "by": "Дмитрий",
+      "decision": "Волна B разрешена. Зелёный GitHub Actions на draft PR #14 не является предусловием. A5.2-5 остаётся blocked_external (биллинг аккаунта).",
+      "launcher": "grok/orchestrator/run-wave-b.sh"
+    }
+  },
   "iteration_count": 40,
   "iteration_documents": [
     "grok/01-A.md",
@@ -220,8 +228,8 @@
       "result": "grok/results/A2.5.json",
       "boot_result": "grok/results/A2.5-boot.json",
       "review_gate": true,
-      "review": "deferred_to_owner_wave_A_review",
-      "review_note": "Per owner instruction (Дмитрий, 2026-10-09) the A2.5 gate review is deferred to the owner's wave-A review after A5.2; A3.1+ proceed with A2.5 at ready_for_review.",
+      "review": "accepted",
+      "review_note": "Accepted on code in review r2 (9e183204). Earlier deferral to the wave-A review is historical.",
       "deviation": "DEVIATION authorised by the owner (2026-10-09) from 01-A.md 'A3.1 depends on A2.5 accepted'.",
       "summary": "15/15 isolation 0 (phpstan+cda, blocking CI gate); 15 images 0 inventory violations; 55/56 roles from images (/up 200 15/15, boot SQL 0; community realtime not startable until C5.2); legacy root app + A2 mechanism removed; edufy:bootstrap split into identity:first-admin + school:onboard + resumable tools/bin/install",
       "blocked": [
@@ -292,6 +300,8 @@
       "base": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
       "head": "this commit (reported with the push; record in the next status update)",
       "review_gate": true,
+      "review": "accepted",
+      "review_note": "Accepted on code in review r2 (9e183204). A5.2-5 (green Actions on draft PR #14) stays blocked_external (account billing). Owner waived that run as a precondition for wave B on 2026-10-10.",
       "commit_subject": "feat(hybrid): A5.2 impact-scoped blocking CI, contract N/N-1, task envelope, wave A review package",
       "result": "grok/results/A5.2.json",
       "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package"
@@ -340,7 +350,7 @@
         }
       },
       "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
-      "b1_1_gate": "B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'"
+      "b1_1_gate": "waived 2026-10-10 by owner: wave B may start; A5.2-5 Actions on PR #14 stays blocked_external (account billing) and is not a B blocker"
     }
   },
   "wave_A_review": {
@@ -361,7 +371,7 @@
     "review_package": "grok/review-A.md",
     "base": "e1fe53d9 (parent of P0; replan 2d14039e)",
     "head": "A5.2 commit",
-    "post_review_fix": "F1-F7 closed (review r2, 9e183204); needs_changes only for A5.2-5 (Actions, account billing, owner action); B1.1 must not start until (1) a green Tests run on draft PR #14 (A5.2-5) and (2) an explicit owner 'go'",
+    "post_review_fix": "F1-F7 closed (review r2, 9e183204). A5.2-5 (Actions billing) stays blocked_external. Owner authorized wave B on 2026-10-10 without a green Actions run.",
     "a5_2_5": {
       "status": "blocked_external",
       "reason": "account billing / spending limit (check-run annotation, review r2)",
