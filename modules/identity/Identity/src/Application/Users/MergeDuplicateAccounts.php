@@ -15,6 +15,7 @@ use Identity\Application\Sessions\IdentitySessionGate;
 use Identity\Domain\Models\User;
 use Identity\Infrastructure\Authorization\AdminPermission;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -37,8 +38,9 @@ final readonly class MergeDuplicateAccounts
             throw new AuthorizationException('An explicit platform actor and confirmed duplicate pair are required.');
         }
 
-        return DB::transaction(function () use ($actorId, $sourceId, $targetId, $evidence): string {
-            // All merges serialize before discovering aliases; user-linked writes use FOR SHARE.
+        return $this->transaction(function () use ($actorId, $sourceId, $targetId, $evidence): string {
+            // All merges serialize before discovering aliases. User rows stay locked in id order;
+            // the same rows are the ones a new canonical reference locks FOR SHARE.
             DB::select("SELECT pg_advisory_xact_lock(hashtextextended('identity-account-merge', 0))");
             $rows = User::withTrashed()->whereIn('id', [$actorId, $sourceId, $targetId])
                 ->orWhereIn('merged_into_id', [$sourceId, $targetId])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
@@ -73,7 +75,28 @@ final readonly class MergeDuplicateAccounts
                 scopeType: 'platform', payload: ['source_id' => $sourceId, 'target_id' => $targetId, 'evidence' => $evidence]));
 
             return $targetId;
-        }, attempts: 3);
+        });
+    }
+
+    /**
+     * Three attempts. Laravel retries 40P01 and 40001 only; lock_timeout is 55P03 and must roll the whole command back.
+     */
+    private function transaction(Closure $callback): string
+    {
+        $last = null;
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            try {
+                return DB::transaction($callback);
+            } catch (QueryException $error) {
+                $state = (string) ($error->errorInfo[0] ?? '');
+                $last = $error;
+                if ($attempt === 3 || ! in_array($state, ['40P01', '55P03', '40001'], true)) {
+                    throw $error;
+                }
+            }
+        }
+
+        throw $last instanceof QueryException ? $last : new \RuntimeException('Account merge did not commit.');
     }
 
     private function tenant(): TenantContext

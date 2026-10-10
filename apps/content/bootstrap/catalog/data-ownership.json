@@ -662,6 +662,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:content",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "table:cnt_courses",
       "name": "cnt_courses",
       "kind": "table",

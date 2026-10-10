@@ -808,6 +808,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:ai",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "partition_family:ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
       "name": "ai_task_payloads_y{ISO_YEAR}_w{WEEK}",
       "kind": "partition_family",

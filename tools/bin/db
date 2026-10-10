@@ -18,6 +18,8 @@ declare(strict_types=1);
  *                    USAGE/SELECT/UPDATE on its sequences, EXECUTE on its functions — via default privileges of
  *                    <s>_owner plus `db grants` for objects that already exist
  *   integration_owner NOLOGIN; owns schema `integration` (B1.1 catalog/deliveries; B1.2 lease/fence functions; runtime EXECUTE on the narrow functions only)
+ *   identity_k1       NOLOGIN; owns only identity.assert_canonical_reference_v1 (B2.2). No membership, no password,
+ *                    no connection cap. SELECT (id, merged_into_id) and UPDATE (id) on identity.users so FOR SHARE is legal.
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
  * service functions, no USAGE on service types (default privileges of every owner revoke them).
  *
@@ -32,6 +34,7 @@ declare(strict_types=1);
  *                                tables: every schema), V2 nothing in public/foreign schemas, V3 zero cross-schema
  *                                foreign keys, V4 every owner schema installed, V5 every installable data-ownership
  *                                object installed, V6 schema and every relation/function owned by <s>_owner
+ *                                (identity.assert_canonical_reference_v1 is owned by identity_k1)
  *   db matrix [--out=<file>]     privilege matrix under the real LOGIN roles (allowed own CRUD; denied foreign
  *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes); exit 1 on any miss
  *   db roles                     planned roles and connection caps (no DB access)
@@ -56,6 +59,14 @@ const LOGIN_KINDS = ['migrator', 'maintenance', 'runtime'];
 const TECHNICAL_SCHEMAS = ['integration'];
 
 const ROLE_ATTRIBUTES = 'NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS';
+
+/**
+ * Services that own a registered new canonical reference (data-links target K1, mechanism foreign_key,
+ * column still present). Not every runtime LOGIN. identity_runtime is always included.
+ *
+ * @var list<string>
+ */
+const K1_REFERENCE_SERVICES = ['academy', 'ai', 'commerce', 'community', 'content', 'files', 'government', 'moderation', 'notifications', 'platform', 'public', 'school'];
 
 function env(string $name, ?string $default = null): string
 {
@@ -155,8 +166,24 @@ function plannedRoles(): array
     foreach (TECHNICAL_SCHEMAS as $schema) {
         $roles[] = ['role' => role($schema, 'owner'), 'login' => false, 'connection_limit' => null, 'schema' => $schema, 'kind' => 'owner', 'service' => null];
     }
+    // NOLOGIN function owner. No connection cap, so the LOGIN cap sum is unchanged. No password env.
+    $roles[] = ['role' => 'identity_k1', 'login' => false, 'connection_limit' => null, 'schema' => 'identity', 'kind' => 'k1', 'service' => 'identity'];
 
     return ['roles' => $roles, 'sum' => $sum, 'budget' => (int) $budgets['total_budgeted_connections'], 'max' => (int) $budgets['postgres_max_connections']];
+}
+
+/** @return list<string> runtime LOGINs allowed to call identity.assert_canonical_reference_v1 */
+function k1Allowlist(): array
+{
+    $schemas = schemas();
+    $roles = [];
+    foreach (array_merge(K1_REFERENCE_SERVICES, ['identity']) as $service) {
+        $schema = $schemas[$service] ?? fail("db: K1 allowlist service {$service} has no schema");
+        $roles[] = role($schema, 'runtime');
+    }
+    sort($roles);
+
+    return $roles;
 }
 
 /** @return list<array{name: string, owner_service: string}> extensions from data-ownership */
@@ -604,6 +631,61 @@ SQL);
     echo "db: integration catalog, publications, deliveries, cursors, narrow functions\n";
 }
 
+/**
+ * B2.2 K1. One SECURITY DEFINER function. Created before identity.users exists (plpgsql).
+ * Column grants wait for identity grantsOn. PUBLIC EXECUTE is revoked in this same step.
+ */
+function installCanonicalReference(\PDO $db): void
+{
+    $budgets = readJson(root().'/architecture/manifests/resource-budgets.json');
+    $lockMs = (int) ($budgets['deadlines_ms']['runtime_lock'] ?? 0);
+    if ($lockMs < 1) {
+        fail('db: deadlines_ms.runtime_lock is missing');
+    }
+    $allow = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
+    $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
+    $db->exec(<<<SQL
+CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS \$body\$
+DECLARE
+    alias uuid;
+    previous text;
+BEGIN
+    IF session_user::text <> ALL (ARRAY[{$allow}]::text[]) THEN
+        RAISE EXCEPTION 'canonical reference denied' USING ERRCODE = '42501';
+    END IF;
+    previous := pg_catalog.current_setting('lock_timeout');
+    PERFORM pg_catalog.set_config('lock_timeout', '{$lockMs}ms', true);
+    SELECT merged_into_id INTO alias FROM identity.users WHERE id = account_id FOR SHARE;
+    IF NOT FOUND THEN
+        PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+        RAISE EXCEPTION 'canonical account absent' USING ERRCODE = '23503';
+    END IF;
+    PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+    IF alias IS NOT NULL THEN
+        RAISE EXCEPTION 'account alias forbidden' USING ERRCODE = '23514';
+    END IF;
+END;
+\$body\$;
+SQL);
+    $db->exec('ALTER FUNCTION identity.assert_canonical_reference_v1(uuid) OWNER TO identity_k1');
+    $db->exec('REVOKE ALL ON FUNCTION identity.assert_canonical_reference_v1(uuid) FROM PUBLIC');
+    foreach (k1Allowlist() as $runtime) {
+        $db->exec('GRANT USAGE ON SCHEMA identity TO '.ident($runtime));
+        $db->exec('GRANT EXECUTE ON FUNCTION identity.assert_canonical_reference_v1(uuid) TO '.ident($runtime));
+    }
+    $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+    $members->execute(['identity_k1']);
+    foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+        $db->exec('REVOKE '.ident((string) $granted).' FROM identity_k1');
+    }
+    echo "db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout {$lockMs}ms, execute ".implode(',', k1Allowlist())."\n";
+}
+
 function provision(): void
 {
     $database = env('EDUFY_DB_DATABASE');
@@ -689,6 +771,7 @@ function provision(): void
         echo "db: extension {$extension['name']} in {$schema}\n";
     }
     installIntegration($db);
+    installCanonicalReference($db);
     printf("db: roles %d (login %d), connection caps %d of budget %d (max_connections %d)\n", count($plan['roles']),
         count(array_filter($plan['roles'], static fn (array $r): bool => $r['login'])), $plan['sum'], $plan['budget'], $plan['max']);
 }
@@ -712,10 +795,27 @@ function grantsOn(\PDO $db, string $schema): void
     $runtime = ident(role($schema, 'runtime'));
     $db->exec("REVOKE ALL ON ALL TABLES IN SCHEMA {$s} FROM PUBLIC");
     $db->exec("REVOKE ALL ON ALL SEQUENCES IN SCHEMA {$s} FROM PUBLIC");
-    $db->exec("REVOKE ALL ON ALL FUNCTIONS IN SCHEMA {$s} FROM PUBLIC");
     $db->exec("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {$s} TO {$runtime}");
     $db->exec("GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA {$s} TO {$runtime}");
-    $db->exec("GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA {$s} TO {$runtime}");
+    // Only functions this role owns. identity.assert_canonical_reference_v1 belongs to identity_k1;
+    // the migrator cannot GRANT or REVOKE it, and must not gain that privilege.
+    $ownedFunctions = $db->prepare('SELECT p.oid::regprocedure AS signature FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = ? AND pg_get_userbyid(p.proowner) = ?');
+    $ownedFunctions->execute([$schema, role($schema, 'owner')]);
+    foreach ($ownedFunctions->fetchAll(\PDO::FETCH_COLUMN) as $signature) {
+        $db->exec('REVOKE ALL ON FUNCTION '.$signature.' FROM PUBLIC');
+        $db->exec('GRANT EXECUTE ON FUNCTION '.$signature.' TO '.$runtime);
+    }
+    if ($schema === 'identity') {
+        $present = $db->query("SELECT to_regclass('identity.users') IS NOT NULL AS ok")->fetch();
+        $users = is_array($present) && ($present['ok'] === true || $present['ok'] === 't' || $present['ok'] === '1' || $present['ok'] === 1);
+        if ($users) {
+            $db->exec('REVOKE ALL ON ALL TABLES IN SCHEMA identity FROM identity_k1');
+            $db->exec('REVOKE ALL ON ALL SEQUENCES IN SCHEMA identity FROM identity_k1');
+            $db->exec('GRANT SELECT (id, merged_into_id) ON TABLE identity.users TO identity_k1');
+            $db->exec('GRANT UPDATE (id) ON TABLE identity.users TO identity_k1');
+            $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
+        }
+    }
     $types = $db->prepare("SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
         WHERE n.nspname = ? AND t.typtype IN ('e','d','c','r') AND (t.typrelid = 0 OR (SELECT c.relkind FROM pg_class c WHERE c.oid = t.typrelid) = 'c')");
     $types->execute([$schema]);
@@ -913,7 +1013,8 @@ function verify(array $catalog): array
         $counts['functions']++;
         $service = $serviceOf[$f['schema']] ?? null;
         $owners = $expect('function', $f['name']);
-        if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
+        $k1Function = $f['schema'] === 'identity' && $f['name'] === 'assert_canonical_reference_v1' && ($f['owner'] ?? null) === 'identity_k1';
+        if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner') && ! $k1Function) {
             $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
         }
         if ($service === null && in_array($f['schema'], TECHNICAL_SCHEMAS, true)) {
@@ -1078,13 +1179,23 @@ function matrix(): array
     $record('public', 'PUBLIC has no privilege on database/schemas/relations/functions', $publicAcl === [], json_encode(array_slice($publicAcl, 0, 5)) ?: '');
 
     // Every LOGIN role: nothing outside its own schema (schemas, relations, functions); runtime: no CREATE, own CRUD only.
+    // K1 exception: an allowlisted LOGIN may have USAGE on schema identity and EXECUTE on
+    // identity.assert_canonical_reference_v1 only. SELECT/DML on identity.users, EXECUTE of any other identity
+    // function, and EXECUTE of this function by a role outside the allowlist stay leaks. CREATE on identity stays a leak.
+    $k1List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
     foreach ($plan['roles'] as $r) {
         if (! $r['login']) {
             continue;
         }
         $leak = $q("SELECT n.nspname AS object FROM pg_namespace n WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public')
-                AND ((n.nspname <> 'integration' AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE')))
-                  OR (n.nspname = 'integration' AND has_schema_privilege(:r, n.oid, 'CREATE')))
+                AND (
+                    (n.nspname = 'integration' AND has_schema_privilege(:r, n.oid, 'CREATE'))
+                    OR (n.nspname = 'identity' AND :own <> 'identity' AND (
+                        has_schema_privilege(:r, n.oid, 'CREATE')
+                        OR (has_schema_privilege(:r, n.oid, 'USAGE') AND CAST(:r AS text) <> ALL (ARRAY[{$k1List}]::text[]))
+                    ))
+                    OR (n.nspname <> 'integration' AND n.nspname <> 'identity' AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE')))
+                )
             UNION ALL SELECT n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                 WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public') AND c.relkind IN ('r','p','v','m','S','f')
                 AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
@@ -1092,6 +1203,7 @@ function matrix(): array
             UNION ALL SELECT n.nspname||'.'||p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
                 AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','lockdelivery','ackdelivery','releasedelivery','retrydelivery','quarantine','replaydelivery','reclaimdelivery','retirerecipient'))
+                AND NOT (n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k1List}]::text[]))
             UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
             UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
         $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
@@ -1104,6 +1216,44 @@ function matrix(): array
             $create = $q("SELECT has_schema_privilege(:r, :own, 'CREATE') AS c", ['r' => $r['role'], 'own' => $r['schema']])[0]['c'];
             $record('own', $r['role'].' has no CREATE on '.$r['schema'], ! $create);
         }
+    }
+
+    $k1Allow = array_fill_keys(k1Allowlist(), true);
+    $k1Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.proconfig FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND pg_get_function_identity_arguments(p.oid) = 'account_id uuid'");
+    $record('k1', 'identity.assert_canonical_reference_v1 exists and is owned by identity_k1', count($k1Proc) === 1 && ($k1Proc[0]['owner'] ?? '') === 'identity_k1', json_encode($k1Proc) ?: '');
+    $k1Config = $k1Proc[0]['proconfig'] ?? '';
+    $record('k1', 'function search_path is pg_catalog only', is_string($k1Config) ? (str_contains($k1Config, 'search_path=pg_catalog') && ! str_contains($k1Config, 'pg_temp')) : (is_array($k1Config) && in_array('search_path=pg_catalog', $k1Config, true)), json_encode($k1Config) ?: '');
+    if (count($k1Proc) === 1) {
+        foreach ($plan['roles'] as $r) {
+            if (! $r['login'] || $r['kind'] !== 'runtime') {
+                continue;
+            }
+            $priv = $q('SELECT has_function_privilege(:r, :fn, \'EXECUTE\') AS exec, has_schema_privilege(:r, \'identity\', \'USAGE\') AS usage, has_schema_privilege(:r, \'identity\', \'CREATE\') AS create', ['r' => $r['role'], 'fn' => $k1Proc[0]['oid']]);
+            $row = $priv[0] ?? ['exec' => false, 'usage' => false, 'create' => true];
+            $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+            $onList = isset($k1Allow[$r['role']]);
+            if ($r['schema'] === 'identity') {
+                $record('k1', $r['role'].' executes the canonical guard', $truth($row['exec']));
+
+                continue;
+            }
+            $dml = $q("SELECT has_table_privilege(:r, 'identity.users', 'SELECT,INSERT,UPDATE,DELETE') AS dml", ['r' => $r['role']]);
+            $dmlHeld = $truth($dml[0]['dml'] ?? true);
+            $record('k1', $r['role'].' canonical guard execute='.($onList ? 'yes' : 'no').' usage without CREATE or DML', $truth($row['exec']) === $onList && $truth($row['usage']) === $onList && ! $truth($row['create']) && ! $dmlHeld, json_encode($row).' dml='.($dmlHeld ? 'yes' : 'no'));
+        }
+        $columns = $q("SELECT has_column_privilege('identity_k1', 'identity.users', 'id', 'SELECT') AS id_select,
+                has_column_privilege('identity_k1', 'identity.users', 'merged_into_id', 'SELECT') AS merged_select,
+                has_column_privilege('identity_k1', 'identity.users', 'id', 'UPDATE') AS id_update,
+                has_column_privilege('identity_k1', 'identity.users', 'email', 'SELECT') AS email_select,
+                has_column_privilege('identity_k1', 'identity.users', 'email', 'UPDATE') AS email_update,
+                has_table_privilege('identity_k1', 'identity.users', 'INSERT') AS insert,
+                has_table_privilege('identity_k1', 'identity.users', 'DELETE') AS delete");
+        $column = $columns[0] ?? [];
+        $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+        $other = $q("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+            WHERE n.nspname = 'identity' AND c.relkind IN ('r','p') AND c.relname <> 'users'
+            AND has_table_privilege('identity_k1', c.oid, 'SELECT,INSERT,UPDATE,DELETE')");
+        $record('k1', 'identity_k1 column privileges are SELECT (id, merged_into_id) and UPDATE (id) only', $truth($column['id_select'] ?? false) && $truth($column['merged_select'] ?? false) && $truth($column['id_update'] ?? false) && ! $truth($column['email_select'] ?? true) && ! $truth($column['email_update'] ?? true) && ! $truth($column['insert'] ?? true) && ! $truth($column['delete'] ?? true) && $other === [], json_encode($column).' other='.json_encode(array_column($other, 'relname')));
     }
 
     // Live statements under the real LOGINs.

@@ -577,6 +577,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:government",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "table:gov_ministry_school_stats_daily",
       "name": "gov_ministry_school_stats_daily",
       "kind": "table",

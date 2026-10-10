@@ -10506,6 +10506,156 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:idt_login_sessions",
+      "name": "idt_login_sessions",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "ownership_basis": "B2.1 audience login sessions; identity-local canonical guard",
+      "status": "installed_B2.1"
+    },
+    {
+      "id": "table:idt_actor_credentials",
+      "name": "idt_actor_credentials",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "ownership_basis": "B2.1 actor credentials; identity-local canonical guard",
+      "status": "installed_B2.1"
+    },
+    {
+      "id": "function:assert_canonical_reference_v1",
+      "name": "assert_canonical_reference_v1",
+      "kind": "function",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "ownership_basis": "B2.2 K1 canonical reference guard; owned by identity_k1",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:academy",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Clubs",
+      "owner_service": "academy",
+      "schema": "academy",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:ai",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:commerce",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:community",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:content",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "ContentStudio",
+      "owner_service": "content",
+      "schema": "content",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:files",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:government",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:moderation",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:notifications",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:platform",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:public",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
+      "id": "function:k1_guard_canonical_reference:school",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "function:jrn_statement_complete",
       "name": "jrn_statement_complete",
       "kind": "function",

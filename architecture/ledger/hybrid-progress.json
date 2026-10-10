@@ -96107,6 +96107,1394 @@
      "via": "B2.1: SchoolOrg binds the local reader over Contingent school tables. The Identity school-membership adapter is no longer the binding."
     }
    ]
+  },
+  "b2_2":   {
+      "iteration": "B2.2",
+      "rule": "Overlay only. Historical by_link and a2_4/a2_5/a3_1/a5_1/b2_1 dispositions stay. pending:B2.2 is closed here as K1: the versioned SQL guard, not an HTTP bind and not a second SQL function.",
+      "counts": {
+          "K1": 197
+      },
+      "links": [
+          {
+              "id": "code-057119dc93d0d1c7d140",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-0674655563e00914cea5",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-0789456f364924845e27",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-0d26594eb14be3afcf54",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-11c98acd60e9f6cf6aa1",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-1e5a81f9d1c72f90e231",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-1eefd73292931df3576e",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-20c999b8c4b8dc963d4b",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-243aeb2168fff55fd344",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-2733896d2d7d9c8588fa",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-2a105f6884b7c75d2ba9",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-2a2a2c9561f9928fc30c",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-2bfb1a2f79aeefee670a",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-39721b4f1237f4b45dd1",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-3a5b3f9f1db5a88c1c72",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-3c4a2628a0587202a277",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-3c819c9be5d03fdfcc6f",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-408e295efc6b794c637b",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-498a82c0babf8e2e7695",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-4bb0c7df8bced56cc4ac",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-50745f1c3889af94f1c6",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-51324a37bbf352fcb801",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-56a604eba56d9ef9c4aa",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-58741dcc655c7480c572",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-593fe394b5a927d9ae24",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-5bc11787bb23cced5f97",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-5c89170f385eb576081a",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-5c8f08c9dda90ab2ddbd",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-5cf186ebedb0b900d61c",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-5daa3d779a54d8515ecf",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-6084b8ea7465c92c6c7a",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-682be2d46b8ff0982725",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-69149367669cf28bd3c5",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-6cffaef2504ab97c0863",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-6f3732b825d2bb8fc49f",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-70d4892fb17ea05a09de",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-741a4ab1bdf5c2aa10c5",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-76256ad47f084265faf5",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-7ded75dfaddfbc5bb144",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-89cb4323cf728264ea85",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-8c3dff822f01e0b4e690",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-8ecea0f4bf2bdc6ea6f8",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-92e520b842715f2f84e8",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-99386d4bf3b1d7dc028e",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-9a972480cbe36b0817e3",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-9d03dc5c96716b4d29bd",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-a20f2a083548c2085af8",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-a30271fcc84adbab565f",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-a5561228ad5fe59af232",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-aef2db6f1d92491f183b",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-b45b0577305a41fa37a3",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-b49db553c293f3b598ae",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-b52c42574e018d213800",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-b89381a71eee8df042e2",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-c4311e396ea42d418650",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-d4aa9f17076084966551",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-d71075abdbd84571e00b",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-d824dbf7ddb41ce3d3a9",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-d9febc2a196edcede2a8",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-da3e6685d1832ff3dbc6",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-dd45fb611b1a64a65b8e",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-e242de7df84048504527",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-e2fee90df3efff531bae",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-eba58a3ab1d49c9668e5",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-ec84186b69f170512315",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-f2f0cb7860c2ed645e6d",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-f60ab56ceff0de4e66ef",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-f6bbed91edfad5f96732",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-f86ef1b7327fa27e48d6",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-f89a5954f8f45e99503b",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-f96342bc2797919f7e22",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-faf4e9e42b45d03e8306",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-fc331bb64ad436e4f30a",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "code-fdea638896877a1a77fc",
+              "disposition": "K1",
+              "path": "modules/school/Journal/src/Infrastructure/Unavailable/IdentityCanonicalAccountResolver.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: assertWritable calls identity.assert_canonical_reference_v1. effectiveId and historyIds stay CapabilityUnavailable; K1 returns void and is not a second SQL exception."
+          },
+          {
+              "id": "code-fdf1a1bd0fb8b364dd75",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-015967c7334294fd",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-0719649818631215",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-0948ade199cf9e0c",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-0a7840421b3f1a92",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-0acf3b8ca759866a",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-11aa90d55fb6d823",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-11c77bf351e91ede",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-13b8b00321baf82a",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-1671c50537f8e5bb",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-1694d56bd79375a6",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-18a7fea8500b8ca4",
+              "disposition": "K1",
+              "path": "modules/public/Showcase/database/migrations/2026_10_11_120000_k1_canonical_reference_showcase.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-19dc6fc5af5786d0",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-1a097fb7ee2c034f",
+              "disposition": "K1",
+              "path": "modules/school/Timetable/database/migrations/2026_10_11_120000_k1_canonical_reference_timetable.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-1bcc2e8262dc227d",
+              "disposition": "K1",
+              "path": "modules/school/Timetable/database/migrations/2026_10_11_120000_k1_canonical_reference_timetable.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-1ea3e0378996ab36",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-1ece221def835e3c",
+              "disposition": "K1",
+              "path": "modules/government/Government/database/migrations/2026_10_11_120000_k1_canonical_reference_government.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-206d07b6c4e6a5eb",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-21f02bfc1aa59cc0",
+              "disposition": "K1",
+              "path": "modules/government/Government/database/migrations/2026_10_11_120000_k1_canonical_reference_government.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-245ef37a04e06bfb",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-28506decbc2ffc06",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-2b3ee89f8a9617a0",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-2de69b405bd51cdf",
+              "disposition": "K1",
+              "path": "modules/files/Files/database/migrations/2026_10_11_120000_k1_canonical_reference_files.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-3006dcfda422eaeb",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-30b679f325812fc6",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-333abe7cd22388cd",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-34eb07e1b725ff65",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-351d22b2f255d268",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-3b4e89d8d5257db2",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-407f9dd07fae2920",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-43f412583a80e03b",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-44e2f005437b20ca",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-4664eb66ca111fcd",
+              "disposition": "K1",
+              "path": "modules/community/Messenger/database/migrations/2026_10_11_120000_k1_canonical_reference_messenger.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-492cc1622fef6666",
+              "disposition": "K1",
+              "path": "modules/government/Government/database/migrations/2026_10_11_120000_k1_canonical_reference_government.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-498e2c99de0f3b77",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-4dcc4bf9b0a8ec41",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-507177383d9c695d",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-5220297d09c885ab",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-5763e2ab0be9539f",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-57cbf5b551f864b3",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-5949831ccf59f490",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-5edf616d6cd5d87f",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-5fda315da4750934",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-6044b1687e89a2ad",
+              "disposition": "K1",
+              "path": "modules/notifications/Notifications/database/migrations/2026_10_11_120000_k1_canonical_reference_notifications.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-61a4f265a97fd705",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-62e921a0e454d700",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-645ba68c1bd7c205",
+              "disposition": "K1",
+              "path": "modules/school/Timetable/database/migrations/2026_10_11_120000_k1_canonical_reference_timetable.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-666d715342029465",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-683e2e4ebecc1266",
+              "disposition": "K1",
+              "path": "modules/government/Government/database/migrations/2026_10_11_120000_k1_canonical_reference_government.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-6c38d5de8128c2a3",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-6cbea1f6c0db940e",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-6cd695316322d34d",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-6dc32df6e9198937",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-70c0b4b997e1c79c",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-712c316e3f5e6767",
+              "disposition": "K1",
+              "path": "modules/platform/Platform/database/migrations/2026_10_11_120000_k1_canonical_reference_platform.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7184099176f63f93",
+              "disposition": "K1",
+              "path": "modules/school/Timetable/database/migrations/2026_10_11_120000_k1_canonical_reference_timetable.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-73517e2c3fb7e547",
+              "disposition": "K1",
+              "path": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7440020cf3c47250",
+              "disposition": "K1",
+              "path": "modules/platform/Platform/database/migrations/2026_10_11_120000_k1_canonical_reference_platform.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7662eeeb483934aa",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-78558a9a28f4d76e",
+              "disposition": "K1",
+              "path": "modules/public/Showcase/database/migrations/2026_10_11_120000_k1_canonical_reference_showcase.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-79ba35a83be5f15f",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7a10add06910ee3e",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7d1849c6c5797da9",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7d1f4aa738f953ad",
+              "disposition": "K1",
+              "path": "modules/community/Messenger/database/migrations/2026_10_11_120000_k1_canonical_reference_messenger.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-7f4bed7c5ec04f92",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-8009be8fdd8f2cbf",
+              "disposition": "K1",
+              "path": "modules/platform/Platform/database/migrations/2026_10_11_120000_k1_canonical_reference_platform.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-80f222f49bf26704",
+              "disposition": "K1",
+              "path": "modules/platform/Platform/database/migrations/2026_10_11_120000_k1_canonical_reference_platform.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-8513f21b6a4ce911",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-86069c0c1d9bbaa5",
+              "disposition": "K1",
+              "path": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-87e8ce87adb5a7e4",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-8cf55db1da378c7b",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-8eddc973f43dee20",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-91177932ef8c543f",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-983cab8a2aefeecf",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-9ccfb6dfeba23bb8",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-9dce15f242c63553",
+              "disposition": "K1",
+              "path": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-K1-canonical-registration",
+              "disposition": "K1",
+              "path": "tools/bin/db",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: identity_k1 owns the function. Allowlisted runtimes have USAGE plus EXECUTE only. SELECT on identity.users stays denied. learning_runtime is not on the allowlist."
+          },
+          {
+              "id": "data-a08e5485f3a58bb4",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-a403751d7187576b",
+              "disposition": "K1",
+              "path": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-a7dab61d59e4c2c5",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-a821e8c9cf87c5dd",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-a997da46854d1217",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-afe748661061ad52",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-b428665dbb7218be",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-b5bf51051767cd20",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-b680a95c034d0b99",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-b8b76c1b6c4ed1e0",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-bb54e39994be4c25",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-bc6756c3cc3c8128",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-c15e198122d750de",
+              "disposition": "K1",
+              "path": "modules/government/Government/database/migrations/2026_10_11_120000_k1_canonical_reference_government.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-c470663b69766247",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-c5722c34e1205aa7",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-c75c22b592db1eb7",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-c94900c5db1cb0d8",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-c9ae762826f9e354",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-caf5e32d60f80d33",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-ccf0eda9718a0ef9",
+              "disposition": "K1",
+              "path": "modules/school/Analytics/database/migrations/2026_10_11_120000_k1_canonical_reference_analytics.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-cdf2d882ee579b3a",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-cfc2092326fcfe4d",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-d174f07e6e8db9a9",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-d2953e6e8ea0ae35",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-d4998a6427040809",
+              "disposition": "K1",
+              "path": "modules/school/Analytics/database/migrations/2026_10_11_120000_k1_canonical_reference_analytics.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-d7b75efa18ba02c2",
+              "disposition": "K1",
+              "path": "modules/school/Contingent/database/migrations/2026_10_11_120000_k1_canonical_reference_contingent.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-d85d9b080e545c6b",
+              "disposition": "K1",
+              "path": "modules/moderation/Moderation/database/migrations/2026_10_11_120000_k1_canonical_reference_moderation.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-d9d70259354cf0f3",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-dbfff83553058156",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-de2f5c7d414d9b2c",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-dede2332010d9082",
+              "disposition": "K1",
+              "path": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-df377915b38a362d",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-e4935ae2a5e92006",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-e68bc84f26cd794a",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-e9ce8589ce51a85b",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-ead028732dcda5a1",
+              "disposition": "K1",
+              "path": "modules/school/SchoolOrg/database/migrations/2026_10_11_120000_k1_canonical_reference_schoolorg.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-ef513e2b55a0e9c3",
+              "disposition": "K1",
+              "path": "modules/community/Social/database/migrations/2026_10_11_120000_k1_canonical_reference_social.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f11b9c592ec4dcde",
+              "disposition": "K1",
+              "path": "modules/school/Journal/database/migrations/2026_10_11_120000_k1_canonical_reference_journal.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f15d6c8a9b19ae45",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f34a95ef0ff1a56b",
+              "disposition": "K1",
+              "path": "modules/academy/Clubs/database/migrations/2026_10_11_120000_k1_canonical_reference_clubs.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f6ce53bdbadde97d",
+              "disposition": "K1",
+              "path": "modules/ai/AiCore/database/migrations/2026_10_11_120000_k1_canonical_reference_aicore.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f72c20b432310f46",
+              "disposition": "K1",
+              "path": "modules/commerce/Marketplace/database/migrations/2026_10_11_120000_k1_canonical_reference_marketplace.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f7efed6db724d853",
+              "disposition": "K1",
+              "path": "modules/community/Messenger/database/migrations/2026_10_11_120000_k1_canonical_reference_messenger.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-f861844f8a72ef41",
+              "disposition": "K1",
+              "path": "modules/community/Messenger/database/migrations/2026_10_11_120000_k1_canonical_reference_messenger.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-fb29f6580591ed36",
+              "disposition": "K1",
+              "path": "modules/platform/Platform/database/migrations/2026_10_11_120000_k1_canonical_reference_platform.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          },
+          {
+              "id": "data-ffbd78a7ee1421fa",
+              "disposition": "K1",
+              "path": "modules/content/ContentStudio/database/migrations/2026_10_11_120000_k1_canonical_reference_contentstudio.php",
+              "test": "tools/tests/k1-canonical-reference.php",
+              "via": "B2.2: new or changed account reference calls the local k1_guard, which calls identity.assert_canonical_reference_v1. The removed cross-schema FK is not restored. Existing rows are not rewritten."
+          }
+      ]
   }
  },
  "runtime_stubs": {

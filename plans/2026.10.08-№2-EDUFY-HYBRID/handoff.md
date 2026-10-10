@@ -3,11 +3,20 @@
 Текущая инструкция: [grok/README.md](grok/README.md). Ветка
 `feat/edufy-hybrid-2026-10-08`. Реализует Grok, проверяет Codex.
 
-## Сейчас (2026-10-10)
+## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B2.1 done.** Дальше B2.2.
+Источник правды — [status.json](status.json). **B2.2 done.** Дальше B3.1.
 Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
 и волну B не останавливает.
+
+## B2.2 — done
+
+- Identity ставит одну функцию `identity.assert_canonical_reference_v1(uuid)`. Она берёт `FOR SHARE` на строку `identity.users` в транзакции вызывающего. Слитый и отсутствующий аккаунт отвергаются. Функция ничего не возвращает и не делает `UPDATE`. Владелец — `identity_k1` (`NOLOGIN`), `search_path` только `pg_catalog`, `PUBLIC EXECUTE` снят в том же шаге.
+- EXECUTE есть у 13 runtime: academy, ai, commerce, community, content, files, government, identity, moderation, notifications, platform, public_portal, school. `learning_runtime` не в списке и получает 42501. `SET ROLE` не подменяет `session_user`. Чужой `SELECT` по `identity.users` по-прежнему запрещён.
+- Новые и изменённые ссылки зарегистрированы явно: 120 колонок, 81 таблица, 17 модулей. Локальный триггер вызывает функцию владельца. Неизменённая историческая ссылка остаётся. Новая сессия на alias по-прежнему отвергается. Online auth не заменён этим guard. Merge блокирует те же строки users в порядке id и повторяет команду при 55P03, 40P01 и 40001, не больше трёх раз.
+- `assertWritable` у Journal, Contingent и Marketplace вызывает эту функцию. `effectiveId` и `historyIds` остаются `CapabilityUnavailable`: K1 не отдаёт историю.
+- Проверки: `k1b22c` 15/0; Identity CanonicalAccount application и integration по 12/73; identity component 7/49; workspace OK; static-arch 9/0; ledger 458 files, 0 violations; `k1clean2` 36/0, verify violations=[], matrix 845/0; container-sweep identity, school, commerce binding 0.
+- Не запускались образы и GitHub Actions. Черновые HTTP-операции canonical resolver не привязаны. Dev-БД не менялась.
 
 ## B2.1 — done
 

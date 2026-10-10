@@ -102,6 +102,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:public",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "table:pub_enrollment_requests",
       "name": "pub_enrollment_requests",
       "kind": "table",

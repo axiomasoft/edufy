@@ -102,6 +102,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:notifications",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "function:ntf_guard_category_floor",
       "name": "ntf_guard_category_floor",
       "kind": "function",

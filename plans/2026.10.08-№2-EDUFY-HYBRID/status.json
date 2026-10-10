@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-10",
+  "updated_at": "2026-10-11",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B2.2",
+  "step": "B3.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -17,7 +17,7 @@
     "A4": "ready_for_review",
     "A5": "ready_for_review",
     "B1": "done",
-    "B2": "planned",
+    "B2": "done",
     "B3": "planned",
     "B4": "planned",
     "B5": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B2.2",
+  "next_iteration": "B3.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -378,6 +378,15 @@
       "result": "grok/results/B2.1.json",
       "review_gate": false,
       "summary": "Identity login/session, audience exchange and online validate; principal is a DTO, not the Identity user. School membership and ministry grants stay with their owners. AzGuard 0.6 admin panel is identity-local. Chatom actor adapter uses the account id only."
+    },
+    "B2.2": {
+      "status": "done",
+      "base": "81012f13b6d3fd793d6e2949a3b3ff41cf9856be",
+      "head": "this commit",
+      "commit_subject": "feat(hybrid): B2.2 identity canonical reference guard",
+      "result": "grok/results/B2.2.json",
+      "review_gate": false,
+      "summary": "identity.assert_canonical_reference_v1 locks the canonical account on the caller transaction. Merged and absent accounts are refused. The caller gets no PII and no UPDATE on users. New references use an explicit registry; historical rows and online auth stay as they were."
     }
   },
   "wave_A_review": {

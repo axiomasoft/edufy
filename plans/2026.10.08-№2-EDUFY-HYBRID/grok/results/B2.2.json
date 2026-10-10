@@ -1,0 +1,36 @@
+{
+  "id": "B2.2",
+  "status": "done",
+  "base": "81012f13b6d3fd793d6e2949a3b3ff41cf9856be",
+  "head": "this commit",
+  "test_run_id": ["k1b22c", "k1idapp", "k1idint", "k1idcomp", "k1clean2"],
+  "allowlist": ["academy_runtime", "ai_runtime", "commerce_runtime", "community_runtime", "content_runtime", "files_runtime", "government_runtime", "identity_runtime", "moderation_runtime", "notifications_runtime", "platform_runtime", "public_portal_runtime", "school_runtime"],
+  "registry": {"columns": 120, "tables": 81, "modules": 17, "triggers_including_partitions": 88},
+  "checks": [
+    {"cmd": "TEST_RUN_ID=k1b22c bash tools/tests/k1-canonical-reference.sh (compose profile db, PHP 8.5.8)", "exit": 0, "counts": "15 passed, 0 failed"},
+    {"cmd": "TEST_RUN_ID=k1idapp module Identity --suite application --filter=CanonicalAccount", "exit": 0, "counts": "12 passed, 73 assertions, failed 0, skipped 0, deferred 0"},
+    {"cmd": "TEST_RUN_ID=k1idint module Identity --suite integration --filter=CanonicalAccount", "exit": 0, "counts": "12 passed, 73 assertions, failed 0, skipped 0, deferred 0"},
+    {"cmd": "TEST_RUN_ID=k1idcomp service identity --suite component", "exit": 0, "counts": "7 passed, 49 assertions, failed 0, skipped 0"},
+    {"cmd": "php8.5 tools/bin/workspace check", "exit": 0, "counts": "OK"},
+    {"cmd": "php8.5 tools/tests/static-arch/run.php", "exit": 0, "counts": "9 rules, 0 failed, 0 errors"},
+    {"cmd": "php8.5 tools/bin/test ledger", "exit": 0, "counts": "458 files, moved 28, obsolete 19, pending 388, replaced_by 23, violations 0"},
+    {"cmd": "TEST_RUN_ID=k1clean2 bash tools/tests/db-clean-install.sh", "exit": 0, "counts": "36 passed, 0 failed; verify relations=387 functions=42 triggers=105 fks=217 violations=[]; matrix 845 pass, 0 miss"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php identity", "exit": 0, "counts": "classes=42 ok=30 unavailable=5 binding=0 skipped=7"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php school", "exit": 0, "counts": "classes=257 ok=171 unavailable=4 binding=0 skipped=82"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php commerce", "exit": 0, "counts": "classes=156 ok=113 unavailable=0 binding=0 skipped=43"}
+  ],
+  "not_run": [
+    "service images",
+    "GitHub Actions",
+    "container sweeps of services whose PHP bindings did not change",
+    "draft HTTP operations identity.canonical_account_resolver.* were not bound"
+  ],
+  "blocked": [],
+  "decisions_needed": [],
+  "ledger": {"b2_2": {"K1": 197}, "test_migration_pending_B2_2": 0},
+  "notes": [
+    "identity_k1 is NOLOGIN and owns only identity.assert_canonical_reference_v1. Column rights are SELECT (id, merged_into_id) and UPDATE (id). learning_runtime is the foreign denial.",
+    "effectiveId and historyIds stay CapabilityUnavailable. K1 returns void.",
+    "Earlier runs k1b22a, k1b22b and k1clean1 failed and were fixed before the passing runs above."
+  ]
+}

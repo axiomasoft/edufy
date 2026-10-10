@@ -209,6 +209,36 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:idt_login_sessions",
+      "name": "idt_login_sessions",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "ownership_basis": "B2.1 audience login sessions; identity-local canonical guard",
+      "status": "installed_B2.1"
+    },
+    {
+      "id": "table:idt_actor_credentials",
+      "name": "idt_actor_credentials",
+      "kind": "table",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "ownership_basis": "B2.1 actor credentials; identity-local canonical guard",
+      "status": "installed_B2.1"
+    },
+    {
+      "id": "function:assert_canonical_reference_v1",
+      "name": "assert_canonical_reference_v1",
+      "kind": "function",
+      "owner_module": "Identity",
+      "owner_service": "identity",
+      "schema": "identity",
+      "ownership_basis": "B2.2 K1 canonical reference guard; owned by identity_k1",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "table:idt_consents",
       "name": "idt_consents",
       "kind": "table",

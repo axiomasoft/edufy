@@ -361,6 +361,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:community",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Messenger",
+      "owner_service": "community",
+      "schema": "community",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "function:soc_consent_review_resolutions_immutable",
       "name": "soc_consent_review_resolutions_immutable",
       "kind": "function",

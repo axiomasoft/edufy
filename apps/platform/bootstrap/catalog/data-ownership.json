@@ -916,6 +916,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:platform",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "partition_family:audit_log_y{YEAR}_m{MONTH}",
       "name": "audit_log_y{YEAR}_m{MONTH}",
       "kind": "partition_family",

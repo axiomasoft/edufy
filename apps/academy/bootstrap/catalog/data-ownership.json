@@ -551,6 +551,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:academy",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Clubs",
+      "owner_service": "academy",
+      "schema": "academy",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "table:org_club_attendance",
       "name": "org_club_attendance",
       "kind": "table",

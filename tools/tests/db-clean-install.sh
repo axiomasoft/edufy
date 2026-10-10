@@ -55,7 +55,7 @@ php tools/bin/db maintenance ai ai:ensure-partitions > "$out/maintenance-ai.log"
 php tools/bin/db matrix --out="$out/matrix.json" > "$out/matrix.log" 2>&1; rc=$?; tail -1 "$out/matrix.log"; ok $rc "C7 privilege matrix under the real LOGINs"
 matrix_neg() { psql_admin "$1"; php tools/bin/db matrix --out="$out/matrix-neg-$2.json" > /dev/null 2>&1; local rc=$?
   php -r '$m=json_decode(file_get_contents($argv[1]),true); foreach ($m["misses"] as $x) if ($x["group"]===$argv[2]) exit(0); exit(1);' "$out/matrix-neg-$2.json" "$2"; local hit=$?; psql_admin "$3"; [ $rc -ne 0 ] && [ $hit = 0 ]; }
-matrix_neg 'GRANT USAGE ON SCHEMA identity TO school_runtime; GRANT SELECT ON identity.users TO school_runtime' foreign 'REVOKE SELECT ON identity.users FROM school_runtime; REVOKE USAGE ON SCHEMA identity FROM school_runtime'; ok $? "C7 matrix fails on a broad foreign grant"
+matrix_neg 'GRANT USAGE ON SCHEMA identity TO school_runtime; GRANT SELECT ON identity.users TO school_runtime' foreign 'REVOKE SELECT ON identity.users FROM school_runtime'; ok $? "C7 matrix fails on a broad foreign grant"
 matrix_neg 'GRANT school_owner TO school_runtime' membership 'REVOKE school_owner FROM school_runtime'; ok $? "C7 matrix fails on a runtime role membership"
 matrix_neg 'GRANT USAGE ON SCHEMA school TO PUBLIC' public 'REVOKE USAGE ON SCHEMA school FROM PUBLIC'; ok $? "C7 matrix fails on a PUBLIC grant"
 

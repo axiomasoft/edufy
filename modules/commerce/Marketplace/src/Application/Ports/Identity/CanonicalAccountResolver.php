@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/CanonicalAccountResolver (owner: identity); disposition pending:B2.2 (A2.4). */
+/** Local consumer copy of Identity/Contracts/CanonicalAccountResolver (owner: identity). assertWritable is K1 (B2.2); effectiveId and historyIds stay fail-closed. */
 interface CanonicalAccountResolver
 {
     public function effectiveId(string $userId): string;

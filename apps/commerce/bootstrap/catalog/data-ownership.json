@@ -1102,6 +1102,16 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:k1_guard_canonical_reference:commerce",
+      "name": "k1_guard_canonical_reference",
+      "kind": "function",
+      "owner_module": "Marketplace",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "ownership_basis": "B2.2 local trigger function for new canonical account references",
+      "status": "installed_B2.2"
+    },
+    {
       "id": "function:mkt_author_ledger_append_only",
       "name": "mkt_author_ledger_append_only",
       "kind": "function",
