@@ -97,7 +97,7 @@
     "cross_service_links_marked": "5764/5764 (removed 3794, api 1641, K1 161, event 43, K2 3, blocked 122)",
     "wire_endpoints_bound": 0,
     "wire_consumer_adapters": 1,
-    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; draft PR #14 to main (never merge); A5.2-5 blocked_external: GitHub starts no job (account billing / spending limit, since 2026-10-03) — all job commands green locally and on a fresh clone",
+    "ci": "impact-scoped blocking CI with aggregating required job ci-gate; working repo is now the private mirror edufier/edufy (main); A5.2-5 = one green Tests run on mirror main — result not observable until the mirror token gets Actions/Checks read",
     "structure_ready": "0/15 (pending Codex/owner acceptance of wave A)",
     "sql_guards": "tenant/FSM/scope-ancestry SQL guards are chassis (packages/runtime) in every service with a schema (R1, 2026-10-09)",
     "state_machine": "Edufy\\Runtime\\StateMachine\\NamedStateMachine bound in all 15 services (R2); container-sweep known list = 0"
@@ -366,7 +366,19 @@
       "status": "blocked_external",
       "reason": "account billing / spending limit (check-run annotation, review r2)",
       "evidence": "runs 37988884854, 37990922425: runner_id=0, steps=0; main fails the same since 2026-10-03",
-      "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
+      "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)",
+      "satisfied_by": "a green Tests run (incl. ci-gate) on edufier/edufy main (owner 2026-10-10); run URL to be recorded here",
+      "mirror_status": "blocked_external: runs cannot be observed — GITHUB_TOKEN_EDUFIER (fine-grained) lacks Actions: read (actions/runs, workflows), Checks: read and Commit statuses: read (403, x-accepted-github-permissions); secrets need Secrets: read/write",
+      "mirror_runs_triggered_by": [
+        "push 3c9ddbf6 (seed)",
+        "push of this commit"
+      ]
     }
+  },
+  "repository": {
+    "working_repo": "https://github.com/edufier/edufy (private mirror, branch main) — owner instruction 2026-10-10; all Edufy work happens only here",
+    "mirror_seeded_from": "3c9ddbf695724024d79a2cb898ba3705798e030f (= axiomasoft/edufy feat/edufy-hybrid-2026-10-08, draft PR #14)",
+    "axiomasoft_edufy": "frozen: no further pushes (local remote renamed to axiomasoft, push URL disabled)",
+    "auth": "GITHUB_TOKEN_EDUFIER from env via a per-command http extraheader; never stored"
   }
 }

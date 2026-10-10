@@ -295,6 +295,20 @@ codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `gro
   R-2 — limit of `scanned_php_files` documented in tools/tests/isolation-gate.php and tools/bin/isolation (no logic change).
   R-3/R-4: no action. Facts: `grok/results/A-review-fix.json` → `round3`.
 
+### Working repository switched to the mirror (owner, 2026-10-10)
+
+- All Edufy work now happens only on the private mirror **https://github.com/edufier/edufy**, branch `main`, seeded with
+  3c9ddbf6 (= axiomasoft feat branch / draft PR #14). axiomasoft/edufy is frozen: local remote renamed to `axiomasoft`,
+  its push URL disabled; local branch `main` tracks `mirror/main`. Auth: GITHUB_TOKEN_EDUFIER via a per-command http
+  extraheader (never stored).
+- A5.2-5 is satisfied by one green Tests run (incl. ci-gate) on mirror `main` — run URL goes to status.json
+  `wave_A_review.a5_2_5`.
+- **Blocked (external):** the mirror token cannot read runs: 403 with `x-accepted-github-permissions` actions=read
+  (actions/runs, workflows), checks=read (check-runs/suites), statuses=read; secrets API needs secrets=read/write. Owner:
+  grant the fine-grained PAT Actions: Read, Checks: Read, Commit statuses: Read (and Secrets: Read and write only if a
+  secret must be set — the workflow currently needs none: azguard-private is fetched anonymously, CHATOM_TOKEN is unused).
+- B1.1 still not started (needs a green Tests run and an explicit owner "go").
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
