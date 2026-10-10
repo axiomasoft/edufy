@@ -387,5 +387,15 @@
     "mirror_seeded_from": "3c9ddbf695724024d79a2cb898ba3705798e030f (= axiomasoft/edufy feat/edufy-hybrid-2026-10-08, draft PR #14)",
     "axiomasoft_edufy": "frozen: no further pushes (local remote renamed to axiomasoft, push URL disabled)",
     "auth": "GITHUB_TOKEN_EDUFIER from env via a per-command http extraheader; never stored"
+  },
+  "decisions_needed_owner": [
+    "Retire historical bundles from the tree (documents + evidence together): plans/archive/** (~57 MB), plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/** (38 MB, linked from FOUNDATION docs and docs/03_Dev/design/processes/SCENARIO_CATALOG.md), audits/2026-09-19-execution/** — kept on 2026-10-10 because they are still referenced"
+  ],
+  "tree_cleanup_2026_10_10": {
+    "removed_files": 221,
+    "bytes": 4540599,
+    "list": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10.txt",
+    "restore_from": "cec7b5ea",
+    "doc": "handoff.md § Removed from tree"
   }
 }

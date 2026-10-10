@@ -316,6 +316,43 @@ codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `gro
   wire 13/819, deptrac 0, pint 3177+12 PASS. Second run https://github.com/edufier/edufy/actions/runs/38025728592 (cb38883e, docs only, matrix skipped by impact,
   ci-gate success). No workflow or code fix was needed. Remaining before B1.1: explicit owner "go".
 
+### Removed from tree (2026-10-10, owner request; no history rewrite)
+
+Removed with `git rm` (still in Git history; last commit that has them: **cec7b5ea**). Full path list: `plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10.txt`.
+Rule: a file was removed only if no kept tracked file references it (path, directory or bare file name; git grep,
+fixed point) and the Grok README does not require it.
+
+| Path | Files | Size | Why |
+|---|---|---|---|
+| `plans/2026.10.08-№2-EDUFY-HYBRID/execution/**` (all but 27 files) | 218 | 1.56 MB | old A2 LIVE/STOP/lease notes, cheap-model prompts, detail/review drafts — history, not tasks (README §1); unreferenced |
+| `.deptrac.cache` | 1 | 2.85 MB | generated cache of the removed legacy root deptrac run |
+| `.phpstan-errors.json`, `.phpstan-report.txt` | 2 | 0.13 MB | generated reports of the legacy root PHPStan run (paths `Modules/...` no longer exist) |
+
+Kept (still referenced): the 27 `execution/` files linked from waves/A-foundation.md, contracts.md, status.json,
+architecture/manifests/{contracts,kernel}.json; `artifacts/A1/**` (ledger code-links.json, baseline-findings.json);
+FOUNDATION `artifacts/**` (38 MB), `plans/archive/**/artifacts/**` (44 MB) and `audits/2026-09-19-execution/evidence/**`
+(all linked from their own plan/audit documents or docs/03_Dev). Dropping those needs an owner decision to retire the
+whole historical bundles (documents + evidence) — see decisions_needed in status.json.
+The 53.9 MB `plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction-recheck/commands/independent-positive-index-decompress/stdout`
+was already removed from the tree on 2026-10-09 (c144021b; last commit with it: **1362f225**); it exists only in history,
+which is not rewritten, so the GitHub large-file warning on a full push stays.
+
+`.gitignore` now ignores `/plans/2026.10.08-№2-EDUFY-HYBRID/execution/**` (the 27 kept files stay tracked), `/.deptrac.cache`,
+`/.phpstan-errors.json`, `/.phpstan-report.txt`.
+
+Restore locally if needed:
+```
+git restore --source=cec7b5ea --pathspec-from-file=plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10.txt          # everything removed on 2026-10-10
+git checkout cec7b5ea -- .deptrac.cache                              # one file
+git checkout 1362f225 -- 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction-recheck/commands/independent-positive-index-decompress/stdout'
+```
+(restored files under ignored paths are untracked local copies; do not `git add -f` them.)
+
+After pulling: `git pull --ff-only` deletes the removed files from the working tree. Leftover ignored copies (e.g. from
+older checkouts) can be listed and removed with
+`git clean -ndX -- 'plans/2026.10.08-№2-EDUFY-HYBRID/execution' 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts' .deptrac.cache .phpstan-errors.json .phpstan-report.txt`
+(dry run), then the same with `-fdX`. `-X` touches only ignored files; tracked files are never removed by it.
+
 ## Wave A notes (collected for the wave-A summary after A5.2)
 
 Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
