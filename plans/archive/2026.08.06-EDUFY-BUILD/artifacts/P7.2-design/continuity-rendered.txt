@@ -1,3 +1,0 @@
-```session-continuity-decision/v1
-{"evidence": ["batch:42499270ccfd5ced08fb25054a926288e8d341d9e0e6259b8718ca92139e0743", "loaded-inputs:reusable", "cold-start-cost:0", "checkpoint:D246:P7.2-design:contract-graph-green"], "outcome": "cold-start-root", "reason": "design-root-terminal", "runnable": true, "schema_version": "session-continuity-decision/v1"}
-```

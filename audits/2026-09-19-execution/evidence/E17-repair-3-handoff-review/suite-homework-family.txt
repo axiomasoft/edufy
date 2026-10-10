@@ -1,8 +1,0 @@
-=== exclusive before Feature-spot ===
-0
-
-  Tests:    45 passed (164 assertions)
-  Duration: 27.22s
-  Random Order Seed: 1789972695
-
-EXIT:0

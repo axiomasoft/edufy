@@ -1,7 +1,0 @@
-{
-  "raw_sha256": "2eeb3cdc47890019222ae169036420972b7c412266907fcbb5679eff1c1ae2c5",
-  "gzip_sha256": "6c6efc4e38034328b36fe1204c45e1fd5e799be34bc67ce3eb9a10fa8751cd50",
-  "decompressed_sha256": "2eeb3cdc47890019222ae169036420972b7c412266907fcbb5679eff1c1ae2c5",
-  "raw_preserved_in_worktree": true,
-  "raw_stage_excluded": "Saved diff contains literal unified-diff context whitespace; byte-exact gzip is committed instead, no trimming/suppression."
-}

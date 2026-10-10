@@ -40,7 +40,7 @@ all-provider composition, не proof новых boundaries.
 Final integration gate: catalog check/33 negatives/52 standalone PHP
 assertions; data check/14 regressions; code strict check/26 parser assertions/
 7 783 record-integrity checks; program input check; git diff check — PASS.
-[Точные команды/выходы](../artifacts/A1/program/integration-checks.json).
+Точные команды/выходы (`../artifacts/A1/program/integration-checks.json`, removed from tree 2026-10-10).
 Catalog receipt обновлена после data freeze с сохранением прежних hashes.
 Baseline logs включаются в репозиторий через bounded ignore exception.
 

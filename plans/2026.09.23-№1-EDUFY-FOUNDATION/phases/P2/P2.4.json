@@ -112,7 +112,7 @@
     },
     {
       "id": "V4",
-      "procedure": "artifacts/P2.4/contract.json",
+      "procedure": "artifacts/P2.4/contract.json [removed from tree 2026-10-10]",
       "expect": "Source evidence status: green",
       "kind": "acceptance"
     },

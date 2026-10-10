@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Government\MinistryAccessTest" file="Ministry Access (Tests\Feature\Government\MinistryAccess)" tests="1" assertions="15" errors="0" failures="0" skipped="0" time="5.855214">
-    <testcase name="Audits the ministry actor and scope before reading dashboard statistics" file="Ministry Access (Tests\Feature\Government\MinistryAccess)::Audits the ministry actor and scope before reading dashboard statistics" class="Tests\Feature\Government\MinistryAccessTest" classname="Tests.Feature.Government.MinistryAccessTest" assertions="15" time="5.855214"/>
-  </testsuite>
-</testsuites>

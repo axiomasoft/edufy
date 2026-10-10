@@ -1,5 +1,0 @@
-{
-  "command": "rg -n idt_school_enrollments|idt_student_enrollments Modules/Contingent/src/Domain/Fsm Modules/Contingent/src/Domain/Events",
-  "matches": 0,
-  "expected": 0
-}

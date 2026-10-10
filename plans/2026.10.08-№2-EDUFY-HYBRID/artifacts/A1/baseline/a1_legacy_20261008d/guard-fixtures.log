@@ -1,7 +1,0 @@
-set-role: REJECTED
-other-session: REJECTED
-non-login: REJECTED
-other-owner: REJECTED
-missing-marker: REJECTED
-other-run-marker: REJECTED
-empty-config-login: REJECTED

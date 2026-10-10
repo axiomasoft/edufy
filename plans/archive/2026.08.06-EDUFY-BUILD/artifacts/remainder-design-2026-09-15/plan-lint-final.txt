@@ -1,6 +1,0 @@
-ERROR: plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.md:15: item P6.2: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)
-ERROR: plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.md:15: item P6.3: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)
-ERROR: plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.md:15: item P6.6: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)
-ERROR: plans/2026.08.06-EDUFY-BUILD/phases/P6/P6.md:15: item P6.7: закрыт «🟢 Done» без напечатанных кодов границ pre_mutation/pre_final в Completion Notes (ожидается строка `write-site: pre_mutation: <код> · pre_final: <код>`)
-WARN: plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.md:189: latest Audit P0: нет provider-neutral Semantic Next
-WARN: plans/2026.08.06-EDUFY-BUILD/phases/P0/P0.md:52: фаза P0 в статусе «🟠 Done with deviations», но несёт 2 маркер(ов) [NEEDS CLARIFICATION] (строки [52, 705]) — DoR-гейт не пройден (SKILL §7)

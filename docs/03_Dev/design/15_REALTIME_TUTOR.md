@@ -399,4 +399,4 @@ append'а).
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/13_KNOWLEDGE_BASE.md` (§4, §5, §6.b)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/14_CONTENT_PIPELINE.md` (§1.9, §8.b, §9)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/20_research/R-08_content-legal.md` (§c)
-- `plans/archive/EDUFY/plan.md` (§2 Execution Rules — D3/D4/D15/D16/D22/D24)
+- `plans/archive/EDUFY/plan.md [removed from tree 2026-10-10]` (§2 Execution Rules — D3/D4/D15/D16/D22/D24)

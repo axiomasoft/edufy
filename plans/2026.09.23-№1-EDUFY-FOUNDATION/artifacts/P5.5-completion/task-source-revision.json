@@ -1,8 +1,0 @@
-{
-  "base_revision": "16459c993f3f2abc91daa973cb492aa7ba0804e9",
-  "files": {
-    "packages/task/lib/task/journal_migration.py": "a6b3dd500e3066851c0967bac0ab9f3cd5b636eae188884bd3d4781e5daa4ce5",
-    "packages/task/tests/test_journal_migration.py": "127ab741b203a2802ef139d5b8a9c3556462895de7f646cc03b41346cee789d8",
-    "packages/task/docs/plan-structure.md": "965a818d910a033003510da5c384cbe33ae98f93f0a88205b8c9fab846dff610"
-  }
-}

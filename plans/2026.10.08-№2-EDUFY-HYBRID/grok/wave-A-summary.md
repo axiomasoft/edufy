@@ -252,7 +252,7 @@ bash tools/tests/ci-negatives.sh                                                
 
 Файл 53.9 MB (`artifacts/A2/.../independent-positive-index-decompress/stdout`) удалён из дерева ещё 2026-10-09 (c144021b,
 последний коммит с ним — 1362f225) и остаётся только в истории. Остальные архивы (FOUNDATION `artifacts/**` 38 MB,
-`plans/archive/**/artifacts/**` 44 MB, `audits/2026-09-19-execution/evidence/**`) на них ссылаются их же документы — оставлены
+`plans/archive [removed from tree 2026-10-10]/**/artifacts/**` 44 MB, `audits/2026-09-19-execution/evidence [removed from tree 2026-10-10]/**`) на них ссылаются их же документы — оставлены
 до решения владельца. `.gitignore` не даёт им вернуться (`/plans/2026.10.08-№2-EDUFY-HYBRID/execution/**`, `/.deptrac.cache`, `/.phpstan-*`).
 
 ```

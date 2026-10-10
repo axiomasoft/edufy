@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Marketplace\AuthorLedgerTest" file="tests/Feature/Marketplace/AuthorLedgerTest.php" tests="1" assertions="7" errors="0" failures="0" skipped="0" time="8.060361">
-    <testcase name="it INV99 snapshots commission at payment and preserves it after listing and schedule changes" file="tests/Feature/Marketplace/AuthorLedgerTest.php::it INV99 snapshots commission at payment and preserves it after listing and schedule changes" class="Tests\Feature\Marketplace\AuthorLedgerTest" classname="Tests.Feature.Marketplace.AuthorLedgerTest" assertions="7" time="8.060361"/>
-  </testsuite>
-</testsuites>

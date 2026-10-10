@@ -330,7 +330,7 @@ fixed point) and the Grok README does not require it.
 
 Kept (still referenced): the 27 `execution/` files linked from waves/A-foundation.md, contracts.md, status.json,
 architecture/manifests/{contracts,kernel}.json; `artifacts/A1/**` (ledger code-links.json, baseline-findings.json);
-FOUNDATION `artifacts/**` (38 MB), `plans/archive/**/artifacts/**` (44 MB) and `audits/2026-09-19-execution/evidence/**`
+FOUNDATION `artifacts/**` (38 MB), `plans/archive [removed from tree 2026-10-10]/**/artifacts/**` (44 MB) and `audits/2026-09-19-execution/evidence [removed from tree 2026-10-10]/**`
 (all linked from their own plan/audit documents or docs/03_Dev). Dropping those needs an owner decision to retire the
 whole historical bundles (documents + evidence) — see decisions_needed in status.json.
 The 53.9 MB `plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A2/native-build-controls-correction-recheck/commands/independent-positive-index-decompress/stdout`
@@ -352,6 +352,49 @@ After pulling: `git pull --ff-only` deletes the removed files from the working t
 older checkouts) can be listed and removed with
 `git clean -ndX -- 'plans/2026.10.08-№2-EDUFY-HYBRID/execution' 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts' .deptrac.cache .phpstan-errors.json .phpstan-report.txt`
 (dry run), then the same with `-fdX`. `-X` touches only ignored files; tracked files are never removed by it.
+
+#### Batch 2 (2026-10-10, owner decision: retire historical bundles)
+
+Owner (Дмитрий, 2026-10-10) approved removing the historical bundles together with the documents that link to them.
+Removed with `git rm` — 3202 files, 104.28 MB; last commit that has them: **85e63cec**;
+full list: `plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10-b.txt`.
+
+| Path | Files | Size |
+|---|---|---|
+| `audits/2026-09-19-edufy-audit.md` | 1 | 0.04 MB |
+| `audits/2026-09-19-evidence.json` | 1 | 0.02 MB |
+| `audits/2026-09-19-execution/**` | 271 | 4.42 MB |
+| `audits/2026-09-19-structure-second-pass.md` | 1 | 0.01 MB |
+| `plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/**` | 531 | 38.25 MB |
+| `plans/2026.09.23-№1-EDUFY-FOUNDATION/ (docs linking into removed paths)` | 91 | 1.38 MB |
+| `plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/.gitignore` | 1 | 0.00 MB |
+| `plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/A1/**` | 335 | 3.39 MB |
+| `plans/archive/**` | 1970 | 56.78 MB |
+
+- FOUNDATION plan: `artifacts/**` plus the 91 plan documents (views/knowledge/bundles/decisions/phases) that linked into
+  removed paths and are not referenced from live files. Kept (still referenced by `plans/ACTIVE.md`,
+  `architecture/manifests/foundation-crosswalk.json`, `docs/03_Dev`, hybrid `foundation-reconciliation.md`): plan.json,
+  phases P2.4/P5.5/P5.7–P5.10/P7.2 and the remaining plan files; their links into removed paths are marked
+  `[removed from tree 2026-10-10]`.
+- audits: the whole `2026-09-19-execution/**` bundle and the 2026-09-19 audit documents that link into it
+  (`2026-09-19-edufy-audit.md`, `2026-09-19-structure-second-pass.md`, `2026-09-19-evidence.json`).
+- `artifacts/A1/**`: kept only what the live ledger/baseline needs — `A1/baseline/a1_legacy_20261008g/report.json`
+  (architecture/manifests/baseline-findings.json), `A1/links/manual-witnesses.json` (architecture/ledger/code-links.json)
+  and the 35 files of run `a1_legacy_20261008g` that report.json cites (37 files, 0.28 MB). Removed: superseded baseline
+  runs a–f, the other run-g outputs, catalog/data/program scratch (335 files) — nothing live reads them; the ledger was
+  generated from them in A1 and is the source of truth now.
+- Dangling links in kept docs (docs/03_Dev design/process docs, Database_Schema, FOUNDATION remaining files, hybrid
+  execution notes) were marked `[removed from tree 2026-10-10]`; Markdown links to removed paths became plain text.
+- `.gitignore`: `/plans/archive/`, `/audits/2026-09-19-execution/`, `/plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/`
+  (hybrid `artifacts/**` was already ignored; the 37 kept A1 files stay tracked).
+
+Restore locally:
+```
+git restore --source=85e63cec --pathspec-from-file=plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10-b.txt     # all of batch 2
+git restore --source=85e63cec -- plans/archive               # one bundle
+```
+After pulling: `git clean -ndX -- plans/archive audits/2026-09-19-execution plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts'`
+(dry run), then `-fdX`.
 
 ## Wave A notes (collected for the wave-A summary after A5.2)
 

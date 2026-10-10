@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Social\ClassSurfaceArchiveTest" file="tests/Feature/Social/ClassSurfaceArchiveTest.php" tests="1" assertions="10" errors="0" failures="0" skipped="0" time="10.589937">
-    <testcase name="it archives a class surface only after the academic year ends and keeps history readable" file="tests/Feature/Social/ClassSurfaceArchiveTest.php::it archives a class surface only after the academic year ends and keeps history readable" class="Tests\Feature\Social\ClassSurfaceArchiveTest" classname="Tests.Feature.Social.ClassSurfaceArchiveTest" assertions="10" time="10.589937"/>
-  </testsuite>
-</testsuites>

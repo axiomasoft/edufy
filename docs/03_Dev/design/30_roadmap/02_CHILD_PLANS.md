@@ -24,7 +24,7 @@ moved-from: plans/EDUFY-2/root/30_roadmap/02_CHILD_PLANS.md
 
 1. **PLAN-ID первого потомка заменён.** ~~`EDUFY-CORE`~~ — superseded (D2
    EDUFY-2): этот PLAN-ID занят слитым и архивированным планом
-   (`plans/archive/EDUFY-CORE/`), его done-факты carried-forward — §6.
+   (`plans/archive/EDUFY-CORE/ [removed from tree 2026-10-10]`), его done-факты carried-forward — §6.
    Наследник учебного ядра получает **кодовое имя `EDUFY-SCHOOL`**; фактический
    ID — date-based по plan-protocol 2.0, чеканится при создании потомка (здесь —
    только codename; то же верно для всех остальных codename реестра).
@@ -281,7 +281,7 @@ plan-protocol 2.0, чеканится при создании; имена рее
 |:--|:--|
 | Ветка `feat/edufy-core` (от `chore/bootstrap-base`) | Ветка существует и на ней ведётся работа, но она больше не «сделанный вход»: её содержимое (185 файлов `app/**`, 57 миграций) сносится фазой P1 |
 | Additive-only guard `scripts/check-additive-migrations.sh` + шаг CI `Additive-only migrations guard` (`.github/workflows/tests.yml`, `--baseline origin/main`) | Дисциплина additive-only отменена (F-61). На greenfield-ветке guard **вырождается**: после удаления 57 миграций сравнение с `origin/main` либо валит каждый PR, либо пропускает всё — новые файлы это `Schema::create(...)`, который guard игнорирует по конструкции. Скрипт и шаг CI удаляются вместе с легаси (фаза P1) |
-| `00_INVENTORY.md` — 11 as-is-таблиц, freeze-baseline `f81f4281`/`c193064`, 3 расхождения дизайн↔код | Описывает таблицы, которых в репозитории не будет. Помечен `status: superseded` (P0.1, F-62); живёт в архиве `plans/archive/EDUFY-2/root/00_INVENTORY.md` как провенанс, нормативной силы не имеет |
+| `00_INVENTORY.md` — 11 as-is-таблиц, freeze-baseline `f81f4281`/`c193064`, 3 расхождения дизайн↔код | Описывает таблицы, которых в репозитории не будет. Помечен `status: superseded` (P0.1, F-62); живёт в архиве `plans/archive/EDUFY-2/root/00_INVENTORY.md [removed from tree 2026-10-10]` как провенанс, нормативной силы не имеет |
 | Реестр 56 as-is-таблиц как «неизменяемая опора» | §1 БД-спеки переквалифицирован в нормативную часть целевой схемы, freeze-baseline снят (F-60) |
 
 **Что реально наследуется — не «сделанное», а нормативный вход:** канон

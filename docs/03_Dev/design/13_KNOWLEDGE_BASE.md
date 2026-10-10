@@ -410,4 +410,4 @@ policies`; здесь минимум трактуется иначе — см. �
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/03_GLOSSARY.md`
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/08_AI_AGENT_LAYER.md` (§1–§2)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/20_research/R-08_content-legal.md`
-- `plans/archive/EDUFY/plan.md` (§2 Execution Rules, D3/D16/D22/D24)
+- `plans/archive/EDUFY/plan.md [removed from tree 2026-10-10]` (§2 Execution Rules, D3/D16/D22/D24)

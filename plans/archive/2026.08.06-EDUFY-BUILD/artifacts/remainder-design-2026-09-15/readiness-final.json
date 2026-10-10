@@ -1,9 +1,0 @@
-{
-  "items_total": 128,
-  "remaining_specs_checked": 111,
-  "required_paths_checked": 802,
-  "modules_checked": 21,
-  "ownership_regressions": 23,
-  "deferred_external_inputs": [],
-  "errors": []
-}

@@ -109,7 +109,7 @@ carrier-файлов прошли отдельно (41 tests/203 assertions су
 **Evidence E7:** P5.6, 2026-09-26, execution run
 `c8f700e62d691e0f49db91858ca3c398b82e6c61b7df6cb105e005ebc9df21fc`,
 сохранённый worktree; точные source SHA-256 и test IDs находятся в
-`plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.6-validation.json`.
+`plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.6-validation.json [removed from tree 2026-10-10]`.
 Ресурс `p5_gov_vetting_a`: Government+consumers 79/295,
 Identity+consumers 1 419/5 829, Notifications+consumers 49/249;
 шесть адресных файлов отдельно и вместе в обратном/random порядке 46/197,
@@ -126,7 +126,7 @@ evidence`, `test exists not run`, `verified at revision`, `failing check`,
 `82ef78474363549f0d363c78bcfd48383a55e2eda3f250d743688ac6287aae85`.
 Полный перечень source INV/AC, конкретные test paths, исполняемые IDs, команды,
 exit/skips и хеши dirty revision хранятся в
-`plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-source-inventory.json`
+`plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-attempt2-source-inventory.json [removed from tree 2026-10-10]`
 и `artifacts/P5.5-attempt2-validation.json` того же плана.
 Первый Platform carrier: 1590 passed, один failing architecture test на
 динамический policy dispatch Government. Вызов заменён явным match;
@@ -262,7 +262,7 @@ manifest. Analytics/Government/Files/Notifications прошли final module run
 на одном source manifest. Каталог сохраняет общий результат **RED**: B1–B4
 и D1 открыты, а named test subset не
 сертифицирует whole source acceptance. См. [assessment](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-resume/acceptance/assessment.md),
-[clause ledger](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-resume/acceptance/clause-ledger.json)
+clause ledger (`../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-resume/acceptance/clause-ledger.json`, removed from tree 2026-10-10)
 и [coverage reconciliation](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation.md).
 
 **Потребители:** P3.1 закрыл пилот из 16 строк: SC-ENROLL-001–002 и
@@ -303,8 +303,8 @@ The suite also exercised 39 individual definitions/60 cases and two reverse runs
 31/114 and 29/106, all PASS. Current Pint passed 117 PHP files and production
 PHPStan passed 79 files with four separately documented legacy diagnostics.
 The runtime inventory preserves intermediate aggregate failures and their
-focused passing reruns; see [current runs](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-completion/runtime-revision.json)
-and [hash manifest](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-completion/current-file-hashes.json).
+focused passing reruns; see current runs (`../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-completion/runtime-revision.json`, removed from tree 2026-10-10)
+and hash manifest (`../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-completion/current-file-hashes.json`, removed from tree 2026-10-10).
 
 The semantic register contains 225 reviewed clauses: **176 full, 49 partial,
 0 missing**. Each partial has an owner, reason, criticality and return condition.
@@ -314,7 +314,7 @@ AI prescreen/report ordering (Social/SocKit), and INV-38 inherited hide cascade
 (Social/SocKit). INV-35 archive retention remains an unproved host contract;
 Social/SchoolOrg must assign the operation owner and prove the archive boundary or
 formally defer/revise the source clause. These are explicit owner gates, not
-claims that a product defect was reproduced. See the [225-clause review](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-completion/semantic-review.json),
+claims that a product defect was reproduced. See the 225-clause review (`../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/P5.5-completion/semantic-review.json`, removed from tree 2026-10-10),
 [coverage reconciliation](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-coverage-reconciliation.md),
 and [critical fault index](../../../../plans/2026.09.23-№1-EDUFY-FOUNDATION/findings/P5-critical-fault-index.md).
 

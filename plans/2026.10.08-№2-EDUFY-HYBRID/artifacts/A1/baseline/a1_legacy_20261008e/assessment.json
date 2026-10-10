@@ -1,6 +1,0 @@
-{
-  "status": "RED",
-  "classification": "preliminary infrastructure attempt",
-  "reason": "CLI rejected fixed seed while legacy Pest TIA was enabled; no tests executed. Both discovery/execution now explicitly use --no-tia.",
-  "canonical_run": "a1_legacy_20261008g"
-}

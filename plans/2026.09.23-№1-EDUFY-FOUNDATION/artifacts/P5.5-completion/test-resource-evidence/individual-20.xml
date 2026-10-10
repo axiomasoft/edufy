@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Notifications\CategoryRegistryTest" file="tests/Feature/Notifications/CategoryRegistryTest.php" tests="1" assertions="2" errors="0" failures="0" skipped="0" time="10.594130">
-    <testcase name="it protects a dynamic crisis floor in preferences and policy and delivers it outside the digest" file="tests/Feature/Notifications/CategoryRegistryTest.php::it protects a dynamic crisis floor in preferences and policy and delivers it outside the digest" class="Tests\Feature\Notifications\CategoryRegistryTest" classname="Tests.Feature.Notifications.CategoryRegistryTest" assertions="2" time="10.594130"/>
-  </testsuite>
-</testsuites>

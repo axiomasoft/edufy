@@ -1,8 +1,0 @@
-=== exclusive before Arch 2026-09-21T08:45:51Z ===
-0
-
-  Tests:    70 passed (1293 assertions)
-  Duration: 24.26s
-  Random Order Seed: 1789980351
-
-EXIT:0
