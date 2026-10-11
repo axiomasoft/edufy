@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "iteration": "B5.1",
+  "fix_cycle": 1,
+  "independent_rechecks_after_first_fix": 0,
+  "status": "ready_for_review",
+  "review": "needs_changes",
+  "base_SHA": "a86b5c886e8bcaa7d56dc3a095e8971e3b8ec0a6",
+  "checked_code_SHA": "5285fc0d5526229269cb9af3948e66538de6be24",
+  "mirror_before_SHA": "ec12722107f52695be5a9756c4edea4234027cc7",
+  "original_CI": "https://github.com/edufier/edufy/actions/runs/38142682020",
+  "original_artifacts": "https://api.github.com/repos/edufier/edufy/actions/runs/38142682020/artifacts",
+  "reproductions": {
+    "lock": "Both modes failed; unrestricted resolution updated paratest v7.26.0 to v7.26.1 independently of Git metadata.",
+    "isolation": "Exact package/class/site pairs from original CDA report.xml artifacts; government reproduced locally. No exclusions or new baseline.",
+    "deptrac": "11 new violations reproduced before editing.",
+    "Marketplace": {
+      "tests": 8,
+      "errors": 5,
+      "assertions": 9,
+      "exit": 1,
+      "TEST_RUN_ID": "b51ci_marketpre",
+      "PHP": "8.5.8"
+    },
+    "Timetable": {
+      "tests": 4,
+      "errors": 2,
+      "assertions": 11,
+      "exit": 1,
+      "TEST_RUN_ID": "b51ci_timepre",
+      "PHP": "8.5.8"
+    },
+    "runner": "Original run N9/N10 used Clubs unit after it gained real tests; B7 exit=1 was correct but expected an obsolete A5.2 diagnostic."
+  },
+  "checks": [
+    {
+      "command": "tools/bin/test module Files --suite application",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_files1",
+      "exit": 0,
+      "tests": 16,
+      "assertions": 114,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 0,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/test module Platform --suite application",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_plat1",
+      "exit": 0,
+      "tests": 98,
+      "assertions": 550,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 0,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/test module Timetable --suite application --filter=LessonWindowReaderTest",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_time1",
+      "exit": 0,
+      "tests": 4,
+      "assertions": 12,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 7,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/test module Marketplace --suite application",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_marketf2",
+      "exit": 0,
+      "tests": 9,
+      "assertions": 26,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 18,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/test module Marketplace --suite integration",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_marketif2",
+      "exit": 0,
+      "tests": 9,
+      "assertions": 26,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 18,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/test service school --suite component",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_school2",
+      "exit": 0,
+      "tests": 8,
+      "assertions": 99,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 0,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/test module Government --suite application --filter=MinistryAzGuardGrantTest",
+      "PHP": "8.5.8 (Docker edufy/tools:local)",
+      "TEST_RUN_ID": "b51ci_gov",
+      "exit": 0,
+      "tests": 1,
+      "assertions": 9,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deferred": 15,
+      "limit": "Scoped contour; deferred files were not executed."
+    },
+    {
+      "command": "tools/bin/isolation <12 affected services>; tools/tests/isolation-gate.php <report>",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "gates": 12,
+      "failed": 0,
+      "errors": 0,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "bash tools/tests/test-runner.sh",
+      "PHP": "8.5.8",
+      "TEST_RUN_ID": "b51ci_runner",
+      "exit": 0,
+      "checks": 21,
+      "failed": 0,
+      "N9_exit": 3,
+      "N10_exit": 64,
+      "N10d_exit": 64,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "bash tools/tests/ci-negatives.sh",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "checks": 47,
+      "failed": 0,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "tools/vendor/bin/deptrac analyse --config-file=tools/deptrac/layers.yaml --no-progress --cache-file=<fresh ignored cache>",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "violations": 0,
+      "skipped_violations": 1656,
+      "errors": 0,
+      "baseline_pairs_removed": 4,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "tools/tests/static-arch/run.php",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "rules": 10,
+      "failed": 0,
+      "errors": 0,
+      "TableOwnership_baseline": 12,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "tools/vendor/bin/pint --test",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "result": "passed",
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "tools/bin/workspace check; tools/bin/workspace manifest --check",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "violations": 0,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "tools/bin/test ledger",
+      "PHP": "8.4.26",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "files": 479,
+      "moved": 67,
+      "obsolete": 19,
+      "pending": 365,
+      "replaced_by": 28,
+      "violations": 0,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "bash tools/tests/lock-branch-independence.sh government; bash tools/tests/lock-branch-independence.sh admin",
+      "PHP": "8.5.11 (Composer resolver; no Laravel suites)",
+      "TEST_RUN_ID": null,
+      "exit": 0,
+      "checks": 4,
+      "failed": 0,
+      "government_packages": 134,
+      "admin_packages": 110,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "SQL_PHP=php8.4 bash tools/tests/k1-canonical-reference.sh",
+      "PHP": "8.4.26 (SQL); 8.5.8 (owner migrations)",
+      "TEST_RUN_ID": "b51ci_k1final",
+      "exit": 0,
+      "checks": 15,
+      "failed": 0,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    },
+    {
+      "command": "SQL_PHP=php8.4 bash tools/tests/k2-binding.sh",
+      "PHP": "8.4.26 (SQL); 8.5.8 (owner migrations)",
+      "TEST_RUN_ID": "b51ci_k2a",
+      "exit": 0,
+      "checks": 19,
+      "failed": 0,
+      "limit": "Executed locally in the fresh clone; no independent acceptance."
+    }
+  ],
+  "static_environment": "Host php8.4.26; subprocess PATH points to that same binary. Ignored app autoloads were generated with Composer dump-autoload --ignore-platform-req=php --ignore-platform-req=ext-bcmath for static analysis only. Runtime suites used Docker PHP8.5.8 with bcmath. CI uses ordinary Composer install and PHP8.5; no ignored platform requirements are committed or added to CI.",
+  "environment_failures": [
+    "Initial SSH clone failed; fresh HTTPS clone via gh succeeded.",
+    "Disposable Postgres default-created an unmarked edufy_baseline DB; only that own empty DB was removed after guard refusal.",
+    "K1 wrapper did not mark its own database; added the same marker step as K2, then reran b51ci_k1final.",
+    "One local PHPStan parallel worker exited while other analysis ran; the sequential intentional-breakage check passed subsequently.",
+    "One local shell negative run was interrupted by editing its script while running; final complete run is 47/47."
+  ],
+  "resource_label": "net.edufy.test-run=b51ci261011",
+  "Chatom_SHA": "8d6b2ac050955ed91696c92b2d364c3a53629eb3",
+  "ci": {
+    "status": "pending_push"
+  },
+  "not_run": [
+    "Whole unchanged wave A locally",
+    "Nine deferred Notifications fixtures",
+    "Independent recheck",
+    "Service images and deploy"
+  ],
+  "next_work": "Independent recheck B5.1 after final mirror CI; no acceptance or wave C transition.",
+  "evidence": "Full local logs in ignored storage/hybrid/b51ci; GitHub CI artifacts and logs are the cloud evidence. No previous /tmp inputs are required."
+}

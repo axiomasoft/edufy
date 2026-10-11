@@ -432,7 +432,7 @@
       "result": "grok/results/B5.1.json",
       "review_gate": true,
       "review": "needs_changes",
-      "review_note": "Original independent review remains needs_changes. F1–F11 fixed and scoped runtime/SQL/application checks recorded; independent recheck B5.1 next. No accepted without green Actions including ci-gate; nine Notifications fixtures remain deferred.",
+      "review_note": "First fix cycle continued with remaining CI repairs. Independent recheck has not run; ready_for_review / needs_changes remains. Nine Notifications deferrals are not PASS.",
       "reviewed_at": "2026-10-11",
       "reviewed_tip": "60ac46b73dc448d8cb0d4de67bbc9194d80b9e8f",
       "review_report": "grok/review-B-verdict.md",
@@ -440,7 +440,9 @@
       "fix_cycle": 1,
       "fix_result": "grok/results/B5.1-fix-1.json",
       "fix_package": "grok/fix-B5.1.md",
-      "fix_base": "094b467960afc07b30fdacb12830e3dc799f5610"
+      "fix_base": "094b467960afc07b30fdacb12830e3dc799f5610",
+      "ci_fix_result": "grok/results/B5.1-ci-fixes.json",
+      "ci_fix_code_SHA": "5285fc0d5526229269cb9af3948e66538de6be24"
     }
   },
   "wave_A_review": {
