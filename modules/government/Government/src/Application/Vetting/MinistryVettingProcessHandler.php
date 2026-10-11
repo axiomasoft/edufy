@@ -12,7 +12,6 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Files\ResolveDownload;
-use Government\Application\Ports\Files\ScanStatus;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Authorization\MinistryContextualRoleGrantSource;
@@ -25,6 +24,7 @@ use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Composition\GovernmentAdmission;
+use Government\Infrastructure\Files\K2Binding;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -63,6 +63,42 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             throw new LogicException('System transitions are not user commands.');
         }
 
+        if ($edge === 'gov_vetting.approve') {
+            return $this->approveWithBinding($verificationId, $payload, $actorId);
+        }
+
+        return $this->fireLocked($edge, $verificationId, $payload, $actorId);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function approveWithBinding(string $verificationId, array $payload, string $actorId): string
+    {
+        $operationId = $payload['prepared_operation_id'] ?? null;
+        if (! is_string($operationId) || $operationId === '') {
+            return $this->fireLocked('gov_vetting.approve', $verificationId, $payload, $actorId);
+        }
+        $binding = new K2Binding;
+        $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
+        $stored = $binding->stored('ministry_staff_verification', $verificationId, $operationId, $hash);
+        if ($stored !== null) {
+            return $stored;
+        }
+        try {
+            return $binding->retry(fn (): string => $this->fireLocked('gov_vetting.approve', $verificationId, [...$payload, '_request_hash' => $hash], $actorId));
+        } catch (LogicException $exception) {
+            $stored = $binding->stored('ministry_staff_verification', $verificationId, $operationId, $hash);
+
+            return $stored ?? throw $exception;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function fireLocked(string $edge, string $verificationId, array $payload, string $actorId): string
+    {
         return DB::transaction(function () use ($edge, $verificationId, $payload, $actorId): string {
             $v = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId);
             // Retried decisions recheck authority and never replay durable effects.
@@ -192,12 +228,8 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             $actor = $this->requiredString($payload, '_actor_id');
             $this->lockPair(userId: $this->requiredString($subject, 'user_id'), ministryId: $this->requiredString($subject, 'ministry_id'));
             $this->replaceBasis(verification: $v);
-            if ($v->basis_file_id !== null) {
-                $file = $this->downloads->resolve(fileId: $v->basis_file_id, actorId: $actor);
-                if ($file === null || $file->scanStatus !== ScanStatus::Clean || $file->attachableId !== $v->id
-                    || $file->attachableType !== MinistryStaffVerification::class) {
-                    throw new LogicException('The documentary scan is not verified and accessible.');
-                }
+            if ($v->basis_file_id !== null && (! is_string($payload['prepared_operation_id'] ?? null) || $payload['prepared_operation_id'] === '')) {
+                throw new LogicException('Approval of a documentary file requires a prepared binding.');
             }
             $expires = $this->guard->expiry(requested: $this->requiredString($subject, 'requested_until'));
             $previous = MinistryStaff::query()->where('user_id', $v->user_id)->where('ministry_id', $v->ministry_id)->where('is_active', true)->lockForUpdate()->first();
@@ -210,6 +242,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             }
             $updates += ['basis_verified_at' => now(), 'basis_verified_offline' => ($payload['basis_verified_offline'] ?? false) === true];
             $v->update($updates);
+            $this->bindPrepared($subject, $payload, $actor);
             $m = MinistryStaff::query()->create(['user_id' => $v->user_id, 'ministry_id' => $v->ministry_id,
                 'verification_id' => $v->id, 'appointed_at' => today()->toDateString(), 'expires_at' => $expires,
                 'position' => $v->position, 'is_active' => true, 'revoked_at' => null]);
@@ -239,6 +272,43 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     {
         GovernmentAdmission::require('government.vetting.execute');
         $this->record(membership: $subject, actorId: is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null, kind: $kind);
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $subject
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function bindPrepared(array $subject, array $payload, string $actorId): void
+    {
+        $operationId = $payload['prepared_operation_id'] ?? null;
+        if (! is_string($operationId) || $operationId === '') {
+            return;
+        }
+        if (! is_int($payload['expected_revision'] ?? null) || ! is_string($payload['_request_hash'] ?? null)) {
+            throw new LogicException('Approval binding requires a revision and request hash.');
+        }
+        (new K2Binding)->commit(
+            actorId: $actorId,
+            objectType: 'ministry_staff_verification',
+            objectId: $this->requiredString($subject, 'id'),
+            scopeType: 'ministry',
+            scopeId: $this->requiredString($subject, 'ministry_id'),
+            operationId: $operationId,
+            expectedRevision: $payload['expected_revision'],
+            requestHash: $payload['_request_hash'],
+        );
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requestHash(array $payload, string $objectId, string $operationId, string $actorId): string
+    {
+        $given = $payload['request_hash'] ?? null;
+        if (is_string($given) && preg_match('/^[0-9a-f]{64}$/', $given) === 1) {
+            return $given;
+        }
+        $revision = is_int($payload['expected_revision'] ?? null) ? (string) $payload['expected_revision'] : '';
+
+        return hash('sha256', 'gov_vetting.approve|'.$objectId.'|'.$operationId.'|'.$revision.'|'.$actorId);
     }
 
     private function close(MinistryStaff $membership, string $actorId): void

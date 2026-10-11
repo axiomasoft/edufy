@@ -1,0 +1,37 @@
+{
+  "id": "B3.2",
+  "status": "done",
+  "base": "803ff06c58109f0c6cd58d8a0e0a7fa80af6f2e3",
+  "head": "this commit",
+  "test_run_id": ["b32bind5", "b32clean", "b32files"],
+  "checks": [
+    {"cmd": "TEST_RUN_ID=b32bind5 bash tools/tests/k2-binding.sh", "exit": 0, "counts": "19 passed, 0 failed"},
+    {"cmd": "TEST_RUN_ID=b32clean bash tools/tests/db-clean-install.sh", "exit": 0, "counts": "36 passed, 0 failed; verify relations=393 functions=44 fks=220 violations=[]; matrix 868 pass, 0 miss"},
+    {"cmd": "TEST_RUN_ID=b32files php tools/bin/test module Files --suite application", "exit": 0, "counts": "14 passed, 100 assertions, failed 0, skipped 0, deferred 0"},
+    {"cmd": "TEST_RUN_ID=b32files php tools/bin/test module Files --suite integration", "exit": 0, "counts": "14 passed, 100 assertions, failed 0, skipped 0, deferred 0"},
+    {"cmd": "TEST_RUN_ID=b32files php tools/bin/test service files --suite component", "exit": 0, "counts": "7 passed, 44 assertions, failed 0, skipped 0"},
+    {"cmd": "php8.5 tools/bin/test ledger", "exit": 0, "counts": "463 files, moved 37, obsolete 19, pending 384, replaced_by 23, violations 0"},
+    {"cmd": "php8.5 tools/bin/workspace check", "exit": 0, "counts": "OK"},
+    {"cmd": "php8.5 tools/bin/contracts check", "exit": 0, "counts": "operations 215, events 44, ledger_marked 5764, unmarked 0, errors 0, K2 3"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php files", "exit": 0, "counts": "classes=49 ok=39 unavailable=2 binding=0 skipped=8"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php academy", "exit": 0, "counts": "classes=84 ok=40 unavailable=7 binding=0 skipped=37"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php school", "exit": 0, "counts": "classes=263 ok=172 unavailable=4 binding=0 skipped=87"},
+    {"cmd": "php8.5 tools/tests/container-sweep.php government", "exit": 0, "counts": "classes=57 ok=24 unavailable=4 binding=0 skipped=29"},
+    {"cmd": "php8.5 tools/vendor/bin/pint --test on touched PHP", "exit": 0, "counts": "89 files, style clean"}
+  ],
+  "not_run": [
+    "service images",
+    "GitHub Actions",
+    "full Clubs, Contingent and Government suites"
+  ],
+  "blocked": [],
+  "decisions_needed": [],
+  "ledger": {"b3_2": {"K2": 3}, "test_migration_pending_B3_2": 0},
+  "notes": [
+    "files.commit_binding_v1(uuid, integer) returns void and is owned by NOLOGIN files_k2. EXECUTE is only academy_runtime, school_runtime and government_runtime. search_path is pg_catalog. PUBLIC EXECUTE is revoked in the same step.",
+    "The signature carries no attachment list. Actor, object, scope and request hash are transaction-local edufy.k2_* settings compared with the prepared row. The only cross-schema call is this function, which calls the existing K1 guard before taking file locks.",
+    "Club, contingent and ministry approval call the function on the open connection. The same request hash returns the stored carrier_audit result and does not call K2 again. Government approval does not call the files HTTP client inside that transaction.",
+    "A later revoke sets revoked_at, blocks a new download and appends files.binding.revoked. It does not undo a committed domain approval.",
+    "k2-binding and db-clean-install ran on fresh compose projects edufy-k2-b32bind5 and edufy-k2clean. Files suites ran on edufy-test-b32files. edufy-k1b22a was not used. Dev database was not used."
+  ]
+}

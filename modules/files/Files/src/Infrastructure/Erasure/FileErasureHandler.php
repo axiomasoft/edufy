@@ -8,6 +8,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Runtime\Capabilities;
+use Files\Application\Binding\BindingLocks;
 use Files\Application\Ports\Platform\DataLifecycleRegistry;
 use Files\Domain\Models\File;
 use Files\Infrastructure\Lifecycle\FileRetentionLock;
@@ -60,8 +61,9 @@ final readonly class FileErasureHandler implements ErasureHandler
                 }
                 $result = $this->lock->duringPurge(id: $candidate->id, operation: function () use ($candidate, &$counts): void {
                     $file = DB::transaction(callback: function () use ($candidate, &$counts): ?File {
+                        BindingLocks::acquire([$candidate->id]);
                         /** @var File $file */
-                        $file = File::query()->lockForUpdate()->findOrFail($candidate->id);
+                        $file = File::query()->findOrFail($candidate->id);
                         if (in_array($file->retention_hold_reason, ['academic_archive', 'legal_hold'], true)
                             || $file->retention_hold_until !== null && $file->retention_hold_until->isFuture()) {
                             $counts['retained']++;

@@ -1,0 +1,24 @@
+{
+    "phase": "B3.2",
+    "handlers": {},
+    "events": [
+        {
+            "name": "files.binding.revoked",
+            "schema_version": 1,
+            "owner_module": "Files",
+            "class": "Files\\Domain\\Events\\BindingRevoked",
+            "payload_fields": [
+                {"name": "file_version_id", "type": "uuid", "required": true},
+                {"name": "object_id", "type": "uuid", "required": true},
+                {"name": "binding_id", "type": "uuid", "required": true},
+                {"name": "caller_service", "type": "enum", "required": true, "values": ["academy", "school", "government"]}
+            ],
+            "emitters": ["Files"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
+        }
+    ]
+}

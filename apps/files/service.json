@@ -37,7 +37,9 @@
       "files.scans.status",
       "files.uploads.create"
     ],
-    "events": []
+    "events": [
+      "files.binding.revoked"
+    ]
   },
   "consumes": {
     "http": [

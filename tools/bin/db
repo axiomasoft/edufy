@@ -20,6 +20,9 @@ declare(strict_types=1);
  *   integration_owner NOLOGIN; owns schema `integration` (B1.1 catalog/deliveries; B1.2 lease/fence functions; runtime EXECUTE on the narrow functions only)
  *   identity_k1       NOLOGIN; owns only identity.assert_canonical_reference_v1 (B2.2). No membership, no password,
  *                    no connection cap. SELECT (id, merged_into_id) and UPDATE (id) on identity.users so FOR SHARE is legal.
+ *   files_k2          NOLOGIN; owns only files.commit_binding_v1 (B3.2). No membership, no password, no connection cap.
+ *                    Column locks and inserts for the binding only. EXECUTE for academy_runtime, school_runtime and
+ *                    government_runtime. files_runtime and learning_runtime are not on that list.
  * PUBLIC: no CONNECT/TEMPORARY on the database, no USAGE/CREATE on public or any service schema, no EXECUTE on
  * service functions, no USAGE on service types (default privileges of every owner revoke them).
  *
@@ -34,7 +37,8 @@ declare(strict_types=1);
  *                                tables: every schema), V2 nothing in public/foreign schemas, V3 zero cross-schema
  *                                foreign keys, V4 every owner schema installed, V5 every installable data-ownership
  *                                object installed, V6 schema and every relation/function owned by <s>_owner
- *                                (identity.assert_canonical_reference_v1 is owned by identity_k1)
+ *                                (identity.assert_canonical_reference_v1 is owned by identity_k1;
+ *                                files.commit_binding_v1 is owned by files_k2)
  *   db matrix [--out=<file>]     privilege matrix under the real LOGIN roles (allowed own CRUD; denied foreign
  *                                SELECT/JOIN/DML/DDL, PUBLIC/temp spoof, SET ROLE, caps, attributes); exit 1 on any miss
  *   db roles                     planned roles and connection caps (no DB access)
@@ -168,6 +172,7 @@ function plannedRoles(): array
     }
     // NOLOGIN function owner. No connection cap, so the LOGIN cap sum is unchanged. No password env.
     $roles[] = ['role' => 'identity_k1', 'login' => false, 'connection_limit' => null, 'schema' => 'identity', 'kind' => 'k1', 'service' => 'identity'];
+    $roles[] = ['role' => 'files_k2', 'login' => false, 'connection_limit' => null, 'schema' => 'files', 'kind' => 'k2', 'service' => 'files'];
 
     return ['roles' => $roles, 'sum' => $sum, 'budget' => (int) $budgets['total_budgeted_connections'], 'max' => (int) $budgets['postgres_max_connections']];
 }
@@ -179,6 +184,20 @@ function k1Allowlist(): array
     $roles = [];
     foreach (array_merge(K1_REFERENCE_SERVICES, ['identity']) as $service) {
         $schema = $schemas[$service] ?? fail("db: K1 allowlist service {$service} has no schema");
+        $roles[] = role($schema, 'runtime');
+    }
+    sort($roles);
+
+    return $roles;
+}
+
+/** @return list<string> runtime LOGINs allowed to call files.commit_binding_v1 */
+function k2Allowlist(): array
+{
+    $schemas = schemas();
+    $roles = [];
+    foreach (['academy', 'school', 'government'] as $service) {
+        $schema = $schemas[$service] ?? fail("db: K2 allowlist service {$service} has no schema");
         $roles[] = role($schema, 'runtime');
     }
     sort($roles);
@@ -686,6 +705,212 @@ SQL);
     echo "db: identity.assert_canonical_reference_v1 owner identity_k1, lock_timeout {$lockMs}ms, execute ".implode(',', k1Allowlist())."\n";
 }
 
+/**
+ * B3.2 K2. One SECURITY DEFINER function. plpgsql, so it can be created before the files tables exist.
+ * Table grants wait for grantsOn. PUBLIC EXECUTE is revoked in this same transaction.
+ */
+function installBinding(\PDO $db): void
+{
+    $budgets = readJson(root().'/architecture/manifests/resource-budgets.json');
+    $lockMs = (int) ($budgets['deadlines_ms']['runtime_lock'] ?? 0);
+    if ($lockMs < 1) {
+        fail('db: deadlines_ms.runtime_lock is missing');
+    }
+    $db->beginTransaction();
+    $db->exec('GRANT USAGE ON SCHEMA files TO files_k2');
+    $db->exec('GRANT USAGE ON SCHEMA identity TO files_k2');
+    $db->exec('GRANT EXECUTE ON FUNCTION identity.assert_canonical_reference_v1(uuid) TO files_k2');
+    $db->exec(<<<SQL
+CREATE OR REPLACE FUNCTION files.commit_binding_v1(prepared_operation_id uuid, expected_revision integer)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog
+AS \$body\$
+DECLARE
+    v_caller text;
+    v_actor text;
+    v_object_type text;
+    v_object_id text;
+    v_scope_type text;
+    v_scope_id text;
+    v_hash text;
+    previous text;
+    rec record;
+    ids uuid[];
+    locked bigint;
+    clean bigint;
+    stale_files bigint;
+    rebound bigint;
+    event_id uuid;
+    school uuid;
+BEGIN
+    v_caller := CASE session_user::text
+        WHEN 'academy_runtime' THEN 'academy'
+        WHEN 'school_runtime' THEN 'school'
+        WHEN 'government_runtime' THEN 'government'
+        ELSE NULL
+    END;
+    IF v_caller IS NULL THEN
+        RAISE EXCEPTION 'binding denied' USING ERRCODE = '42501';
+    END IF;
+    v_actor := pg_catalog.current_setting('edufy.k2_actor', true);
+    v_object_type := pg_catalog.current_setting('edufy.k2_object_type', true);
+    v_object_id := pg_catalog.current_setting('edufy.k2_object_id', true);
+    v_scope_type := pg_catalog.current_setting('edufy.k2_scope_type', true);
+    v_scope_id := pg_catalog.current_setting('edufy.k2_scope_id', true);
+    v_hash := pg_catalog.current_setting('edufy.k2_request_hash', true);
+    IF v_actor IS NULL OR v_object_type IS NULL OR v_object_id IS NULL OR v_scope_type IS NULL OR v_scope_id IS NULL OR v_hash IS NULL
+        OR v_actor !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        OR v_object_id !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        OR v_hash !~ '^[0-9a-f]{64}$' THEN
+        RAISE EXCEPTION 'binding context missing' USING ERRCODE = '22023';
+    END IF;
+    PERFORM identity.assert_canonical_reference_v1(v_actor::uuid);
+    SELECT id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose,
+        expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash
+        INTO rec FROM files.att_prepared_attachments WHERE operation_id = prepared_operation_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'prepared operation absent' USING ERRCODE = '23503';
+    END IF;
+    SELECT coalesce(pg_catalog.array_agg(f.file_version_id ORDER BY f.file_version_id), ARRAY[]::uuid[])
+        INTO ids
+        FROM files.att_prepared_attachment_files f
+        WHERE f.prepared_id = rec.id;
+    previous := pg_catalog.current_setting('lock_timeout');
+    PERFORM pg_catalog.set_config('lock_timeout', '{$lockMs}ms', true);
+    IF pg_catalog.cardinality(ids) > 0 THEN
+        PERFORM id FROM files.att_files WHERE id = ANY (ids) ORDER BY id FOR UPDATE;
+        PERFORM id FROM files.att_scan_verdicts WHERE file_version_id = ANY (ids) ORDER BY file_version_id, id FOR UPDATE;
+        PERFORM id FROM files.att_bindings WHERE file_version_id = ANY (ids) ORDER BY file_version_id, id FOR UPDATE;
+        PERFORM p.id FROM files.att_prepared_attachments p
+            WHERE p.id IN (SELECT prepared_id FROM files.att_prepared_attachment_files WHERE file_version_id = ANY (ids))
+            ORDER BY p.id FOR UPDATE;
+    ELSE
+        PERFORM id FROM files.att_prepared_attachments WHERE id = rec.id FOR UPDATE;
+    END IF;
+    SELECT id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose,
+        expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash
+        INTO rec FROM files.att_prepared_attachments WHERE id = rec.id FOR UPDATE;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'prepared operation absent' USING ERRCODE = '23503';
+    END IF;
+    IF rec.caller_service IS DISTINCT FROM v_caller THEN
+        RAISE EXCEPTION 'binding denied' USING ERRCODE = '42501';
+    END IF;
+    IF rec.actor_account_id::text IS DISTINCT FROM v_actor THEN
+        RAISE EXCEPTION 'foreign actor' USING ERRCODE = '42501';
+    END IF;
+    IF rec.object_type IS DISTINCT FROM v_object_type OR rec.object_id::text IS DISTINCT FROM v_object_id THEN
+        RAISE EXCEPTION 'foreign object' USING ERRCODE = '42501';
+    END IF;
+    IF rec.scope_type IS DISTINCT FROM v_scope_type OR coalesce(rec.scope_id, '') IS DISTINCT FROM v_scope_id THEN
+        RAISE EXCEPTION 'foreign scope' USING ERRCODE = '42501';
+    END IF;
+    IF rec.consumed_at IS NOT NULL THEN
+        IF rec.consumed_request_hash = v_hash THEN
+            PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+            RETURN;
+        END IF;
+        RAISE EXCEPTION 'reused operation' USING ERRCODE = '22023';
+    END IF;
+    IF rec.expires_at <= pg_catalog.now() THEN
+        RAISE EXCEPTION 'expired prepare' USING ERRCODE = '22023';
+    END IF;
+    IF rec.expected_object_revision IS DISTINCT FROM expected_revision THEN
+        RAISE EXCEPTION 'stale revision' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO locked FROM files.att_files WHERE id = ANY (ids);
+    IF locked IS DISTINCT FROM pg_catalog.cardinality(ids) THEN
+        RAISE EXCEPTION 'partial attachment set' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO stale_files
+        FROM files.att_prepared_attachment_files f
+        JOIN files.att_files a ON a.id = f.file_version_id
+        WHERE f.prepared_id = rec.id
+          AND (a.version_number IS DISTINCT FROM f.expected_version_number
+            OR a.scan_revision IS DISTINCT FROM f.expected_scan_revision);
+    IF stale_files > 0 THEN
+        RAISE EXCEPTION 'stale revision' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO clean
+        FROM files.att_prepared_attachment_files f
+        JOIN files.att_files a ON a.id = f.file_version_id
+        JOIN files.att_scan_verdicts s ON s.file_version_id = a.id AND s.revision = a.scan_revision AND s.verdict = 'clean'
+        WHERE f.prepared_id = rec.id
+          AND a.scan_status = 'clean';
+    IF clean IS DISTINCT FROM pg_catalog.cardinality(ids) THEN
+        RAISE EXCEPTION 'partial attachment set' USING ERRCODE = '22023';
+    END IF;
+    SELECT count(*) INTO rebound
+        FROM files.att_bindings b
+        JOIN files.att_prepared_attachment_files f ON f.file_version_id = b.file_version_id
+        WHERE f.prepared_id = rec.id
+          AND b.revoked_at IS NULL
+          AND b.prepared_id IS DISTINCT FROM rec.id;
+    IF rebound > 0 THEN
+        RAISE EXCEPTION 'rebind refused' USING ERRCODE = '22023';
+    END IF;
+    UPDATE files.att_prepared_attachments
+        SET consumed_at = pg_catalog.now(), consumed_request_hash = v_hash
+        WHERE id = rec.id;
+    INSERT INTO files.att_bindings (
+        id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service,
+        scope_type, scope_id, purpose, object_revision, version_number, scan_revision, bound_at
+    )
+    SELECT pg_catalog.gen_random_uuid(), rec.id, f.file_version_id, rec.object_type, rec.object_id, rec.actor_account_id,
+        rec.caller_service, rec.scope_type, rec.scope_id, rec.purpose, rec.expected_object_revision,
+        f.expected_version_number, f.expected_scan_revision, pg_catalog.now()
+        FROM files.att_prepared_attachment_files f
+        WHERE f.prepared_id = rec.id
+        ORDER BY f.file_version_id;
+    school := NULL;
+    IF rec.scope_type = 'school' AND rec.scope_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+        school := rec.scope_id::uuid;
+    END IF;
+    INSERT INTO files.carrier_audit (
+        actor_id, action, access_kind, object_type, object_id, scope_type, scope_id, school_id, payload, created_at
+    ) VALUES (
+        rec.actor_account_id, 'files.binding.committed', 'write', rec.object_type, rec.object_id::text, rec.scope_type,
+        rec.scope_id, school,
+        pg_catalog.jsonb_build_object(
+            'prepared_operation_id', rec.operation_id, 'request_hash', v_hash,
+            'expected_revision', expected_revision, 'file_count', pg_catalog.cardinality(ids)
+        ),
+        pg_catalog.now()
+    );
+    event_id := pg_catalog.gen_random_uuid();
+    INSERT INTO files.carrier_outbox (
+        id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts,
+        next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision
+    ) VALUES (
+        event_id, 'files.binding.committed', 1, 'files', 'user', rec.actor_account_id,
+        pg_catalog.jsonb_build_object(
+            'prepared_operation_id', rec.operation_id, 'object_id', rec.object_id,
+            'object_type', rec.object_type, 'caller_service', rec.caller_service,
+            'file_count', pg_catalog.cardinality(ids)
+        ),
+        pg_catalog.now(), 'pending', 0, pg_catalog.now(), pg_catalog.now(), pg_catalog.now(), rec.object_id::text, expected_revision
+    );
+    PERFORM pg_catalog.set_config('lock_timeout', previous, true);
+END;
+\$body\$;
+SQL);
+    $db->exec('ALTER FUNCTION files.commit_binding_v1(uuid, integer) OWNER TO files_k2');
+    $db->exec('REVOKE ALL ON FUNCTION files.commit_binding_v1(uuid, integer) FROM PUBLIC');
+    foreach (k2Allowlist() as $runtime) {
+        $db->exec('GRANT USAGE ON SCHEMA files TO '.ident($runtime));
+        $db->exec('GRANT EXECUTE ON FUNCTION files.commit_binding_v1(uuid, integer) TO '.ident($runtime));
+    }
+    $members = $db->prepare('SELECT g.rolname FROM pg_auth_members m JOIN pg_roles g ON g.oid = m.roleid JOIN pg_roles u ON u.oid = m.member WHERE u.rolname = ?');
+    $members->execute(['files_k2']);
+    foreach ($members->fetchAll(\PDO::FETCH_COLUMN) as $granted) {
+        $db->exec('REVOKE '.ident((string) $granted).' FROM files_k2');
+    }
+    $db->commit();
+    echo "db: files.commit_binding_v1 owner files_k2, lock_timeout {$lockMs}ms, execute ".implode(',', k2Allowlist())."\n";
+}
+
 function provision(): void
 {
     $database = env('EDUFY_DB_DATABASE');
@@ -772,6 +997,7 @@ function provision(): void
     }
     installIntegration($db);
     installCanonicalReference($db);
+    installBinding($db);
     printf("db: roles %d (login %d), connection caps %d of budget %d (max_connections %d)\n", count($plan['roles']),
         count(array_filter($plan['roles'], static fn (array $r): bool => $r['login'])), $plan['sum'], $plan['budget'], $plan['max']);
 }
@@ -814,6 +1040,28 @@ function grantsOn(\PDO $db, string $schema): void
             $db->exec('GRANT SELECT (id, merged_into_id) ON TABLE identity.users TO identity_k1');
             $db->exec('GRANT UPDATE (id) ON TABLE identity.users TO identity_k1');
             $db->exec('GRANT USAGE ON SCHEMA identity TO identity_k1');
+        }
+    }
+    if ($schema === 'files') {
+        $bindings = $db->query("SELECT to_regclass('files.att_bindings') IS NOT NULL AS ok")->fetch();
+        $ready = is_array($bindings) && ($bindings['ok'] === true || $bindings['ok'] === 't' || $bindings['ok'] === '1' || $bindings['ok'] === 1);
+        if ($ready) {
+            foreach ([
+                'files.att_files', 'files.att_scan_verdicts', 'files.att_prepared_attachments',
+                'files.att_prepared_attachment_files', 'files.att_bindings', 'files.carrier_audit', 'files.carrier_outbox',
+            ] as $table) {
+                $db->exec('REVOKE ALL ON TABLE '.$table.' FROM files_k2');
+            }
+            $db->exec('REVOKE ALL ON ALL SEQUENCES IN SCHEMA files FROM files_k2');
+            $db->exec('GRANT SELECT (id, version_number, scan_revision, scan_status), UPDATE (id) ON TABLE files.att_files TO files_k2');
+            $db->exec('GRANT SELECT (id, file_version_id, revision, verdict), UPDATE (id) ON TABLE files.att_scan_verdicts TO files_k2');
+            $db->exec('GRANT SELECT (id, operation_id, caller_service, object_type, object_id, actor_account_id, purpose, expected_object_revision, scope_type, scope_id, expires_at, consumed_at, consumed_request_hash), UPDATE (id, consumed_at, consumed_request_hash) ON TABLE files.att_prepared_attachments TO files_k2');
+            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, expected_version_number, expected_scan_revision) ON TABLE files.att_prepared_attachment_files TO files_k2');
+            $db->exec('GRANT SELECT (id, prepared_id, file_version_id, revoked_at), UPDATE (id), INSERT (id, prepared_id, file_version_id, object_type, object_id, actor_account_id, caller_service, scope_type, scope_id, purpose, object_revision, version_number, scan_revision, bound_at) ON TABLE files.att_bindings TO files_k2');
+            $db->exec('GRANT INSERT (actor_id, action, access_kind, object_type, object_id, scope_type, scope_id, school_id, payload, created_at) ON TABLE files.carrier_audit TO files_k2');
+            $db->exec('GRANT USAGE, SELECT ON SEQUENCE files.carrier_audit_id_seq TO files_k2');
+            $db->exec('GRANT INSERT (id, name, schema_version, owner_module, actor_type, actor_id, payload, occurred_at, status, attempts, next_attempt_at, created_at, updated_at, aggregate_id, aggregate_revision) ON TABLE files.carrier_outbox TO files_k2');
+            $db->exec('GRANT USAGE ON SCHEMA files TO files_k2');
         }
     }
     $types = $db->prepare("SELECT t.typname FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
@@ -1014,7 +1262,8 @@ function verify(array $catalog): array
         $service = $serviceOf[$f['schema']] ?? null;
         $owners = $expect('function', $f['name']);
         $k1Function = $f['schema'] === 'identity' && $f['name'] === 'assert_canonical_reference_v1' && ($f['owner'] ?? null) === 'identity_k1';
-        if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner') && ! $k1Function) {
+        $k2Function = $f['schema'] === 'files' && $f['name'] === 'commit_binding_v1' && ($f['owner'] ?? null) === 'files_k2';
+        if ($service !== null && ($f['owner'] ?? null) !== role($f['schema'], 'owner') && ! $k1Function && ! $k2Function) {
             $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
         }
         if ($service === null && in_array($f['schema'], TECHNICAL_SCHEMAS, true)) {
@@ -1183,6 +1432,7 @@ function matrix(): array
     // identity.assert_canonical_reference_v1 only. SELECT/DML on identity.users, EXECUTE of any other identity
     // function, and EXECUTE of this function by a role outside the allowlist stay leaks. CREATE on identity stays a leak.
     $k1List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k1Allowlist()));
+    $k2List = implode(',', array_map(static fn (string $role): string => $db->quote($role), k2Allowlist()));
     foreach ($plan['roles'] as $r) {
         if (! $r['login']) {
             continue;
@@ -1194,7 +1444,11 @@ function matrix(): array
                         has_schema_privilege(:r, n.oid, 'CREATE')
                         OR (has_schema_privilege(:r, n.oid, 'USAGE') AND CAST(:r AS text) <> ALL (ARRAY[{$k1List}]::text[]))
                     ))
-                    OR (n.nspname <> 'integration' AND n.nspname <> 'identity' AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE')))
+                    OR (n.nspname = 'files' AND :own <> 'files' AND (
+                        has_schema_privilege(:r, n.oid, 'CREATE')
+                        OR (has_schema_privilege(:r, n.oid, 'USAGE') AND CAST(:r AS text) <> ALL (ARRAY[{$k2List}]::text[]))
+                    ))
+                    OR (n.nspname <> 'integration' AND n.nspname <> 'identity' AND n.nspname <> 'files' AND (has_schema_privilege(:r, n.oid, 'USAGE') OR has_schema_privilege(:r, n.oid, 'CREATE')))
                 )
             UNION ALL SELECT n.nspname||'.'||c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                 WHERE n.nspname <> :own AND (n.nspname IN ({$in}) OR n.nspname = 'public') AND c.relkind IN ('r','p','v','m','S','f')
@@ -1204,6 +1458,7 @@ function matrix(): array
                 WHERE n.nspname <> :own AND n.nspname IN ({$in}) AND has_function_privilege(:r, p.oid, 'EXECUTE')
                 AND NOT (n.nspname = 'integration' AND p.proname IN ('regconsumer','appendevt','claimdelivery','lockdelivery','ackdelivery','releasedelivery','retrydelivery','quarantine','replaydelivery','reclaimdelivery','retirerecipient'))
                 AND NOT (n.nspname = 'identity' AND p.proname = 'assert_canonical_reference_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k1List}]::text[]))
+                AND NOT (n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND CAST(:r AS text) = ANY (ARRAY[{$k2List}]::text[]))
             UNION ALL SELECT 'database TEMPORARY' WHERE has_database_privilege(:r, :db, 'TEMPORARY')
             UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
         $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
@@ -1254,6 +1509,41 @@ function matrix(): array
             WHERE n.nspname = 'identity' AND c.relkind IN ('r','p') AND c.relname <> 'users'
             AND has_table_privilege('identity_k1', c.oid, 'SELECT,INSERT,UPDATE,DELETE')");
         $record('k1', 'identity_k1 column privileges are SELECT (id, merged_into_id) and UPDATE (id) only', $truth($column['id_select'] ?? false) && $truth($column['merged_select'] ?? false) && $truth($column['id_update'] ?? false) && ! $truth($column['email_select'] ?? true) && ! $truth($column['email_update'] ?? true) && ! $truth($column['insert'] ?? true) && ! $truth($column['delete'] ?? true) && $other === [], json_encode($column).' other='.json_encode(array_column($other, 'relname')));
+    }
+
+    $k2Allow = array_fill_keys(k2Allowlist(), true);
+    $k2Proc = $q("SELECT p.oid, pg_get_userbyid(p.proowner) AS owner, p.proconfig, p.prosecdef, pg_get_function_result(p.oid) AS result FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'files' AND p.proname = 'commit_binding_v1' AND pg_get_function_identity_arguments(p.oid) = 'prepared_operation_id uuid, expected_revision integer'");
+    $record('k2', 'files.commit_binding_v1 exists, returns void and is owned by files_k2', count($k2Proc) === 1 && ($k2Proc[0]['owner'] ?? '') === 'files_k2' && ($k2Proc[0]['result'] ?? '') === 'void', json_encode($k2Proc) ?: '');
+    $k2Config = $k2Proc[0]['proconfig'] ?? '';
+    $k2Definer = $k2Proc[0]['prosecdef'] ?? false;
+    $truth = static fn (mixed $value): bool => $value === true || $value === 't' || $value === '1' || $value === 1;
+    $record('k2', 'function search_path is pg_catalog only and SECURITY DEFINER', (is_string($k2Config) ? (str_contains($k2Config, 'search_path=pg_catalog') && ! str_contains($k2Config, 'pg_temp')) : (is_array($k2Config) && in_array('search_path=pg_catalog', $k2Config, true))) && $truth($k2Definer), json_encode($k2Config) ?: '');
+    $k2Login = $q("SELECT rolcanlogin FROM pg_roles WHERE rolname = 'files_k2'")[0]['rolcanlogin'] ?? true;
+    $record('k2', 'files_k2 is NOLOGIN', ! $truth($k2Login));
+    if (count($k2Proc) === 1) {
+        foreach ($plan['roles'] as $r) {
+            if (! $r['login'] || $r['kind'] !== 'runtime') {
+                continue;
+            }
+            $priv = $q('SELECT has_function_privilege(:r, :fn, \'EXECUTE\') AS exec, has_schema_privilege(:r, \'files\', \'USAGE\') AS usage, has_schema_privilege(:r, \'files\', \'CREATE\') AS create', ['r' => $r['role'], 'fn' => $k2Proc[0]['oid']]);
+            $row = $priv[0] ?? ['exec' => false, 'usage' => false, 'create' => true];
+            $onList = isset($k2Allow[$r['role']]);
+            if ($r['schema'] === 'files') {
+                $record('k2', $r['role'].' does not execute the binding', ! $truth($row['exec']));
+
+                continue;
+            }
+            $dml = $q("SELECT to_regclass('files.att_files') IS NOT NULL AND has_table_privilege(:r, 'files.att_files', 'SELECT,INSERT,UPDATE,DELETE') AS dml", ['r' => $r['role']]);
+            $dmlHeld = $truth($dml[0]['dml'] ?? true);
+            $record('k2', $r['role'].' binding execute='.($onList ? 'yes' : 'no').' usage without CREATE or DML', $truth($row['exec']) === $onList && $truth($row['usage']) === $onList && ! $truth($row['create']) && ! $dmlHeld, json_encode($row).' dml='.($dmlHeld ? 'yes' : 'no'));
+        }
+        $k2Identity = $q("SELECT has_function_privilege('files_k2', 'identity.assert_canonical_reference_v1(uuid)', 'EXECUTE') AS exec,
+            has_table_privilege('files_k2', 'identity.users', 'SELECT,INSERT,UPDATE,DELETE') AS dml,
+            has_schema_privilege('files_k2', 'identity', 'CREATE') AS create");
+        $k2Row = $k2Identity[0] ?? [];
+        $record('k2', 'files_k2 may execute only the canonical guard and cannot read identity.users', $truth($k2Row['exec'] ?? false) && ! $truth($k2Row['dml'] ?? true) && ! $truth($k2Row['create'] ?? true), json_encode($k2Row) ?: '');
+        $source = $q('SELECT prosrc FROM pg_proc WHERE oid = ?', [$k2Proc[0]['oid']])[0]['prosrc'] ?? '';
+        $record('k2', 'binding locks are FOR UPDATE in file, scan, binding, prepared order and not FOR KEY SHARE', is_string($source) && str_contains($source, 'FOR UPDATE') && ! str_contains($source, 'KEY SHARE') && str_contains($source, 'att_files') && strpos($source, 'att_files') < strpos($source, 'att_scan_verdicts') && strpos($source, 'att_scan_verdicts') < strpos($source, 'att_bindings'), '');
     }
 
     // Live statements under the real LOGINs.

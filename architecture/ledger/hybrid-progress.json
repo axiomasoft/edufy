@@ -98253,6 +98253,36 @@
      "via": "B3.1: files.downloads.authorize rechecks owner permission, a current clean verdict and expiry. storage_key is an opaque receipt. The bytes route repeats the same checks."
     }
    ]
+  },
+  "b3_2": {
+   "iteration": "B3.2",
+   "rule": "Overlay only. Historical by_link, a5_1, b2_2 and b3_1 dispositions stay. B3.2 closes the three K2 approval links. The binding function is files.commit_binding_v1.",
+   "counts": {
+    "K2": 3
+   },
+   "links": [
+    {
+     "id": "data-K2-clubs",
+     "disposition": "K2",
+     "path": "modules/academy/Clubs/src/Infrastructure/Files/K2Binding.php",
+     "test": "tools/tests/k2-binding.php",
+     "via": "B3.2: club approval calls files.commit_binding_v1 on the open academy connection. The function is owned by files_k2."
+    },
+    {
+     "id": "data-K2-contingent",
+     "disposition": "K2",
+     "path": "modules/school/Contingent/src/Infrastructure/Files/K2Binding.php",
+     "test": "tools/tests/k2-binding.php",
+     "via": "B3.2: contingent approval calls files.commit_binding_v1 on the open school connection. The function is owned by files_k2."
+    },
+    {
+     "id": "data-K2-government",
+     "disposition": "K2",
+     "path": "modules/government/Government/src/Infrastructure/Files/K2Binding.php",
+     "test": "tools/tests/k2-binding.php",
+     "via": "B3.2: ministry approval calls files.commit_binding_v1 on the open government connection and does not call the files HTTP download client inside that transaction."
+    }
+   ]
   }
  },
  "runtime_stubs": {

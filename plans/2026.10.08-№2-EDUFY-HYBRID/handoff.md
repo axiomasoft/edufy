@@ -5,9 +5,18 @@
 
 ## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B3.1 done.** Дальше B3.2.
+Источник правды — [status.json](status.json). **B3.2 done.** Дальше B4.1.
 Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
 и волну B не останавливает.
+
+## B3.2 — done
+
+- `files.commit_binding_v1(prepared_operation_id uuid, expected_revision integer)` возвращает void. Владелец — `files_k2` (`NOLOGIN`). `search_path` только `pg_catalog`, `PUBLIC EXECUTE` снят в том же шаге. `session_user` может быть только `academy_runtime`, `school_runtime` или `government_runtime`. `files_runtime` и `learning_runtime` получают 42501. `SET ROLE` не проходит. Временная функция с тем же именем не перехватывает вызов.
+- Функция сверяет LOGIN с `caller_service` подготовленной строки и транзакционные `edufy.k2_*` с actor, object и scope этой строки. Срок, ожидаемая ревизия, чистый текущий вердикт и полный набор версий проверяются заново. Частичный набор, чужой actor/object/scope, просрочка, устаревшая ревизия и повторная привязка отвергаются. Потребление, `att_bindings`, `files.carrier_audit` и `files.carrier_outbox` пишутся в транзакции вызывающего.
+- Порядок блокировок после K1 и блокировки доменного объекта: id версий файла по возрастанию, затем scan, binding и prepared, всё `FOR UPDATE`. `FOR KEY SHARE` не мешает смене неключевого вердикта. Поздний revoke запрещает новое скачивание и пишет `files.binding.revoked`. Уже зафиксированное доменное решение не откатывается.
+- Approval клуба, contingent и министерства вызывает функцию на открытом соединении, когда в команде есть `prepared_operation_id`. Повтор с тем же request hash возвращает сохранённый результат и не вызывает K2 второй раз. Чужое использование operation id отвергается. Government больше не вызывает HTTP download Files внутри этой транзакции. 55P03, 40P01 и 40001 повторяют всю команду не больше трёх раз.
+- Проверки: `k2-binding.sh` `b32bind5` 19/0; `db-clean-install` `b32clean` 36/0, matrix 868/0, verify violations=[]; Files application и integration `b32files` по 14/100; component 7/44; ledger 463 files, violations 0; workspace OK; contracts check 215 ops, 44 events, errors 0; container-sweep files/academy/school/government binding 0, known.json пуст.
+- Не запускались образы и GitHub Actions. Полные сьюты Clubs, Contingent и Government не запускались. Dev-БД не менялась. `edufy-k1b22a` не использовался: на нём осталась неразмеченная база.
 
 ## B3.1 — done
 

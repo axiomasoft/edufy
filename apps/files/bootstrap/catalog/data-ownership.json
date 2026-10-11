@@ -213,6 +213,86 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "function:commit_binding_v1",
+      "name": "commit_binding_v1",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.2 K2 binding capability; owned by files_k2",
+      "status": "installed_B3.2"
+    },
+    {
+      "id": "function:att_files_immutable_bytes",
+      "name": "att_files_immutable_bytes",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.1 immutable version bytes trigger function",
+      "status": "installed_B3.1"
+    },
+    {
+      "id": "table:att_uploads",
+      "name": "att_uploads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.1 upload intent",
+      "status": "installed_B3.1"
+    },
+    {
+      "id": "table:att_scan_verdicts",
+      "name": "att_scan_verdicts",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.1 append-only scan verdicts",
+      "status": "installed_B3.1"
+    },
+    {
+      "id": "table:att_prepared_attachments",
+      "name": "att_prepared_attachments",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.1 prepared attachment set; consumed by K2",
+      "status": "installed_B3.1"
+    },
+    {
+      "id": "table:att_prepared_attachment_files",
+      "name": "att_prepared_attachment_files",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.1 prepared file versions",
+      "status": "installed_B3.1"
+    },
+    {
+      "id": "table:att_download_receipts",
+      "name": "att_download_receipts",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.1 download receipts",
+      "status": "installed_B3.1"
+    },
+    {
+      "id": "table:att_bindings",
+      "name": "att_bindings",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "B3.2 committed file bindings",
+      "status": "installed_B3.2"
+    },
+    {
       "id": "function:k1_guard_canonical_reference:files",
       "name": "k1_guard_canonical_reference",
       "kind": "function",

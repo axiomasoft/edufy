@@ -7,6 +7,7 @@ namespace Files\Application\Downloads;
 use Carbon\CarbonImmutable;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\Scans\ScanRecords;
+use Files\Domain\Models\Binding;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
@@ -62,6 +63,7 @@ final readonly class DownloadAuthorization
         if (! $this->scans->isCurrentClean($file->id)) {
             throw new DownloadDenied('unclean');
         }
+        $this->assertBindingCurrent($file->id);
         if ($owner['expected_scan_revision'] !== null && $owner['expected_scan_revision'] !== (int) $file->scan_revision) {
             throw new DownloadDenied('stale');
         }
@@ -93,6 +95,7 @@ final readonly class DownloadAuthorization
         if (! $this->scans->isCurrentClean($file->id)) {
             throw new DownloadDenied('unclean');
         }
+        $this->assertBindingCurrent($file->id);
         if (! $this->permission->allows(
             ownerService: $receipt->owner_service,
             objectType: $receipt->object_type,
@@ -135,5 +138,14 @@ final readonly class DownloadAuthorization
             'expected_object_revision' => $prepared->expected_object_revision,
             'expected_scan_revision' => (int) $line->expected_scan_revision,
         ];
+    }
+
+    private function assertBindingCurrent(string $fileVersionId): void
+    {
+        $any = Binding::query()->where('file_version_id', $fileVersionId)->exists();
+        $active = Binding::query()->where('file_version_id', $fileVersionId)->whereNull('revoked_at')->exists();
+        if ($any && ! $active) {
+            throw new DownloadDenied('revoked');
+        }
     }
 }

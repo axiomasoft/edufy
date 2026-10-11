@@ -12,6 +12,7 @@ use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Events\StaffVerificationResolved;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
+use Contingent\Infrastructure\Files\K2Binding;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -71,7 +72,32 @@ final readonly class VettingProcessHandler implements VettingProcess
 
     public function fire(string $edge, string $verificationId, array $payload, ?string $actorId): string
     {
-        return $this->machines->fire(edge: $edge, subjectType: 'vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+        if ($edge !== 'vetting.approve') {
+            return $this->machines->fire(edge: $edge, subjectType: 'vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+        }
+        $operationId = $payload['prepared_operation_id'] ?? null;
+        if (! is_string($operationId) || $operationId === '') {
+            return $this->machines->fire(edge: $edge, subjectType: 'vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+        }
+        $binding = new K2Binding;
+        $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
+        $stored = $binding->stored('staff_verification', $verificationId, $operationId, $hash);
+        if ($stored !== null) {
+            return $stored;
+        }
+        try {
+            return $binding->retry(fn (): string => $this->machines->fire(
+                edge: $edge,
+                subjectType: 'vetting',
+                subjectId: $verificationId,
+                actorId: $actorId,
+                payload: [...$payload, '_actor_id' => $actorId, '_request_hash' => $hash],
+            ));
+        } catch (LogicException $exception) {
+            $stored = $binding->stored('staff_verification', $verificationId, $operationId, $hash);
+
+            return $stored ?? throw $exception;
+        }
     }
 
     /** @param array<string, mixed> $payload */
@@ -208,8 +234,49 @@ final readonly class VettingProcessHandler implements VettingProcess
         }
         SchoolStaff::query()->whereKey(TypedArray::string($subject, 'school_staff_id'))->update(['is_active' => $active, 'fired_at' => $active ? null : now()->toDateString()]);
         StaffVerification::query()->whereKey(TypedArray::string($subject, 'id'))->update(['reviewed_by' => $actorId, 'review_notes' => $payload['review_notes'] ?? null, 'resolved_at' => now()]);
+        if ($active) {
+            $this->bindPrepared($subject, $payload, $actorId);
+        }
         $staff = SchoolStaff::query()->whereKey(TypedArray::string($subject, 'school_staff_id'))->firstOrFail();
         $this->events->publish(new StaffVerificationResolved(tenant: $this->tenant, registry: $this->registry, payload: ['user_id' => $staff->user_id, 'school_staff_id' => $staff->id, 'verification_id' => TypedArray::string($subject, 'id'), 'status' => $active ? 'approved' : 'rejected'], actor: ['type' => 'user', 'id' => $actorId]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $subject
+     * @param  array<string, mixed>  $payload
+     */
+    private function bindPrepared(array $subject, array $payload, string $actorId): void
+    {
+        $operationId = $payload['prepared_operation_id'] ?? null;
+        if (! is_string($operationId) || $operationId === '') {
+            return;
+        }
+        if (! is_int($payload['expected_revision'] ?? null) || ! is_string($payload['_request_hash'] ?? null)) {
+            throw new LogicException('Approval binding requires a revision and request hash.');
+        }
+        $schoolId = $subject['school_id'] ?? null;
+        (new K2Binding)->commit(
+            actorId: $actorId,
+            objectType: 'staff_verification',
+            objectId: TypedArray::string($subject, 'id'),
+            scopeType: 'school',
+            scopeId: is_string($schoolId) ? $schoolId : null,
+            operationId: $operationId,
+            expectedRevision: $payload['expected_revision'],
+            requestHash: $payload['_request_hash'],
+        );
+    }
+
+    /** @param array<string, mixed> $payload */
+    private function requestHash(array $payload, string $objectId, string $operationId, ?string $actorId): string
+    {
+        $given = $payload['request_hash'] ?? null;
+        if (is_string($given) && preg_match('/^[0-9a-f]{64}$/', $given) === 1) {
+            return $given;
+        }
+        $revision = is_int($payload['expected_revision'] ?? null) ? (string) $payload['expected_revision'] : '';
+
+        return hash('sha256', 'vetting.approve|'.$objectId.'|'.$operationId.'|'.$revision.'|'.($actorId ?? ''));
     }
 
     /** @param array<string, mixed> $payload */

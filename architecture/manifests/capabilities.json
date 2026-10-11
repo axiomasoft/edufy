@@ -3459,7 +3459,7 @@
     "files.attachments.owner-contract": {
       "available": true,
       "owner": "files",
-      "reason": "B3.1 owner authorization API is available. K2 binding is still B3.2."
+      "reason": "B3.1 owner authorization API is available. B3.2 binds approval with files.commit_binding_v1."
     },
     "files.retention.settings": {
       "available": false,

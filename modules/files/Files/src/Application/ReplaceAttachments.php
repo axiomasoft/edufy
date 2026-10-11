@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application;
 
+use Files\Application\Binding\BindingLocks;
 use Files\Contracts\ReplaceAttachments as ReplaceAttachmentsContract;
 use Files\Domain\Models\File;
 use Illuminate\Support\Facades\DB;
@@ -34,9 +35,10 @@ final readonly class ReplaceAttachments implements ReplaceAttachmentsContract
             $oldIds = File::query()->where('attachable_type', $attachableType)->where('attachable_id', $attachableId)->pluck('id')->all();
             $lockIds = array_values(array_unique([...$oldIds, ...$ids]));
             sort($lockIds);
+            BindingLocks::acquire($lockIds);
             $files = $lockIds === []
                 ? collect()
-                : File::query()->whereIn(column: 'id', values: $lockIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+                : File::query()->whereIn(column: 'id', values: $lockIds)->orderBy('id')->get()->keyBy('id');
             foreach ($ids as $id) {
                 $file = $files->get($id) ?? throw new LogicException('Вложение отсутствует или находится в чужом tenant.');
                 $boundId = $file->getAttribute('attachable_id');

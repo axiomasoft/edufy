@@ -3,7 +3,7 @@
   "updated_at": "2026-10-11",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B3.2",
+  "step": "B4.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -18,7 +18,7 @@
     "A5": "ready_for_review",
     "B1": "done",
     "B2": "done",
-    "B3": "planned",
+    "B3": "done",
     "B4": "planned",
     "B5": "planned",
     "C1": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B3.2",
+  "next_iteration": "B4.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -396,6 +396,15 @@
       "result": "grok/results/B3.1.json",
       "review_gate": false,
       "summary": "Files upload, scan, prepare and download are a files API. Bytes stay on the files disk. Scan failure stays pending. Owner permission is visibility.check. Prepare does not bind. K2 waits for B3.2."
+    },
+    "B3.2": {
+      "status": "done",
+      "base": "803ff06c58109f0c6cd58d8a0e0a7fa80af6f2e3",
+      "head": "this commit",
+      "commit_subject": "feat(hybrid): B3.2 files K2 binding",
+      "result": "grok/results/B3.2.json",
+      "review_gate": false,
+      "summary": "files.commit_binding_v1 is owned by files_k2. Academy, school and government approval call it on the open transaction. A later revoke blocks new downloads and emits files.binding.revoked. It does not undo the committed approval."
     }
   },
   "wave_A_review": {

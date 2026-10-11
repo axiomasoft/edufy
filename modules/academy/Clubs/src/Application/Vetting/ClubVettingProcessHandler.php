@@ -14,6 +14,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Files\K2Binding;
 use Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -110,6 +111,9 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     public function fire(string $edge, string $verificationId, array $payload, ?string $actorId): string
     {
         AcademyAdmission::require('academy.vetting.execute');
+        if ($edge === 'club_vetting.approve') {
+            return $this->approveWithBinding($verificationId, $payload, $actorId);
+        }
 
         return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
     }
@@ -226,7 +230,79 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
             $staff->forceFill(['verification_id' => $subject['id']])->save();
         }
         ClubStaffVerification::query()->whereKey($subject['id'])->update(['reviewed_by' => $kind === 'withdrawn' ? null : $actorId, 'review_notes' => $payload['review_notes'] ?? null, 'resolved_at' => now()]);
+        if ($status === 'approved') {
+            $this->bindPrepared($subject, $payload, $staff, $actorId);
+        }
         $this->emit(subject: $subject, status: $status, actorId: $actorId, resolutionKind: $kind);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function approveWithBinding(string $verificationId, array $payload, ?string $actorId): string
+    {
+        $operationId = $payload['prepared_operation_id'] ?? null;
+        if (! is_string($operationId) || $operationId === '') {
+            return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: 'club_vetting.approve', subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
+        }
+        $binding = new K2Binding;
+        $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
+        $stored = $binding->stored('club_staff_verification', $verificationId, $operationId, $hash);
+        if ($stored !== null) {
+            return $stored;
+        }
+        try {
+            return $binding->retry(fn (): string => AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+                edge: 'club_vetting.approve',
+                subjectType: 'club_vetting',
+                subjectId: $verificationId,
+                actorId: $actorId,
+                payload: [...$payload, '_actor_id' => $actorId, '_request_hash' => $hash],
+            ));
+        } catch (LogicException $exception) {
+            $stored = $binding->stored('club_staff_verification', $verificationId, $operationId, $hash);
+
+            return $stored ?? throw $exception;
+        }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $subject
+     * @param  array<array-key, mixed>  $payload
+     */
+    private function bindPrepared(array $subject, array $payload, ClubStaff $staff, ?string $actorId): void
+    {
+        $operationId = $payload['prepared_operation_id'] ?? null;
+        if (! is_string($operationId) || $operationId === '') {
+            return;
+        }
+        if ($actorId === null || ! is_int($payload['expected_revision'] ?? null) || ! is_string($payload['_request_hash'] ?? null)) {
+            throw new LogicException('Approval binding requires an actor, revision and request hash.');
+        }
+        $scopeType = is_string($staff->school_id) && $staff->school_id !== '' ? 'school' : 'club';
+        $scopeId = $scopeType === 'school' ? $staff->school_id : $staff->club_id;
+        (new K2Binding)->commit(
+            actorId: $actorId,
+            objectType: 'club_staff_verification',
+            objectId: $this->requiredString($subject, 'id'),
+            scopeType: $scopeType,
+            scopeId: is_string($scopeId) ? $scopeId : null,
+            operationId: $operationId,
+            expectedRevision: $payload['expected_revision'],
+            requestHash: $payload['_request_hash'],
+        );
+    }
+
+    /** @param array<array-key, mixed> $payload */
+    private function requestHash(array $payload, string $objectId, string $operationId, ?string $actorId): string
+    {
+        $given = $payload['request_hash'] ?? null;
+        if (is_string($given) && preg_match('/^[0-9a-f]{64}$/', $given) === 1) {
+            return $given;
+        }
+        $revision = is_int($payload['expected_revision'] ?? null) ? (string) $payload['expected_revision'] : '';
+
+        return hash('sha256', 'club_vetting.approve|'.$objectId.'|'.$operationId.'|'.$revision.'|'.($actorId ?? ''));
     }
 
     /**

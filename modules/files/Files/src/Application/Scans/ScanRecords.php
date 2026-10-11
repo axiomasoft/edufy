@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Application\Scans;
 
+use Files\Application\Binding\BindingLocks;
 use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Files\Domain\Models\ScanVerdict;
@@ -35,7 +36,8 @@ final readonly class ScanRecords
         }
 
         return DB::transaction(function () use ($fileVersionId, $verdict): int {
-            $file = File::query()->lockForUpdate()->find($fileVersionId);
+            BindingLocks::acquire([$fileVersionId]);
+            $file = File::query()->find($fileVersionId);
             if (! $file instanceof File) {
                 throw new LogicException('File version is missing.');
             }
