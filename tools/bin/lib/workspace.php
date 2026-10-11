@@ -200,3 +200,46 @@ function parseArgs(array $argv): array
 
     return [$positional, $options];
 }
+
+/**
+ * Free space on the filesystem of $path in GiB (the repository and, on the shared box, the Docker root share one
+ * overlay; Docker on vfs stores every image layer as a full copy, ≈6 GiB per service image).
+ */
+function freeDiskGiB(string $path): float
+{
+    $free = @disk_free_space($path);
+    if ($free === false) {
+        throw new \RuntimeException("cannot read free space of {$path}");
+    }
+
+    return $free / 1024 ** 3;
+}
+
+/**
+ * Minimum free space before disk-heavy work (image builds, Composer installs, test runs): EDUFY_MIN_FREE_GB, default 15.
+ */
+function minFreeGiB(): int
+{
+    $env = getenv('EDUFY_MIN_FREE_GB');
+    if ($env === false || $env === '') {
+        return 15;
+    }
+    if (preg_match('/^[0-9]+$/D', $env) !== 1) {
+        fail("EDUFY_MIN_FREE_GB must be a non-negative integer, got '{$env}'", 64);
+    }
+
+    return (int) $env;
+}
+
+/**
+ * Preflight: refuse to start $what when less than minFreeGiB() is free. A run that hits "No space left on device"
+ * halfway leaves partial images, locks and refs behind; failing before it starts leaves nothing.
+ */
+function requireFreeDisk(string $what): void
+{
+    $free = freeDiskGiB(root());
+    $min = minFreeGiB();
+    if ($free < $min) {
+        fail(sprintf('%s: only %.1f GiB free, %d GiB required (EDUFY_MIN_FREE_GB). Run tools/bin/doctor prune, then retry.', $what, $free, $min), 75);
+    }
+}

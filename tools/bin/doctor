@@ -1,0 +1,121 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/doctor disk
+ * tools/bin/doctor prune [--dry-run] [--service-images] [--projects]
+ *
+ * disk: free space of the repository filesystem against EDUFY_MIN_FREE_GB (default 15). Exit 0 enough, 75 not enough.
+ *   On the shared box the repository and the Docker root share one overlay and Docker uses the vfs driver (every image
+ *   layer is a full copy, ≈6 GiB per service image): waves A/B lost runs to "No space left on device" (A2.5, B1.1).
+ * prune: removes only regenerable Docker objects that carry Edufy labels (README §7: no global prune, no foreign objects):
+ *   - stopped containers labelled net.edufy.purpose;
+ *   - dangling images labelled net.edufy.purpose (superseded rebuilds);
+ *   - edufy/base:<12-hex> tags whose image is not the current edufy/base:runtime (tools/bin/image tags every base rebuild);
+ *   - dangling volumes of Compose projects named edufy-*;
+ *   --service-images: also edufy/<service>:* images labelled net.edufy.purpose=service-image (rebuild with tools/bin/image);
+ *   --projects: also running containers of Compose projects edufy-* (left behind by interrupted runs) — only when no
+ *     other run uses them.
+ *   Never touches edufy/base:runtime, edufy/tools:local, pinned upstream images, build cache or non-Edufy objects.
+ *   --dry-run prints what would be removed. Exit 0 ok, 1 a docker command failed, 64 usage.
+ */
+
+namespace EdufyTools;
+
+require __DIR__.'/lib/workspace.php';
+
+[$args, $opts] = parseArgs($argv);
+if (isset($opts['help']) || count($args) !== 1 || ! in_array($args[0], ['disk', 'prune'], true)) {
+    fwrite(STDOUT, "Usage: tools/bin/doctor disk | prune [--dry-run] [--service-images] [--projects]\n");
+    exit(isset($opts['help']) ? 0 : 64);
+}
+
+if ($args[0] === 'disk') {
+    $free = freeDiskGiB(root());
+    $min = minFreeGiB();
+    printf("disk: %.1f GiB free, %d GiB required (EDUFY_MIN_FREE_GB)\n", $free, $min);
+    exit($free < $min ? 75 : 0);
+}
+
+$dry = isset($opts['dry-run']);
+$before = freeDiskGiB(root());
+$failed = false;
+
+/** @return list<string> */
+function lines(array $cmd): array
+{
+    exec(implode(' ', array_map('escapeshellarg', $cmd)).' 2>/dev/null', $out, $code);
+    if ($code !== 0) {
+        fail('doctor: '.implode(' ', $cmd).' failed (is Docker running?)');
+    }
+
+    return array_values(array_filter(array_map('trim', $out), static fn (string $l): bool => $l !== ''));
+}
+
+$remove = static function (string $kind, array $ids) use ($dry, &$failed): void {
+    $ids = array_values(array_unique($ids));
+    if ($ids === []) {
+        return;
+    }
+    foreach ($ids as $id) {
+        echo ($dry ? 'would remove ' : 'remove ')."{$kind} {$id}\n";
+    }
+    if ($dry) {
+        return;
+    }
+    $cmd = match ($kind) {
+        'container' => ['docker', 'rm', '-f'],
+        'image' => ['docker', 'rmi'],
+        'volume' => ['docker', 'volume', 'rm'],
+    };
+    exec(implode(' ', array_map('escapeshellarg', array_merge($cmd, $ids))).' 2>&1', $out, $code);
+    if ($code !== 0) {
+        $failed = true;
+        fwrite(STDERR, implode("\n", $out)."\n");
+    }
+};
+
+$containers = [];
+foreach (['exited', 'created', 'dead'] as $status) {
+    $containers = array_merge($containers, lines(['docker', 'ps', '-aq', '--filter', 'label=net.edufy.purpose', '--filter', "status={$status}"]));
+}
+if (isset($opts['projects'])) {
+    foreach (lines(['docker', 'ps', '-a', '--filter', 'label=com.docker.compose.project', '--format', '{{.ID}} {{.Label "com.docker.compose.project"}}']) as $row) {
+        [$id, $project] = explode(' ', $row, 2) + [1 => ''];
+        if (str_starts_with($project, 'edufy-')) {
+            $containers[] = $id;
+        }
+    }
+}
+$remove('container', $containers);
+
+$images = lines(['docker', 'images', '-q', '--filter', 'dangling=true', '--filter', 'label=net.edufy.purpose']);
+$current = lines(['docker', 'images', '-q', '--no-trunc', 'edufy/base:runtime'])[0] ?? null;
+foreach (lines(['docker', 'images', 'edufy/base', '--no-trunc', '--format', '{{.Tag}} {{.ID}}']) as $row) {
+    [$tag, $id] = explode(' ', $row, 2);
+    if (preg_match('/^[0-9a-f]{12}$/D', $tag) === 1 && $id !== $current) {
+        $images[] = "edufy/base:{$tag}";
+    }
+}
+if (isset($opts['service-images'])) {
+    foreach (lines(['docker', 'images', '--filter', 'label=net.edufy.purpose=service-image', '--format', '{{.Repository}}:{{.Tag}}']) as $ref) {
+        if (preg_match('#^edufy/[a-z][a-z0-9]*:#', $ref) === 1 && ! str_starts_with($ref, 'edufy/base:') && ! str_starts_with($ref, 'edufy/tools:')) {
+            $images[] = $ref;
+        }
+    }
+}
+$remove('image', $images);
+
+$volumes = [];
+foreach (lines(['docker', 'volume', 'ls', '--filter', 'dangling=true', '--filter', 'label=com.docker.compose.project', '--format', '{{.Name}} {{.Label "com.docker.compose.project"}}']) as $row) {
+    [$name, $project] = explode(' ', $row, 2) + [1 => ''];
+    if (str_starts_with($project, 'edufy-')) {
+        $volumes[] = $name;
+    }
+}
+$remove('volume', $volumes);
+
+printf("doctor prune: %.1f GiB free before, %.1f GiB after%s\n", $before, freeDiskGiB(root()), $dry ? ' (dry run)' : '');
+exit($failed ? 1 : 0);

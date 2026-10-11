@@ -18,7 +18,9 @@ declare(strict_types=1);
  *   I2 no edufy/* package of another service, I3 no class of another service's module namespace
  *   in the authoritative classmap, I4 no .env / .private / tests in the image.
  *   Writes JSON; exit 0 when all hold, 1 on violations.
- * Exit: 0 ok, 1 failure, 64 usage.
+ * build refuses to start below EDUFY_MIN_FREE_GB free (default 15; exit 75): on Docker vfs every layer is a full copy,
+ * and a build that runs out of space mid-way leaves partial layers and broken refs behind. Old images: tools/bin/doctor prune.
+ * Exit: 0 ok, 1 failure, 64 usage, 75 not enough free disk.
  */
 
 namespace EdufyTools;
@@ -73,6 +75,7 @@ function labelArgs(array $opts): array
 function build(string $service, string $tag, array $opts): int
 {
     $root = root();
+    requireFreeDisk("image build {$service}");
     $stage = "{$root}/storage/hybrid/image/{$service}";
     $ctx = "{$stage}/context";
     sh(['rm', '-rf', $ctx]);
