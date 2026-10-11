@@ -32,6 +32,16 @@ CI host PHP8.5.11; tools runtime PHP8.5.8 по тому же immutable base pin,
 Полные локальные логи — ignored storage, облачные источники — сохранённые GitHub run/artifact URLs.
 Код, fixtures, scripts, locks и краткие результаты находятся в Git; предыдущий /tmp не нужен.
 
+## Стабилизация перед волной C (2026-10-11)
+
+Волна C (C5.1…C6.2) разрешена владельцем; эта запись — только стабилизация, C5.1 не начата.
+Причины падений A/B и меры — [grok/stability.md](grok/stability.md). Кратко: диск box (Docker vfs)
+заполнялся образами → `tools/bin/doctor disk|prune` и preflight в `image build`; локальные
+`apps/*/vendor` хранили устаревшие зеркала path-пакетов → `tools/bin/gate` переустанавливает их как CI;
+CI-проверки впервые исполнялись после push → `tools/bin/gate` перед каждым push.
+Зеркало private: fetch/push только через `storage/hybrid/mg.sh` (обычный `git fetch mirror` → 403;
+`cannot lock ref` был следствием полного диска).
+
 ## Историческая передача
 
 # Передача — B5.1 fix cycle 1 (2026-10-11)

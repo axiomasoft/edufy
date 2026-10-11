@@ -1,0 +1,27 @@
+# Стабильность исполнения — причины падений A/B и меры (2026-10-11)
+
+Разбор перед волной C: почему итерации A/B регулярно падали или краснели в CI после push,
+и что закреплено в инструментах. Код мер — `tools/bin/gate`, `tools/bin/doctor`,
+preflight в `tools/bin/image build`.
+
+## Причины (по убыванию вреда)
+
+| # | Причина | Доказательства | Мера |
+|---|---|---|---|
+| 1 | **Диск общего box заполняется.** Docker на `vfs`: каждый слой — полная копия, образ сервиса ≈6 GiB; каждая пересборка base тегирует новый `edufy/base:<id>`, старые не удаляются; чужие проекты (AzGuard/Chatom) держали контейнеры/тома | A2.5 (handoff: vfs build cache заполнил диск), B1.1 (роли из образов только 4/14 сервисов — «кончилось место»), 2026-10-11: overlay 126G, 0 свободно, `/var/lib/docker/vfs` 87G, 6 устаревших тегов base; `git fetch` падал `cannot lock ref` (запись ref на полный диск) | `tools/bin/doctor disk` (порог `EDUFY_MIN_FREE_GB`, по умолчанию 15, exit 75), preflight в `image build` и в начале/перед suites в `gate`; `tools/bin/doctor prune` удаляет только объекты с labels Edufy (остановленные контейнеры, dangling, устаревшие `edufy/base:<id>`, тома проектов `edufy-*`; `--service-images`, `--projects` — явно) |
+| 2 | **Локально ≠ CI: устаревшие зеркала path-пакетов** в `apps/<s>/vendor`. Reference path-пакета в lock — хэш `composer.json`, а не исходников, поэтому `composer install` не обновляет копию изменённого модуля/chassis | gate run 1 на неизменённом `32f3ac01`: isolation 12/15 FAIL локально (`Edufy\Kernel\Tenancy\TenantKey` unknown), при зелёном mirror CI; после удаления зеркал — PASS. handoff A3.1: «editing modules/ requires re-sync» | `gate` удаляет `vendor/edufy`, `vendor/axiomasoft` перед install — как свежий checkout CI |
+| 3 | **CI-проверки впервые исполнялись после push**, а локально — только scoped. Actions на axiomasoft не стартовали с 2026-10-03 (billing), долг накопился к B5.1 | mirror runs 38137432845 (15/23 fail), 72d82c68 (18/20), 38142682020 (19/19): lock independence, isolation shadow deps (CDA), deptrac +11, negatives с устаревшей диагностикой, нет fetch Chatom, fixture-owner apps | `tools/bin/gate` перед каждым push: те же команды и тот же PHP 8.5 image, что jobs workspace/locks/contracts/ledger/quality/negatives/isolation (+`--suites`) по impact |
+| 4 | **Дрейф lock-файлов**: неограниченный `composer update` подтягивал новые upstream релизы; pin `edufy/wire` дал churn 15 locks | B5.1-ci-fixes: paratest 7.26.0→7.26.1 в lock-independence; A5.1-10 | lock-independence обновляет только `edufy/*`, `axiomasoft/*` (B5.1); gate: `composer validate --strict` по impacted apps + independence при изменении composer.* |
+| 5 | **Проверки, молча не проверявшие ничего / устаревшие negatives** | A5.2: static-arch с A2.2 смотрел в несуществующий `Modules/`; A2.4: workspace-negatives все errored; B5.1: N9/N10/B7 ждали старый diagnostic | gate гоняет ci-negatives + workspace-negatives при изменении `tools/`, `.github/`, `docker/` |
+| 6 | **Окружение и прерывания**: readiness Postgres по сокету раньше TCP, `*.invalid` резолвится в proxy (зависание), прерванные прогоны (approval card, правка скрипта во время прогона, лимиты сессии), SSH clone | B5.1-ci-contours (exit 255 bfixgovsplit), A4.1 (198.18.0.1), B5.1-ci-fixes environment_failures | gate: свой Compose project `edufy-gate-<run>`, `down -v` по trap даже при прерывании; остатки прерванных прогонов — `doctor prune --projects` |
+| 7 | **Pint** на изменённых файлах краснел после push | 333e7efe (массовый reformat), pint-коммиты A/B | gate: `pint --test` по изменённым PHP и `tools/bin/*` |
+
+## Порядок работы (с C5.1)
+
+1. Перед итерацией: `php tools/bin/doctor disk`; при нехватке — `php tools/bin/doctor prune` (и `--service-images` после image-циклов).
+2. Перед каждым push: `tools/bin/gate` (база — merge-base с upstream); для изменений поведения сервиса — `tools/bin/gate --suites`. Красный шаг исправляется по причине, не обходится.
+3. Push: `bash storage/hybrid/mg.sh push mirror HEAD:feat/edufy-hybrid-2026-10-08`; fetch тоже через `mg.sh` (зеркало private, анонимный fetch даёт 403). Сверить удалённый SHA, дождаться зелёного ci-gate.
+4. После image-циклов: `php tools/bin/doctor prune --service-images`.
+
+Gate не заменяет CI: ci-gate остаётся единственным required check; gate лишь не даёт пушить то, что CI гарантированно покрасит.
+Не автоматизировано: build cache (README §7 запрещает global prune; на 2026-10-11 он 0.3 GiB).

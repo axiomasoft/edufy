@@ -111,7 +111,9 @@ SQL-исключение, перенос модуля между сервиса�
    counts/digests/exit codes/краткие excerpts), `../status.json`, `../handoff.md`.
    До review статус итерации `ready_for_review`, после — `done`.
 7. **Commit/push.** Один commit на итерацию (механические переносы — отдельный
-   commit внутри итерации допустим), обычный fast-forward push, сверка
+   commit внутри итерации допустим). Перед push — `tools/bin/gate` (exit 0;
+   `--suites` при изменении поведения сервиса) и `php tools/bin/doctor disk`,
+   см. [stability.md](stability.md). Обычный fast-forward push, сверка
    удалённого SHA. Не force-push, не merge в main, не deploy.
 
 Generated stages, vendor, Docker/OCI, scan output — только в ignored

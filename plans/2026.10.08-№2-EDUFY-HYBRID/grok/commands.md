@@ -38,6 +38,8 @@ tooling-контейнер: `docker compose -f docker/compose.tools.yaml run --r
 | `bash tools/tests/service-suites.sh <service>` (в compose `test`) | A5.2 | boot + component + модули × 3 suite; skeleton/no-tests отдельно |
 | `bash tools/tests/ci-negatives.sh` | A5.2 | намеренные поломки B1–B9 краснят gates |
 | `php tools/bin/install` | A2.5/D4.1 | идемпотентная установка: migrate + reference data + bootstrap владельцев |
+| `tools/bin/gate [<base>] [--suites] [--keep-going]` | stability 2026-10-11 | pre-push gate по impact: disk, workspace, locks, contracts, ledger, pint, deptrac/static-arch, negatives, isolation (re-mirrored vendor), опц. suites; [stability.md](stability.md) |
+| `php tools/bin/doctor disk\|prune [--dry-run] [--service-images] [--projects]` | stability 2026-10-11 | порог свободного места (`EDUFY_MIN_FREE_GB`, exit 75); удаление только Edufy-labelled Docker объектов |
 | `docker compose -f tests/System/compose.yaml ...` | B/C/D | сквозные/fault/load проверки |
 
 ## Пример цикла работы над одним модулем (после A4.1)
