@@ -16,10 +16,12 @@
       ],
       "properties": {
         "school_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "date": {
-          "type": "string"
+          "type": "string",
+          "format": "date"
         }
       },
       "additionalProperties": false

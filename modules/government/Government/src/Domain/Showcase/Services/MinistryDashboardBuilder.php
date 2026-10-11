@@ -42,7 +42,8 @@ final readonly class MinistryDashboardBuilder
 
             $facts = GovernmentAdmission::resolve($this->schoolFacts, GovernmentSchoolFacts::class)->dailyFacts(schoolId: $schoolId, day: $day);
             $byClass = $facts['students_active_by_class'];
-            $studentsActive = array_sum($byClass);
+            // C1.2: the school sends its (already suppressed) total; summing suppressed segments would undercount.
+            $studentsActive = array_key_exists('students_active_count', $facts) ? $facts['students_active_count'] : array_sum($byClass);
             $classesCount = $facts['classes_count'];
             $staffActive = $facts['staff_active_count'];
 

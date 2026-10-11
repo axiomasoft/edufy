@@ -786,7 +786,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts",
           "method": "academicYearOn",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\SchoolGovernmentSchoolFacts"
+          "adapter": "Government\\Infrastructure\\Clients\\School\\HttpGovernmentSchoolFacts"
         }
       ],
       "examples": {
@@ -804,7 +804,7 @@
           "reason": null,
           "payload": {
             "school_id": "01920000-0000-7000-8000-000000000001",
-            "date": "example"
+            "date": "2026-10-09"
           }
         },
         "response": {
@@ -812,7 +812,31 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "facts": {
+                "id": "01920000-0000-7000-8000-000000000001",
+                "name": "2026/2027",
+                "starts_on": "2026-09-01"
+              },
+              "meta": {
+                "school_id": "01920000-0000-7000-8000-000000000001",
+                "period": {
+                  "from": "2026-09-01",
+                  "to": "2026-10-09"
+                },
+                "form": "academic_year",
+                "source_version": "school.government_school_facts/1",
+                "as_of": "2026-10-10T06:00:00.000+00:00",
+                "computed_at": "2026-10-10T06:00:00.000+00:00",
+                "completeness": "complete",
+                "revision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "generation": 1791612000000,
+                "suppression": {
+                  "min_cell": null,
+                  "cells": []
+                }
+              }
+            }
           }
         }
       }
@@ -839,7 +863,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts",
           "method": "contingentCounts",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\SchoolGovernmentSchoolFacts"
+          "adapter": "Government\\Infrastructure\\Clients\\School\\HttpGovernmentSchoolFacts"
         }
       ],
       "examples": {
@@ -857,8 +881,8 @@
           "reason": null,
           "payload": {
             "school_id": "01920000-0000-7000-8000-000000000001",
-            "snapshot_date": "example",
-            "year_start": "example"
+            "snapshot_date": "2026-10-09",
+            "year_start": "2026-09-01"
           }
         },
         "response": {
@@ -866,7 +890,36 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "facts": {
+                "students_total": 24,
+                "students_by_grade": {
+                  "5": 24
+                },
+                "admissions_count": 2,
+                "withdrawals_count": 0,
+                "graduates_count": 0,
+                "staff_total": 3
+              },
+              "meta": {
+                "school_id": "01920000-0000-7000-8000-000000000001",
+                "period": {
+                  "from": "2026-09-01",
+                  "to": "2026-10-09"
+                },
+                "form": "contingent_counts",
+                "source_version": "school.government_school_facts/1",
+                "as_of": "2026-10-10T06:00:00.000+00:00",
+                "computed_at": "2026-10-10T06:00:00.000+00:00",
+                "completeness": "complete",
+                "revision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "generation": 1791612000000,
+                "suppression": {
+                  "min_cell": null,
+                  "cells": []
+                }
+              }
+            }
           }
         }
       }
@@ -893,7 +946,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts",
           "method": "dailyFacts",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\SchoolGovernmentSchoolFacts"
+          "adapter": "Government\\Infrastructure\\Clients\\School\\HttpGovernmentSchoolFacts"
         }
       ],
       "examples": {
@@ -911,7 +964,8 @@
           "reason": null,
           "payload": {
             "school_id": "01920000-0000-7000-8000-000000000001",
-            "day": "example"
+            "day": "2026-10-09",
+            "min_cell": 5
           }
         },
         "response": {
@@ -919,7 +973,36 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "facts": {
+                "attendance_rate": "0.9500",
+                "avg_mark": "4.20",
+                "students_active_count": 24,
+                "students_active_by_class": {
+                  "01920000-0000-7000-8000-0000000000c1": 24
+                },
+                "classes_count": 1,
+                "staff_active_count": 3
+              },
+              "meta": {
+                "school_id": "01920000-0000-7000-8000-000000000001",
+                "period": {
+                  "from": "2026-09-01",
+                  "to": "2026-10-09"
+                },
+                "form": "daily_dashboard",
+                "source_version": "school.government_school_facts/1",
+                "as_of": "2026-10-10T06:00:00.000+00:00",
+                "computed_at": "2026-10-10T06:00:00.000+00:00",
+                "completeness": "complete",
+                "revision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "generation": 1791612000000,
+                "suppression": {
+                  "min_cell": 5,
+                  "cells": []
+                }
+              }
+            }
           }
         }
       }
@@ -928,7 +1011,7 @@
       "id": "school.government_school_facts.report_counts",
       "method": "POST",
       "path": "/internal/v1/government-school-facts/report-counts",
-      "kind": "command",
+      "kind": "query",
       "idempotent": true,
       "idempotency_retention_days": 7,
       "timeout_class": "default",
@@ -946,7 +1029,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\School\\GovernmentSchoolFacts",
           "method": "reportCounts",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\SchoolGovernmentSchoolFacts"
+          "adapter": "Government\\Infrastructure\\Clients\\School\\HttpGovernmentSchoolFacts"
         }
       ],
       "examples": {
@@ -965,8 +1048,8 @@
           "payload": {
             "school_id": "01920000-0000-7000-8000-000000000001",
             "academic_year_id": "01920000-0000-7000-8000-000000000001",
-            "snapshot_date": "example",
-            "year_start": "example"
+            "snapshot_date": "2026-10-09",
+            "year_start": "2026-09-01"
           },
           "expected_revision": null
         },
@@ -975,7 +1058,38 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "facts": {
+                "certificates_issued_count": 0,
+                "certificates_with_honors_count": 0,
+                "staff_by_category": {
+                  "qualification_category": {
+                    "first": 3
+                  },
+                  "education_level": {
+                    "higher": 3
+                  }
+                }
+              },
+              "meta": {
+                "school_id": "01920000-0000-7000-8000-000000000001",
+                "period": {
+                  "from": "2026-09-01",
+                  "to": "2026-10-09"
+                },
+                "form": "report_counts",
+                "source_version": "school.government_school_facts/1",
+                "as_of": "2026-10-10T06:00:00.000+00:00",
+                "computed_at": "2026-10-10T06:00:00.000+00:00",
+                "completeness": "complete",
+                "revision": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "generation": 1791612000000,
+                "suppression": {
+                  "min_cell": null,
+                  "cells": []
+                }
+              }
+            }
           }
         }
       }
@@ -2846,6 +2960,26 @@
       "operation": "school.parent_visibility.marks",
       "iteration": "C1.2",
       "reason": "C1.2 binds the Journal handler (draft, unbound before). Ids and parent are uuid; the answer is a list of {id, visible} instead of an untyped array. School scope only. Kind command → query: it is a read without effects."
+    },
+    {
+      "operation": "school.government_school_facts.academic_year_on",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about."
+    },
+    {
+      "operation": "school.government_school_facts.contingent_counts",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about."
+    },
+    {
+      "operation": "school.government_school_facts.daily_facts",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression (min_cell from the caller). School scope of the school the facts are about."
+    },
+    {
+      "operation": "school.government_school_facts.report_counts",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about. Kind command → query: it is a read without effects."
     }
   ]
 }

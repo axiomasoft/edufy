@@ -21,6 +21,10 @@ foreach ([
     '/internal/v1/school-audience/class-archive-facts',
     '/internal/v1/parent-visibility/marks',
     '/internal/v1/parent-visibility/behavior',
+    '/internal/v1/government-school-facts/daily-facts',
+    '/internal/v1/government-school-facts/academic-year-on',
+    '/internal/v1/government-school-facts/contingent-counts',
+    '/internal/v1/government-school-facts/report-counts',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Government\Application\Ports\School;
 
-/** A2.5 consumer port (school capability, pending:C1.2): local copy of school-owned Analytics/Contracts/GovernmentSchoolFacts: daily dashboard facts and annual contingent counts (Government no longer queries school tables) */
+/**
+ * A2.5 consumer port of school.government_school_facts.* (served by school since C1.2): daily dashboard facts and annual
+ * contingent counts (Government no longer queries school tables). Daily facts arrive suppressed by the school:
+ * students_active_count and students_active_by_class cells may be null, rates are null over a suppressed/empty cohort.
+ */
 interface GovernmentSchoolFacts
 {
     public function dailyFacts(string $schoolId, string $day): array;

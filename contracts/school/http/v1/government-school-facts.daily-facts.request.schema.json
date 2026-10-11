@@ -12,14 +12,22 @@
       "type": "object",
       "required": [
         "school_id",
-        "day"
+        "day",
+        "min_cell"
       ],
       "properties": {
         "school_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "day": {
-          "type": "string"
+          "type": "string",
+          "format": "date"
+        },
+        "min_cell": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
         }
       },
       "additionalProperties": false

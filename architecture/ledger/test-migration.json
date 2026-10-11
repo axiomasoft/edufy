@@ -15481,6 +15481,51 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/Analytics/tests/Unit/Government/CellSuppressionTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C1.2: school-side small-cell suppression (boundary, secondary, empty cohort)",
+        "result": {
+          "unit": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentSchoolFactsWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C1.2 provider: school.government_school_facts.* suppression before the wire, provenance meta, partial/missing period, school scope",
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Unit/Clients/School/HttpGovernmentSchoolFactsTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "C1.2 consumer: school.government_school_facts.* against the contract double; meta mismatch and no answer fail closed",
+        "result": {
+          "unit": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

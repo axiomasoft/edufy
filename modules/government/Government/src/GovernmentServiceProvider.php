@@ -54,6 +54,7 @@ use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Government\Infrastructure\Authorization\LocalMinistryAuthorization;
 use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
+use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
@@ -64,7 +65,6 @@ use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Government\Infrastructure\Unavailable\PlatformRetentionDays;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
-use Government\Infrastructure\Unavailable\SchoolGovernmentSchoolFacts;
 use Government\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Government\Infrastructure\Unavailable\SchoolSchoolAttestationCountsReader;
 use Government\Infrastructure\Unavailable\SchoolSchoolMinistryDenormWriter;
@@ -212,7 +212,9 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(MinistryAuthorization::class, LocalMinistryAuthorization::class);
-        $this->app->bind(GovernmentSchoolFacts::class, SchoolGovernmentSchoolFacts::class);
+        $this->app->bind(GovernmentSchoolFacts::class, fn (): GovernmentSchoolFacts => new HttpGovernmentSchoolFacts($this->schoolClient(),
+            fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]),
+            fn (): int => $this->app->make(AggregateSuppressor::class)->effectiveThreshold()));
     }
 
     private function filesClient(): WireClient
@@ -235,6 +237,23 @@ final class GovernmentServiceProvider extends ServiceProvider
     private function filesContext(): \Closure
     {
         return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'government', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    /** C1.2: wire client of the school owner (GOVERNMENT_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function schoolClient(): WireClient
+    {
+        $secret = getenv('GOVERNMENT_SCHOOL_CREDENTIAL');
+        $url = getenv('GOVERNMENT_SCHOOL_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('government.school', 'school', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('government', 'school', $url, $secret, $testing));
     }
 
     private function contractsDir(): string

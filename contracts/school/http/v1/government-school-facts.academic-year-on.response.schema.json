@@ -15,10 +15,146 @@
       ],
       "properties": {
         "result": {
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "object",
+          "required": [
+            "facts",
+            "meta"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "facts": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "starts_on"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "starts_on": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                }
+              ]
+            },
+            "meta": {
+              "type": "object",
+              "required": [
+                "school_id",
+                "period",
+                "form",
+                "source_version",
+                "as_of",
+                "computed_at",
+                "completeness",
+                "revision",
+                "generation",
+                "suppression"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "school_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "period": {
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "to": {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  }
+                },
+                "form": {
+                  "type": "string",
+                  "enum": [
+                    "daily_dashboard",
+                    "academic_year",
+                    "contingent_counts",
+                    "report_counts"
+                  ]
+                },
+                "source_version": {
+                  "type": "string",
+                  "const": "school.government_school_facts/1"
+                },
+                "as_of": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "computed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "completeness": {
+                  "type": "string",
+                  "enum": [
+                    "complete",
+                    "partial",
+                    "missing"
+                  ]
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "generation": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suppression": {
+                  "type": "object",
+                  "required": [
+                    "min_cell",
+                    "cells"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "min_cell": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    },
+                    "cells": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       },
       "additionalProperties": false

@@ -18,16 +18,20 @@
       ],
       "properties": {
         "school_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "academic_year_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "snapshot_date": {
-          "type": "string"
+          "type": "string",
+          "format": "date"
         },
         "year_start": {
-          "type": "string"
+          "type": "string",
+          "format": "date"
         }
       },
       "additionalProperties": false

@@ -25,6 +25,7 @@ use Analytics\Application\Sources\JournalSource;
 use Analytics\Application\Sources\ModerationSource;
 use Analytics\Application\Sources\ShowcaseSource;
 use Analytics\Contracts\GovernmentSchoolFacts;
+use Analytics\Contracts\GovernmentSchoolFactsFeed;
 use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
@@ -32,6 +33,7 @@ use Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader;
 use Analytics\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Analytics\Infrastructure\Clients\Moderation\HttpSchoolModerationAnalyticsReader;
 use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
+use Analytics\Infrastructure\Government\GovernmentSchoolFactsFeedReader;
 use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
 use Analytics\Infrastructure\Lifecycle\SchoolDataLifecycleRegistry;
@@ -44,6 +46,7 @@ use Analytics\Infrastructure\Unavailable\PlatformSettingsPort;
 use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
 use Analytics\Presentation\Console\BackfillCommand;
+use Analytics\Presentation\Internal\GovernmentSchoolFactsWireHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -51,7 +54,11 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
 use Illuminate\Support\ServiceProvider;
+use SchoolOrg\SchoolOrgServiceProvider;
 
 final class AnalyticsServiceProvider extends ServiceProvider
 {
@@ -60,6 +67,15 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->app->scoped(ParentDigestProjector::class, ParentDigestProjector::class);
         $this->app->bind(GovernmentSchoolFacts::class, GovernmentSchoolFactsReader::class);
+        $this->app->bind(GovernmentSchoolFactsFeed::class, GovernmentSchoolFactsFeedReader::class);
+        // C1.2: school.government_school_facts.* served by Analytics on the school wire boundary (registry owned by SchoolOrg).
+        $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
+            $facts = fn (): GovernmentSchoolFactsWireHandlers => $this->app->make(GovernmentSchoolFactsWireHandlers::class);
+            $handlers->bind('school.government_school_facts.daily_facts', fn (OperationRequest $r): HandlerResult => $facts()->dailyFacts($r));
+            $handlers->bind('school.government_school_facts.academic_year_on', fn (OperationRequest $r): HandlerResult => $facts()->academicYearOn($r));
+            $handlers->bind('school.government_school_facts.contingent_counts', fn (OperationRequest $r): HandlerResult => $facts()->contingentCounts($r));
+            $handlers->bind('school.government_school_facts.report_counts', fn (OperationRequest $r): HandlerResult => $facts()->reportCounts($r));
+        });
         $this->app->scoped(DigestSubscriber::class, DigestSubscriber::class);
         $this->app->scoped(SchoolAnalyticsJob::class, SchoolAnalyticsJob::class);
         $this->app->scoped(JournalSource::class, JournalSource::class);
