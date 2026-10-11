@@ -473,11 +473,14 @@
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
-    "last_run": 38137432845,
+    "last_run": 38141815928,
     "conclusion": "failure",
     "ci_gate": "failure",
     "followup": "grok/results/B5.1-ci-followup.json",
-    "repeat_run": "pending after follow-up commit",
-    "acceptance": "not granted"
+    "repeat_run": "pending after Government contour commit",
+    "acceptance": "not granted",
+    "jobs_passed": 18,
+    "jobs_failed": 20,
+    "contour_followup": "grok/results/B5.1-ci-contours.json"
   }
 }

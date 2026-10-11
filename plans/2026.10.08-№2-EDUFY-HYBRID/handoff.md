@@ -1,5 +1,7 @@
 # Передача — B5.1 fix cycle 1 (2026-10-11)
 
+Government CI contours: все тесты выполняются, строгий owner-only и K1 owner-boundary используют разные TEST_RUN_ID/БД. Полный wrapper 8/8 PASS. Последний полный mirror CI на 72d82c68: 18 success/20 failure; accepted не выставлен. Пакет [grok/results/B5.1-ci-contours.json](grok/results/B5.1-ci-contours.json).
+
 CI follow-up: [results/B5.1-ci-followup.json](grok/results/B5.1-ci-followup.json). Mirror CI обнаружил реальные ошибки; добавлены скачивание pinned Chatom и установка отдельных fixture-owner apps. Повторный run ожидается, статус needs_changes сохранён.
 
 B5.1 **ready_for_review**, review **needs_changes** до независимой перепроверки.

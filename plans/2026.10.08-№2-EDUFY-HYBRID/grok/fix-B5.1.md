@@ -56,3 +56,18 @@ Chatom до установки зависимостей. Service jobs устан
 и owner-boundary тестов Notifications/School. PHP/lock/pin не обновлялись.
 Команды и оставшиеся CI ошибки — [results/B5.1-ci-followup.json](results/B5.1-ci-followup.json).
 Повторный CI проверяет эти изменения; accepted/done не выставлены.
+
+## Разделение Government contours
+
+На зеркале [run 38141815928](https://github.com/edufier/edufy/actions/runs/38141815928)
+(`72d82c68`) скачивание pinned Chatom, DB clean install и suite jobs
+Notifications/Platform/Community прошли. Итог: 18 jobs success, 20 failure, CI gate failure.
+Government выявил совместный запуск строгого owner-only inventory и owner-boundary
+fixture в одной БД. Manifest теперь объявляет isolated_tests, wrapper запускает
+все тесты в двух отдельных marked run databases, module-independence выбирает
+строгий контур явно. Тесты остались на месте, guard и assertions не ослаблялись.
+Локально полный Government wrapper: 8/8 контуров, exit0; отдельные результаты
+3/30 owner-only, 5/29 owner-boundary, component7/52, PHP8.5.8, skipped0.
+Счётчики и команды — [results/B5.1-ci-contours.json](results/B5.1-ci-contours.json).
+Завершённые проверки и достаточный для облачного продолжения пакет находятся
+в git; локальные /tmp логи не являются зависимостью исполнения.

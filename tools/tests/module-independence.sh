@@ -29,11 +29,11 @@ marker=$(mktemp); sleep 1
 # P1 + P2: three runs at once.
 run j1 journal-1 module Journal --suite integration --out="$out/journal-1.json" &
 run j2 journal-2 module Journal --suite integration --out="$out/journal-2.json" &
-run g1 government module Government --suite integration --out="$out/government.json" &
+run g1 government module Government --suite integration --filter=GovernmentRunsAloneTest --out="$out/government.json" &
 wait
 # P4: application suites at once.
 run ja journal-app module Journal --suite application --out="$out/journal-app.json" &
-run ga government-app module Government --suite application --out="$out/government-app.json" &
+run ga government-app module Government --suite application --filter=GovernmentRunsAloneTest --out="$out/government-app.json" &
 wait
 for r in journal-1 journal-2 government journal-app government-app; do check "run $r green" 0 "$(cat "$out/$r.exit")"; done
 

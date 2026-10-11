@@ -45,7 +45,16 @@ run "service $svc component" service "$svc" --suite component
 sweep
 for m in "${modules[@]}"; do
   extra=(); for s in "${skeletons[@]}"; do [ "$s" = "$m" ] && extra=(--allow-empty); done
-  for suite in unit application integration; do run "module $m $suite" module "$m" --suite "$suite" "${extra[@]}"; done
+  # A strict owner-only database check must use a different run from real companion-owner fixtures.
+  isolated=$(php -r '$p=$argv[1]; $j=is_file($p)?json_decode(file_get_contents($p),true,512,JSON_THROW_ON_ERROR):[]; echo implode("|",array_map(static fn($c)=>preg_quote($c,"~"),$j["isolated_tests"]??[]));' "modules/$svc/$m/tests/owner-boundaries.json")
+  for suite in unit application integration; do
+    if [ "$suite" != unit ] && [ -n "$isolated" ]; then
+      run "module $m $suite owner-only" module "$m" --suite "$suite" "${extra[@]}" --filter="$isolated"
+      run "module $m $suite owner-boundary" module "$m" --suite "$suite" "${extra[@]}" --filter="^(?!.*($isolated))"
+    else
+      run "module $m $suite" module "$m" --suite "$suite" "${extra[@]}"
+    fi
+  done
 done
 printf '{"service":"%s","suites":%d,"passed":%d,"no_tests":%d,"skeleton":%d,"failed":%d,"rows":[%s]}\n' "$svc" "$n" "$passed" "$notests" "$skeleton" "$failed" "$(IFS=,; echo "${rows[*]}")" > "$out/service-suites-$svc.json"
 echo "service-suites $svc: $n suites, passed $passed, no-tests $notests, skeleton $skeleton (neither counted as passed), failed $failed"

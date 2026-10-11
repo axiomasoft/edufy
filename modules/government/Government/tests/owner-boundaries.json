@@ -1,4 +1,5 @@
 {
+  "isolated_tests": ["GovernmentRunsAloneTest"],
   "tests": [{"class": "MinistryAzGuardGrantTest", "owners": ["identity", "government"]}],
   "canonical_accounts": ["01920000-0000-7000-8000-0000000000c1", "01920000-0000-7000-8000-0000000000c2"]
 }
