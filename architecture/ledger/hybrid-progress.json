@@ -76521,9 +76521,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -76602,9 +76599,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -77093,13 +77087,9 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-e775a437d4d471a52818",
@@ -77141,13 +77131,9 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-fee0a7c129c1ed140eb5",
@@ -77285,26 +77271,18 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-8f0fbfbfe10c97c3a2c2",
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-e44dd2cf26d526972441",
@@ -77360,26 +77338,18 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-7a6381ff6b7f4c2903c4",
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-09c1c712bd5b71d4e884",
@@ -77831,13 +77801,9 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-3fdba3a9ed38540ba256",
@@ -77853,13 +77819,9 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-385600708b9e4070da3d",
@@ -77884,13 +77846,9 @@
      "consumer_service": "notifications",
      "owner_service": "school",
      "previous": "pending:C1.1",
-     "kind": "api",
-     "iteration": "C1.1",
-     "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson"
-     ]
+     "kind": "removed",
+     "iteration": null,
+     "evidence": "C1.2: unused NotificationAudienceReader (no caller in notifications) deleted with its contract ops; producers submit notification intents"
     },
     {
      "id": "code-d7de8ed30b67d104e647",
@@ -77945,9 +77903,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -77960,9 +77915,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -77975,9 +77927,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -77990,9 +77939,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -78062,9 +78008,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -78077,9 +78020,6 @@
      "kind": "api",
      "iteration": "C1.1",
      "contract": [
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
      ]
@@ -94604,18 +94544,6 @@
      "notifications.platform.settings_port.resolveMany": {
       "contract": "platform.settings_port.resolve_many",
       "iteration": "B4.1"
-     },
-     "notifications.school.notification_audience_reader.parentVisibilityDueAt": {
-      "contract": "school.notification_audience_reader.parent_visibility_due_at",
-      "iteration": "C1.1"
-     },
-     "notifications.school.notification_audience_reader.studentsForAssignment": {
-      "contract": "school.notification_audience_reader.students_for_assignment",
-      "iteration": "C1.1"
-     },
-     "notifications.school.notification_audience_reader.studentsForLesson": {
-      "contract": "school.notification_audience_reader.students_for_lesson",
-      "iteration": "C1.1"
      },
      "notifications.school.parent_visibility.behavior": {
       "contract": "school.parent_visibility.behavior",

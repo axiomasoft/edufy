@@ -1187,163 +1187,6 @@
       }
     },
     {
-      "id": "school.notification_audience_reader.parent_visibility_due_at",
-      "method": "POST",
-      "path": "/internal/v1/notification-audience-reader/parent-visibility-due-at",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "notification-audience-reader.parent-visibility-due-at.request.schema.json",
-      "responses": {
-        "200": "notification-audience-reader.parent-visibility-due-at.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "C1.1",
-      "ports": [
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\School\\NotificationAudienceReader",
-          "method": "parentVisibilityDueAt",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\SchoolNotificationAudienceReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "notification_audience_reader.parent_visibility_due_at"
-          },
-          "reason": null,
-          "payload": {
-            "visibility": "example",
-            "entity_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": "2026-10-09T00:00:00Z"
-          }
-        }
-      }
-    },
-    {
-      "id": "school.notification_audience_reader.students_for_assignment",
-      "method": "POST",
-      "path": "/internal/v1/notification-audience-reader/students-for-assignment",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "notification-audience-reader.students-for-assignment.request.schema.json",
-      "responses": {
-        "200": "notification-audience-reader.students-for-assignment.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "C1.1",
-      "ports": [
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\School\\NotificationAudienceReader",
-          "method": "studentsForAssignment",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\SchoolNotificationAudienceReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "notification_audience_reader.students_for_assignment"
-          },
-          "reason": null,
-          "payload": {
-            "assignment_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
-      "id": "school.notification_audience_reader.students_for_lesson",
-      "method": "POST",
-      "path": "/internal/v1/notification-audience-reader/students-for-lesson",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "notification-audience-reader.students-for-lesson.request.schema.json",
-      "responses": {
-        "200": "notification-audience-reader.students-for-lesson.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "C1.1",
-      "ports": [
-        {
-          "consumer_service": "notifications",
-          "consumer_module": "Notifications",
-          "port": "Notifications\\Application\\Ports\\School\\NotificationAudienceReader",
-          "method": "studentsForLesson",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\SchoolNotificationAudienceReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "notification_audience_reader.students_for_lesson"
-          },
-          "reason": null,
-          "payload": {
-            "session_id": "01920000-0000-7000-8000-000000000001"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
       "id": "school.parent_visibility.behavior",
       "method": "POST",
       "path": "/internal/v1/parent-visibility/behavior",
@@ -1365,7 +1208,7 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\School\\ParentVisibility",
           "method": "behavior",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\SchoolParentVisibility"
+          "adapter": "Notifications\\Infrastructure\\Clients\\School\\HttpParentVisibility"
         }
       ],
       "examples": {
@@ -1401,7 +1244,7 @@
       "id": "school.parent_visibility.marks",
       "method": "POST",
       "path": "/internal/v1/parent-visibility/marks",
-      "kind": "command",
+      "kind": "query",
       "idempotent": true,
       "idempotency_retention_days": 7,
       "timeout_class": "default",
@@ -1419,7 +1262,7 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\School\\ParentVisibility",
           "method": "marks",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\SchoolParentVisibility"
+          "adapter": "Notifications\\Infrastructure\\Clients\\School\\HttpParentVisibility"
         }
       ],
       "examples": {
@@ -2978,6 +2821,31 @@
       "operation": "school.school_audience.class_archive_facts",
       "iteration": "C1.2",
       "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
+    },
+    {
+      "operation": "school.notification_audience_reader.parent_visibility_due_at",
+      "iteration": "C1.2",
+      "reason": "C1.2 removed (draft, never bound, no caller): Notifications does not read Journal audiences; school producers submit owner audience intents with resolved recipients (notifications.intents.submit, B5.1). Parent visibility stays the authoritative school.parent_visibility.* read."
+    },
+    {
+      "operation": "school.notification_audience_reader.students_for_assignment",
+      "iteration": "C1.2",
+      "reason": "C1.2 removed (draft, never bound, no caller): Notifications does not read Journal audiences; school producers submit owner audience intents with resolved recipients (notifications.intents.submit, B5.1). Parent visibility stays the authoritative school.parent_visibility.* read."
+    },
+    {
+      "operation": "school.notification_audience_reader.students_for_lesson",
+      "iteration": "C1.2",
+      "reason": "C1.2 removed (draft, never bound, no caller): Notifications does not read Journal audiences; school producers submit owner audience intents with resolved recipients (notifications.intents.submit, B5.1). Parent visibility stays the authoritative school.parent_visibility.* read."
+    },
+    {
+      "operation": "school.parent_visibility.behavior",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Journal handler (draft, unbound before). Ids and parent are uuid; the answer is a list of {id, visible} instead of an untyped array. School scope only."
+    },
+    {
+      "operation": "school.parent_visibility.marks",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Journal handler (draft, unbound before). Ids and parent are uuid; the answer is a list of {id, visible} instead of an untyped array. School scope only. Kind command → query: it is a read without effects."
     }
   ]
 }

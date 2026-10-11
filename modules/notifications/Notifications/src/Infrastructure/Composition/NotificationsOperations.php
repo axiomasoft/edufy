@@ -19,7 +19,6 @@ use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 use Notifications\Application\Ports\Platform\RetentionDays;
 use Notifications\Application\Ports\Platform\SettingsPort;
-use Notifications\Application\Ports\School\NotificationAudienceReader;
 use Notifications\Application\Ports\School\ParentVisibility;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\NotificationBus;
@@ -41,7 +40,6 @@ final class NotificationsOperations
             ParentRelationshipReader::class => 'notifications.recipients.identity',
             CrisisStakeholderReader::class => 'notifications.recipients.identity',
             SchoolMembershipReader::class => 'notifications.recipients.school_membership',
-            NotificationAudienceReader::class => 'notifications.recipients.school_audience',
             ParentVisibility::class => 'notifications.recipients.visibility',
             ClubVettingAudienceReader::class => 'notifications.recipients.academy_audience',
             ModuleCatalog::class => 'notifications.categories.producer_identity',

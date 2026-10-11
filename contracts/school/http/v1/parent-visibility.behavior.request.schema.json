@@ -18,10 +18,15 @@
       "properties": {
         "note_ids": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "maxItems": 1000
         },
         "parent_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "at": {
           "type": "string",

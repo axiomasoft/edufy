@@ -16,7 +16,23 @@
       "properties": {
         "result": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "visible"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            }
+          }
         }
       },
       "additionalProperties": false

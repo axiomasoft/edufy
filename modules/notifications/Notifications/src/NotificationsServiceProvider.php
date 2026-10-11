@@ -34,7 +34,6 @@ use Notifications\Application\Ports\Platform\ModuleCatalog;
 use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 use Notifications\Application\Ports\Platform\RetentionDays;
 use Notifications\Application\Ports\Platform\SettingsPort;
-use Notifications\Application\Ports\School\NotificationAudienceReader;
 use Notifications\Application\Ports\School\ParentVisibility;
 use Notifications\Application\Ports\School\TransferNotifier;
 use Notifications\Application\ResolvePreferences;
@@ -51,6 +50,7 @@ use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
 use Notifications\Infrastructure\Clients\Identity\HttpIdentityContacts;
 use Notifications\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
+use Notifications\Infrastructure\Clients\School\HttpParentVisibility;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Notifications\Infrastructure\Delivery\SandboxExternalDeliveryProvider;
@@ -68,8 +68,6 @@ use Notifications\Infrastructure\Unavailable\PlatformModuleCatalog;
 use Notifications\Infrastructure\Unavailable\PlatformPartitionRetentionPort;
 use Notifications\Infrastructure\Unavailable\PlatformRetentionDays;
 use Notifications\Infrastructure\Unavailable\PlatformSettingsPort;
-use Notifications\Infrastructure\Unavailable\SchoolNotificationAudienceReader;
-use Notifications\Infrastructure\Unavailable\SchoolParentVisibility;
 use Notifications\Presentation\Console\RelayExternalIntentsCommand;
 use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
@@ -161,14 +159,13 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->bind(ModuleCatalog::class, PlatformModuleCatalog::class);
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
-        $this->app->bind(ParentVisibility::class, SchoolParentVisibility::class);
+        $this->app->bind(ParentVisibility::class, fn (): ParentVisibility => new HttpParentVisibility($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(ClubVettingAudienceReader::class, AcademyClubVettingAudienceReader::class);
         $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
         $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
-        $this->app->bind(NotificationAudienceReader::class, SchoolNotificationAudienceReader::class);
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
     }
@@ -237,6 +234,36 @@ final class NotificationsServiceProvider extends ServiceProvider
     private function identityParentContext(): \Closure
     {
         return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    /** C1.2: wire client of the school owner (NOTIFICATIONS_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function schoolClient(): WireClient
+    {
+        $secret = getenv('NOTIFICATIONS_SCHOOL_CREDENTIAL');
+        $url = getenv('NOTIFICATIONS_SCHOOL_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('notifications.school', 'school', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('s', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('notifications', 'school', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext school scope of the current tenant (a delivery runs in its school) */
+    private function schoolContext(): \Closure
+    {
+        return function (string $purpose): CallContext {
+            $schoolId = $this->app->make(TenantContext::class)->key()->storedId();
+            if (! is_string($schoolId)) {
+                throw new CapabilityUnavailable('notifications.school.'.$purpose, 'school', 'school_scope_required');
+            }
+
+            return new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose]);
+        };
     }
 
     private function contractsDir(): string

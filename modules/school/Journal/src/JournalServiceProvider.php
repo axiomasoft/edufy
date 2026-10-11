@@ -13,6 +13,9 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -59,7 +62,6 @@ use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\DisputeResolver;
 use Journal\Contracts\DisputeWriter;
 use Journal\Contracts\MarkWriter;
-use Journal\Contracts\NotificationAudienceReader;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Contracts\ParentVisibility;
 use Journal\Contracts\SchoolAttestationCountsReader;
@@ -105,6 +107,8 @@ use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
+use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
+use SchoolOrg\SchoolOrgServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -112,6 +116,12 @@ final class JournalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // C1.2: school.parent_visibility.* served by Journal on the school wire boundary (registry owned by SchoolOrg).
+        $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
+            $visibility = fn (): ParentVisibilityWireHandlers => $this->app->make(ParentVisibilityWireHandlers::class);
+            $handlers->bind('school.parent_visibility.marks', fn (OperationRequest $r): HandlerResult => $visibility()->marks($r));
+            $handlers->bind('school.parent_visibility.behavior', fn (OperationRequest $r): HandlerResult => $visibility()->behavior($r));
+        });
         $this->registerUnavailableAdapters();
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);
         $this->app->bind(abstract: AssignmentWriter::class, concrete: IssueAssignment::class);
@@ -134,7 +144,6 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(abstract: ParentVisibility::class, concrete: ParentVisibilityPolicy::class);
         $this->app->bind(abstract: SchoolJournalAnalyticsReader::class, concrete: Infrastructure\SchoolJournalAnalyticsEloquentReader::class);
         $this->app->bind(abstract: ParentDigestReader::class, concrete: Infrastructure\ParentDigestEloquentReader::class);
-        $this->app->bind(abstract: NotificationAudienceReader::class, concrete: Infrastructure\NotificationAudienceReader::class);
         $this->app->bind(abstract: TermMarkFinalizer::class, concrete: FinalizeTerm::class);
         $this->app->bind(abstract: GiaAdmissionPort::class, concrete: Infrastructure\Contingent\JournalGiaAdmission::class);
         $this->app->bind(abstract: StudentAcademicRecordReader::class, concrete: Infrastructure\Contingent\JournalStudentAcademicRecordReader::class);

@@ -19,6 +19,8 @@ foreach ([
     '/internal/v1/school-audience/school-student-ids',
     '/internal/v1/school-audience/school-staff-user-ids',
     '/internal/v1/school-audience/class-archive-facts',
+    '/internal/v1/parent-visibility/marks',
+    '/internal/v1/parent-visibility/behavior',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

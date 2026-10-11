@@ -5,9 +5,7 @@
     "Notifications"
   ],
   "skeleton_modules": [],
-  "suites_absent": [
-    "Notifications:unit"
-  ],
+  "suites_absent": [],
   "db": {
     "schema": "notifications",
     "sql_capabilities": []
@@ -62,9 +60,6 @@
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
-      "school.notification_audience_reader.parent_visibility_due_at",
-      "school.notification_audience_reader.students_for_assignment",
-      "school.notification_audience_reader.students_for_lesson",
       "school.parent_visibility.behavior",
       "school.parent_visibility.marks"
     ],

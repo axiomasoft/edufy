@@ -15451,6 +15451,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/ParentVisibilityWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C1.2 provider: school.parent_visibility.* wire mapping, school scope only, unconfirmed ids → false",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Unit/Clients/HttpParentVisibilityTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "C1.2 consumer: school.parent_visibility.* against the contract double; fails closed",
+        "result": {
+          "unit": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
