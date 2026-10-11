@@ -5,10 +5,23 @@
 
 ## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B1.1–B4.2 done.** Дальше B5.1.
+Источник правды — [status.json](status.json). **B1.1–B4.2 done. B5.1 ready_for_review.**
+Дальше C5.1 только после приёмки волны B. Codex в этой сессии не запускался.
 Смена owner `identity.consent_audit` и `government.identity.ministry_context` принята.
 Кластер `edufy-k1b22a` с базой `edufy_clean_k1clean2` не использовать.
 A5.2-5 остаётся внешним блокером биллинга и волну B не останавливает.
+
+## B5.1 — ready_for_review
+
+- Notifications принимает `POST /internal/v1/intents/submit` и `status`. В намерении есть ссылка владельца (`audience_ref`), ревизия, purpose и версия, список получателей и ключ доставки. Тот же operation id и тот же input возвращают сохранённый intent. Другой input — 409. Тот же ключ доставки и тот же payload тоже возвращают сохранённый intent.
+- Состояния внешней доставки: pending, submitting, confirmed, failed, uncertain, operator_needed. Timeout после принятия остаётся uncertain, повторный relay не вызывает submit. Строка, оставшаяся в submitting, сверяется только через status провайдера: absent снова pending с тем же ключом, unknown становится operator_needed.
+- Чувствительный отзыв (`authorization_allowed` false) переводит ещё не отправленные intent в failed и провайдера не вызывает. Слитый получатель не получает отправку на старый id: пишется один successor в pending на канонический id.
+- Identity `POST /internal/v1/contacts/resolve` отдаёт только канал `in_app`, канонический id и ревизию. Missing, revoked, deleted и цепочка длиннее 8 — отказ. Почта, телефон и имя не возвращаются.
+- `ResolveRecipients` больше не читает Journal, Clubs и School. Аудитория берётся из `recipient_ids` события. У Journal, Contingent и Clubs есть свой `HttpNotificationIntent`.
+- Провайдер в коде не открывает сеть и не подтверждает отправку. Проверки подменяют его песочницей. Crisis intent доходит до confirmed, когда порт AI бросает ошибку.
+- Проверки: Notifications application `b51app6` 15/15, deferred 9; Identity contacts `b51id` 2/2; consent `b51cns` 5/5; адаптеры Journal, Contingent и Clubs по 1/1; boot notifications 3/3; ledger 478 files, violations 0; workspace OK; contracts check 216 ops, errors 0; compat breaking 0, waived 10.
+- Не запускались образы, GitHub Actions, `db verify`, container-sweep и полные сьюты Identity, Journal, Clubs и Contingent. Девять фикстур уведомлений всё ещё строят модели чужого сервиса и не исполнялись. Dev-БД не менялась. `edufy-k1b22a` не использовался.
+- Пакет ревью волны B: `grok/review-B.md`.
 
 ## B4.2 — done
 

@@ -17,3 +17,4 @@ Route::middleware(['web', IdentityLoginCsrf::class])->group(function (): void {
 Route::middleware(['web', IdentityLoginCsrf::class])->post('/internal/v1/principals/exchange', IdentityWireController::class);
 
 Route::post('/internal/v1/principals/validate', IdentityWireController::class);
+Route::post('/internal/v1/contacts/resolve', IdentityWireController::class);

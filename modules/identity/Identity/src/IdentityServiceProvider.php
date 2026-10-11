@@ -55,6 +55,7 @@ use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
+use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
 use Illuminate\Support\ServiceProvider;
 
@@ -80,6 +81,7 @@ final class IdentityServiceProvider extends ServiceProvider
                 return app(PrincipalHandlers::class)->exchange($request, $session['id'] ?? null, $session['account_id'] ?? null);
             });
             $handlers->bind('identity.principals.validate', fn ($request) => app(PrincipalHandlers::class)->validate($request));
+            $handlers->bind('identity.contacts.resolve', fn ($request) => app(ContactHandlers::class)->resolve($request));
 
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
         });

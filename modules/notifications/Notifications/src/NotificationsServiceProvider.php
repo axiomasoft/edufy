@@ -6,13 +6,25 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Notifications\Application\Categories\DatabaseCategoryRegistry;
 use Notifications\Application\Categories\TrustedNotificationProducer;
+use Notifications\Application\Delivery\ExternalDeliveryProvider;
+use Notifications\Application\Delivery\ExternalIntentMachine;
 use Notifications\Application\Notify;
 use Notifications\Application\Ports\Academy\ClubVettingAudienceReader;
 use Notifications\Application\Ports\Identity\AccountReader;
+use Notifications\Application\Ports\Identity\ContactDirectory;
 use Notifications\Application\Ports\Identity\CrisisStakeholderReader;
 use Notifications\Application\Ports\Identity\ParentRelationshipReader;
 use Notifications\Application\Ports\Identity\SchoolMembershipReader;
@@ -37,8 +49,10 @@ use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
+use Notifications\Infrastructure\Clients\Identity\HttpIdentityContacts;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Composition\NotificationsOperations;
+use Notifications\Infrastructure\Delivery\SandboxExternalDeliveryProvider;
 use Notifications\Infrastructure\Erasure\NotificationErasureHandler;
 use Notifications\Infrastructure\Lifecycle\NotificationRetentionPolicy;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
@@ -56,8 +70,10 @@ use Notifications\Infrastructure\Unavailable\PlatformRetentionDays;
 use Notifications\Infrastructure\Unavailable\PlatformSettingsPort;
 use Notifications\Infrastructure\Unavailable\SchoolNotificationAudienceReader;
 use Notifications\Infrastructure\Unavailable\SchoolParentVisibility;
+use Notifications\Presentation\Console\RelayExternalIntentsCommand;
 use Notifications\Presentation\Console\RelayNotificationDeliveryIntentsCommand;
 use Notifications\Presentation\Console\SendDigestCommand;
+use Notifications\Presentation\Internal\IntentHandlers;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -65,6 +81,11 @@ final class NotificationsServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'notifications.wire');
+        $this->registerWire();
+        $this->app->singleton(ExternalDeliveryProvider::class, SandboxExternalDeliveryProvider::class);
+        $this->app->singleton(ContactDirectory::class, fn (): ContactDirectory => new HttpIdentityContacts($this->identityClient(), $this->identityContext()));
+        $this->app->singleton(ExternalIntentMachine::class);
         $this->registerUnavailableAdapters();
         $this->app->beforeResolving(function ($abstract): void {
             $capability = NotificationsOperations::pending()[ltrim($abstract, '\\')] ?? null;
@@ -114,11 +135,12 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new NotificationsTenantSqlExemption);
         $this->app->make(LifecycleRegistrar::class)->register(model: Notification::class, policy: NotificationRetentionPolicy::class);
         if ($this->app->runningInConsole()) {
-            $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class]);
+            $this->commands(commands: [SendDigestCommand::class, RelayNotificationDeliveryIntentsCommand::class, RelayExternalIntentsCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('notifications:send-digest')->everyMinute()->withoutOverlapping();
             $schedule->command('notifications:relay-delivery-intents')->everyMinute()->withoutOverlapping();
+            $schedule->command('notifications:relay-external-intents')->everyMinute()->withoutOverlapping();
         });
 
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'notifications', handler: NotificationErasureHandler::class, models: [Notification::class, NotificationPreference::class, NotificationDeliveryIntent::class], retentionBasis: 'DP-08 §2.3: каркас учётной записи и доказательства явной заявки на удаление.');
@@ -149,5 +171,62 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->bind(NotificationAudienceReader::class, SchoolNotificationAudienceReader::class);
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
+    }
+
+    private function registerWire(): void
+    {
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = new ContractCatalog($this->contractsDir());
+            $entries = config('notifications.wire.credentials');
+            $handlers = new HandlerRegistry($catalog, 'notifications');
+            $handlers->bind('notifications.intents.submit', fn ($request) => $this->app->make(IntentHandlers::class)->submit($request));
+            $handlers->bind('notifications.intents.status', fn ($request) => $this->app->make(IntentHandlers::class)->status($request));
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'notifications',
+                credentials: new CredentialStore('notifications', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: $handlers,
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
+    }
+
+    private function identityClient(): WireClient
+    {
+        $secret = getenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
+        $url = getenv('NOTIFICATIONS_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('notifications.identity.contacts.resolve', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('b', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('notifications', 'identity', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(): CallContext */
+    private function identityContext(): \Closure
+    {
+        return fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            'type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'contacts.resolve',
+        ]);
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 }

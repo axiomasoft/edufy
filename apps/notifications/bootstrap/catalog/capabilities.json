@@ -88,9 +88,9 @@
       "reason": "B1_JSON_dispatcher_pending"
     },
     "notifications.recipients.resolve": {
-      "available": false,
+      "available": true,
       "owner": "notifications",
-      "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
+      "reason": "B5.1: recipient ids come from the owner payload. Journal, Clubs and School are not read."
     },
     "notifications.view.render": {
       "available": false,

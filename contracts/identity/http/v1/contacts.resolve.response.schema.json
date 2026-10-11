@@ -17,7 +17,8 @@
         "result": {
           "type": "object",
           "required": [
-            "contacts"
+            "contacts",
+            "refusals"
           ],
           "properties": {
             "contacts": {
@@ -28,7 +29,9 @@
                 "required": [
                   "account_id",
                   "canonical_account_id",
-                  "channel"
+                  "channel",
+                  "disposition",
+                  "revision"
                 ],
                 "properties": {
                   "account_id": {
@@ -42,6 +45,31 @@
                   "channel": {
                     "type": "string",
                     "maxLength": 255
+                  },
+                  "disposition": {
+                    "enum": ["active", "merged"]
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "refusals": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "required": ["account_id", "disposition"],
+                "properties": {
+                  "account_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "disposition": {
+                    "enum": ["missing", "revoked"]
                   }
                 },
                 "additionalProperties": false

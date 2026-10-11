@@ -23,7 +23,6 @@ use Notifications\Application\Ports\School\NotificationAudienceReader;
 use Notifications\Application\Ports\School\ParentVisibility;
 use Notifications\Application\Routing\ResolveRecipients;
 use Notifications\Contracts\NotificationBus;
-use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Notifications\Infrastructure\TransferNotifier;
 
 final class NotificationsOperations
@@ -37,7 +36,6 @@ final class NotificationsOperations
             TransferNotifier::class => 'notifications.delivery.transfer',
             DigestJob::class => 'notifications.digest.prepare',
             ResolveRecipients::class => 'notifications.recipients.resolve',
-            RouteDomainEventListener::class => 'notifications.events.route',
             RegisterModuleCategories::class => 'notifications.categories.synchronize',
             AccountReader::class => 'notifications.recipients.identity',
             ParentRelationshipReader::class => 'notifications.recipients.identity',

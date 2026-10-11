@@ -61,7 +61,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
     public function test_school_and_platform_consents_have_distinct_grouping_and_school_scope_requires_a_school(): void
     {
         [$firstSchool, $parent, $student] = $this->schoolFamily();
-        $secondSchool = $this->key()->storedId();
+        $secondSchool = $this->schoolId();
         $tenant = app(TenantContext::class);
 
         $tenant->runFor(new TenantKey('school', $firstSchool), function () use ($firstSchool, $parent, $student): void {
@@ -90,7 +90,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
 
     public function test_self_consent_uses_only_a_caller_supplied_age_threshold(): void
     {
-        $school = $this->key()->storedId();
+        $school = $this->schoolId();
         $student = User::factory()->create(['birth_date' => now()->subYears(16)->toDateString()])->id;
         $tenant = app(TenantContext::class);
 
@@ -133,7 +133,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
     /** @return array{string, string, string} */
     private function schoolFamily(): array
     {
-        $school = $this->key()->storedId();
+        $school = $this->schoolId();
         $parent = User::factory()->create()->id;
         $student = User::factory()->create()->id;
         ParentLink::query()->create(attributes: ['parent_id' => $parent, 'student_id' => $student, 'relation' => 'parent', 'is_primary' => true]);

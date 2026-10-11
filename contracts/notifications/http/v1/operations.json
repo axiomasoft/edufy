@@ -468,7 +468,10 @@
             "category": "example",
             "audience_ref": "example",
             "visibility_revision": 1,
-            "purpose": "example"
+            "purpose": "example",
+            "purpose_version": 1,
+            "recipient_ids": ["01920000-0000-7000-8000-000000000001"],
+            "delivery_key": "delivery-example-1"
           },
           "expected_revision": null
         },
@@ -483,6 +486,13 @@
           }
         }
       }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "notifications.intents.submit",
+      "iteration": "B5.1",
+      "reason": "Draft submit now requires the owner authorization reference fields plus recipient ids, purpose version and delivery key. The operation was not bound before B5.1."
     }
   ]
 }

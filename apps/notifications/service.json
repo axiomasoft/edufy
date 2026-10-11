@@ -36,6 +36,7 @@
     "http": [
       "academy.club_vetting_audience_reader.recipient_ids",
       "identity.account_reader.exists",
+      "identity.contacts.resolve",
       "identity.account_reader.is_platform_administrator",
       "identity.account_reader.notification_recipient_ids",
       "identity.crisis_stakeholder_reader.recipient_user_ids",

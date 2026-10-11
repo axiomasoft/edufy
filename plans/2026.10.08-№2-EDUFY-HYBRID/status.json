@@ -20,7 +20,7 @@
     "B2": "done",
     "B3": "done",
     "B4": "done",
-    "B5": "planned",
+    "B5": "ready_for_review",
     "C1": "planned",
     "C2": "planned",
     "C3": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B5.1",
+  "next_iteration": "C5.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -423,6 +423,15 @@
       "result": "grok/results/B4.2.json",
       "review_gate": false,
       "summary": "Platform pins required owners and completes only on terminal acknowledgements of the current version. Each owner deletes or retains its own rows. Platform does not delete foreign tables. Account deletion evidence and the school id list are local acknowledgements."
+    },
+    "B5.1": {
+      "status": "ready_for_review",
+      "base": "896636926a1db6b4d29dec668ce252b00165eb22",
+      "head": "recorded after the feature commit",
+      "commit_subject": "feat(hybrid): B5.1 notification intents and uncertain delivery",
+      "result": "grok/results/B5.1.json",
+      "review_gate": true,
+      "summary": "Notifications accepts an owner intent and does not read Journal, Clubs or School. Identity resolves canonical in-app contacts. A timeout after accept stays uncertain and is not submitted again."
     }
   },
   "wave_A_review": {

@@ -1,0 +1,46 @@
+{
+  "id": "B5.1",
+  "status": "ready_for_review",
+  "base": "896636926a1db6b4d29dec668ce252b00165eb22",
+  "head": "recorded after the feature commit",
+  "test_run_id": ["b51app6", "b51id", "b51cns", "b51jrn", "b51ctg", "b51clb", "b51boot"],
+  "checks": [
+    {"cmd": "TEST_RUN_ID=b51app6 docker compose -f docker/compose.tools.yaml -p edufy-test-b51app --profile db run --rm test module Notifications --suite application", "exit": 0, "counts": "15 passed, 73 assertions, 0 failed, 0 skipped, deferred 9", "cluster": "edufy-test-b51app"},
+    {"cmd": "TEST_RUN_ID=b51id docker compose -f docker/compose.tools.yaml -p edufy-test-b51id --profile db run --rm test module Identity --suite application --filter=ContactResolveTest", "exit": 0, "counts": "2 passed, 27 assertions, 0 failed, 0 skipped", "cluster": "edufy-test-b51id"},
+    {"cmd": "TEST_RUN_ID=b51cns docker compose -f docker/compose.tools.yaml -p edufy-test-b51id --profile db run --rm test module Identity --suite application --filter=AppendOnlyConsentServiceTest", "exit": 0, "counts": "5 passed, 14 assertions, 0 failed, 0 skipped", "cluster": "edufy-test-b51id"},
+    {"cmd": "TEST_RUN_ID=b51jrn php8.5 tools/bin/test module Journal --suite unit --filter=HttpNotificationIntent", "exit": 0, "counts": "1 passed, 2 assertions, 0 failed, 0 skipped"},
+    {"cmd": "TEST_RUN_ID=b51ctg php8.5 tools/bin/test module Contingent --suite unit --filter=HttpNotificationIntent", "exit": 0, "counts": "1 passed, 2 assertions, 0 failed, 0 skipped"},
+    {"cmd": "TEST_RUN_ID=b51clb php8.5 tools/bin/test module Clubs --suite unit --filter=HttpNotificationIntent", "exit": 0, "counts": "1 passed, 2 assertions, 0 failed, 0 skipped"},
+    {"cmd": "TEST_RUN_ID=b51boot docker compose -f docker/compose.tools.yaml -p edufy-test-b51boot --profile db run --rm test service notifications --suite boot", "exit": 0, "counts": "3 passed, 8 assertions, 0 failed, 0 skipped", "cluster": "edufy-test-b51boot"},
+    {"cmd": "php8.5 tools/bin/test ledger", "exit": 0, "counts": "478 files, moved 66, obsolete 19, pending 365, replaced_by 28, violations 0"},
+    {"cmd": "php8.5 tools/bin/workspace check", "exit": 0, "counts": "OK"},
+    {"cmd": "php8.5 tools/bin/contracts check", "exit": 0, "counts": "operations 216, events 44, errors 0"},
+    {"cmd": "php8.5 tools/bin/contracts compat --base-dir=HEAD contracts archive", "exit": 0, "counts": "compared 216, breaking 0, waived 10"}
+  ],
+  "not_run": [
+    "service images",
+    "GitHub Actions",
+    "tools/bin/db verify",
+    "container-sweep",
+    "full Identity, Journal, Clubs and Contingent suites",
+    "nine notification fixture files that still construct another service's models"
+  ],
+  "blocked": [],
+  "decisions_needed": [],
+  "ledger": {
+    "test_migration_files": 478,
+    "violations": 0,
+    "overlay": "architecture/ledger/hybrid-progress.json b5_1",
+    "deferred_product_fixtures": 9
+  },
+  "notes": [
+    "notifications.intents.submit stores one durable row. The same caller operation id and input return that row. A different input is 409. The same delivery key and payload also return that row.",
+    "States are pending, submitting, confirmed, failed, uncertain, operator_needed. A timeout after accept stays uncertain and the next relay does not call submit. A row left submitting is reconciled with provider status only: absent returns to pending with the same key, unknown becomes operator_needed.",
+    "A sensitive revoke (authorization_allowed false) fails still-pending intents and does not call the provider. A merged contact does not send to the old id; one successor pending intent is stored for the canonical id.",
+    "identity.contacts.resolve returns channel in_app only. Active and merged contacts include the canonical id and principal revision. Missing, revoked, deleted and a merge chain longer than 8 are refusals. Email, phone and name are not returned.",
+    "ResolveRecipients no longer calls Journal, Clubs or School readers. Event routes use recipient_ids on the payload. Journal, Contingent and Clubs each have an HttpNotificationIntent adapter.",
+    "The production external provider rejects and does not open a socket. Tests bind a scripted sandbox.",
+    "Draft schema breaks for intents.submit and contacts.resolve are waived on B5.1. contracts compat breaking 0.",
+    "b51app, b51id and b51boot used one-shot Postgres projects. edufy-k1b22a was not used. Dev database was not used."
+  ]
+}

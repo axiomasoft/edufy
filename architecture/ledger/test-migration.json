@@ -14369,5 +14369,136 @@
         "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
       }
     ]
+  },
+  "b5_1": {
+    "iteration": "B5.1",
+    "note": "External intent transport and identity contacts. Product fixture files that still construct another service's models stay deferred to that owner and are not counted as a pass.",
+    "files": [
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/ExternalIntentTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "B5.1 application run b51app.",
+        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Routing/EventRoutingRegistryTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "B5.1: owner recipient ids, no Journal/Clubs/School readers.",
+        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Invariants/Inv54CrisisFloorTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "B5.1: crisis floor check without an Identity user model.",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/school/Journal/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "B5.1 unit run b51jrn.",
+        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/school/Contingent/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "B5.1 unit run b51ctg.",
+        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/academy/Clubs/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
+        "kind": "test",
+        "service": "academy",
+        "status": "moved",
+        "note": "B5.1 unit run b51clb.",
+        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/ContactResolveTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B5.1 application run b51id.",
+        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/ClubVettingRoutingTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C3.1",
+        "note": "B5.1 removed the Clubs reader. The fixture still constructs Clubs models and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/DurableDeliveryTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.1",
+        "note": "B5.1 removed the Journal reader. The fixture still constructs Journal and School models and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/EnrollmentAcceptanceTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.1",
+        "note": "B5.1: enrollment audience is now recipient ids on the intent. The fixture still constructs School and Journal models and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/GovernmentVettingRoutingTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C2.1",
+        "note": "B5.1: government notice routing still constructs an Identity user and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Routing/TransferConsumerContractTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.2",
+        "note": "B5.1: transfer consumer contract still constructs School and Identity models and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/CategoryRegistryTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.1",
+        "note": "B5.1 did not rewrite this file. It still constructs an Identity user and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Digest/DigestWindowTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.1",
+        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/DigestConcurrencyTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.1",
+        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/NotificationsTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "pending:C1.1",
+        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed. Crisis delivery is covered by ExternalIntentTest."
+      },
+      {
+        "file": "tests/Feature/Invariants/Communications/Inv58_DigestBatchWriterTest.php",
+        "kind": "test",
+        "status": "pending:C1.1",
+        "note": "B5.1 did not rewrite this root digest fixture. It was not executed."
+      }
+    ]
   }
 }
