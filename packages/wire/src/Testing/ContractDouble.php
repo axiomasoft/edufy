@@ -17,7 +17,7 @@ use InvalidArgumentException;
 
 /**
  * Owner double for consumer tests: the REAL WireKernel of the owner contract (auth, owner request/response schema validation,
- * idempotency) with handlers that answer one of the six scenarios. A consumer request that drifts from the owner schema gets 422;
+ * idempotency) with handlers that answer one of the seven scenarios (not_found: C1.2). A consumer request that drifts from the owner schema gets 422;
  * a configured answer that drifts from the owner response schema becomes 503 — the double cannot "pass" an invalid exchange.
  */
 final class ContractDouble
@@ -44,6 +44,7 @@ final class ContractDouble
                     })(),
                     'reject' => throw new WireException(ErrorCode::Invalid, [['reason' => 'double.rejected']]),
                     'unavailable' => throw new WireException(ErrorCode::Unavailable),
+                    'not_found' => throw new WireException(ErrorCode::NotFound, [['reason' => 'double.not_found']]),
                     'stale' => throw new WireException(ErrorCode::StaleRevision, [['pointer' => '/expected_revision', 'reason' => 'double.stale']]),
                     default => throw new InvalidArgumentException('unknown double scenario'),
                 };

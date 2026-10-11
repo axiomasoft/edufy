@@ -804,12 +804,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Social",
-                "reference": "1fd8b9968599704da198ef7303d26bf753b75616"
+                "reference": "7c07a12e0a2317c30e499ec1e3cd60b59c23f7d3"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/wire": "dev-main",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"

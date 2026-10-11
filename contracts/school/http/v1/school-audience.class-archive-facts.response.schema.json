@@ -15,8 +15,26 @@
       ],
       "properties": {
         "result": {
-          "type": "array",
-          "items": {}
+          "type": "object",
+          "required": [
+            "school_id",
+            "class_id",
+            "year_is_current"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "class_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "year_is_current": {
+              "type": "boolean"
+            }
+          }
         }
       },
       "additionalProperties": false

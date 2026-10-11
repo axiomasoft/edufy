@@ -16,7 +16,8 @@
       ],
       "properties": {
         "class_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "include_historical": {
           "type": "boolean"

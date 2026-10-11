@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use SchoolOrg\Presentation\Internal\SchoolWireController;
 
-// C1.1: the school wire operations served in this iteration (contracts/school/http/v1/operations.json); one POST
+// C1.1/C1.2: the school wire operations served so far (contracts/school/http/v1/operations.json); one POST
 // path each. Operations not listed here are not served yet and answer 404 like any unknown route.
 foreach ([
     '/internal/v1/school-reader/get',
@@ -13,6 +13,12 @@ foreach ([
     '/internal/v1/platform-ban-staff-membership/deactivate-for-school',
     '/internal/v1/platform-ban-staff-membership/restore-all-for-user',
     '/internal/v1/platform-ban-staff-membership/restore-for-school',
+    '/internal/v1/school-audience/is-student-enrolled',
+    '/internal/v1/school-audience/class-student-ids',
+    '/internal/v1/school-audience/class-teacher-user-ids',
+    '/internal/v1/school-audience/school-student-ids',
+    '/internal/v1/school-audience/school-staff-user-ids',
+    '/internal/v1/school-audience/class-archive-facts',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

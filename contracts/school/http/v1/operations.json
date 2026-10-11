@@ -2174,7 +2174,7 @@
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\School\\SchoolAudience",
           "method": "classArchiveFacts",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\SchoolSchoolAudience"
+          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
         }
       ],
       "examples": {
@@ -2199,7 +2199,11 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "class_id": "01920000-0000-7000-8000-000000000002",
+              "year_is_current": false
+            }
           }
         }
       }
@@ -2226,7 +2230,7 @@
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\School\\SchoolAudience",
           "method": "classStudentIds",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\SchoolSchoolAudience"
+          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
         }
       ],
       "examples": {
@@ -2279,7 +2283,7 @@
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\School\\SchoolAudience",
           "method": "classTeacherUserIds",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\SchoolSchoolAudience"
+          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
         }
       ],
       "examples": {
@@ -2331,7 +2335,7 @@
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\School\\SchoolAudience",
           "method": "isStudentEnrolled",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\SchoolSchoolAudience"
+          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
         }
       ],
       "examples": {
@@ -2384,7 +2388,7 @@
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\School\\SchoolAudience",
           "method": "schoolStaffUserIds",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\SchoolSchoolAudience"
+          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
         }
       ],
       "examples": {
@@ -2436,7 +2440,7 @@
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\School\\SchoolAudience",
           "method": "schoolStudentIds",
-          "unavailable_adapter": "Social\\Infrastructure\\Unavailable\\SchoolSchoolAudience"
+          "adapter": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience"
         }
       ],
       "examples": {
@@ -2942,6 +2946,38 @@
           }
         }
       }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "school.school_audience.is_student_enrolled",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
+    },
+    {
+      "operation": "school.school_audience.class_student_ids",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
+    },
+    {
+      "operation": "school.school_audience.class_teacher_user_ids",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
+    },
+    {
+      "operation": "school.school_audience.school_student_ids",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
+    },
+    {
+      "operation": "school.school_audience.school_staff_user_ids",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
+    },
+    {
+      "operation": "school.school_audience.class_archive_facts",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the school handler (draft, unbound before). Ids are uuid strings; results are typed (id lists; class_archive_facts is an object, not an untyped array). Class reads require a school scope."
     }
   ]
 }

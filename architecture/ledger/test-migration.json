@@ -15403,7 +15403,7 @@
       }
     ]
   },
-  "c1_2": {
+  "c1_2_units": {
     "iteration": "C1.2",
     "note": "C1.2: school producer for Government/Academy/Notifications; identity parent links served by the owner. New provider/consumer tests; pending:C1.2 scenarios moved or re-pointed to a named owner.",
     "files": [
@@ -15416,6 +15416,36 @@
         "result": {
           "application": {
             "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolAudienceWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C1.2 new: school.school_audience.* producer over HTTP + PostgreSQL (ids only; tenant mismatch 403, foreign class empty/404, platform scope 403, uuid 422).",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/Clients/HttpSchoolAudienceTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "moved",
+        "note": "C1.2 new: Social HttpSchoolAudience against the school contract double (school scope, fail closed on unavailable/reject/timeout, not_found → ModelNotFoundException). Component result.",
+        "result": {
+          "unit": {
+            "passed": 5,
             "failed": 0,
             "errors": 0,
             "skipped": 0
