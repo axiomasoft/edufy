@@ -5,10 +5,13 @@
 
 ## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B4.1 done.** Дальше B4.2.
-Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
-и волну B не останавливает. Порты AccountRetentionClock и LifecycleSchoolDirectory
-остаются на B4.2.
+Источник правды — [status.json](status.json). **B1.1–B4.1 done.** Дальше B4.2, затем B5.1.
+Хвост B4.1 (чужие проверки erasure/retention, команды run-erasure / relay-sweep /
+retention-purge, порты AccountRetentionClock и LifecycleSchoolDirectory) — шаги
+B4.2 в [02-B.md](grok/02-B.md), не открытый вопрос. Смена owner
+`identity.consent_audit` и `government.identity.ministry_context` принята.
+Кластер `edufy-k1b22a` с базой `edufy_clean_k1clean2` не использовать.
+A5.2-5 остаётся внешним блокером биллинга и волну B не останавливает.
 
 ## B4.1 — done
 
