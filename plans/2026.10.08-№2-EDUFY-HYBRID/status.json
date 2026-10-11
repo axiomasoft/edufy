@@ -418,7 +418,7 @@
     "B4.2": {
       "status": "done",
       "base": "a59abafcebc3a63b582e67933d5300a270f23ec2",
-      "head": "this commit",
+      "head": "6df75912fd050cb16fb9eb9d01cc1d420abffc90",
       "commit_subject": "feat(hybrid): B4.2 erasure coordination and owner retention",
       "result": "grok/results/B4.2.json",
       "review_gate": false,

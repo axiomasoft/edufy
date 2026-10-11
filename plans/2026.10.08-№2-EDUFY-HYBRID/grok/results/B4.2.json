@@ -2,7 +2,7 @@
   "id": "B4.2",
   "status": "done",
   "base": "a59abafcebc3a63b582e67933d5300a270f23ec2",
-  "head": "this commit",
+  "head": "6df75912fd050cb16fb9eb9d01cc1d420abffc90",
   "test_run_id": ["b42suite", "b42files", "b42ident", "b42school", "b42ntf"],
   "checks": [
     {"cmd": "TEST_RUN_ID=b42suite php tools/bin/test module Platform --suite application", "exit": 0, "counts": "98 passed, 551 assertions, 0 failed, 0 skipped, 0 deferred", "cluster": "edufy-test-b42suite"},
