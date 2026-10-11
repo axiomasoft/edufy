@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Journal\Infrastructure\Authorization;
 
-use Contingent\Application\Ports\Identity\SchoolMembershipReader as ContingentMemberships;
+use Contingent\Contracts\SchoolMembershipReader as ContingentMemberships;
 use Journal\Application\Ports\Identity\SchoolMembershipData;
 use Journal\Application\Ports\Identity\SchoolMembershipReader;
 

@@ -34,6 +34,7 @@ use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Authorization\MinistryGrantSource;
 use Government\Authorization\MinistryPanelProvider;
 use Government\Contracts\MinistryJurisdiction;
+use Government\Contracts\PreparedFileBinding;
 use Government\Contracts\TerritoryReader;
 use Government\Domain\Lifecycle\GovShowcaseLifecycleVerdict;
 use Government\Domain\Lifecycle\MinistryStaffRetentionHandler;
@@ -56,6 +57,7 @@ use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
+use Government\Infrastructure\Files\K2Binding;
 use Government\Infrastructure\Unavailable\IdentityAccountReader;
 use Government\Infrastructure\Unavailable\IdentityPlatformAdministratorDirectory;
 use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
@@ -83,6 +85,7 @@ final class GovernmentServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
         $pending = GovernmentOperations::pending();
         // Global callbacks run before Laravel's typed callback is_subclass_of lookup.

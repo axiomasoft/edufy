@@ -24,6 +24,7 @@ use Clubs\Contracts\ClubAttendanceWriter;
 use Clubs\Contracts\ClubMembershipReader;
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Contracts\ClubScheduleWriter;
+use Clubs\Contracts\PreparedFileBinding;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubMember;
@@ -34,6 +35,7 @@ use Clubs\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
 use Clubs\Infrastructure\Erasure\ClubRetainHandler;
+use Clubs\Infrastructure\Files\K2Binding;
 use Clubs\Infrastructure\Tenancy\ClubsTenantSqlExemption;
 use Clubs\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Clubs\Infrastructure\Unavailable\IdentityPlatformModerationReader;
@@ -75,6 +77,7 @@ final class ClubsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
         $pending = AcademyOperations::pending();
         $this->app->beforeResolving(static function (string $target) use ($pending): void {

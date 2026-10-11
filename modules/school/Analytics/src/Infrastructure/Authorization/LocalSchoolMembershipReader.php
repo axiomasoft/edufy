@@ -6,7 +6,7 @@ namespace Analytics\Infrastructure\Authorization;
 
 use Analytics\Application\Ports\Identity\SchoolMembershipData;
 use Analytics\Application\Ports\Identity\SchoolMembershipReader;
-use Contingent\Application\Ports\Identity\SchoolMembershipReader as ContingentMemberships;
+use Contingent\Contracts\SchoolMembershipReader as ContingentMemberships;
 
 /** School membership is read from school tables (Contingent), not from Identity. */
 final readonly class LocalSchoolMembershipReader implements SchoolMembershipReader

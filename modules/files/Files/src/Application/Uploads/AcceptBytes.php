@@ -6,12 +6,12 @@ namespace Files\Application\Uploads;
 
 use Files\Application\ScopeTenant;
 use Files\Contracts\AttachmentKind;
+use Files\Contracts\FileBytes;
 use Files\Contracts\FileVisibility;
+use Files\Contracts\ScanScheduler;
 use Files\Contracts\ScanStatus;
 use Files\Domain\Models\File;
 use Files\Domain\Models\UploadIntent;
-use Files\Infrastructure\Scan\ScanFileVersionJob;
-use Files\Infrastructure\Storage\FilesDisk;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -19,8 +19,9 @@ use Throwable;
 final readonly class AcceptBytes
 {
     public function __construct(
-        private FilesDisk $disk,
+        private FileBytes $disk,
         private ScopeTenant $scopes,
+        private ScanScheduler $scans,
     ) {}
 
     public function execute(string $uploadId, string $bytes, string $callerService): File
@@ -84,7 +85,7 @@ final readonly class AcceptBytes
                 }
                 $schoolId = $file->school_id;
                 DB::afterCommit(function () use ($file, $schoolId): void {
-                    ScanFileVersionJob::dispatch($file->id, $schoolId);
+                    $this->scans->schedule($file->id, $schoolId);
                 });
 
                 return $file;

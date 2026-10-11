@@ -17,7 +17,6 @@ use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Application\Ports\Identity\CanonicalAccountResolver;
 use Contingent\Application\Ports\Identity\CrisisStakeholderReader;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
-use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Contingent\Application\Ports\Identity\SchoolPermissionReader;
 use Contingent\Application\Ports\Notifications\CategoryRegistry;
 use Contingent\Application\Ports\Platform\SettingsPort;
@@ -31,7 +30,9 @@ use Contingent\Contracts\ExpulsionProcess;
 use Contingent\Contracts\JournalStudentReader;
 use Contingent\Contracts\LeaveProcess;
 use Contingent\Contracts\PlatformBanStaffMembership;
+use Contingent\Contracts\PreparedFileBinding;
 use Contingent\Contracts\PromotionProcess;
+use Contingent\Contracts\SchoolMembershipReader;
 use Contingent\Contracts\SchoolStudentReader;
 use Contingent\Contracts\StudentEducationLifecycle;
 use Contingent\Contracts\StudentFileExport;
@@ -65,6 +66,7 @@ use Contingent\Infrastructure\Clients\Files\HttpFilesAttachFile;
 use Contingent\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
+use Contingent\Infrastructure\Files\K2Binding;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
@@ -100,6 +102,7 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
         $this->app->bind(abstract: StudentEducationLifecycle::class, concrete: StudentEducationLifecycleReader::class);
         $this->app->scoped(abstract: Contracts\ApprovedStaffVerificationReader::class, concrete: Infrastructure\Vetting\ApprovedStaffVerificationReaderImpl::class);
@@ -118,6 +121,7 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(abstract: StudentFileExport::class, concrete: ExportStudentFile::class);
         $this->app->bind(abstract: VettingProcess::class, concrete: VettingProcessHandler::class);
         $this->app->bind(abstract: SchoolMembershipReader::class, concrete: SchoolMembershipEloquentReader::class);
+        $this->app->alias(SchoolMembershipReader::class, 'Contingent\\Application\\Ports\\Identity\\SchoolMembershipReader');
         $this->app->bind(abstract: CrisisStakeholderReader::class, concrete: Infrastructure\CrisisStakeholderEloquentReader::class);
         $this->app->bind(abstract: SchoolStudentReader::class, concrete: Infrastructure\SchoolStudentEloquentReader::class);
     }

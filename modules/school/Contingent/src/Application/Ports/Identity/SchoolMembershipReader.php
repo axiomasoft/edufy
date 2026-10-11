@@ -4,17 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Application\Ports\Identity;
 
-/** Local consumer copy of Identity/Contracts/SchoolMembershipReader (owner: identity); disposition pending:B2.1 (A2.5). */
-interface SchoolMembershipReader
-{
-    /** @return list<string> Список для переключателя; не выбирает школу. */
-    public function schoolIds(string $userId): array;
+use Contingent\Contracts\SchoolMembershipReader;
 
-    public function inSchool(string $userId, string $schoolId): SchoolMembershipData;
-
-    /** @return list<string> Active staff account IDs in the current explicit school context. */
-    public function activeStaffUserIds(): array;
-
-    /** @return list<string> Active admin or director staff account IDs in the current explicit school context. */
-    public function adminDirectorStaffUserIds(): array;
-}
+/** @deprecated Use the school owner's public contract. */
+class_alias(SchoolMembershipReader::class, __NAMESPACE__.'\\SchoolMembershipReader');

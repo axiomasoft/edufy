@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Contracts\EnrollmentData;
+use Contingent\Contracts\SchoolMembershipReader;
 use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\EnrollmentOrder;

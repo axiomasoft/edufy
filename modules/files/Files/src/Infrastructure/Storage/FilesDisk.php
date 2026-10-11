@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Storage;
 
+use Files\Contracts\FileBytes;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
 
 /** Bytes live only on the files disk. The key is never returned to a caller. */
-final class FilesDisk
+final class FilesDisk implements FileBytes
 {
     public function put(string $key, string $bytes): void
     {

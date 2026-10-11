@@ -7,12 +7,12 @@ namespace Contingent\Application\Vetting;
 use Contingent\Application\Ports\Files\AttachFile;
 use Contingent\Application\Ports\Files\ReplaceAttachments;
 use Contingent\Application\Support\TypedArray;
+use Contingent\Contracts\PreparedFileBinding;
 use Contingent\Contracts\PrescreenPort;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Events\StaffVerificationResolved;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
-use Contingent\Infrastructure\Files\K2Binding;
 use Contingent\Infrastructure\Vetting\ApprovedVettingReader;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -23,7 +23,7 @@ use LogicException;
 
 final readonly class VettingProcessHandler implements VettingProcess
 {
-    public function __construct(private StateMachinePort $machines, private PrescreenPort $prescreen, private AttachFile $files, private ReplaceAttachments $replaceAttachments, private ApprovedVettingReader $approvedVetting, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant) {}
+    public function __construct(private StateMachinePort $machines, private PrescreenPort $prescreen, private AttachFile $files, private ReplaceAttachments $replaceAttachments, private ApprovedVettingReader $approvedVetting, private EventBus $events, private EventRegistry $registry, private TenantContext $tenant, private ?PreparedFileBinding $binding = null) {}
 
     public function submit(array $payload, string $actorId): string
     {
@@ -79,7 +79,7 @@ final readonly class VettingProcessHandler implements VettingProcess
         if (! is_string($operationId) || $operationId === '') {
             return $this->machines->fire(edge: $edge, subjectType: 'vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
         }
-        $binding = new K2Binding;
+        $binding = $this->binding ?? app(PreparedFileBinding::class);
         $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
         $stored = $binding->stored('staff_verification', $verificationId, $operationId, $hash);
         if ($stored !== null) {
@@ -255,7 +255,7 @@ final readonly class VettingProcessHandler implements VettingProcess
             throw new LogicException('Approval binding requires a revision and request hash.');
         }
         $schoolId = $subject['school_id'] ?? null;
-        (new K2Binding)->commit(
+        ($this->binding ?? app(PreparedFileBinding::class))->commit(
             actorId: $actorId,
             objectType: 'staff_verification',
             objectId: TypedArray::string($subject, 'id'),

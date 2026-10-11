@@ -6,7 +6,7 @@ namespace Contingent\Domain\Fsm\Policies;
 
 use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
-use Contingent\Application\Ports\Identity\SchoolMembershipReader;
+use Contingent\Contracts\SchoolMembershipReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;

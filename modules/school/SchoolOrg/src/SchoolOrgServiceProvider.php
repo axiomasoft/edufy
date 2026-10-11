@@ -37,6 +37,7 @@ use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
+use SchoolOrg\Infrastructure\Authorization\LocalSchoolMembershipReader;
 use SchoolOrg\Infrastructure\Authorization\MembershipPermissionReader;
 use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
 use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
@@ -53,7 +54,6 @@ use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Infrastructure\Unavailable\GovernmentTerritoryReader;
 use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
 use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
-use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -149,7 +149,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     {
         $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);
         $this->app->bind(TerritoryReader::class, GovernmentTerritoryReader::class);
-        $this->app->bind(SchoolMembershipReader::class, \SchoolOrg\Infrastructure\Authorization\LocalSchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(AccountGrants::class, IdentityAccountGrants::class);
     }
 }

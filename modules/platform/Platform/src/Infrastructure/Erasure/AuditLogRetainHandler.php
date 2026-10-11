@@ -6,8 +6,9 @@ namespace Platform\Infrastructure\Erasure;
 
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
+use Platform\Contracts\AuditRetention;
 
-final readonly class AuditLogRetainHandler implements ErasureHandler
+final readonly class AuditLogRetainHandler implements AuditRetention, ErasureHandler
 {
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {

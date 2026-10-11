@@ -428,17 +428,12 @@ deptrac:
     Contingent\Domain\Fsm\LeaveMachine:
       - Contingent\Application\Leave\LeaveProcessHandler
     Contingent\Domain\Fsm\Policies\CanEnrollStudent:
-      - Contingent\Application\Ports\Identity\SchoolMembershipReader
       - Contingent\Application\Support\TypedArray
-    Contingent\Domain\Fsm\Policies\CanManageClassGroupMembership:
-      - Contingent\Application\Ports\Identity\SchoolMembershipReader
     Contingent\Domain\Fsm\Policies\CanManageSchoolTransition:
       - Contingent\Application\Ports\Identity\ParentRelationshipReader
-      - Contingent\Application\Ports\Identity\SchoolMembershipReader
     Contingent\Domain\Fsm\Policies\TransferPolicy:
       - Contingent\Application\Ports\Identity\AccountReader
       - Contingent\Application\Ports\Identity\ParentRelationshipReader
-      - Contingent\Application\Ports\Identity\SchoolMembershipReader
     Contingent\Domain\Fsm\Policies\VettingPolicy:
       - Contingent\Application\Ports\Identity\SchoolPermissionReader
     Contingent\Domain\Fsm\PromotionMachine:

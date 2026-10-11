@@ -8,6 +8,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModulePath;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Runtime\ServiceIdentity;
@@ -24,7 +25,7 @@ final class OutboxServiceProvider extends ServiceProvider
         }
         $this->app->scoped(OutboxWriter::class, fn (): OutboxWriter => new OutboxWriter(
             registry: $this->app->make(EventRegistry::class),
-            tenant: $this->app->make(\Edufy\Kernel\Tenancy\TenantContext::class),
+            tenant: $this->app->make(TenantContext::class),
         ));
         $this->app->scoped(EventBus::class, fn (): LocalEventBus => new LocalEventBus($this->app->make(OutboxWriter::class)));
         $this->app->scoped(AuditPort::class, LocalAuditWriter::class);

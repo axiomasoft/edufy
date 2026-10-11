@@ -6,9 +6,9 @@ namespace Contingent\Infrastructure;
 
 use Closure;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
-use Contingent\Application\Ports\Identity\SchoolMembershipData;
-use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Contingent\Application\Support\TypedArray;
+use Contingent\Contracts\SchoolMembershipData;
+use Contingent\Contracts\SchoolMembershipReader;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;

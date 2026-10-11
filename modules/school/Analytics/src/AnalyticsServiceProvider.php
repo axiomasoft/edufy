@@ -28,6 +28,7 @@ use Analytics\Contracts\GovernmentSchoolFacts;
 use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
+use Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader;
 use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
 use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
@@ -36,7 +37,6 @@ use Analytics\Infrastructure\Unavailable\AiParentDigestArtifactReader;
 use Analytics\Infrastructure\Unavailable\CommerceCreditAccountResolver;
 use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use Analytics\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Analytics\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 use Analytics\Infrastructure\Unavailable\ModerationSchoolModerationAnalyticsReader;
 use Analytics\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Analytics\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
@@ -103,7 +103,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);
         $this->app->bind(SchoolModerationAnalyticsReader::class, ModerationSchoolModerationAnalyticsReader::class);
         $this->app->bind(EnrollmentFunnelReader::class, PublicEnrollmentFunnelReader::class);
-        $this->app->bind(SchoolMembershipReader::class, \Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
     }

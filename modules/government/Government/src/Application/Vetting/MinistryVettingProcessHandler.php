@@ -16,6 +16,7 @@ use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryVettingProcess;
+use Government\Contracts\PreparedFileBinding;
 use Government\Domain\Events\MinistryStaffChanged;
 use Government\Domain\Events\MinistryVerificationUpdated;
 use Government\Domain\Events\MinistryVettingNotificationRequested;
@@ -24,7 +25,6 @@ use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
 use Government\Infrastructure\Composition\GovernmentAdmission;
-use Government\Infrastructure\Files\K2Binding;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -39,6 +39,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         private AuditPort|\Closure|null $audit = null, private EventBus|\Closure|null $events = null, private EventRegistry|\Closure|null $registry = null,
         private TenantContext|\Closure|null $tenant = null,
         private PlatformAdministratorDirectory|\Closure|null $administrators = null,
+        private ?PreparedFileBinding $binding = null,
     ) {
         GovernmentAdmission::require('government.vetting.execute');
     }
@@ -79,7 +80,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if (! is_string($operationId) || $operationId === '') {
             return $this->fireLocked('gov_vetting.approve', $verificationId, $payload, $actorId);
         }
-        $binding = new K2Binding;
+        $binding = $this->binding ?? app(PreparedFileBinding::class);
         $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
         $stored = $binding->stored('ministry_staff_verification', $verificationId, $operationId, $hash);
         if ($stored !== null) {
@@ -287,7 +288,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if (! is_int($payload['expected_revision'] ?? null) || ! is_string($payload['_request_hash'] ?? null)) {
             throw new LogicException('Approval binding requires a revision and request hash.');
         }
-        (new K2Binding)->commit(
+        ($this->binding ?? app(PreparedFileBinding::class))->commit(
             actorId: $actorId,
             objectType: 'ministry_staff_verification',
             objectId: $this->requiredString($subject, 'id'),

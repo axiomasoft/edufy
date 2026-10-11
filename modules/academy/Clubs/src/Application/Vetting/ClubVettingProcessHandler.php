@@ -8,13 +8,13 @@ use Clubs\Application\Ports\Files\ReplaceAttachments;
 use Clubs\Application\Ports\School\ApprovedStaffVerificationReader;
 use Clubs\Application\Ports\School\PrescreenPort;
 use Clubs\Contracts\ClubVettingProcess;
+use Clubs\Contracts\PreparedFileBinding;
 use Clubs\Domain\Events\ClubStaffVerificationResolved;
 use Clubs\Domain\Events\ClubStaffVerificationUpdated;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
-use Clubs\Infrastructure\Files\K2Binding;
 use Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -37,6 +37,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
         private EventBus|\Closure|null $events = null,
         private EventRegistry|\Closure|null $registry = null,
         private TenantContext|\Closure|null $tenant = null,
+        private ?PreparedFileBinding $binding = null,
     ) {}
 
     /**
@@ -246,7 +247,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
         if (! is_string($operationId) || $operationId === '') {
             return AcademyAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: 'club_vetting.approve', subjectType: 'club_vetting', subjectId: $verificationId, actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
         }
-        $binding = new K2Binding;
+        $binding = $this->binding ?? app(PreparedFileBinding::class);
         $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
         $stored = $binding->stored('club_staff_verification', $verificationId, $operationId, $hash);
         if ($stored !== null) {
@@ -282,7 +283,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
         }
         $scopeType = is_string($staff->school_id) && $staff->school_id !== '' ? 'school' : 'club';
         $scopeId = $scopeType === 'school' ? $staff->school_id : $staff->club_id;
-        (new K2Binding)->commit(
+        ($this->binding ?? app(PreparedFileBinding::class))->commit(
             actorId: $actorId,
             objectType: 'club_staff_verification',
             objectId: $this->requiredString($subject, 'id'),

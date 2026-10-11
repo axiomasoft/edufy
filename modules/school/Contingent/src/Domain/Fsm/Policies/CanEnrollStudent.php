@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Contingent\Application\Support\TypedArray;
 use Contingent\Contracts\EnrollmentException;
+use Contingent\Contracts\SchoolMembershipReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;

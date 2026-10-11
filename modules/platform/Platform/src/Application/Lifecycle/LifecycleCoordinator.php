@@ -11,17 +11,17 @@ use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
+use Platform\Contracts\AuditRetention;
 use Platform\Domain\Erasure\ErasureStatus;
 use Platform\Domain\Lifecycle\LifecycleOwners;
 use Platform\Domain\Models\ErasureRequest;
 use Platform\Domain\Models\LifecycleAcknowledgement;
 use Platform\Domain\Models\LifecycleCommand;
-use Platform\Infrastructure\Erasure\AuditLogRetainHandler;
 
 /** Pins owners, stores one command each, and completes only on terminal acks of the current version. */
 final readonly class LifecycleCoordinator
 {
-    public function __construct(private AuditPort $audit) {}
+    public function __construct(private AuditPort $audit, private ?AuditRetention $retention = null) {}
 
     /** @param array<string, mixed> $scope */
     public function submit(string $subjectUserId, string $requestedBy, string $purpose, array $scope, ?string $schoolId): ErasureRequest
@@ -233,7 +233,7 @@ final readonly class LifecycleCoordinator
         if ($command === null || in_array($command->status, LifecycleOwners::TERMINAL, true)) {
             return;
         }
-        $report = (new AuditLogRetainHandler)->erase(subjectUserId: $request->subject_user_id);
+        $report = ($this->retention ?? app(AuditRetention::class))->erase(subjectUserId: $request->subject_user_id);
         if ($report->action !== 'retain') {
             return;
         }

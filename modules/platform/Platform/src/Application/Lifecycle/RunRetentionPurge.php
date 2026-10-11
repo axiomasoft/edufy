@@ -11,8 +11,8 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
+use Platform\Contracts\CarrierInventory;
 use Platform\Contracts\DataLifecycleRegistry;
-use Platform\Infrastructure\Lifecycle\CarrierReconciler;
 use Platform\Infrastructure\Lifecycle\RetentionMetrics;
 use Throwable;
 
@@ -22,7 +22,7 @@ final readonly class RunRetentionPurge
         private DataLifecycleRegistry $registry,
         private TenantContext $tenant,
         private RetentionMetrics $metrics,
-        private CarrierReconciler $carriers,
+        private CarrierInventory $carriers,
     ) {}
 
     /** @return array<string,array{candidates:int,purged:int,skipped:array<string,int>}> */

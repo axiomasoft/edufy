@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Files\Application\Downloads;
 
 use Files\Application\ScopeTenant;
+use Files\Contracts\FileBytes;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
-use Files\Infrastructure\Storage\FilesDisk;
 
 /** Re-runs owner permission, clean verdict, expiry, and receipt freshness before any bytes leave the disk. */
 final readonly class ServeReceipt
@@ -15,7 +15,7 @@ final readonly class ServeReceipt
     public function __construct(
         private DownloadAuthorization $authorization,
         private ScopeTenant $scopes,
-        private FilesDisk $disk,
+        private FileBytes $disk,
     ) {}
 
     public function execute(string $receiptId, string $callerService, ?string $principal): string

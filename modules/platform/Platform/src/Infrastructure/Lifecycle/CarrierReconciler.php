@@ -6,9 +6,10 @@ namespace Platform\Infrastructure\Lifecycle;
 
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Platform\Contracts\CarrierInventory;
 
 /** Registered carriers must match the manifest and exist. A missing one is an error, not a successful sweep or purge. */
-final class CarrierReconciler
+final class CarrierReconciler implements CarrierInventory
 {
     /** @var list<string> */
     public const REGISTERED = [

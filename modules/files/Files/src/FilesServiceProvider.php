@@ -49,6 +49,8 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->app->bind(Contracts\ScanScheduler::class, Infrastructure\Scan\QueuedScanScheduler::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
         $this->registerUnavailableAdapters();
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));

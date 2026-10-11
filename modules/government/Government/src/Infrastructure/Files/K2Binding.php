@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Infrastructure\Files;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Government\Contracts\PreparedFileBinding;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -14,7 +15,7 @@ use PDOException;
 use Throwable;
 
 /** Calls files.commit_binding_v1 on the open government connection. No attachment list and no files HTTP client. */
-final readonly class K2Binding
+final readonly class K2Binding implements PreparedFileBinding
 {
     public function stored(string $objectType, string $objectId, string $operationId, string $requestHash): ?string
     {

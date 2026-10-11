@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Contingent\Domain\Fsm\Policies;
 
-use Contingent\Application\Ports\Identity\SchoolMembershipReader;
+use Contingent\Contracts\SchoolMembershipReader;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
 

@@ -69,6 +69,8 @@ final class PlatformServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(Contracts\CarrierInventory::class, Infrastructure\Lifecycle\CarrierReconciler::class);
+        $this->app->bind(Contracts\AuditRetention::class, Infrastructure\Erasure\AuditLogRetainHandler::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/settings.php', 'settings');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'platform.wire');
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
