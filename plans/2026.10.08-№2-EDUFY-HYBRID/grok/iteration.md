@@ -1,5 +1,7 @@
 # B5.1 — fix cycle 1, независимый recheck ожидается
 
+Финальный CI на зеркале: [run 38142682020](https://github.com/edufier/edufy/actions/runs/38142682020), code SHA `ec12722107f52695be5a9756c4edea4234027cc7`, 19 success / 19 failure, CI gate failure. DB clean install и suites Government/Notifications/Platform/Community PASS. Полный пакет для облачного продолжения — [results/B5.1-mirror-ci.json](results/B5.1-mirror-ci.json); зависимости от локального /tmp нет. Следующее действие — независимый recheck B5.1, accepted запрещён.
+
 Government CI contours: все тесты выполняются, строгий owner-only и K1 owner-boundary используют разные TEST_RUN_ID/БД. Полный wrapper 8/8 PASS. Последний полный mirror CI на 72d82c68: 18 success/20 failure; accepted не выставлен. Пакет [results/B5.1-ci-contours.json](results/B5.1-ci-contours.json).
 
 CI follow-up: [results/B5.1-ci-followup.json](results/B5.1-ci-followup.json). Mirror CI обнаружил реальные ошибки; добавлены скачивание pinned Chatom и установка отдельных fixture-owner apps. Повторный run ожидается, статус needs_changes сохранён.

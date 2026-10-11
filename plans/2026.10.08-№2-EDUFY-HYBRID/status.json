@@ -473,14 +473,16 @@
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
-    "last_run": 38141815928,
+    "last_run": 38142682020,
     "conclusion": "failure",
     "ci_gate": "failure",
     "followup": "grok/results/B5.1-ci-followup.json",
-    "repeat_run": "pending after Government contour commit",
+    "repeat_run": "completed; no further rerun without new code or external change",
     "acceptance": "not granted",
-    "jobs_passed": 18,
-    "jobs_failed": 20,
-    "contour_followup": "grok/results/B5.1-ci-contours.json"
+    "jobs_passed": 19,
+    "jobs_failed": 19,
+    "contour_followup": "grok/results/B5.1-ci-contours.json",
+    "checked_SHA": "ec12722107f52695be5a9756c4edea4234027cc7",
+    "result": "grok/results/B5.1-mirror-ci.json"
   }
 }

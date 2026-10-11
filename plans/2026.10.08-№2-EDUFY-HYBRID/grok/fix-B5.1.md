@@ -71,3 +71,17 @@ fixture в одной БД. Manifest теперь объявляет isolated_te
 Счётчики и команды — [results/B5.1-ci-contours.json](results/B5.1-ci-contours.json).
 Завершённые проверки и достаточный для облачного продолжения пакет находятся
 в git; локальные /tmp логи не являются зависимостью исполнения.
+
+## Финальный mirror CI
+
+[Run 38142682020](https://github.com/edufier/edufy/actions/runs/38142682020),
+проверенный code SHA `ec12722107f52695be5a9756c4edea4234027cc7`: **19 success / 19 failure**, CI gate failure.
+DB clean install и полные service-suite jobs Government, Notifications, Platform,
+Community — success. Токен Chatom работает, исходный pin сохранён.
+Government 8/8 contours; owner-only inventory проверяется отдельно от real K1 fixtures.
+Девять Notifications deferred не считаются PASS. Остались lock branch independence,
+shadow dependencies, 11 Deptrac violations, Marketplace/Timetable fixtures, runner
+и CI negatives. [Финальная сводка](results/B5.1-mirror-ci.json) содержит job URLs,
+команды, TEST_RUN_ID из логов и результаты, необходимые облачному агенту.
+Следующая работа — независимый recheck B5.1; review needs_changes и status ready_for_review сохранены.
+Этот финальный документальный commit не меняет проверенный код.
