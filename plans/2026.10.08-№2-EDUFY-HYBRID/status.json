@@ -409,7 +409,7 @@
     "B4.1": {
       "status": "done",
       "base": "56695d11a4e1a2465e6372b008dbc7f651d49386",
-      "head": "FEATURE_SHA",
+      "head": "a46d8eefac72040eaa3249a9f84fbdb7b44e02c4",
       "commit_subject": "feat(hybrid): B4.1 settings floors and local audit projection",
       "result": "grok/results/B4.1.json",
       "review_gate": false,
