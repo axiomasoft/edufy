@@ -56,6 +56,7 @@ use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
 use Identity\Presentation\Internal\ContactHandlers;
+use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
 use Illuminate\Support\ServiceProvider;
 
@@ -82,6 +83,10 @@ final class IdentityServiceProvider extends ServiceProvider
             });
             $handlers->bind('identity.principals.validate', fn ($request) => app(PrincipalHandlers::class)->validate($request));
             $handlers->bind('identity.contacts.resolve', fn ($request) => app(ContactHandlers::class)->resolve($request));
+            $handlers->bind('identity.parent_relationship_reader.children_among', fn ($request) => app(ParentRelationshipHandlers::class)->childrenAmong($request));
+            $handlers->bind('identity.parent_relationship_reader.parents_for_students', fn ($request) => app(ParentRelationshipHandlers::class)->parentsForStudents($request));
+            $handlers->bind('identity.parent_relationship_reader.student_ids_for_parent', fn ($request) => app(ParentRelationshipHandlers::class)->studentIdsForParent($request));
+            $handlers->bind('identity.parent_relationship_reader.links_parent_to_student', fn ($request) => app(ParentRelationshipHandlers::class)->linksParentToStudent($request));
 
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
         });

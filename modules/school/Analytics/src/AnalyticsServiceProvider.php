@@ -29,6 +29,7 @@ use Analytics\Domain\Models\ParentDigest;
 use Analytics\Domain\Policies\ParentDigestPolicy;
 use Analytics\Domain\Policies\SchoolAnalyticsPolicy;
 use Analytics\Infrastructure\Authorization\LocalSchoolMembershipReader;
+use Analytics\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Analytics\Infrastructure\Clients\Moderation\HttpSchoolModerationAnalyticsReader;
 use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
 use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
@@ -39,7 +40,6 @@ use Analytics\Infrastructure\Unavailable\AiAtRiskStudentsReader;
 use Analytics\Infrastructure\Unavailable\AiParentDigestArtifactReader;
 use Analytics\Infrastructure\Unavailable\CommerceCreditAccountResolver;
 use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
-use Analytics\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Analytics\Infrastructure\Unavailable\PlatformSettingsPort;
 use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
@@ -106,7 +106,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(LifecycleSchoolDirectory::class, SchoolOrgLifecycleDirectory::class); // C1.1: SchoolOrg directory after B4.2
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(ParentDigestArtifactReader::class, AiParentDigestArtifactReader::class);
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(AtRiskStudentsReader::class, AiAtRiskStudentsReader::class);
         $this->app->bind(CreditAccountResolver::class, CommerceCreditAccountResolver::class);
         $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);
@@ -132,7 +132,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         }
 
         return new WireClient(
-            new ContractCatalog($this->moderationContractsDir()),
+            new ContractCatalog($this->contractsDir()),
             new OwnerEndpoint('school', 'moderation', $url, $secret, $testing),
         );
     }
@@ -147,7 +147,30 @@ final class AnalyticsServiceProvider extends ServiceProvider
         );
     }
 
-    private function moderationContractsDir(): string
+    /** C1.2: wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function identityParentClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');
+        $url = getenv('SCHOOL_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('i', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'identity', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function identityParentContext(): \Closure
+    {
+        return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    private function contractsDir(): string
     {
         $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
         if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {

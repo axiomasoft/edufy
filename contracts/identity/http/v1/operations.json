@@ -1185,7 +1185,9 @@
           },
           "reason": null,
           "payload": {
-            "account_ids": ["01920000-0000-7000-8000-000000000001"],
+            "account_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ],
             "purpose": "example"
           }
         },
@@ -1478,7 +1480,7 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "public",
@@ -1492,21 +1494,21 @@
           "consumer_module": "Analytics",
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1587,7 +1589,7 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "public",
@@ -1601,21 +1603,21 @@
           "consumer_module": "Analytics",
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1696,7 +1698,7 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "public",
@@ -1710,21 +1712,21 @@
           "consumer_module": "Analytics",
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -1804,7 +1806,7 @@
           "consumer_module": "Notifications",
           "port": "Notifications\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
-          "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Notifications\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "public",
@@ -1818,21 +1820,21 @@
           "consumer_module": "Analytics",
           "port": "Analytics\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Analytics\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Contingent",
           "port": "Contingent\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Contingent\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "school",
           "consumer_module": "Journal",
           "port": "Journal\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Journal\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         }
       ],
       "examples": {
@@ -3068,6 +3070,26 @@
       "operation": "identity.contacts.resolve",
       "iteration": "B5.1",
       "reason": "Draft contact result now distinguishes active, merged, missing and revoked accounts and returns a principal revision. No address, name or other profile field is added. The operation was not bound before B5.1."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.children_among",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.links_parent_to_student",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.parents_for_students",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.parent_relationship_reader.student_ids_for_parent",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
     }
   ]
 }

@@ -64,6 +64,7 @@ use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
 use Contingent\Infrastructure\Authorization\LocalSchoolPermissionReader;
 use Contingent\Infrastructure\Clients\Files\HttpFilesAttachFile;
 use Contingent\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
+use Contingent\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Contingent\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Contingent\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Contingent\Infrastructure\Clients\Notifications\HttpNotificationIntent;
@@ -77,7 +78,6 @@ use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
 use Contingent\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
-use Contingent\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Contingent\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Contingent\Infrastructure\Unavailable\PlatformSettingsPort;
 use Contingent\Presentation\Internal\StaffMembershipWireHandlers;
@@ -255,7 +255,7 @@ final class ContingentServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(AccountReader::class, CanonicalAccountReader::class);
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(SchoolPermissionReader::class, LocalSchoolPermissionReader::class);
         $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
@@ -332,6 +332,29 @@ final class ContingentServiceProvider extends ServiceProvider
     private function filesContext(): \Closure
     {
         return fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'files', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    /** C1.2: wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function identityParentClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');
+        $url = getenv('SCHOOL_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('i', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'identity', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function identityParentContext(): \Closure
+    {
+        return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]);
     }
 
     private function contractsDir(): string

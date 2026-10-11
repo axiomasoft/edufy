@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Composer\Autoload\ClassLoader;
+use Contingent\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Contingent\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Contingent\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Contingent\Infrastructure\Clients\Notifications\HttpNotificationIntent;
@@ -133,4 +134,37 @@ it('submits a notification intent and fails closed on reject', function (): void
 
     $double->plan([HttpNotificationIntent::OPERATION => ['scenario' => 'reject']]);
     expect($submit)->toThrow(CapabilityUnavailable::class, 'school.notifications.intents.submit');
+});
+
+it('reads parent links from the identity owner and fails closed when it does not answer', function (): void {
+    $double = contingentDouble('identity');
+    $this->doubles = [$double];
+    $reader = new HttpParentRelationshipReader(new WireClient($this->catalog, $double->endpoint(), ['default' => 0.3]),
+        fn (string $purpose): CallContext => (contingentContext('identity'))($purpose));
+    $parent = '01920000-0000-7000-8000-0000000000d1';
+    $other = '01920000-0000-7000-8000-0000000000d2';
+
+    expect($reader->childrenAmong($parent, []))->toBe([])->and($reader->parentsForStudents([]))->toBe([]);
+
+    $double->plan([
+        'identity.parent_relationship_reader.children_among' => ['scenario' => 'success', 'data' => ['result' => [CONTINGENT_USER]]],
+        'identity.parent_relationship_reader.parents_for_students' => ['scenario' => 'success', 'data' => ['result' => [
+            ['student_id' => CONTINGENT_USER, 'parent_ids' => [$parent, $other]]]]],
+        'identity.parent_relationship_reader.student_ids_for_parent' => ['scenario' => 'success', 'data' => ['result' => [CONTINGENT_USER]]],
+        'identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => 'success', 'data' => ['result' => true]],
+    ]);
+    expect($reader->childrenAmong($parent, [CONTINGENT_USER, CONTINGENT_USER]))->toBe([CONTINGENT_USER])
+        ->and($reader->parentsForStudents([CONTINGENT_USER]))->toBe([CONTINGENT_USER => [$parent, $other]])
+        ->and($reader->studentIdsForParent($parent))->toBe([CONTINGENT_USER])
+        ->and($reader->linksParentToStudent($parent, CONTINGENT_USER))->toBeTrue();
+
+    foreach (['unavailable' => [], 'reject' => [], 'timeout' => ['delay_ms' => 900]] as $scenario => $extra) {
+        $double->plan(['identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => $scenario, ...$extra]]);
+        try {
+            $reader->linksParentToStudent($parent, CONTINGENT_USER);
+            $this->fail('expected CapabilityUnavailable on '.$scenario);
+        } catch (CapabilityUnavailable $e) {
+            expect($e->owner)->toBe('identity')->and($e->operation)->toBe('school.identity.parent_relationship_reader.links_parent_to_student');
+        }
+    }
 });

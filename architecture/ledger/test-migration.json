@@ -15402,5 +15402,26 @@
         "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
       }
     ]
+  },
+  "c1_2": {
+    "iteration": "C1.2",
+    "note": "C1.2: school producer for Government/Academy/Notifications; identity parent links served by the owner. New provider/consumer tests; pending:C1.2 scenarios moved or re-pointed to a named owner.",
+    "files": [
+      {
+        "file": "modules/identity/Identity/tests/Feature/ParentRelationshipWireTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "C1.2 new: identity.parent_relationship_reader.* owner handlers over HTTP + PostgreSQL (ids only, uuid validation 422, caller without the operation 403).",
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

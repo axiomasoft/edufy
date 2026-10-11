@@ -16,11 +16,16 @@
       ],
       "properties": {
         "parent_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "student_ids": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "maxItems": 1000
         }
       },
       "additionalProperties": false

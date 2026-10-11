@@ -50,6 +50,7 @@ use Notifications\Domain\Models\NotificationPreference;
 use Notifications\Infrastructure\Channels\InAppChannelDriver;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
 use Notifications\Infrastructure\Clients\Identity\HttpIdentityContacts;
+use Notifications\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Composition\NotificationsOperations;
 use Notifications\Infrastructure\Delivery\SandboxExternalDeliveryProvider;
@@ -60,7 +61,6 @@ use Notifications\Infrastructure\Tenancy\NotificationsTenantSqlExemption;
 use Notifications\Infrastructure\Unavailable\AcademyClubVettingAudienceReader;
 use Notifications\Infrastructure\Unavailable\IdentityAccountReader;
 use Notifications\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
-use Notifications\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Notifications\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
 use Notifications\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Notifications\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
@@ -167,7 +167,7 @@ final class NotificationsServiceProvider extends ServiceProvider
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(ClubVettingAudienceReader::class, AcademyClubVettingAudienceReader::class);
         $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(NotificationAudienceReader::class, SchoolNotificationAudienceReader::class);
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
@@ -214,6 +214,29 @@ final class NotificationsServiceProvider extends ServiceProvider
         return fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'contacts.resolve',
         ]);
+    }
+
+    /** C1.2: wire client of the identity owner (NOTIFICATIONS_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function identityParentClient(): WireClient
+    {
+        $secret = getenv('NOTIFICATIONS_IDENTITY_CREDENTIAL');
+        $url = getenv('NOTIFICATIONS_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('notifications.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('i', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('notifications', 'identity', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function identityParentContext(): \Closure
+    {
+        return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]);
     }
 
     private function contractsDir(): string

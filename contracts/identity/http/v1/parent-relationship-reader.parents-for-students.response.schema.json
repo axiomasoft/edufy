@@ -16,7 +16,27 @@
       "properties": {
         "result": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "object",
+            "required": [
+              "student_id",
+              "parent_ids"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "student_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "parent_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          }
         }
       },
       "additionalProperties": false

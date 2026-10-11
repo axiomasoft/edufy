@@ -89,6 +89,7 @@ use Journal\Infrastructure\Authorization\LocalSchoolMembershipReader;
 use Journal\Infrastructure\Clients\Files\HttpFilesArchiveAttachments;
 use Journal\Infrastructure\Clients\Files\HttpFilesAttachFile;
 use Journal\Infrastructure\Clients\Files\HttpFilesHasAttachment;
+use Journal\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Journal\Infrastructure\Dictation\DictatedBehaviorNoteWriter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Infrastructure\Identity\CanonicalAccountReader;
@@ -101,7 +102,6 @@ use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
 use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
-use Journal\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
@@ -204,7 +204,7 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(AgentRunCancellation::class, AiAgentRunCancellation::class);
         $this->app->bind(AgentTaskReader::class, AiAgentTaskReader::class);
         $this->app->bind(TaskConfirmation::class, AiTaskConfirmation::class);
-        $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
+        $this->app->bind(ParentRelationshipReader::class, fn (): ParentRelationshipReader => new HttpParentRelationshipReader($this->identityParentClient(), $this->identityParentContext()));
         $this->app->bind(AgentRunner::class, AiAgentRunner::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
         $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
@@ -236,6 +236,29 @@ final class JournalServiceProvider extends ServiceProvider
             correlationId: CallContext::uuid(),
             scope: ['type' => 'school', 'owner' => 'files', 'id' => null, 'purpose' => $purpose],
         );
+    }
+
+    /** C1.2: wire client of the identity owner (SCHOOL_IDENTITY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function identityParentClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_IDENTITY_CREDENTIAL');
+        $url = getenv('SCHOOL_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.identity', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('i', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'identity', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string): CallContext */
+    private function identityParentContext(): \Closure
+    {
+        return static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]);
     }
 
     private function contractsDir(): string
