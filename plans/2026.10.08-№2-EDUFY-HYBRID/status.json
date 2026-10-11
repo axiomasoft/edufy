@@ -432,7 +432,7 @@
       "result": "grok/results/B5.1.json",
       "review_gate": true,
       "review": "needs_changes",
-      "review_note": "First fix cycle continued with remaining CI repairs. Independent recheck has not run; ready_for_review / needs_changes remains. Nine Notifications deferrals are not PASS.",
+      "review_note": "All remaining CI errors fixed; mirror Tests run 38147991327 is green (38/38 including CI gate). This is continuation of fix cycle 1; no independent recheck has occurred. ready_for_review / needs_changes remains; nine Notifications deferred fixtures are not PASS.",
       "reviewed_at": "2026-10-11",
       "reviewed_tip": "60ac46b73dc448d8cb0d4de67bbc9194d80b9e8f",
       "review_report": "grok/review-B-verdict.md",
@@ -442,7 +442,16 @@
       "fix_package": "grok/fix-B5.1.md",
       "fix_base": "094b467960afc07b30fdacb12830e3dc799f5610",
       "ci_fix_result": "grok/results/B5.1-ci-fixes.json",
-      "ci_fix_code_SHA": "5285fc0d5526229269cb9af3948e66538de6be24"
+      "ci_fix_code_SHA": "5285fc0d5526229269cb9af3948e66538de6be24",
+      "ci_fix_CI": {
+        "repository": "edufier/edufy",
+        "run": 38147991327,
+        "SHA": "62ddd22e196ed8e4fdcbb7cbbb1c0c839fca49b1",
+        "url": "https://github.com/edufier/edufy/actions/runs/38147991327",
+        "conclusion": "success",
+        "jobs_success": 38,
+        "ci_gate": "success"
+      }
     }
   },
   "wave_A_review": {

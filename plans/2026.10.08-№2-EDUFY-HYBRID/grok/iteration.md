@@ -17,7 +17,15 @@ Failed/errors/skipped=0; Marketplace deferred18, Timetable7, Government15 не �
 PHP8.4.26: 12 isolation gates, Deptrac0/1656, static-arch10/0, whole Pint PASS,
 CI negatives47/47. Runner PHP8.5.8:21/21. SQL PHP8.4.26: K1 15/15, K2 19/19.
 
-Полный CI зеркала будет записан после push. Неизменённая волна A локально не повторялась.
+[Tests run 38147991327](https://github.com/edufier/edufy/actions/runs/38147991327) — **38/38 jobs success** на `62ddd22e196ed8e4fdcbb7cbbb1c0c839fca49b1`;
+[CI gate](https://github.com/edufier/edufy/actions/runs/38147991327/job/114496549721) **success**.
+Workspace/locks, isolation15/15, Deptrac → static-arch → Pint, все suites,
+runner negatives21/21 и CI negatives47/47 реально исполнены.
+CI host PHP8.5.11; tools runtime PHP8.5.8 по тому же immutable base pin, что проверен локально.
+Полные counts/TEST_RUN_ID/commands/job URLs/artifact URLs — в [results/B5.1-ci-fixes.json](results/B5.1-ci-fixes.json).
+Собственные Docker containers3/network1 удалены; собственных ресурсов осталось0.
+Основной run38147990544 не стартовал из-за billing; это не blocker и не результат проверки кода.
+ Неизменённая волна A локально не повторялась.
 Девять Notifications deferred сохраняются; независимой приёмки нет. Следующая работа —
 **независимый recheck B5.1**, лимит циклов не сброшен, волна C не начата.
 
