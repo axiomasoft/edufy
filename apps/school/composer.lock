@@ -518,12 +518,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Analytics",
-                "reference": "f143bd5338eba759fdfae8196db803cb24445de5"
+                "reference": "c8633e238ca47e9d7d325f01b2231610086205c1"
             },
             "require": {
                 "edufy/contingent": "dev-main",
                 "edufy/journal": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "ext-bcmath": "*",
@@ -586,14 +587,16 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Contingent",
-                "reference": "1dd6e937d1b11e29df695d468f069206e8af8a7d"
+                "reference": "d18709ab604f98b612a1b5a006ed60763fc672bb"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
+                "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },
@@ -648,11 +651,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Journal",
-                "reference": "4758a88bbb85bccf351610203ca010a5d0e3b0dd"
+                "reference": "8a76a59ecced840d0a4f221dbbf5915a327692de"
             },
             "require": {
                 "edufy/contingent": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
                 "edufy/timetable": "dev-main",
@@ -826,10 +830,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "960738174406fb54dc5ba72f0a9a17011bc5a2ae"
+                "reference": "6544ab19aedfa873835104b8587ae9882414c509"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
+                "edufy/contingent": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
@@ -884,11 +889,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "852d5c60dd56061b36b2be76d2de0c4726e3f5ba"
+                "reference": "156903658ce2a6c708ecb65ffd3355f675eed8df"
             },
             "require": {
                 "edufy/kernel": "dev-main",
-                "edufy/runtime": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/school-org": "dev-main",
                 "ext-ctype": "*",
                 "laravel/framework": "^13.8",

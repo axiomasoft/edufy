@@ -4,12 +4,13 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
+        "ext-mbstring": "*",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "nesbot/carbon": "^3.13",
+        "php": "^8.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

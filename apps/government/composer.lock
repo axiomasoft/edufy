@@ -518,14 +518,16 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/government/Government",
-                "reference": "bd1daed90720de421dd70b530b5467ddf4d266d3"
+                "reference": "659deced1bda07a8de44c42bc5dd9f64bd17d124"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
+                "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "opis/json-schema": "^2.4.1",

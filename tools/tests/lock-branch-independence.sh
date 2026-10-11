@@ -25,11 +25,13 @@ for mode in other-branch no-git; do
       || { echo "FAIL cannot create the disposable Git repository"; exit 1; }
     [ "$(git -C "$d" branch --show-current)" = "$branch" ] || { echo "FAIL disposable repo not on $branch"; exit 1; }
   fi
-  if COMPOSER_MIRROR_PATH_REPOS=1 ${COMPOSER_CMD:-composer} -d "$d/apps/$SERVICE" update --no-install --no-scripts --no-interaction --no-progress >"$ROOT/$REL/$mode.log" 2>&1 \
+  # Only path packages depend on workspace Git metadata. Keep third-party releases pinned: a new upstream
+  # release must not turn this branch-independence probe into an unrelated dependency upgrade.
+  if COMPOSER_MIRROR_PATH_REPOS=1 ${COMPOSER_CMD:-composer} -d "$d/apps/$SERVICE" update 'edufy/*' 'axiomasoft/*' --no-install --no-scripts --no-interaction --no-progress >"$ROOT/$REL/$mode.log" 2>&1 \
      && diff <(summary "apps/$SERVICE/composer.lock") <(summary "$d/apps/$SERVICE/composer.lock") >"$ROOT/$REL/$mode.diff"; then
     echo "PASS $SERVICE lock identical when re-resolved ($mode${branch:+ on $branch}): $(summary "$d/apps/$SERVICE/composer.lock" | wc -l) packages"
   else
-    rc=1; echo "FAIL $SERVICE lock differs or resolve failed ($mode)"; tail -20 "$ROOT/$REL/$mode.log" "$ROOT/$REL/$mode.diff"
+    rc=1; echo "FAIL $SERVICE lock differs or resolve failed ($mode)"; tail -n 20 "$ROOT/$REL/$mode.log"; [ ! -f "$ROOT/$REL/$mode.diff" ] || tail -n 20 "$ROOT/$REL/$mode.diff"
   fi
   branch=""
 done

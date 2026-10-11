@@ -4,15 +4,16 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
-        "ext-bcmath": "*",
         "edufy/contingent": "dev-main",
         "edufy/journal": "dev-main",
         "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
+        "ext-bcmath": "*",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "nesbot/carbon": "^3.13",
+        "php": "^8.4"
     },
     "require-dev": {
         "pestphp/pest": "^5.0"

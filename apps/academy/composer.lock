@@ -450,12 +450,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/academy/Clubs",
-                "reference": "89dfee58fef24fd080e0bab5c06dcc445ceb1722"
+                "reference": "470c0246418da40f17c986d48e9c4629003a2651"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
             },

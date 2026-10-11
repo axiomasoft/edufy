@@ -518,11 +518,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/identity/Identity",
-                "reference": "7704e82fb169f00c743461a3a97fc46e2cf9faf3"
+                "reference": "8ba6912db0ad8d8341d71aef0210a3759fd56003"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-filter": "*",
@@ -530,7 +531,8 @@
                 "ext-posix": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4"
+                "php": "^8.4",
+                "symfony/http-foundation": "^8.1"
             },
             "require-dev": {
                 "fakerphp/faker": "^1.23",

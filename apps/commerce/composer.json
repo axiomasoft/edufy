@@ -9,6 +9,7 @@
         "edufy/marketplace": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
         "ext-bcmath": "*",
         "ext-ctype": "*",
         "ext-filter": "*",

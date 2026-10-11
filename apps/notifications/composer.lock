@@ -492,10 +492,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/notifications/Notifications",
-                "reference": "2397d4a8a9f6698476025c879f0eb44b24fa2f95"
+                "reference": "b289a3907f978bea765c2bfc7dbefc85f3ece021"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "laravel/framework": "^13.8",
@@ -9902,5 +9903,5 @@
         "php": "~8.5.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }

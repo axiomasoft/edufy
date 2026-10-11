@@ -667,11 +667,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "8647dd0f468de013f18f6246b023c336a59529f4"
+                "reference": "7f1d6eb17e6f9229bb1c579ec8b6d1cb0f27a7e9"
             },
             "require": {
                 "axiomasoft/chatom": "dev-main",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
@@ -802,10 +803,11 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Social",
-                "reference": "ef0413b939f7652df5f4ddb9c5ebf17c092b1a0a"
+                "reference": "1fd8b9968599704da198ef7303d26bf753b75616"
             },
             "require": {
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",

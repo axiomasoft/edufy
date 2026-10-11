@@ -450,12 +450,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/files/Files",
-                "reference": "b00e06603a290cb504fe11e7ac489dacb8743406"
+                "reference": "cc301ebd84e61e8803d1dc268d7e620e0c2c0404"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "php": "^8.4"

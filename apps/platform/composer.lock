@@ -522,11 +522,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/platform/Platform",
-                "reference": "0568ef48e628035bdfffffb18b0d4250e8f383c2"
+                "reference": "273c0a77960fd6a96b7b429258eddfdc4af740d8"
             },
             "require": {
                 "brick/math": "^0.18",
                 "edufy/kernel": "dev-main",
+                "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-ctype": "*",
