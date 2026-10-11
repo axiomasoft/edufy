@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Contracts\EnrollmentData;
 use Contingent\Contracts\SchoolMembershipReader;
@@ -13,31 +12,30 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
-use Database\Seeders\DatabaseSeeder;
+use Contingent\Tests\Support\ScriptedPlatformAdministrators;
+use Contingent\Tests\Support\ScriptedTransferNotifications;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
-use Notifications\Domain\Models\Notification;
-use Notifications\Domain\Models\NotificationPreference;
-use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
+use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Support\Facades\Exceptions;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentFixture;
-use Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\ParentLinks;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 use Tests\TestCase;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
 beforeEach(function (): void {
     /** @var TestCase $this */
-    $this->seed(DatabaseSeeder::class);
-    User::created(function (User $user): void {
-        foreach (NotificationChannel::cases() as $channel) {
-            NotificationPreference::factory()->create(['user_id' => $user->id, 'category' => 'enrollment', 'channel' => $channel, 'is_enabled' => $channel === NotificationChannel::InApp]);
-        }
-    });
+    SchoolPolicy::forEverySchool();
+    // C1.1: the notifications owner is scripted at its intent command; preferences/channels are its own concern.
+    ScriptedTransferNotifications::bind();
 });
 
 /** @return array{a: array{school: School, class: SchoolClass, student: User, actor: User}, b: array{school: School, class: SchoolClass, student: User, actor: User}, enrollment: EnrollmentData, id: string} */
@@ -78,7 +76,7 @@ it('Transfer AC-1 and AC-4 preserves two school episodes until completion and pu
             ->and(SchoolEnrollment::query()->findOrFail($transfer->to_enrollment_id)->status->value)->toBe('active');
         $event = DomainEventOutbox::query()->where(column: 'name', operator: '=', value: 'contingent.transfer.completed')->firstOrFail()->payload;
         expect($event)->toMatchArray(['student_id' => $a['student']->id, 'transfer_id' => $id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id, 'from_enrollment_id' => $enrollment->enrollmentId, 'to_enrollment_id' => $transfer->to_enrollment_id]);
-        expect(Notification::query()->where(column: 'category', operator: '=', value: 'enrollment')->where(column: 'notifiable_id', operator: '=', value: $b['actor']->id)->count())->toBeGreaterThan(0);
+        expect(ScriptedTransferNotifications::current()->to($b['actor']->id))->toBeGreaterThan(0);
     });
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $enrollment): void {
         $closed = DomainEventOutbox::query()->where('name', 'contingent.school_enrollment.closed')->sole();
@@ -130,7 +128,7 @@ it('notifies normalized mixed-case administrator memberships', function (): void
         $process->fire(edge: 'transfer.accept', transferId: $id, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $id), actorId: $b['actor']->id);
         $process->fire(edge: 'transfer.complete', transferId: $id, payload: [], actorId: $b['actor']->id);
 
-        expect(Notification::query()->where('notifiable_id', $administrator->id)->get()->contains(fn (Notification $notification): bool => $notification->data['edge'] === 'transfer.complete'))->toBeTrue();
+        expect(ScriptedTransferNotifications::current()->to($administrator->id, 'transfer.complete'))->toBeGreaterThan(0);
     });
 });
 
@@ -237,16 +235,28 @@ it('Transfer rejects duplicate active requests and allows a verified parent to i
         $process = app(TransferProcess::class);
         expect(fn () => $process->initiate(payload: ['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id], actorId: $a['actor']->id))->toThrow(LogicException::class);
         $process->fire(edge: 'transfer.cancel', transferId: $id, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.cancel', subjectId: $id), actorId: $a['actor']->id);
-        ParentLink::factory()->create(['parent_id' => $parent->id, 'student_id' => $a['student']->id]);
+        ParentLinks::link(parentId: $parent->id, studentId: $a['student']->id);
         $newId = $process->initiate(payload: ['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id], actorId: $parent->id);
         $process->fire(edge: 'transfer.cancel', transferId: $newId, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.cancel', subjectId: $newId), actorId: $parent->id);
         expect(StudentTransfer::query()->findOrFail($newId)->status->value)->toBe('cancelled');
     });
 });
 
+it('Transfer fails closed on the platform fallback while Identity has no administrator handler', function (): void {
+    ['a' => $a, 'b' => $b, 'enrollment' => $enrollment] = transferFixture();
+    $platform = User::factory()->create(['is_platform_admin' => true]);
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $b, $enrollment, $platform): void {
+        $pending = StudentTransfer::factory()->create(['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id, 'from_enrollment_id' => $enrollment->enrollmentId, 'initiated_by' => $a['actor']->id, 'status' => 'pending_donor']);
+        expect(fn () => app(TransferProcess::class)->fire(edge: 'transfer.donor_release', transferId: $pending->id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $pending->id), actorId: $platform->id))
+            ->toThrow(CapabilityUnavailable::class, 'identity.account_reader.is_platform_administrator');
+        expect(StudentTransfer::query()->findOrFail($pending->id)->status->value)->toBe('pending_donor');
+    });
+});
+
 it('Transfer uses the platform fallback only for donor release', function (): void {
     ['a' => $a, 'b' => $b, 'enrollment' => $enrollment] = transferFixture();
     $platform = User::factory()->create(['is_platform_admin' => true]);
+    ScriptedPlatformAdministrators::bind($platform->id);
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $b, $enrollment, $platform): void {
         $pending = StudentTransfer::factory()->create(['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id, 'from_enrollment_id' => $enrollment->enrollmentId, 'initiated_by' => $a['actor']->id, 'status' => 'pending_donor']);
         app(TransferProcess::class)->fire(edge: 'transfer.donor_release', transferId: $pending->id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $pending->id), actorId: $platform->id);
@@ -260,11 +270,11 @@ it('Transfer rolls back every completion write and its outbox events when a late
     app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), function () use ($b, $id): void {
         $process = app(TransferProcess::class);
         $process->fire(edge: 'transfer.accept', transferId: $id, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $id), actorId: $b['actor']->id);
-        $count = Notification::query()->count();
+        $count = count(ScriptedTransferNotifications::current()->intents);
         expect(fn () => $process->fire(edge: 'transfer.complete', transferId: $id, payload: [], actorId: $b['actor']->id))->toThrow(LogicException::class);
         expect(StudentTransfer::query()->findOrFail($id)->status->value)->toBe('approved')
             ->and(DomainEventOutbox::query()->where('name', 'contingent.transfer.completed')->count())->toBe(0)
-            ->and(Notification::query()->count())->toBe($count);
+            ->and(ScriptedTransferNotifications::current()->intents)->toHaveCount($count);
     });
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), fn () => expect(SchoolEnrollment::query()->findOrFail($enrollment->enrollmentId)->status->value)->toBe('active')
         ->and(StudentEnrollment::query()->findOrFail($enrollment->classEnrollmentId)->is_active)->toBeTrue()
@@ -276,14 +286,14 @@ it('Transfer notifies a parent who loses the last platform school during outboun
     activateEnrollmentFixture(fixture: $a, enrolledAt: '2026-09-01');
     $parent = User::factory()->create();
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $parent): void {
-        ParentLink::factory()->create(['parent_id' => $parent->id, 'student_id' => $a['student']->id]);
+        ParentLinks::link(parentId: $parent->id, studentId: $a['student']->id);
         $process = app(TransferProcess::class);
         $id = $process->initiate(payload: ['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => null, 'reason' => 'Внешняя школа №2'], actorId: $parent->id);
         $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $parent->id);
         $process->fire(edge: 'transfer.donor_release_outbound', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release_outbound', subjectId: $id), actorId: $a['actor']->id);
         $process->fire(edge: 'transfer.complete', transferId: $id, payload: [], actorId: $a['actor']->id);
         expect(app(SchoolMembershipReader::class)->schoolIds($parent->id))->toBe([])
-            ->and(Notification::query()->where('notifiable_id', $parent->id)->get()->filter(fn (Notification $notification): bool => $notification->data['edge'] === 'transfer.complete')->count())->toBe(1);
+            ->and(ScriptedTransferNotifications::current()->to($parent->id, 'transfer.complete'))->toBe(1);
     });
 });
 
@@ -310,18 +320,23 @@ it('Transfer refuses outbound initiation without a declared external recipient',
     });
 });
 
-it('Transfer keeps donor release uncommitted when an enabled channel has no configured driver', function (): void {
+it('Transfer commits the donor release and reports an intent the notifications owner refuses after commit', function (): void {
+    // C1.1: notification delivery left the school transaction (notifications.intents.submit after commit); the owner's
+    // refusal cannot undo the school fact, it is reported instead (formerly: missing channel driver rolled back).
+    Exceptions::fake();
     ['a' => $a, 'b' => $b, 'id' => $oldId] = transferFixture();
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), fn () => app(TransferProcess::class)->fire(edge: 'transfer.cancel', transferId: $oldId, payload: EnrollmentOrderFixture::payload([], edge: 'transfer.cancel', subjectId: $oldId), actorId: $a['actor']->id));
-    $count = app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn (): int => Notification::query()->count());
-    NotificationPreference::query()->where('user_id', $b['actor']->id)->delete();
+    $owner = ScriptedTransferNotifications::current();
+    $count = count($owner->intents);
+    $owner->refuse = true;
     app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $b): void {
         $process = app(TransferProcess::class);
         $id = $process->initiate(payload: ['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id], actorId: $a['actor']->id);
         $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $a['actor']->id);
-        expect(fn () => $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), actorId: $a['actor']->id))->toThrow(LogicException::class);
-        expect(StudentTransfer::query()->findOrFail($id)->status->value)->toBe('pending_donor')
-            ->and(StudentTransfer::query()->findOrFail($id)->agreed_exit_date)->toBeNull();
+        $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), actorId: $a['actor']->id);
+        expect(StudentTransfer::query()->findOrFail($id)->status->value)->not->toBe('pending_donor')
+            ->and(StudentTransfer::query()->findOrFail($id)->agreed_exit_date)->not->toBeNull();
     });
-    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(Notification::query()->count())->toBe($count));
+    expect($owner->intents)->toHaveCount($count);
+    Exceptions::assertReported(CapabilityUnavailable::class);
 });

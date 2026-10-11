@@ -14,7 +14,7 @@ it('Inv1 and Inv21 expose journal writes only through public contracts', functio
 
     $violations = [];
     $domainFiles = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator(base_path('modules/school/Journal/src/Domain'), FilesystemIterator::SKIP_DOTS),
+        new RecursiveDirectoryIterator(dirname(base_path(), 2).'/modules/school/Journal/src/Domain', FilesystemIterator::SKIP_DOTS),
     );
 
     foreach ($domainFiles as $file) {
@@ -24,7 +24,7 @@ it('Inv1 and Inv21 expose journal writes only through public contracts', functio
 
         $contents = file_get_contents($file->getPathname());
         if ($contents !== false && preg_match('/(?:Mark|Submission|Attendance|Assignment)::query\(\)->[^;]*(?:create|update|delete)\s*\(/', $contents) === 1) {
-            $violations[] = str_replace(base_path().'/', '', $file->getPathname());
+            $violations[] = str_replace(dirname(base_path(), 2).'/', '', $file->getPathname());
         }
     }
 

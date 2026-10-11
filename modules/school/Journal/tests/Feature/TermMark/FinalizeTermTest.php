@@ -3,9 +3,6 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Database\Seeders\SetDefinitionsSeeder;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
@@ -15,13 +12,12 @@ use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\DomainEventOutbox;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-    app(TenantContext::class)->runFor(TenantKey::platform(), operation: fn () => $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class, SetDefinitionsSeeder::class]));
+    SchoolPolicy::forEverySchool();
 });
 
 it('Inv21 and Inv24 finalizes only after a human call, publishes an outbox event and never recalculates the closed term', function (): void {

@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent\Presentation\Internal;
+
+use Contingent\Contracts\PlatformBanStaffMembership;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
+use SchoolOrg\Presentation\Internal\SchoolWireScope;
+
+/**
+ * C1.1: school.platform_ban_staff_membership.* over the existing PlatformBanStaffMembership use case (consumer:
+ * moderation). Per-school calls run in that school's scope; all-schools calls only in the platform scope.
+ */
+final readonly class StaffMembershipWireHandlers
+{
+    public function __construct(private SchoolWireScope $scope, private PlatformBanStaffMembership $memberships) {}
+
+    public function deactivateAllForUser(OperationRequest $request): HandlerResult
+    {
+        $this->scope->assertPlatform($request);
+
+        return $this->scope->run($request, function () use ($request): HandlerResult {
+            $this->memberships->deactivateAllForUser((string) $request->payload['user_id']);
+
+            return new HandlerResult([]);
+        });
+    }
+
+    public function deactivateForSchool(OperationRequest $request): HandlerResult
+    {
+        $schoolId = (string) $request->payload['school_id'];
+        $this->scope->assertSchool($request, $schoolId);
+
+        return $this->scope->run($request, function () use ($request, $schoolId): HandlerResult {
+            $this->memberships->deactivateForSchool((string) $request->payload['user_id'], $schoolId);
+
+            return new HandlerResult([]);
+        });
+    }
+
+    public function restoreAllForUser(OperationRequest $request): HandlerResult
+    {
+        $this->scope->assertPlatform($request);
+
+        return $this->scope->run($request, function () use ($request): HandlerResult {
+            $this->memberships->restoreAllForUser((string) $request->payload['user_id']);
+
+            return new HandlerResult([]);
+        });
+    }
+
+    public function restoreForSchool(OperationRequest $request): HandlerResult
+    {
+        $schoolId = (string) $request->payload['school_id'];
+        $this->scope->assertSchool($request, $schoolId);
+
+        return $this->scope->run($request, function () use ($request, $schoolId): HandlerResult {
+            $this->memberships->restoreForSchool((string) $request->payload['user_id'], $schoolId);
+
+            return new HandlerResult([]);
+        });
+    }
+}

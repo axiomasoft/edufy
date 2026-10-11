@@ -2,20 +2,18 @@
 
 declare(strict_types=1);
 
-use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
+use Contingent\Tests\Support\ScriptedTransferNotifications;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Schema;
-use Notifications\Domain\Models\NotificationPreference;
 use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Tests\Support\SchoolContextResolver;
 
 require_once dirname(__DIR__, 5).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
@@ -65,11 +63,7 @@ it('INV111 class movement atomically requires orders for both closure and openin
 });
 
 it('INV111 school transfer requires recipient and donor registry orders and closes both grains', function (): void {
-    User::created(function (User $user): void {
-        foreach (NotificationChannel::cases() as $channel) {
-            NotificationPreference::factory()->create(['user_id' => $user->id, 'category' => 'enrollment', 'channel' => $channel, 'is_enabled' => $channel === NotificationChannel::InApp]);
-        }
-    });
+    ScriptedTransferNotifications::bind();
     $a = enrollmentFixture();
     $b = enrollmentFixture(student: $a['student']);
     $active = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');

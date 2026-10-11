@@ -65,6 +65,10 @@ final class TimetableServiceProvider extends ServiceProvider
         }
         $modulePath = dirname(__DIR__);
 
+        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        if (is_file($modulePath.'/routes/console.php')) {
+            require $modulePath.'/routes/console.php';
+        }
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }

@@ -9,11 +9,11 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
-use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 

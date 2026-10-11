@@ -2,47 +2,33 @@
 
 declare(strict_types=1);
 
-use AiCore\Database\Seeders\AiAgentsSeeder;
-use AiCore\Domain\Models\AiAgent;
-use AiCore\Domain\Models\AiLessonSummary;
-use AiCore\Domain\Models\AiTask;
 use Analytics\Application\Digest\DigestSubscriber;
+use Analytics\Application\Ports\Ai\ParentDigestArtifactData;
+use Analytics\Application\Ports\Ai\ParentDigestArtifactReader;
 use Analytics\Application\Ports\Platform\SettingsPort;
 use Analytics\Domain\Models\ParentDigest;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Journal\Contracts\DisputeWriter;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\ParentVisibility;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 uses(RefreshDatabase::class)->group('Analytics');
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-16 12:00:00', 'UTC'));
-    $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class]);
-    foreach ([
-        ['jrn.parent_sees_marks_delay_hours', 'int', 0, ['min' => 0, 'max' => 72]],
-        ['jrn.dispute_hides_mark_pending_review', 'bool', true, null],
-    ] as [$key, $type, $default, $constraints]) {
-        SetDefinition::query()->firstOrCreate(['key' => $key], [
-            'category' => 'journal',
-            'value_type' => $type,
-            'default_value' => $default,
-            'constraints' => $constraints,
-            'scope_levels' => ['school'],
-            'description' => 'Fixture P10.7',
-            'is_active' => true,
-        ]);
-    }
+    SchoolPolicy::forEverySchool([
+        'jrn.parent_sees_marks_delay_hours' => 0,
+        'jrn.dispute_hides_mark_pending_review' => true,
+    ]);
 });
 
 function digestEvent(string $name, array $fixture, array $payload): EventEnvelopeData
@@ -144,27 +130,26 @@ it('keeps functional unique across two schools and B2C context', function (): vo
 });
 
 it('updates parent digest when aicore.task.completed carries a lesson summary artifact', function (): void {
-    test()->seed(AiAgentsSeeder::class);
     $f = JournalFixture::make();
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
-        $agent = app(TenantContext::class)->runFor(TenantKey::platform(),
-            fn () => AiAgent::query()->where('code', 'lesson_summary')->firstOrFail(),
-        );
-        $task = AiTask::factory()->create([
-            'agent_id' => $agent->id,
-            'agent_code' => 'lesson_summary',
-            'school_id' => $f['school']->id,
-            'student_id' => $f['student']->id,
-            'status' => 'completed',
-        ]);
-        $summary = AiLessonSummary::factory()->create([
-            'school_id' => $f['school']->id,
-            'student_id' => $f['student']->id,
-            'ai_task_id' => $task->id,
-        ]);
+        // C1.1: the task and its lesson summary live in the ai service; the artifact comes through
+        // ai.parent_digest_artifact_reader.for_task (scripted here; production is CapabilityUnavailable until C4.2).
+        $taskId = (string) Str::uuid7();
+        $summaryId = (string) Str::uuid7();
+        app()->instance(ParentDigestArtifactReader::class, new class($taskId, $f['student']->id, $summaryId) implements ParentDigestArtifactReader
+        {
+            public function __construct(private string $taskId, private string $studentId, private string $summaryId) {}
+
+            public function forTask(string $taskId, string $agentCode): ParentDigestArtifactData
+            {
+                expect([$taskId, $agentCode])->toBe([$this->taskId, 'lesson_summary']);
+
+                return new ParentDigestArtifactData(studentId: $this->studentId, latestSummaryId: $this->summaryId, latestRecommendationId: null);
+            }
+        });
 
         app(DigestSubscriber::class)->handle(event: digestEvent(name: 'aicore.task.completed', fixture: $f, payload: [
-            'task_id' => $task->id,
+            'task_id' => $taskId,
             'agent_code' => 'lesson_summary',
             'credits_cost' => 0,
         ]));
@@ -172,8 +157,20 @@ it('updates parent digest when aicore.task.completed carries a lesson summary ar
         $digest = ParentDigest::query()->sole();
         expect($digest->parent_id)->toBe($f['parent']->id)
             ->and($digest->student_id)->toBe($f['student']->id)
-            ->and($digest->latest_summary_id)->toBe($summary->id)
+            ->and($digest->latest_summary_id)->toBe($summaryId)
             ->and($digest->unread_summaries_count)->toBe(1);
+    });
+});
+
+it('fails closed on an ai artifact while the ai owner serves no artifact reader', function (): void {
+    $f = JournalFixture::make();
+    JournalFixture::run(fixture: $f, operation: function () use ($f): void {
+        expect(fn () => app(DigestSubscriber::class)->handle(event: digestEvent(name: 'aicore.task.completed', fixture: $f, payload: [
+            'task_id' => (string) Str::uuid7(),
+            'agent_code' => 'lesson_summary',
+            'credits_cost' => 0,
+        ])))->toThrow(CapabilityUnavailable::class);
+        expect(ParentDigest::query()->count())->toBe(0);
     });
 });
 

@@ -7,7 +7,6 @@ use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\StateMachine\StateMachinePort;
-use Identity\Domain\Models\User;
 use Journal\Application\Homework\ReviewAndReturn;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\JournalException;
@@ -19,8 +18,9 @@ use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00 UTC'));

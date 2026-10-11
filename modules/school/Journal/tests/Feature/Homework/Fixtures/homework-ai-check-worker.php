@@ -4,25 +4,12 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Homework\ConfirmAiCheck;
 use Journal\Application\Homework\RejectAiCheck;
-use Tests\Support\TestResourceGuard;
 
 $root = dirname(__DIR__, 7);
-require_once $root.'/tests/Support/TestResourceGuard.php';
-TestResourceGuard::configure();
-$expectedDatabase = TestResourceGuard::databaseName();
-
-if (getenv('APP_ENV') !== 'testing' || getenv('DB_DATABASE') !== $expectedDatabase || getenv('FILESYSTEM_DISK') !== 'testing') {
-    throw new LogicException('Unsafe homework AI-check worker environment.');
-}
-
-require $root.'/vendor/autoload.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
 
 if (! $app->environment('testing') || DB::selectOne('SELECT current_database() AS name')->name !== $expectedDatabase || config('filesystems.default') !== 'testing') {
     throw new LogicException('Unsafe homework AI-check worker configuration.');

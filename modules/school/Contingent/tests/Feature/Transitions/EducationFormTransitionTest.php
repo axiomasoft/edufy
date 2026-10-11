@@ -7,8 +7,8 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Platform\Domain\Models\AuditLog;
-use Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 

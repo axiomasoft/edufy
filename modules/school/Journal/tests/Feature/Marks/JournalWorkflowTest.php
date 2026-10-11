@@ -8,7 +8,6 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\BehaviorWriter;
@@ -22,15 +21,14 @@ use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
-use Tests\Support\EnrollmentFixture;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 use Timetable\Application\Materialization\MaterializeSchedule;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\LessonChange;
@@ -39,18 +37,14 @@ use Timetable\Domain\Models\TimetableEntry;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-    $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class]);
-    // Узкая фикстура канонических настроек; проверяется настоящий SettingsPort.
-    foreach ([
-        ['jrn.behavior_note_parent_visible_default', 'bool', true, null],
-        ['jrn.parent_sees_marks_delay_hours', 'int', 0, ['min' => 0, 'max' => 72]],
-        ['jrn.parent_sees_behavior_delay_hours', 'int', 0, ['min' => 0, 'max' => 72]],
-        ['jrn.dispute_hides_mark_pending_review', 'bool', false, null],
-        ['sch.materialization_horizon_days', 'int', 14, ['min' => 1, 'max' => 90]],
-        ['sch.week_parity_rule', 'enum', 'iso_calendar_week', ['enum' => ['iso_calendar_week', 'term_relative']]],
-    ] as [$key, $type, $default, $constraints]) {
-        SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => str_starts_with($key, 'jrn.') ? 'journal' : 'schedule', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Каноническая настройка фикстуры P4.2', 'is_active' => true]);
-    }
+    SchoolPolicy::forEverySchool([
+        'jrn.behavior_note_parent_visible_default' => true,
+        'jrn.parent_sees_marks_delay_hours' => 0,
+        'jrn.parent_sees_behavior_delay_hours' => 0,
+        'jrn.dispute_hides_mark_pending_review' => false,
+        'sch.materialization_horizon_days' => 14,
+        'sch.week_parity_rule' => 'iso_calendar_week',
+    ]);
 });
 
 it('keeps independent grades for one lesson and selects the leaf of a three-version chain', function (): void {

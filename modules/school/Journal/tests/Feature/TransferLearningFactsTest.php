@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Contingent\Contracts\TransferProcess;
-use Database\Seeders\DatabaseSeeder;
+use Contingent\Tests\Support\Scenarios\TransferWorld;
+use Contingent\Tests\Support\ScriptedTransferNotifications;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Journal\Application\Ports\Notifications\NotificationChannel;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AssignmentInput;
 use Journal\Contracts\AssignmentWriter;
@@ -24,19 +24,18 @@ use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Notifications\Domain\Models\NotificationPreference;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
-use Tests\Support\EnrollmentOrderFixture;
-use Tests\Support\Scenarios\TransferWorld;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 use Tests\TestCase;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     /** @var TestCase $this */
-    $this->seed(DatabaseSeeder::class);
+    SchoolPolicy::forEverySchool();
 });
 
 afterEach(function (): void {
@@ -200,16 +199,8 @@ it('SC-TRANSFER-013 preserves marks attendance and submissions in A without copy
 
 function p52EnableTransferNotifications(TransferWorld $world): void
 {
-    foreach ([$world->student, $world->school('A')->actor, $world->school('B')->actor, $world->school('C')->actor] as $user) {
-        foreach (NotificationChannel::cases() as $channel) {
-            NotificationPreference::factory()->create([
-                'user_id' => $user->id,
-                'category' => 'enrollment',
-                'channel' => $channel,
-                'is_enabled' => $channel === NotificationChannel::InApp,
-            ]);
-        }
-    }
+    // C1.1: the notifications owner is scripted at notifications.intents.submit (preferences are its own concern).
+    ScriptedTransferNotifications::bind();
 }
 
 function p52CompleteLearningTransfer(TransferWorld $world): void

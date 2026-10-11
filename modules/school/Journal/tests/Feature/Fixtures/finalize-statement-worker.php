@@ -5,18 +5,14 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Finalization\FinalizeTerm;
-use Tests\Support\TestResourceGuard;
+use Journal\Tests\Support\ScriptedFiles;
 
 $root = dirname(__DIR__, 6);
-require $root.'/tests/bootstrap.php';
-/** @var Application $app */
-$app = require $root.'/bootstrap/app.php';
-app(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
+// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+ScriptedFiles::current();
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
 /** @var list<string> $argv */
 /** @var array{school_id:string,term_id:string,actor_id:string,composition:non-empty-list<array{student_id:string,class_subject_id:string}>} $input */

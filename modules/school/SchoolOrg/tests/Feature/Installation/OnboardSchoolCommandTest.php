@@ -15,10 +15,12 @@ use SchoolOrg\Application\Ports\Government\TerritoryReader;
 use SchoolOrg\Application\Ports\Government\TerritorySelection;
 use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\CanonicalAccount;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
+    CanonicalAccount::acceptCanonicalReferences();
     $this->countryId = (string) Str::uuid7();
     $this->regionId = (string) Str::uuid7();
     $this->adminId = (string) Str::uuid7();

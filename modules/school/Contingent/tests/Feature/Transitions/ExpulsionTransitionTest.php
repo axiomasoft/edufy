@@ -10,10 +10,10 @@ use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
-use Platform\Domain\Models\DomainEventOutbox;
-use Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\ParentLinks;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
@@ -61,7 +61,7 @@ it('SC-EXPULSION-002 allows a linked parent to request expulsion and closes the 
     $parent = User::factory()->create();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $parent): void {
-        ParentLink::factory()->create(['parent_id' => $parent->id, 'student_id' => $f['student']->id]);
+        ParentLinks::link(parentId: $parent->id, studentId: $f['student']->id);
         $process = app(ExpulsionProcess::class);
         $id = $process->request(['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'parent_decision'], $parent->id);
         $process->fire('expulsion.take_in_review', $id, [], $f['actor']->id);

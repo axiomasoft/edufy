@@ -127,20 +127,6 @@
           "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
           "method": "erasureHandlers",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "erasureHandlers",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "erasureHandlers",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
         }
       ],
       "examples": {
@@ -240,20 +226,6 @@
           "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
           "method": "policies",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "policies",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "policies",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
         }
       ],
       "examples": {
@@ -353,20 +325,6 @@
           "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
           "method": "register",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "register",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "register",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
         }
       ],
       "examples": {
@@ -468,20 +426,6 @@
           "port": "Showcase\\Application\\Ports\\Platform\\DataLifecycleRegistry",
           "method": "registerErasure",
           "unavailable_adapter": "Showcase\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "registerErasure",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Journal",
-          "port": "Journal\\Application\\Ports\\Platform\\DataLifecycleRegistry",
-          "method": "registerErasure",
-          "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\PlatformDataLifecycleRegistry"
         }
       ],
       "examples": {
@@ -772,13 +716,6 @@
           "port": "Notifications\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
           "method": "schoolIds",
           "unavailable_adapter": "Notifications\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
-        },
-        {
-          "consumer_service": "school",
-          "consumer_module": "Analytics",
-          "port": "Analytics\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
-          "method": "schoolIds",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
         }
       ],
       "examples": {

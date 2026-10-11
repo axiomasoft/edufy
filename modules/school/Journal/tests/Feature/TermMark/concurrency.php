@@ -5,20 +5,16 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Contracts\Console\Kernel;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\TermMarkFinalizer;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetDefinition;
-use Tests\Support\TestResourceGuard;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
+use Journal\Tests\Support\ScriptedFiles;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 $root = dirname(__DIR__, 6);
-require $root.'/tests/bootstrap.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
+// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+ScriptedFiles::current();
 $database = $app['db']->connection()->selectOne('SELECT current_database() AS name')->name;
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
 
@@ -35,21 +31,17 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-app(TenantContext::class)->runFor(TenantKey::platform(), operation: function (): void {
-    app(SetScopeLevelsSeeder::class)->run();
-    app(SchoolOrgScopeLevelsSeeder::class)->run();
-    foreach ([
-        ['jrn.term_mark_finalization_mode', 'enum', 'teacher_confirm', ['enum' => ['teacher_confirm', 'auto_publish']]],
-        ['jrn.retake_counting_rule', 'enum', 'latest_attempt', ['enum' => ['latest_attempt', 'best_attempt', 'average_attempts']]],
-        ['jrn.term_calculation_weighting', 'enum', 'mark_and_category_weight', ['enum' => ['mark_and_category_weight', 'category_weight_only', 'simple_average']]],
-        ['jrn.grade_rounding_mode', 'enum', 'round_half_up', ['enum' => ['round_half_up', 'round_half_even', 'truncate']]],
-        ['jrn.pass_fail_term_rule', 'enum', 'all_pass_required', ['enum' => ['all_pass_required', 'majority_pass']]],
-    ] as [$key, $type, $default, $constraints]) {
-        SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => 'journal', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Конкурентная фикстура P4.6', 'is_active' => true]);
-    }
-});
+// C1.1: the school's policy snapshot replaces Platform's set definitions (JournalFixture::make() seeds every new school).
+$termMarkPolicy = [
+    'jrn.term_mark_finalization_mode' => 'teacher_confirm',
+    'jrn.retake_counting_rule' => 'latest_attempt',
+    'jrn.term_calculation_weighting' => 'mark_and_category_weight',
+    'jrn.grade_rounding_mode' => 'round_half_up',
+    'jrn.pass_fail_term_rule' => 'all_pass_required',
+];
 
 $fixture = JournalFixture::make();
+SchoolPolicy::forSchool($fixture['school']->id, $termMarkPolicy);
 JournalFixture::run(fixture: $fixture, operation: fn () => app(MarkWriter::class)->record(input: JournalFixture::input(fixture: $fixture, value: '4'), actorId: $fixture['teacher']->id));
 $workers = [];
 try {

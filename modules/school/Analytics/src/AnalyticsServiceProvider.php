@@ -33,13 +33,13 @@ use Analytics\Infrastructure\Clients\Moderation\HttpSchoolModerationAnalyticsRea
 use Analytics\Infrastructure\Erasure\ParentDigestErasureHandler;
 use Analytics\Infrastructure\Government\GovernmentSchoolFactsReader;
 use Analytics\Infrastructure\Lifecycle\ParentDigestRetentionPolicy;
+use Analytics\Infrastructure\Lifecycle\SchoolDataLifecycleRegistry;
+use Analytics\Infrastructure\Lifecycle\SchoolOrgLifecycleDirectory;
 use Analytics\Infrastructure\Unavailable\AiAtRiskStudentsReader;
 use Analytics\Infrastructure\Unavailable\AiParentDigestArtifactReader;
 use Analytics\Infrastructure\Unavailable\CommerceCreditAccountResolver;
 use Analytics\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use Analytics\Infrastructure\Unavailable\IdentityParentRelationshipReader;
-use Analytics\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use Analytics\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Analytics\Infrastructure\Unavailable\PlatformSettingsPort;
 use Analytics\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Analytics\Infrastructure\Unavailable\PublicEnrollmentFunnelReader;
@@ -79,6 +79,10 @@ final class AnalyticsServiceProvider extends ServiceProvider
 
         $this->commands([BackfillCommand::class]);
 
+        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        if (is_file($modulePath.'/routes/console.php')) {
+            require $modulePath.'/routes/console.php';
+        }
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
@@ -99,7 +103,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
+        $this->app->bind(LifecycleSchoolDirectory::class, SchoolOrgLifecycleDirectory::class); // C1.1: SchoolOrg directory after B4.2
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(ParentDigestArtifactReader::class, AiParentDigestArtifactReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
@@ -109,7 +113,7 @@ final class AnalyticsServiceProvider extends ServiceProvider
         $this->app->bind(SchoolModerationAnalyticsReader::class, fn (): SchoolModerationAnalyticsReader => new HttpSchoolModerationAnalyticsReader($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(EnrollmentFunnelReader::class, PublicEnrollmentFunnelReader::class);
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
     }
 

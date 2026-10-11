@@ -9,15 +9,17 @@ use Contingent\Contracts\SanctionGate;
 use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
+use Contingent\Infrastructure\Ports\UnconfiguredPrescreenPort;
+use Contingent\Tests\Support\ScriptedFiles;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Files\Domain\Models\File;
-use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\SchoolContextResolver;
 
 it('SC-VETTING-001 keeps an applicant inactive until a school reviewer approves the vetting record', function (): void {
     $school = School::factory()->create()->id;
@@ -61,12 +63,28 @@ it('rejects a duplicate open verification for the same school staff member', fun
     });
 });
 
-it('SC-VETTING-002 denies fast track while the sanction port has no configured implementation', function (): void {
+it('SC-VETTING-002 denies fast track while the moderation sanction owner does not answer', function (): void {
+    $school = School::factory()->create()->id;
+    $applicant = User::factory()->create()->id;
+
+    // C1.1: sanctions are moderation facts behind a wire client; an unreachable owner fails closed, nothing is created.
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
+        expect(fn () => app(VettingProcess::class)->fastTrack(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant))
+            ->toThrow(CapabilityUnavailable::class, 'moderation.teaching_sanction_lookup.has_blocking_sanction');
+        expect(StaffVerification::query()->count())->toBe(0);
+    });
+});
+
+it('fails closed without a transition when the moderation prescreen owner does not answer', function (): void {
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
-        expect(fn () => app(VettingProcess::class)->fastTrack(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant))->toThrow(LogicException::class, 'Guard отклонил создание.');
+        $vetting = app(VettingProcess::class);
+        $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
+
+        expect(fn () => $vetting->startPrescreen(verificationId: $id))->toThrow(CapabilityUnavailable::class, 'moderation.prescreen.request')
+            ->and(StaffVerification::query()->findOrFail($id)->status->value)->toBe('submitted');
     });
 });
 
@@ -75,6 +93,8 @@ it('sends an unconfigured prescreen to human review with an explicit incomplete 
     $applicant = User::factory()->create()->id;
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
+        // C1.1: the school binds the moderation wire client; the unconfigured provider result is scripted here.
+        app()->instance(PrescreenPort::class, new UnconfiguredPrescreenPort);
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
 
@@ -246,11 +266,11 @@ it('attaches submitted document scans to the verification morph target', functio
     $applicant = User::factory()->create()->id;
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
-        $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
-        $id = app(VettingProcess::class)->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'document_file_ids' => [$file->id]], actorId: $applicant);
+        $files = ScriptedFiles::bind();
+        $file = $files->upload($school);
+        $id = app(VettingProcess::class)->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'document_file_ids' => [$file]], actorId: $applicant);
 
-        expect($file->fresh()->attachable_type)->toBe(StaffVerification::class)
-            ->and($file->fresh()->attachable_id)->toBe($id);
+        expect($files->attachment($file))->toBe(['type' => StaffVerification::class, 'id' => $id]);
     });
 });
 
@@ -259,21 +279,22 @@ it('resubmits only corrected materials, clears an old prescreen correlation, and
     $applicant = User::factory()->create()->id;
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
-        $oldFile = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
-        $newFile = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
+        $files = ScriptedFiles::bind();
+        $oldFile = $files->upload($school);
+        $newFile = $files->upload($school);
         $vetting = app(VettingProcess::class);
-        $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'documents' => ['profile' => 'original sensitive text'], 'document_file_ids' => [$oldFile->id]], actorId: $applicant);
+        $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'documents' => ['profile' => 'original sensitive text'], 'document_file_ids' => [$oldFile]], actorId: $applicant);
         $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
         $vetting->fire(edge: 'vetting.prescreen_hold', verificationId: $id, payload: ['verdict' => 'hold', 'case_id' => 'old-case'], actorId: null);
         $vetting->applyModerationResolution(verificationId: $id, resolution: ['verdict' => 'reject', 'case_id' => 'old-case']);
 
-        $vetting->fire(edge: 'vetting.resubmit', verificationId: $id, payload: ['documents' => ['profile' => 'corrected text'], 'document_file_ids' => [$newFile->id]], actorId: $applicant);
+        $vetting->fire(edge: 'vetting.resubmit', verificationId: $id, payload: ['documents' => ['profile' => 'corrected text'], 'document_file_ids' => [$newFile]], actorId: $applicant);
 
         expect(StaffVerification::query()->findOrFail($id)->documents)->toBe(['profile' => 'corrected text'])
             ->and(StaffVerification::query()->findOrFail($id)->case_id)->toBeNull()
             ->and(StaffVerification::query()->findOrFail($id)->request_id)->toBeNull()
-            ->and($oldFile->fresh()->attachable_id)->toBeNull()
-            ->and($newFile->fresh()->attachable_id)->toBe($id);
+            ->and($files->attachment($oldFile)['id'])->toBeNull()
+            ->and($files->attachment($newFile)['id'])->toBe($id);
 
         $port = new class implements PrescreenPort
         {

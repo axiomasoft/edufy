@@ -16,7 +16,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
-use Identity\Domain\Models\User;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Invariants/bootstrap.php';
 

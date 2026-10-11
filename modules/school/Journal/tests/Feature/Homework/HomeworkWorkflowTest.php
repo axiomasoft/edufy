@@ -2,15 +2,11 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
-use AiCore\Database\Seeders\AiAgentsSeeder;
 use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\StudentEnrollment;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
+use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Homework\RequestAiCheck;
 use Journal\Application\Homework\ReviewAndReturn;
 use Journal\Application\Jobs\MarkOverdueSubmissionsJob;
@@ -27,20 +23,19 @@ use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
+use Journal\Tests\Support\ScriptedFiles;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\ClassSubject;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-    $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class, SetDefinitionsSeeder::class, AiAgentsSeeder::class]);
-    app(EnsureTaskPartitions::class)->execute();
-    config(['aicore.llm.driver' => 'fake']);
+    SchoolPolicy::forEverySchool();
 });
 
 function issueHomework(array $fixture, array $attributes = []): string
@@ -102,27 +97,29 @@ it('issues one assigned submission per active study-group member', function (): 
     });
 });
 
-it('uses the explicit degradation behaviour for all AI modes without losing a submission', function (string $mode, string $expectedStatus, bool $requestAiAfterSubmit): void {
+// C1.1: the ai owner serves no agent run yet (school.ai.agent_runner.run is CapabilityUnavailable until C4.2), so
+// every mode degrades explicitly: the submission is kept as submitted and the unavailable check is audited. The
+// ai_checked path with a running agent moves with the ai owner (C4.2).
+it('uses the explicit degradation behaviour for all AI modes without losing a submission', function (string $mode, bool $requestAiAfterSubmit, int $unavailableAudits): void {
     $f = JournalFixture::make();
     $assignmentId = issueHomework(fixture: $f);
-    JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId, $mode, $expectedStatus, $requestAiAfterSubmit): void {
+    JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId, $mode, $requestAiAfterSubmit, $unavailableAudits): void {
         app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: $mode);
         $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
         app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id, contentText: 'Ответ');
 
-        expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe($expectedStatus);
+        expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('submitted');
         if ($requestAiAfterSubmit) {
-            app(RequestAiCheck::class)->request(submissionId: $submission->id, actorId: $f['teacher']->id);
-            expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('ai_checked');
+            expect(fn () => app(RequestAiCheck::class)->request(submissionId: $submission->id, actorId: $f['teacher']->id))
+                ->toThrow(CapabilityUnavailable::class, 'school.ai.agent_runner.run');
+            expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('submitted');
         }
-        if ($mode === 'off') {
-            expect(AuditLog::query()->where('action', 'journal.homework.ai_unavailable')->where('object_id', $submission->id)->count())->toBe(0);
-        }
+        expect(AuditLog::query()->where('action', 'journal.homework.ai_unavailable')->where('object_id', $submission->id)->count())->toBe($unavailableAudits);
     });
 })->with([
-    'off' => ['off', 'submitted', false],
-    'teacher-request' => ['on_teacher_request', 'submitted', true],
-    'auto' => ['auto_on_submit', 'ai_checked', false],
+    'off' => ['off', false, 0],
+    'teacher-request' => ['on_teacher_request', true, 1],
+    'auto' => ['auto_on_submit', false, 1],
 ]);
 
 it('returns a reviewed submission with its manual mark in one transaction and writes both events to outbox', function (): void {
@@ -131,8 +128,8 @@ it('returns a reviewed submission with its manual mark in one transaction and wr
     JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId): void {
         app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: 'off');
         $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
-        $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['student']->id]);
-        app(AttachFile::class)->attach(fileId: $file->id, attachableType: Submission::class, attachableId: $submission->id);
+        $file = ScriptedFiles::current()->upload($f['school']->id);
+        app(AttachFile::class)->attach(fileId: $file, attachableType: Submission::class, attachableId: $submission->id);
         app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id);
         app(ReviewAndReturn::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '5', feedback: 'Верно.');
 
@@ -142,8 +139,8 @@ it('returns a reviewed submission with its manual mark in one transaction and wr
             ->and($mark->mark_kind->value)->toBe('homework')
             ->and($mark->assignment_id)->toBe($assignmentId)
             ->and($mark->submission_id)->toBe($submission->id)
-            ->and($file->fresh()->retention_hold_reason)->toBe('academic_archive')
-            ->and($file->fresh()->retention_hold_until)->not->toBeNull()
+            ->and(ScriptedFiles::current()->hold($file))->toBe('academic_archive')
+            ->and(ScriptedFiles::current()->isArchived(Submission::class, $submission->id))->toBeTrue()
             ->and(DomainEventOutbox::query()->where('name', 'journal.homework.returned')->get()->contains(
                 fn (DomainEventOutbox $event): bool => $event->payload['mark_id'] === $mark->id,
             ))->toBeTrue();
@@ -160,11 +157,11 @@ it('holds an attachment added after a submission is returned', function (): void
         app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id);
         app(ReviewAndReturn::class)->return(submissionId: $submission->id, actorId: $f['teacher']->id, value: '5');
 
-        $lateFile = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['student']->id]);
-        app(AttachFile::class)->attach(fileId: $lateFile->id, attachableType: Submission::class, attachableId: $submission->id);
+        $lateFile = ScriptedFiles::current()->upload($f['school']->id);
+        app(AttachFile::class)->attach(fileId: $lateFile, attachableType: Submission::class, attachableId: $submission->id);
 
-        expect($lateFile->fresh()->retention_hold_reason)->toBe('academic_archive')
-            ->and($lateFile->fresh()->retention_hold_until)->not->toBeNull();
+        expect(ScriptedFiles::current()->hold($lateFile))->toBe('academic_archive')
+            ->and(ScriptedFiles::current()->isArchived(Submission::class, $submission->id))->toBeTrue();
     });
 });
 
@@ -174,8 +171,8 @@ it('rolls back the return transition when mark recording fails', function (): vo
     JournalFixture::run(fixture: $f, operation: function () use ($f, $assignmentId): void {
         app(SettingsPort::class)->put(key: 'ai.homework_check_mode', level: 'class_subject', scopeId: $f['subject']->id, value: 'off');
         $submission = Submission::query()->where('assignment_id', $assignmentId)->firstOrFail();
-        $file = File::factory()->create(['school_id' => $f['school']->id, 'uploaded_by' => $f['student']->id]);
-        app(AttachFile::class)->attach(fileId: $file->id, attachableType: Submission::class, attachableId: $submission->id);
+        $file = ScriptedFiles::current()->upload($f['school']->id);
+        app(AttachFile::class)->attach(fileId: $file, attachableType: Submission::class, attachableId: $submission->id);
         app(SubmissionWriter::class)->submit(submissionId: $submission->id, studentId: $f['student']->id);
         app()->instance(MarkWriter::class, new class implements MarkWriter
         {
@@ -203,7 +200,7 @@ it('rolls back the return transition when mark recording fails', function (): vo
 
         expect(Submission::query()->findOrFail($submission->id)->status->value)->toBe('submitted')
             ->and(Mark::query()->where('submission_id', $submission->id)->exists())->toBeFalse()
-            ->and($file->fresh()->retention_hold_reason)->toBeNull();
+            ->and(ScriptedFiles::current()->hold($file))->toBeNull();
     });
 });
 

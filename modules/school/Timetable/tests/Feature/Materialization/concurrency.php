@@ -5,20 +5,18 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Queue;
 use Journal\Domain\Models\ClassSession;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\DomainEventOutbox;
-use Platform\Domain\Models\SetDefinition;
+use Journal\Tests\Support\ScriptedFiles;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\TestResourceGuard;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 use Timetable\Application\Materialization\MaterializeSchedule;
 use Timetable\Contracts\ClassSessionWriter;
 use Timetable\Domain\Models\BellSchedule;
@@ -27,10 +25,9 @@ use Timetable\Domain\Models\TimetableEntry;
 
 // Standalone proof: two committed-fixture connections wait at one real PostgreSQL barrier.
 $root = dirname(__DIR__, 6);
-require $root.'/tests/bootstrap.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
+// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+ScriptedFiles::current();
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
@@ -44,11 +41,13 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-(new SetScopeLevelsSeeder)->run();
-foreach ([['sch.materialization_horizon_days', 'int', 14, ['min' => 1, 'max' => 90]], ['sch.week_parity_rule', 'enum', 'iso_calendar_week', ['enum' => ['iso_calendar_week', 'term_relative']]]] as [$key, $type, $default, $constraints]) {
-    SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => 'schedule', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Настройка фикстуры материализации', 'is_active' => true]);
-}
+// C1.1: the school's policy snapshot replaces Platform's set definitions; the school is created without events.
+$materializationPolicy = [
+    'sch.materialization_horizon_days' => 14,
+    'sch.week_parity_rule' => 'iso_calendar_week',
+];
 $school = Model::withoutEvents(fn () => School::factory()->create());
+SchoolPolicy::forSchool($school->id, $materializationPolicy);
 $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
     Model::withoutEvents(function () use ($school): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);

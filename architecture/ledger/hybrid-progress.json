@@ -31239,10 +31239,10 @@
    "counts": {
     "K1": 161,
     "K2": 3,
-    "api": 1639,
+    "api": 1614,
     "blocked": 122,
     "event": 43,
-    "removed": 3796
+    "removed": 3821
    },
    "total": 5764,
    "by_kind_iteration": {
@@ -31252,8 +31252,8 @@
     "api:B2.1": 402,
     "api:B2.2": 46,
     "api:B3.1": 102,
-    "api:B4.1": 280,
-    "api:B4.2": 157,
+    "api:B4.1": 277,
+    "api:B4.2": 135,
     "api:B5.1": 145,
     "api:C1.1": 130,
     "api:C1.2": 64,
@@ -39035,53 +39035,36 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-374f79f09e7212c89e23",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-8ed5891034af14955797",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-7ab2b9f0736e17a1844e",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
-     "contract": [
-      "platform.lifecycle_school_directory.school_ids"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.1 platform.lifecycle_school_directory.school_ids (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-2de16220a02b5a220dfa",
@@ -39121,11 +39104,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
-     "contract": [
-      "platform.lifecycle_school_directory.school_ids"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.1 platform.lifecycle_school_directory.school_ids (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-e99ecdb77231cf82f770",
@@ -39189,11 +39170,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
-     "contract": [
-      "platform.lifecycle_school_directory.school_ids"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.1 platform.lifecycle_school_directory.school_ids (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-c5f3fec5f6af0adfa470",
@@ -40012,14 +39991,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-9cb80f6e7aaabc259085",
@@ -40062,14 +40036,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-8b6680f79643becc98fa",
@@ -40085,14 +40054,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-53459e8bfcde915c8a93",
@@ -66075,14 +66039,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-8ec5b554af4d39c4c287",
@@ -66116,14 +66075,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-3be0c2bdefce5de235f1",
@@ -66148,14 +66102,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-62f590ff02b650f78eed",
@@ -66175,14 +66124,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-4ec11801d50d5e4ccc13",
@@ -66216,14 +66160,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-6e070807d7745a46d632",
@@ -66261,14 +66200,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-301ed4e93c61f937f4f9",
@@ -66900,14 +66834,9 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-0004263908469038c231",
@@ -66999,126 +66928,81 @@
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-3f5c2984867006e58157",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-490e4e1bbead85338984",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-1a5e16dedf7c2b683f9f",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-1d8c23f099928b20c063",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-b4bf7c654664c4dfb488",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-1c68df8272ca60aa053a",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-683690419d6da4c20e9e",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-850bf5e62e4852711f48",
      "consumer_service": "school",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
-     "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure"
-     ]
+     "kind": "removed",
+     "iteration": "C1.1",
+     "note": "C1.1: the school registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry and lists schools from its own SchoolOrg directory; was api B4.2 platform.data_lifecycle_registry.erasure_handlers, platform.data_lifecycle_registry.policies, platform.data_lifecycle_registry.register, platform.data_lifecycle_registry.register_erasure (school consumes removed); overlay runtime_links.c1_1"
     },
     {
      "id": "code-d44fc9f249b37d245d48",
@@ -79876,17 +79760,13 @@
      "kind": "api",
      "iteration": "B4.1",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-55a8249d8203249de434",
@@ -79896,17 +79776,13 @@
      "kind": "api",
      "iteration": "B4.1",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-8d9028581cd0917b6297",
@@ -80141,17 +80017,13 @@
      "kind": "api",
      "iteration": "B4.2",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-1127e234587e0eebcda2",
@@ -80161,17 +80033,13 @@
      "kind": "api",
      "iteration": "B4.1",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-a1770f05553721df6003",
@@ -80190,17 +80058,13 @@
      "kind": "api",
      "iteration": "B4.1",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-eb8aa6342b5fae989441",
@@ -80210,17 +80074,13 @@
      "kind": "api",
      "iteration": "B4.1",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-5ac8aaec9b4532752635",
@@ -80230,17 +80090,13 @@
      "kind": "api",
      "iteration": "B4.2",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-8f4bb5cb423143002656",
@@ -80250,17 +80106,13 @@
      "kind": "api",
      "iteration": "B4.2",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-ee56f78f5c70da1c2481",
@@ -80270,17 +80122,13 @@
      "kind": "api",
      "iteration": "B4.2",
      "contract": [
-      "platform.data_lifecycle_registry.erasure_handlers",
-      "platform.data_lifecycle_registry.policies",
-      "platform.data_lifecycle_registry.register",
-      "platform.data_lifecycle_registry.register_erasure",
-      "platform.lifecycle_school_directory.school_ids",
       "platform.settings_port.explain",
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
-     ]
+     ],
+     "note": "C1.1: platform lifecycle registry/school directory ops dropped (school-local LocalLifecycleRegistry + SchoolOrg directory); overlay runtime_links.c1_1"
     },
     {
      "id": "code-7895fad4f3ae5817c506",
@@ -95141,35 +94989,15 @@
       "iteration": "B4.2",
       "reason": "in-process callback/registration (non-wire type _interface=Edufy\\Kernel\\Lifecycle\\ErasureHandler); wire shape (manifest/event/stream) decided in B4.2"
      },
-     "school.platform.data_lifecycle_registry.erasureHandlers": {
-      "contract": "platform.data_lifecycle_registry.erasure_handlers",
-      "iteration": "B4.2"
-     },
      "school.platform.data_lifecycle_registry.forEachContext": {
       "kind": "blocked",
       "iteration": "B4.2",
       "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in B4.2"
      },
-     "school.platform.data_lifecycle_registry.policies": {
-      "contract": "platform.data_lifecycle_registry.policies",
-      "iteration": "B4.2"
-     },
      "school.platform.data_lifecycle_registry.policyFor": {
       "kind": "blocked",
       "iteration": "B4.2",
       "reason": "in-process callback/registration (non-wire type _interface=Edufy\\Kernel\\Lifecycle\\RetentionPolicy); wire shape (manifest/event/stream) decided in B4.2"
-     },
-     "school.platform.data_lifecycle_registry.register": {
-      "contract": "platform.data_lifecycle_registry.register",
-      "iteration": "B4.2"
-     },
-     "school.platform.data_lifecycle_registry.registerErasure": {
-      "contract": "platform.data_lifecycle_registry.register_erasure",
-      "iteration": "B4.2"
-     },
-     "school.platform.lifecycle_school_directory.schoolIds": {
-      "contract": "platform.lifecycle_school_directory.school_ids",
-      "iteration": "B4.2"
      },
      "school.platform.settings_port.explain": {
       "contract": "platform.settings_port.explain",
@@ -98700,170 +98528,170 @@
    ]
   },
   "c5_1": {
-    "iteration": "C5.1",
-    "rule": "Overlay only. Historical by_link and earlier sections stay.",
-    "counts": {
-      "pending:C5.1": 19,
-      "local": 3,
-      "api": 14,
-      "removed": 2
+   "iteration": "C5.1",
+   "rule": "Overlay only. Historical by_link and earlier sections stay.",
+   "counts": {
+    "pending:C5.1": 19,
+    "local": 3,
+    "api": 14,
+    "removed": 2
+   },
+   "links": [
+    {
+     "id": "code-0519f0c77e5102982806",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+     "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
+     "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
     },
-    "links": [
-      {
-        "id": "code-0519f0c77e5102982806",
-        "disposition": "local",
-        "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
-        "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
-        "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
-      },
-      {
-        "id": "code-14d13c4ef52eda0b2012",
-        "disposition": "api",
-        "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
-        "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
-        "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
-      },
-      {
-        "id": "code-1adf2b52b1b4d4860872",
-        "disposition": "local",
-        "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
-        "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
-        "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
-      },
-      {
-        "id": "code-24932af9479c727a76d0",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
-      },
-      {
-        "id": "code-402b1978f765c4b6af09",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
-      },
-      {
-        "id": "code-46debf70e8cabaa3a57e",
-        "disposition": "removed",
-        "path": "apps/moderation/bootstrap/providers.php",
-        "test": "apps/moderation/tests/Boot/BootTest.php",
-        "via": "C5.1: the root composition is gone (A2.5). Only apps/moderation boots the moderation provider."
-      },
-      {
-        "id": "code-4e773af4b29172aa3667",
-        "disposition": "api",
-        "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
-        "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
-        "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
-      },
-      {
-        "id": "code-614e6ba6e3941c4a3853",
-        "disposition": "removed",
-        "path": "apps/moderation/bootstrap/providers.php",
-        "test": "apps/moderation/tests/Boot/BootTest.php",
-        "via": "C5.1: the root composition is gone (A2.5). Only apps/moderation boots the moderation provider."
-      },
-      {
-        "id": "code-63b4a9eff4d4e96ba219",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpActiveComplaintReader.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.active_complaint_reader.is_active. Any failure is RetentionHoldLookupFailed, so the row is not purged."
-      },
-      {
-        "id": "code-6b6ec22f8457094288f3",
-        "disposition": "api",
-        "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
-        "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
-        "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
-      },
-      {
-        "id": "code-771c8da8bd7ab927d559",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpActiveComplaintReader.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.active_complaint_reader.is_active. Any failure is RetentionHoldLookupFailed, so the row is not purged."
-      },
-      {
-        "id": "code-80cba41121717dd2a46a",
-        "disposition": "api",
-        "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
-        "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
-        "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
-      },
-      {
-        "id": "code-88a644bbe37c0df25b70",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
-      },
-      {
-        "id": "code-b8a248c1840c696c2b90",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
-      },
-      {
-        "id": "code-d3dcbdb050c8584944e1",
-        "disposition": "local",
-        "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
-        "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
-        "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
-      },
-      {
-        "id": "code-edb67dcb1b67f0ca6bb5",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
-      },
-      {
-        "id": "code-efaec1db5e9f93fa68d8",
-        "disposition": "api",
-        "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
-        "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
-        "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
-      },
-      {
-        "id": "code-efb6ff189911a64c1353",
-        "disposition": "api",
-        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
-        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
-        "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
-      },
-      {
-        "id": "code-fab4b01f2c59ae84a3d2",
-        "disposition": "api",
-        "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
-        "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
-        "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
-      },
-      {
-        "id": "c51-moderation-boundary",
-        "disposition": "api",
-        "path": "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php",
-        "test": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
-        "via": "C5.1: 12 moderation operations on WireKernel. prescreen.request returns a synchronous verdict per owner/object/revision/hash/policy. verdicts.revoke publishes moderation.verdict.revoked. reports.submit and held_message_reports.open are named and idempotent."
-      },
-      {
-        "id": "c51-marketplace-adapters",
-        "disposition": "api",
-        "path": "modules/commerce/Marketplace/src/Infrastructure/Clients/Moderation",
-        "test": "modules/commerce/Marketplace/tests/Unit/Clients/Moderation/HttpModerationReadersTest.php",
-        "via": "C5.1: listing_report_status and teaching_sanction_lookup replace the Marketplace pending:C5.1 Unavailable adapters. An outage is CapabilityUnavailable, never false."
-      },
-      {
-        "id": "c51-orphan-reconcile",
-        "disposition": "local",
-        "path": "modules/moderation/Moderation/src/Application/Reconcile/OrphanReferences.php",
-        "test": "modules/moderation/Moderation/tests/Feature/Reconcile/OrphanReferencesTest.php",
-        "via": "C5.1: report-only reconcile of K1 orphans (moderation:reconcile-orphans, daily). Evidence is kept (retention); the disposition of orphan rows is in decisions_needed."
-      }
-    ]
+    {
+     "id": "code-14d13c4ef52eda0b2012",
+     "disposition": "api",
+     "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
+     "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+     "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
+    },
+    {
+     "id": "code-1adf2b52b1b4d4860872",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+     "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
+     "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
+    },
+    {
+     "id": "code-24932af9479c727a76d0",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
+    },
+    {
+     "id": "code-402b1978f765c4b6af09",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
+    },
+    {
+     "id": "code-46debf70e8cabaa3a57e",
+     "disposition": "removed",
+     "path": "apps/moderation/bootstrap/providers.php",
+     "test": "apps/moderation/tests/Boot/BootTest.php",
+     "via": "C5.1: the root composition is gone (A2.5). Only apps/moderation boots the moderation provider."
+    },
+    {
+     "id": "code-4e773af4b29172aa3667",
+     "disposition": "api",
+     "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
+     "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+     "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
+    },
+    {
+     "id": "code-614e6ba6e3941c4a3853",
+     "disposition": "removed",
+     "path": "apps/moderation/bootstrap/providers.php",
+     "test": "apps/moderation/tests/Boot/BootTest.php",
+     "via": "C5.1: the root composition is gone (A2.5). Only apps/moderation boots the moderation provider."
+    },
+    {
+     "id": "code-63b4a9eff4d4e96ba219",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpActiveComplaintReader.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.active_complaint_reader.is_active. Any failure is RetentionHoldLookupFailed, so the row is not purged."
+    },
+    {
+     "id": "code-6b6ec22f8457094288f3",
+     "disposition": "api",
+     "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
+     "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+     "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
+    },
+    {
+     "id": "code-771c8da8bd7ab927d559",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpActiveComplaintReader.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.active_complaint_reader.is_active. Any failure is RetentionHoldLookupFailed, so the row is not purged."
+    },
+    {
+     "id": "code-80cba41121717dd2a46a",
+     "disposition": "api",
+     "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
+     "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+     "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
+    },
+    {
+     "id": "code-88a644bbe37c0df25b70",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
+    },
+    {
+     "id": "code-b8a248c1840c696c2b90",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
+    },
+    {
+     "id": "code-d3dcbdb050c8584944e1",
+     "disposition": "local",
+     "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+     "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
+     "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
+    },
+    {
+     "id": "code-edb67dcb1b67f0ca6bb5",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
+    },
+    {
+     "id": "code-efaec1db5e9f93fa68d8",
+     "disposition": "api",
+     "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
+     "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+     "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
+    },
+    {
+     "id": "code-efb6ff189911a64c1353",
+     "disposition": "api",
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
+     "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+     "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
+    },
+    {
+     "id": "code-fab4b01f2c59ae84a3d2",
+     "disposition": "api",
+     "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
+     "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+     "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
+    },
+    {
+     "id": "c51-moderation-boundary",
+     "disposition": "api",
+     "path": "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php",
+     "test": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
+     "via": "C5.1: 12 moderation operations on WireKernel. prescreen.request returns a synchronous verdict per owner/object/revision/hash/policy. verdicts.revoke publishes moderation.verdict.revoked. reports.submit and held_message_reports.open are named and idempotent."
+    },
+    {
+     "id": "c51-marketplace-adapters",
+     "disposition": "api",
+     "path": "modules/commerce/Marketplace/src/Infrastructure/Clients/Moderation",
+     "test": "modules/commerce/Marketplace/tests/Unit/Clients/Moderation/HttpModerationReadersTest.php",
+     "via": "C5.1: listing_report_status and teaching_sanction_lookup replace the Marketplace pending:C5.1 Unavailable adapters. An outage is CapabilityUnavailable, never false."
+    },
+    {
+     "id": "c51-orphan-reconcile",
+     "disposition": "local",
+     "path": "modules/moderation/Moderation/src/Application/Reconcile/OrphanReferences.php",
+     "test": "modules/moderation/Moderation/tests/Feature/Reconcile/OrphanReferencesTest.php",
+     "via": "C5.1: report-only reconcile of K1 orphans (moderation:reconcile-orphans, daily). Evidence is kept (retention); the disposition of orphan rows is in decisions_needed."
+    }
+   ]
   },
   "p12": {
    "iteration": "P12",
@@ -98890,6 +98718,527 @@
      "disposition": "local",
      "via": "P12: same port, own outbox carrier",
      "test": "modules/content/ContentStudio/tests/Feature/Outbox/OwnEventOutboxReaderTest.php"
+    }
+   ]
+  },
+  "c1_1": {
+   "iteration": "C1.1",
+   "rule": "Overlay only. Historical by_link and earlier sections stay. The school service registers lifecycle policies/erasures in its school-local LocalLifecycleRegistry (kernel, B4.2) and enumerates schools through SchoolOrg (SchoolLifecycleContexts), so the school links to platform.data_lifecycle_registry.* and platform.lifecycle_school_directory.school_ids are reclassified in a5_1 and the five ops leave apps/school consumes.",
+   "counts": {
+    "api": -25,
+    "removed": 25,
+    "api_narrowed": 9
+   },
+   "links": [
+    {
+     "id": "code-b39c9b0ad93b8a1a9d8e",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-374f79f09e7212c89e23",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-8ed5891034af14955797",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-7ab2b9f0736e17a1844e",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-f6b354deeaebaa987179",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-69373cba82185d6821dc",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-3504e853c5381151d361",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-af371d5c714c8cbfbcef",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-3bbdea27d75b4a7817be",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-c9b4e8b35cead54b8b64",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-faf26f86f3bb4f3296ef",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-4fb4862a7c30b03b05c7",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-2d047a1d22af65bd9c9c",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-4699d14af0968a208551",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-29d86e4d1bb8d587e1ae",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-125c02e5f540670f88bf",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-18de43093030e5c112ee",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-3f5c2984867006e58157",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-490e4e1bbead85338984",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-1a5e16dedf7c2b683f9f",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-1d8c23f099928b20c063",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-b4bf7c654664c4dfb488",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-1c68df8272ca60aa053a",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-683690419d6da4c20e9e",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-850bf5e62e4852711f48",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "removed",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-a36fd148a4f6946647b1",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-55a8249d8203249de434",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-a7e7f6fcde4cee6c35b8",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-1127e234587e0eebcda2",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-9f43f0f9fa6051919710",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-eb8aa6342b5fae989441",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-5ac8aaec9b4532752635",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-8f4bb5cb423143002656",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    },
+    {
+     "id": "code-ee56f78f5c70da1c2481",
+     "consumer_service": "school",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "api",
+     "dropped_contract": [
+      "platform.data_lifecycle_registry.erasure_handlers",
+      "platform.data_lifecycle_registry.policies",
+      "platform.data_lifecycle_registry.register",
+      "platform.data_lifecycle_registry.register_erasure",
+      "platform.lifecycle_school_directory.school_ids"
+     ],
+     "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
+     "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
     }
    ]
   }
@@ -98943,23 +99292,23 @@
    }
   ]
  },
-  "b5_1_review_fix": {
-    "iteration": "B5.1 fix cycle 1",
-    "review": "needs_changes",
-    "note": "Historical dispositions stay unchanged. Blocked SQL exclusions now pin literal file, line, offset, table and hash; a new SQL site in that file is checked independently.",
-    "changes": [
-      {
-        "finding": "F7",
-        "path": "modules/school/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php",
-        "disposition": "local",
-        "note": "Identity children are obtained through the owner port before local membership SQL. No idt_parent_links SQL on school."
-      },
-      {
-        "finding": "F10",
-        "path": "modules/government/Government/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
-        "disposition": "local",
-        "note": "The own-region raw-SQL negative moved to the Government owner fixture; SchoolOrg retains only own-school negatives."
-      }
-    ]
-  }
+ "b5_1_review_fix": {
+  "iteration": "B5.1 fix cycle 1",
+  "review": "needs_changes",
+  "note": "Historical dispositions stay unchanged. Blocked SQL exclusions now pin literal file, line, offset, table and hash; a new SQL site in that file is checked independently.",
+  "changes": [
+   {
+    "finding": "F7",
+    "path": "modules/school/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php",
+    "disposition": "local",
+    "note": "Identity children are obtained through the owner port before local membership SQL. No idt_parent_links SQL on school."
+   },
+   {
+    "finding": "F10",
+    "path": "modules/government/Government/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
+    "disposition": "local",
+    "note": "The own-region raw-SQL negative moved to the Government owner fixture; SchoolOrg retains only own-school negatives."
+   }
+  ]
+ }
 }

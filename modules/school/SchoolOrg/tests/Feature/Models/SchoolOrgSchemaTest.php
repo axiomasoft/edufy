@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\AcademicTerm;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\Building;
@@ -19,7 +17,6 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 it('rejects invalid moved study weekdays at the calendar write boundary', function (string $type, ?int $weekday): void {
     $school = School::factory()->create();
@@ -108,14 +105,12 @@ it('uses the canonical delete policies for the org core foreign keys', function 
         ->and(schoolOrgForeignKeyDeleteAction(table: 'org_calendar_days', column: 'class_id'))->toBe('r');
 });
 
-it('activates scope levels only after their SchoolOrg carriers exist', function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+it('provides the SchoolOrg carriers that activate the platform scope levels', function (): void {
+    // C1.1: Platform owns set_scope_levels and activates a level only when its carrier table exists (D235, tested in
+    // the platform module). The school half is the carrier set itself: these levels are active because these exist.
+    $carriers = ['class' => 'org_classes', 'school' => 'org_schools', 'network' => 'org_school_networks', 'school_type' => 'org_school_types'];
 
-    expect(SetScopeLevel::query()
-        ->whereIn(column: 'key', values: ['school', 'class', 'network', 'school_type'])
-        ->pluck(column: 'is_active', key: 'key')
-        ->all())
+    expect(array_map(static fn (string $table): bool => Schema::hasTable($table), $carriers))
         ->toBe([
             'class' => true,
             'school' => true,

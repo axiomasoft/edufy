@@ -91,18 +91,18 @@ use Journal\Infrastructure\Clients\Files\HttpFilesAttachFile;
 use Journal\Infrastructure\Clients\Files\HttpFilesHasAttachment;
 use Journal\Infrastructure\Dictation\DictatedBehaviorNoteWriter;
 use Journal\Infrastructure\Erasure\JournalRetainHandler;
+use Journal\Infrastructure\Identity\CanonicalAccountReader;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
+use Journal\Infrastructure\Lifecycle\SchoolDataLifecycleRegistry;
 use Journal\Infrastructure\Lifecycle\StatementRetentionPolicy;
 use Journal\Infrastructure\Lifecycle\StatementWriteGuard;
 use Journal\Infrastructure\Unavailable\AiAgentRunCancellation;
 use Journal\Infrastructure\Unavailable\AiAgentRunner;
 use Journal\Infrastructure\Unavailable\AiAgentTaskReader;
 use Journal\Infrastructure\Unavailable\AiTaskConfirmation;
-use Journal\Infrastructure\Unavailable\IdentityAccountReader;
 use Journal\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Journal\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Journal\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Journal\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 
@@ -180,6 +180,10 @@ final class JournalServiceProvider extends ServiceProvider
         );
         $modulePath = dirname(__DIR__);
 
+        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        if (is_file($modulePath.'/routes/console.php')) {
+            require $modulePath.'/routes/console.php';
+        }
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
@@ -203,9 +207,9 @@ final class JournalServiceProvider extends ServiceProvider
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(AgentRunner::class, AiAgentRunner::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
-        $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
+        $this->app->bind(DataLifecycleRegistry::class, SchoolDataLifecycleRegistry::class); // C1.1: school-local after B4.2
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
-        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(AccountReader::class, CanonicalAccountReader::class);
     }
 
     private function filesClient(): WireClient

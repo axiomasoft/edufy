@@ -12,8 +12,8 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -32,7 +32,7 @@ final class ConcurrentEnrollmentTest extends TestCase
             mkdir(dirname($barrier), 0755, true);
         }
         file_put_contents($barrier.'.json', json_encode(['order' => $order, 'school' => $fixture['school']->id, 'student' => $fixture['student']->id, 'actor' => $fixture['actor']->id, 'class' => $fixture['class']->id, 'barrier' => $barrier], JSON_THROW_ON_ERROR));
-        $worker = base_path('tests/Support/EnrollmentWorker.php');
+        $worker = __DIR__.'/Fixtures/enrollment-worker.php';
         $first = new Process([PHP_BINARY, $worker, $barrier.'.json', 'a'], base_path(), timeout: 25);
         $second = new Process([PHP_BINARY, $worker, $barrier.'.json', 'b'], base_path(), timeout: 25);
         try {

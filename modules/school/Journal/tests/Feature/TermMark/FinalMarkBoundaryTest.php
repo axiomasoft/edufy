@@ -8,7 +8,6 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\FinalMarkInput;
 use Journal\Contracts\JournalException;
@@ -22,7 +21,8 @@ use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
 
 it('rejects an ambiguous applicable period instead of selecting the first one', function (): void {
     $f = JournalFixture::make();

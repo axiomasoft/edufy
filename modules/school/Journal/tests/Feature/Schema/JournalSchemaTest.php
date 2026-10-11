@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +23,7 @@ use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 use Timetable\Domain\Models\TimetableEntry;
@@ -33,7 +33,7 @@ it('creates the eight journal and assignment carriers with their hot-query index
         expect(Schema::hasTable(table: $table))->toBeTrue();
     }
 
-    $indexes = collect(DB::select("SELECT indexname FROM pg_indexes WHERE schemaname = 'public'"))->pluck('indexname')->all();
+    $indexes = collect(DB::select('SELECT indexname FROM pg_indexes WHERE schemaname = current_schema()'))->pluck('indexname')->all();
 
     expect($indexes)->toContain(
         'jrn_marks_school_subject_term_student_idx',

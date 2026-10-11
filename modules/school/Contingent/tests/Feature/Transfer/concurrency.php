@@ -2,24 +2,18 @@
 
 declare(strict_types=1);
 
-use Contingent\Application\Ports\Notifications\NotificationChannel;
 use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentTransfer;
-use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Connection;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
-use Notifications\Domain\Models\NotificationPreference;
-use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
-use Tests\Support\EnrollmentOrderFixture;
-use Tests\Support\TestResourceGuard;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 
 $proofCompleted = false;
 register_shutdown_function(function () use (&$proofCompleted): void {
@@ -29,16 +23,7 @@ register_shutdown_function(function () use (&$proofCompleted): void {
     }
 });
 $root = dirname(__DIR__, 6);
-require_once $root.'/tests/Support/TestResourceGuard.php';
-TestResourceGuard::configure();
-require $root.'/vendor/autoload.php';
-if (is_file($root.'/bootstrap/cache/config.php')) {
-    throw new RuntimeException('Concurrency proof requires uncached testing configuration.');
-}
-/** @var Application $app */
-$app = require $root.'/bootstrap/app.php';
-app(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
 $db = DB::connection();
 /** @var object{name:string} $databaseRow */
 $databaseRow = $db->selectOne('SELECT current_database() AS name');
@@ -67,12 +52,7 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-app(DatabaseSeeder::class)->run();
-User::created(function (User $user): void {
-    foreach (NotificationChannel::cases() as $channel) {
-        NotificationPreference::factory()->create(['user_id' => $user->id, 'category' => 'enrollment', 'channel' => $channel, 'is_enabled' => $channel === NotificationChannel::InApp]);
-    }
-});
+// C1.1: notification preferences belong to the notifications owner; transfer intents go out after commit.
 $student = User::factory()->create();
 $schools = [];
 $actors = [];

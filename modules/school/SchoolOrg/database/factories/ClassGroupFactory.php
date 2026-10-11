@@ -14,6 +14,6 @@ final class ClassGroupFactory extends Factory
 
     public function definition(): array
     {
-        return ['school_id' => fake()->uuid(), 'academic_year_id' => fake()->uuid(), 'class_id' => null, 'name' => fake()->word(), 'kind' => 'profile', 'is_active' => true];
+        return ['school_id' => fake()->uuid(), 'academic_year_id' => fake()->uuid(), 'class_id' => null, 'name' => 'group-'.fake()->unique()->bothify('????####'), 'kind' => 'profile', 'is_active' => true];
     }
 }

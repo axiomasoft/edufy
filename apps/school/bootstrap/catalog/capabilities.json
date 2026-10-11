@@ -198,69 +198,69 @@
       "reason": "Owner business protocols and integration acceptance pending."
     },
     "school.contingent.attestation": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.class_group_membership": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.class_transfer": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.education_form": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.enrollment": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.expire_prescreen_holds": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: prescreen holds expire in the school service per active school (module schedule loaded by the school app); verdicts come from moderation.prescreen.request."
     },
     "school.contingent.expulsion": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.leave": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.leave_episode": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.promotion": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.transfer": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.vetting": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.contingent.vetting.fast_track": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: fast-track asks the moderation owner (moderation.teaching_sanction_lookup.has_blocking_sanction, wire client) and the school's own approved verification; an unanswered lookup fails closed."
     },
     "school.files.attachments": {
       "available": false,
@@ -273,24 +273,24 @@
       "reason": "B_C_owner_protocol_pending"
     },
     "school.identity_account_validation": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local membership/permission layer over the school's own memberships; canonical account references through Identity K1 (identity.assert_canonical_reference_v1)."
     },
     "school.journal.submission.events": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.journal.submission.policy": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.onboarding.create": {
-      "available": false,
+      "available": true,
       "owner": "school",
-      "reason": "B_C_owner_protocol_pending"
+      "reason": "C1.1: school-local owner protocol in the school service (contracts/school/http/v1); foreign collaborators are wire clients or explicit CapabilityUnavailable adapters."
     },
     "school.queue.delivery": {
       "available": false,

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolEvent;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 
 it('persists an event and its participant in the event school context', function (): void {
     $type = SchoolType::factory()->create();
@@ -20,8 +20,8 @@ it('persists an event and its participant in the event school context', function
     $participant = User::factory()->create();
 
     app(abstract: TenantContext::class)->runFor(new TenantKey('school', schoolEventModelKey($school)), function () use ($school, $organizer, $participant): void {
-        $event = SchoolEvent::factory()->create(['school_id' => schoolEventModelKey($school), 'organizer_id' => schoolEventModelKey($organizer)]);
-        $eventParticipant = SchoolEventParticipant::factory()->create(['event_id' => schoolEventModelKey($event), 'user_id' => schoolEventModelKey($participant)]);
+        $event = SchoolEvent::factory()->create(['school_id' => schoolEventModelKey($school), 'organizer_id' => $organizer->id]);
+        $eventParticipant = SchoolEventParticipant::factory()->create(['event_id' => schoolEventModelKey($event), 'user_id' => $participant->id]);
 
         expect($eventParticipant->event_id)->toBe(schoolEventModelKey($event));
     });

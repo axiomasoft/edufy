@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Contingent\Domain\Models\StudentEnrollment;
-use Identity\Database\Factories\UserRecords;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Tests\Support\UserRecords;
 
 require_once __DIR__.'/bootstrap.php';
 

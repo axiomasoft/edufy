@@ -5,21 +5,19 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Queue;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Mark;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Domain\Models\DomainEventOutbox;
-use Tests\Support\TestResourceGuard;
+use Journal\Tests\Support\ScriptedFiles;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 
 // Standalone proof: two committed-fixture connections wait at one real PostgreSQL barrier.
 $root = dirname(__DIR__, 6);
-require $root.'/tests/bootstrap.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
+// C1.1: the Files owner is scripted in this process too (session/statement archival holds).
+ScriptedFiles::current();
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));

@@ -7,7 +7,6 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -15,6 +14,7 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolNetwork;
 use SchoolOrg\Domain\Models\SchoolType;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 
 it('persists both membership grains through their factories in the school context', function (): void {
     $school = contingentSchool();

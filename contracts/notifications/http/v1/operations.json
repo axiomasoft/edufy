@@ -448,7 +448,7 @@
           "consumer_module": "Contingent",
           "port": "Contingent\\Contracts\\TransferNotifier",
           "method": "notifyRecipients",
-          "unavailable_adapter": "Contingent\\Infrastructure\\Unavailable\\NotificationsTransferNotifier"
+          "adapter": "Contingent\\Infrastructure\\Clients\\Notifications\\HttpTransferNotifier"
         }
       ],
       "examples": {

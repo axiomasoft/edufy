@@ -8,7 +8,6 @@ use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Attestation\RecordDebtAttempt;
@@ -25,6 +24,7 @@ use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use Tests\TestCase;
 
 it('publishes a fail-closed GIA admission predicate backed by journal rows', function (): void {

@@ -5,23 +5,19 @@ declare(strict_types=1);
 require_once __DIR__.'/TimetableInvariantFixtures.php';
 
 use Carbon\CarbonImmutable;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 
 beforeEach(function (): void {
     CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 12:00:00', 'Europe/Moscow'));
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
+    SchoolPolicy::forEverySchool();
 });
 
 afterEach(function (): void {

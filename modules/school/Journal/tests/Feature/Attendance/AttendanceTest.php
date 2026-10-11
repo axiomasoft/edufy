@@ -8,7 +8,6 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,12 +22,13 @@ use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Queries\EpisodeDriftDetector;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\School;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-30 10:00:00', 'UTC'));

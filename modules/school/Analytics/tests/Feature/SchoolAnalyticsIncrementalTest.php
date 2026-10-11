@@ -4,32 +4,26 @@ declare(strict_types=1);
 
 use Analytics\Application\Daily\IncrementalWindow;
 use Analytics\Application\Daily\SchoolAnalyticsJob;
+use Analytics\Application\Ports\Ai\AtRiskStudentsReader;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
+use Analytics\Tests\Support\ScriptedOwnerSources;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetDefinition;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 uses(RefreshDatabase::class)->group('Analytics');
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-18 02:00:00', 'UTC'));
-    $this->seed([SetScopeLevelsSeeder::class]);
-    SetDefinition::query()->firstOrCreate(['key' => 'analytics.school_daily_max_window_minutes'], [
-        'category' => 'platform',
-        'value_type' => 'int',
-        'default_value' => 120,
-        'constraints' => ['min' => 1, 'max' => 720],
-        'scope_levels' => ['platform'],
-        'description' => 'Fixture P10.7',
-        'is_active' => true,
-    ]);
+    SchoolPolicy::forEverySchool(['analytics.school_daily_max_window_minutes' => 120]);
+    ScriptedOwnerSources::bind();
 });
 
 it('produces identical rows when the nightly job runs twice for the same date', function (): void {
@@ -142,4 +136,12 @@ it('rejects backfill ranges that include today or future dates', function (): vo
 
     expect(fn () => $window->dates(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC')))
         ->toThrow(InvalidArgumentException::class);
+});
+
+it('fails closed for the day while the ai owner serves no at-risk count', function (): void {
+    $school = School::factory()->create();
+    app()->forgetInstance(AtRiskStudentsReader::class);
+    expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC'))))
+        ->toThrow(CapabilityUnavailable::class, 'school.ai.at_risk_students_reader.countBelowThreshold');
+    expect(app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): int => SchoolAnalyticsDaily::query()->count()))->toBe(0);
 });

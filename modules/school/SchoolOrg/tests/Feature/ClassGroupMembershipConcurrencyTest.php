@@ -9,8 +9,6 @@ use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -19,6 +17,8 @@ use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\SchoolContextResolver;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -53,7 +53,7 @@ final class ClassGroupMembershipConcurrencyTest extends TestCase
             'second_group_id' => $groups[1]->id,
             'barrier' => $barrier,
         ], JSON_THROW_ON_ERROR));
-        $worker = base_path('modules/school/SchoolOrg/tests/Feature/Fixtures/class-group-membership-worker.php');
+        $worker = dirname(base_path(), 2).'/modules/school/SchoolOrg/tests/Feature/Fixtures/class-group-membership-worker.php';
         $first = new Process([PHP_BINARY, $worker, $fixture, 'first'], base_path(), timeout: 25);
         $second = new Process([PHP_BINARY, $worker, $fixture, 'second'], base_path(), timeout: 25);
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Contingent\Contracts\JournalStudentReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Application\Ports\Identity\AccountReader;
 use Journal\Contracts\StudentLessonReadState;
@@ -19,6 +18,7 @@ use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use Timetable\Contracts\LessonPeriodRequest;
 use Timetable\Contracts\LessonWindowData;
 use Timetable\Contracts\LessonWindowReader;
@@ -43,9 +43,8 @@ it('returns an explicit complete empty result only after school, enrollment and 
     $startsAt = new DateTimeImmutable('2026-09-08T15:00:00+03:00');
     $endsAt = new DateTimeImmutable('2026-09-08T16:00:00+03:00');
     $tenant = Mockery::mock(TenantContext::class);
-    $tenant->shouldReceive('schoolId')->andReturn($schoolId);
+    $tenant->shouldReceive('key')->andReturn(new TenantKey('school', $schoolId));
     $tenant->shouldReceive('isPlatform')->andReturnFalse();
-    $tenant->shouldReceive('assertSchool')->with($schoolId);
     $this->app->instance(TenantContext::class, $tenant);
     $accounts = Mockery::mock(AccountReader::class);
     $accounts->shouldReceive('notificationRecipientIds')->once()->andReturn([$studentId]);
@@ -67,7 +66,7 @@ it('returns an explicit complete empty result only after school, enrollment and 
 it('rejects a foreign school before attempting owner reads', function (): void {
     $tenant = Mockery::mock(TenantContext::class);
     $tenant->shouldReceive('isPlatform')->once()->andReturnFalse();
-    $tenant->shouldReceive('schoolId')->once()->andReturn('00000000-0000-4000-8000-000000000099');
+    $tenant->shouldReceive('key')->once()->andReturn(new TenantKey('school', '00000000-0000-4000-8000-000000000099'));
     $reader = new StudentLessonReader(
         $tenant,
         Mockery::mock(AccountReader::class),
@@ -89,8 +88,7 @@ it('rejects platform context before attempting owner reads even when a school id
     $schoolId = '00000000-0000-4000-8000-000000000001';
     $tenant = Mockery::mock(TenantContext::class);
     $tenant->shouldReceive('isPlatform')->once()->andReturnTrue();
-    $tenant->shouldNotReceive('schoolId');
-    $tenant->shouldNotReceive('assertSchool');
+    $tenant->shouldNotReceive('key');
     $reader = new StudentLessonReader(
         $tenant,
         Mockery::mock(AccountReader::class),
@@ -114,9 +112,8 @@ it('returns the effective lesson for an enrolled student and preserves an exact 
     $startsAt = new DateTimeImmutable('2026-09-08T15:00:00+03:00');
     $endsAt = new DateTimeImmutable('2026-09-08T16:00:00+03:00');
     $tenant = Mockery::mock(TenantContext::class);
-    $tenant->shouldReceive('schoolId')->andReturn($schoolId);
+    $tenant->shouldReceive('key')->andReturn(new TenantKey('school', $schoolId));
     $tenant->shouldReceive('isPlatform')->andReturnFalse();
-    $tenant->shouldReceive('assertSchool')->with($schoolId);
     $this->app->instance(TenantContext::class, $tenant);
     $accounts = Mockery::mock(AccountReader::class);
     $accounts->shouldReceive('notificationRecipientIds')->andReturn([$studentId]);
@@ -203,9 +200,8 @@ it('returns not applicable when the student is never enrolled in the club school
     $startsAt = new DateTimeImmutable('2026-09-08T15:00:00+03:00');
     $endsAt = new DateTimeImmutable('2026-09-08T16:00:00+03:00');
     $tenant = Mockery::mock(TenantContext::class);
-    $tenant->shouldReceive('schoolId')->andReturn($schoolId);
+    $tenant->shouldReceive('key')->andReturn(new TenantKey('school', $schoolId));
     $tenant->shouldReceive('isPlatform')->andReturnFalse();
-    $tenant->shouldReceive('assertSchool')->with($schoolId);
     $this->app->instance(TenantContext::class, $tenant);
     $accounts = Mockery::mock(AccountReader::class);
     $accounts->shouldReceive('notificationRecipientIds')->once()->andReturn([$studentId]);
@@ -229,9 +225,8 @@ it('returns unavailable when enrollment coverage is incomplete across the interv
     $startsAt = new DateTimeImmutable('2026-09-08T15:00:00+03:00');
     $endsAt = new DateTimeImmutable('2026-09-09T16:00:00+03:00');
     $tenant = Mockery::mock(TenantContext::class);
-    $tenant->shouldReceive('schoolId')->andReturn($schoolId);
+    $tenant->shouldReceive('key')->andReturn(new TenantKey('school', $schoolId));
     $tenant->shouldReceive('isPlatform')->andReturnFalse();
-    $tenant->shouldReceive('assertSchool')->with($schoolId);
     $this->app->instance(TenantContext::class, $tenant);
     $accounts = Mockery::mock(AccountReader::class);
     $accounts->shouldReceive('notificationRecipientIds')->once()->andReturn([$studentId]);

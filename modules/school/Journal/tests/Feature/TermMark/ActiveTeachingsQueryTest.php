@@ -10,7 +10,7 @@ use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
 
 it('Inv23 includes a teaching attached to a group when membership overlapped the term', function (): void {
     $f = JournalFixture::make(conduct: false);

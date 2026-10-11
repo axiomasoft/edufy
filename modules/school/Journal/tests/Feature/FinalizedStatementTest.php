@@ -9,7 +9,6 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
@@ -22,8 +21,9 @@ use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\Mark;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -168,7 +168,7 @@ final class FinalizedStatementTest extends TestCase
         $processes = [];
         try {
             foreach (['a', 'b'] as $slot) {
-                $process = new Process([PHP_BINARY, base_path('modules/school/Journal/tests/Feature/Fixtures/finalize-statement-worker.php'), $input, $prefix.$slot], base_path(), timeout: 30);
+                $process = new Process([PHP_BINARY, dirname(base_path(), 2).'/modules/school/Journal/tests/Feature/Fixtures/finalize-statement-worker.php', $input, $prefix.$slot], base_path(), timeout: 30);
                 $process->start();
                 $processes[] = $process;
             }

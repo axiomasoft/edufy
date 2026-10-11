@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 require_once __DIR__.'/TimetableInvariantFixtures.php';
 
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Domain\Models\BellSchedule;
 use Timetable\Domain\Models\Period;
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
+    SchoolPolicy::forEverySchool();
 });
 
 it('allows or rejects room overlap according to the school mode', function (): void {

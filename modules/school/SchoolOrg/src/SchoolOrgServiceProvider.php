@@ -7,6 +7,14 @@ use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\WireKernel;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -26,6 +34,7 @@ use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
+use SchoolOrg\Contracts\SchoolLifecycleContexts;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 use SchoolOrg\Contracts\SchoolOnboarder;
 use SchoolOrg\Contracts\SchoolReader;
@@ -45,6 +54,7 @@ use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
 use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
 use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
+use SchoolOrg\Infrastructure\Erasure\TenantLifecycleContexts;
 use SchoolOrg\Infrastructure\HomeroomClassEloquentReader;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
@@ -54,14 +64,19 @@ use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Infrastructure\Unavailable\GovernmentTerritoryReader;
 use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
 use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
+use SchoolOrg\Presentation\Internal\SchoolReaderHandlers;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class SchoolOrgServiceProvider extends ServiceProvider
 {
+    /** C1.1: container key of the school HandlerRegistry; each school module adds its served operations to it. */
+    public const string WIRE_HANDLERS = 'school.wire.handlers';
+
     public function register(): void
     {
         $this->registerUnavailableAdapters();
+        $this->registerWire();
         foreach ([SchoolPermissionReader::class => MembershipPermissionReader::class, MembershipRoleSource::class => MembershipRoleSource::class] as $abstract => $concrete) {
             $this->app->scoped($abstract, function () use ($concrete) {
                 ServiceCatalog::requireCapability('school.identity_account_validation');
@@ -70,6 +85,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             });
         }
         $this->app->bind(LifecycleSchoolDirectory::class, SchoolLifecycleDirectory::class);
+        $this->app->bind(SchoolLifecycleContexts::class, TenantLifecycleContexts::class);
         $this->app->bind(abstract: JournalSubjectReader::class, concrete: Infrastructure\JournalSubjectReader::class);
         $this->app->bind(abstract: ScheduleSource::class, concrete: ScheduleSourceReader::class);
         $this->app->bind(abstract: ClassSubjectStudentReader::class, concrete: ClassSubjectStudentEloquentReader::class);
@@ -88,8 +104,12 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new SchoolOrgTenantSqlCarrierRule);
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_schools', 'school', ['country_id', 'region_id', 'network_id', 'type_id']);
         if ($this->app->runningInConsole()) {
-            $this->commands([Presentation\Console\OnboardSchoolCommand::class]);
+            $this->commands([Presentation\Console\OnboardSchoolCommand::class, Presentation\Console\ReconcileOrphansCommand::class]);
         }
+        // C1.1 (A3.1-5): daily report-only reconcile of K1 orphans (no CASCADE).
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('school:reconcile-orphans')->dailyAt('03:40')->withoutOverlapping();
+        });
 
         $this->app->make(LifecycleRegistrar::class)->registerErasure(contour: 'org_archive', handler: SchoolOrgRetainHandler::class, models: [ClassSubject::class, ClassGroupMember::class, SchoolEventParticipant::class], retentionBasis: 'DP-08 §2.3: учебная история и доказательства консента; автоматический каскад прошлых фактов запрещён.');
 
@@ -142,6 +162,40 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    /** C1.1: the school owner boundary (contracts/school/http/v1); one handler per served operation. */
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'school.wire');
+        $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
+            $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
+            $handlers->bind('school.school_reader.get', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolReaderHandlers::class)->get($r));
+
+            return $handlers;
+        });
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $entries = config('school.wire.credentials');
+
+            return new WireKernel(
+                catalog: new ContractCatalog($this->wireContractsDir()),
+                owner: 'school',
+                credentials: new CredentialStore('school', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: $this->app->make(self::WIRE_HANDLERS),
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
+    }
+
+    private function wireContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */

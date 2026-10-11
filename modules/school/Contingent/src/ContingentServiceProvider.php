@@ -64,18 +64,23 @@ use Contingent\Infrastructure\ActiveStudentRosterEloquentReader;
 use Contingent\Infrastructure\Authorization\LocalSchoolPermissionReader;
 use Contingent\Infrastructure\Clients\Files\HttpFilesAttachFile;
 use Contingent\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
+use Contingent\Infrastructure\Clients\Moderation\HttpPrescreenPort;
+use Contingent\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
+use Contingent\Infrastructure\Clients\Notifications\HttpNotificationIntent;
+use Contingent\Infrastructure\Clients\Notifications\HttpTransferNotifier;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use Contingent\Infrastructure\Erasure\ContingentRetainHandler;
 use Contingent\Infrastructure\Files\K2Binding;
+use Contingent\Infrastructure\Identity\CanonicalAccountReader;
 use Contingent\Infrastructure\SchoolMembershipEloquentReader;
 use Contingent\Infrastructure\StudentEducationLifecycleReader;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlCarrierRule;
 use Contingent\Infrastructure\Tenancy\ContingentTenantSqlExemption;
-use Contingent\Infrastructure\Unavailable\IdentityAccountReader;
 use Contingent\Infrastructure\Unavailable\IdentityCanonicalAccountResolver;
 use Contingent\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Contingent\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Contingent\Infrastructure\Unavailable\PlatformSettingsPort;
+use Contingent\Presentation\Internal\StaffMembershipWireHandlers;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
@@ -88,6 +93,9 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -95,6 +103,7 @@ use Illuminate\Support\ServiceProvider;
 use LogicException;
 use SchoolOrg\Contracts\ActiveStudentRoster;
 use SchoolOrg\Domain\Models\ClassGroupMember;
+use SchoolOrg\SchoolOrgServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -102,6 +111,14 @@ final class ContingentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // C1.1: operations of the school wire boundary served by Contingent (registry owned by SchoolOrg).
+        $this->callAfterResolving(SchoolOrgServiceProvider::WIRE_HANDLERS, function (HandlerRegistry $handlers): void {
+            $staff = fn (): StaffMembershipWireHandlers => $this->app->make(StaffMembershipWireHandlers::class);
+            $handlers->bind('school.platform_ban_staff_membership.deactivate_all_for_user', fn (OperationRequest $r): HandlerResult => $staff()->deactivateAllForUser($r));
+            $handlers->bind('school.platform_ban_staff_membership.deactivate_for_school', fn (OperationRequest $r): HandlerResult => $staff()->deactivateForSchool($r));
+            $handlers->bind('school.platform_ban_staff_membership.restore_all_for_user', fn (OperationRequest $r): HandlerResult => $staff()->restoreAllForUser($r));
+            $handlers->bind('school.platform_ban_staff_membership.restore_for_school', fn (OperationRequest $r): HandlerResult => $staff()->restoreForSchool($r));
+        });
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
         $this->app->bind(abstract: StudentEducationLifecycle::class, concrete: StudentEducationLifecycleReader::class);
@@ -216,6 +233,10 @@ final class ContingentServiceProvider extends ServiceProvider
         });
         $modulePath = dirname(__DIR__);
 
+        // C1.1: the module's console commands and schedules belong to the school service (as Platform's do in its own).
+        if (is_file($modulePath.'/routes/console.php')) {
+            require $modulePath.'/routes/console.php';
+        }
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
@@ -233,7 +254,7 @@ final class ContingentServiceProvider extends ServiceProvider
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(AccountReader::class, CanonicalAccountReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(SchoolPermissionReader::class, LocalSchoolPermissionReader::class);
         $this->app->bind(AttachFile::class, fn (): AttachFile => new HttpFilesAttachFile($this->filesClient(), $this->filesContext()));
@@ -241,8 +262,14 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
-        $this->app->bind(Contracts\PrescreenPort::class, Infrastructure\Unavailable\ModerationPrescreenPort::class);
-        $this->app->bind(Contracts\TransferNotifier::class, Infrastructure\Unavailable\NotificationsTransferNotifier::class);
+        $this->app->bind(Contracts\PrescreenPort::class, fn (): Contracts\PrescreenPort => new HttpPrescreenPort($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(Contracts\SanctionGate::class, fn (): HttpTeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(Contracts\TeachingSanctionReader::class, fn (): HttpTeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(Contracts\TransferNotifier::class, function (): HttpTransferNotifier {
+            $intents = new HttpNotificationIntent($this->notificationsClient(), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'notifications', 'id' => null, 'purpose' => $purpose]));
+
+            return new HttpTransferNotifier($intents->submit(...));
+        });
     }
 
     private function filesClient(): WireClient
@@ -259,6 +286,46 @@ final class ContingentServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'files', $url, $secret, $testing));
+    }
+
+    /** C1.1: wire client of the notifications owner (SCHOOL_NOTIFICATIONS_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    private function notificationsClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_NOTIFICATIONS_CREDENTIAL');
+        $url = getenv('SCHOOL_NOTIFICATIONS_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.notifications', 'notifications', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'notifications', $url, $secret, $testing));
+    }
+
+    /** C1.1: wire client of the moderation owner (SCHOOL_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    private function moderationClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_MODERATION_CREDENTIAL');
+        $url = getenv('SCHOOL_MODERATION_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.moderation', 'moderation', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('school', 'moderation', $url, $secret, $testing));
+    }
+
+    /** @return \Closure(string, ?string): CallContext */
+    private function moderationContext(): \Closure
+    {
+        return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => $schoolId === null ? 'platform' : 'school', 'owner' => 'moderation', 'id' => $schoolId, 'purpose' => $purpose]);
     }
 
     /** @return \Closure(string): CallContext */

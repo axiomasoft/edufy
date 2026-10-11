@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use SchoolOrg\Database\Factories\OrgRecords;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
 use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);

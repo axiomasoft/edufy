@@ -9,8 +9,6 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\Consent;
-use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SchoolOrg\Domain\Models\AcademicTerm;
@@ -22,9 +20,10 @@ use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Models\SchoolEvent;
 use SchoolOrg\Domain\Models\SchoolEventParticipant;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
 
-it('isolates all eleven school_id carriers plus three related school carriers for reads and writes', function (): void {
+it('isolates all ten school_id carriers plus three related school carriers for reads and writes (consents moved to Identity, B2)', function (): void {
     $tenant = app(TenantContext::class);
     $schools = [School::factory()->create()->id, School::factory()->create()->id];
     $actor = User::factory()->create();
@@ -43,17 +42,16 @@ it('isolates all eleven school_id carriers plus three related school carriers fo
             $day = CalendarDay::factory()->createQuietly(['school_id' => $school, 'academic_year_id' => $year->id, 'class_id' => $class->id]);
             $enrollment = SchoolEnrollment::factory()->create(['school_id' => $school, 'student_id' => $student->id]);
             $classEnrollment = StudentEnrollment::factory()->create(['school_id' => $school, 'class_id' => $class->id, 'student_id' => $student->id]);
-            $consent = Consent::factory()->create(['school_id' => $school, 'parent_id' => $actor->id, 'student_id' => $student->id]);
             $event = SchoolEvent::factory()->create(['school_id' => $school, 'organizer_id' => $actor->id]);
             $participant = SchoolEventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $actor->id]);
             $leave = EnrollmentLeave::factory()->create(['enrollment_id' => $enrollment->id, 'created_by' => $actor->id]);
             $transfer = StudentTransfer::factory()->create(['from_school_id' => $school, 'student_id' => $student->id, 'initiated_by' => $actor->id]);
-            foreach ([$year, $term, $building, $room, $class, $day, $staff, $enrollment, $classEnrollment, $consent, $event, $participant, $leave, $transfer] as $row) {
+            foreach ([$year, $term, $building, $room, $class, $day, $staff, $enrollment, $classEnrollment, $event, $participant, $leave, $transfer] as $row) {
                 $rows[$school][$row::class] = $row;
             }
         });
     }
-    expect($rows[$schools[0]])->toHaveCount(14);
+    expect($rows[$schools[0]])->toHaveCount(13);
     foreach ($schools as $index => $school) {
         $other = $schools[1 - $index];
         $tenant->runFor(new TenantKey('school', $school), function () use ($school, $other, $rows): void {

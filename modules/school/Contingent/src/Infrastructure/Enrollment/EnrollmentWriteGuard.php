@@ -66,7 +66,10 @@ final class EnrollmentWriteGuard
         foreach (debug_backtrace() as $frame) {
             $class = $frame['class'] ?? '';
             $method = $frame['function'];
-            if ($fixtures && getenv('APP_ENV') === 'testing' && str_ends_with(DB::connection()->getDatabaseName(), '_test') && $insert && is_a($class, Factory::class, true)) {
+            // Historical/intentionally broken rows exist only in an isolated *_test database: factory inserts, and the
+            // module test fixture runner (C1.1: matched by its test namespace suffix; production never references it).
+            if ($fixtures && getenv('APP_ENV') === 'testing' && str_ends_with(DB::connection()->getDatabaseName(), '_test')
+                && (($insert && is_a($class, Factory::class, true)) || (str_ends_with($class, '\\Tests\\Support\\EnrollmentFixture') && $method === 'run'))) {
                 return;
             }
             if ($class === EnrollmentWriter::class && isset(self::EDGES[$method])) {

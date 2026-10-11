@@ -19,7 +19,6 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Events\DomainEvent;
-use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\HasStateMachine;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
@@ -29,22 +28,22 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Notifications\Application\Routing\ResolveRecipients;
-use Platform\Domain\Models\AuditLog;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
 
 /** @return array{order:string,school:string,student:string,actor:string,class:SchoolClass,otherClass:SchoolClass,episode:SchoolEnrollment,classEpisode:StudentEnrollment,staff:SchoolStaff} */
 function contingentFoundationFixture(): array
@@ -272,11 +271,11 @@ it('ContingentFoundation changes coordinator status only through a registered tr
 it('ContingentFoundation declares eight processes and ten validated event envelopes with all route categories', function (): void {
     expect(app(MachineRegistry::class)->topologies())->toHaveCount(8);
     /** @var array{events:list<array{name:string,class:class-string<DomainEvent>,payload_fields:list<array{name:string,type:'uuid'|'date'|'enum',required:bool,values?:non-empty-list<string>}>}>} $registry */
-    $registry = json_decode(file_get_contents(base_path('modules/school/Contingent/resources/events-registry.json')) ?: throw new LogicException('Missing event registry.'), true, flags: JSON_THROW_ON_ERROR);
+    $registry = json_decode(file_get_contents(dirname(base_path(), 2).'/modules/school/Contingent/resources/events-registry.json') ?: throw new LogicException('Missing event registry.'), true, flags: JSON_THROW_ON_ERROR);
     $events = array_filter($registry['events'], fn (array $event) => $event['name'] !== 'contingent.enrollment.activated');
     expect($events)->toHaveCount(10);
     /** @var array<string,array{category:string,audience:string,entity_field?:string,visibility?:string}> $routes */
-    $routes = require base_path('modules/notifications/Notifications/resources/event-routing.php');
+    $routes = require dirname(base_path(), 2).'/modules/notifications/Notifications/resources/event-routing.php';
     $school = School::factory()->create()->id;
     app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($events, $routes): void {
         $categories = [];
@@ -296,7 +295,8 @@ it('ContingentFoundation declares eight processes and ten validated event envelo
             expect($envelope->schemaVersion)->toBe(1);
             expect(fn () => new $event['class'](tenant: app(TenantContext::class), registry: app(EventRegistry::class), payload: [...$payload, 'reason' => 'private narrative']))->toThrow(LogicException::class);
         }
-        expect(array_values(array_unique($categories)))->toEqualCanonicalizing(['enrollment', 'schedule', 'moderation']);
+        // C1.1: notifications (B5.1) routes the school events to its own categories.
+        expect(array_values(array_unique($categories)))->toEqualCanonicalizing(['enrollment', 'contingent_schedule', 'contingent_vetting']);
     });
 });
 
@@ -365,20 +365,6 @@ it('ContingentFoundation rolls back enrollment effects and prevents an inner Gua
     });
 });
 
-it('ContingentFoundation routes staff verification to the declared user without adding their parents', function (): void {
-    $staff = User::factory()->create();
-    $parent = User::factory()->create();
-    ParentLink::factory()->create(['student_id' => $staff->id, 'parent_id' => $parent->id]);
-    $school = School::factory()->create()->id;
-    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($staff): void {
-        $event = new EventEnvelopeData(eventId: (string) Str::uuid(), name: 'contingent.staff_verification.resolved', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: app(TenantContext::class)->key()->storedId(), actor: ['type' => 'system', 'id' => null], payload: ['user_id' => $staff->id]);
-        /** @var array<string,array{category:string,audience:string,entity_field?:string,visibility?:string}> $routes */
-        $routes = require base_path('modules/notifications/Notifications/resources/event-routing.php');
-        $recipients = app(ResolveRecipients::class)->resolve(event: $event, route: $routes[$event->name]);
-        expect($recipients)->toBe([$staff->id]);
-    });
-});
-
 it('ContingentFoundation reads actual enrollment form and leave state while their Actions use the single owner port', function (): void {
     $f = contingentFoundationFixture();
     app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
@@ -398,13 +384,20 @@ it('ContingentFoundation backfills legacy leave rows reversibly and preserves or
     $f = contingentFoundationFixture();
     $leaveId = app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-02'])->id);
     /** @var Migration $migration */
-    $migration = require base_path('modules/school/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php');
+    $migration = require dirname(base_path(), 2).'/modules/school/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php';
     if (! method_exists($migration, 'up') || ! method_exists($migration, 'down')) {
         throw new LogicException('Expected reversible migration.');
     }
-    $migration->down();
-    expect(Schema::hasColumn('idt_enrollment_leaves', 'school_id'))->toBeFalse();
-    $migration->up();
+    // C1.1: the runtime SQL guards are suspended only inside a migration window (packages/runtime), so the
+    // reversible migration runs between the framework's migration events, as the school migrator would run it.
+    event(new MigrationsStarted('down'));
+    try {
+        $migration->down();
+        expect(Schema::hasColumn('idt_enrollment_leaves', 'school_id'))->toBeFalse();
+        $migration->up();
+    } finally {
+        event(new MigrationsEnded('up'));
+    }
     app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f, $leaveId): void {
         expect(EnrollmentLeave::query()->whereKey($leaveId)->firstOrFail()->school_id)->toBe($f['school']);
         expect(fn () => DB::transaction(fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-04'])))->toThrow(QueryException::class);

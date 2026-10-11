@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-use AiCore\Domain\Enums\AiTaskStatus;
 use Carbon\CarbonImmutable;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Journal\Application\Detectors\AiConfirmedMarkDetector;
 use Journal\Contracts\AbsenceInput;
 use Journal\Contracts\AttendanceWriter;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\TermMarkFinalizer;
 use Journal\Domain\Calculation\TermMarkCalculator;
-use Journal\Domain\Detectors\AiConfirmedMarkDetector;
 use Journal\Domain\Detectors\AttendanceEpisodeDriftDetector;
 use Journal\Domain\Detectors\CorrectionChainBranchDetector;
 use Journal\Domain\Detectors\FinalizedTermInputDriftDetector;
@@ -19,24 +20,18 @@ use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetDefinition;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
-
-require_once dirname(__DIR__, 6).'/modules/ai/AiCore/tests/Feature/Lifecycle/support.php';
+use Journal\Tests\Support\ScriptedAgentTasks;
+use SchoolOrg\Tests\Support\SchoolPolicy;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-    $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class]);
-    foreach ([
-        ['jrn.term_mark_finalization_mode', 'enum', 'teacher_confirm', ['enum' => ['teacher_confirm', 'auto_publish']]],
-        ['jrn.retake_counting_rule', 'enum', 'latest_attempt', ['enum' => ['latest_attempt', 'best_attempt', 'average_attempts']]],
-        ['jrn.term_calculation_weighting', 'enum', 'mark_and_category_weight', ['enum' => ['mark_and_category_weight', 'category_weight_only', 'simple_average']]],
-        ['jrn.grade_rounding_mode', 'enum', 'round_half_up', ['enum' => ['round_half_up', 'round_half_even', 'truncate']]],
-        ['jrn.pass_fail_term_rule', 'enum', 'all_pass_required', ['enum' => ['all_pass_required', 'majority_pass']]],
-    ] as [$key, $type, $default, $constraints]) {
-        SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => 'journal', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Инвариантная фикстура P4.6', 'is_active' => true]);
-    }
+    SchoolPolicy::forEverySchool([
+        'jrn.term_mark_finalization_mode' => 'teacher_confirm',
+        'jrn.retake_counting_rule' => 'latest_attempt',
+        'jrn.term_calculation_weighting' => 'mark_and_category_weight',
+        'jrn.grade_rounding_mode' => 'round_half_up',
+        'jrn.pass_fail_term_rule' => 'all_pass_required',
+    ]);
 });
 
 it('Inv19 detector returns a forked correction-chain root but not independent lesson marks', function (): void {
@@ -88,9 +83,10 @@ it('Inv20 and Inv22 detectors return explicitly corrupted mark rows', function (
     $fixture = JournalFixture::make();
 
     JournalFixture::run(fixture: $fixture, operation: function () use ($fixture): void {
-        seedAiTaskLifecycle();
         $otherScale = GradeScale::factory()->create(['school_id' => $fixture['school']->id]);
-        $task = aiCreateTask(schoolId: $fixture['school']->id, attributes: ['status' => AiTaskStatus::AwaitingConfirmation->value]);
+        // C1.1: the task lives in the ai service; its attestation comes through ai.agent_task_reader.is_attested.
+        $task = (object) ['id' => (string) Str::uuid7()];
+        $attested = (object) ['id' => (string) Str::uuid7()];
         $mark = Mark::withoutEvents(fn () => Mark::factory()->create([
             'school_id' => $fixture['school']->id,
             'student_id' => $fixture['student']->id,
@@ -100,6 +96,20 @@ it('Inv20 and Inv22 detectors return explicitly corrupted mark rows', function (
             'scale_id' => $otherScale->id,
             'source' => 'ai_confirmed',
             'ai_task_id' => $task->id,
+        ]));
+
+        expect(fn () => app(AiConfirmedMarkDetector::class)->markIds())
+            ->toThrow(CapabilityUnavailable::class, 'school.ai.agent_task_reader.isAttested');
+        ScriptedAgentTasks::bind($attested->id);
+        Mark::withoutEvents(fn () => Mark::factory()->create([
+            'school_id' => $fixture['school']->id,
+            'student_id' => $fixture['student']->id,
+            'class_subject_id' => $fixture['subject']->id,
+            'class_session_id' => $fixture['session']->id,
+            'term_id' => $fixture['term']->id,
+            'scale_id' => $fixture['scale']->id,
+            'source' => 'ai_confirmed',
+            'ai_task_id' => $attested->id,
         ]));
 
         expect(app(MarkScaleMismatchDetector::class)->markIds())->toBe([$mark->id])

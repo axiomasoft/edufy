@@ -6,6 +6,7 @@ namespace Journal\Application\Homework;
 
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\CapabilityUnavailable;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
@@ -36,7 +37,8 @@ final readonly class RequestAiCheck
         }
         try {
             $this->ai->request(submissionId: $submissionId, actorId: $actorId);
-        } catch (JournalException $exception) {
+        } catch (JournalException|CapabilityUnavailable $exception) {
+            // C1.1: an unavailable ai owner (CapabilityUnavailable, before any SQL/IO) degrades like a refused check.
             $this->audit->write(new AuditRecord(
                 action: 'journal.homework.ai_unavailable',
                 actorId: $actorId,

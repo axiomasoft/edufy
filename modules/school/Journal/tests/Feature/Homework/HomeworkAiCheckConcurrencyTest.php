@@ -9,7 +9,6 @@ use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Carbon\CarbonImmutable;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
@@ -20,9 +19,7 @@ use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Symfony\Component\Process\Process;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 use Tests\TestCase;
 
 final class HomeworkAiCheckConcurrencyTest extends TestCase
@@ -94,7 +91,7 @@ final class HomeworkAiCheckConcurrencyTest extends TestCase
             'barrier' => $barrier,
         ], JSON_THROW_ON_ERROR));
 
-        $worker = base_path('modules/school/Journal/tests/Feature/Homework/Fixtures/homework-ai-check-worker.php');
+        $worker = dirname(base_path(), 2).'/modules/school/Journal/tests/Feature/Homework/Fixtures/homework-ai-check-worker.php';
         $operations = ['confirm', 'reject'];
         $processes = [];
         foreach ($operations as $index => $operation) {

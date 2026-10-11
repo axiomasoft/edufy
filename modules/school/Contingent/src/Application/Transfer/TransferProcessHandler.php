@@ -23,6 +23,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
+use Edufy\Kernel\StateMachine\StateMachinePolicyDenied;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -266,6 +267,10 @@ final readonly class TransferProcessHandler implements TransferProcess
         try {
             return $operation();
         } catch (LogicException $error) {
+            // C1.1: the chassis state machine already audits its own policy denial (R2); record each denial once.
+            if ($error->getPrevious() instanceof StateMachinePolicyDenied) {
+                throw $error;
+            }
             $this->audit->write(new AuditRecord(action: $edge.'.denied', actorId: $actorId, schoolId: $this->tenant->key()->storedId(), objectType: 'transfer', objectId: $transferId, payload: ['category' => 'enrollment', 'result' => 'denied']));
             throw $error;
         }

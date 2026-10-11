@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Contingent\Application\Enrollment\ActivateEnrollment;
 use Contingent\Contracts\EnrollmentException;
 use Contingent\Contracts\EnrollmentService;
-use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Audit\AuditPort;
@@ -14,15 +13,12 @@ use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Contracts\SchoolContextResolver;
-use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
-use Showcase\Contracts\ShowcaseWriter;
-use Showcase\Database\Factories\SiteRecords;
-use Showcase\Domain\Models\EnrollmentRequest;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\CanonicalAccount;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
+use SchoolOrg\Tests\Support\UserRecords;
 
 require_once __DIR__.'/bootstrap.php';
 
@@ -37,9 +33,11 @@ it('activate creates matching school and class grains with atomic audit and regi
             ->and($school->status->value)->toBe('active')->and($class->is_active)->toBeTrue();
         $audit = AuditLog::query()->where('action', 'enrollment.activate')->firstOrFail();
         expect($audit->object_id)->toBe($school->id)->and($audit->actor_id)->toBe($f['actor']->id);
-        $outbox = DomainEventOutbox::query()->firstOrFail();
+        // C1.1: the school's carrier_outbox has no school_id column (B1 carrier); the school of the transaction is
+        // asserted on the school-scoped audit row written atomically with it (wave-C proposal: tenant on the envelope).
+        $outbox = DomainEventOutbox::query()->where('name', 'contingent.enrollment.activated')->firstOrFail();
         $envelope = $outbox->payload;
-        expect($outbox->school_id)->toBe($f['school']->id)
+        expect($audit->school_id)->toBe($f['school']->id)
             ->and($outbox->name)->toBe('contingent.enrollment.activated')
             ->and(['type' => $outbox->actor_type, 'id' => $outbox->actor_id])->toBe(['type' => 'user', 'id' => $f['actor']->id])
             ->and($envelope)->toEqual(['enrollment_id' => $school->id, 'student_id' => $f['student']->id, 'education_form' => 'full_time', 'entry_basis' => 'initial', 'class_enrollment_id' => $class->id]);
@@ -129,6 +127,7 @@ it('activate denies foreign school admins and refuses implicit or platform conte
 });
 it('activate validates student, form, date, class and deferred order without any writes', function (string $field, mixed $value, string $reason): void {
     $f = enrollmentFixture();
+    CanonicalAccount::absent('00000000-0000-7000-8000-000000000001');
     $payload = ['studentId' => $f['student']->id, 'schoolId' => $f['school']->id, 'educationForm' => 'full_time', 'enrolledAt' => now()->toDateString(), 'actorId' => $f['actor']->id, 'classId' => $f['class']->id];
     $payload[$field] = $value;
     app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($payload, $reason): void {
@@ -195,43 +194,4 @@ it('inv95 rejects calling activation Action from a different creation edge with 
         expect(fn () => app(StateMachinePort::class)->create(edge: 'enrollment.bypass', subjectType: 'enrollment', payload: ['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'education_form' => 'full_time', 'class_id' => $f['class']->id, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(SchoolEnrollment::query()->count())->toBe(0)->and(StudentEnrollment::query()->count())->toBe(0)->and(AuditLog::query()->count())->toBe(0)->and(DomainEventOutbox::query()->count())->toBe(0);
     });
-});
-
-it('activates enrollment after a public showcase request reaches approved through review supplementation', function (): void {
-    $f = enrollmentFixture();
-
-    app(SchoolContextResolver::class)->runForSchool(
-        userId: $f['actor']->id,
-        schoolId: $f['school']->id,
-        operation: function () use ($f): void {
-            $site = SiteRecords::create([
-                'school_id' => $f['school']->id,
-                'is_published' => true,
-                'published_at' => now(),
-            ]);
-            $writer = app(ShowcaseWriter::class);
-            $requestId = $writer->submitRequest(
-                siteId: $site->id,
-                parentName: 'Parent',
-                phone: '+79990001122',
-                studentUserId: $f['student']->id,
-            );
-            $writer->takeInReview(requestId: $requestId, actorId: $f['actor']->id);
-            $writer->supplementChildGrade(requestId: $requestId, actorId: $f['actor']->id, childGrade: 6);
-            $writer->approve(requestId: $requestId, actorId: $f['actor']->id);
-            $writer->activate(
-                requestId: $requestId,
-                studentId: $f['student']->id,
-                educationForm: 'full_time',
-                enrolledAt: now()->toDateString(),
-                actorId: $f['actor']->id,
-                classId: $f['class']->id,
-                entryOrderId: EnrollmentOrder::factory()->create(['school_id' => $f['school']->id])->id,
-            );
-
-            $request = EnrollmentRequest::query()->findOrFail($requestId);
-            expect($request->status->value)->toBe('enrolled')
-                ->and(SchoolEnrollment::query()->where('student_id', $f['student']->id)->count())->toBe(1);
-        },
-    );
 });

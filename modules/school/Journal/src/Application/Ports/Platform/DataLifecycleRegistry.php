@@ -8,7 +8,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Illuminate\Database\Eloquent\Model;
 
-/** Local consumer copy of Platform/Contracts/DataLifecycleRegistry (owner: platform); disposition pending:B4.2 (A2.5). */
+/** Local consumer copy of Platform/Contracts/DataLifecycleRegistry (owner: platform); C1.1: implemented school-locally by Infrastructure/Lifecycle/SchoolDataLifecycleRegistry (B4.2 owner-local lifecycle). */
 interface DataLifecycleRegistry
 {
     /** @param class-string<Model> $model

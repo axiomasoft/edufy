@@ -14,9 +14,9 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
-use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
-use Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\AuditRecord as AuditLog;
+use SchoolOrg\Tests\Support\EnrollmentOrderFixture;
+use SchoolOrg\Tests\Support\OutboxEvent as DomainEventOutbox;
 
 require_once dirname(__DIR__, 6).'/modules/school/Contingent/tests/Feature/Enrollment/bootstrap.php';
 
@@ -86,7 +86,9 @@ it('preserves inv93 for form then leave then return without touching the other s
         $before = leaveFormEffects();
         expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, EnrollmentOrderFixture::payload(['returned_at' => '2026-09-16', 'class_id' => $f['class']->id], edge: 'leave.return', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow(LogicException::class)->and(leaveFormEffects())->toBe($before);
     });
-    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(leaveFormEffects())->toBe($bBefore));
+    // C1.1: carrier_outbox has no school_id column yet (wave-C proposal), so the other school's untouched effects are
+    // its tenant carriers and audit; the outbox count is shared across schools.
+    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(array_slice(leaveFormEffects(), 0, 4))->toBe(array_slice($bBefore, 0, 4)));
 });
 
 it('rolls back all leave return writes if opening or publication fails', function (string $failure): void {
@@ -99,7 +101,7 @@ it('rolls back all leave return writes if opening or publication fails', functio
         $before = leaveFormEffects();
         if ($failure === 'outbox') {
             DB::connection()->beforeExecuting(function (string $sql): void {
-                if (str_starts_with($sql, 'insert into "domain_event_outbox"')) {
+                if (str_starts_with($sql, 'insert into "carrier_outbox"')) {
                     throw new RuntimeException('return publication failed');
                 }
             });

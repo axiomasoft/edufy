@@ -39,7 +39,7 @@ use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\EnrollmentFixture;
+use SchoolOrg\Tests\Support\EnrollmentFixture;
 use Tests\Support\ReadOnlySettings;
 use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 

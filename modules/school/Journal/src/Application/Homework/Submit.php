@@ -7,6 +7,7 @@ namespace Journal\Application\Homework;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Application\Ports\Platform\SettingsPort;
@@ -43,7 +44,8 @@ final readonly class Submit implements SubmissionWriter
             if ($mode === 'auto_on_submit') {
                 try {
                     $this->ai->request(submissionId: $submissionId, actorId: $studentId);
-                } catch (JournalException $exception) {
+                } catch (JournalException|CapabilityUnavailable $exception) {
+                    // C1.1: an unavailable ai owner (CapabilityUnavailable, before any SQL/IO) degrades like a refused check.
                     $this->auditUnavailable(submission: $submission, actorId: $studentId, mode: $mode, reason: $exception->getMessage());
                 }
             }

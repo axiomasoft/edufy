@@ -3,15 +3,10 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use Platform\Domain\Models\SetScopeLevel;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
@@ -19,7 +14,7 @@ use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use Tests\Support\TestResourceGuard;
+use SchoolOrg\Tests\Support\CanonicalAccount as User;
 use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Contracts\TimetableEntryInput;
 use Timetable\Contracts\TimetableWriter;
@@ -29,10 +24,7 @@ use Timetable\Domain\Models\TimetableEntry;
 
 // Standalone proof: two committed-fixture connections cross the writer's real advisory-lock barrier.
 $root = dirname(__DIR__, 6);
-require $root.'/tests/bootstrap.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
-TestResourceGuard::assertSafe($app);
+$app = require $root.'/modules/school/SchoolOrg/tests/Support/worker-bootstrap.php';
 $db = $app['db']->connection();
 $database = $db->selectOne('SELECT current_database() AS name')->name;
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-13 10:00:00', 'UTC'));
@@ -53,9 +45,6 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-(new SetScopeLevelsSeeder)->run();
-(new SetDefinitionsSeeder)->run();
-SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
 $school = Model::withoutEvents(fn (): School => School::factory()->create());
 $settings = app(SettingsPort::class);
 $tenant->runFor(new TenantKey('school', $school->id), fn (): mixed => $settings->put(key: 'sch.room_overlap_check_mode', level: 'school', scopeId: $school->id, value: 'enforce'));
