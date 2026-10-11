@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# tools/bin/gate [<base>] [--suites] [--keep-going]
+#
+# Local pre-push gate: the CI jobs that went red after push in waves A/B, run before the push on the change
+# <base>..working tree (default base: merge-base with the upstream branch). Same commands and the same PHP 8.5 tools
+# image as .github/workflows/tests.yml; it never weakens or replaces CI (ci-gate stays the only required check).
+#   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 15) — a run must not die on a full disk
+#   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files
+#   3 workspace  workspace check, manifest --check (W1–W8, generated manifests)
+#   4 locks      composer validate (lock in sync with composer.json) for each impacted app; when a composer.json/lock or
+#                package manifest changed also tools/tests/lock-branch-independence.sh per impacted app
+#   5 contracts  contracts check + compat against <base> (N/N-1)
+#   6 ledger     tools/bin/test ledger (test-migration ledger complete)
+#   7 pint       pint --test on changed PHP files and changed tools/bin scripts (CI checks the whole tree)
+#   8 quality    deptrac ratchet + static-arch rules (when PHP changed)
+#   9 negatives  tools/tests/ci-negatives.sh + workspace-negatives.sh when tools/, .github/ or docker/ changed
+#  10 isolation  re-mirrored composer install apps/<s> (own lock) + tools/bin/isolation + isolation-gate
+#  11 suites     (--suites) tools/tests/service-suites.sh per impacted service on a disposable PostgreSQL,
+#                with the declared fixture-owner apps installed, as in CI
+# Docker objects use the Compose project edufy-gate-<run> and are removed at exit (also on failure/interrupt).
+# Stops at the first failing step unless --keep-going. Exit: 0 all passed, 1 a step failed, 64 usage, 75 not enough disk.
+# Private sources must already be fetched (tools/bin/fetch-private); the gate does not fetch or need tokens.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+base=""; suites=0; keep=0
+for a in "$@"; do
+  case "$a" in
+    --suites) suites=1 ;;
+    --keep-going) keep=1 ;;
+    --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --*) echo "gate: unknown option $a" >&2; exit 64 ;;
+    *) [ -z "$base" ] || { echo "gate: one base only" >&2; exit 64; }; base="$a" ;;
+  esac
+done
+if [ -z "$base" ]; then
+  upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null) \
+    || { echo "gate: no upstream branch; pass the base explicitly (tools/bin/gate <base>)" >&2; exit 64; }
+  base=$(git merge-base HEAD "$upstream") || { echo "gate: no merge-base with $upstream" >&2; exit 64; }
+fi
+git cat-file -e "$base^{commit}" 2>/dev/null || { echo "gate: base $base is not a commit" >&2; exit 64; }
+
+RUN="g$(date +%H%M%S)$$"
+OUT="storage/hybrid/gate/$RUN"; mkdir -p "$OUT"
+PROJECT="edufy-gate-$RUN"
+export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
+DC=(docker compose -f docker/compose.tools.yaml -p "$PROJECT")
+tools() { "${DC[@]}" run --rm --no-deps -T "$@"; }
+cleanup() { "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+failed=(); declare -A took
+step() { # name, command...
+  local name=$1; shift; local t0=$SECONDS
+  printf '== %-10s %s\n' "$name" "$*"
+  if "$@" >"$OUT/$name.log" 2>&1; then
+    took[$name]=$((SECONDS-t0)); printf '   PASS %ss\n' "${took[$name]}"
+  else
+    local rc=$?; failed+=("$name"); printf '   FAIL exit=%s (%s)\n' "$rc" "$OUT/$name.log"; tail -n 25 "$OUT/$name.log" | sed 's/^/   | /'
+    [ "$keep" = 1 ] || { echo "gate: FAILED at $name — fix the cause, then rerun"; exit 1; }
+  fi
+}
+
+php tools/bin/doctor disk || exit 75
+docker image inspect edufy/tools:local >/dev/null 2>&1 || step tools-image "${DC[@]}" build tools
+
+{ git diff --name-only --no-renames "$base" --; git ls-files --others --exclude-standard; } | sort -u >"$OUT/changed.txt"
+echo "gate: base $(git rev-parse --short "$base"), $(wc -l <"$OUT/changed.txt") changed paths, run $RUN"
+if [ ! -s "$OUT/changed.txt" ]; then echo "gate: nothing changed against the base"; exit 0; fi
+step impact php tools/bin/impact --files="$OUT/changed.txt" --out="$OUT/impact.json"
+read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"] ?? []);' "$OUT/impact.json")"
+mapfile -t php_files < <(grep -E '\.php$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+mapfile -t bin_files < <(grep -E '^tools/bin/[^/]+$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && head -c 64 "$f" | grep -q '<?php' && echo "$f"; done)
+echo "gate: services [${services[*]:-}], PHP files ${#php_files[@]}"
+
+step workspace bash -c 'php tools/bin/workspace check && php tools/bin/workspace manifest --check'
+
+lockcheck() {
+  local s rc=0
+  for s in "${services[@]}"; do
+    tools --entrypoint composer tools -d "apps/$s" validate --no-check-publish --no-check-all --strict || rc=1
+  done
+  if grep -qE '(^|/)composer\.(json|lock)$' "$OUT/changed.txt"; then
+    for s in "${services[@]}"; do
+      COMPOSER_CMD="${DC[*]} run --rm --no-deps -T --entrypoint composer tools" bash tools/tests/lock-branch-independence.sh "$s" || rc=1
+    done
+  fi
+  return $rc
+}
+[ "${#services[@]}" -eq 0 ] || step locks lockcheck
+
+contracts() {
+  local nb="storage/hybrid/gate/$RUN/contracts-base"; mkdir -p "$nb"
+  if git cat-file -e "$base:contracts/_shared" 2>/dev/null; then git archive "$base" contracts | tar -x -C "$nb" --strip-components=1; fi
+  tools --entrypoint php tools tools/bin/contracts check && tools --entrypoint php tools tools/bin/contracts compat --base-dir="$nb"
+}
+step contracts contracts
+step ledger tools --entrypoint php tools tools/bin/test ledger
+
+if [ "${#php_files[@]}" -gt 0 ] || [ "${#bin_files[@]}" -gt 0 ]; then
+  [ -x tools/vendor/bin/pint ] || step tools-install tools --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
+  step pint tools --entrypoint tools/vendor/bin/pint tools --test "${php_files[@]}" "${bin_files[@]}"
+fi
+if [ "${#php_files[@]}" -gt 0 ]; then
+  step deptrac tools --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'
+  step static-arch tools --entrypoint php tools tools/tests/static-arch/run.php
+fi
+
+# Path packages are mirrored into apps/<s>/vendor and their lock reference hashes only composer.json, so a plain
+# `composer install` keeps a stale copy of changed module/chassis sources (CI checks out fresh and never sees it).
+# Drop the mirrored edufy/* and axiomasoft/* copies first: the install then re-mirrors the current tree, as in CI.
+install_app() { rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress; }
+isolation_one() {
+  install_app "$1" && tools --entrypoint php tools tools/bin/isolation "$1" --out="$OUT/isolation" && php tools/tests/isolation-gate.php "$OUT/isolation/$1.json"
+}
+suites_one() {
+  local o
+  install_app "$1" || return 1
+  for o in $(php tools/tests/owner-fixture-apps.php "$1"); do install_app "$o" || return 1; done
+  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_$1" -e SUITES_OUT="$OUT/suites" --entrypoint bash test tools/tests/service-suites.sh "$1"
+}
+negatives() {
+  install_app school && tools --entrypoint bash tools tools/tests/ci-negatives.sh && tools --entrypoint bash tools tools/tests/workspace-negatives.sh
+}
+# The intentional-breakage suites assert tool diagnostics; a tools/CI change that alters one turned CI red in B5.1.
+if grep -qE '^(tools/|\.github/|docker/)' "$OUT/changed.txt"; then step negatives negatives; fi
+for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
+
+if [ "$suites" = 1 ] && [ "${#services[@]}" -gt 0 ]; then
+  step pgsql "${DC[@]}" --profile db up -d --wait pgsql
+  for s in "${services[@]}"; do
+    php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
+    step "suites-$s" suites_one "$s"
+  done
+fi
+
+if [ "${#failed[@]}" -gt 0 ]; then echo "gate: FAILED [${failed[*]}] — logs in $OUT"; exit 1; fi
+echo "gate: PASS (logs in $OUT; CI on push remains the authority)"
