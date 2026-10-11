@@ -2,7 +2,7 @@
 
 - **Волна:** B (B1.1–B5.1). Статус: `ready_for_review`. Grok себе `done` не ставит.
 - **Base:** `896636926a1db6b4d29dec668ce252b00165eb22` (родитель B5.1). Волна B начинается с base B1.1 `5e3fd1f3ab98269d91f652695a16c3f47efd3865`.
-- **Head:** коммит B5.1 (`status.json` → `iterations.B5.1.head`).
+- **Head:** `5957c02274846f6ea7ab4217268a841d1b4e4d76` (`status.json` → `iterations.B5.1.head`).
 - Факты по итерациям: `grok/results/<ID>.json`, `grok/iteration.md`, `handoff.md`.
 - Codex в сессии B5.1 не запускался. Красный GitHub Actions на draft PR #14 (биллинг) не ставит B5.1 в `blocked`.
 

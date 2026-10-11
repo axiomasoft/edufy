@@ -427,7 +427,7 @@
     "B5.1": {
       "status": "ready_for_review",
       "base": "896636926a1db6b4d29dec668ce252b00165eb22",
-      "head": "recorded after the feature commit",
+      "head": "5957c02274846f6ea7ab4217268a841d1b4e4d76",
       "commit_subject": "feat(hybrid): B5.1 notification intents and uncertain delivery",
       "result": "grok/results/B5.1.json",
       "review_gate": true,

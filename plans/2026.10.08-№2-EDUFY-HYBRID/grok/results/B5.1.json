@@ -2,7 +2,7 @@
   "id": "B5.1",
   "status": "ready_for_review",
   "base": "896636926a1db6b4d29dec668ce252b00165eb22",
-  "head": "recorded after the feature commit",
+  "head": "5957c02274846f6ea7ab4217268a841d1b4e4d76",
   "test_run_id": ["b51app6", "b51id", "b51cns", "b51jrn", "b51ctg", "b51clb", "b51boot"],
   "checks": [
     {"cmd": "TEST_RUN_ID=b51app6 docker compose -f docker/compose.tools.yaml -p edufy-test-b51app --profile db run --rm test module Notifications --suite application", "exit": 0, "counts": "15 passed, 73 assertions, 0 failed, 0 skipped, deferred 9", "cluster": "edufy-test-b51app"},
