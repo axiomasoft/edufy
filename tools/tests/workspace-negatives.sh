@@ -76,6 +76,10 @@ expect "migration references a table of a module it does not require (A4.1-3 lay
 d=$(copy); jq_edit "$d/apps/government/service.json" 'unset($j["processes"]["scheduler"]);'
 expect "generated manifest drift after service.json change" 1 "W8 architecture/manifests/profiles.json is out of date" "$d"
 
+# P13: a hand edit of a generated app file is W10 drift against tools/bin/new-service.
+d=$(copy); echo "// hand edit" >> "$d/apps/school/bootstrap/app.php"
+expect "generated app file drift (W10)" 1 "W10 apps/school/bootstrap/app.php" "$d"
+
 if [ "${COMPOSER_NEGATIVE:-0}" = "1" ]; then
   d=$(copy); cp -r "$ROOT/modules" "$d/" 2>/dev/null; cp -r "$ROOT/packages" "$d/" 2>/dev/null
   mkdir -p "$d/.private"; cp -r "$ROOT/.private/azguard-private" "$d/.private/" 2>/dev/null
