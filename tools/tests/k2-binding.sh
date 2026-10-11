@@ -46,5 +46,5 @@ done
 "$PHP" tools/bin/db migrate identity || exit $?
 "$PHP" tools/bin/db migrate files || exit $?
 "$PHP" tools/bin/db migrate school || exit $?
-"$PHP" tools/tests/k2-binding.php
+"${SQL_PHP:-$PHP}" tools/tests/k2-binding.php
 exit $?

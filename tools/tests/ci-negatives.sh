@@ -146,7 +146,7 @@ check "B4 workspace check fails on the stale school lock" 1 $rc 'W6 apps/school:
 # ---- B5 formatting ----------------------------------------------------------------------------------------------
 mkdir -p "$TMP/pint"; printf '<?php\nfunction a52_probe( $x ){ return  $x ;}\n' > "$TMP/pint/Probe.php"
 out=$(tools/vendor/bin/pint --test "$TMP/pint/Probe.php" 2>&1); rc=$?
-check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL' "$out"
+check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL|"tool":"pint".*"result":"fail"' "$out"
 
 # ---- B6 workspace static architecture rules (ported root tests/Arch + TableOwnership) -----------------------------
 mkdir -p "$TMP/sa"
@@ -178,7 +178,7 @@ out=$(TEST_RUN_ID=ci_neg_ledger php "$TMP/tl/tools/bin/test" ledger 2>&1); rc=$?
 check "B7 ledger copy is complete" 0 $rc 'violations 0' "$out"
 php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["a5_2"]["files"][0]["status"]="pending:A5.2"; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE)."\n");' "$TMP/tl/architecture/ledger/test-migration.json"
 out=$(TEST_RUN_ID=ci_neg_ledger php "$TMP/tl/tools/bin/test" ledger 2>&1); rc=$?
-check "B7 pending on an iteration that already ran is a violation" 1 $rc "pending on 'A5.2' \(not an iteration after A5.2\)" "$out"
+check "B7 pending on an iteration that already ran is a violation" 1 $rc "pending on 'A5.2' \(not an iteration after [A-D][0-9]+\.[0-9]+\)" "$out"
 
 # ---- B8 container sweep: a use case whose port has no binding must fail the sweep, not surface at run time ----------
 out=$(php tools/tests/container-sweep.php school 2>&1); rc=$?

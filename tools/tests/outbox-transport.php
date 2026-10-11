@@ -6,7 +6,6 @@ declare(strict_types=1);
  * B1.1 transport proof on a disposable database provisioned by tools/bin/db.
  * Run only via tools/tests/outbox-transport.sh (TEST_RUN_ID, EDUFY_DB_*, no dev DSN).
  */
-
 $database = getenv('EDUFY_DB_DATABASE') ?: '';
 $run = getenv('TEST_RUN_ID') ?: '';
 if ($run === '' || ! str_contains($database, preg_replace('/[^a-z0-9_]/', '_', strtolower($run)) ?? $run)) {
@@ -95,5 +94,5 @@ $check($denied && $state === '42501', 'unassigned school_runtime claim is SQLSTA
 $claimed = $notifications->query("SELECT event_id::text FROM integration.claimdelivery('notify.route_event')")->fetchAll(PDO::FETCH_COLUMN);
 $check(in_array($event, $claimed, true), 'registered notifications_runtime can claim its delivery');
 
-echo "outbox-transport: ".($failed === 0 ? 'ok' : "{$failed} failed")."\n";
+echo 'outbox-transport: '.($failed === 0 ? 'ok' : "{$failed} failed")."\n";
 exit($failed === 0 ? 0 : 1);

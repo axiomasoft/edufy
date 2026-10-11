@@ -650,6 +650,9 @@ function moduleCommand(string $module, string $suite, array $opts): never
         refuse("apps/{$service}/vendor (with dev dependencies) is missing: composer -d apps/{$service} install");
     }
     $skeleton = in_array($module, $serviceJson['skeleton_modules'] ?? [], true);
+    if (isset($opts['allow-empty']) && ! $skeleton) {
+        fail("test: --allow-empty is accepted only for skeleton modules/services ({$module} is not one)", 64);
+    }
     $testsDir = $m['dir'].'/tests';
     $discovered = match ($suite) {
         'unit' => testFiles($testsDir.'/Unit'),
@@ -890,6 +893,9 @@ function serviceCommand(string $service, string $suite, array $opts): never
     $suiteDir = 'apps/'.$service.'/tests/'.ucfirst($suite);
     $files = testFiles($suiteDir);
     $skeleton = $serviceJson['modules'] !== [] && array_diff($serviceJson['modules'], $serviceJson['skeleton_modules'] ?? []) === [];
+    if (isset($opts['allow-empty']) && ! $skeleton) {
+        fail("test: --allow-empty is accepted only for skeleton modules/services ({$service} is not one)", 64);
+    }
     $schema = $serviceJson['db']['schema'] ?? null;
     $summary = ['kind' => 'service', 'target' => $service, 'service' => $service, 'suite' => $suite, 'run_id' => runId(),
         'skeleton' => $skeleton, 'discovered' => count($files), 'deferred' => [], 'schema' => $schema];

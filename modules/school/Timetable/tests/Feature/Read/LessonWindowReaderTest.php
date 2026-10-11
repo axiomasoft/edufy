@@ -28,8 +28,7 @@ it('fails closed when the owner cannot provide a school timezone', function (): 
     $schoolId = '00000000-0000-4000-8000-000000000001';
     $tenant = Mockery::mock(TenantContext::class);
     $tenant->shouldReceive('isPlatform')->once()->andReturnFalse();
-    $tenant->shouldReceive('schoolId')->andReturn($schoolId);
-    $tenant->shouldReceive('assertSchool')->once()->with($schoolId);
+    $tenant->shouldReceive('key')->twice()->andReturn(new TenantKey('school', $schoolId));
     $schools = Mockery::mock(SchoolReader::class);
     $schools->shouldReceive('get')->once()->with($schoolId)->andReturn(null);
     $settings = Mockery::mock(SettingsPort::class);
@@ -47,7 +46,7 @@ it('fails closed when the owner cannot provide a school timezone', function (): 
 it('rejects a foreign school before timetable materialization', function (): void {
     $tenant = Mockery::mock(TenantContext::class);
     $tenant->shouldReceive('isPlatform')->once()->andReturnFalse();
-    $tenant->shouldReceive('schoolId')->once()->andReturn('00000000-0000-4000-8000-000000000099');
+    $tenant->shouldReceive('key')->once()->andReturn(new TenantKey('school', '00000000-0000-4000-8000-000000000099'));
     $reader = new LessonWindowReader(
         $tenant,
         Mockery::mock(SchoolReader::class),
@@ -65,8 +64,7 @@ it('rejects a foreign school before timetable materialization', function (): voi
 it('rejects platform context before timetable materialization', function (): void {
     $tenant = Mockery::mock(TenantContext::class);
     $tenant->shouldReceive('isPlatform')->once()->andReturnTrue();
-    $tenant->shouldNotReceive('schoolId');
-    $tenant->shouldNotReceive('assertSchool');
+    $tenant->shouldNotReceive('key');
     $reader = new LessonWindowReader(
         $tenant,
         Mockery::mock(SchoolReader::class),

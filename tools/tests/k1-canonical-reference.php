@@ -203,7 +203,7 @@ $admin->exec('GRANT SELECT, INSERT, UPDATE, DELETE ON school.k1_probe TO school_
 $admin->exec("CREATE TRIGGER k1_canonical_reference BEFORE INSERT OR UPDATE ON school.k1_probe FOR EACH ROW EXECUTE FUNCTION school.k1_guard_canonical_reference('account_high', 'account_low')");
 
 $probe = '11111111-1111-4111-8111-000000000010';
-$write = static function (PDO $connection, string $id, string $left, string $right) use ($one): void {
+$write = static function (PDO $connection, string $id, string $left, string $right): void {
     $connection->beginTransaction();
     $connection->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$left]);
     $connection->prepare('SELECT identity.assert_canonical_reference_v1(?::uuid)')->execute([$right]);
@@ -219,7 +219,7 @@ $school->prepare("INSERT INTO carrier_audit (action, access_kind, object_type, o
 $school->prepare("INSERT INTO carrier_outbox (id, name, owner_module, actor_type, payload, occurred_at, next_attempt_at, created_at, updated_at) VALUES (?::uuid, 'k1.probe', 'Journal', 'system', '{}'::jsonb, now(), now(), now(), now())")->execute([$probe]);
 $school->rollBack();
 $check($countOf($school, 'SELECT count(*) FROM k1_probe WHERE id = ?::uuid', [$probe]) === 0
-    && $countOf($school, "SELECT count(*) FROM carrier_audit WHERE object_id = ?", [$probe]) === 0
+    && $countOf($school, 'SELECT count(*) FROM carrier_audit WHERE object_id = ?', [$probe]) === 0
     && $countOf($school, 'SELECT count(*) FROM carrier_outbox WHERE id = ?::uuid', [$probe]) === 0, 'rollback removes the domain row together with carrier_audit and carrier_outbox');
 
 $identity->beginTransaction();
@@ -235,7 +235,7 @@ try {
     $timeoutState = $sqlState($error);
 }
 $rolled = $countOf($school, 'SELECT count(*) FROM k1_probe WHERE id = ?::uuid', [$probe]) === 0
-    && $countOf($school, "SELECT count(*) FROM carrier_audit WHERE object_id = ?", [$probe]) === 0
+    && $countOf($school, 'SELECT count(*) FROM carrier_audit WHERE object_id = ?', [$probe]) === 0
     && $countOf($school, 'SELECT count(*) FROM carrier_outbox WHERE id = ?::uuid', [$probe]) === 0;
 $identity->commit();
 $committed = false;

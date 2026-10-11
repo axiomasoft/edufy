@@ -24,8 +24,9 @@ for role in $roles; do
   [ -n "${!var:-}" ] || export "$var=$("$PHP" -r 'echo bin2hex(random_bytes(18));')"
 done
 "$PHP" tools/bin/db provision
+"$PHP" -r '$p=new PDO("pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT")?:5432).";dbname=postgres", getenv("EDUFY_DB_ADMIN_USER"), getenv("EDUFY_DB_ADMIN_PASSWORD")); $p->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION); $p->exec("COMMENT ON DATABASE \"".getenv("EDUFY_DB_DATABASE")."\" IS ".$p->quote("edufy-test-run:".getenv("TEST_RUN_ID")));' || exit $?
 # School migrates before identity (same order as db-clean-install). Triggers must not insert.
 "$PHP" tools/bin/db migrate school
 "$PHP" tools/bin/db migrate identity
-"$PHP" tools/tests/k1-canonical-reference.php
+"${SQL_PHP:-$PHP}" tools/tests/k1-canonical-reference.php
 exit $?

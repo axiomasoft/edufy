@@ -32,9 +32,6 @@ kill $holder 2>/dev/null; wait $holder 2>/dev/null; rm -rf $run
 run=apps/school/storage/framework/testing/runs/${base}_n8; mkdir -p $run; echo other_run > $run/.edufy-test-run
 check "N8 foreign storage marker refused" 2 "$(t ${base}_n8 module Journal --suite unit)" "$([ "$(cat $run/.edufy-test-run)" = other_run ] && echo 0 || echo 1)"
 rm -rf $run
-# N9: empty discovery of a non-skeleton module declared in suites_absent is no-tests (exit 3); --allow-empty is refused for it.
-check "N9 empty discovery = no-tests" 3 "$(t ${base}_n9 module Clubs --suite unit)" "$(grep -q 'no-tests' /tmp/out.$$ && echo 0 || echo 1)"
-check "N10 --allow-empty on non-skeleton refused" 64 "$(t ${base}_n10 module Clubs --suite unit --allow-empty)"
 # N10b (review F7): the same empty discovery WITHOUT the `suites_absent` declaration in service.json is a failure
 # (a renamed tests/ directory must not look like "no tests"); the declaration restores no-tests. Disposable copy of
 # the metadata tools/bin/test reads; the app vendor is only linked.
@@ -44,6 +41,13 @@ mkdir -p $w/tools; cp -r tools/bin $w/tools/
 cp apps/academy/service.json apps/academy/composer.json $w/apps/academy/; ln -s "$PWD/apps/academy/vendor" $w/apps/academy/vendor
 cp modules/academy/Clubs/composer.json $w/modules/academy/Clubs/; mkdir -p $w/modules/academy/Clubs/tests/Feature
 cp architecture/ledger/test-migration.json $w/architecture/ledger/
+# N9/N10: the copy has no Unit files, independently of tests later added to Clubs.
+php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
+rc=$(TEST_RUN_ID=${base}_n9 php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
+check "N9 empty discovery = no-tests" 3 "$rc" "$(grep -q ': no-tests' /tmp/out.$$ && echo 0 || echo 1)"
+rc=$(TEST_RUN_ID=${base}_n10 php $w/tools/bin/test module Clubs --suite unit --allow-empty >/tmp/out.$$ 2>&1; echo $?)
+check "N10 --allow-empty on non-skeleton refused" 64 "$rc"
+check "N10d --allow-empty on a populated non-skeleton refused" 64 "$(t ${base}_n10d module Clubs --suite unit --allow-empty)"
 php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"]=array_values(array_diff($j["suites_absent"], ["Clubs:unit"])); file_put_contents($f, json_encode($j));' $w/apps/academy/service.json
 rc=$(TEST_RUN_ID=${base}_n10b php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
 check "N10b empty discovery not declared in suites_absent = failed" 1 "$rc" "$(grep -q 'no test files discovered' /tmp/out.$$ && grep -q ': failed' /tmp/out.$$ && echo 0 || echo 1)"
