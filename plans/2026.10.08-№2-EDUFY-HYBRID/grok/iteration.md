@@ -1,5 +1,7 @@
 # B5.1 — fix cycle 1, независимый recheck ожидается
 
+CI follow-up: [results/B5.1-ci-followup.json](results/B5.1-ci-followup.json). Mirror CI обнаружил реальные ошибки; добавлены скачивание pinned Chatom и установка отдельных fixture-owner apps. Повторный run ожидается, статус needs_changes сохранён.
+
 status: **ready_for_review**; review: **needs_changes**.
 
 Исправлены F1–F11 из сохранённого независимого вердикта. Фактические

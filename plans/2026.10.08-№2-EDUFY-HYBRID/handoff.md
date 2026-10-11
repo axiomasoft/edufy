@@ -1,5 +1,7 @@
 # Передача — B5.1 fix cycle 1 (2026-10-11)
 
+CI follow-up: [results/B5.1-ci-followup.json](grok/results/B5.1-ci-followup.json). Mirror CI обнаружил реальные ошибки; добавлены скачивание pinned Chatom и установка отдельных fixture-owner apps. Повторный run ожидается, статус needs_changes сохранён.
+
 B5.1 **ready_for_review**, review **needs_changes** до независимой перепроверки.
 Следующая работа — **независимый recheck B5.1**. Пакет: [grok/fix-B5.1.md](grok/fix-B5.1.md),
 результаты: [grok/results/B5.1-fix-1.json](grok/results/B5.1-fix-1.json).

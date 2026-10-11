@@ -1,0 +1,60 @@
+{
+  "iteration": "B5.1",
+  "scope": "CI follow-up after owner supplied CHATOM_TOKEN; same first fix cycle, no independent recheck performed",
+  "base_SHA": "af99a9480b25bd914425f0c2f7db2fdac280ef8b",
+  "Chatom_SHA": "8d6b2ac050955ed91696c92b2d364c3a53629eb3",
+  "mirror_repo": "edufier/edufy",
+  "mirror_PR": "https://github.com/edufier/edufy/pull/1",
+  "mirror_base_SHA": "094b467960afc07b30fdacb12830e3dc799f5610",
+  "previous_run": {
+    "url": "https://github.com/edufier/edufy/actions/runs/38137432845",
+    "jobs_passed": 15,
+    "jobs_failed": 23,
+    "ci_gate": "failure"
+  },
+  "changes": [
+    "Fetch exact pinned Chatom before Composer in workspace, all-app jobs and Community isolation/suites; token is step-scoped",
+    "Install declared fixture-owner apps independently from own locks before service suites; no foreign providers/ORM added to consumer apps"
+  ],
+  "local_checks": [
+    {
+      "command": "php8.4 tools/tests/owner-fixture-apps.php <notifications|school|government|platform|community>",
+      "PHP": "8.4.26",
+      "exit": 0,
+      "checks": 5,
+      "result": "identity for first three, no companion for last two"
+    },
+    {
+      "command": "php8.4 tools/tests/owner-fixture-apps.php ../identity",
+      "PHP": "8.4.26",
+      "exit": 64,
+      "negative": "invalid service refused"
+    },
+    {
+      "command": "Symfony\\Component\\Yaml\\Yaml::parseFile(.github/workflows/tests.yml)",
+      "PHP": "8.4.26",
+      "exit": 0
+    },
+    {
+      "command": "php8.4 tools/vendor/bin/pint tools/tests/owner-fixture-apps.php",
+      "PHP": "8.4.26",
+      "exit": 0
+    },
+    {
+      "command": "php8.4 tools/bin/workspace check",
+      "PHP": "8.4.26",
+      "exit": 0
+    }
+  ],
+  "new_CI": "Run after the commit containing this follow-up; final logs retained outside git /tmp/edufy-b-fix-evidence. No green CI claim before completion.",
+  "unchanged_remaining_errors": [
+    "Isolation shadow dependencies",
+    "Deptrac 11 violations",
+    "Marketplace K1 fixture missing identity schema",
+    "Timetable mock/adapter errors",
+    "CI negatives fail on initial controls"
+  ],
+  "status": "ready_for_review",
+  "review": "needs_changes",
+  "next_work": "independent recheck B5.1; unrelated CI errors require owner scope decision"
+}

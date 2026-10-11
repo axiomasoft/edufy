@@ -45,3 +45,14 @@ runner_id=0, steps=[]; это не блокирует исправления, н
 Девять deferred Notifications fixtures не запускались; их общая миграция не начата.
 Это первый fix→recheck цикл из разрешённых максимум двух; спорный остаток
 после лимита передаётся владельцу. PR #14 draft, merge/main/force-push/deploy запрещены.
+
+## CI на зеркале — уточнение после первого запуска
+
+[Run 38137432845](https://github.com/edufier/edufy/actions/runs/38137432845)
+на `af99a948`: 15 jobs success, 23 failure, включая CI gate. Runners стартовали.
+Владелец добавил CHATOM_TOKEN; workflow теперь скачивает исходный pinned SHA
+Chatom до установки зависимостей. Service jobs устанавливают также отдельно
+объявленные fixture-owner apps, устраняя отсутствие Identity vendor для F11
+и owner-boundary тестов Notifications/School. PHP/lock/pin не обновлялись.
+Команды и оставшиеся CI ошибки — [results/B5.1-ci-followup.json](results/B5.1-ci-followup.json).
+Повторный CI проверяет эти изменения; accepted/done не выставлены.

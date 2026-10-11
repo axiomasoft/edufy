@@ -469,5 +469,15 @@
       "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
     }
   },
-  "next_work": "independent recheck B5.1"
+  "next_work": "independent recheck B5.1",
+  "ci_mirror": {
+    "repo": "edufier/edufy",
+    "pr": 1,
+    "last_run": 38137432845,
+    "conclusion": "failure",
+    "ci_gate": "failure",
+    "followup": "grok/results/B5.1-ci-followup.json",
+    "repeat_run": "pending after follow-up commit",
+    "acceptance": "not granted"
+  }
 }
