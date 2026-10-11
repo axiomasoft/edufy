@@ -838,6 +838,25 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:mod_prescreen_verdicts",
+      "name": "mod_prescreen_verdicts",
+      "kind": "table",
+      "owner_module": "Moderation",
+      "owner_service": "moderation",
+      "schema": "moderation",
+      "creator": {
+        "migration_owner": "Moderation",
+        "path": "modules/moderation/Moderation/database/migrations/2026_10_11_130000_create_mod_prescreen_verdicts_table.php",
+        "target_role": "moderation_migrator"
+      },
+      "ownership_basis": "C5.1: moderation owns the verdict of one product object revision (owner/object/revision/hash/policy); the product owner keeps exposure",
+      "status": "installed_C5.1",
+      "owning_slice": "C5",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [
