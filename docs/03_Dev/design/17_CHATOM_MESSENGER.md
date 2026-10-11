@@ -498,7 +498,7 @@ contribution-предложения по package-contribution-protocol (в SOCKI
 > спеке, `16_SOCKIT_CONSUMPTION.md`, `18_UGC_MODERATION.md`, `DP-08_cross-cutting.md`,
 > `Legal_Compliance.md`), при том что retention переписки проектировался как чисто продуктовая
 > настройка **без нижней границы**. Полная RAG-выжимка —
-> `plans/2026.08.06-EDUFY-BUILD/findings/legal-rag-2026-08.md` §2.
+> [legal-rag-2026-08.md](../legal/legal-rag-2026-08.md) §2.
 
 ### 10.1 Почему режим вообще применим
 

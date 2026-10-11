@@ -233,3 +233,5 @@ Main: перенос Platform-outbox в `packages/outbox`, SECURITY DEFINER фу
 1. P12 — ContentStudio EventOutboxReader: свой outbox (как main) или контракт Platform? (wave-C-proposals, decisions_needed 5)
 2. Висячие ссылки на `plans/2026.08.06-EDUFY-BUILD/findings/legal-rag-2026-08.md` в docs/03_Dev (юр-слой):
    оставить пометку или вернуть документ в `docs/` из `85e63cec:plans/archive/2026.08.06-EDUFY-BUILD/findings/`?
+
+Решение владельца 2026-10-11 по вопросу 2: документ восстановлен в `docs/03_Dev/legal/legal-rag-2026-08.md`, 10 ссылок в docs/03_Dev переведены на него.
