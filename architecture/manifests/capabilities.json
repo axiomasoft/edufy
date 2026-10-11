@@ -692,9 +692,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "content.infrastructure.detectors.illegalmodulestatustransitiondetector.violationCount": {
-      "available": false,
+      "available": true,
       "owner": "content",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "P12 (owner decision 2026-10-11): the detector reads content's own outbox carrier; no foreign capability."
     },
     "content.infrastructure.moderation.kbprescreenadapter.screen": {
       "available": false,

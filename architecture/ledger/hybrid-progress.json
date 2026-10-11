@@ -31239,16 +31239,16 @@
    "counts": {
     "K1": 161,
     "K2": 3,
-    "api": 1641,
+    "api": 1639,
     "blocked": 122,
     "event": 43,
-    "removed": 3794
+    "removed": 3796
    },
    "total": 5764,
    "by_kind_iteration": {
     "K1:B2.2": 161,
     "K2:B3.2": 3,
-    "api:B1.1": 20,
+    "api:B1.1": 18,
     "api:B2.1": 402,
     "api:B2.2": 46,
     "api:B3.1": 102,
@@ -49849,22 +49849,18 @@
      "consumer_service": "content",
      "owner_service": "platform",
      "previous": "pending:B1.1",
-     "kind": "api",
-     "iteration": "B1.1",
-     "contract": [
-      "platform.event_outbox_reader.payloads_by_name"
-     ]
+     "kind": "removed",
+     "iteration": "P12",
+     "note": "P12 (owner decision 2026-10-11): ContentStudio reads its own outbox carrier; was api B1.1 platform.event_outbox_reader.payloads_by_name (contract removed); overlay runtime_links.p12"
     },
     {
      "id": "code-e14d3818f25b1170f1fa",
      "consumer_service": "content",
      "owner_service": "platform",
      "previous": "pending:B1.1",
-     "kind": "api",
-     "iteration": "B1.1",
-     "contract": [
-      "platform.event_outbox_reader.payloads_by_name"
-     ]
+     "kind": "removed",
+     "iteration": "P12",
+     "note": "P12 (owner decision 2026-10-11): ContentStudio reads its own outbox carrier; was api B1.1 platform.event_outbox_reader.payloads_by_name (contract removed); overlay runtime_links.p12"
     },
     {
      "id": "code-ab95e49719246beb7eaf",
@@ -94206,10 +94202,6 @@
       "contract": "platform.data_lifecycle_registry.register_erasure",
       "iteration": "B4.2"
      },
-     "content.platform.event_outbox_reader.payloadsByName": {
-      "contract": "platform.event_outbox_reader.payloads_by_name",
-      "iteration": "B1.1"
-     },
      "content.platform.retention_days.days": {
       "contract": "platform.retention_days.days",
       "iteration": "B4.2"
@@ -98872,6 +98864,34 @@
         "via": "C5.1: report-only reconcile of K1 orphans (moderation:reconcile-orphans, daily). Evidence is kept (retention); the disposition of orphan rows is in decisions_needed."
       }
     ]
+  },
+  "p12": {
+   "iteration": "P12",
+   "rule": "Overlay only. Owner decision 2026-10-11: ContentStudio EventOutboxReader reads content's own outbox carrier (as on mirror main 9dc18af4); the platform contract platform.event_outbox_reader.payloads_by_name is removed.",
+   "counts": {
+    "api": -2,
+    "local": 2
+   },
+   "links": [
+    {
+     "id": "code-22d537c4439818fdf121",
+     "consumer_service": "content",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "local",
+     "via": "P12: ContentStudio\\Infrastructure\\Outbox\\OwnEventOutboxReader over content's carrier_outbox; ModuleStatusChanged is content's own event, no Platform table or capability",
+     "test": "modules/content/ContentStudio/tests/Feature/Outbox/OwnEventOutboxReaderTest.php"
+    },
+    {
+     "id": "code-e14d3818f25b1170f1fa",
+     "consumer_service": "content",
+     "owner_service": "platform",
+     "previous": "api",
+     "disposition": "local",
+     "via": "P12: same port, own outbox carrier",
+     "test": "modules/content/ContentStudio/tests/Feature/Outbox/OwnEventOutboxReaderTest.php"
+    }
+   ]
   }
  },
  "runtime_stubs": {

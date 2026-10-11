@@ -82,14 +82,14 @@ Moderation как consumer (устаревшие метаданные).
 
 ## Выравнивание с mirror main (2026-10-11, grok/main-alignment.md)
 
-### P12. ContentStudio `EventOutboxReader` читать собственный outbox
+### P12. ContentStudio `EventOutboxReader` читать собственный outbox — **решено владельцем 2026-10-11: (a), сделано**
 `ModuleStatusChanged` — собственное событие content, а detector IllegalModuleStatusTransition ходит в
 порт Platform, который на feat всё ещё Unavailable (`pending:B1.1`), хотя ledger `a5_1` пишет kind api /
 B1.1 / `platform.event_outbox_reader.payloads_by_name`. Main (9dc18af4) сделал `OwnEventOutboxReader` над
 своим outbox. Предложение: адаптер над `carrier_outbox` content-схемы (name → payload), ledger api → local,
 контракт platform op удалить; тест detector. Не перенесено в alignment: меняет классификацию ledger/контракта.
 
-### P13. `tools/bin/new-service --all --force` не воспроизводит apps
+### P13. `tools/bin/new-service --all --force` не воспроизводит apps — **решено владельцем 2026-10-11: `--check` + исправить дрейф**
 После переноса фикса main провайдер outbox генерируется, но остаётся дрейф: позиция `php` в require и
 лишний `ext-pdo` (15 файлов). Ни одна проверка не сверяет генератор с деревом. Предложение: привести
 генератор к фактическим apps и добавить `new-service --check` в workspace check.
@@ -111,5 +111,4 @@ carriers. Предложение: при консолидации Platform-outbo
    цель — учитель школы. Через wire пользователи/ученики могут захотеть жаловаться на других
    учеников. Расширять ли guard? Рекомендация: не расширять в C5.1, решение продукта.
 4. **Формат production wire credentials** (P3): файл секрета vs env JSON.
-5. **P12: ContentStudio EventOutboxReader** — (a) свой outbox (как main), ledger api→local; (b) оставить
-   контракт platform и реализовать его в Platform. Рекомендация: (a).
+5. **P12: ContentStudio EventOutboxReader** — решено (a): свой outbox, ledger api→removed (a5_1) + overlay p12, контракт platform удалён.

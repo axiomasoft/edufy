@@ -566,58 +566,6 @@
       }
     },
     {
-      "id": "platform.event_outbox_reader.payloads_by_name",
-      "method": "POST",
-      "path": "/internal/v1/event-outbox-reader/payloads-by-name",
-      "kind": "query",
-      "idempotent": true,
-      "idempotency_retention_days": 7,
-      "timeout_class": "default",
-      "request": "event-outbox-reader.payloads-by-name.request.schema.json",
-      "responses": {
-        "200": "event-outbox-reader.payloads-by-name.response.schema.json",
-        "error": "../../../_shared/error.schema.json"
-      },
-      "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "B1.1",
-      "ports": [
-        {
-          "consumer_service": "content",
-          "consumer_module": "ContentStudio",
-          "port": "ContentStudio\\Application\\Ports\\Platform\\EventOutboxReader",
-          "method": "payloadsByName",
-          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\PlatformEventOutboxReader"
-        }
-      ],
-      "examples": {
-        "request": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "correlation_id": "01920000-0000-7000-8000-00000000c001",
-          "causation_id": null,
-          "actor_credential": null,
-          "scope": {
-            "type": "school",
-            "owner": "platform",
-            "id": "01920000-0000-7000-8000-000000000001",
-            "purpose": "event_outbox_reader.payloads_by_name"
-          },
-          "reason": null,
-          "payload": {
-            "event_name": "example"
-          }
-        },
-        "response": {
-          "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "done",
-          "revision": null,
-          "data": {
-            "result": []
-          }
-        }
-      }
-    },
-    {
       "id": "platform.lifecycle.ack",
       "method": "POST",
       "path": "/internal/v1/lifecycle/ack",
@@ -2082,6 +2030,13 @@
           }
         }
       }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "platform.event_outbox_reader.payloads_by_name",
+      "iteration": "C1.1",
+      "reason": "P12 (owner decision 2026-10-11, landed before C1.1): ContentStudio reads its own carrier_outbox for the invariant-66 detector, as on main. The draft operation never had a producer endpoint and no consumer calls it."
     }
   ]
 }

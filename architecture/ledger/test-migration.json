@@ -14684,5 +14684,19 @@
         "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
       }
     ]
+  },
+  "p12": {
+    "iteration": "P12",
+    "note": "Owner decision 2026-10-11: ContentStudio EventOutboxReader over content's own outbox carrier.",
+    "files": [
+      {
+        "file": "modules/content/ContentStudio/tests/Feature/Outbox/OwnEventOutboxReaderTest.php",
+        "kind": "test",
+        "service": "content",
+        "status": "moved",
+        "note": "P12 new: port bound to OwnEventOutboxReader; payloads of the own event by name in occurrence order; invariant-66 detector counts an illegal transition from the own outbox.",
+        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+      }
+    ]
   }
 }

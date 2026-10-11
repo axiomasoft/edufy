@@ -30,7 +30,6 @@
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure",
       "platform.erasure_review_source.requests",
-      "platform.event_outbox_reader.payloads_by_name",
       "platform.lifecycle.ack",
       "platform.lifecycle.status",
       "platform.lifecycle.submit",
