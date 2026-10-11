@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "C5.1",
+  "next_iteration": "B5.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -431,6 +431,11 @@
       "commit_subject": "feat(hybrid): B5.1 notification intents and uncertain delivery",
       "result": "grok/results/B5.1.json",
       "review_gate": true,
+      "review": "needs_changes",
+      "review_note": "Codex: F1–F11 require changes; PR #14 run 38114193779 and ci-gate are red (billing, runner_id=0, steps=[]). review.md §6 forbids accepted. B5.1 remains ready_for_review; next work is fixes/recheck, not C5.1.",
+      "reviewed_at": "2026-10-11",
+      "reviewed_tip": "60ac46b73dc448d8cb0d4de67bbc9194d80b9e8f",
+      "review_report": "grok/review-B-verdict.md",
       "summary": "Notifications accepts an owner intent and does not read Journal, Clubs or School. Identity resolves canonical in-app contacts. A timeout after accept stays uncertain and is not submitted again."
     }
   },

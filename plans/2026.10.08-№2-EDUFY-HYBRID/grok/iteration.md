@@ -1,4 +1,6 @@
 # B5.1 — независимые Notifications и uncertain delivery
+Пакет реализации Grok ниже сохранён как исходные факты. Независимый вердикт Codex — в конце документа и в [review-B-verdict.md](review-B-verdict.md).
+
 base: 896636926a1db6b4d29dec668ce252b00165eb22  head: 5957c02274846f6ea7ab4217268a841d1b4e4d76  status: ready_for_review
 paths: modules/notifications/Notifications, modules/identity/Identity, modules/school/Journal, modules/school/Contingent, modules/academy/Clubs, contracts/notifications/http/v1, contracts/identity/http/v1, apps/notifications, apps/academy/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json
 ledger: runtime_links.b5_1 overlay (removed composition provider links, api intents, api contacts, api producer adapters). Historical by_link stays. test-migration b5_1. ledger 478 files, violations 0. Nine product-fixture files remain pending on C1.1, C1.2, C2.1 or C3.1 and were not executed.
@@ -7,3 +9,14 @@ not_run: service images, GitHub Actions, tools/bin/db verify, container-sweep, f
 blocked:
 decisions_needed:
 rollback: git revert the B5.1 commit. down() refuses to drop notification_external_intents while any row is pending, submitting, confirmed, uncertain or operator_needed. A code rollback does not cancel a provider acceptance and does not reset those rows to a fresh send.
+
+## Независимое ревью Codex — 2026-10-11
+
+review: **needs_changes**. B5.1.status остаётся **ready_for_review**.
+Проверен конец всей волны B, tip `60ac46b73dc448d8cb0d4de67bbc9194d80b9e8f`, в свежем clone `/tmp/edufy-b-review-VC53XXbY/repo`.
+
+Причина: F1–F11 в [review-B-verdict.md](review-B-verdict.md); потеря получателей, отзыв и конкуренция Notifications, обход fence Platform, два отказа transport boot, отказ school membership catalog, маскирование новых foreign SQL, красные db verify/static-arch и moved ministry test. Живой [Actions run 38114193779](https://github.com/axiomasoft/edufy/actions/runs/38114193779) и ci-gate красные из-за биллинга (`runner_id=0`, `steps=[]`). По review.md §6 accepted запрещён; billing не означает blocked.
+
+Собственные запуски: Identity/Files/Platform/Notifications application на разрешённом PHP 8.5 — 172 passed / 986 assertions, без failed/errors/skipped; Notifications deferred 9 не считаются PASS. SQL transport 8 PASS, fence 20/0, K1 15/0, K2 19/0; role matrix 868/868. Семь component suites и container-sweep зелёные; семь images build/inventory зелёные, runtime sweep Notifications и Platform красные. db verify: 33 V1 violations; static-arch: 9 rules, 2 failed. Полные команды, negative probes и пределы — в отчёте.
+
+Дальше — исправления B5.1 и ограниченная перепроверка всей затронутой B, не более двух будущих циклов fix→recheck. В этом запуске выполнялось только ревью и запись результата. Код продукта не менялся; C5.1 не назначена следующей работой. Merge, main, force-push и deploy не выполнялись.

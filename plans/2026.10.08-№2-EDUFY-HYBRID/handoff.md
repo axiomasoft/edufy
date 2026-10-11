@@ -6,12 +6,42 @@
 ## Сейчас (2026-10-11)
 
 Источник правды — [status.json](status.json). **B1.1–B4.2 done. B5.1 ready_for_review.**
-Дальше C5.1 только после приёмки волны B. Codex в этой сессии не запускался.
+Независимое ревью Codex конца волны B: **needs_changes**, F1–F11 в
+[grok/review-B-verdict.md](grok/review-B-verdict.md). Проверенный tip
+`60ac46b73dc448d8cb0d4de67bbc9194d80b9e8f`; свежий clone
+`/tmp/edufy-b-review-VC53XXbY/repo`. B1.1–B4.2 отдельно не гейтятся;
+их механизмы проверены на точке B5.1. Следующая работа — исправления B5.1
+и ограниченная перепроверка, максимум два будущих цикла fix→recheck.
+C5.1 следующей работой не назначена, волна B не принята.
 Смена owner `identity.consent_audit` и `government.identity.ministry_context` принята.
 Кластер `edufy-k1b22a` с базой `edufy_clean_k1clean2` не использовать.
-A5.2-5 остаётся внешним блокером биллинга и волну B не останавливает.
+A5.2-5 остаётся внешним блокером биллинга и не запрещает старт B по разрешению
+владельца. Оно не отменяет review.md §6: живой
+[Actions run 38114193779](https://github.com/axiomasoft/edufy/actions/runs/38114193779)
+и ci-gate красные (`runner_id=0`, `steps=[]`, billing), поэтому accepted
+запрещён. Доступ к репозиторию, pinned private packages и disposable БД
+получен; оснований для blocked нет.
+
+Реальные application-прогоны PHP 8.5: Identity 43/246, Files 16/114,
+Platform 98/553, Notifications 15/73 tests/assertions, failed/errors/skipped 0.
+Notifications deferred 9 не исполнялись. SQL fence 20/0, K1 15/0, K2 19/0,
+role matrix 868/868; семь component suites и container-sweep зелёные.
+Семь images собраны и проверены; runtime outbox sweep Notifications/Platform
+падает, остальные пять стартуют. db verify — 33 V1 violations;
+static-arch — 2 failed из 9 rules. Собственные negative probes воспроизвели
+потерю получателя, отправку после отзыва, повтор submit при гонке, эффект
+Platform без integration lease, чужой SQL в school catalog и маскирование
+нового foreign SQL. Команды, grants, counts и пределы — в отчёте.
+
+Codex изменил только документы ревью. Полные Journal/Clubs/Contingent,
+девять чужих notification fixtures и остальные service images не считаются
+пройденными. Миграция PHP — отдельная будущая задача владельца.
+PR #14 не мержился; main, force-push и deploy не выполнялись.
 
 ## B5.1 — ready_for_review
+
+Ниже сохранён пакет реализации Grok до независимой проверки. Его PASS и
+перечень not_run не заменяют вердикт и реальные прогоны Codex выше.
 
 - Notifications принимает `POST /internal/v1/intents/submit` и `status`. В намерении есть ссылка владельца (`audience_ref`), ревизия, purpose и версия, список получателей и ключ доставки. Тот же operation id и тот же input возвращают сохранённый intent. Другой input — 409. Тот же ключ доставки и тот же payload тоже возвращают сохранённый intent.
 - Состояния внешней доставки: pending, submitting, confirmed, failed, uncertain, operator_needed. Timeout после принятия остаётся uncertain, повторный relay не вызывает submit. Строка, оставшаяся в submitting, сверяется только через status провайдера: absent снова pending с тем же ключом, unknown становится operator_needed.
