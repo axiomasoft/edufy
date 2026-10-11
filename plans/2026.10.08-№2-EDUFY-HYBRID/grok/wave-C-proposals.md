@@ -112,3 +112,14 @@ carriers. Предложение: при консолидации Platform-outbo
    учеников. Расширять ли guard? Рекомендация: не расширять в C5.1, решение продукта.
 4. **Формат production wire credentials** (P3): файл секрета vs env JSON.
 5. **P12: ContentStudio EventOutboxReader** — решено (a): свой outbox, ledger api→removed (a5_1) + overlay p12, контракт platform удалён.
+
+### P15. Устойчивость isolation к пропавшему testbench cache
+C1.1: isolation-ai упал на boot larastan (нет `bootstrap/cache/packages.php` в tools/vendor testbench-core), повтор OK.
+Предложение: gate/isolation перед phpstan выполняет `testbench package:discover` (или создаёт cache) в tools контейнере.
+
+## decisions_needed (C1.1)
+
+1. **parent_relationship_reader** у Identity без owner handler — school тесты на scripted double. Закрыть в C1.2 (identity readers)?
+   Рекомендация: да, вместе с P4.
+2. **Lifecycle школы локальный** (решено исполнителем): platform больше не держит registry школьных данных; Platform
+   получает только агрегированные события. Если нужен центральный реестр erasure — отдельная операция владельца Platform.

@@ -1,4 +1,14 @@
-# Передача — C5.1 Moderation (волна C)
+# Передача — C1.1 school (волна C)
+
+C1.1 status: **ready_for_review** (C5.1 тоже ready_for_review). Файл итерации — [grok/iteration.md](grok/iteration.md),
+пакет — [grok/results/C1.1.json](grok/results/C1.1.json). Следующая — C1.2 (push после каждого пункта, стоп на C6.2).
+
+- school lifecycle локальный (SchoolOrg), consumes school без platform lifecycle ops; внешние capabilities — wire clients
+  (moderation, notifications, AI attestation), owner gaps fail closed с именованным владельцем.
+- Wire endpoints school_reader.get / platform_ban_staff_membership.*; `school:reconcile-orphans` (только отчёт).
+- Gate g2206423792966: suites ×15 0 failed, db 36/36; isolation-ai — flake testbench cache, повтор OK (stability.md #9).
+
+## История — C5.1 Moderation (волна C)
 
 Волна C начата по **owner GO 2026-10-11** (Дмитрий): выполнена только C5.1, C1.1 не начата.
 Строка «следующая работа — независимый recheck B5.1» ниже устарела: recheck не выполнялся и заменён

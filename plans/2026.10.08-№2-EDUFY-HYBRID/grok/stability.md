@@ -23,6 +23,7 @@ preflight в `tools/bin/image build`.
 2. Перед каждым push: `tools/bin/gate` (база — merge-base с upstream); для изменений поведения сервиса — `tools/bin/gate --suites`. Красный шаг исправляется по причине, не обходится.
 3. Push: `bash storage/hybrid/mg.sh push mirror HEAD:feat/edufy-hybrid-2026-10-08`; fetch тоже через `mg.sh` (зеркало private, анонимный fetch даёт 403). Сверить удалённый SHA, дождаться зелёного ci-gate.
 4. После image-циклов: `php tools/bin/doctor prune --service-images`.
+| 9 | **Flake larastan boot в isolation**: `testbench-core/laravel/bootstrap/cache/packages.php` отсутствует в `tools/vendor` | C1.1 gate g2206423792966: isolation-ai FAIL (general error, 0 errors), повтор того же шага отдельно — OK | пока повтор шага; если повторится — gate прогревает/пересоздаёт testbench cache перед isolation (предложение P15) |
 
 Gate не заменяет CI: ci-gate остаётся единственным required check; gate лишь не даёт пушить то, что CI гарантированно покрасит.
 Не автоматизировано: build cache (README §7 запрещает global prune; на 2026-10-11 он 0.3 GiB).

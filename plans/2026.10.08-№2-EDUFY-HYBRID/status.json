@@ -3,7 +3,7 @@
   "updated_at": "2026-10-11",
   "status": "wave_C_authorized",
   "phase": "C",
-  "step": "C5.1",
+  "step": "C1.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "C5.1",
+  "next_iteration": "C1.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -45,6 +45,11 @@
       "by": "Дмитрий",
       "decision": "Owner GO для волны C. Выполнять только C5.1 (первая после B5.1 в iteration_order); C1.1 не начинать без отдельной команды. Независимый recheck B5.1 не выполнялся и заменён решением владельца.",
       "scope": "C5.1 only"
+    },
+    "wave_C_continue": {
+      "at": "2026-10-11",
+      "by": "Дмитрий",
+      "decision": "После C5.1 идти дальше по пунктам волны C, push после каждого пункта, чистка диска; остановка на ревью C6.2."
     }
   },
   "iteration_count": 40,
@@ -529,6 +534,25 @@
         "green": "https://github.com/edufier/edufy/actions/runs/38165535190 (8ad83d51: 38/38 success)"
       },
       "gate_change": "tools/bin/gate step 12 db (db-clean-install) — the gap behind run 38164174402"
+    },
+    "C1.1": {
+      "status": "ready_for_review",
+      "base": "6de3385b",
+      "result": "grok/results/C1.1.json",
+      "scope": "school-local lifecycle, owner capabilities via wire clients, school wire endpoints, orphan reconcile",
+      "tests": {
+        "school_service_suites": "17 passed, 1 no-tests (Timetable unit), 0 failed",
+        "gate_suites_x15": "110: 87 passed, 17 no-tests, 6 skeleton, 0 failed",
+        "db_clean_install": "36/36"
+      },
+      "commits": [
+        "b5db86bd fix(outbox): owner-local policy overrides and finer levels in ReadsPolicySnapshot",
+        "d21c84e1 feat(school): C1.1 local school service with owner capabilities, wire endpoints and orphan reconcile"
+      ],
+      "gate": {
+        "run": "g2206423792966",
+        "note": "all steps PASS except isolation-ai flake (testbench bootstrap cache); rerun OK"
+      }
     }
   },
   "wave_A_review": {
@@ -557,7 +581,7 @@
       "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
     }
   },
-  "next_work": "C5.1 ready_for_review (wave C started by owner GO 2026-10-11; independent recheck B5.1 superseded, not performed). C1.1 only after an explicit owner command.",
+  "next_work": "C1.1 ready_for_review (C5.1 ready_for_review). Next: C1.2 per owner instruction (push after each item, stop at C6.2).",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
