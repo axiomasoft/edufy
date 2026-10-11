@@ -5,13 +5,20 @@
 
 ## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B1.1–B4.1 done.** Дальше B4.2, затем B5.1.
-Хвост B4.1 (чужие проверки erasure/retention, команды run-erasure / relay-sweep /
-retention-purge, порты AccountRetentionClock и LifecycleSchoolDirectory) — шаги
-B4.2 в [02-B.md](grok/02-B.md), не открытый вопрос. Смена owner
-`identity.consent_audit` и `government.identity.ministry_context` принята.
+Источник правды — [status.json](status.json). **B1.1–B4.2 done.** Дальше B5.1.
+Смена owner `identity.consent_audit` и `government.identity.ministry_context` принята.
 Кластер `edufy-k1b22a` с базой `edufy_clean_k1clean2` не использовать.
 A5.2-5 остаётся внешним блокером биллинга и волну B не останавливает.
+
+## B4.2 — done
+
+- Platform хранит purpose, scope, deadline, закреплённый каталог владельцев и версию. У каждого владельца одна команда. `complete` только когда все ack текущей версии — `deleted` или `retained`. Hold, пустой владелец и ack прошлой версии оставляют заявку pending или blocked. Повтор не пишет вторую audit-строку. Platform не удаляет чужие таблицы.
+- `POST /internal/v1/lifecycle/submit`, `status` и `ack` (`platform.lifecycle.ack`). Тот же operation id и тот же input возвращают сохранённый результат. Другой input — 409.
+- `AccountRetentionClock` читает локальный ack identity. Нет ack — срок удаления неизвестен, партиция аудита не снимается. `LifecycleSchoolDirectory` отдаёт список из ack school. Нет текущего ack или пустой список — отказ, не пустой успех. `identity.users` и `org_schools` platform не читает.
+- Команды `erasure:run`, `relay:sweep` и `retention:purge` открыты. Вторая реплика планировщика без lease печатает `blocked` и ничего не меняет. DDL партиций `audit_log` выполняется только как `platform_maintenance`. `platform_runtime` получает отказ до DDL. Пропавший carrier роняет purge явной ошибкой.
+- Проверки владельцев: territory SQL по `org_schools` в SchoolOrg, tombstone файлов в Files, партиции уведомлений в Notifications (DDL только как `notifications_maintenance`), удаление пользователя в Identity. Skip нет.
+- Проверки: application Platform `b42suite` 98/0; Files `b42files` 2/14; Identity `b42ident` 1/9; SchoolOrg `b42school` 1/4; Notifications `b42ntf` 4/15; ledger 473 files, violations 0; workspace OK; contracts check 216 ops, errors 0; container-sweep platform binding 0.
+- Не запускались образы и GitHub Actions. `db verify` не запускался. Component-сьют platform в этой сверке не повторялся: отказ runtime и purge maintenance уже внутри `b42suite`. Dev-БД не менялась. `edufy-k1b22a` не использовался.
 
 ## B4.1 — done
 

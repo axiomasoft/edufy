@@ -3672,19 +3672,19 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "platform.console.relaysweepcommand": {
-      "available": false,
+      "available": true,
       "owner": "platform",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "B4.2: relay sweep is open; a replica without the owner lease reports blocked and does not sweep."
     },
     "platform.console.runerasurecommand": {
-      "available": false,
+      "available": true,
       "owner": "platform",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "B4.2: erasure run dispatches durable owner commands and does not delete foreign rows."
     },
     "platform.console.retentionpurgecommand": {
-      "available": false,
+      "available": true,
       "owner": "platform",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "B4.2: retention purge detaches platform audit partitions only as platform_maintenance."
     },
     "platform.migrations.execute": {
       "available": true,

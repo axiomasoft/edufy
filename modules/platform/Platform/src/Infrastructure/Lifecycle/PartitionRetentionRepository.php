@@ -20,6 +20,17 @@ final readonly class PartitionRetentionRepository implements PartitionRetentionP
     /** @param callable(string,CarbonImmutable,CarbonImmutable):?string $guard */
     public function purge(string $parent, CarbonImmutable $at, callable $guard): RetentionResult
     {
+        if ($parent !== 'audit_log') {
+            throw new LogicException('Platform retention DDL is only for audit_log.');
+        }
+        $session = DB::selectOne('SELECT session_user AS session_user');
+        $login = is_object($session) ? (string) $session->session_user : '';
+        if ($login === 'platform_runtime') {
+            throw new LogicException('platform_runtime is refused before DDL');
+        }
+        if ($login !== 'platform_maintenance') {
+            throw new LogicException('Partition DDL requires session_user platform_maintenance.');
+        }
         if (! $this->tenant->isPlatform() || DB::transactionLevel() !== 0) {
             throw new LogicException('Partition retention requires platform context outside a transaction.');
         }

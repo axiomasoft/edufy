@@ -15,6 +15,10 @@ foreach ([
     '/internal/v1/settings-port/put',
     '/internal/v1/settings-port/resolve',
     '/internal/v1/settings-port/resolve-many',
+    '/internal/v1/lifecycle/submit',
+    '/internal/v1/lifecycle/status',
+    '/internal/v1/lifecycle/ack',
+    '/internal/v1/lifecycle-school-directory/school-ids',
 ] as $path) {
     Route::post($path, PlatformWireController::class);
 }

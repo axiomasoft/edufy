@@ -98317,6 +98317,47 @@
      "via": "B4.1: chassis tenancy is TenantKey. A null id never selects platform. The stored column remains school_id."
     }
    ]
+  },
+  "b4_2": {
+   "iteration": "B4.2",
+   "rule": "Overlay only. Historical by_link, a2_4, a2_5, a5_1, b3_2 and b4_1 dispositions stay.",
+   "links": [
+    {
+     "id": "b42-lifecycle-coordinator",
+     "disposition": "local",
+     "path": "modules/platform/Platform/src/Application/Lifecycle/LifecycleCoordinator.php",
+     "test": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
+     "via": "B4.2: platform pins required owners and completes only on terminal acknowledgements of the current version. It does not delete another service's tables."
+    },
+    {
+     "id": "b42-lifecycle-ack",
+     "disposition": "api",
+     "path": "modules/platform/Platform/src/Presentation/Internal/PlatformHandlers.php",
+     "test": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
+     "via": "B4.2: platform.lifecycle.submit, platform.lifecycle.status and platform.lifecycle.ack. The same operation id and input return the stored outcome."
+    },
+    {
+     "id": "b42-account-retention-clock",
+     "disposition": "local",
+     "path": "modules/platform/Platform/src/Infrastructure/Lifecycle/LocalAccountRetentionClock.php",
+     "test": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
+     "via": "B4.2: the clock reads the identity acknowledgement stored on platform. No acknowledgement is not eligible for purge. identity.users is not selected."
+    },
+    {
+     "id": "b42-school-directory",
+     "disposition": "local",
+     "path": "modules/platform/Platform/src/Infrastructure/Lifecycle/LocalLifecycleSchoolDirectory.php",
+     "test": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
+     "via": "B4.2: school ids come from the school acknowledgement. A missing or empty list fails closed. org_schools is not selected."
+    },
+    {
+     "id": "b42-owner-erasure",
+     "disposition": "local",
+     "path": "modules/identity/Identity/src/Infrastructure/Erasure/IdentityErasureHandler.php",
+     "test": "modules/identity/Identity/tests/Feature/UserErasureTest.php",
+     "via": "B4.2: identity deletes its own sessions and anonymizes the user. Files tombstones its own bytes. Notifications detaches its own partitions. SchoolOrg rejects territory SQL on org_schools."
+    }
+   ]
   }
  },
  "runtime_stubs": {
@@ -98347,16 +98388,16 @@
    {
     "symbol": "Platform\\Infrastructure\\Unavailable\\UnavailableAccountRetentionClock",
     "implements": "Platform\\Contracts\\AccountRetentionClock",
-    "path": "modules/platform/Platform/src/Infrastructure/Unavailable/UnavailableAccountRetentionClock.php",
-    "disposition": "pending:B4.2",
-    "note": "data comes from identity over a contract not declared yet (decision_needed)"
+    "path": "modules/platform/Platform/src/Infrastructure/Lifecycle/LocalAccountRetentionClock.php",
+    "disposition": "local",
+    "note": "B4.2: LocalAccountRetentionClock reads the identity acknowledgement stored on platform. No row is not eligible for purge."
    },
    {
     "symbol": "Platform\\Infrastructure\\Unavailable\\UnavailableLifecycleSchoolDirectory",
     "implements": "Platform\\Contracts\\LifecycleSchoolDirectory",
-    "path": "modules/platform/Platform/src/Infrastructure/Unavailable/UnavailableLifecycleSchoolDirectory.php",
-    "disposition": "pending:B4.2",
-    "note": "data comes from the school service over a contract platform does not consume yet (decision_needed)"
+    "path": "modules/platform/Platform/src/Infrastructure/Lifecycle/LocalLifecycleSchoolDirectory.php",
+    "disposition": "local",
+    "note": "B4.2: LocalLifecycleSchoolDirectory serves the school acknowledgement. A missing or empty list fails closed."
    }
   ],
   "blocked": [],

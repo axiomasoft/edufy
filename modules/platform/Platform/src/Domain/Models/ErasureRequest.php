@@ -19,6 +19,10 @@ use Platform\Domain\Erasure\ErasureStatus;
  * @property string $subject_user_id
  * @property string $requested_by
  * @property string|null $school_id
+ * @property string $purpose
+ * @property array<string, mixed> $scope
+ * @property list<string> $required_owners
+ * @property int $version
  * @property ErasureStatus $status
  * @property array<string,array{action:string,counts:array<string,int>,retention_basis:?string}> $reports
  * @property CarbonImmutable $sla_due_at
@@ -35,7 +39,16 @@ final class ErasureRequest extends Model
 
     protected function casts(): array
     {
-        return ['status' => ErasureStatus::class, 'reports' => 'array', 'requested_at' => 'immutable_datetime', 'sla_due_at' => 'immutable_datetime', 'completed_at' => 'immutable_datetime'];
+        return [
+            'status' => ErasureStatus::class,
+            'reports' => 'array',
+            'scope' => 'array',
+            'required_owners' => 'array',
+            'version' => 'integer',
+            'requested_at' => 'immutable_datetime',
+            'sla_due_at' => 'immutable_datetime',
+            'completed_at' => 'immutable_datetime',
+        ];
     }
 
     protected static function newFactory(): ErasureRequestFactory

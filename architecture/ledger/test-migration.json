@@ -14307,5 +14307,67 @@
             "note": "B4.1: platform-owned assertions moved into the platform module."
         }
     ]
+  },
+  "b4_2": {
+    "iteration": "B4.2",
+    "note": "Lifecycle coordination and the owner checks returned from the platform suite. Counts are from b42suite, b42files, b42ident, b42school and b42ntf.",
+    "files": [
+      {
+        "file": "modules/platform/Platform/tests/Feature/Erasure/ErasureTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.2 application run b42suite.",
+        "result": {"application": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Events/DomainEventsTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.2 application run b42suite. relay:sweep is open.",
+        "result": {"application": {"passed": 20, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.2 application run b42suite.",
+        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/FileLifecycleTest.php",
+        "kind": "test",
+        "service": "files",
+        "status": "moved",
+        "note": "B4.2 application run b42files.",
+        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/UserErasureTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B4.2 application run b42ident.",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/NotificationPartitionTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "B4.2 application run b42ntf.",
+        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "B4.2 application run b42school.",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      }
+    ]
   }
 }

@@ -50,14 +50,14 @@ use Platform\Infrastructure\Erasure\ErasureReviewReader;
 use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\AuditLogRetentionPolicy;
 use Platform\Infrastructure\Lifecycle\CommunicationsRetentionGuard;
+use Platform\Infrastructure\Lifecycle\LocalAccountRetentionClock;
+use Platform\Infrastructure\Lifecycle\LocalLifecycleSchoolDirectory;
 use Platform\Infrastructure\Lifecycle\PartitionRetentionRepository;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
 use Platform\Infrastructure\Outbox\OutboxRelay;
 use Platform\Infrastructure\Settings\EloquentScopeLevelRegistry;
 use Platform\Infrastructure\Tenancy\PlatformTenantSqlCarrierRule;
 use Platform\Infrastructure\Tenancy\PlatformTenantSqlExemption;
-use Platform\Infrastructure\Unavailable\UnavailableAccountRetentionClock;
-use Platform\Infrastructure\Unavailable\UnavailableLifecycleSchoolDirectory;
 use Platform\Presentation\Console\MakeModuleCommand;
 use Platform\Presentation\Console\RelaySweepCommand;
 use Platform\Presentation\Console\RetentionPurgeCommand;
@@ -85,6 +85,10 @@ final class PlatformServiceProvider extends ServiceProvider
                 'platform.settings_catalog_sync.synchronize' => 'synchronize',
                 'platform.scope_level_registry.active_levels_for' => 'activeLevels',
                 'platform.audit_read_feed.for_action' => 'auditForAction',
+                'platform.lifecycle.submit' => 'submit',
+                'platform.lifecycle.status' => 'status',
+                'platform.lifecycle.ack' => 'ack',
+                'platform.lifecycle_school_directory.school_ids' => 'schoolIds',
             ] as $operation => $method) {
                 $handlers->bind($operation, fn ($request) => $this->app->make(PlatformHandlers::class)->{$method}($request));
             }
@@ -101,8 +105,8 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(RetentionHoldFacts::class, CommunicationsRetentionGuard::class);
         $this->app->scoped(RetentionDays::class, ResolveEffectiveRetention::class);
         $this->app->scoped(PartitionRetentionPort::class, PartitionRetentionRepository::class);
-        $this->app->bindIf(AccountRetentionClock::class, UnavailableAccountRetentionClock::class);
-        $this->app->bindIf(LifecycleSchoolDirectory::class, UnavailableLifecycleSchoolDirectory::class);
+        $this->app->scoped(AccountRetentionClock::class, LocalAccountRetentionClock::class);
+        $this->app->scoped(LifecycleSchoolDirectory::class, LocalLifecycleSchoolDirectory::class);
         $this->app->scoped(abstract: SettingsPort::class, concrete: SettingsResolver::class);
         $this->app->singleton(abstract: ScopeLevelRegistry::class, concrete: EloquentScopeLevelRegistry::class);
         $this->app->scoped(abstract: AuditPort::class, concrete: AuditRepository::class);

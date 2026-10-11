@@ -8,6 +8,8 @@ enum ErasureStatus: string
 {
     case Received = 'received';
     case InProgress = 'in_progress';
+    case Pending = 'pending';
+    case Blocked = 'blocked';
     case Completed = 'completed';
     case Rejected = 'rejected';
 }

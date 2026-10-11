@@ -11,7 +11,6 @@ use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -319,14 +318,8 @@ final class DomainEventsTest extends TestCase
 
     public function test_scheduler_and_repeat_command_sweeps_are_idempotent(): void
     {
-        // platform.console.relaysweepcommand stays closed in the catalog. The sweep itself is idempotent.
         foreach ([1, 2] as $ignored) {
-            try {
-                $this->artisan('relay:sweep');
-                self::fail('relay:sweep must stay closed');
-            } catch (CapabilityUnavailable $exception) {
-                self::assertStringContainsString('platform.console.relaysweepcommand', $exception->getMessage());
-            }
+            $this->artisan('relay:sweep')->assertSuccessful();
             self::assertSame(0, app(OutboxRelay::class)->sweep());
         }
         $this->artisan('schedule:list')->expectsOutputToContain('relay:sweep')->assertExitCode(0);

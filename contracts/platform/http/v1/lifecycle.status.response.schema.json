@@ -36,6 +36,20 @@
                 "type": "string",
                 "maxLength": 255
               }
+            },
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["owner", "command_id", "version", "status"],
+                "properties": {
+                  "owner": {"type": "string", "maxLength": 64},
+                  "command_id": {"type": "string", "format": "uuid"},
+                  "version": {"type": "integer", "minimum": 1},
+                  "status": {"type": "string", "maxLength": 32}
+                },
+                "additionalProperties": false
+              }
             }
           },
           "additionalProperties": false

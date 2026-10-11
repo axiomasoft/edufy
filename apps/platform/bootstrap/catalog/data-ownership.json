@@ -2907,6 +2907,101 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:lifecycle_commands",
+      "name": "lifecycle_commands",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "B4.2: platform stores one durable command per required owner and does not delete foreign tables",
+      "status": "installed_B4.2",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:lifecycle_acknowledgements",
+      "name": "lifecycle_acknowledgements",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "B4.2: owner acknowledgements of the current command version",
+      "status": "installed_B4.2",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:lifecycle_operations",
+      "name": "lifecycle_operations",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "B4.2: idempotency registry for lifecycle submit and ack",
+      "status": "installed_B4.2",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:lifecycle_subject_evidence",
+      "name": "lifecycle_subject_evidence",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "B4.2: local copy of an identity deletion acknowledgement; platform does not read identity.users",
+      "status": "installed_B4.2",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:lifecycle_directory_entries",
+      "name": "lifecycle_directory_entries",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "B4.2: local copy of a school directory acknowledgement; platform does not read org_schools",
+      "status": "installed_B4.2",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [

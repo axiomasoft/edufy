@@ -16,7 +16,7 @@ final readonly class DetectOverdueRequests
         }
 
         /** @var list<string> $ids */
-        $ids = ErasureRequest::query()->whereIn('status', ['received', 'in_progress'])->where(column: 'sla_due_at', operator: '<', value: now())->orderBy('sla_due_at')->orderBy('id')->limit($limit)->pluck('id')->all();
+        $ids = ErasureRequest::query()->whereIn('status', ['received', 'in_progress', 'pending', 'blocked'])->where(column: 'sla_due_at', operator: '<', value: now())->orderBy('sla_due_at')->orderBy('id')->limit($limit)->pluck('id')->all();
 
         return $ids;
     }

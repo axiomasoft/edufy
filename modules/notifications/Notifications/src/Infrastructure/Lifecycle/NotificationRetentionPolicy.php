@@ -8,7 +8,6 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
 use Notifications\Application\Ports\Platform\PartitionRetentionPort;
 use Notifications\Application\Ports\Platform\RetentionDays;
 use Notifications\Domain\Models\Notification;
@@ -46,32 +45,6 @@ final readonly class NotificationRetentionPolicy implements RetentionPolicy
     {
         NotificationsAdmission::require('notifications.lifecycle.purge');
 
-        return NotificationsAdmission::resolve($this->partitions, PartitionRetentionPort::class)->purge(parent: (new Notification)->getTable(), at: $at, guard: function (string $partition, CarbonImmutable $upper, CarbonImmutable $at): ?string {
-            // Empty partitions still need an expired platform bound.
-            if ($upper > $at->subDays(NotificationsAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey()))) {
-                return 'retention';
-            }
-            foreach (NotificationsAdmission::resolve($this->partitions, PartitionRetentionPort::class)->groups(partition: $partition) as $row) {
-                $check = function () use ($row, $at, $upper): ?string {
-                    $days = NotificationsAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
-                    if ($upper > $at->subDays($days) || CarbonImmutable::parse($row->newest) >= $at->subDays($days)) {
-                        return 'retention';
-                    }
-                    $years = NotificationsAdmission::resolve($this->retention, RetentionDays::class)->days(key: 'privacy.crisis_event_retention_years');
-                    if ($row->category === 'crisis' && ($upper > $at->subYears($years) || CarbonImmutable::parse($row->newest) >= $at->subYears($years))) {
-                        return 'crisis_retention_floor';
-                    }
-
-                    return null;
-                };
-                /** @var string|null $reason */
-                $reason = $row->school_id === null ? $check() : NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $row->school_id), $check);
-                if ($reason !== null) {
-                    return $reason;
-                }
-            }
-
-            return null;
-        });
+        return app(NotificationPartitionMaintenance::class)->purge(at: $at);
     }
 }

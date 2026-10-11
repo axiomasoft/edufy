@@ -12,12 +12,18 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
 use Platform\Contracts\DataLifecycleRegistry;
+use Platform\Infrastructure\Lifecycle\CarrierReconciler;
 use Platform\Infrastructure\Lifecycle\RetentionMetrics;
 use Throwable;
 
 final readonly class RunRetentionPurge
 {
-    public function __construct(private DataLifecycleRegistry $registry, private TenantContext $tenant, private RetentionMetrics $metrics) {}
+    public function __construct(
+        private DataLifecycleRegistry $registry,
+        private TenantContext $tenant,
+        private RetentionMetrics $metrics,
+        private CarrierReconciler $carriers,
+    ) {}
 
     /** @return array<string,array{candidates:int,purged:int,skipped:array<string,int>}> */
     public function execute(?string $contour = null): array
@@ -25,6 +31,7 @@ final readonly class RunRetentionPurge
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Retention runner must run outside a transaction.');
         }
+        $this->carriers->assertReady();
         $policies = array_filter($this->registry->policies(), fn ($policy): bool => $contour === null || (new ($policy->model()))->getTable() === $contour);
         if ($policies === []) {
             throw new InvalidArgumentException('Unknown retention contour.');

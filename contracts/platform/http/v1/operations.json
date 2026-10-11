@@ -618,6 +618,59 @@
       }
     },
     {
+      "id": "platform.lifecycle.ack",
+      "method": "POST",
+      "path": "/internal/v1/lifecycle/ack",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "lifecycle.ack.request.schema.json",
+      "responses": {
+        "200": "lifecycle.ack.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "B4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "platform",
+            "id": null,
+            "purpose": "lifecycle.ack"
+          },
+          "reason": null,
+          "payload": {
+            "owner": "identity",
+            "command_id": "01920000-0000-7000-8000-000000000001",
+            "version": 1,
+            "disposition": "deleted"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "command_id": "01920000-0000-7000-8000-000000000001",
+              "version": 1,
+              "disposition": "deleted",
+              "state": "pending"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "platform.lifecycle.status",
       "method": "POST",
       "path": "/internal/v1/lifecycle/status",

@@ -523,6 +523,25 @@
       "status": "attributed_target_not_installed",
       "parent_object": "table:ntf_preferences",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:notification_partition_steps",
+      "name": "notification_partition_steps",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_11_160000_create_notification_partition_steps.php",
+        "target_role": "notifications_migrator"
+      },
+      "ownership_basis": "B4.2: notifications owns partition detach and drop of its own table",
+      "status": "installed_B4.2",
+      "owning_slice": "B4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [

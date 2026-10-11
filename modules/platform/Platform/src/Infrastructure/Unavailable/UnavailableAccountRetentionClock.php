@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Unavailable;
 
-use Edufy\Runtime\CapabilityUnavailable;
+use Carbon\CarbonImmutable;
 use Platform\Contracts\AccountRetentionClock;
+use Platform\Infrastructure\Lifecycle\LocalAccountRetentionClock;
 
-/**
- * Review F2c: the port is platform's own (Platform\Contracts); its data (account deletion evidence) comes from identity over a
- * contract that is not declared yet — decision_needed, pending:B4.2. Fails closed before any SQL/IO, never "live account".
- */
+/** @deprecated B4.2 binds LocalAccountRetentionClock. Kept so older references resolve to the local row. */
 final class UnavailableAccountRetentionClock implements AccountRetentionClock
 {
-    public function deletedAt(string $accountId): never
+    public function deletedAt(string $accountId): ?CarbonImmutable
     {
-        throw new CapabilityUnavailable('platform.account_retention_clock.deleted_at', 'platform', 'pending:B4.2');
+        return app(LocalAccountRetentionClock::class)->deletedAt(accountId: $accountId);
     }
 }

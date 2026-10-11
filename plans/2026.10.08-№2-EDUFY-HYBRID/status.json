@@ -3,7 +3,7 @@
   "updated_at": "2026-10-11",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B4.2",
+  "step": "B5.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -19,7 +19,7 @@
     "B1": "done",
     "B2": "done",
     "B3": "done",
-    "B4": "planned",
+    "B4": "done",
     "B5": "planned",
     "C1": "planned",
     "C2": "planned",
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B4.2",
+  "next_iteration": "B5.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -414,6 +414,15 @@
       "result": "grok/results/B4.1.json",
       "review_gate": false,
       "summary": "Platform serves settings/snapshot with typed scopes and floors. Owners keep a local policy snapshot and close a sensitive command when it is stale or an unknown version. Owner audit commits with the effect and outbox. The platform projection dedups on event id and is not required for that commit. TenantKey replaces the School-named chassis types. A null id is not platform."
+    },
+    "B4.2": {
+      "status": "done",
+      "base": "a59abafcebc3a63b582e67933d5300a270f23ec2",
+      "head": "this commit",
+      "commit_subject": "feat(hybrid): B4.2 erasure coordination and owner retention",
+      "result": "grok/results/B4.2.json",
+      "review_gate": false,
+      "summary": "Platform pins required owners and completes only on terminal acknowledgements of the current version. Each owner deletes or retains its own rows. Platform does not delete foreign tables. Account deletion evidence and the school id list are local acknowledgements."
     }
   },
   "wave_A_review": {
