@@ -170,6 +170,11 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $require += $thirdParty;
     $require['edufy/kernel'] = INTERNAL_VERSION;
     $require['edufy/runtime'] = INTERNAL_VERSION;
+    // B1.1: every owner service with its own schema owns its carriers (edufy/outbox; ported from mirror main 9dc18af4).
+    $ownsSchema = $service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null);
+    if ($ownsSchema) {
+        $require['edufy/outbox'] = INTERNAL_VERSION;
+    }
     // Chassis packages (packages/*) a module requires are required by the app too (A5.1: edufy/wire for SchoolOrg).
     foreach ($declared as $module) {
         foreach (array_keys($modules[$module]['composer']['require'] ?? []) as $package) {
@@ -224,10 +229,13 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         'prefer-stable' => true,
     ];
 
-    // Providers: chassis kernel (owner services), third-party providers of pinned private packages, modules in service.json order.
+    // Providers: chassis kernel (owner services) and outbox (owner services with a schema, B1.1), third-party providers of pinned private packages, modules in service.json order.
     $providers = [];
     if ($service['kind'] === 'owner') {
         $providers[] = 'Edufy\\Kernel\\KernelServiceProvider';
+    }
+    if ($ownsSchema) {
+        $providers[] = 'Edufy\\Outbox\\OutboxServiceProvider';
     }
     foreach ($privateUsed as $package) {
         $pc = readJson(root().'/'.$package['path'].'/composer.json');

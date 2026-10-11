@@ -14,9 +14,9 @@ return new class extends Migration
     public function up(): void
     {
         OwnerAdmission::require('moderation.migrations.execute');
-        if (Schema::hasTable('crs_courses')) {
-            throw new LogicException('crs_courses exists: apply crs_courses.scope author_marketplace delta in the owning crs_ wave (P0.15), not here.');
-        }
+        // The former probe of learning's crs_courses was removed (ported from mirror main 9dc18af4): under ADR-006 the
+        // moderation migrator sees only the moderation schema, so it could never fire; the crs_courses.scope delta
+        // belongs to the learning owner (P0.15).
 
         if (Schema::hasTable((new ReportableType)->getTable())) {
             $table = (new ReportableType)->getTable();

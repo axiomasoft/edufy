@@ -227,6 +227,15 @@ jobs:
           LOG_CHANNEL: stderr
         run: bash tools/tests/db-clean-install.sh
 
+      - name: B1.1 transport proof (carriers, publication append, pinned recipients, claim grants, after-commit job)
+        env:
+          EDUFY_DB_HOST: 127.0.0.1
+          EDUFY_DB_PORT: '5432'
+          EDUFY_DB_ADMIN_USER: edufy_ci_admin
+          EDUFY_DB_ADMIN_PASSWORD: disposable-ci-only
+          TEST_RUN_ID: ci_${{ github.run_id }}_tr
+        run: bash tools/tests/outbox-transport.sh
+
       - name: Upload catalog / verify reports
         if: always()
         uses: actions/upload-artifact@v4

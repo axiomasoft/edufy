@@ -110,6 +110,12 @@ if ($paths !== []) {
     $cmd = 'cd '.escapeshellarg($work).' && php -d memory_limit=3G '.escapeshellarg($root.'/tools/vendor/bin/phpstan')
         .' analyse --no-progress --error-format=json -c '.escapeshellarg($work.'/phpstan.neon').' 2>'.escapeshellarg($work.'/phpstan.stderr');
     exec($cmd, $lines, $code);
+    // Larastan boots Orchestra Testbench in the work directory, which may link <work>/vendor to the working path's own
+    // vendor (a self-referencing link). The report directory carries reports only: drop that link so a CI artifact
+    // upload never fails with ELOOP (ported from mirror main 78cf0f19, B1.1 run 38041230521).
+    if (is_link($work.'/vendor')) {
+        unlink($work.'/vendor');
+    }
     $raw = implode("\n", $lines);
     $mode = 'testbench';
     $bootError = null;
