@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6acd743cbf20fbf4e98343dbd3b34c46",
+    "content-hash": "4331d9b12310d643f1ea2e1f3a23c67b",
     "packages": [
         {
             "name": "brick/math",
@@ -522,12 +522,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/platform/Platform",
-                "reference": "074c93f2707b57578498bbd304220ba429a55675"
+                "reference": "0568ef48e628035bdfffffb18b0d4250e8f383c2"
             },
             "require": {
                 "brick/math": "^0.18",
                 "edufy/kernel": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/wire": "dev-main",
                 "ext-ctype": "*",
                 "ext-filter": "*",
                 "laravel/framework": "^13.8",
@@ -563,6 +564,7 @@
                 "psr-4": {
                     "Platform\\": "src/",
                     "Platform\\Database\\Seeders\\": "database/seeders/",
+                    "Database\\Seeders\\": "database/seeders/root/",
                     "Platform\\Database\\Factories\\": "database/factories/"
                 }
             },
@@ -613,6 +615,41 @@
                 "proprietary"
             ],
             "description": "Service chassis: builds a thin Laravel application for one Edufy service (health, JSON errors, CapabilityUnavailable, service-prefixed defaults). No business rules.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "edufy/wire",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/wire",
+                "reference": "e0d390ebd8a3c265cd61c785de070ad2068f9b08"
+            },
+            "require": {
+                "guzzlehttp/guzzle": "^7.9 || ^8.0",
+                "opis/json-schema": "^2.4",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Edufy\\Wire\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Edufy\\Wire\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Wire chassis for owner contracts (A5.1, grok/wire.md): contract catalog + JSON Schema 2020-12 validation, service-credential client with idempotency/timeouts/outcome mapping, owner-side kernel (auth, idempotency registry, schema validation, envelopes) and contract doubles. No business rules, no universal RPC by class/method.",
             "transport-options": {
                 "relative": true
             }
@@ -9858,7 +9895,8 @@
         "edufy/outbox": 20,
         "edufy/platform": 20,
         "edufy/runtime": 20,
-        "edufy/testing": 20
+        "edufy/testing": 20,
+        "edufy/wire": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,

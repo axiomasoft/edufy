@@ -7,6 +7,7 @@ namespace Moderation\Application\Queue;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Moderation\Domain\Models\HeldContent;
@@ -61,6 +62,6 @@ final readonly class PendingSnapshotReadDetector
             return $invalid;
         };
 
-        return $schoolId === null ? $inspect() : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $inspect);
+        return $schoolId === null ? $inspect() : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $inspect);
     }
 }

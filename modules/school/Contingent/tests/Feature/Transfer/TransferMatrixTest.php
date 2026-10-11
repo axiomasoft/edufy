@@ -15,6 +15,7 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -200,7 +201,7 @@ it('SC-TRANSFER-001 002 003 and 013 preserve C, A history, person data and B2C d
         ];
     });
 
-    $personRows = app(TenantContext::class)->runPlatform(function () use ($discipline, $world): array {
+    $personRows = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($discipline, $world): array {
         $knowledge = KnowledgeMapEntry::factory()->create([
             'student_id' => $world->student->id,
             'discipline_id' => $discipline->id,
@@ -273,7 +274,7 @@ it('SC-TRANSFER-001 002 003 and 013 preserve C, A history, person data and B2C d
         ])->toBe($cBefore);
     });
 
-    app(TenantContext::class)->runPlatform(function () use ($personRows): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($personRows): void {
         expect(pilotRow(KnowledgeMapEntry::query()->findOrFail($personRows['knowledge_id'])))->toBe($personRows['knowledge'])
             ->and(pilotRow(CreditAccount::query()->findOrFail($personRows['credit_id'])))->toBe($personRows['credit']);
         foreach ($personRows['invoices'] as $id => $row) {

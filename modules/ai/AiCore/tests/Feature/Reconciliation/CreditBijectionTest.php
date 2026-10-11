@@ -13,6 +13,7 @@ use AiCore\Domain\Models\AiTask;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -38,7 +39,7 @@ afterEach(function (): void {
 describe('AiCoreReconciliation credit bijection', function (): void {
     it('backfills a completed task without a canonical consume exactly once', function (): void {
         $school = School::factory()->create();
-        $account = app(TenantContext::class)->runPlatform(
+        $account = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn (): CreditAccount => CreditAccount::factory()->create([
                 'holder_type' => $school->getMorphClass(),
                 'holder_id' => $school->id,
@@ -48,33 +49,27 @@ describe('AiCoreReconciliation credit bijection', function (): void {
         $taskId = (string) Str::uuid7();
         $taskMorph = (new AiTask)->getMorphClass();
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '100.0000', periodKey: now()->format('Y-m'));
         });
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($account, $taskId, $school): void {
-                $agent = AiAgent::query()->where('code', 'homework_check')->firstOrFail();
-                AiTask::factory()->create([
-                    'id' => $taskId,
-                    'agent_id' => $agent->id,
-                    'agent_code' => $agent->code,
-                    'school_id' => $school->id,
-                    'status' => AiTaskStatus::Completed->value,
-                    'credits_cost' => '3.5000',
-                    'credit_account_id' => $account->id,
-                    'finished_at' => now()->subMinutes(10),
-                ]);
-            },
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($account, $taskId, $school): void {
+            $agent = AiAgent::query()->where('code', 'homework_check')->firstOrFail();
+            AiTask::factory()->create([
+                'id' => $taskId,
+                'agent_id' => $agent->id,
+                'agent_code' => $agent->code,
+                'school_id' => $school->id,
+                'status' => AiTaskStatus::Completed->value,
+                'credits_cost' => '3.5000',
+                'credit_account_id' => $account->id,
+                'finished_at' => now()->subMinutes(10),
+            ]);
+        });
 
-        app(TenantContext::class)->runPlatform(function () use ($taskId, $taskMorph, $school): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($taskId, $taskMorph, $school): void {
             $first = app(ReconcileCreditBijection::class)->execute();
-            $entryId = app(TenantContext::class)->runForSchool(
-                schoolId: $school->id,
-                operation: fn (): ?string => app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $taskMorph, referenceId: $taskId),
-            );
+            $entryId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): ?string => app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $taskMorph, referenceId: $taskId));
 
             expect($first['tasks_backfilled'])->toBe(1)
                 ->and($entryId)->not->toBeNull()
@@ -91,7 +86,7 @@ describe('AiCoreReconciliation credit bijection', function (): void {
         $orphanTaskId = (string) Str::uuid7();
         $taskMorph = (new AiTask)->getMorphClass();
 
-        app(TenantContext::class)->runPlatform(function () use ($account, $orphanTaskId, $taskMorph): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $orphanTaskId, $taskMorph): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '100.0000', periodKey: now()->format('Y-m'));
             app(CreditLedger::class)->consume(
                 accountId: $account->id,
@@ -116,7 +111,7 @@ describe('AiCoreReconciliation credit bijection', function (): void {
     });
 
     it('runs through the ai:reconcile:credits console command', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             expect(Artisan::call('ai:reconcile:credits'))->toBe(0);
         });
     });

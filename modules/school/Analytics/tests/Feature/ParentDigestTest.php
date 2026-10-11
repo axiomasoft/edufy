@@ -12,6 +12,7 @@ use Analytics\Domain\Models\ParentDigest;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Journal\Contracts\DisputeWriter;
@@ -103,7 +104,7 @@ it('keeps functional unique across two schools and B2C context', function (): vo
     $subscriber = app(DigestSubscriber::class);
     $tenant = app(TenantContext::class);
     foreach ([$f['school']->id, $schoolB->id] as $schoolId) {
-        $tenant->runForSchool(schoolId: $schoolId, operation: function () use ($f, $subscriber, $schoolId): void {
+        $tenant->runFor(new TenantKey('school', $schoolId), function () use ($f, $subscriber, $schoolId): void {
             $subscriber->handle(event: new EventEnvelopeData(
                 eventId: (string) Str::uuid7(),
                 name: 'journal.dispute.opened',
@@ -119,7 +120,7 @@ it('keeps functional unique across two schools and B2C context', function (): vo
             ));
         });
     }
-    $tenant->runPlatform(function () use ($f, $subscriber): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($f, $subscriber): void {
         $subscriber->handle(event: new EventEnvelopeData(
             eventId: (string) Str::uuid7(),
             name: 'journal.dispute.opened',
@@ -135,18 +136,18 @@ it('keeps functional unique across two schools and B2C context', function (): vo
         ));
     });
 
-    expect($tenant->runForSchool(schoolId: $f['school']->id, operation: fn (): bool => ParentDigest::query()
+    expect($tenant->runFor(new TenantKey('school', $f['school']->id), fn (): bool => ParentDigest::query()
         ->where(column: 'school_id', operator: '=', value: $f['school']->id)->exists()))->toBeTrue()
-        ->and($tenant->runForSchool(schoolId: $schoolB->id, operation: fn (): bool => ParentDigest::query()
+        ->and($tenant->runFor(new TenantKey('school', $schoolB->id), fn (): bool => ParentDigest::query()
             ->where(column: 'school_id', operator: '=', value: $schoolB->id)->exists()))->toBeTrue()
-        ->and($tenant->runPlatform(fn (): bool => ParentDigest::query()->whereNull(columns: 'school_id')->exists()))->toBeTrue();
+        ->and($tenant->runFor(TenantKey::platform(), fn (): bool => ParentDigest::query()->whereNull(columns: 'school_id')->exists()))->toBeTrue();
 });
 
 it('updates parent digest when aicore.task.completed carries a lesson summary artifact', function (): void {
     test()->seed(AiAgentsSeeder::class);
     $f = JournalFixture::make();
     JournalFixture::run(fixture: $f, operation: function () use ($f): void {
-        $agent = app(TenantContext::class)->runPlatform(
+        $agent = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => AiAgent::query()->where('code', 'lesson_summary')->firstOrFail(),
         );
         $task = AiTask::factory()->create([

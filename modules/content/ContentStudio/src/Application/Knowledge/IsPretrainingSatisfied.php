@@ -22,7 +22,7 @@ final readonly class IsPretrainingSatisfied implements PretrainingGate
         OwnerAdmission::require('content.application.knowledge.ispretrainingsatisfied.isSatisfied');
         $scopeIds = [];
         if (! OwnerAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
-            $schoolId = OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+            $schoolId = OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
             if ($schoolId === null) {
                 throw new \LogicException('School context is required for pretraining settings.');
             }

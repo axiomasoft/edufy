@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
@@ -23,7 +24,7 @@ describe('AiCoreInvariants inv 69', function (): void {
     it('negative ritual: a closed media session without ai_task_id is a billing violation', function (): void {
         $school = School::factory()->create();
         $student = User::factory()->create();
-        app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): void {
             AiSession::query()->create([
                 'student_id' => $student->id,
                 'school_id' => $school->id,

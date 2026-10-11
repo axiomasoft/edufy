@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\Models\CreditAccount;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Mockery\MockInterface;
 use SchoolOrg\Domain\Models\School;
 
@@ -12,7 +13,7 @@ require_once __DIR__.'/../Ledger/support.php';
 
 function paymentsSchoolAccount(School $school, string $balance = '0.0000', ?array $autoTopup = null): CreditAccount
 {
-    return app(TenantContext::class)->runPlatform(function () use ($school, $balance, $autoTopup): CreditAccount {
+    return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school, $balance, $autoTopup): CreditAccount {
         return CreditAccount::factory()->create([
             'holder_type' => $school->getMorphClass(),
             'holder_id' => $school->id,
@@ -73,7 +74,7 @@ function paymentsSetAutoTopupAllowed(School $school, bool $allowed): void
 
 function paymentsSetOverduePolicy(string $policy): void
 {
-    app(TenantContext::class)->runPlatform(
+    app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(SettingsPort::class)->put(
             key: 'billing.overdue_policy',
             level: 'platform',

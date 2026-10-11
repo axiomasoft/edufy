@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Social\Application\Ports\Identity\ConsentRequest;
 use Social\Application\Ports\Identity\ConsentScope;
 use Social\Application\Ports\Identity\ConsentService;
@@ -14,7 +15,7 @@ function socialUseFakeDriver(): void
 
 function socialRunForSchool(string $schoolId, callable $operation): mixed
 {
-    return app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $operation);
+    return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
 }
 
 function socialGrantConsent(string $actorId, string $studentId, string $type, string $schoolId): void

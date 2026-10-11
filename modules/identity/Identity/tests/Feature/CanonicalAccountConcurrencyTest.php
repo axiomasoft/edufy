@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Identity\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Domain\Models\User;
 use Identity\Tests\Support\CarrierAuditProbe;
@@ -45,7 +46,7 @@ final class CanonicalAccountConcurrencyTest extends TestCase
         sort($statuses);
         $this->assertSame(['denied', 'ok'], $statuses);
         $this->assertTrue(($a->refresh()->merged_into_id === null) !== ($b->refresh()->merged_into_id === null));
-        $this->assertSame(1, app(TenantContext::class)->runPlatform(fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
+        $this->assertSame(1, app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
     }
 
     public function test_sql_insert_waits_for_merge_commit_then_rejects_alias(): void
@@ -53,7 +54,7 @@ final class CanonicalAccountConcurrencyTest extends TestCase
         [$a, $b] = User::factory()->count(2)->create()->all();
         $actor = User::factory()->create(['is_platform_admin' => true]);
         DB::beginTransaction();
-        app(TenantContext::class)->runPlatform(fn () => app(MergeDuplicateAccounts::class)->merge($actor->id, $a->id, $b->id, $a->id.':'.$b->id, 'confirmed'));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MergeDuplicateAccounts::class)->merge($actor->id, $a->id, $b->id, $a->id.':'.$b->id, 'confirmed'));
         $writer = $this->worker('insert', $a, $b, $actor);
         $this->awaitBlocked(1);
         DB::commit();

@@ -14,6 +14,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Contracts\AttachableRegistry;
 use Files\Domain\Models\File;
 use Identity\Contracts\SchoolContextResolver;
@@ -37,7 +38,7 @@ final class ContingentDocumentsTest extends TestCase
         $student = User::factory()->create();
         $staff = User::factory()->create();
 
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student, $staff): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $staff): void {
             $year = AcademicYear::factory()->create(['school_id' => $school->id]);
             SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $staff->id, 'position' => 'admin']);
             $file = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $staff->id]);
@@ -82,12 +83,12 @@ final class ContingentDocumentsTest extends TestCase
         $student = User::factory()->create();
         $staff = User::factory()->create();
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolB, $student, $staff): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolB, $student, $staff): void {
             $year = AcademicYear::factory()->create(['school_id' => $schoolB->id]);
             EducationDocument::factory()->create(['school_id' => $schoolB->id, 'student_id' => $student->id, 'academic_year_id' => $year->id, 'issued_by' => $staff->id]);
         });
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolA->id, operation: function () use ($student): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolA->id), function () use ($student): void {
             $this->assertSame(0, EducationDocument::query()->where(column: 'student_id', operator: '=', value: $student->id)->count());
         });
     }
@@ -97,7 +98,7 @@ final class ContingentDocumentsTest extends TestCase
         $school = School::factory()->create();
         $staff = User::factory()->create();
 
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $staff): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $staff): void {
             SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $staff->id, 'position' => 'admin']);
             $attachedOrder = EnrollmentOrder::factory()->create(['school_id' => $school->id, 'signed_by' => $staff->id]);
             $file = File::factory()->create(['school_id' => $school->id, 'uploaded_by' => $staff->id]);
@@ -119,7 +120,7 @@ final class ContingentDocumentsTest extends TestCase
         $school = School::factory()->create();
         $student = User::factory()->create();
         $staff = User::factory()->create();
-        app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student, $staff): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $staff): void {
             $year = AcademicYear::factory()->create(['school_id' => $school->id]);
             $base = ['school_id' => $school->id, 'student_id' => $student->id, 'academic_year_id' => $year->id, 'issued_by' => $staff->id, 'level' => 'basic_general'];
             $original = EducationDocument::factory()->create([...$base, 'blank_number' => 'UNIQUE-BLANK', 'registry_no' => 42]);
@@ -142,7 +143,7 @@ final class ContingentDocumentsTest extends TestCase
             EducationDocument::factory()->create([...$base, 'level' => 'secondary_general', 'registry_no' => 42]);
             $this->assertSame(3, EducationDocument::query()->count());
             $other = School::factory()->create();
-            app(TenantContext::class)->runForSchool($other->id, function () use ($other, $student, $staff): void {
+            app(TenantContext::class)->runFor(new TenantKey('school', $other->id), function () use ($other, $student, $staff): void {
                 $year = AcademicYear::factory()->create(['school_id' => $other->id]);
                 $attributes = ['school_id' => $other->id, 'student_id' => $student->id, 'academic_year_id' => $year->id, 'issued_by' => $staff->id];
                 EducationDocument::factory()->create([...$attributes, 'registry_no' => 42]);
@@ -156,7 +157,7 @@ final class ContingentDocumentsTest extends TestCase
     {
         $school = School::factory()->create();
         $staff = User::factory()->create();
-        app(TenantContext::class)->runForSchool($school->id, function () use ($staff): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($staff): void {
             $base = ['order_no' => 'external-1', 'issued_on' => '2026-09-01', 'order_type' => 'admission', 'is_external' => true];
             foreach ([['signed_by' => null, 'external_issuer' => null], ['signed_by' => $staff->id, 'external_issuer' => 'External school']] as $invalid) {
                 try {

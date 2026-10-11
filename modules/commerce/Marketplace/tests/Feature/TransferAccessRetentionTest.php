@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Contingent\Contracts\TransferProcess;
 use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Marketplace\Application\Ports\Notifications\NotificationCategory;
 use Marketplace\Application\Ports\Notifications\NotificationChannel;
@@ -26,7 +27,7 @@ require_once __DIR__.'/market-helpers.php';
 beforeEach(function (): void {
     /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         marketEnsureAdultThreshold();
@@ -68,7 +69,7 @@ it('SC-MARKET-002 keeps paid marketplace access after a real school transfer', f
 
     p54CompleteMarketplaceTransfer($world);
 
-    app(TenantContext::class)->runPlatform(function () use ($before, $purchase, $world): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($before, $purchase, $world): void {
         $fresh = MktPurchase::query()->findOrFail($purchase->id);
 
         expect($fresh->status)->toBe(MktPurchaseStatus::Paid)

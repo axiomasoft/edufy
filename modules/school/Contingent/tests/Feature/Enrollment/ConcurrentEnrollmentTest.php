@@ -8,6 +8,7 @@ use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,7 +26,7 @@ final class ConcurrentEnrollmentTest extends TestCase
     public function test_parallel_activations_serialize_and_create_exactly_one_episode(): void
     {
         $fixture = enrollmentFixture();
-        $order = app(TenantContext::class)->runForSchool($fixture['school']->id, fn (): string => EnrollmentOrder::factory()->create(['school_id' => $fixture['school']->id])->id);
+        $order = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => EnrollmentOrder::factory()->create(['school_id' => $fixture['school']->id])->id);
         $barrier = storage_path('framework/testing/enrollment-'.Str::uuid());
         if (! is_dir(dirname($barrier))) {
             mkdir(dirname($barrier), 0755, true);
@@ -60,7 +61,7 @@ final class ConcurrentEnrollmentTest extends TestCase
             $this->assertIsArray($secondPayload);
             $this->assertSame('activated', $firstPayload['result'] ?? null);
             $this->assertSame('active-school-enrollment-exists', $secondPayload['result'] ?? null);
-            app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function (): void {
+            app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function (): void {
                 $this->assertSame(1, SchoolEnrollment::query()->count());
                 $this->assertSame(1, StudentEnrollment::query()->count());
                 $this->assertSame(1, AuditLog::query()->where('action', 'enrollment.activate')->count());

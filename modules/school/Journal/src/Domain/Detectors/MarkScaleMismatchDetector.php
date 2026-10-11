@@ -16,7 +16,7 @@ final readonly class MarkScaleMismatchDetector
     /** @return list<string> Mark IDs whose denormalized scale differs from their teaching. */
     public function markIds(): array
     {
-        $schoolId = $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
+        $schoolId = $this->tenant->key()->storedId() ?? throw new JournalException('Нужен контекст школы.');
 
         return ModelSnapshot::stringList(Mark::query()
             ->join('idt_class_subjects as subject', 'subject.id', '=', 'jrn_marks.class_subject_id')

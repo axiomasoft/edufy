@@ -14,6 +14,7 @@ use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
@@ -32,7 +33,7 @@ final readonly class InteractiveConsentGate
     public function assertBaseConsent(string $studentId, string $schoolId): void
     {
         OwnerAdmission::require('ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
             studentId: $studentId,
             type: self::BASE_TYPE,
@@ -58,7 +59,7 @@ final readonly class InteractiveConsentGate
 
     public function maximumMode(string $studentId, string $schoolId): RealtimeMediaMode
     {
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
 
         return OwnerAdmission::resolve($this->ceiling, ResolveConsentCeiling::class)->maximum(studentId: $studentId);
     }
@@ -69,19 +70,16 @@ final readonly class InteractiveConsentGate
         $ceiling = OwnerAdmission::resolve($this->ceiling, ResolveConsentCeiling::class)->maximum(studentId: $studentId);
 
         foreach (OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $studentId) as $schoolId) {
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-                schoolId: $schoolId,
-                operation: function () use ($studentId, $ceiling): void {
-                    $sessions = AiSession::query()
-                        ->where(column: 'student_id', operator: '=', value: $studentId)
-                        ->where(column: 'status', operator: '=', value: AiSessionStatus::Active->value)
-                        ->get();
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($studentId, $ceiling): void {
+                $sessions = AiSession::query()
+                    ->where(column: 'student_id', operator: '=', value: $studentId)
+                    ->where(column: 'status', operator: '=', value: AiSessionStatus::Active->value)
+                    ->get();
 
-                    foreach ($sessions as $session) {
-                        $this->degradeToCeiling(session: $session, ceiling: $ceiling);
-                    }
-                },
-            );
+                foreach ($sessions as $session) {
+                    $this->degradeToCeiling(session: $session, ceiling: $ceiling);
+                }
+            });
         }
     }
 

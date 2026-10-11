@@ -8,6 +8,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ it('isolates all eleven school_id carriers plus three related school carriers fo
     $student = User::factory()->create();
     $rows = [];
     foreach ($schools as $school) {
-        $tenant->runForSchool(schoolId: $school, operation: function () use ($school, $actor, $student, &$rows): void {
+        $tenant->runFor(new TenantKey('school', $school), function () use ($school, $actor, $student, &$rows): void {
             $year = AcademicYear::factory()->create(['school_id' => $school]);
             $term = AcademicTerm::factory()->create(['school_id' => $school, 'academic_year_id' => $year->id]);
             $building = Building::factory()->create(['school_id' => $school]);
@@ -55,7 +56,7 @@ it('isolates all eleven school_id carriers plus three related school carriers fo
     expect($rows[$schools[0]])->toHaveCount(14);
     foreach ($schools as $index => $school) {
         $other = $schools[1 - $index];
-        $tenant->runForSchool(schoolId: $school, operation: function () use ($school, $other, $rows): void {
+        $tenant->runFor(new TenantKey('school', $school), function () use ($school, $other, $rows): void {
             foreach ($rows[$school] as $class => $row) {
                 expect($class::query()->pluck('id')->all())->toBe([$row->id]);
                 expect($class::query()->whereKey($rows[$other][$class]->id)->exists())->toBeFalse();
@@ -90,9 +91,9 @@ it('refuses cross-school parent reassignment and bulk insertion on related recor
     $student = User::factory()->create();
     $ids = [];
     foreach ([$a, $b] as $school) {
-        $ids[$school] = $tenant->runForSchool(schoolId: $school, operation: fn () => SchoolEnrollment::factory()->create(['school_id' => $school, 'student_id' => $student->id])->id);
+        $ids[$school] = $tenant->runFor(new TenantKey('school', $school), fn () => SchoolEnrollment::factory()->create(['school_id' => $school, 'student_id' => $student->id])->id);
     }
-    $tenant->runForSchool(schoolId: $a, operation: function () use ($a, $b, $ids, $actor): void {
+    $tenant->runFor(new TenantKey('school', $a), function () use ($a, $b, $ids, $actor): void {
         $leave = EnrollmentLeave::factory()->create(['enrollment_id' => $ids[$a], 'created_by' => $actor->id]);
         expect(fn () => EnrollmentLeave::query()->whereKey($leave->id)->update(['enrollment_id' => $ids[$b]]))->toThrow(LogicException::class);
         expect(fn () => EnrollmentLeave::query()->insert(['id' => (string) Str::uuid(), 'enrollment_id' => $ids[$b], 'created_by' => $actor->id, 'starts_at' => '2026-09-01']))->toThrow(LogicException::class);

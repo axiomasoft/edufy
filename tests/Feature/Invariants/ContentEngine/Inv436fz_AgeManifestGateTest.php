@@ -7,6 +7,7 @@ use ContentStudio\Application\Content\Publication\ContentPublicationReport;
 use ContentStudio\Application\Content\Publication\PublishModule;
 use ContentStudio\Infrastructure\Detectors\PublishedWithoutAgeManifestDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +31,7 @@ afterEach(function (): void {
 
 describe('ContentEngineInvariants 436-ФЗ', function (): void {
     it('keeps age rating, basis, and manifest on published modules', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $this->module);
             $published = contentInvariantPublishModule(module: $module, school: $this->school);
             expect($published->age_rating)->not->toBeNull()
@@ -43,7 +44,7 @@ describe('ContentEngineInvariants 436-ФЗ', function (): void {
     });
 
     it('detector counts published modules missing age rating or manifest', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             DB::statement('ALTER TABLE cnt_modules DROP CONSTRAINT IF EXISTS cnt_modules_published_publication_check');
             publishedCntModuleFixture([
                 'age_rating' => null,
@@ -57,7 +58,7 @@ describe('ContentEngineInvariants 436-ФЗ', function (): void {
     });
 
     it('negative ritual: publication guard blocks missing age classification', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $this->module);
             attachApprovedQaReview(module: $module);
 

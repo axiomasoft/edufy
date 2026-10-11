@@ -20,6 +20,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +49,7 @@ it('bills one tutor_realtime_media run with the session aggregate', function ():
     $actor = User::factory()->create();
     $topic = KbTopic::factory()->create();
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student, $actor): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
         SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
         Consent::factory()->create([
             'parent_id' => $actor->id,
@@ -58,20 +59,17 @@ it('bills one tutor_realtime_media run with the session aggregate', function ():
             'granted' => true,
         ]);
     });
-    app(TenantContext::class)->runPlatform(fn () => CreditAccount::factory()->create([
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create([
         'holder_id' => $school->id,
         'balance' => '20.0000',
     ]));
 
-    $sessionId = app(TenantContext::class)->runForSchool(
-        $school->id,
-        fn (): string => app(StartSession::class)->execute(
-            studentId: $student->id,
-            schoolId: $school->id,
-            topicKey: $topic->topic_key,
-            actorId: $actor->id,
-        ),
-    );
+    $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => app(StartSession::class)->execute(
+        studentId: $student->id,
+        schoolId: $school->id,
+        topicKey: $topic->topic_key,
+        actorId: $actor->id,
+    ));
 
     $spy = new class(app(CreditGateService::class)) implements CreditGate
     {
@@ -98,7 +96,7 @@ it('bills one tutor_realtime_media run with the session aggregate', function ():
     app()->forgetInstance(CloseSession::class);
     app()->instance(CreditGate::class, $spy);
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($actor, $sessionId, $spy): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($actor, $sessionId, $spy): void {
         AiSession::query()->whereKey($sessionId)->update([
             'started_at' => now()->subMinutes(3),
         ]);

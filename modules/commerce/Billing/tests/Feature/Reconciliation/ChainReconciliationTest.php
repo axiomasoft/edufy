@@ -15,6 +15,7 @@ use Billing\Infrastructure\Metrics\BillingMetrics;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ describe('BillingReconciliation chain', function (): void {
     it('detects an artificial chain break and records an incident without mutating the ledger', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '50.0000', periodKey: '2026-09');
             $ledger->consume(
@@ -84,7 +85,7 @@ describe('BillingReconciliation chain', function (): void {
     it('reconciles only the checkpoint tail and publishes the measured row count', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $ledger = app(CreditLedger::class);
             for ($i = 0; $i < 5; $i++) {
                 $ledger->grant(accountId: $account->id, amount: '1.0000', periodKey: '2026-09-'.$i);
@@ -116,7 +117,7 @@ describe('BillingReconciliation chain', function (): void {
     it('reports accounts without checkpoints instead of silently replaying history', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '10.0000', periodKey: '2026-09');
 
             $result = app(ReconcileChain::class)->execute(fullReplay: false);
@@ -129,9 +130,9 @@ describe('BillingReconciliation chain', function (): void {
     it('runs through the billing:reconcile:chain console command', function (): void {
         $account = ledgerAccount();
         ledgerGrant(account: $account);
-        app(TenantContext::class)->runPlatform(fn () => app(WriteCheckpoints::class)->execute());
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(WriteCheckpoints::class)->execute());
 
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             expect(Artisan::call('billing:reconcile:chain'))->toBe(0);
         });
     });
@@ -143,7 +144,7 @@ describe('BillingReconciliation chain', function (): void {
         Carbon::setTestNow($frozen);
 
         try {
-            app(TenantContext::class)->runPlatform(function () use ($account, $frozen): void {
+            app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $frozen): void {
                 $ledger = app(CreditLedger::class);
                 for ($i = 0; $i < 5; $i++) {
                     $ledger->grant(accountId: $account->id, amount: '1.0000', periodKey: '2026-09-'.$i);
@@ -186,7 +187,7 @@ describe('BillingReconciliation chain', function (): void {
     it('measures and publishes only the checkpoint tail on a 100000-row history', function (): void {
         $account = ledgerAccount(balance: '100000.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             DB::statement(
                 <<<'SQL'
                 INSERT INTO bil_credit_entries (
@@ -238,7 +239,7 @@ describe('BillingReconciliation chain', function (): void {
     it('names the full-replay row cost when the manual flag is set', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '4.0000', periodKey: '2026-09');
 
             $result = app(ReconcileChain::class)->execute(fullReplay: true);
@@ -250,7 +251,7 @@ describe('BillingReconciliation chain', function (): void {
     });
 
     it('keeps the inherited bill-shock guardrails and waives equation C', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $buffer = app(SettingsPort::class)->resolve(key: 'billing.overdraft_buffer_credits');
 
             expect(bccomp((string) $buffer, '0', 4))->toBe(0)

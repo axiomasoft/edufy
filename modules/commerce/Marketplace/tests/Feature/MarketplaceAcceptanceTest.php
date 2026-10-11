@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Marketplace\Domain\Live\Actions\CompleteLiveSession;
@@ -20,7 +21,7 @@ require_once __DIR__.'/live-helpers.php';
 uses()->group('MarketplaceInvariants');
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         config(['billing.webhook.backoff_base_seconds' => 0]);
@@ -42,7 +43,7 @@ it('accepts B-MKT: verify → publish → parent purchase → live with recordin
 
     $session = marketScheduleLiveSession(listing: $listing);
 
-    app(TenantContext::class)->runPlatform(function () use ($session, $author): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($session, $author): void {
         app(StartLiveSession::class)->handle(sessionId: $session->id);
 
         $file = File::factory()->create([
@@ -56,7 +57,7 @@ it('accepts B-MKT: verify → publish → parent purchase → live with recordin
 
     expect($session->refresh()->status)->toBe(MktLiveSessionStatus::Completed);
 
-    app(TenantContext::class)->runPlatform(fn () => app(RefundPurchase::class)->execute(purchaseId: $purchase->id));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(RefundPurchase::class)->execute(purchaseId: $purchase->id));
 
     expect($purchase->refresh()->status)->toBe(MktPurchaseStatus::Refunded)
         ->and(MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->where('entry_type', MktLedgerEntryType::RefundReversal->value)->exists())->toBeTrue();

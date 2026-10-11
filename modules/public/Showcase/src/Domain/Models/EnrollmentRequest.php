@@ -7,7 +7,7 @@ namespace Showcase\Domain\Models;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\StateMachine\HasStateMachine;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,7 +37,7 @@ use Showcase\Domain\Models\Concerns\HasEnrollmentRequestWritePath;
 final class EnrollmentRequest extends Model
 {
     /** @use HasFactory<EnrollmentRequestFactory> */
-    use BelongsToSchool, HasEnrollmentRequestWritePath, HasFactory, HasStateMachine, HasUuids;
+    use BelongsToTenant, HasEnrollmentRequestWritePath, HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

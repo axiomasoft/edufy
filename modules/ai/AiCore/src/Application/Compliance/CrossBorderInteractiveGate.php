@@ -17,6 +17,7 @@ use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 /**
@@ -46,7 +47,7 @@ final readonly class CrossBorderInteractiveGate
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
         OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.authorize');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         $adapter = OwnerAdmission::resolve($this->adapters, InteractiveAdapterCatalog::class)->find(adapterName: $adapterName);
 
         if ($adapter === null || ! in_array($kind, $adapter->kinds, true)) {

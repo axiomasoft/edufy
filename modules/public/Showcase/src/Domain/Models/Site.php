@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Showcase\Domain\Models;
 
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,7 +29,7 @@ use Showcase\Database\Factories\SiteFactory;
 final class Site extends Model
 {
     /** @use HasFactory<SiteFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

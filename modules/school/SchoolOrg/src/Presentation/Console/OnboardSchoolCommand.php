@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolOrg\Presentation\Console;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -47,7 +48,7 @@ final class OnboardSchoolCommand extends Command
                 throw new RuntimeException('--fail-after is available only in isolated tests.');
             }
 
-            $schoolId = $tenant->runPlatform(fn (): string => DB::transaction(function () use ($schools, $actorId, $country, $region, $schoolKey, $schoolName, $fault): string {
+            $schoolId = $tenant->runFor(TenantKey::platform(), fn (): string => DB::transaction(function () use ($schools, $actorId, $country, $region, $schoolKey, $schoolName, $fault): string {
                 DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['edufy-school-onboard']);
                 $schoolId = $schools->ensure(
                     actorId: $actorId,

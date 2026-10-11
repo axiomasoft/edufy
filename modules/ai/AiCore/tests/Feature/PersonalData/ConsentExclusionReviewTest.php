@@ -16,6 +16,7 @@ use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Models\PrivacyReviewResolution;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -49,8 +50,7 @@ final class ConsentExclusionReviewTest extends TestCase
         $this->privacyFixtures();
         $tenant = app(TenantContext::class);
         $discipline = Discipline::factory()->create()->id;
-        $write = fn (string $school, string $topic) => $tenant->runForSchool($school,
-            fn () => app(UpdateKnowledgeMap::class)->applyRunResult($this->student, $discipline, new KnowledgeRunDelta(topic: $topic, subtopic: null, mastery: 0.5)));
+        $write = fn (string $school, string $topic) => $tenant->runFor(new TenantKey('school', $school), fn () => app(UpdateKnowledgeMap::class)->applyRunResult($this->student, $discipline, new KnowledgeRunDelta(topic: $topic, subtopic: null, mastery: 0.5)));
         $this->consent('ai_behavior_analysis', $this->schoolA, true);
         $this->consent('ai_behavior_analysis', $this->schoolB, true);
         $a = $write($this->schoolA, 'fractions');
@@ -62,7 +62,7 @@ final class ConsentExclusionReviewTest extends TestCase
         $this->rejected(fn () => $write($this->schoolA, 'blocked'));
         $write($this->schoolB, 'allowed');
         self::assertSame(3, app(ReadKnowledgeAggregate::class)->forStudent($this->student)->topicCount);
-        $tenant->runForSchool($this->schoolA, function () use ($a, $episode): void {
+        $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($a, $episode): void {
             $review = app(ConsentExclusionReview::class);
             self::assertCount(1, $review->pending($this->student, $this->reviewer));
             self::assertCount(1, $review->queue($this->reviewer));
@@ -77,7 +77,7 @@ final class ConsentExclusionReviewTest extends TestCase
         $this->consent('ai_behavior_analysis', $this->schoolA, true);
         $write($this->schoolA, 'new episode');
         $newEpisode = $this->consent('ai_behavior_analysis', $this->schoolA);
-        $tenant->runForSchool($this->schoolA, function () use ($newEpisode): void {
+        $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($newEpisode): void {
             $rows = app(ConsentExclusionReview::class)->pending($this->student, $this->reviewer);
             self::assertCount(2, $rows);
             self::assertSame([$newEpisode], array_values(array_unique(array_column($rows, 'episode_id'))));
@@ -86,12 +86,12 @@ final class ConsentExclusionReviewTest extends TestCase
         $this->rejected(fn () => $write($this->schoolB, 'platform blocked'));
         config(['ai.summary_publication' => true]);
         foreach ([AiRecommendation::class, AiLessonSummary::class] as $model) {
-            $this->rejected(fn () => $tenant->runForSchool($this->schoolB, fn () => $model::query()->create([
+            $this->rejected(fn () => $tenant->runFor(new TenantKey('school', $this->schoolB), fn () => $model::query()->create([
                 'student_id' => $this->student, 'school_id' => $this->schoolB,
             ])));
         }
         $this->expectException(AuthorizationException::class);
-        $tenant->runForSchool($this->schoolB, fn () => app(ConsentExclusionReview::class)->pending($this->student, $this->reviewer));
+        $tenant->runFor(new TenantKey('school', $this->schoolB), fn () => app(ConsentExclusionReview::class)->pending($this->student, $this->reviewer));
     }
 
     public function test_erasure_requires_human_tombstone_preserves_skeleton_and_lawful_crisis_archive(): void
@@ -100,7 +100,7 @@ final class ConsentExclusionReviewTest extends TestCase
         $entry = KnowledgeMapEntry::factory()->create(['student_id' => $this->student]);
         $crisis = AiCrisisEvent::factory()->create(['student_id' => $this->student]);
         $tenant = app(TenantContext::class);
-        $tenant->runPlatform(function () use ($entry, $crisis): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($entry, $crisis): void {
             $request = app(SubmitErasureRequest::class)->execute($this->student, $this->parent);
             $review = app(ConsentExclusionReview::class);
             self::assertCount(1, $review->pending($this->student, $this->platformReviewer));
@@ -129,7 +129,7 @@ final class ConsentExclusionReviewTest extends TestCase
         $holds = \Mockery::mock(RetentionHoldFacts::class);
         $holds->shouldReceive('skipReason')->with(KnowledgeMapEntry::class, $entry->id)->andReturn('active-investigation');
         $this->app->instance(RetentionHoldFacts::class, $holds);
-        app(TenantContext::class)->runPlatform(function () use ($entry): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($entry): void {
             $request = app(SubmitErasureRequest::class)->execute($this->student, $this->parent);
             $review = app(ConsentExclusionReview::class);
             $resolution = $review->resolve($this->student, $request->id, 'knowledge', $entry->id,
@@ -165,7 +165,7 @@ final class ConsentExclusionReviewTest extends TestCase
         $episode = $this->consent('ai_behavior_analysis', null);
         $tenant = app(TenantContext::class);
         DB::beginTransaction();
-        $tenant->runPlatform(fn () => app(ConsentExclusionReview::class)->resolve($this->student, $episode, 'knowledge', $entry->id,
+        $tenant->runFor(TenantKey::platform(), fn () => app(ConsentExclusionReview::class)->resolve($this->student, $episode, 'knowledge', $entry->id,
             $this->platformReviewer, 'exclude', 'Revoked', null));
         $this->consent('ai_behavior_analysis', null, true);
         $next = $this->consent('ai_behavior_analysis', null);
@@ -203,7 +203,7 @@ WORKER;
             DB::commit();
             self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
             self::assertSame($episode, $worker->getOutput());
-            $pending = $tenant->runPlatform(fn () => app(ConsentExclusionReview::class)->pending($this->student, $this->platformReviewer));
+            $pending = $tenant->runFor(TenantKey::platform(), fn () => app(ConsentExclusionReview::class)->pending($this->student, $this->platformReviewer));
             self::assertCount(1, $pending);
             self::assertSame($next, $pending[0]['episode_id']);
         } finally {

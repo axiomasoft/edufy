@@ -8,6 +8,7 @@ use AiCore\Application\Reconciliation\CreditSpendReport;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class CreditSpendReportCommand extends Command
@@ -34,7 +35,7 @@ final class CreditSpendReportCommand extends Command
             ? new DateTimeImmutable((string) $this->option('to'))
             : now()->toDateTimeImmutable();
 
-        $result = $tenant->runPlatform(
+        $result = $tenant->runFor(TenantKey::platform(),
             operation: fn (): array => $report->execute(
                 accountId: (string) $this->argument('accountId'),
                 from: $from,

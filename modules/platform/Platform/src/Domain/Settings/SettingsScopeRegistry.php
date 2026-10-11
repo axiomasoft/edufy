@@ -7,6 +7,7 @@ namespace Platform\Domain\Settings;
 use Edufy\Kernel\Settings\LocalSettingsScopeRegistry;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -32,11 +33,14 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
      * @return array<string, string> */
     public function chain(array $ids, TenantContext $tenant): array
     {
-        $school = $tenant->schoolId();
+        $key = $tenant->key();
+        if (array_key_exists('school', $ids) && $ids['school'] === null) {
+            throw new LogicException('Пустой идентификатор ступени не выбирает платформу.');
+        }
         if (isset($ids['school'])) {
-            $tenant->assertSchool($ids['school']);
-        } elseif ($school !== null) {
-            $ids['school'] = $school;
+            $this->authorize(level: 'school', scopeId: $ids['school'], tenant: $tenant);
+        } elseif ($key->type === 'school') {
+            $ids['school'] = (string) $key->id;
         }
         if (DB::transactionLevel() > 0) {
             foreach (['school', 'region'] as $level) {
@@ -58,7 +62,7 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
                 DB::select(query: 'SELECT pg_advisory_xact_lock_shared(hashtextextended(?, 0))', bindings: ['settings-ancestry:'.$level.':'.$id]);
             }
             $parentResolver = $this->declarations->parentsFor($level);
-            $parents = $parentResolver === null ? [] : $parentResolver($id);
+            $parents = $parentResolver === null ? $this->storedParents(level: $level, id: $id) : $parentResolver($id);
             if ($level === 'school' && $parentResolver !== null) {
                 foreach (['country', 'region'] as $territory) {
                     if (isset($ids[$territory]) && ! isset($parents[$territory])) {
@@ -95,21 +99,53 @@ final class SettingsScopeRegistry implements SettingsScopeRegistrar
 
     public function authorize(string $level, ?string $scopeId, TenantContext $tenant): void
     {
-        $tenant->schoolId();
-
+        $key = $tenant->key();
         if ($level === 'platform') {
+            if (! $key->isPlatform() || $scopeId !== null) {
+                throw new LogicException('Платформенная ступень требует явный платформенный контур.');
+            }
+
             return;
         }
-
+        if ($scopeId === null) {
+            throw new LogicException('Пустой идентификатор ступени не выбирает платформу.');
+        }
         if ($level === 'school') {
-            $tenant->assertSchool($scopeId);
+            if ($key->type !== 'school' || $key->id !== $scopeId) {
+                throw new LogicException('Доступ к другой школе запрещён.');
+            }
 
             return;
         }
+        $typed = match ($level) {
+            'user' => 'person',
+            'ministry' => 'ministry',
+            'club' => 'club',
+            default => null,
+        };
+        if ($typed !== null) {
+            $tenant->assertKey(new TenantKey($typed, $scopeId));
 
+            return;
+        }
+        $column = $key->type === 'school' ? $key->id : null;
         $check = $this->declarations->checkFor($level);
-        if ($check === null || $check($scopeId, $tenant->schoolId(), $tenant->isPlatform()) !== true) {
+        if ($check === null || $check($scopeId, $column, $key->isPlatform()) !== true) {
             throw new LogicException('Носитель ступени не зарегистрировал доступ к этому контуру.');
         }
+    }
+
+    /** @return array<string, string> */
+    private function storedParents(string $level, string $id): array
+    {
+        if (! DB::getSchemaBuilder()->hasTable('set_scope_ancestry')) {
+            return [];
+        }
+        $parents = [];
+        foreach (DB::table('set_scope_ancestry')->where('child_level', $level)->where('child_id', $id)->get() as $row) {
+            $parents[(string) $row->parent_level] = (string) $row->parent_id;
+        }
+
+        return $parents;
     }
 }

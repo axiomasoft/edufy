@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\Ministry;
@@ -44,7 +45,7 @@ final class MinistryVettingConcurrencyTest extends TestCase
             }
         });
         for ($round = 1; $round <= 2; $round++) {
-            $id = app(TenantContext::class)->runPlatform(function () use ($user, $ministry): string {
+            $id = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($user, $ministry): string {
                 $p = app(MinistryVettingProcess::class);
                 $id = $p->submit(payload: ['user_id' => $user->id, 'ministry_id' => $ministry->id,
                     'basis_kind' => 'order', 'basis_reference' => 'Concurrent order', 'requested_until' => today()->addMonthsNoOverflow(18)->toDateString()], actorId: $user->id);
@@ -54,7 +55,7 @@ final class MinistryVettingConcurrencyTest extends TestCase
             });
             // Connection 1 holds the real row lock and makes the durable transition.
             DB::beginTransaction();
-            app(TenantContext::class)->runPlatform(fn () => app(MinistryVettingProcess::class)->fire(
+            app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MinistryVettingProcess::class)->fire(
                 edge: 'gov_vetting.approve', verificationId: $id, payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $reviewer->id));
             $script = <<<'WORKER'
 require 'tests/Support/TestResourceGuard.php';
@@ -95,7 +96,7 @@ WORKER;
             }
             self::assertSame($round, MinistryStaff::query()->count());
             self::assertSame(1, MinistryStaff::query()->where('is_active', true)->count());
-            app(TenantContext::class)->runPlatform(function () use ($round): void {
+            app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($round): void {
                 self::assertSame($round, AuditLog::query()->where('action', 'gov_staff.appointed')->count());
                 self::assertSame($round - 1, AuditLog::query()->where('action', 'gov_staff.revoked')->count());
             });

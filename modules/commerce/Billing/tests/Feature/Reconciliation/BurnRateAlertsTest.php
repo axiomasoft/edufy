@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditAccount;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -29,7 +30,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
         $account = ledgerAccount(balance: '0.0000');
         $periodKey = now()->format('Y-m');
 
-        app(TenantContext::class)->runPlatform(function () use ($account, $periodKey): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $periodKey): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '100.0000', periodKey: $periodKey);
             $ledger->consume(
@@ -71,7 +72,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
     });
 
     it('fires low-balance alerts only once until balance recovers', function (): void {
-        $account = app(TenantContext::class)->runPlatform(function (): CreditAccount {
+        $account = app(TenantContext::class)->runFor(TenantKey::platform(), function (): CreditAccount {
             $school = School::factory()->create();
 
             return CreditAccount::factory()->create([
@@ -82,7 +83,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
             ]);
         });
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '30.0000', periodKey: now()->format('Y-m'));
             $ledger->consume(

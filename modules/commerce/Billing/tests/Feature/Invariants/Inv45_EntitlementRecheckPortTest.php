@@ -8,6 +8,7 @@ use Billing\Application\Entitlements\ResolveEntitlement;
 use Billing\Contracts\EntitlementPort;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
 
@@ -31,13 +32,10 @@ describe('BillingInvariants inv 45', function (): void {
         $account = grantsSchoolAccount(school: $school);
         grantsAgentEntitlement(account: $account, agentCode: AgentCode::HomeworkCheck->value, enabled: false);
 
-        $enabled = app(TenantContext::class)->runForSchool(
+        $enabled = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
             schoolId: $school->id,
-            operation: fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
-                schoolId: $school->id,
-                agentCode: AgentCode::HomeworkCheck->value,
-            ),
-        );
+            agentCode: AgentCode::HomeworkCheck->value,
+        ));
 
         expect(app(EntitlementPort::class))->toBeInstanceOf(ResolveEntitlement::class)
             ->and($enabled)->toBeFalse()
@@ -49,13 +47,10 @@ describe('BillingInvariants inv 45', function (): void {
         $account = grantsSchoolAccount(school: $school);
         grantsAgentEntitlement(account: $account, agentCode: AgentCode::Recommendations->value, enabled: false);
 
-        $enabled = app(TenantContext::class)->runForSchool(
+        $enabled = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
             schoolId: $school->id,
-            operation: fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
-                schoolId: $school->id,
-                agentCode: AgentCode::Recommendations->value,
-            ),
-        );
+            agentCode: AgentCode::Recommendations->value,
+        ));
 
         expect($enabled)->toBeFalse();
     });

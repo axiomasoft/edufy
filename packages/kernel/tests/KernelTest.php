@@ -18,6 +18,7 @@ use Edufy\Kernel\StateMachine\StateMachineRegistry;
 use Edufy\Kernel\StateMachine\StateMachineSqlGuard;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Illuminate\Container\Container;
@@ -64,17 +65,45 @@ final class KernelTest extends TestCase
     {
         $tenant = new TenantContextResolver;
         $school = '0190a9a0-0000-7000-8000-000000000001';
-        self::assertSame($school, $tenant->runForSchool($school, fn (): ?string => $tenant->schoolId()));
-        self::assertTrue($tenant->runPlatform(fn (): bool => $tenant->isPlatform() && $tenant->schoolId() === null));
+        self::assertSame($school, $tenant->runFor(new TenantKey('school', $school), fn (): ?string => $tenant->key()->storedId()));
+        self::assertTrue($tenant->runFor(TenantKey::platform(), fn (): bool => $tenant->isPlatform() && $tenant->key()->storedId() === null));
         self::assertFalse($tenant->isPlatform());
         $this->expectException(LogicException::class);
-        $tenant->schoolId();
+        $tenant->key()->storedId();
     }
 
     public function test_tenant_context_rejects_non_uuid_school(): void
     {
         $this->expectException(LogicException::class);
-        (new TenantContextResolver)->runForSchool('not-a-uuid', fn (): null => null);
+        (new TenantContextResolver)->runFor(new TenantKey('school', 'not-a-uuid'), fn (): null => null);
+    }
+
+    public function test_null_id_is_not_platform_and_wrong_scope_is_denied(): void
+    {
+        $this->expectException(LogicException::class);
+        new TenantKey('school', null);
+    }
+
+    public function test_person_key_may_store_only_a_null_school_column(): void
+    {
+        $tenant = new TenantContextResolver;
+        $person = '0190a9a0-0000-7000-8000-000000000002';
+        $school = '0190a9a0-0000-7000-8000-000000000001';
+        $tenant->runFor(new TenantKey('person', $person), function () use ($tenant, $school): void {
+            TenantKey::assertColumn($tenant, null);
+            $this->expectException(LogicException::class);
+            TenantKey::assertColumn($tenant, $school);
+        });
+    }
+
+    public function test_explicit_platform_key_rejects_a_school_assertion(): void
+    {
+        $tenant = new TenantContextResolver;
+        $school = '0190a9a0-0000-7000-8000-000000000001';
+        $tenant->runFor(TenantKey::platform(), function () use ($tenant, $school): void {
+            $this->expectException(LogicException::class);
+            $tenant->assertKey(new TenantKey('school', $school));
+        });
     }
 
     public function test_erasure_report_validates_action_and_retention_basis(): void

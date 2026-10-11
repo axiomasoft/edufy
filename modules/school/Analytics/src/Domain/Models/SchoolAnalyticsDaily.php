@@ -6,7 +6,7 @@ namespace Analytics\Domain\Models;
 
 use Analytics\Database\Factories\SchoolAnalyticsDailyFactory;
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Model;
 final class SchoolAnalyticsDaily extends Model
 {
     /** @use HasFactory<SchoolAnalyticsDailyFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

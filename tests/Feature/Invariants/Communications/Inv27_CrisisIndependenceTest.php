@@ -8,6 +8,7 @@ use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Detectors\CrisisEventWithoutNotificationDetector;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -44,16 +45,13 @@ describe('CommunicationsInvariants inv 27', function (): void {
     it('negative ritual: crisis reporter sets parent_notified_at', function (): void {
         $school = School::factory()->create();
         $student = User::factory()->create();
-        $eventId = app(TenantContext::class)->runForSchool(
+        $eventId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => app(CrisisReporter::class)->report(new CrisisReportData(
+            studentId: $student->id,
             schoolId: $school->id,
-            operation: fn () => app(CrisisReporter::class)->report(new CrisisReportData(
-                studentId: $student->id,
-                schoolId: $school->id,
-                triggerSource: 'test',
-                category: 'self_harm',
-                actionTaken: 'notified_parent',
-            )),
-        );
+            triggerSource: 'test',
+            category: 'self_harm',
+            actionTaken: 'notified_parent',
+        )));
         $event = AiCrisisEvent::query()->findOrFail($eventId);
         expect($event->parent_notified_at)->not->toBeNull();
     });

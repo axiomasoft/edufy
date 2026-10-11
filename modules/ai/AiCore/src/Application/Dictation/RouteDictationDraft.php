@@ -11,6 +11,7 @@ use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class RouteDictationDraft
 {
@@ -27,7 +28,7 @@ final readonly class RouteDictationDraft
         string $teacherId,
         ?string $studentId = null,
     ): string {
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         OwnerAdmission::resolve($this->voice, VoiceSessionPort::class)->close($handle);
 
         $result = OwnerAdmission::resolve($this->runner, AgentRunner::class)->run(new AgentRunRequest(

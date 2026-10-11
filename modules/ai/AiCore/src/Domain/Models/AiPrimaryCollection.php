@@ -6,7 +6,7 @@ namespace AiCore\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Table(name: 'ai_primary_collections')]
 final class AiPrimaryCollection extends Model
 {
-    use BelongsToSchool, HasUuids;
+    use BelongsToTenant, HasUuids;
 
     protected $guarded = [];
 

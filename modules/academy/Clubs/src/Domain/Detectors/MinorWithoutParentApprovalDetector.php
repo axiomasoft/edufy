@@ -8,6 +8,7 @@ use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -79,7 +80,7 @@ final readonly class MinorWithoutParentApprovalDetector
         );
 
         return $schoolId === null
-            ? AcademyAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: $resolve) === true
-            : AcademyAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $resolve) === true;
+            ? AcademyAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $resolve) === true
+            : AcademyAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $resolve) === true;
     }
 }

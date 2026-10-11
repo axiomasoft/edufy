@@ -14,6 +14,7 @@ use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\OwnerFrameSqlExemption;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
@@ -312,7 +313,7 @@ final class RuntimeTest extends TestCase
             }
         };
 
-        $app->make(TenantContext::class)->runForSchool($schoolA, function () use ($db, $carrier, $schoolA, $schoolB, $denied): void {
+        $app->make(TenantContext::class)->runFor(new TenantKey('school', $schoolA), function () use ($db, $carrier, $schoolA, $schoolB, $denied): void {
             $denied(fn () => $db->select('select * from "fx_carriers" where "fx_carriers"."school_id" = ?', [$schoolA]), 'Raw-доступ к школьному носителю вне allowlist запрещён.');
             $carrier('fx_carriers')->newInstance(['id' => 'a1', 'school_id' => $schoolA])->save();
             self::assertSame(1, $carrier('fx_carriers')->newQuery()->where('fx_carriers.school_id', $schoolA)->count());

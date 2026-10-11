@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Models\AiCrisisEvent;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Moderation\Contracts\PrescreenGate;
@@ -23,14 +24,14 @@ it('creates one crisis event and one crisis notification when prescreen allows r
     $fixture = crisisP10Fixture();
     crisisP10BindPrescreenRunner(verdict: 'allow');
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         $result = app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));
         expect($result['state'])->toBe('published');
     });
 
     crisisP10DeliverPending(schoolId: $fixture['school']->id);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function (): void {
         expect(AiCrisisEvent::query()->count())->toBe(1)
             ->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);
     });
@@ -40,7 +41,7 @@ it('persists factual prescreen source types in ai_crisis_events', function (): v
     $fixture = crisisP10Fixture();
     crisisP10BindPrescreenRunner(verdict: 'allow');
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture, overrides: [
             'surface' => 'class_community',
             'subject_type' => 'soc_posts',

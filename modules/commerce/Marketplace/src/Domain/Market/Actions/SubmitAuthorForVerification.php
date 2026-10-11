@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SubmitAuthorForVerification
@@ -16,7 +17,7 @@ final readonly class SubmitAuthorForVerification
     {
         OwnerAdmission::require('commerce.domain.market.actions.submitauthorforverification.handle');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'author.submit',
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,
@@ -35,7 +36,7 @@ final readonly class SubmitAuthorForVerification
     {
         OwnerAdmission::require('commerce.domain.market.actions.submitauthorforverification.archive');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'author.archive',
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,

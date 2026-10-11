@@ -12,6 +12,7 @@ use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -29,7 +30,7 @@ final readonly class CrisisReporterImpl implements CrisisReporter
     public function report(CrisisReportData $data): string
     {
         OwnerAdmission::require('ai.infrastructure.crisis.crisisreporterimpl.report');
-        $this->tenant->assertSchool($data->schoolId);
+        TenantKey::assertColumn($this->tenant, $data->schoolId);
 
         return DB::transaction(function () use ($data): string {
             $detectedAt = now();

@@ -16,6 +16,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ afterEach(function (): void {
 });
 
 it('rejects publication when the P11.3 legal gate is not cleared', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::SovietTextbook->value,
             'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -82,7 +83,7 @@ it('rejects publication when the P11.3 legal gate is not cleared', function (): 
 });
 
 it('rejects publication without an approved QA review via the application guard', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         classifyModuleForPublication(module: $module, actor: User::factory()->create());
 
@@ -92,7 +93,7 @@ it('rejects publication without an approved QA review via the application guard'
 });
 
 it('rejects publication without age classification on guard and database check', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         attachApprovedQaReview(module: $module);
 
@@ -107,7 +108,7 @@ it('rejects publication without age classification on guard and database check',
 });
 
 it('captures the manifest in the same transaction as publication', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         attachApprovedQaReview(module: $module);
         classifyModuleForPublication(module: $module, actor: User::factory()->create());
@@ -125,7 +126,7 @@ it('captures the manifest in the same transaction as publication', function (): 
 });
 
 it('rolls back publication when the transaction fails before commit', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         attachApprovedQaReview(module: $module);
         classifyModuleForPublication(module: $module, actor: User::factory()->create());
@@ -142,7 +143,7 @@ it('rolls back publication when the transaction fails before commit', function (
 });
 
 it('blocks rewriting the manifest after publication', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         attachApprovedQaReview(module: $module);
         classifyModuleForPublication(module: $module, actor: User::factory()->create());
@@ -158,7 +159,7 @@ it('blocks rewriting the manifest after publication', function (): void {
 });
 
 it('blocks direct status updates outside the module publish edge', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
 
         expect(fn () => DB::table('cnt_modules')->where('id', $module->id)->update([
@@ -181,7 +182,7 @@ it('uses the injected LegalPublicationGate implementation rather than a local co
         }
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         attachApprovedQaReview(module: $module);
         classifyModuleForPublication(module: $module, actor: User::factory()->create());
@@ -194,7 +195,7 @@ it('uses the injected LegalPublicationGate implementation rather than a local co
 });
 
 it('reports detector queries as zero for published modules', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $module = walkContentModuleToQaPending(school: $this->school, module: $this->module);
         attachApprovedQaReview(module: $module);
         classifyModuleForPublication(module: $module, actor: User::factory()->create());

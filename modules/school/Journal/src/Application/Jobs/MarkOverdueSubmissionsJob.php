@@ -7,6 +7,7 @@ namespace Journal\Application\Jobs;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Journal\Domain\Models\Assignment;
@@ -26,7 +27,7 @@ final class MarkOverdueSubmissionsJob implements ShouldQueue
     public function handle(StateMachinePort $machine, TenantContext $tenant): void
     {
         try {
-            $tenant->runForSchool(schoolId: $this->schoolId, operation: function () use ($machine): void {
+            $tenant->runFor(new TenantKey('school', $this->schoolId), function () use ($machine): void {
                 $assignmentIds = Assignment::query()
                     ->whereNotNull('due_at')
                     ->where('due_at', '<=', now())

@@ -9,6 +9,7 @@ use AzGuard\Registry\Values\PermissionSet;
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
@@ -42,7 +43,7 @@ trait PrivacyReviewFixtures
         $this->reviewer = User::factory()->create()->id;
         $this->platformReviewer = User::factory()->create()->id;
         ParentLink::factory()->create(['parent_id' => $this->parent, 'student_id' => $this->student]);
-        app(TenantContext::class)->runForSchool($this->schoolA, fn () => SchoolStaff::factory()->create([
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), fn () => SchoolStaff::factory()->create([
             'school_id' => $this->schoolA, 'user_id' => $this->reviewer, 'position' => 'admin',
         ]));
         $permissions = \Mockery::mock(PermissionResolverInterface::class);
@@ -62,6 +63,6 @@ trait PrivacyReviewFixtures
             return ($grant ? app(ConsentService::class)->grant($request) : app(ConsentService::class)->revoke($request))->id;
         };
 
-        return $school === null ? app(TenantContext::class)->runPlatform($operation) : app(TenantContext::class)->runForSchool($school, $operation);
+        return $school === null ? app(TenantContext::class)->runFor(TenantKey::platform(), $operation) : app(TenantContext::class)->runFor(new TenantKey('school', $school), $operation);
     }
 }

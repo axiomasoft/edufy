@@ -7,6 +7,7 @@ namespace Billing\Presentation\Console;
 use Billing\Application\Reconciliation\ReconcileChain;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class ReconcileChainCommand extends Command
@@ -27,7 +28,7 @@ final class ReconcileChainCommand extends Command
         }
 
         $fullReplay = (bool) $this->option('full');
-        $result = $tenant->runPlatform(
+        $result = $tenant->runFor(TenantKey::platform(),
             operation: fn (): array => $reconciler->execute(fullReplay: $fullReplay),
         );
 

@@ -63,7 +63,7 @@ final readonly class K2Binding
             'object_id' => $objectId,
             'scope_type' => $scopeType,
             'scope_id' => $scopeId,
-            'school_id' => app(TenantContext::class)->schoolId(),
+            'school_id' => app(TenantContext::class)->key()->storedId(),
             'payload' => json_encode([
                 'request_hash' => $requestHash,
                 'operation_id' => $operationId,
@@ -94,7 +94,7 @@ final readonly class K2Binding
 
     private function scoped(string $objectType): Builder
     {
-        $schoolId = app(TenantContext::class)->schoolId();
+        $schoolId = app(TenantContext::class)->key()->storedId();
         $query = K2ApprovalReceipt::query()->where('action', 'k2.approval')->where('object_type', $objectType);
         if ($schoolId === null) {
             return $query->whereNull('carrier_audit.school_id');

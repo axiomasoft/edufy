@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Identity\Tests\Feature\Consents;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Consents\ConsentAuthorizationException;
 use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
@@ -25,7 +26,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
         [$school, $parent, $student] = $this->schoolFamily();
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(schoolId: $school, operation: function () use ($parent, $school, $student): void {
+        $tenant->runFor(new TenantKey('school', $school), function () use ($parent, $school, $student): void {
             $service = app(ConsentService::class);
             $grant = $service->grant($this->request(actorId: $parent, studentId: $student, schoolId: $school));
             $original = Consent::query()->findOrFail($grant->id)->getAttributes();
@@ -44,7 +45,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
         ParentLink::query()->create(attributes: ['parent_id' => $secondParent, 'student_id' => $student, 'relation' => 'parent', 'is_primary' => false]);
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(schoolId: $school, operation: function () use ($firstParent, $school, $secondParent, $student): void {
+        $tenant->runFor(new TenantKey('school', $school), function () use ($firstParent, $school, $secondParent, $student): void {
             $service = app(ConsentService::class);
             $service->grant($this->request(actorId: $firstParent, studentId: $student, schoolId: $school));
             $service->revoke($this->request(actorId: $secondParent, studentId: $student, schoolId: $school));
@@ -60,16 +61,16 @@ final class AppendOnlyConsentServiceTest extends TestCase
     public function test_school_and_platform_consents_have_distinct_grouping_and_school_scope_requires_a_school(): void
     {
         [$firstSchool, $parent, $student] = $this->schoolFamily();
-        $secondSchool = $this->schoolId();
+        $secondSchool = $this->key()->storedId();
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(schoolId: $firstSchool, operation: function () use ($firstSchool, $parent, $student): void {
+        $tenant->runFor(new TenantKey('school', $firstSchool), function () use ($firstSchool, $parent, $student): void {
             app(ConsentService::class)->grant($this->request(actorId: $parent, studentId: $student, schoolId: $firstSchool));
         });
-        $tenant->runForSchool(schoolId: $secondSchool, operation: function () use ($parent, $secondSchool, $student): void {
+        $tenant->runFor(new TenantKey('school', $secondSchool), function () use ($parent, $secondSchool, $student): void {
             app(ConsentService::class)->revoke($this->request(actorId: $parent, studentId: $student, schoolId: $secondSchool));
         });
-        $tenant->runPlatform(operation: function () use ($parent, $student): void {
+        $tenant->runFor(TenantKey::platform(), operation: function () use ($parent, $student): void {
             $service = app(ConsentService::class);
             $platformRequest = new ConsentRequest(actorId: $parent, studentId: $student, type: 'pd_processing', scope: ConsentScope::Platform, schoolId: null, policyVersion: 'v1');
             $service->grant($platformRequest);
@@ -78,7 +79,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
             $this->assertNotNull($current);
             $this->assertTrue($current->granted);
         });
-        $tenant->runForSchool(schoolId: $firstSchool, operation: function () use ($firstSchool, $student): void {
+        $tenant->runFor(new TenantKey('school', $firstSchool), function () use ($firstSchool, $student): void {
             $current = app(ConsentService::class)->current(studentId: $student, type: 'pd_processing', scope: ConsentScope::School, schoolId: $firstSchool);
             $this->assertNotNull($current);
             $this->assertTrue($current->granted);
@@ -89,11 +90,11 @@ final class AppendOnlyConsentServiceTest extends TestCase
 
     public function test_self_consent_uses_only_a_caller_supplied_age_threshold(): void
     {
-        $school = $this->schoolId();
+        $school = $this->key()->storedId();
         $student = User::factory()->create(['birth_date' => now()->subYears(16)->toDateString()])->id;
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(schoolId: $school, operation: function () use ($school, $student): void {
+        $tenant->runFor(new TenantKey('school', $school), function () use ($school, $student): void {
             $service = app(ConsentService::class);
             $request = $this->request(actorId: $student, studentId: $student, schoolId: $school);
 
@@ -132,7 +133,7 @@ final class AppendOnlyConsentServiceTest extends TestCase
     /** @return array{string, string, string} */
     private function schoolFamily(): array
     {
-        $school = $this->schoolId();
+        $school = $this->key()->storedId();
         $parent = User::factory()->create()->id;
         $student = User::factory()->create()->id;
         ParentLink::query()->create(attributes: ['parent_id' => $parent, 'student_id' => $student, 'relation' => 'parent', 'is_primary' => true]);

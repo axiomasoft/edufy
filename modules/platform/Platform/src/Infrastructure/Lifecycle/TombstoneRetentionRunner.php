@@ -7,6 +7,7 @@ namespace Platform\Infrastructure\Lifecycle;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Platform\Contracts\LifecycleSchoolDirectory;
@@ -37,16 +38,13 @@ final readonly class TombstoneRetentionRunner
         if ($this->tenant->isPlatform()) {
             foreach ($this->schoolIds(modelClass: $modelClass) as $schoolId) {
                 /** @var RetentionResult $schoolResult */
-                $schoolResult = $this->tenant->runForSchool(
-                    schoolId: $schoolId,
-                    operation: fn () => $this->purgeScope(
-                        modelClass: $modelClass,
-                        settingKey: $settingKey,
-                        clearColumns: $clearColumns,
-                        at: $at,
-                        extraFilter: $extraFilter,
-                    ),
-                );
+                $schoolResult = $this->tenant->runFor(new TenantKey('school', $schoolId), fn () => $this->purgeScope(
+                    modelClass: $modelClass,
+                    settingKey: $settingKey,
+                    clearColumns: $clearColumns,
+                    at: $at,
+                    extraFilter: $extraFilter,
+                ));
                 $result->candidates += $schoolResult->candidates;
                 $result->purged += $schoolResult->purged;
                 foreach ($schoolResult->skipped as $reason => $count) {

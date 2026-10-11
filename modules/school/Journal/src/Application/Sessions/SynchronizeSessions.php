@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Application\Sessions;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Journal\Contracts\PlannedSession;
 use Journal\Contracts\SessionWriteResult;
@@ -22,8 +23,8 @@ final readonly class SynchronizeSessions
      */
     public function synchronize(string $schoolId, string $date, array $candidates): SessionWriteResult
     {
-        $this->tenant->assertSchool($schoolId);
-        if ($this->tenant->schoolId() !== $schoolId || DB::transactionLevel() < 1) {
+        TenantKey::assertColumn($this->tenant, $schoolId);
+        if ($this->tenant->key()->storedId() !== $schoolId || DB::transactionLevel() < 1) {
             throw new LogicException('Сессии записываются в школьном контексте внутри транзакции материализации.');
         }
         DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['timetable:'.$schoolId.':'.$date]);

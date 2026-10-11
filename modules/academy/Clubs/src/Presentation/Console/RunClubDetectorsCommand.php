@@ -14,6 +14,7 @@ use Clubs\Domain\Detectors\StatusFlagMismatchDetector;
 use Clubs\Domain\Detectors\WrongVerificationPointerDetector;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class RunClubDetectorsCommand extends Command
@@ -43,7 +44,7 @@ final class RunClubDetectorsCommand extends Command
         $overlappingSchedules = AcademyAdmission::resolve($overlappingSchedules, OverlappingScheduleDetector::class);
         $orphanSchoolMembership = AcademyAdmission::resolve($orphanSchoolMembership, OrphanSchoolMembershipDetector::class);
         $tenant = AcademyAdmission::resolve($tenant, TenantContext::class);
-        $findings = $tenant->runPlatform(operation: fn (): array => [
+        $findings = $tenant->runFor(TenantKey::platform(), operation: fn (): array => [
             'double_active_memberships' => $doubleActiveMembership->ids(),
             'status_flag_mismatch_members' => $statusFlagMismatch->memberIds(),
             'status_flag_mismatch_staff' => $statusFlagMismatch->staffIds(),

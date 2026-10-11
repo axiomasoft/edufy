@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
@@ -24,7 +25,7 @@ final class ClubVettingDriversTest extends TestCase
     {
         $user = User::factory()->create()->id;
         $school = School::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $user): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $user): void {
             Sanction::query()->create([
                 'school_id' => $school->id,
                 'user_id' => $user,

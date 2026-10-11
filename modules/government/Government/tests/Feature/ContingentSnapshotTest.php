@@ -6,6 +6,7 @@ namespace Government\Tests\Feature;
 
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
@@ -26,29 +27,23 @@ use Tests\TestCase;
 function contingentSnapshotFixture(): array
 {
     $tenant = app(TenantContext::class);
-    $school = $tenant->runPlatform(fn (): School => School::factory()->create());
-    $ministry = $tenant->runPlatform(fn (): Ministry => Ministry::factory()->create());
+    $school = $tenant->runFor(TenantKey::platform(), fn (): School => School::factory()->create());
+    $ministry = $tenant->runFor(TenantKey::platform(), fn (): Ministry => Ministry::factory()->create());
 
-    $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn () => SchoolMinistryHistory::factory()->create([
-            'school_id' => $school->id,
-            'ministry_id' => $ministry->id,
-            'valid_from' => '2025-09-01',
-            'valid_to' => null,
-        ]),
-    );
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => SchoolMinistryHistory::factory()->create([
+        'school_id' => $school->id,
+        'ministry_id' => $ministry->id,
+        'valid_from' => '2025-09-01',
+        'valid_to' => null,
+    ]));
 
-    $year = $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): AcademicYear => AcademicYear::factory()->create([
-            'school_id' => $school->id,
-            'name' => '2025/2026',
-            'starts_on' => '2025-09-01',
-            'ends_on' => '2027-08-31',
-            'is_current' => true,
-        ]),
-    );
+    $year = $tenant->runFor(new TenantKey('school', $school->id), fn (): AcademicYear => AcademicYear::factory()->create([
+        'school_id' => $school->id,
+        'name' => '2025/2026',
+        'starts_on' => '2025-09-01',
+        'ends_on' => '2027-08-31',
+        'is_current' => true,
+    ]));
 
     return compact('school', 'ministry', 'year', 'tenant');
 }
@@ -78,12 +73,9 @@ final class ContingentSnapshotTest extends TestCase
 
         expect($second->id)->toBe($first->id)
             ->and($second->submitted_at?->toIso8601String())->toBe($first->submitted_at?->toIso8601String())
-            ->and($f['tenant']->runForSchool(
-                schoolId: $f['school']->id,
-                operation: fn (): int => GovSchoolContingentSnapshot::query()
-                    ->where(column: (new GovSchoolContingentSnapshot)->qualifyColumn('school_id'), operator: '=', value: $f['school']->id)
-                    ->count(),
-            ))->toBe(1);
+            ->and($f['tenant']->runFor(new TenantKey('school', $f['school']->id), fn (): int => GovSchoolContingentSnapshot::query()
+                ->where(column: (new GovSchoolContingentSnapshot)->qualifyColumn('school_id'), operator: '=', value: $f['school']->id)
+                ->count()))->toBe(1);
     }
 
     public function test_b_rejects_payload_with_an_extra_property(): void
@@ -107,39 +99,36 @@ final class ContingentSnapshotTest extends TestCase
         $f = contingentSnapshotFixture();
         $exporter = app(ContingentSnapshotExporter::class);
 
-        $f['tenant']->runForSchool(
-            schoolId: $f['school']->id,
-            operation: function () use ($f): void {
-                GovSchoolContingentSnapshot::query()->create([
-                    'school_id' => $f['school']->id,
-                    'ministry_id' => $f['ministry']->id,
-                    'academic_year_id' => $f['year']->id,
-                    'form_regulation_ref' => ContingentFormRevision::CURRENT_REGULATION,
-                    'form_okud' => ContingentFormRevision::OKUD,
-                    'reporting_year_label' => '2025/2026',
-                    'snapshot_date' => '2026-09-20',
-                    'students_total' => 10,
-                    'students_by_grade' => ['5' => 10],
-                    'payload' => [],
-                    'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
-                    'is_backfill' => false,
-                ]);
-                GovSchoolContingentSnapshot::query()->create([
-                    'school_id' => $f['school']->id,
-                    'ministry_id' => $f['ministry']->id,
-                    'academic_year_id' => $f['year']->id,
-                    'form_regulation_ref' => ContingentFormRevision::CURRENT_REGULATION,
-                    'form_okud' => ContingentFormRevision::OKUD,
-                    'reporting_year_label' => '2025/2026',
-                    'snapshot_date' => '2026-09-21',
-                    'students_total' => 10,
-                    'students_by_grade' => ['5' => 10],
-                    'payload' => [],
-                    'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
-                    'is_backfill' => true,
-                ]);
-            },
-        );
+        $f['tenant']->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
+            GovSchoolContingentSnapshot::query()->create([
+                'school_id' => $f['school']->id,
+                'ministry_id' => $f['ministry']->id,
+                'academic_year_id' => $f['year']->id,
+                'form_regulation_ref' => ContingentFormRevision::CURRENT_REGULATION,
+                'form_okud' => ContingentFormRevision::OKUD,
+                'reporting_year_label' => '2025/2026',
+                'snapshot_date' => '2026-09-20',
+                'students_total' => 10,
+                'students_by_grade' => ['5' => 10],
+                'payload' => [],
+                'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
+                'is_backfill' => false,
+            ]);
+            GovSchoolContingentSnapshot::query()->create([
+                'school_id' => $f['school']->id,
+                'ministry_id' => $f['ministry']->id,
+                'academic_year_id' => $f['year']->id,
+                'form_regulation_ref' => ContingentFormRevision::CURRENT_REGULATION,
+                'form_okud' => ContingentFormRevision::OKUD,
+                'reporting_year_label' => '2025/2026',
+                'snapshot_date' => '2026-09-21',
+                'students_total' => 10,
+                'students_by_grade' => ['5' => 10],
+                'payload' => [],
+                'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
+                'is_backfill' => true,
+            ]);
+        });
 
         $official = User::factory()->create();
         MinistryStaff::factory()->create(['user_id' => $official->id, 'ministry_id' => $f['ministry']->id]);
@@ -153,38 +142,32 @@ final class ContingentSnapshotTest extends TestCase
     {
         $f = contingentSnapshotFixture();
 
-        $current = $f['tenant']->runForSchool(
-            schoolId: $f['school']->id,
-            operation: fn (): GovSchoolContingentSnapshot => GovSchoolContingentSnapshot::query()->create([
-                'school_id' => $f['school']->id,
-                'ministry_id' => $f['ministry']->id,
-                'academic_year_id' => $f['year']->id,
-                'form_regulation_ref' => ContingentFormRevision::CURRENT_REGULATION,
-                'form_okud' => ContingentFormRevision::OKUD,
-                'reporting_year_label' => '2025/2026',
-                'snapshot_date' => '2026-09-20',
-                'students_total' => 1,
-                'students_by_grade' => ['1' => 1],
-                'payload' => [],
-                'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
-            ]),
-        );
-        $legacy = $f['tenant']->runForSchool(
-            schoolId: $f['school']->id,
-            operation: fn (): GovSchoolContingentSnapshot => GovSchoolContingentSnapshot::query()->create([
-                'school_id' => $f['school']->id,
-                'ministry_id' => $f['ministry']->id,
-                'academic_year_id' => $f['year']->id,
-                'form_regulation_ref' => ContingentFormRevision::LEGACY_REGULATION,
-                'form_okud' => ContingentFormRevision::OKUD,
-                'reporting_year_label' => '2024/2025',
-                'snapshot_date' => '2025-09-20',
-                'students_total' => 1,
-                'students_by_grade' => ['1' => 1],
-                'payload' => [],
-                'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
-            ]),
-        );
+        $current = $f['tenant']->runFor(new TenantKey('school', $f['school']->id), fn (): GovSchoolContingentSnapshot => GovSchoolContingentSnapshot::query()->create([
+            'school_id' => $f['school']->id,
+            'ministry_id' => $f['ministry']->id,
+            'academic_year_id' => $f['year']->id,
+            'form_regulation_ref' => ContingentFormRevision::CURRENT_REGULATION,
+            'form_okud' => ContingentFormRevision::OKUD,
+            'reporting_year_label' => '2025/2026',
+            'snapshot_date' => '2026-09-20',
+            'students_total' => 1,
+            'students_by_grade' => ['1' => 1],
+            'payload' => [],
+            'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
+        ]));
+        $legacy = $f['tenant']->runFor(new TenantKey('school', $f['school']->id), fn (): GovSchoolContingentSnapshot => GovSchoolContingentSnapshot::query()->create([
+            'school_id' => $f['school']->id,
+            'ministry_id' => $f['ministry']->id,
+            'academic_year_id' => $f['year']->id,
+            'form_regulation_ref' => ContingentFormRevision::LEGACY_REGULATION,
+            'form_okud' => ContingentFormRevision::OKUD,
+            'reporting_year_label' => '2024/2025',
+            'snapshot_date' => '2025-09-20',
+            'students_total' => 1,
+            'students_by_grade' => ['1' => 1],
+            'payload' => [],
+            'payload_schema_version' => ContingentFormRevision::PAYLOAD_SCHEMA_VERSION,
+        ]));
 
         expect($current->form_regulation_ref)->not->toBe($legacy->form_regulation_ref)
             ->and($current->form_okud)->toBe('0609562');

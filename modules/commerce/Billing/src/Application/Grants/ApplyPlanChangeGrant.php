@@ -15,6 +15,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -34,7 +35,7 @@ final readonly class ApplyPlanChangeGrant
     public function execute(string $accountId, string $delta, string $label, ?string $periodKey = null): void
     {
         OwnerAdmission::require('commerce.application.grants.applyplanchangegrant.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($accountId, $delta, $label, $periodKey): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId, $delta, $label, $periodKey): void {
             $mode = ModelSnapshot::stringValue(
                 OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
                 'billing.plan_change_grant_mode must be a string.',
@@ -80,7 +81,7 @@ final readonly class ApplyPlanChangeGrant
                 return;
             }
 
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $operation);
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
         });
     }
 }

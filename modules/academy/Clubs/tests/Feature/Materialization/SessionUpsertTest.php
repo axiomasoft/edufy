@@ -7,6 +7,7 @@ use Clubs\Application\Materialization\SessionUpsert;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
 
@@ -16,7 +17,7 @@ it('never overwrites held or cancelled club sessions during materialization', fu
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
         $held = ClubSession::query()->create([
             'club_id' => $club->id, 'school_id' => $school->id, 'date' => '2026-09-08',
@@ -46,7 +47,7 @@ it('does not reconcile sessions without a schedule row through SessionUpsert alo
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
         $adhoc = ClubSession::query()->create([
             'club_id' => $club->id, 'school_id' => $school->id, 'schedule_id' => null,

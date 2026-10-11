@@ -9,7 +9,7 @@ use Contingent\Database\Factories\ClassTransferFactory;
 use Contingent\Domain\Enums\ClassTransferStatus;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\StateMachine\HasStateMachine;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,7 +34,7 @@ use Illuminate\Database\Eloquent\Model;
 final class ClassTransfer extends Model
 {
     /** @use HasFactory<ClassTransferFactory> */
-    use BelongsToSchool, HasFactory, HasStateMachine, HasUuids;
+    use BelongsToTenant, HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

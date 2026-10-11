@@ -9,6 +9,7 @@ use AiCore\Domain\Models\AiPrimaryCollection;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 /** Сначала запись первичного сбора в базе РФ, затем гейт, и только потом внешний вызов. */
 final readonly class DispatchInteractiveTransfer
@@ -27,7 +28,7 @@ final readonly class DispatchInteractiveTransfer
         string $body,
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
 
         OwnerAdmission::require('ai.application.compliance.dispatchinteractivetransfer.execute');
         AiPrimaryCollection::query()->create([

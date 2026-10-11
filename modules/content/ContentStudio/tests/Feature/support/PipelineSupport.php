@@ -15,6 +15,7 @@ use ContentStudio\Infrastructure\Providers\FakeTtsAdapter;
 use ContentStudio\Infrastructure\Providers\FakeVideoGenAdapter;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -45,7 +46,7 @@ function contentPipelineScope(School $school): array
 
 function contentPipelineModule(School $school): CntModule
 {
-    return app(TenantContext::class)->runPlatform(function () use ($school): CntModule {
+    return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school): CntModule {
         $entry = KbEntry::factory()->create([
             'scope_type' => 'org_schools',
             'scope_id' => $school->id,
@@ -59,7 +60,7 @@ function contentPipelineModule(School $school): CntModule
 
 function contentPipelineConfigureProviders(School $school): void
 {
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $settings = app(SettingsPort::class);
         $settings->put(key: 'content.default_video_provider', level: 'school', scopeId: $school->id, value: FakeVideoGenAdapter::ADAPTER_NAME);
         $settings->put(key: 'content.default_tts_provider', level: 'school', scopeId: $school->id, value: FakeTtsAdapter::ADAPTER_NAME_RU);

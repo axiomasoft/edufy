@@ -7,6 +7,7 @@ namespace Moderation\Tests\Feature;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
@@ -30,14 +31,14 @@ final class PendingSnapshotAccessTest extends TestCase
         $this->privacyFixtures();
         $tenant = app(TenantContext::class);
         [$case, $snapshot] = $this->snapshot();
-        $read = fn () => $tenant->runPlatform(fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $case->id, $this->platformReviewer, $this->schoolA));
+        $read = fn () => $tenant->runFor(TenantKey::platform(), fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $case->id, $this->platformReviewer, $this->schoolA));
         $this->travelTo(now()->microsecond(123456));
         self::assertSame('private original', $read());
         $this->travelTo($case->created_at->addHours(72)->subSecond());
         self::assertSame('private original', $read());
         $this->travelTo($case->created_at->addHours(72));
         self::assertSame('private original', $read());
-        $tenant->runForSchool($this->schoolA, function () use ($snapshot): void {
+        $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($snapshot): void {
             $events = AuditLog::query()->where('action', ReadPendingSnapshot::ACTION)->get();
             self::assertCount(3, $events);
             self::assertSame('read', $events->firstOrFail()->access_kind);
@@ -49,7 +50,7 @@ final class PendingSnapshotAccessTest extends TestCase
         $this->travel(1)->seconds();
         $this->denied($read); // fresh snapshot cannot reset case age
         $this->closeCase($case->id, 'sanctions.resolve_no_sanction');
-        self::assertSame([], $tenant->runPlatform(fn () => app(PendingSnapshotReadDetector::class)->violations($this->platformReviewer, $this->schoolA)));
+        self::assertSame([], $tenant->runFor(TenantKey::platform(), fn () => app(PendingSnapshotReadDetector::class)->violations($this->platformReviewer, $this->schoolA)));
         $this->denied($read);
         $mapped = app(VerdictMapper::class)->mapSync(['verdict' => 'allow', 'content_out' => 'redacted'], 'private original');
         self::assertArrayNotHasKey('original_body', $mapped);
@@ -61,10 +62,10 @@ final class PendingSnapshotAccessTest extends TestCase
         $this->privacyFixtures();
         [$case, $snapshot] = $this->snapshot();
         $tenant = app(TenantContext::class);
-        $this->denied(fn () => $tenant->runForSchool($this->schoolA, fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $case->id, $this->reviewer, $this->schoolA)));
-        $other = $tenant->runForSchool($this->schoolA, fn () => Report::factory()->create(['school_id' => $this->schoolA]));
-        $this->denied(fn () => $tenant->runPlatform(fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $other->id, $this->platformReviewer, $this->schoolA)));
-        [$platformCase, $platformSnapshot] = $tenant->runPlatform(function (): array {
+        $this->denied(fn () => $tenant->runFor(new TenantKey('school', $this->schoolA), fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $case->id, $this->reviewer, $this->schoolA)));
+        $other = $tenant->runFor(new TenantKey('school', $this->schoolA), fn () => Report::factory()->create(['school_id' => $this->schoolA]));
+        $this->denied(fn () => $tenant->runFor(TenantKey::platform(), fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $other->id, $this->platformReviewer, $this->schoolA)));
+        [$platformCase, $platformSnapshot] = $tenant->runFor(TenantKey::platform(), function (): array {
             $report = Report::factory()->create(['school_id' => null, 'reportable_id' => null, 'reportable_ref' => 'platform-content']);
             $held = HeldContent::query()->create(['school_id' => null, 'surface' => 'platform', 'content_ref' => 'platform-content',
                 'body' => 'redacted', 'original_body' => 'platform original', 'request_id' => 'platform-p57',
@@ -72,9 +73,9 @@ final class PendingSnapshotAccessTest extends TestCase
 
             return [$report, $held];
         });
-        $this->denied(fn () => $tenant->runPlatform(fn () => app(ReadPendingSnapshot::class)->execute(
+        $this->denied(fn () => $tenant->runFor(TenantKey::platform(), fn () => app(ReadPendingSnapshot::class)->execute(
             $platformSnapshot->id, $platformCase->id, $this->platformReviewer, $this->schoolA)));
-        $read = fn () => $tenant->runPlatform(fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $case->id, $this->platformReviewer, $this->schoolA));
+        $read = fn () => $tenant->runFor(TenantKey::platform(), fn () => app(ReadPendingSnapshot::class)->execute($snapshot->id, $case->id, $this->platformReviewer, $this->schoolA));
         DB::beginTransaction();
         try {
             $read();
@@ -90,7 +91,7 @@ final class PendingSnapshotAccessTest extends TestCase
             $read();
             self::fail('Failed audit returned raw content');
         } catch (QueryException) {
-            $tenant->runForSchool($this->schoolA, fn () => self::assertSame(0, AuditLog::query()->where('action', ReadPendingSnapshot::ACTION)->count()));
+            $tenant->runFor(new TenantKey('school', $this->schoolA), fn () => self::assertSame(0, AuditLog::query()->where('action', ReadPendingSnapshot::ACTION)->count()));
         } finally {
             DB::statement('ALTER TABLE audit_log DROP CONSTRAINT p57_audit_failure');
         }
@@ -103,7 +104,7 @@ final class PendingSnapshotAccessTest extends TestCase
         $this->privacyFixtures();
         [$case, $snapshot] = $this->snapshot();
         $tenant = app(TenantContext::class);
-        $ids = $tenant->runForSchool($this->schoolA, function () use ($case, $snapshot): array {
+        $ids = $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($case, $snapshot): array {
             $ids = [];
             foreach (['school-role', 'expired', 'closed', 'wrong-case'] as $violation) {
                 $payload = ['case_id' => $case->id, 'snapshot_id' => $snapshot->id, 'case_opened_at' => $case->created_at->toAtomString(),
@@ -117,14 +118,14 @@ final class PendingSnapshotAccessTest extends TestCase
 
             return $ids;
         });
-        $actual = $tenant->runPlatform(fn () => app(PendingSnapshotReadDetector::class)->violations($this->platformReviewer, $this->schoolA));
+        $actual = $tenant->runFor(TenantKey::platform(), fn () => app(PendingSnapshotReadDetector::class)->violations($this->platformReviewer, $this->schoolA));
         self::assertEqualsCanonicalizing($ids, array_map(fn ($key) => $key->id, $actual));
     }
 
     /** @return array{Report, HeldContent} */
     private function snapshot(): array
     {
-        return app(TenantContext::class)->runForSchool($this->schoolA, function (): array {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function (): array {
             $case = Report::factory()->create(['school_id' => $this->schoolA, 'reportable_id' => null, 'reportable_ref' => 'pending-post', 'created_at' => now()->subHour()]);
             $snapshot = HeldContent::query()->create(['school_id' => $this->schoolA, 'surface' => 'school_community',
                 'content_ref' => 'pending-post', 'body' => 'redacted', 'original_body' => 'private original',
@@ -136,7 +137,7 @@ final class PendingSnapshotAccessTest extends TestCase
 
     private function closeCase(string $caseId, string $edge): void
     {
-        app(TenantContext::class)->runForSchool($this->schoolA, function () use ($caseId, $edge): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function () use ($caseId, $edge): void {
             $process = app(ComplaintProcess::class);
             $process->fire('sanctions.take_in_review', $caseId, [], $this->reviewer);
             $process->fire($edge, $caseId, [], $this->reviewer);

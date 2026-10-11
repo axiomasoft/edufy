@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Marketplace\Application\Ports\Identity\ConsentRequest;
 use Marketplace\Application\Ports\Identity\ConsentScope;
@@ -44,7 +45,7 @@ function marketLiveListingFixture(): array
 
 function marketGrantLiveConsent(string $parentId, string $studentId, string $listingId): void
 {
-    app(TenantContext::class)->runPlatform(function () use ($parentId, $studentId, $listingId): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($parentId, $studentId, $listingId): void {
         app(ConsentService::class)->grant(new ConsentRequest(
             actorId: $parentId,
             studentId: $studentId,
@@ -61,7 +62,7 @@ function marketGrantLiveConsent(string $parentId, string $studentId, string $lis
 
 function marketScheduleLiveSessionWithoutRecording(MktListing $listing): MktLiveSession
 {
-    return app(TenantContext::class)->runPlatform(function () use ($listing): MktLiveSession {
+    return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing): MktLiveSession {
         $sessionId = app(ScheduleLiveSession::class)->handle(
             listingId: $listing->id,
             authorProfileId: $listing->author_profile_id,
@@ -78,7 +79,7 @@ function marketScheduleLiveSession(MktListing $listing, ?CarbonImmutable $starts
 {
     $startsAt ??= CarbonImmutable::now('UTC')->addHour();
 
-    return app(TenantContext::class)->runPlatform(function () use ($listing, $startsAt): MktLiveSession {
+    return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing, $startsAt): MktLiveSession {
         $sessionId = app(ScheduleLiveSession::class)->handle(
             listingId: $listing->id,
             authorProfileId: $listing->author_profile_id,

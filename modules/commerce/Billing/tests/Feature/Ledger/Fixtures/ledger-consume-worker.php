@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Billing\Contracts\CreditLedger;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,7 +32,7 @@ $await = function () use ($config): void {
     }
 };
 
-$result = app(TenantContext::class)->runPlatform(function () use ($config, $await, $slot): array {
+$result = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($config, $await, $slot): array {
     file_put_contents($config['barrier'].'/ready-'.$slot, '1');
     $await();
     $referenceId = (string) Str::uuid7();

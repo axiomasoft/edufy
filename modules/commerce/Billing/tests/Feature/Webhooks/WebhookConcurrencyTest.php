@@ -15,6 +15,7 @@ use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -125,7 +126,7 @@ final class WebhookConcurrencyTest extends TestCase
         $okCount = collect($results)->where('result', 'ok')->count();
         self::assertSame(2, $okCount, json_encode($results, JSON_THROW_ON_ERROR));
 
-        app(TenantContext::class)->runPlatform(function () use ($paymentId, $invoiceId, $webhookId): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($paymentId, $invoiceId, $webhookId): void {
             self::assertSame(1, CreditEntry::query()->where('entry_type', CreditEntryType::Purchase->value)->count());
             self::assertSame('succeeded', Payment::query()->findOrFail($paymentId)->status->value);
             self::assertSame('paid', Invoice::query()->findOrFail($invoiceId)->status->value);

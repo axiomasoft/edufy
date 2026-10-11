@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -54,7 +55,7 @@ it('adds the journal cross-table foreign keys and seeds platform scales idempote
     app(GradeScalePresetSeeder::class)->run();
     app(GradeScalePresetSeeder::class)->run();
 
-    $count = app(TenantContext::class)->runPlatform(
+    $count = app(TenantContext::class)->runFor(TenantKey::platform(),
         operation: fn (): int => GradeScale::query()->count(),
     );
 
@@ -66,7 +67,7 @@ it('enforces one correction leaf in PostgreSQL', function (): void {
     $student = User::factory()->create();
     $teacher = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student, $teacher): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $teacher): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         $subject = ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => null, 'group_id' => $group->id, 'discipline_id' => Discipline::factory()]);
@@ -84,7 +85,7 @@ it('enforces one terminal mark in a term slot in PostgreSQL', function (): void 
     $student = User::factory()->create();
     $teacher = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student, $teacher): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $teacher): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         $subject = ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => null, 'group_id' => $group->id, 'discipline_id' => Discipline::factory()]);
@@ -101,12 +102,12 @@ it('isolates assignments and submissions by their denormalized school identifier
     $schoolA = School::factory()->create();
     $schoolB = School::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolB): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolB): void {
         $assignment = Assignment::factory()->create(['school_id' => $schoolB->id]);
         Submission::factory()->create(['school_id' => $schoolB->id, 'assignment_id' => $assignment->id]);
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $schoolA->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $schoolA->id), function (): void {
         expect(Assignment::query()->count())->toBe(0)
             ->and(Submission::query()->count())->toBe(0);
     });
@@ -114,7 +115,7 @@ it('isolates assignments and submissions by their denormalized school identifier
 
 it('INV115 rejects both or neither audience on every teaching carrier in PostgreSQL', function (string $carrier, bool $both): void {
     $school = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $carrier, $both): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $carrier, $both): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
@@ -137,7 +138,7 @@ it('INV115 rejects both or neither audience on every teaching carrier in Postgre
 
 it('INV115 rejects a denormalized audience that differs from its teaching carrier', function (string $carrier): void {
     $school = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $carrier): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $carrier): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         $otherClass = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);

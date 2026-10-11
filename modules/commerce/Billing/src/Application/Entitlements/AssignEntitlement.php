@@ -10,6 +10,7 @@ use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class AssignEntitlement
 {
@@ -29,7 +30,7 @@ final readonly class AssignEntitlement
     ): Entitlement {
         OwnerAdmission::require('commerce.application.entitlements.assignentitlement.execute');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use (
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use (
             $accountId,
             $featureCode,
             $enabled,

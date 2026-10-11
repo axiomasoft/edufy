@@ -26,8 +26,9 @@ use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -52,7 +53,7 @@ function contingentFoundationFixture(): array
     $student = User::factory()->create()->id;
     $actor = User::factory()->create()->id;
 
-    return app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $student, $actor): array {
+    return app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $student, $actor): array {
         $order = EnrollmentOrder::factory()->create(['school_id' => $school])->id;
         $year = AcademicYear::factory()->create(['school_id' => $school]);
         $class = SchoolClass::factory()->create(['school_id' => $school, 'academic_year_id' => $year->id]);
@@ -76,7 +77,7 @@ function contingentFoundationEdge(string $edge, Closure $action, ?Closure $guard
 
 it('ContingentFoundation freezes three SQL status domains and rejects invalid statuses and transfer expulsion basis', function (): void {
     $f = contingentFoundationFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
         $rows = [
             [StudentExpulsion::class, ExpulsionStatus::class, ['student_id' => $f['student'], 'enrollment_id' => $f['episode']->id, 'initiated_by' => $f['actor'], 'basis_hint' => 'parent_decision', 'requested_at' => now()]],
             [ClassTransfer::class, ClassTransferStatus::class, ['student_id' => $f['student'], 'from_class_id' => $f['class']->id, 'to_class_id' => $f['otherClass']->id, 'initiated_by' => $f['actor'], 'requested_at' => now()]],
@@ -106,7 +107,7 @@ it('ContingentFoundation freezes three SQL status domains and rejects invalid st
 
 it('ContingentFoundation retains unique and exclusion constraints and verification active uniqueness', function (): void {
     $f = contingentFoundationFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
         $leave = EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-02']);
         expect(fn () => DB::transaction(fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-06'])))->toThrow(QueryException::class);
         EnrollmentFixture::run(fn () => EnrollmentLeave::query()->whereKey($leave->id)->update(['ended_at' => '2026-09-05']));
@@ -126,15 +127,15 @@ it('ContingentFoundation isolates all coordinator roots and exposes a transfer o
     $c = School::factory()->create()->id;
     $rows = [];
     foreach ([$a, $b] as $f) {
-        $rows[$f['school']] = app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: fn () => [
+        $rows[$f['school']] = app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), fn () => [
             StudentExpulsion::factory()->create(['school_id' => $f['school'], 'student_id' => $f['student'], 'enrollment_id' => $f['episode']->id, 'initiated_by' => $f['actor']]),
             ClassTransfer::factory()->create(['school_id' => $f['school'], 'student_id' => $f['student'], 'from_class_id' => $f['class']->id, 'to_class_id' => $f['otherClass']->id, 'initiated_by' => $f['actor']]),
             StaffVerification::factory()->create(['school_id' => $f['school'], 'school_staff_id' => $f['staff']->id]),
         ]);
     }
-    $transfer = app(TenantContext::class)->runForSchool(schoolId: $a['school'], operation: fn () => StudentTransfer::factory()->create(['from_school_id' => $a['school'], 'to_school_id' => $b['school'], 'student_id' => $a['student'], 'initiated_by' => $a['actor']]));
+    $transfer = app(TenantContext::class)->runFor(new TenantKey('school', $a['school']), fn () => StudentTransfer::factory()->create(['from_school_id' => $a['school'], 'to_school_id' => $b['school'], 'student_id' => $a['student'], 'initiated_by' => $a['actor']]));
     foreach ([$a['school'], $b['school'], $c] as $school) {
-        app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $a, $b, $c, $rows, $transfer): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $a, $b, $c, $rows, $transfer): void {
             expect(StudentTransfer::query()->whereKey($transfer->id)->exists())->toBe($school !== $c);
             expect(fn () => StudentTransfer::query()->withoutGlobalScopes()->get())->toThrow(LogicException::class);
             expect(fn () => StudentTransfer::query()->whereRaw('1 = 1 OR 1 = 1')->get())->toThrow(LogicException::class);
@@ -153,7 +154,7 @@ it('ContingentFoundation isolates all coordinator roots and exposes a transfer o
         });
     }
     expect(fn () => StudentTransfer::query()->get())->toThrow(LogicException::class);
-    app(TenantContext::class)->runPlatform(operation: function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), operation: function (): void {
         expect(fn () => StudentTransfer::query()->get())->toThrow(LogicException::class);
     });
 });
@@ -162,7 +163,7 @@ it('ContingentFoundation adds exactly nine operations and executes each through 
     $f = contingentFoundationFixture();
     $writer = app(EnrollmentService::class);
     expect(array_map(fn (ReflectionMethod $m) => $m->name, (new ReflectionClass(EnrollmentService::class))->getMethods()))->toHaveCount(10);
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f, $writer): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f, $writer): void {
         $classId = contingentFoundationEdge('class_transfer.execute', function () use ($writer, $f): string {
             $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-02', leftReason: 'class_transfer', exitOrderId: $f['order']);
 
@@ -223,7 +224,7 @@ it('ContingentFoundation refuses direct writer calls, writes from Guard or Polic
         fn () => $writer->closeLeaveEpisode(leaveId: $f['episode']->id, endedAt: '2026-09-05'),
         fn () => $writer->changeEducationForm(enrollmentId: $f['episode']->id, educationForm: 'distance'),
     ];
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f, $calls): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f, $calls): void {
         foreach ($calls as $call) {
             expect($call)->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         }
@@ -248,7 +249,7 @@ it('ContingentFoundation refuses direct writer calls, writes from Guard or Polic
 
 it('ContingentFoundation changes coordinator status only through a registered transition and rolls back nested machines', function (): void {
     $f = contingentFoundationFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
         $expulsion = StudentExpulsion::factory()->create(['school_id' => $f['school'], 'student_id' => $f['student'], 'enrollment_id' => $f['episode']->id, 'initiated_by' => $f['actor']]);
         $verification = StaffVerification::factory()->create(['school_id' => $f['school'], 'school_staff_id' => $f['staff']->id]);
         expect(fn () => StudentExpulsion::query()->whereKey($expulsion->id)->update(['status' => 'approved']))->toThrow(LogicException::class);
@@ -277,7 +278,7 @@ it('ContingentFoundation declares eight processes and ten validated event envelo
     /** @var array<string,array{category:string,audience:string,entity_field?:string,visibility?:string}> $routes */
     $routes = require base_path('modules/notifications/Notifications/resources/event-routing.php');
     $school = School::factory()->create()->id;
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($events, $routes): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($events, $routes): void {
         $categories = [];
         foreach ($events as $event) {
             expect($routes)->toHaveKey($event['name']);
@@ -305,7 +306,7 @@ it('ContingentFoundation declares eight processes and ten validated event envelo
  */
 final class ContingentFoundationStateCarrier extends Model
 {
-    use BelongsToSchool, HasStateMachine;
+    use BelongsToTenant, HasStateMachine;
 
     protected $table = 'contingent_foundation_state_carriers';
 
@@ -325,7 +326,7 @@ it('ContingentFoundation supports alternative and derived carriers and forbids c
         $table->timestamps();
     });
     $school = School::factory()->create()->id;
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school): void {
         $row = ContingentFoundationStateCarrier::query()->create(['id' => (string) Str::uuid(), 'school_id' => $school, 'education_form' => 'full_time']);
         $machines = app(StateMachinePort::class);
         $machines->register(subjectType: 'foundation_form', modelClass: ContingentFoundationStateCarrier::class, edges: [new NamedTransition(name: 'form.change', from: ['full_time'], to: 'distance', guard: fn () => true, policy: fn () => true, action: fn () => null)], carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => TypedArray::string($snapshot, 'education_form'), changes: fn (string $target): array => ['education_form' => $target]));
@@ -345,7 +346,7 @@ it('ContingentFoundation supports alternative and derived carriers and forbids c
 
 it('ContingentFoundation rolls back enrollment effects and prevents an inner Guard inheriting outer Action rights', function (): void {
     $f = contingentFoundationFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
         $writer = app(EnrollmentService::class);
         expect(fn () => contingentFoundationEdge('leave.grant', function () use ($writer, $f): string {
             $writer->markSchoolStatus(enrollmentId: $f['episode']->id, status: 'academic_leave');
@@ -369,8 +370,8 @@ it('ContingentFoundation routes staff verification to the declared user without 
     $parent = User::factory()->create();
     ParentLink::factory()->create(['student_id' => $staff->id, 'parent_id' => $parent->id]);
     $school = School::factory()->create()->id;
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($staff): void {
-        $event = new EventEnvelopeData(eventId: (string) Str::uuid(), name: 'contingent.staff_verification.resolved', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: app(TenantContext::class)->schoolId(), actor: ['type' => 'system', 'id' => null], payload: ['user_id' => $staff->id]);
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($staff): void {
+        $event = new EventEnvelopeData(eventId: (string) Str::uuid(), name: 'contingent.staff_verification.resolved', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: app(TenantContext::class)->key()->storedId(), actor: ['type' => 'system', 'id' => null], payload: ['user_id' => $staff->id]);
         /** @var array<string,array{category:string,audience:string,entity_field?:string,visibility?:string}> $routes */
         $routes = require base_path('modules/notifications/Notifications/resources/event-routing.php');
         $recipients = app(ResolveRecipients::class)->resolve(event: $event, route: $routes[$event->name]);
@@ -380,7 +381,7 @@ it('ContingentFoundation routes staff verification to the declared user without 
 
 it('ContingentFoundation reads actual enrollment form and leave state while their Actions use the single owner port', function (): void {
     $f = contingentFoundationFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
         $writer = app(EnrollmentService::class);
         $machines = app(StateMachinePort::class);
         $machines->register(subjectType: 'foundation_owned_form', modelClass: SchoolEnrollment::class, edges: [new NamedTransition(name: 'form.change', from: ['full_time'], to: 'distance', guard: fn () => true, policy: fn () => true, action: fn () => $writer->changeEducationForm(enrollmentId: $f['episode']->id, educationForm: 'distance'))], carrier: new NamedStateCarrier(fields: ['education_form'], read: fn (array $snapshot): string => TypedArray::string($snapshot, 'education_form')));
@@ -395,7 +396,7 @@ it('ContingentFoundation reads actual enrollment form and leave state while thei
 
 it('ContingentFoundation backfills legacy leave rows reversibly and preserves original temporal constraints', function (): void {
     $f = contingentFoundationFixture();
-    $leaveId = app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-02'])->id);
+    $leaveId = app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-02'])->id);
     /** @var Migration $migration */
     $migration = require base_path('modules/school/Contingent/database/migrations/2026_09_14_060103_add_school_id_and_open_episode_unique_to_idt_enrollment_leaves.php');
     if (! method_exists($migration, 'up') || ! method_exists($migration, 'down')) {
@@ -404,7 +405,7 @@ it('ContingentFoundation backfills legacy leave rows reversibly and preserves or
     $migration->down();
     expect(Schema::hasColumn('idt_enrollment_leaves', 'school_id'))->toBeFalse();
     $migration->up();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f, $leaveId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f, $leaveId): void {
         expect(EnrollmentLeave::query()->whereKey($leaveId)->firstOrFail()->school_id)->toBe($f['school']);
         expect(fn () => DB::transaction(fn () => EnrollmentLeave::factory()->create(['enrollment_id' => $f['episode']->id, 'created_by' => $f['actor'], 'starts_at' => '2026-09-04'])))->toThrow(QueryException::class);
     });
@@ -416,7 +417,7 @@ it('ContingentFoundation covers revised promotion declarations and canonical can
         expect($topology)->toHaveKey('promotion.'.$edge);
     }
     $f = contingentFoundationFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f): void {
         $writer = app(EnrollmentService::class);
         $classId = contingentFoundationEdge('promotion.promote_conditionally', function () use ($f, $writer): string {
             $writer->closeClassEnrollment(classEnrollmentId: $f['classEpisode']->id, leftAt: '2026-09-03', leftReason: 'year_end', exitOrderId: $f['order']);
@@ -445,7 +446,7 @@ it('ContingentFoundation covers revised promotion declarations and canonical can
 it('ContingentFoundation executes a transfer status carrier with its exact dual-school scope', function (): void {
     $f = contingentFoundationFixture();
     $otherSchool = School::factory()->create()->id;
-    app(TenantContext::class)->runForSchool(schoolId: $f['school'], operation: function () use ($f, $otherSchool): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']), function () use ($f, $otherSchool): void {
         $transfer = StudentTransfer::factory()->create(['from_school_id' => $f['school'], 'to_school_id' => $otherSchool, 'student_id' => $f['student'], 'initiated_by' => $f['actor']]);
         $machines = app(StateMachinePort::class);
         $machines->register(subjectType: 'foundation_transfer', modelClass: StudentTransfer::class, edges: [new NamedTransition(name: 'transfer.submit', from: ['draft'], to: 'pending_donor', guard: fn () => true, policy: fn () => true, action: fn () => null)]);

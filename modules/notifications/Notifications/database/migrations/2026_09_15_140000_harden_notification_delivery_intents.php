@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -87,9 +88,9 @@ return new class extends Migration
     private function forEachOwnContext(callable $operation): void
     {
         $tenant = app(TenantContext::class);
-        $tenant->runPlatform(operation: $operation);
+        $tenant->runFor(TenantKey::platform(), operation: $operation);
         foreach (DB::table('notification_delivery_intents')->whereNotNull('school_id')->distinct()->orderBy('school_id')->pluck('school_id') as $schoolId) {
-            $tenant->runForSchool(schoolId: (string) $schoolId, operation: $operation);
+            $tenant->runFor(new TenantKey('school', (string) $schoolId), $operation);
         }
     }
 };

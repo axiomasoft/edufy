@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Domain\Ministry\Jobs;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Models\MinistryStaff;
 use Government\Infrastructure\Composition\GovernmentAdmission;
@@ -43,7 +44,7 @@ final class ExpireMinistryMembershipsJob implements ShouldQueue
     public function handle(): void
     {
         GovernmentAdmission::require('government.membership.expire');
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             MinistryStaff::query()->where('is_active', true)->where('expires_at', '<', today()->toDateString())
                 ->orderBy('id')->chunkById(100, function ($memberships): void {
                     foreach ($memberships as $membership) {

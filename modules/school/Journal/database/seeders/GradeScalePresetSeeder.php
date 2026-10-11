@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Database\Seeders;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Seeder;
 use Journal\Domain\Models\GradeScale;
 
@@ -12,7 +13,7 @@ final class GradeScalePresetSeeder extends Seeder
 {
     public function run(): void
     {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             foreach ([
                 'numeric_5' => ['Five-point', ['values' => ['1', '2', '3', '4', '5']]],
                 'numeric_10' => ['Ten-point', ['values' => range(1, 10)]],

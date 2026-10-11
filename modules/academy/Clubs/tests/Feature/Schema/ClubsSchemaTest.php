@@ -8,6 +8,7 @@ use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,14 +45,11 @@ it('shows school clubs together with platform clubs, but never another school\'s
     $schoolB = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $platformClub = $tenant->runPlatform(fn (): Club => Club::factory()->create());
-    $clubA = $tenant->runForSchool(schoolId: $schoolA->id, operation: fn (): Club => Club::factory()->create(['school_id' => $schoolA->id]));
-    $clubB = $tenant->runForSchool(schoolId: $schoolB->id, operation: fn (): Club => Club::factory()->create(['school_id' => $schoolB->id]));
+    $platformClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
+    $clubA = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): Club => Club::factory()->create(['school_id' => $schoolA->id]));
+    $clubB = $tenant->runFor(new TenantKey('school', $schoolB->id), fn (): Club => Club::factory()->create(['school_id' => $schoolB->id]));
 
-    $visibleIds = $tenant->runForSchool(
-        schoolId: $schoolA->id,
-        operation: fn (): array => Club::query()->pluck('id')->all(),
-    );
+    $visibleIds = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): array => Club::query()->pluck('id')->all());
 
     expect($visibleIds)->toContain($platformClub->id, $clubA->id)->not->toContain($clubB->id);
 });
@@ -64,12 +62,12 @@ it('marks all six club roots for the explicit platform visibility exception', fu
 
 it('persists club requests through the single service path and keeps later transitions closed', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create());
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
     $student = User::factory()->create();
     $creator = User::factory()->create();
     ParentLink::query()->create(['parent_id' => $creator->id, 'student_id' => $student->id]);
 
-    $membership = $tenant->runPlatform(function () use ($club, $student, $creator): ClubMember {
+    $membership = $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $creator): ClubMember {
         $service = app(ClubMembershipService::class);
         $id = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $creator->id);
         expect(ClubMember::query()->whereKey($id)->exists())->toBeTrue();
@@ -80,7 +78,7 @@ it('persists club requests through the single service path and keeps later trans
         return ClubMember::query()->findOrFail($id);
     });
 
-    $tenant->runPlatform(function () use ($membership): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($membership): void {
         $membership->status = 'left';
         expect(fn () => $membership->save())->toThrow(LogicException::class);
         expect(fn () => ClubMember::query()->whereKey($membership->id)->update(['status' => 'left']))->toThrow(LogicException::class);

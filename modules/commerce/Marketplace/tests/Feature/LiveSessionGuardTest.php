@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
@@ -27,7 +28,7 @@ use SchoolOrg\Domain\Models\School;
 require_once __DIR__.'/live-helpers.php';
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         marketEnsureAdultThreshold();
         marketSeedCommissionSchedule();
     });
@@ -43,7 +44,7 @@ it('rejects start when author has an active teaching sanction (F-85)', function 
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
     $school = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $author): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $author): void {
         Sanction::query()->create([
             'school_id' => $school->id,
             'user_id' => $author->id,
@@ -63,7 +64,7 @@ it('rejects start when author has an active teaching sanction (F-85)', function 
 
 it('rejects start when author is not verified', function (): void {
     [$author, $moderator, $profile, $listing] = marketLiveListingFixture();
-    app(TenantContext::class)->runPlatform(fn () => app(SuspendAuthor::class)->handle(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(SuspendAuthor::class)->handle(
         profileId: $profile->id,
         actorId: $moderator->id,
         reason: 'test',
@@ -84,7 +85,7 @@ it('rejects disabling recording when a minor has a paid seat', function (): void
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
-    expect(fn () => app(TenantContext::class)->runPlatform(fn () => app(ScheduleLiveSession::class)->handle(
+    expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(ScheduleLiveSession::class)->handle(
         listingId: $listing->id,
         authorProfileId: $listing->author_profile_id,
         startsAt: CarbonImmutable::now('UTC')->addHour(),
@@ -165,7 +166,7 @@ it('does not treat participation consent as distribution consent', function (): 
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
 
-    $distribution = app(TenantContext::class)->runPlatform(fn () => app(ConsentService::class)->currentScoped(
+    $distribution = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(ConsentService::class)->currentScoped(
         studentId: $student->id,
         type: ConsentType::MarketplaceLiveRecordingDistribution->value,
         scopeType: 'mkt_listings',
@@ -204,7 +205,7 @@ it('completes twice with the same recording without a second transition', functi
     [, , , $listing] = marketLiveListingFixture();
     $session = marketScheduleLiveSession(listing: $listing);
     app(StartLiveSession::class)->handle(sessionId: $session->id);
-    $fileId = app(TenantContext::class)->runPlatform(function (): string {
+    $fileId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
         $uploader = User::factory()->create();
 
         return File::factory()->create([

@@ -13,6 +13,7 @@ use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -97,7 +98,7 @@ it('creates payload partitions through the horizon command idempotently', functi
     $createdAgain = $maintenance->execute();
     expect($createdAgain)->toBe(0);
 
-    app(TenantContext::class)->runPlatform(function () use ($horizon): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($horizon): void {
         AiTaskPayload::factory()->create([
             'id' => (string) Str::uuid7(),
             'ai_task_id' => AiTask::factory()->create()->id,
@@ -124,7 +125,7 @@ it('rejects a second non-terminal ai_task for the same subject via the partial u
     $agent = AiAgent::factory()->create(['code' => AgentCode::HomeworkCheck->value]);
     $subjectId = (string) Str::uuid7();
 
-    $tenant->runPlatform(fn () => AiTask::factory()->create([
+    $tenant->runFor(TenantKey::platform(), fn () => AiTask::factory()->create([
         'agent_id' => $agent->id,
         'agent_code' => AgentCode::HomeworkCheck->value,
         'subject_type' => 'jrn_submissions',
@@ -132,7 +133,7 @@ it('rejects a second non-terminal ai_task for the same subject via the partial u
         'status' => AiTaskStatus::Running->value,
     ]));
 
-    expect(fn () => $tenant->runPlatform(fn () => DB::transaction(fn () => AiTask::factory()->create([
+    expect(fn () => $tenant->runFor(TenantKey::platform(), fn () => DB::transaction(fn () => AiTask::factory()->create([
         'agent_id' => $agent->id,
         'agent_code' => AgentCode::HomeworkCheck->value,
         'subject_type' => 'jrn_submissions',
@@ -144,7 +145,7 @@ it('rejects a second non-terminal ai_task for the same subject via the partial u
 it('rejects ai_tasks rows that charge credits without a credit account', function (): void {
     $agent = AiAgent::factory()->create();
 
-    expect(fn () => app(TenantContext::class)->runPlatform(fn () => AiTask::factory()->create([
+    expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTask::factory()->create([
         'agent_id' => $agent->id,
         'agent_code' => $agent->code,
         'credits_cost' => 1,
@@ -159,7 +160,7 @@ it('keeps journal marks when an ai_task is deleted', function (): void {
     $teacher = User::factory()->create();
     $tenant = app(TenantContext::class);
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student, $teacher): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $teacher): void {
         $task = AiTask::factory()->create(['school_id' => $school->id]);
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
@@ -216,30 +217,30 @@ it('isolates school-scoped AiCore rows by denormalized school_id', function (): 
     $tenant = app(TenantContext::class);
     $student = User::factory()->create();
     $agent = AiAgent::factory()->create(['code' => AgentCode::LessonSummary->value]);
-    $taskA = $tenant->runForSchool(schoolId: $schoolA->id, operation: fn (): string => AiTask::factory()->create([
+    $taskA = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): string => AiTask::factory()->create([
         'agent_id' => $agent->id,
         'agent_code' => $agent->code,
         'school_id' => $schoolA->id,
     ])->id);
-    $taskB = $tenant->runForSchool(schoolId: $schoolB->id, operation: fn (): string => AiTask::factory()->create([
+    $taskB = $tenant->runFor(new TenantKey('school', $schoolB->id), fn (): string => AiTask::factory()->create([
         'agent_id' => $agent->id,
         'agent_code' => $agent->code,
         'school_id' => $schoolB->id,
     ])->id);
 
-    $tenant->runForSchool(schoolId: $schoolA->id, operation: function () use ($schoolA, $student, $taskA): void {
+    $tenant->runFor(new TenantKey('school', $schoolA->id), function () use ($schoolA, $student, $taskA): void {
         AiLessonSummary::factory()->create(['school_id' => $schoolA->id, 'student_id' => $student->id, 'ai_task_id' => $taskA]);
         AiRecommendation::factory()->create(['school_id' => $schoolA->id, 'student_id' => $student->id, 'ai_task_id' => $taskA]);
         TchReport::factory()->create(['school_id' => $schoolA->id]);
     });
 
-    $tenant->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolB, $student, $taskB): void {
+    $tenant->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolB, $student, $taskB): void {
         AiLessonSummary::factory()->create(['school_id' => $schoolB->id, 'student_id' => $student->id, 'ai_task_id' => $taskB]);
         AiRecommendation::factory()->create(['school_id' => $schoolB->id, 'student_id' => $student->id, 'ai_task_id' => $taskB]);
         TchReport::factory()->create(['school_id' => $schoolB->id]);
     });
 
-    $tenant->runForSchool(schoolId: $schoolA->id, operation: function () use ($taskA, $taskB): void {
+    $tenant->runFor(new TenantKey('school', $schoolA->id), function () use ($taskA, $taskB): void {
         expect(AiTask::query()->pluck('id')->all())->toContain($taskA)->not->toContain($taskB);
         expect(AiLessonSummary::query()->count())->toBe(1);
         expect(AiRecommendation::query()->count())->toBe(1);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -18,7 +19,7 @@ return new class extends Migration
             $table->date('left_at')->nullable()->after('joined_at');
         });
 
-        app(TenantContext::class)->runPlatform(operation: fn () => ClassGroupMember::query()->each(function (ClassGroupMember $member): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), operation: fn () => ClassGroupMember::query()->each(function (ClassGroupMember $member): void {
             $createdAt = $member->getAttribute('created_at');
             if (! is_string($createdAt) && ! $createdAt instanceof DateTimeInterface) {
                 throw new UnexpectedValueException('Class group membership creation date is invalid.');

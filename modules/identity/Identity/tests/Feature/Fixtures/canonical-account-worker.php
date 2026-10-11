@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\TestResourceGuard;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -52,7 +53,7 @@ DB::statement("SET lock_timeout = '15s'");
 DB::select('SELECT set_config(\'application_name\', ?, false)', [$input['name']]);
 try {
     if ($input['mode'] === 'merge') {
-        app(TenantContext::class)->runPlatform(fn () => app(MergeDuplicateAccounts::class)->merge($input['actor'], $input['source'], $input['target'], $input['source'].':'.$input['target'], 'concurrent confirmed duplicate'));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MergeDuplicateAccounts::class)->merge($input['actor'], $input['source'], $input['target'], $input['source'].':'.$input['target'], 'concurrent confirmed duplicate'));
     } else {
         DB::connection()->getPdo()->prepare('INSERT INTO sessions (id, user_id, payload, last_activity) VALUES (?, ?, ?, ?)')->execute([$input['name'], $input['source'], '', 1]);
     }

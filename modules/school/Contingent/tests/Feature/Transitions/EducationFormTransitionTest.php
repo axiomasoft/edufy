@@ -6,6 +6,7 @@ use Contingent\Contracts\EducationFormProcess;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Platform\Domain\Models\AuditLog;
 use Tests\Support\EnrollmentOrderFixture;
 
@@ -15,7 +16,7 @@ it('SC-FORM-001 changes a regular form without replacing the class enrollment', 
     $fixture = enrollmentFixture();
     $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $active): void {
         expect(app(EducationFormProcess::class)->fire(edge: 'form.change', enrollmentId: $active->enrollmentId, payload: ['education_form' => 'distance'], actorId: $fixture['actor']->id))->toBe('distance')
             ->and(SchoolEnrollment::query()->findOrFail($active->enrollmentId)->education_form->value)->toBe('distance')
             ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->is_active)->toBeTrue()
@@ -27,7 +28,7 @@ it('opens an attestation row for alternative form and closes it when returning',
     $fixture = enrollmentFixture();
     $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $active): void {
         $process = app(EducationFormProcess::class);
         $process->fire(edge: 'form.switch_to_alternative', enrollmentId: $active->enrollmentId, payload: EnrollmentOrderFixture::payload(['education_form' => 'family', 'transitioned_at' => '2026-10-01', 'class_id' => $fixture['class']->id], edge: 'form.switch_to_alternative', subjectId: null), actorId: $fixture['actor']->id);
         $attestation = StudentEnrollment::query()->where('student_id', $fixture['student']->id)->where('is_active', true)->firstOrFail();
@@ -45,7 +46,7 @@ it('FSM-10 AC-5 denies school B staff returning a school A student to regular fo
     $active = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
     $b = enrollmentFixture(student: $a['student']);
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $active, $b): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $active, $b): void {
         $process = app(EducationFormProcess::class);
         $process->fire(
             edge: 'form.switch_to_alternative',

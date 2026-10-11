@@ -8,61 +8,44 @@ use LogicException;
 
 final class TenantContextResolver implements TenantContext
 {
-    private ?string $school = null;
+    private ?TenantKey $key = null;
 
-    private bool $platform = false;
-
-    public function schoolId(): ?string
+    public function key(): TenantKey
     {
-        if ($this->school === null && ! $this->platform) {
+        if ($this->key === null) {
             throw new LogicException('Школьный или платформенный контекст должен быть задан явно.');
         }
 
-        return $this->school;
+        return $this->key;
     }
 
     public function isPlatform(): bool
     {
-        return $this->platform;
+        return $this->key?->isPlatform() ?? false;
     }
 
-    public function assertSchool(?string $schoolId): void
+    public function assertKey(TenantKey $key): void
     {
-        if ($this->schoolId() !== $schoolId) {
-            throw new LogicException('Доступ к другой школе запрещён.');
+        $current = $this->key();
+        if ($current->type !== $key->type || $current->id !== $key->id) {
+            throw new LogicException('Доступ к другому контуру запрещён.');
         }
     }
 
-    public function runForSchool(string $schoolId, callable $operation): mixed
+    public function runFor(TenantKey $key, callable $operation): mixed
     {
-        if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $schoolId)) {
-            throw new LogicException('Контекст школы требует UUID.');
-        }
-
-        return $this->run(schoolId: $schoolId, platform: false, operation: $operation);
-    }
-
-    public function runPlatform(callable $operation): mixed
-    {
-        return $this->run(schoolId: null, platform: true, operation: $operation);
-    }
-
-    public function clear(): void
-    {
-        $this->school = null;
-        $this->platform = false;
-    }
-
-    private function run(?string $schoolId, bool $platform, callable $operation): mixed
-    {
-        $previous = [$this->school, $this->platform];
-        $this->school = $schoolId;
-        $this->platform = $platform;
+        $previous = $this->key;
+        $this->key = $key;
 
         try {
             return $operation();
         } finally {
-            [$this->school, $this->platform] = $previous;
+            $this->key = $previous;
         }
+    }
+
+    public function clear(): void
+    {
+        $this->key = null;
     }
 }

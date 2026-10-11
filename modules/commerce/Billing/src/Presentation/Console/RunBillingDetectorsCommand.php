@@ -20,6 +20,7 @@ use Billing\Infrastructure\Detectors\RefundedPaymentWithoutLedgerDetector;
 use Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector;
 use Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class RunBillingDetectorsCommand extends Command
@@ -61,7 +62,7 @@ final class RunBillingDetectorsCommand extends Command
         $equationCWaiver = OwnerAdmission::resolve($equationCWaiver, EquationCWaiverDetector::class);
         $b2cExposure = OwnerAdmission::resolve($b2cExposure, B2cBillingHolderExposureDetector::class);
         $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
-        $findings = $tenant->runPlatform(operation: fn (): array => [
+        $findings = $tenant->runFor(TenantKey::platform(), operation: fn (): array => [
             'account_balance_mismatch' => $balanceMismatch->accountIds(),
             'unconsumed_completed_tasks' => $unconsumedCompleted->taskIds(),
             'orphan_consume_entries' => $orphanConsume->entryIds(),

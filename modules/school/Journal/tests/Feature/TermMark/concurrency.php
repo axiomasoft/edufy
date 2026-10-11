@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Journal\Contracts\MarkWriter;
 use Journal\Contracts\TermMarkFinalizer;
@@ -22,7 +23,7 @@ $database = $app['db']->connection()->selectOne('SELECT current_database() AS na
 CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
 
 if (($argv[1] ?? '') === 'worker') {
-    app(TenantContext::class)->runForSchool(schoolId: $argv[2], operation: function () use ($argv): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $argv[2]), function () use ($argv): void {
         try {
             app(TermMarkFinalizer::class)->finalize(studentId: $argv[3], termId: $argv[4], classSubjectIds: [$argv[6]], actorId: $argv[5], confirmed: true);
             echo json_encode(['status' => 'finalized'], JSON_THROW_ON_ERROR).PHP_EOL;
@@ -34,7 +35,7 @@ if (($argv[1] ?? '') === 'worker') {
     exit(0);
 }
 
-app(TenantContext::class)->runPlatform(operation: function (): void {
+app(TenantContext::class)->runFor(TenantKey::platform(), operation: function (): void {
     app(SetScopeLevelsSeeder::class)->run();
     app(SchoolOrgScopeLevelsSeeder::class)->run();
     foreach ([

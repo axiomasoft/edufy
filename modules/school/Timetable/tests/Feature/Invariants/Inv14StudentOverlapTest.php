@@ -6,6 +6,7 @@ require_once __DIR__.'/TimetableInvariantFixtures.php';
 
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
@@ -19,7 +20,7 @@ it('Inv14 rejects a student shared by a class and a subgroup', function (): void
     $school = School::factory()->create();
     $student = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school, $student): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school, $student): void {
         $first = invariantFixtures(school: $school, teacherId: null);
         $second = invariantFixtures(school: $school, teacherId: null);
         $group = ClassGroup::query()->where('class_id', invariantKey($second['class']))->sole();
@@ -43,7 +44,7 @@ it('Inv14 rejects a student shared by a class and a subgroup', function (): void
 it('Inv14 permits distinct subgroups with no shared active students', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school): void {
         $first = invariantFixtures(school: $school, teacherId: null);
         $second = invariantFixtures(school: $school, teacherId: null);
         $firstGroup = ClassGroup::query()->where('class_id', invariantKey($first['class']))->sole();

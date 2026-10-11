@@ -17,6 +17,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ResetGrants
@@ -35,7 +36,7 @@ final readonly class ResetGrants
     /** @return list<string> */
     public function detectAccountsWithoutGrant(): array
     {
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(),
             fn (): array => OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->accountIdsWithoutAiCreditsEntitlement(),
         );
     }
@@ -44,7 +45,7 @@ final readonly class ResetGrants
     {
         OwnerAdmission::require('commerce.application.grants.resetgrants.execute');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($periodKey): int {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($periodKey): int {
             $purchasedExpiryMonths = ModelSnapshot::intFromScalar(OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.purchased_expiry_months'));
             if ($purchasedExpiryMonths > 0) {
                 throw new GrantsEscalationException(reason: 'billing.purchased_expiry_months_unsupported');
@@ -144,7 +145,7 @@ final readonly class ResetGrants
                 if ($schoolId === null) {
                     $resetAccount();
                 } else {
-                    OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $resetAccount);
+                    OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $resetAccount);
                 }
 
                 $processed++;

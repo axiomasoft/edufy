@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Billing\Application\Ledger\BackfillLedgerSeq;
 use Billing\Domain\Models\CreditEntry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ describe('BillingLedger seq backfill', function (): void {
         $account = ledgerAccount(balance: '0.0000');
         ledgerGrant(account: $account, amount: '10.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $plan = app(BackfillLedgerSeq::class)->planForAccount(accountId: $account->id);
             expect($plan['reason'])->toBeNull()
                 ->and($plan['assignments'])->toHaveCount(1)
@@ -42,7 +43,7 @@ describe('BillingLedger seq backfill', function (): void {
         $orphan = ledgerAccount(balance: '0.0000');
         ledgerGrant(account: $origin, amount: '10.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($origin, $orphan): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($origin, $orphan): void {
             $foreign = ledgerChainTail(accountId: $origin->id);
             DB::table('bil_credit_entries')->insert([
                 'id' => (string) Str::uuid7(),

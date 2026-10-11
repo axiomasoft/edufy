@@ -15,6 +15,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Domain\Knowledge\ValueObjects\ExtractionChecklist;
 use Contingent\Contracts\PrescreenPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Seeder;
 use SchoolOrg\Database\Factories\OrgRecords;
@@ -33,7 +34,7 @@ final class KbDemoCorpusSeeder extends Seeder
 
     public function run(): void
     {
-        app(TenantContext::class)->runPlatform(operation: function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), operation: function (): void {
             $prescreen = \Mockery::mock(PrescreenPort::class);
             $prescreen->shouldReceive('start')->andReturn(['verdict' => 'allow']);
             app()->instance(PrescreenPort::class, $prescreen);

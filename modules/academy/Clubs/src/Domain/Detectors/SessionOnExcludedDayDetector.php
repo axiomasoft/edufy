@@ -8,6 +8,7 @@ use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
@@ -40,10 +41,7 @@ final readonly class SessionOnExcludedDayDetector
                 continue;
             }
             if (! array_key_exists($row->school_id, $enabledBySchool)) {
-                $enabledBySchool[$row->school_id] = AcademyAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-                    schoolId: $row->school_id,
-                    operation: fn (): mixed => AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $row->school_id]),
-                ) === true;
+                $enabledBySchool[$row->school_id] = AcademyAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $row->school_id), fn (): mixed => AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $row->school_id])) === true;
             }
             if ($enabledBySchool[$row->school_id]) {
                 $ids[] = $row->id;

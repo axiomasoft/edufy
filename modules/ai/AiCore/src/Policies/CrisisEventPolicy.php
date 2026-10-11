@@ -50,7 +50,7 @@ final readonly class CrisisEventPolicy
     private function canAccess(string $actorId, AiCrisisEvent $event): bool
     {
         OwnerAdmission::require('ai.policies.crisiseventpolicy.canAccess');
-        $schoolId = $this->tenant->schoolId();
+        $schoolId = $this->tenant->key()->storedId();
         if ($schoolId === null || ! $this->supportsSourceType(sourceType: $event->source_type)) {
             return false;
         }

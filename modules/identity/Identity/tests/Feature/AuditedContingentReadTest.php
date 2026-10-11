@@ -6,6 +6,7 @@ namespace Identity\Tests\Feature;
 
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Authorization\AuditedContingentRead;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Contracts\SchoolPermissionReader;
@@ -43,7 +44,7 @@ final class AuditedContingentReadTest extends TestCase
             }
         };
         $action = new AuditedContingentRead(tenant: app(TenantContext::class), audit: app(AuditPort::class), permissions: $permissions);
-        app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $actor, $action): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $action): void {
             $result = $action->execute(actorId: $actor, permission: 'app.contingent.documents.read', objectType: 'student', objectId: $actor, read: function () use ($school): string {
                 $this->assertSame(1, CarrierAuditProbe::query()->where('access_kind', 'read')->whereRaw('"carrier_audit"."school_id" = ?', [$school])->count());
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Government\Application\Ports\Files\ResolveDownload;
 use Government\Application\Ports\Files\ScanStatus;
@@ -40,7 +41,7 @@ beforeEach(function (): void {
         }
     });
     $this->process = app(MinistryVettingProcess::class);
-    $this->platform = fn (Closure $operation) => app(TenantContext::class)->runPlatform(operation: $operation);
+    $this->platform = fn (Closure $operation) => app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
     $this->ready = fn () => ($this->platform)(function (): string {
         $id = $this->process->submit(payload: $this->basis, actorId: $this->candidate->id);
         expect($this->process->startPrescreen(verificationId: $id))->toBe('in_review');
@@ -252,7 +253,7 @@ it('routes prescreen rejection to changes and denies platform reviewer in a scho
         return $id;
     });
     $school = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($id): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($id): void {
         expect(fn () => $this->process->fire(edge: 'gov_vetting.resubmit', verificationId: $id, payload: $this->basis, actorId: $this->candidate->id))->toThrow(LogicException::class);
     });
 });

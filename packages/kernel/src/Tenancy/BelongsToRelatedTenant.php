@@ -13,18 +13,18 @@ use LogicException;
 /**
  * @phpstan-require-extends Model
  */
-trait BelongsToRelatedSchool
+trait BelongsToRelatedTenant
 {
-    public static function bootBelongsToRelatedSchool(): void
+    public static function bootBelongsToRelatedTenant(): void
     {
         static::addGlobalScope('related-school', function (Builder $builder): void {
-            $school = app(TenantContext::class)->schoolId();
-            if ($school === null) {
+            $key = app(TenantContext::class)->key();
+            if ($key->type !== 'school' || $key->id === null) {
                 throw new LogicException('Related-school records require an explicit school context.');
             }
-            [$column,$parent] = static::schoolRelation();
+            [$column, $parent] = static::schoolRelation();
             if ($parent === null) {
-                $builder->where(column: $builder->getModel()->qualifyColumn($column), operator: '=', value: $school);
+                $builder->where(column: $builder->getModel()->qualifyColumn($column), operator: '=', value: $key->id);
             } else {
                 $builder->whereIn(column: $builder->getModel()->qualifyColumn($column), values: $parent::query()->select('id'));
             }
@@ -55,11 +55,11 @@ trait BelongsToRelatedSchool
      */
     public function assertRelatedSchoolValues(array $values, bool $required = false): void
     {
-        $school = app(TenantContext::class)->schoolId();
-        if ($school === null) {
+        $key = app(TenantContext::class)->key();
+        if ($key->type !== 'school' || $key->id === null) {
             throw new LogicException('Related-school records require a school.');
         }
-        [$column,$parent] = static::schoolRelation();
+        [$column, $parent] = static::schoolRelation();
         if (! array_key_exists($column, $values)) {
             if ($required) {
                 throw new LogicException('Related-school write requires an explicit school or parent ID.');
@@ -68,11 +68,11 @@ trait BelongsToRelatedSchool
             return;
         }
         if ($parent === null) {
-            $schoolId = $values[$column];
-            if (! is_string($schoolId)) {
+            $columnId = $values[$column];
+            if (! is_string($columnId)) {
                 throw new LogicException('Related-school write requires a string school ID.');
             }
-            app(TenantContext::class)->assertSchool($schoolId);
+            app(TenantContext::class)->assertKey(new TenantKey('school', $columnId));
         } elseif (! $parent::query()->whereKey($values[$column])->exists()) {
             throw new LogicException('Related-school parent is outside the current school.');
         }
@@ -80,7 +80,7 @@ trait BelongsToRelatedSchool
 
     public function newEloquentBuilder($query)
     {
-        return new RelatedSchoolQueryBuilder($query);
+        return new RelatedTenantQueryBuilder($query);
     }
 
     /** @param array<array<mixed>|(Closure(Relation<*, *, *>): mixed)|string>|string $with */

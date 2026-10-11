@@ -9,6 +9,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -44,11 +45,11 @@ final class NotificationRoutingTest extends TestCase
         $reviewer = User::factory()->create();
         $unrelated = User::factory()->create();
 
-        app(TenantContext::class)->runForSchool($schoolA->id, function () use ($adminA, $schoolA, $teacher): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolA->id), function () use ($adminA, $schoolA, $teacher): void {
             SchoolStaff::factory()->create(['school_id' => $schoolA->id, 'user_id' => $teacher->id, 'position' => 'teacher', 'is_active' => true]);
             SchoolStaff::factory()->create(['school_id' => $schoolA->id, 'user_id' => $adminA->id, 'position' => 'admin', 'is_active' => true]);
         });
-        app(TenantContext::class)->runForSchool($schoolB->id, function () use ($adminB, $schoolB): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($adminB, $schoolB): void {
             SchoolStaff::factory()->create(['school_id' => $schoolB->id, 'user_id' => $adminB->id, 'position' => 'admin', 'is_active' => true]);
         });
 
@@ -78,7 +79,7 @@ final class NotificationRoutingTest extends TestCase
             }
         });
 
-        app(TenantContext::class)->runForSchool($schoolA->id, function () use ($adminA, $reviewer, $schoolA, $teacher, $unrelated): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolA->id), function () use ($adminA, $reviewer, $schoolA, $teacher, $unrelated): void {
             app(SchoolContextResolver::class)->runForSchool($adminA->id, $schoolA->id, function () use ($adminA, $reviewer, $schoolA, $teacher, $unrelated): void {
                 $legacyAppeal = new EventEnvelopeData(
                     eventId: (string) Str::uuid7(),
@@ -122,7 +123,7 @@ final class NotificationRoutingTest extends TestCase
             });
         });
 
-        app(TenantContext::class)->runForSchool($schoolB->id, fn () => self::assertSame(0, Notification::query()->count()));
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), fn () => self::assertSame(0, Notification::query()->count()));
     }
 
     /**

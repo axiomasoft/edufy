@@ -10,6 +10,7 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class SweepIdleSessionsJob
 {
@@ -23,7 +24,7 @@ final readonly class SweepIdleSessionsJob
     {
         OwnerAdmission::require('ai.application.jobs.sweepidlesessionsjob.sweep');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): int {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId): int {
             $minutes = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
                 key: 'ai.session_idle_timeout_minutes',
                 scopeIds: ['school' => $schoolId],

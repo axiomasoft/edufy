@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Live\Actions;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Domain\Live\Services\LiveSessionGuard;
@@ -22,7 +23,7 @@ final readonly class CompleteLiveSession
     public function handle(string $sessionId, ?string $recordingFileId = null): void
     {
         OwnerAdmission::require('commerce.domain.live.actions.completelivesession.handle');
-        $this->tenant->runPlatform(function () use ($sessionId, $recordingFileId): void {
+        $this->tenant->runFor(TenantKey::platform(), function () use ($sessionId, $recordingFileId): void {
             DB::transaction(function () use ($sessionId, $recordingFileId): void {
                 DB::statement("SET LOCAL lock_timeout = '1s'");
                 DB::select(

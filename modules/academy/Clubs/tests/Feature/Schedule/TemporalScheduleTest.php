@@ -8,6 +8,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
@@ -18,7 +19,7 @@ it('rejects overlapping effective rows for one club weekday', function (): void 
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
         $writer = app(OpenScheduleRow::class);
         $writer->open(clubId: $club->id, attributes: [
@@ -35,7 +36,7 @@ it('permits close then open at the temporal boundary and never reopens a closed 
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
         $writer = app(OpenScheduleRow::class);
         $first = $writer->open(clubId: $club->id, attributes: [
@@ -64,7 +65,7 @@ it('leaves close schedule semantics unchanged while materialization reconciles s
     $day = now()->toDateString();
     $weekday = (int) now()->isoWeekday();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $day, $weekday): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $day, $weekday): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
         $student = User::factory()->create();
         ClubMember::factory()->create([

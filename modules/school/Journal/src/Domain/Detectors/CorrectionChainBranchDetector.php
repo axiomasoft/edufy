@@ -15,7 +15,7 @@ final readonly class CorrectionChainBranchDetector
     /** @return list<string> Root IDs of correction chains with more than one leaf. */
     public function rootIds(): array
     {
-        $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
+        $this->tenant->key()->storedId() ?? throw new JournalException('Нужен контекст школы.');
         $parents = [];
         $children = [];
         foreach (Mark::query()->get(['id', 'corrects_mark_id']) as $mark) {

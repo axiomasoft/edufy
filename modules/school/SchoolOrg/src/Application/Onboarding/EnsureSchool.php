@@ -8,6 +8,7 @@ use Closure;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -55,7 +56,7 @@ final readonly class EnsureSchool implements SchoolOnboarder
             }
 
             if ($school->wasRecentlyCreated) {
-                $this->resolveTenant()->runForSchool($school->id, function () use ($actorId, $school, $territory, $countryCode, $regionCode, $schoolKey): void {
+                $this->resolveTenant()->runFor(new TenantKey('school', $school->id), function () use ($actorId, $school, $territory, $countryCode, $regionCode, $schoolKey): void {
                     $this->resolveAudit()->write(new AuditRecord(
                         action: 'admin.school.create',
                         actorId: $actorId,

@@ -12,6 +12,7 @@ use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class RunAutoTopup
 {
@@ -28,7 +29,7 @@ final readonly class RunAutoTopup
     {
         OwnerAdmission::require('commerce.application.topup.runautotopup.execute');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($accountId): ?string {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId): ?string {
             $account = CreditAccount::query()->lockForUpdate()->find($accountId);
             if ($account === null || ! OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->shouldTrigger(account: $account)) {
                 return null;

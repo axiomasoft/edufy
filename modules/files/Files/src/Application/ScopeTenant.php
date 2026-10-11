@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Files\Application;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 /** Enters the school scope carried by a wire envelope, or platform when the scope is not a school. */
 final readonly class ScopeTenant
@@ -20,9 +21,9 @@ final readonly class ScopeTenant
     public function run(string $scopeType, ?string $scopeId, callable $operation): mixed
     {
         if ($scopeType === 'school' && is_string($scopeId) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $scopeId) === 1) {
-            return $this->tenant->runForSchool(schoolId: $scopeId, operation: $operation);
+            return $this->tenant->runFor(new TenantKey('school', $scopeId), $operation);
         }
 
-        return $this->tenant->runPlatform(operation: $operation);
+        return $this->tenant->runFor(TenantKey::platform(), operation: $operation);
     }
 }

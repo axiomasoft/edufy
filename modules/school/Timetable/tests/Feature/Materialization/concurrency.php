@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
@@ -48,7 +49,7 @@ foreach ([['sch.materialization_horizon_days', 'int', 14, ['min' => 1, 'max' => 
     SetDefinition::query()->firstOrCreate(['key' => $key], ['category' => 'schedule', 'value_type' => $type, 'default_value' => $default, 'constraints' => $constraints, 'scope_levels' => ['school'], 'description' => 'Настройка фикстуры материализации', 'is_active' => true]);
 }
 $school = Model::withoutEvents(fn () => School::factory()->create());
-$tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+$tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
     Model::withoutEvents(function () use ($school): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
@@ -101,7 +102,7 @@ try {
         }
         $results[] = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
     }
-    $counts = $tenant->runForSchool(schoolId: $school->id, operation: fn (): array => [
+    $counts = $tenant->runFor(new TenantKey('school', $school->id), fn (): array => [
         'sessions' => ClassSession::query()->count(),
         'events' => DomainEventOutbox::query()->where('name', 'timetable.sessions.materialized')->count(),
     ]);

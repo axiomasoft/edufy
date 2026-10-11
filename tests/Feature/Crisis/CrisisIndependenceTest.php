@@ -12,6 +12,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Moderation\Contracts\PrescreenGate;
@@ -32,14 +33,14 @@ it('creates crisis events for allow hold and reject verdicts independently', fun
     $fixture = crisisP10Fixture();
     crisisP10BindPrescreenRunner(verdict: $verdict);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $expectedState): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $expectedState): void {
         $result = app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));
         expect($result['state'])->toBe($expectedState);
     });
 
     crisisP10DeliverPending(schoolId: $fixture['school']->id);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function (): void {
         expect(AiCrisisEvent::query()->count())->toBe(1)
             ->and(Notification::query()->where('category', NotificationCategory::Crisis)->count())->toBeGreaterThanOrEqual(1);
     });
@@ -71,7 +72,7 @@ it('keeps delivery when crisis fork fails and emits an alert event', function ()
     crisisP10BindPrescreenRunner(verdict: 'allow');
     Log::spy();
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         $result = app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));
         expect($result['state'])->toBe('published');
     });
@@ -83,7 +84,7 @@ it('keeps delivery when crisis fork fails and emits an alert event', function ()
 
 it('rejects crisis transition to awaiting_confirmation through the FSM', function (): void {
     $fixture = crisisP10Fixture();
-    $task = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: fn (): AiTask => aiCreateTask(
+    $task = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): AiTask => aiCreateTask(
         schoolId: $fixture['school']->id,
         attributes: [
             'agent_code' => AgentCode::Crisis->value,
@@ -93,7 +94,7 @@ it('rejects crisis transition to awaiting_confirmation through the FSM', functio
         ],
     ));
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($task): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($task): void {
         expect(fn () => app(StateMachinePort::class)->fire(
             edge: 'task.await_confirmation',
             subjectType: 'ai_task',
@@ -107,7 +108,7 @@ it('does not fork when prescreen output has no crisis risk label', function (): 
     $fixture = crisisP10Fixture();
     crisisP10BindPrescreenRunner(verdict: 'allow', withRisk: false);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(PrescreenGate::class)->screen(request: crisisP10PrescreenRequest(fixture: $fixture));
         expect(AiCrisisEvent::query()->count())->toBe(0);
     });

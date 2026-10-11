@@ -7,6 +7,7 @@ namespace Clubs\Tests\Feature\Schedule;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSchedule;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
@@ -38,7 +39,7 @@ final class TemporalScheduleMigrationTest extends TestCase
         $school = School::factory()->create();
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool($school->id, function () use ($school): void {
+        $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
             $club = Club::factory()->create(['school_id' => $school->id]);
             ClubSchedule::factory()->create([
                 'club_id' => $club->id,

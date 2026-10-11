@@ -20,6 +20,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Str;
 use LogicException;
@@ -317,7 +318,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
         if ($schoolId !== null && ! is_string($schoolId)) {
             throw new LogicException('Секция не содержит корректный school UUID.');
         }
-        AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         $staff = ClubStaff::query()->where('club_id', $club->id)->where('user_id', $payload['user_id'])->orderByDesc('is_active')->orderByDesc('id')->lockForUpdate()->first();
         if ($staff === null) {
             $staff = ClubStaff::query()->create(['school_id' => $schoolId, 'club_id' => $club->id, 'user_id' => $payload['user_id'], 'role' => 'leader', 'is_active' => true, 'started_at' => now()->toDateString(), 'ended_at' => null]);
@@ -370,7 +371,7 @@ final readonly class ClubVettingProcessHandler implements ClubVettingProcess
     private function emit(array $subject, string $status, ?string $actorId, ?string $resolutionKind = null): void
     {
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'])->firstOrFail();
-        AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($staff->school_id);
+        TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $staff->school_id);
         $payload = ['user_id' => $staff->user_id, 'club_id' => $staff->club_id, 'club_staff_id' => $staff->id, 'verification_id' => $subject['id'], 'status' => $status];
         $actor = $actorId === null || $actorId === 'system' ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId];
         $event = $resolutionKind === null

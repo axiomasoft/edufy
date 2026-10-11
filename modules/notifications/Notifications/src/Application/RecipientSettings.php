@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Notifications\Application;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Notifications\Application\Ports\Identity\SchoolMembershipReader;
 use Notifications\Application\Ports\Platform\SettingsPort;
 use Notifications\Infrastructure\Composition\NotificationsAdmission;
@@ -32,11 +33,11 @@ final readonly class RecipientSettings
     public function resolve(string $key, string $recipientId): mixed
     {
         NotificationsAdmission::require('notifications.settings.recipient');
-        $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+        $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
         if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
             return NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
         }
 
-        return NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key));
+        return NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key));
     }
 }

@@ -10,6 +10,7 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
 use Billing\Infrastructure\Gate\CreditGateService;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +60,7 @@ describe('AiCoreInvariants inv 46/48', function (): void {
     it('rejects paid ai_tasks rows without credit_account_id at the database layer', function (): void {
         $agent = aiAgent(code: AgentCode::LessonSummary->value);
 
-        expect(fn () => app(TenantContext::class)->runPlatform(fn () => AiTask::factory()->create([
+        expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTask::factory()->create([
             'agent_id' => $agent->id,
             'agent_code' => $agent->code,
             'credits_cost' => 1,

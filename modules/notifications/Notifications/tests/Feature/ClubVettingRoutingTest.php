@@ -11,6 +11,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\PlatformModerationReader;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -60,7 +61,7 @@ final class ClubVettingRoutingTest extends TestCase
     public function test_school_event_routes_actual_candidate_and_reviewers_without_parents(string $status, ?string $kind, bool $includeReviewer): void
     {
         $fixture = $this->schoolFixture();
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school'], operation: function () use ($fixture, $status, $kind, $includeReviewer): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']), function () use ($fixture, $status, $kind, $includeReviewer): void {
             $event = $this->envelope($fixture, $status, $kind);
             $routing = app(EventRoutingRegistry::class)->routeFor(eventName: $event->name);
             self::assertSame(['category' => 'clubs', 'audience' => 'club_vetting'], $routing);
@@ -77,7 +78,7 @@ final class ClubVettingRoutingTest extends TestCase
         $candidate = User::factory()->create()->id;
         $moderator = User::factory()->create()->id;
         $other = User::factory()->create()->id;
-        app(TenantContext::class)->runPlatform(function () use ($candidate, $moderator, $other): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($candidate, $moderator, $other): void {
             $club = Club::factory()->create();
             $id = app(ClubVettingProcess::class)->submit(payload: ['club_id' => $club->id, 'user_id' => $candidate], actorId: $candidate);
             $verification = ClubStaffVerification::query()->findOrFail($id);
@@ -125,7 +126,7 @@ final class ClubVettingRoutingTest extends TestCase
     public function test_invalid_status_resolution_pair_is_rejected(string $status, ?string $kind): void
     {
         $fixture = $this->schoolFixture();
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school'], operation: function () use ($fixture, $status, $kind): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']), function () use ($fixture, $status, $kind): void {
             $this->expectException(LogicException::class);
             $event = $this->envelope($fixture, $status, $kind);
             app(ResolveRecipients::class)->resolve(event: $event, route: ['category' => 'clubs', 'audience' => 'club_vetting']);
@@ -136,7 +137,7 @@ final class ClubVettingRoutingTest extends TestCase
     {
         Queue::fake([DomainEventDeliveryJob::class]);
         $fixture = $this->schoolFixture();
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school'], operation: function () use ($fixture): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']), function () use ($fixture): void {
             $row = DomainEventOutbox::query()->get()->sole(fn ($event): bool => $event->payload['verification_id'] === $fixture['verification']);
             self::assertSame('pending', $row->status);
             self::assertSame('clubs.staff_verification.updated', $row->name);
@@ -185,7 +186,7 @@ final class ClubVettingRoutingTest extends TestCase
         $parents->shouldReceive('studentIdsForParent')->andReturn([]);
         $this->app->instance(ParentRelationshipReader::class, $parents);
 
-        return app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $candidate, $reviewer, $parent): array {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $candidate, $reviewer, $parent): array {
             SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $reviewer, 'position' => 'admin', 'is_active' => true]);
             $club = Club::factory()->create(['school_id' => $school])->id;
             $verification = app(ClubVettingProcess::class)->submit(payload: ['club_id' => $club, 'user_id' => $candidate, 'documents' => ['profile' => 'private material']], actorId: $candidate);

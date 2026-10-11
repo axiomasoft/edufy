@@ -10,6 +10,7 @@ use Analytics\Domain\Models\ParentDigest;
 use DateTimeImmutable;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;
 use Journal\Contracts\ParentDigestReader;
 use Journal\Contracts\ParentVisibility;
@@ -72,7 +73,7 @@ final readonly class ParentDigestProjector
             $changed = $this->upsertRow(
                 parentId: $parentId,
                 studentId: $artifact->studentId,
-                schoolId: $this->tenant->schoolId(),
+                schoolId: $this->tenant->key()->storedId(),
                 at: $at,
                 latestSummaryId: $artifact->latestSummaryId,
                 latestRecommendationId: $artifact->latestRecommendationId,
@@ -150,10 +151,10 @@ final readonly class ParentDigestProjector
         };
 
         if ($schoolId === null) {
-            return $this->tenant->runPlatform(operation: $operation);
+            return $this->tenant->runFor(TenantKey::platform(), operation: $operation);
         }
 
-        return $this->tenant->runForSchool(schoolId: $schoolId, operation: $operation);
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), $operation);
     }
 
     private function latestVisibleMarkAt(

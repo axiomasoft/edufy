@@ -7,7 +7,7 @@ namespace Moderation\Domain\Models;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\StateMachine\HasStateMachine;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,7 +39,7 @@ use Moderation\Domain\Enums\ReportStatus;
 final class Report extends Model
 {
     /** @use HasFactory<ReportFactory> */
-    use BelongsToSchool, HasFactory, HasStateMachine, HasUuids;
+    use BelongsToTenant, HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

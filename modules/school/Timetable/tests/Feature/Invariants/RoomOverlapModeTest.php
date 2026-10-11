@@ -6,6 +6,7 @@ require_once __DIR__.'/TimetableInvariantFixtures.php';
 
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -24,7 +25,7 @@ beforeEach(function (): void {
 it('allows or rejects room overlap according to the school mode', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school): void {
         $first = invariantFixtures(school: $school, teacherId: null);
         $second = invariantFixtures(school: $school, teacherId: null);
         $third = invariantFixtures(school: $school, teacherId: null);

@@ -10,6 +10,7 @@ use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Schema;
@@ -21,7 +22,7 @@ require_once dirname(__DIR__, 5).'/modules/school/Contingent/tests/Feature/Enrol
 it('INV111 requires a registry identity at activation and persists it for both enrollment grains', function (): void {
     $f = enrollmentFixture();
     $other = enrollmentFixture();
-    $foreign = app(TenantContext::class)->runForSchool($other['school']->id, fn () => EnrollmentOrder::factory()->create(['school_id' => $other['school']->id]));
+    $foreign = app(TenantContext::class)->runFor(new TenantKey('school', $other['school']->id), fn () => EnrollmentOrder::factory()->create(['school_id' => $other['school']->id]));
     app(SchoolContextResolver::class)->runForSchool($f['actor']->id, $f['school']->id, function () use ($f, $foreign): void {
         $activate = fn (?string $orderId) => app(EnrollmentService::class)->activate(studentId: $f['student']->id, schoolId: $f['school']->id, educationForm: 'full_time', enrolledAt: '2026-09-01', actorId: $f['actor']->id, classId: $f['class']->id, entryOrderId: $orderId);
         foreach ([null, 'order number 42', $foreign->id] as $invalid) {
@@ -46,7 +47,7 @@ it('INV111 requires a registry identity at activation and persists it for both e
 it('INV111 class movement atomically requires orders for both closure and opening', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $target = SchoolClass::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'name' => '7B']);
         $process = app(ClassTransferProcess::class);
         $id = $process->request(['from_class_enrollment_id' => $active->classEnrollmentId, 'to_class_id' => $target->id], $f['actor']->id);
@@ -72,7 +73,7 @@ it('INV111 school transfer requires recipient and donor registry orders and clos
     $a = enrollmentFixture();
     $b = enrollmentFixture(student: $a['student']);
     $active = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
-    [$id, $exitId] = app(TenantContext::class)->runForSchool($a['school']->id, function () use ($a, $b): array {
+    [$id, $exitId] = app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $b): array {
         $process = app(TransferProcess::class);
         $id = $process->initiate(['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id], $a['actor']->id);
         $process->fire('transfer.submit', $id, [], $a['actor']->id);
@@ -82,7 +83,7 @@ it('INV111 school transfer requires recipient and donor registry orders and clos
 
         return [$id, $order->id];
     });
-    app(TenantContext::class)->runForSchool($b['school']->id, function () use ($a, $b, $id): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), function () use ($a, $b, $id): void {
         $process = app(TransferProcess::class);
         expect(fn () => $process->fire('transfer.accept', $id, [], $b['actor']->id))->toThrow(LogicException::class);
         expect(SchoolEnrollment::query()->where('student_id', $a['student']->id)->count())->toBe(0);
@@ -91,7 +92,7 @@ it('INV111 school transfer requires recipient and donor registry orders and clos
         expect(SchoolEnrollment::query()->where('student_id', $a['student']->id)->firstOrFail()->entry_order_id)->toBe($entry->id);
         $process->fire('transfer.complete', $id, [], $b['actor']->id);
     });
-    app(TenantContext::class)->runForSchool($a['school']->id, function () use ($active, $exitId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($active, $exitId): void {
         expect(SchoolEnrollment::query()->findOrFail($active->enrollmentId)->exit_order_id)->toBe($exitId)
             ->and(StudentEnrollment::query()->findOrFail($active->classEnrollmentId)->exit_order_id)->toBe($exitId);
     });

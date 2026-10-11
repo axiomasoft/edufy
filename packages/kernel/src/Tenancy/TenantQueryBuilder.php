@@ -13,23 +13,22 @@ use LogicException;
  *
  * @extends Builder<TModel>
  */
-class SchoolQueryBuilder extends Builder
+class TenantQueryBuilder extends Builder
 {
     public function update(array $values)
     {
         if (array_key_exists('school_id', $values)) {
-            $this->assertSchoolColumnValue($values['school_id']);
+            $this->assertColumnValue($values['school_id']);
         }
 
-        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->schoolId());
+        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->key()->storedId());
 
         return parent::update($values);
     }
 
     public function delete()
     {
-
-        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->schoolId());
+        $this->where($this->getModel()->qualifyColumn('school_id'), app(TenantContext::class)->key()->storedId());
 
         return parent::delete();
     }
@@ -69,19 +68,15 @@ class SchoolQueryBuilder extends Builder
                     throw new LogicException('Школьный INSERT требует явный school_id.');
                 }
 
-                $this->assertSchoolColumnValue($row['school_id']);
+                $this->assertColumnValue($row['school_id']);
             }
         }
 
         return parent::__call($method, $parameters);
     }
 
-    private function assertSchoolColumnValue(mixed $schoolId): void
+    private function assertColumnValue(mixed $columnId): void
     {
-        if ($schoolId !== null && ! is_string($schoolId)) {
-            throw new LogicException('school_id должен быть uuid-строкой или null.');
-        }
-
-        app(TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(app(TenantContext::class), $columnId);
     }
 }

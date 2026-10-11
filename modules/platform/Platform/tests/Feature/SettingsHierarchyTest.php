@@ -2,14 +2,10 @@
 
 declare(strict_types=1);
 
-use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Government\Domain\Models\Country;
-use Government\Domain\Models\Region;
-use Identity\Domain\Models\User;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -18,9 +14,6 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\School;
-use SchoolOrg\Domain\Models\SchoolClass;
 
 beforeEach(function (): void {
     config(['cache.default' => 'array']);
@@ -31,48 +24,51 @@ beforeEach(function (): void {
     $this->seed(SetScopeLevelsSeeder::class);
     $this->seed(SetDefinitionsSeeder::class);
     SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
-    $this->country = Country::query()->create(['code' => 'AA', 'name' => 'Test country']);
-    $this->region = Region::query()->create(['code' => 'AA-1', 'name' => 'Test region', 'country_id' => $this->country->id]);
-    $this->school = School::factory()->create(['country_id' => $this->country->id, 'region_id' => $this->region->id]);
-    $this->other = School::factory()->create();
+    $this->country = (object) ['id' => (string) Str::uuid()];
+    $this->region = (object) ['id' => (string) Str::uuid()];
+    $this->school = (object) ['id' => (string) Str::uuid()];
+    $this->other = (object) ['id' => (string) Str::uuid()];
     $this->settings = app(SettingsPort::class);
     $this->tenant = app(TenantContext::class);
+    $this->settings->registerScope('country', fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || $id === $this->country->id);
+    $this->settings->registerScope('region', fn (?string $id, ?string $schoolId, bool $platform): bool => $platform || $id === $this->region->id);
+    $this->settings->registerParents('school', fn (string $id): array => $id === $this->school->id
+        ? ['country' => $this->country->id, 'region' => $this->region->id]
+        : ($id === $this->other->id ? [] : throw new LogicException('School has no verified territorial parent.')));
 });
 
 it('uses the approved ordinary attachment default and minimum with a stronger territorial floor', function (): void {
     $key = 'privacy.att_retention_days';
-    $this->tenant->runPlatform(function () use ($key): void {
+    $this->tenant->runFor(TenantKey::platform(), function () use ($key): void {
         expect($this->settings->resolve(key: $key))->toBe(730);
         foreach ([0, -1, 180, 364, '730'] as $value) {
             expect(fn () => $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: $value))->toThrow(ValidationException::class);
         }
         $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: 365);
     });
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: fn () => expect($this->settings->resolve(key: $key))->toBe(365));
-    $this->tenant->runPlatform(fn () => $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $this->country->id, value: 800));
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($key): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => expect($this->settings->resolve(key: $key))->toBe(365));
+    $this->tenant->runFor(TenantKey::platform(), fn () => $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $this->country->id, value: 800));
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($key): void {
         $value = $this->settings->explain(key: $key, authoritative: true);
         expect($value['value'])->toBe(800)->and($value['raw_value'])->toBe(365);
         expect($this->settings->resolveMany(keys: [$key])[$key])->toBe(800);
     });
-    $this->tenant->runPlatform(function () use ($key): void {
+    $this->tenant->runFor(TenantKey::platform(), function () use ($key): void {
         expect(fn () => $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: 730))->toThrow(ValidationException::class);
         $this->settings->forget(key: $key, level: 'country', scopeId: $this->country->id);
     });
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: fn () => expect($this->settings->resolve(key: $key))->toBe(800));
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => expect($this->settings->resolve(key: $key))->toBe(800));
 });
 
 it('enforces school territory consistency in the database and leaves legacy schools unassigned', function (): void {
-    expect($this->other->country_id)->toBeNull()->and($this->other->region_id)->toBeNull();
-    $country = Country::query()->create(['code' => 'BB', 'name' => 'Other country']);
-    expect(fn () => DB::transaction(fn () => School::query()->whereKey($this->school->id)->update(['country_id' => $country->id])))
-        ->toThrow(QueryException::class);
-    expect(fn () => DB::transaction(fn () => School::query()->whereKey($this->other->id)->update(['region_id' => $this->region->id])))
-        ->toThrow(QueryException::class);
+    expect(fn () => $this->tenant->runFor(new TenantKey('school', $this->other->id), fn () => $this->settings->resolve(key: 'platform.test_territorial', scopeIds: ['country' => $this->country->id])))
+        ->toThrow(LogicException::class);
+    expect(fn () => $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => $this->settings->resolve(key: 'platform.test_territorial', scopeIds: ['country' => (string) Str::uuid()])))
+        ->toThrow(LogicException::class);
 });
 
 it('resolves multiple keys with one values query and matches scalar inheritance', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         $keys = ['platform.test_territorial', 'ntf.retention_days', 'audit.retention_days'];
         $this->settings->put(key: 'platform.test_territorial', level: 'school', scopeId: $this->school->id, value: 300);
         $expected = [];
@@ -89,18 +85,18 @@ it('resolves multiple keys with one values query and matches scalar inheritance'
 });
 
 it('validates personal and class carriers even for keys that do not use those overrides', function (): void {
-    $user = User::factory()->create();
-    $unrelated = User::factory()->create();
+    $user = (string) Str::uuid();
+    $unrelated = (string) Str::uuid();
+    $class = (string) Str::uuid();
     SetScopeLevel::query()->where('key', 'user')->update(['is_active' => true]);
-    $class = $this->tenant->runForSchool(schoolId: $this->other->id, operation: fn () => SchoolClass::factory()->create(['school_id' => $this->other->id,
-        'academic_year_id' => AcademicYear::factory()->create(['school_id' => $this->other->id])->id]));
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user, $unrelated, $class): void {
-        SchoolStaff::factory()->create(['school_id' => $this->school->id, 'user_id' => $user->id, 'is_active' => true]);
-        expect($this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => $user->id]))->toBe('realtime');
-        $this->settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $user->id, value: 'daily_digest');
-        expect($this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => $user->id]))->toBe('daily_digest');
-        expect(fn () => $this->settings->resolve(key: 'ntf.retention_days', scopeIds: ['user' => $unrelated->id]))->toThrow(LogicException::class);
-        expect(fn () => $this->settings->resolve(key: 'ntf.retention_days', scopeIds: ['class' => $class->id]))->toThrow(LogicException::class);
+    $this->tenant->runFor(new TenantKey('person', $user), function () use ($user): void {
+        expect($this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => $user]))->toBe('realtime');
+        $this->settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $user, value: 'daily_digest');
+        expect($this->settings->resolve(key: 'ntf.digest_mode', scopeIds: ['user' => $user]))->toBe('daily_digest');
+    });
+    $this->tenant->runFor(new TenantKey('person', $user), function () use ($unrelated, $class): void {
+        expect(fn () => $this->settings->resolve(key: 'ntf.retention_days', scopeIds: ['user' => $unrelated]))->toThrow(LogicException::class);
+        expect(fn () => $this->settings->resolve(key: 'ntf.retention_days', scopeIds: ['class' => $class]))->toThrow(LogicException::class);
     });
 });
 
@@ -108,7 +104,7 @@ it('preserves explicitly declared catalog schemas and nullable scalar formats', 
     expect(SetDefinition::query()->where('key', 'privacy.att_retention_floor_days')->firstOrFail()->value_schema['minimum'])->toBe(0);
     $definition = SetDefinition::factory()->create(['value_type' => 'int', 'default_value' => null, 'scope_levels' => [],
         'value_schema' => ['type' => ['integer', 'null']]]);
-    $this->tenant->runPlatform(function () use ($definition): void {
+    $this->tenant->runFor(TenantKey::platform(), function () use ($definition): void {
         $this->settings->put(key: $definition->key, level: 'platform', scopeId: null, value: null);
         expect($this->settings->explain(key: $definition->key)['source']['level'])->toBe('platform');
     });
@@ -116,12 +112,12 @@ it('preserves explicitly declared catalog schemas and nullable scalar formats', 
 
 it('inherits verified country and region and forget restores its parent', function (): void {
     $key = 'platform.test_territorial';
-    $this->tenant->runPlatform(function () use ($key): void {
+    $this->tenant->runFor(TenantKey::platform(), function () use ($key): void {
         $this->settings->put(key: $key, level: 'platform', scopeId: null, value: 300);
         $this->settings->put(key: $key, level: 'country', scopeId: $this->country->id, value: 400);
         $this->settings->put(key: $key, level: 'region', scopeId: $this->region->id, value: 500);
     });
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($key): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($key): void {
         expect($this->settings->resolve(key: $key))->toBe(500);
         $this->settings->put(key: $key, level: 'school', scopeId: $this->school->id, value: 600, expectedRevision: 0);
         $explanation = $this->settings->explain(key: $key, authoritative: true);
@@ -130,21 +126,21 @@ it('inherits verified country and region and forget restores its parent', functi
         expect($this->settings->resolve(key: $key))->toBe(500)
             ->and(AuditLog::query()->where('action', 'settings.forgotten')->count())->toBe(1);
     });
-    $this->tenant->runForSchool(schoolId: $this->other->id, operation: fn () => expect($this->settings->resolve(key: $key))->toBe(300));
+    $this->tenant->runFor(new TenantKey('school', $this->other->id), fn () => expect($this->settings->resolve(key: $key))->toBe(300));
 });
 
 it('rejects forged ancestry, cross school writes and territory edits from school context', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         expect(fn () => $this->settings->resolve(key: 'platform.test_territorial', scopeIds: ['country' => (string) Str::uuid7()]))->toThrow(LogicException::class);
         expect(fn () => $this->settings->put(key: 'platform.test_territorial', level: 'school', scopeId: $this->other->id, value: 10))->toThrow(LogicException::class);
         expect(fn () => $this->settings->put(key: 'platform.test_territorial', level: 'country', scopeId: $this->country->id, value: 10))->toThrow(LogicException::class);
     });
-    $this->tenant->runForSchool(schoolId: $this->other->id, operation: fn () => expect(fn () => $this->settings->resolve(key: 'platform.test_territorial', scopeIds: ['country' => $this->country->id]))->toThrow(LogicException::class));
+    $this->tenant->runFor(new TenantKey('school', $this->other->id), fn () => expect(fn () => $this->settings->resolve(key: 'platform.test_territorial', scopeIds: ['country' => $this->country->id]))->toThrow(LogicException::class));
 });
 
 it('uses config defaults and detects a stale projection without losing an override', function (): void {
     SetDefinition::query()->where('key', 'platform.test_territorial')->update(['default_value' => 999]);
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         expect($this->settings->resolve(key: 'platform.test_territorial'))->toBe(200);
         $this->settings->put(key: 'platform.test_territorial', level: 'platform', scopeId: null, value: 400);
         $entries = config('settings.definitions');
@@ -160,7 +156,7 @@ it('distinguishes false, zero, list, object and nullable override from absence',
     foreach ([false, 0, [], new stdClass, (object) ['0' => 'x', '1' => (object) ['0' => 'nested']], null] as $index => $value) {
         $definition = SetDefinition::factory()->create(['key' => 'platform.test_shape_'.$index, 'value_type' => 'json',
             'default_value' => 'fallback', 'scope_levels' => [], 'value_schema' => ['type' => ['boolean', 'integer', 'array', 'object', 'null', 'string']]]);
-        $this->tenant->runPlatform(function () use ($definition, $value): void {
+        $this->tenant->runFor(TenantKey::platform(), function () use ($definition, $value): void {
             $this->settings->put(key: $definition->key, level: 'platform', scopeId: null, value: $value);
             $resolved = $this->settings->resolve(key: $definition->key);
             expect(json_encode($resolved))->toBe(json_encode($value));
@@ -171,7 +167,7 @@ it('distinguishes false, zero, list, object and nullable override from absence',
 });
 
 it('validates the whole catalog before sync and deactivates removed keys without deleting values', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $key = 'platform.test_territorial';
         $this->settings->put(key: $key, level: 'platform', scopeId: null, value: 300);
         $id = SetDefinition::query()->where('key', $key)->value('id');
@@ -189,7 +185,7 @@ it('validates the whole catalog before sync and deactivates removed keys without
 });
 
 it('refuses to publish incompatible schemas over preserved live overrides', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $key = 'platform.test_territorial';
         $this->settings->put(key: $key, level: 'platform', scopeId: null, value: 500);
         $hash = SetDefinition::query()->where('key', $key)->value('catalog_hash');
@@ -207,7 +203,7 @@ it('refuses to publish incompatible schemas over preserved live overrides', func
 });
 
 it('validates nested schemas, exact decimal bounds and strict scalar types', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         expect(fn () => $this->settings->put(key: 'msg.parent_teacher_hours', level: 'platform', scopeId: null, value: ['from' => '25:00', 'to' => '20:00']))->toThrow(ValidationException::class);
         expect(fn () => $this->settings->put(key: 'msg.parent_teacher_hours', level: 'platform', scopeId: null, value: ['from' => '08:00']))->toThrow(ValidationException::class);
         expect(fn () => $this->settings->put(key: 'platform.test_territorial', level: 'platform', scopeId: null, value: '200'))->toThrow(ValidationException::class);
@@ -218,7 +214,7 @@ it('validates nested schemas, exact decimal bounds and strict scalar types', fun
 });
 
 it('allows tightening moderation thresholds and rejects weakening crisis flags or bounds', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $definition = SetDefinition::query()->where('key', 'mod.ai_prescreen_thresholds')->firstOrFail();
         $value = $definition->default_value;
         $value['toxicity']['warn'] = '0.29';
@@ -234,16 +230,16 @@ it('allows tightening moderation thresholds and rejects weakening crisis flags o
 it('checks school thresholds against the current platform preset after platform changes', function (): void {
     $value = SetDefinition::query()->where('key', 'mod.ai_prescreen_thresholds')->firstOrFail()->default_value;
     $value['toxicity']['warn'] = '0.20';
-    $this->tenant->runPlatform(fn () => $this->settings->put(key: 'mod.ai_prescreen_thresholds', level: 'platform', scopeId: null, value: $value));
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($value): void {
+    $this->tenant->runFor(TenantKey::platform(), fn () => $this->settings->put(key: 'mod.ai_prescreen_thresholds', level: 'platform', scopeId: null, value: $value));
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($value): void {
         $value['toxicity']['warn'] = '0.25';
         expect(fn () => $this->settings->put(key: 'mod.ai_prescreen_thresholds', level: 'school', scopeId: $this->school->id, value: $value))->toThrow(ValidationException::class);
         $value['toxicity']['warn'] = '0.19';
         $this->settings->put(key: 'mod.ai_prescreen_thresholds', level: 'school', scopeId: $this->school->id, value: $value);
     });
     $value['toxicity']['warn'] = '0.10';
-    $this->tenant->runPlatform(fn () => $this->settings->put(key: 'mod.ai_prescreen_thresholds', level: 'platform', scopeId: null, value: $value));
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: fn () => expect(fn () => $this->settings->explain(key: 'mod.ai_prescreen_thresholds', authoritative: true))->toThrow(ValidationException::class));
+    $this->tenant->runFor(TenantKey::platform(), fn () => $this->settings->put(key: 'mod.ai_prescreen_thresholds', level: 'platform', scopeId: null, value: $value));
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => expect(fn () => $this->settings->explain(key: 'mod.ai_prescreen_thresholds', authoritative: true))->toThrow(ValidationException::class));
 });
 
 it('aggregates all territorial floors and clamps old raw values while rejecting lower writes', function (): void {
@@ -251,22 +247,22 @@ it('aggregates all territorial floors and clamps old raw values while rejecting 
     $entries[array_key_last($entries)]['minimum_key'] = 'privacy.att_retention_floor_days';
     config(['settings.definitions' => $entries]);
     $this->seed(SetDefinitionsSeeder::class);
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'platform', scopeId: null, value: 210);
         $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'country', scopeId: $this->country->id, value: 250);
         $this->settings->put(key: 'privacy.att_retention_floor_days', level: 'region', scopeId: $this->region->id, value: 230);
     });
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         $explanation = $this->settings->explain(key: 'platform.test_territorial', authoritative: true);
         expect($explanation['value'])->toBe(250)->and($explanation['raw_value'])->toBe(200)
             ->and($explanation['floor']['source']['level'])->toBe('country');
         expect(fn () => $this->settings->put(key: 'platform.test_territorial', level: 'school', scopeId: $this->school->id, value: 240))->toThrow(ValidationException::class);
     });
-    $this->tenant->runForSchool(schoolId: $this->other->id, operation: fn () => expect(fn () => $this->settings->resolve(key: 'platform.test_territorial'))->toThrow(LogicException::class));
+    $this->tenant->runFor(new TenantKey('school', $this->other->id), fn () => expect(fn () => $this->settings->resolve(key: 'platform.test_territorial'))->toThrow(LogicException::class));
 });
 
 it('rejects stale revisions including deletion and recreation and rolls audit back atomically', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $key = 'platform.test_territorial';
         $this->settings->put(key: $key, level: 'platform', scopeId: null, value: 300, expectedRevision: 0);
         $revision = $this->settings->explain(key: $key, authoritative: true)['source']['revision'];

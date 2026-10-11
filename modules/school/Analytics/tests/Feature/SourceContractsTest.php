@@ -7,6 +7,7 @@ use Analytics\Application\Ports\Commerce\CreditLedgerQuery;
 use Analytics\Application\Sources\BillingSource;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
@@ -44,7 +45,7 @@ it('derives ai_credits_burn_rate_pct via CreditLedgerQuery without direct bil ac
     app()->instance(CreditLedgerQuery::class, $ledger);
 
     $account = ledgerAccount();
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC'));
     });
 

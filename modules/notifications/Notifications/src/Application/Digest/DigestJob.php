@@ -6,6 +6,7 @@ namespace Notifications\Application\Digest;
 
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -38,11 +39,11 @@ final readonly class DigestJob
         NotificationsAdmission::require('notifications.digest.prepare');
         $count = 0;
         foreach (NotificationsAdmission::resolve($this->schools, LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
-            $delivered = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+            $delivered = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): int => $this->deliverForCurrentTenant(now: $now));
             $count += $delivered;
         }
 
-        $platform = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
+        $platform = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): int => $this->deliverForCurrentTenant(now: $now));
 
         return $count + $platform;
     }
@@ -89,7 +90,7 @@ final readonly class DigestJob
         $window = DigestWindow::endingAt(endsAt: $now->setTime($sendHour, (int) $now->format('i'), 0), hours: $hours);
 
         return DB::transaction(function () use ($userId, $window): bool {
-            $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+            $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['digest:'.$userId.':'.($schoolId ?? 'platform').':'.$window->endsAt->getTimestamp()]);
             if (NotificationDeliveryIntent::query()->where('kind', 'digest')->where('recipient_id', $userId)
                 ->where('window_starts_at', $window->startsAt)->where('window_ends_at', $window->endsAt)->exists()) {

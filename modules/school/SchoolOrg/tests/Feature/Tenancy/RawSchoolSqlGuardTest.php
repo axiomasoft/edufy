@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolOrg\Tests\Feature\Tenancy;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +39,7 @@ final class RawSchoolSqlGuardTest extends ServiceTestCase
     public function raw_and_query_builder_access_inside_a_school_context_is_denied(): void
     {
         $denied = [];
-        app(TenantContext::class)->runForSchool(self::SCHOOL_A, function () use (&$denied): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL_A), function () use (&$denied): void {
             foreach ([fn () => DB::select('select * from org_classes where school_id = ?', [self::SCHOOL_A]),
                 fn () => DB::table('org_classes')->where('school_id', self::SCHOOL_A)->count()] as $statement) {
                 try {
@@ -57,8 +58,8 @@ final class RawSchoolSqlGuardTest extends ServiceTestCase
     {
         $tenant = app(TenantContext::class);
 
-        self::assertSame(0, $tenant->runForSchool(self::SCHOOL_A, fn (): int => SchoolClass::query()->count()));
+        self::assertSame(0, $tenant->runFor(new TenantKey('school', self::SCHOOL_A), fn (): int => SchoolClass::query()->count()));
         $this->expectException(LogicException::class);
-        $tenant->runForSchool(self::SCHOOL_A, fn (): int => SchoolClass::query()->where('org_classes.school_id', self::SCHOOL_B)->count());
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), fn (): int => SchoolClass::query()->where('org_classes.school_id', self::SCHOOL_B)->count());
     }
 }

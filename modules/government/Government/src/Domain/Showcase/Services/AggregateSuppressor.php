@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Domain\Showcase\Services;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 
@@ -27,7 +28,7 @@ final class AggregateSuppressor
     {
         GovernmentAdmission::require('government.aggregate.settings');
 
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
             $value = GovernmentAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);
             if (! is_int($value) && ! (is_string($value) && is_numeric($value))) {
                 return 0;

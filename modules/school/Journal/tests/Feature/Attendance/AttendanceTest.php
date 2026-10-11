@@ -7,6 +7,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -140,7 +141,7 @@ it('Attendance isolates episodes across schools and rejects parent writes', func
     $f = JournalFixture::make(conduct: false);
     $id = JournalFixture::run(fixture: $f, operation: fn () => attendanceEpisode($f));
     $other = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $other->id, operation: function () use ($id): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $other->id), function () use ($id): void {
         expect(AbsenceEpisode::query()->find($id))->toBeNull()->and(app(EpisodeDriftDetector::class)->ids())->toBe([]);
     });
     JournalFixture::run(fixture: $f, operation: function () use ($f, $id): void {

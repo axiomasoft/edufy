@@ -7,6 +7,7 @@ namespace Notifications\Tests\Feature;
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
@@ -33,11 +34,11 @@ final class DigestConcurrencyTest extends TestCase
         $user = User::factory()->create();
         $tenant = app(TenantContext::class);
         $settings = app(SettingsPort::class);
-        $tenant->runPlatform(function () use ($settings): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($settings): void {
             $settings->put(key: 'ntf.digest_send_jitter_minutes', level: 'platform', scopeId: null, value: 0);
             $settings->put(key: 'ntf.channel_allowlist', level: 'platform', scopeId: null, value: array_fill_keys(array_column(NotificationCategory::cases(), 'value'), ['inapp']));
         });
-        $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $user, $settings): void {
+        $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $user, $settings): void {
             SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $user->id]);
             $settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $user->id, value: 'daily_digest');
             Notification::query()->create(['type' => 'grades', 'notifiable_type' => User::class, 'notifiable_id' => $user->id, 'data' => [],
@@ -60,7 +61,7 @@ final class DigestConcurrencyTest extends TestCase
             self::assertTrue($second->isSuccessful(), $second->getErrorOutput().$second->getOutput());
             self::assertSame(1, json_decode($first->getOutput(), true, flags: JSON_THROW_ON_ERROR)['count']);
             self::assertSame(0, json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR)['count']);
-            $tenant->runForSchool(schoolId: $school->id, operation: function (): void {
+            $tenant->runFor(new TenantKey('school', $school->id), function (): void {
                 self::assertSame(1, Notification::query()->where('type', 'notifications.digest')->count());
                 self::assertSame(1, NotificationDeliveryIntent::query()->count());
                 self::assertTrue(Notification::query()->where('type', 'grades')->sole()->delivered_in_digest);

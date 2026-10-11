@@ -9,6 +9,7 @@ use Billing\Contracts\CreditLedger;
 use Billing\Infrastructure\Detectors\ConsumeWithoutReferenceDetector;
 use Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -40,22 +41,19 @@ describe('BillingInvariants inv 6/46', function (): void {
         $account = ledgerAccount(balance: '100.0000');
         $taskId = (string) Str::uuid7();
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($school, $account, $taskId): void {
-                $agentId = DB::table('ai_agents')->value('id');
-                AiTask::factory()->create([
-                    'id' => $taskId,
-                    'agent_id' => $agentId,
-                    'agent_code' => 'homework_check',
-                    'school_id' => $school->id,
-                    'status' => AiTaskStatus::Completed->value,
-                    'credits_cost' => '2.0000',
-                    'credit_account_id' => $account->id,
-                    'finished_at' => now()->subMinutes(10),
-                ]);
-            },
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $account, $taskId): void {
+            $agentId = DB::table('ai_agents')->value('id');
+            AiTask::factory()->create([
+                'id' => $taskId,
+                'agent_id' => $agentId,
+                'agent_code' => 'homework_check',
+                'school_id' => $school->id,
+                'status' => AiTaskStatus::Completed->value,
+                'credits_cost' => '2.0000',
+                'credit_account_id' => $account->id,
+                'finished_at' => now()->subMinutes(10),
+            ]);
+        });
 
         expect(billingRunDetector(fn () => app(UnconsumedCompletedTaskDetector::class)->taskIds()))->toBe([$taskId]);
     });

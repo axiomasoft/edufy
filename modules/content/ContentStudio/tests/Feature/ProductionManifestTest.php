@@ -21,6 +21,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -75,7 +76,7 @@ it('builds a manifest with every human contribution and model from production da
         'approved_by' => $storyboardApprover->id,
     ]);
 
-    $tasks = app(TenantContext::class)->runPlatform(function () {
+    $tasks = app(TenantContext::class)->runFor(TenantKey::platform(), function () {
         $agent = AiAgent::factory()->create();
 
         return collect([
@@ -86,7 +87,7 @@ it('builds a manifest with every human contribution and model from production da
     });
 
     foreach ($tasks as $index => $task) {
-        app(TenantContext::class)->runPlatform(fn () => AiTaskPayload::factory()->create([
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTaskPayload::factory()->create([
             'ai_task_id' => $task->id,
             'input' => ['prompt' => "prompt-{$index}"],
         ]));
@@ -129,12 +130,12 @@ it('builds a manifest with every human contribution and model from production da
 
 it('keeps manifest evidence after ai_tasks rows are removed', function (): void {
     $module = CntModule::factory()->create();
-    $task = app(TenantContext::class)->runPlatform(function () {
+    $task = app(TenantContext::class)->runFor(TenantKey::platform(), function () {
         $agent = AiAgent::factory()->create();
 
         return AiTask::factory()->create(['agent_id' => $agent->id, 'model' => 'kling-v1', 'agent_code' => 'content_video']);
     });
-    app(TenantContext::class)->runPlatform(fn () => AiTaskPayload::factory()->create([
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTaskPayload::factory()->create([
         'ai_task_id' => $task->id,
         'input' => ['prompt' => 'retained-hash-source'],
     ]));
@@ -148,7 +149,7 @@ it('keeps manifest evidence after ai_tasks rows are removed', function (): void 
     $manifest = app(BuildProductionManifest::class)->forModule(moduleId: $module->id);
     $expectedHash = $manifest->aiTaskRefs[0]['prompt_hash'];
 
-    app(TenantContext::class)->runPlatform(function () use ($module, $task): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($module, $task): void {
         VidGenerationJob::query()->where('module_id', $module->id)->delete();
         // Simulate physical retention after the manifest snapshot. Production
         // task writes remain closed behind AiTaskWriteGuard named edges.
@@ -166,12 +167,12 @@ it('keeps manifest evidence after ai_tasks rows are removed', function (): void 
 
 it('exposes the same live production log view as the manifest builder', function (): void {
     $module = CntModule::factory()->create();
-    $task = app(TenantContext::class)->runPlatform(function () {
+    $task = app(TenantContext::class)->runFor(TenantKey::platform(), function () {
         $agent = AiAgent::factory()->create();
 
         return AiTask::factory()->create(['agent_id' => $agent->id]);
     });
-    app(TenantContext::class)->runPlatform(fn () => AiTaskPayload::factory()->create(['ai_task_id' => $task->id, 'input' => ['prompt' => 'live']]));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTaskPayload::factory()->create(['ai_task_id' => $task->id, 'input' => ['prompt' => 'live']]));
     VidGenerationJob::factory()->create(['module_id' => $module->id, 'ai_task_id' => $task->id]);
 
     $built = app(BuildProductionManifest::class)->forModule(moduleId: $module->id);

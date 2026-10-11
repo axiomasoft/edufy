@@ -7,6 +7,7 @@ use Analytics\Application\Daily\SchoolAnalyticsJob;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -35,11 +36,11 @@ it('produces identical rows when the nightly job runs twice for the same date', 
     $school = School::factory()->create();
     $runAt = new DateTimeImmutable('2026-09-18 02:00:00 UTC');
     $job = app(SchoolAnalyticsJob::class);
-    app(TenantContext::class)->runPlatform(function () use ($job, $runAt, $school): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($job, $runAt, $school): void {
         $job->run(runAt: $runAt);
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($job, $runAt): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($job, $runAt): void {
             $first = SchoolAnalyticsDaily::query()->sole()->getAttributes();
-            app(TenantContext::class)->runPlatform(fn (): int => $job->run(runAt: $runAt));
+            app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => $job->run(runAt: $runAt));
             expect(SchoolAnalyticsDaily::query()->sole()->getAttributes())->toBe($first);
         });
     });
@@ -48,7 +49,7 @@ it('produces identical rows when the nightly job runs twice for the same date', 
 it('does not rewrite day-before-yesterday when nightly job runs for today', function (): void {
     $school = School::factory()->create();
     $dayBeforeYesterday = CarbonImmutable::parse('2026-09-15', 'UTC');
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $dayBeforeYesterday): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $dayBeforeYesterday): void {
         SchoolAnalyticsDaily::factory()->create([
             'school_id' => $school->id,
             'date' => $dayBeforeYesterday->format('Y-m-d'),
@@ -57,35 +58,26 @@ it('does not rewrite day-before-yesterday when nightly job runs for today', func
         ]);
     });
 
-    $beforeHash = app(TenantContext::class)->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): string => md5(json_encode(SchoolAnalyticsDaily::query()->sole()->getAttributes(), JSON_THROW_ON_ERROR)),
-    );
-    app(TenantContext::class)->runPlatform(fn (): int => app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC')));
-    $afterHash = app(TenantContext::class)->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): string => md5(json_encode(
-            SchoolAnalyticsDaily::query()->whereDate('date', '2026-09-15')->sole()->getAttributes(),
-            JSON_THROW_ON_ERROR,
-        )),
-    );
+    $beforeHash = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => md5(json_encode(SchoolAnalyticsDaily::query()->sole()->getAttributes(), JSON_THROW_ON_ERROR)));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC')));
+    $afterHash = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => md5(json_encode(
+        SchoolAnalyticsDaily::query()->whereDate('date', '2026-09-15')->sole()->getAttributes(),
+        JSON_THROW_ON_ERROR,
+    )));
 
     expect($afterHash)->toBe($beforeHash)
-        ->and(app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: fn (): bool => SchoolAnalyticsDaily::query()->whereDate('date', '2026-09-17')->exists(),
-        ))->toBeTrue();
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => SchoolAnalyticsDaily::query()->whereDate('date', '2026-09-17')->exists()))->toBeTrue();
 });
 
 it('backfill rewrites only the requested dates and logs them', function (): void {
     Log::spy();
     $school = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         SchoolAnalyticsDaily::factory()->create(['school_id' => $school->id, 'date' => '2026-09-10', 'attendance_rate' => '0.1000']);
         SchoolAnalyticsDaily::factory()->create(['school_id' => $school->id, 'date' => '2026-09-11', 'attendance_rate' => '0.2000']);
     });
 
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         Artisan::call('analytics:school-daily-backfill', [
             '--from' => '2026-09-10',
             '--to' => '2026-09-10',
@@ -94,7 +86,7 @@ it('backfill rewrites only the requested dates and logs them', function (): void
     });
 
     Log::shouldHaveReceived('info')->with('analytics.school_daily.backfill.rewrite', ['date' => '2026-09-10']);
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function (): void {
         expect(SchoolAnalyticsDaily::query()->whereDate('date', '2026-09-11')->value('attendance_rate'))->toBe('0.2000');
     });
 });
@@ -106,7 +98,7 @@ it('records performance timing for a multi-school fixture', function (): void {
     }
 
     $started = microtime(as_float: true);
-    app(TenantContext::class)->runPlatform(fn (): int => app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC')));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn (): int => app(SchoolAnalyticsJob::class)->run(runAt: new DateTimeImmutable('2026-09-18 02:00:00 UTC')));
     $elapsedMs = (int) round((microtime(as_float: true) - $started) * 1000);
 
     Log::shouldHaveReceived('info')->withArgs(fn (string $message, array $context): bool => $message === 'analytics.school_daily.completed'
@@ -132,12 +124,12 @@ it('runs analytics:school-daily for D-1 without duplicating rows on second invoc
     $school = School::factory()->create();
     $expectedDate = CarbonImmutable::now('UTC')->subDay()->format('Y-m-d');
 
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         Artisan::call('analytics:school-daily');
         Artisan::call('analytics:school-daily');
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($expectedDate): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($expectedDate): void {
         expect(SchoolAnalyticsDaily::query()->whereDate('date', $expectedDate)->count())->toBe(1);
     });
 });

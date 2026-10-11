@@ -7,6 +7,7 @@ namespace AiCore\Presentation\Console;
 use AiCore\Application\Compliance\CrossBorderReport;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class CrossBorderReportCommand extends Command
@@ -26,7 +27,7 @@ final class CrossBorderReportCommand extends Command
             return self::FAILURE;
         }
 
-        $rows = $tenant->runPlatform(operation: fn (): array => $report->execute());
+        $rows = $tenant->runFor(TenantKey::platform(), operation: fn (): array => $report->execute());
         $this->line(json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 
         return self::SUCCESS;

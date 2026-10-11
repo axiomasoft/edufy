@@ -18,6 +18,7 @@ use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -28,7 +29,7 @@ use SchoolOrg\Domain\Models\School;
 require_once dirname(__DIR__, 6).'/modules/academy/Clubs/tests/Invariants/bootstrap.php';
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(fn () => $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]));
 });
 
 it('runs all eight club detectors and returns deliberately corrupted rows', function (): void {
@@ -37,15 +38,15 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
     $creator = User::factory()->create();
     $leader = User::factory()->create();
     $tenant = app(TenantContext::class);
-    $year = $tenant->runForSchool($school->id, fn (): AcademicYear => AcademicYear::factory()->create([
+    $year = $tenant->runFor(new TenantKey('school', $school->id), fn (): AcademicYear => AcademicYear::factory()->create([
         'school_id' => $school->id,
         'name' => '2026/2027',
     ]));
 
-    $club = $tenant->runForSchool($school->id, fn (): Club => Club::factory()->create(['school_id' => $school->id]));
-    $platformClub = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
+    $platformClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
 
-    $activeMember = $tenant->runForSchool($school->id, fn (): ClubMember => ClubMember::factory()->create([
+    $activeMember = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id,
         'school_id' => $school->id,
         'student_id' => $student->id,
@@ -53,7 +54,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         'status' => 'active',
         'joined_at' => now(),
     ]));
-    $mismatchedMember = $tenant->runForSchool($school->id, fn (): ClubMember => ClubMember::factory()->create([
+    $mismatchedMember = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id,
         'school_id' => $school->id,
         'student_id' => $creator->id,
@@ -61,7 +62,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         'status' => 'removed',
         'left_at' => null,
     ]));
-    $orphanMember = $tenant->runForSchool($school->id, fn (): ClubMember => ClubMember::factory()->create([
+    $orphanMember = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id,
         'school_id' => $school->id,
         'student_id' => $leader->id,
@@ -70,39 +71,39 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         'joined_at' => now(),
     ]));
 
-    $staff = $tenant->runForSchool($school->id, fn (): ClubStaff => ClubStaff::factory()->create([
+    $staff = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubStaff => ClubStaff::factory()->create([
         'club_id' => $club->id,
         'school_id' => $school->id,
         'user_id' => $leader->id,
         'is_active' => true,
     ]));
-    $otherStaff = $tenant->runForSchool($school->id, fn (): ClubStaff => ClubStaff::factory()->create([
+    $otherStaff = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubStaff => ClubStaff::factory()->create([
         'club_id' => $club->id,
         'school_id' => $school->id,
         'user_id' => $creator->id,
         'is_active' => true,
     ]));
-    $verification = $tenant->runForSchool($school->id, fn (): ClubStaffVerification => ClubStaffVerification::factory()->create([
+    $verification = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubStaffVerification => ClubStaffVerification::factory()->create([
         'club_staff_id' => $otherStaff->id,
         'school_id' => $school->id,
         'status' => 'approved',
     ]));
 
-    $session = $tenant->runForSchool($school->id, fn (): ClubSession => ClubSession::factory()->create([
+    $session = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => $school->id,
         'date' => '2026-09-14',
         'starts_at' => '15:00:00',
         'ends_at' => '16:00:00',
     ]));
-    $tenant->runForSchool($school->id, fn (): CalendarDay => CalendarDay::factory()->createQuietly([
+    $tenant->runFor(new TenantKey('school', $school->id), fn (): CalendarDay => CalendarDay::factory()->createQuietly([
         'school_id' => $school->id,
         'academic_year_id' => $year->id,
         'date' => '2026-09-14',
         'day_type' => 'holiday',
     ]));
 
-    [$leftSchedule, $rightSchedule] = $tenant->runPlatform(fn (): array => [
+    [$leftSchedule, $rightSchedule] = $tenant->runFor(TenantKey::platform(), fn (): array => [
         ClubSchedule::factory()->create([
             'club_id' => $platformClub->id,
             'school_id' => null,
@@ -123,7 +124,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         ]),
     ]);
 
-    $duplicateMember = $tenant->runForSchool($school->id, function () use ($activeMember, $club, $creator): ClubMember {
+    $duplicateMember = $tenant->runFor(new TenantKey('school', $school->id), function () use ($activeMember, $club, $creator): ClubMember {
         DB::statement('DROP INDEX IF EXISTS org_club_members_open_uniq');
 
         return ClubMember::factory()->create([
@@ -135,7 +136,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
             'joined_at' => now(),
         ]);
     });
-    $duplicateSession = $tenant->runForSchool($school->id, function () use ($session): ClubSession {
+    $duplicateSession = $tenant->runFor(new TenantKey('school', $school->id), function () use ($session): ClubSession {
         DB::statement('ALTER TABLE org_club_sessions DROP CONSTRAINT IF EXISTS org_club_sessions_club_id_date_starts_at_unique');
 
         return ClubSession::factory()->create([
@@ -147,7 +148,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         ]);
     });
     $mismatchedStaffId = $staff->id;
-    $tenant->runForSchool($school->id, function () use ($staff, $verification): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($staff, $verification): void {
         DB::statement('ALTER TABLE org_club_staff DROP CONSTRAINT IF EXISTS org_club_staff_state_sync');
         DB::statement('ALTER TABLE org_club_staff DROP CONSTRAINT IF EXISTS org_club_staff_own_verification_fk');
         ClubStaff::query()->whereKey($staff->id)->update([
@@ -156,7 +157,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
             'verification_id' => $verification->id,
         ]);
     });
-    $tenant->runPlatform(function () use ($leftSchedule, $rightSchedule): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($leftSchedule, $rightSchedule): void {
         DB::statement('ALTER TABLE org_club_schedules DROP CONSTRAINT IF EXISTS org_club_schedules_no_overlap');
         ClubSchedule::query()->whereKey($rightSchedule->id)->update([
             'club_id' => $leftSchedule->club_id,
@@ -168,7 +169,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         ]);
     });
 
-    $findings = $tenant->runPlatform(fn (): array => [
+    $findings = $tenant->runFor(TenantKey::platform(), fn (): array => [
         'double_active' => app(DoubleActiveMembershipDetector::class)->ids(),
         'status_members' => app(StatusFlagMismatchDetector::class)->memberIds(),
         'status_staff' => app(StatusFlagMismatchDetector::class)->staffIds(),

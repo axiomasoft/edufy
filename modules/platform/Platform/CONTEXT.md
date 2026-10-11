@@ -53,7 +53,7 @@ Product modules may depend on its Contracts; Platform must not import product in
 
 ## Инварианты
 
-- Active school scope is explicit and foreign-school access fails closed.
+- Active scope is an explicit tenant key. A null id is not platform access, and foreign-school access fails closed.
 - Outbox delivery is at-least-once; consumers deduplicate through the inbox.
 - Settings floors and retention floors cannot be weakened by narrower scopes.
 

@@ -24,7 +24,7 @@ final class SchoolOrgTenantSqlCarrierRule implements TenantSqlCarrierRule
 
     public function decide(string $sql, array $bindings, string $table, array $frames, Connection $connection, TenantContext $tenant): bool
     {
-        if ($tenant->schoolId() === null) {
+        if ($tenant->key()->storedId() === null) {
             throw new LogicException('Related-school SQL requires a school.');
         }
         $insert = preg_match('/^\s*insert/i', $sql) === 1;

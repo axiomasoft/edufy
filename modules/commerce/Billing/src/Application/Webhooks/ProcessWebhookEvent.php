@@ -15,6 +15,7 @@ use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -33,7 +34,7 @@ final readonly class ProcessWebhookEvent
     public function execute(string $webhookId): void
     {
         OwnerAdmission::require('commerce.application.webhooks.processwebhookevent.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($webhookId): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($webhookId): void {
             try {
                 DB::transaction(function () use ($webhookId): void {
                     $webhook = PaymentWebhook::query()->lockForUpdate()->findOrFail($webhookId);

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
@@ -17,7 +18,7 @@ it('returns an empty news section and emits a diagnostic event when the social d
     $tenant = app(TenantContext::class);
     $school = School::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         Site::factory()->create([
             'school_id' => $school->id,
             'slug' => 'public-school',
@@ -36,7 +37,7 @@ it('returns an empty news section and emits a diagnostic event when the social d
     $response->assertOk();
     $response->assertSee('Новостей пока нет.');
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function (): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function (): void {
         expect(DomainEventOutbox::query()->where('name', 'showcase.social.driver_unavailable')->count())->toBe(1);
     });
 });

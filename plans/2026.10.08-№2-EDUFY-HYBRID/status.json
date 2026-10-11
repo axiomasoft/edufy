@@ -3,7 +3,7 @@
   "updated_at": "2026-10-11",
   "status": "wave_B_authorized",
   "phase": "B",
-  "step": "B4.1",
+  "step": "B4.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B4.1",
+  "next_iteration": "B4.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -405,6 +405,15 @@
       "result": "grok/results/B3.2.json",
       "review_gate": false,
       "summary": "files.commit_binding_v1 is owned by files_k2. Academy, school and government approval call it on the open transaction. A later revoke blocks new downloads and emits files.binding.revoked. It does not undo the committed approval."
+    },
+    "B4.1": {
+      "status": "done",
+      "base": "56695d11a4e1a2465e6372b008dbc7f651d49386",
+      "head": "FEATURE_SHA",
+      "commit_subject": "feat(hybrid): B4.1 settings floors and local audit projection",
+      "result": "grok/results/B4.1.json",
+      "review_gate": false,
+      "summary": "Platform serves settings/snapshot with typed scopes and floors. Owners keep a local policy snapshot and close a sensitive command when it is stale or an unknown version. Owner audit commits with the effect and outbox. The platform projection dedups on event id and is not required for that commit. TenantKey replaces the School-named chassis types. A null id is not platform."
     }
   },
   "wave_A_review": {

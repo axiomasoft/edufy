@@ -9,6 +9,7 @@ use Contingent\Contracts\ApprovedStaffVerificationReader;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -18,7 +19,7 @@ final readonly class ApprovedStaffVerificationReaderImpl implements ApprovedStaf
 
     public function forUserInSchool(string $userId, string $schoolId): ?ApprovedStaffVerificationData
     {
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
         if (DB::connection()->transactionLevel() === 0) {
             throw new LogicException('Переиспользование источника требует транзакцию создания.');
         }

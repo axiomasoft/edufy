@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Domain\Showcase\Services\AggregateSuppressor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,7 +18,7 @@ beforeEach(function (): void {
 });
 
 it('suppresses_cell_below_threshold_and_preserves_at_threshold', function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $suppressor = app(AggregateSuppressor::class);
         $k = $suppressor->effectiveThreshold();
 
@@ -42,7 +43,7 @@ it('suppresses_cell_below_threshold_and_preserves_at_threshold', function (): vo
 });
 
 it('secondary_suppression_blocks_differencing_attack', function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $suppressor = app(AggregateSuppressor::class);
         $k = $suppressor->effectiveThreshold();
 
@@ -76,7 +77,7 @@ it('secondary_suppression_blocks_differencing_attack', function (): void {
 });
 
 it('disabling_secondary_suppression_allows_differencing', function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $settings = app(SettingsPort::class);
         $suppressor = new AggregateSuppressor(
             settings: $settings,

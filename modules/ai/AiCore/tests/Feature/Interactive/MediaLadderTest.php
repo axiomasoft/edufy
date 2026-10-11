@@ -32,6 +32,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -62,7 +63,7 @@ function mediaLadderFixture(): array
     $actor = User::factory()->create();
     $topic = KbTopic::factory()->create();
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student, $actor): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
         SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
         Consent::factory()->create([
             'parent_id' => $actor->id,
@@ -79,20 +80,17 @@ function mediaLadderFixture(): array
 /** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
 function mediaLadderStart(array $fixture): string
 {
-    return app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn (): string => app(StartSession::class)->execute(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            topicKey: $fixture['topic']->topic_key,
-            actorId: $fixture['actor']->id,
-        ),
-    );
+    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        topicKey: $fixture['topic']->topic_key,
+        actorId: $fixture['actor']->id,
+    ));
 }
 
 function mediaLadderPublishClip(KbTopic $topic, User $author, int $sequence = 1): VidAsset
 {
-    return app(TenantContext::class)->runPlatform(function () use ($topic, $author, $sequence): VidAsset {
+    return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author, $sequence): VidAsset {
         $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);
         $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
         $module = CntModule::factory()->create([
@@ -125,7 +123,7 @@ function mediaLadderPublishClip(KbTopic $topic, User $author, int $sequence = 1)
 /** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
 function mediaLadderPreferHybrid(array $fixture): void
 {
-    app(TenantContext::class)->runPlatform(function () use ($fixture): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
         Consent::factory()->create([
             'parent_id' => $fixture['actor']->id,
             'student_id' => $fixture['student']->id,
@@ -134,7 +132,7 @@ function mediaLadderPreferHybrid(array $fixture): void
             'granted' => true,
         ]);
     });
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(SettingsPort::class)->put(
             key: 'realtime_tutor.default_variant',
             level: 'school',
@@ -177,7 +175,7 @@ describe('media ladder', function (): void {
         mediaLadderPreferHybrid($fixture);
         $sessionId = mediaLadderStart($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
             expect(AiSession::query()->findOrFail($sessionId)->realtime_media_mode)->toBe(RealtimeMediaMode::Hybrid);
 
             foreach ([
@@ -219,7 +217,7 @@ describe('media ladder', function (): void {
         mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
         $sessionId = mediaLadderStart($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
             expect(AiSession::query()->findOrFail($sessionId)->realtime_media_mode)->toBe(RealtimeMediaMode::LibraryAssist);
 
             $path = app(DegradeMode::class)->forNetwork(sessionId: $sessionId, actorId: $fixture['actor']->id);
@@ -240,7 +238,7 @@ describe('media ladder', function (): void {
         mediaLadderPreferHybrid($fixture);
         $sessionId = mediaLadderStart($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
             $path = app(DegradeMode::class)->forNetwork(sessionId: $sessionId, actorId: $fixture['actor']->id);
             $actions = AuditLog::query()
                 ->where('object_id', $sessionId)
@@ -260,18 +258,12 @@ describe('media ladder', function (): void {
     it('upgrades one step when the library segment is available again', function (): void {
         $fixture = mediaLadderFixture();
         $sessionId = mediaLadderStart($fixture);
-        $started = app(TenantContext::class)->runForSchool(
-            $fixture['school']->id,
-            fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode,
-        );
+        $started = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
         expect($started)->toBe(RealtimeMediaMode::AudioOnly);
 
         mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
 
-        $mode = app(TenantContext::class)->runForSchool(
-            $fixture['school']->id,
-            fn (): RealtimeMediaMode => app(UpgradeMode::class)->restore(sessionId: $sessionId, actorId: $fixture['actor']->id),
-        );
+        $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): RealtimeMediaMode => app(UpgradeMode::class)->restore(sessionId: $sessionId, actorId: $fixture['actor']->id));
 
         expect($mode)->toBe(RealtimeMediaMode::LibraryAssist);
     });
@@ -281,7 +273,7 @@ describe('media ladder', function (): void {
         $fixture = mediaLadderFixture();
         mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
             app(SettingsPort::class)->put(
                 key: 'realtime_tutor.default_variant',
                 level: 'school',
@@ -291,10 +283,7 @@ describe('media ladder', function (): void {
         });
 
         $sessionId = mediaLadderStart($fixture);
-        $mode = app(TenantContext::class)->runForSchool(
-            $fixture['school']->id,
-            fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode,
-        );
+        $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
 
         expect($mode)->toBe(RealtimeMediaMode::LibraryAssist)
             ->and(app(AvatarAdapterCatalog::class)->available())->toBeTrue();
@@ -303,7 +292,7 @@ describe('media ladder', function (): void {
     it('refuses avatar_stream when no avatar adapter is registered', function (): void {
         $fixture = mediaLadderFixture();
         mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
-        app(TenantContext::class)->runPlatform(function () use ($fixture): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
             Consent::factory()->create([
                 'parent_id' => $fixture['actor']->id,
                 'student_id' => $fixture['student']->id,
@@ -314,7 +303,7 @@ describe('media ladder', function (): void {
         });
         $sessionId = mediaLadderStart($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
             expect(AiSession::query()->findOrFail($sessionId)->realtime_media_mode)->toBe(RealtimeMediaMode::LibraryAssist)
                 ->and(fn () => app(UpgradeMode::class)->restore(sessionId: $sessionId, actorId: $fixture['actor']->id))
                 ->toThrow(AvatarModeUnavailable::class)
@@ -330,10 +319,7 @@ describe('media ladder', function (): void {
 
         $sessionId = mediaLadderStart($fixture);
         $segment = app(LibrarySegmentPort::class)->resolveForTopic(topicId: $fixture['topic']->id);
-        $mode = app(TenantContext::class)->runForSchool(
-            $fixture['school']->id,
-            fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode,
-        );
+        $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
 
         expect($mode)->toBe(RealtimeMediaMode::AudioOnly)
             ->and($segment)->toBeNull()
@@ -354,13 +340,10 @@ describe('media ladder', function (): void {
     it('resolves the consent ceiling before the requested variant', function (): void {
         $fixture = mediaLadderFixture();
 
-        $ceiling = app(TenantContext::class)->runForSchool(
-            $fixture['school']->id,
-            fn (): RealtimeMediaMode => app(ResolveStartMode::class)->consentCeiling(
-                studentId: $fixture['student']->id,
-                schoolId: $fixture['school']->id,
-            ),
-        );
+        $ceiling = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): RealtimeMediaMode => app(ResolveStartMode::class)->consentCeiling(
+            studentId: $fixture['student']->id,
+            schoolId: $fixture['school']->id,
+        ));
 
         expect($ceiling)->toBe(RealtimeMediaMode::LibraryAssist);
     });

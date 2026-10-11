@@ -15,6 +15,7 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ beforeEach(function (): void {
 });
 
 it('runs the legal review workflow through named edges', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::SovietTextbook->value,
             'legal_status' => KbLegalStatus::Unreviewed->value,
@@ -61,7 +62,7 @@ it('runs the legal review workflow through named edges', function (): void {
 });
 
 it('rejects approve without review metadata or rights basis for protected source types', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::ModernTextbook->value,
             'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -96,7 +97,7 @@ it('rejects approve without review metadata or rights basis for protected source
 });
 
 it('blocks direct legal_status updates outside the state machine', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $source = KbSource::factory()->create(['created_by' => $this->actor->id]);
 
         expect(fn () => $source->update(['legal_status' => KbLegalStatus::Approved->value]))
@@ -108,7 +109,7 @@ it('blocks direct legal_status updates outside the state machine', function (): 
 });
 
 it('keeps revised edition legal status independent from the original source', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $original = KbSource::factory()->create([
             'source_type' => KbSourceType::SovietTextbook->value,
             'edition_kind' => KbEditionKind::Original->value,
@@ -135,7 +136,7 @@ it('keeps revised edition legal status independent from the original source', fu
 });
 
 it('audits each legal_status transition and reports catalogue counts by status', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $topic = KbTopic::factory()->create();
         $approvedSource = KbSource::factory()->create([
             'source_type' => KbSourceType::SovietTextbook->value,

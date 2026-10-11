@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,35 +31,28 @@ function invariantSchoolAndClass(): array
 
 function invariantClassInSchool(School $school): SchoolClass
 {
-    return app(TenantContext::class)->runForSchool(
-        schoolId: invariantModelKey($school),
-        operation: function () use ($school): SchoolClass {
-            $year = OrgRecords::year([
-                'school_id' => invariantModelKey($school),
-                'name' => fake()->unique()->bothify('20##/20##'),
-            ]);
+    return app(TenantContext::class)->runFor(new TenantKey('school', invariantModelKey($school)), function () use ($school): SchoolClass {
+        $year = OrgRecords::year([
+            'school_id' => invariantModelKey($school),
+            'name' => fake()->unique()->bothify('20##/20##'),
+        ]);
 
-            return OrgRecords::schoolClass([
-                'school_id' => invariantModelKey($school),
-                'academic_year_id' => invariantModelKey($year),
-                'name' => fake()->unique()->bothify('7?'),
-            ]);
-        },
-    );
+        return OrgRecords::schoolClass([
+            'school_id' => invariantModelKey($school),
+            'academic_year_id' => invariantModelKey($year),
+            'name' => fake()->unique()->bothify('7?'),
+        ]);
+    });
 }
 
 function invariantRunAsPlatform(callable $operation): mixed
 {
-    return app(TenantContext::class)->runPlatform(operation: $operation);
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
 }
 
 function invariantRunForSchool(School $school, callable $operation): mixed
 {
-    return app(TenantContext::class)->runForSchool(
-        schoolId: invariantModelKey($school),
-        // Проверки PostgreSQL-ограничений намеренно строят исторические/нарушенные строки.
-        operation: fn () => EnrollmentFixture::run($operation),
-    );
+    return app(TenantContext::class)->runFor(new TenantKey('school', invariantModelKey($school)), fn () => EnrollmentFixture::run($operation));
 }
 
 function invariantExpectQueryException(callable $operation): void

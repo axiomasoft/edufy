@@ -7,6 +7,7 @@ namespace Clubs\Presentation\Console;
 use Clubs\Application\Materialization\MaterializeClubSessionsJob;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ final class MaterializeClubSessionsCommand extends Command
         }
         $schoolId = DB::table('org_clubs')->where('id', $clubId)->value('school_id');
         $operation = fn (): array => $materializer->materialize(clubId: $clubId, from: $this->option('from'), to: $this->option('to'));
-        $result = is_string($schoolId) ? $tenant->runForSchool(schoolId: $schoolId, operation: $operation) : $tenant->runPlatform(operation: $operation);
+        $result = is_string($schoolId) ? $tenant->runFor(new TenantKey('school', $schoolId), $operation) : $tenant->runFor(TenantKey::platform(), operation: $operation);
         $this->line(json_encode($result, JSON_THROW_ON_ERROR));
 
         return self::SUCCESS;

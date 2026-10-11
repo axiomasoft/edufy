@@ -7,6 +7,7 @@ namespace Billing\Presentation\Console;
 use Billing\Application\Ledger\BackfillLedgerSeq;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class BackfillLedgerSeqCommand extends Command
@@ -27,7 +28,7 @@ final class BackfillLedgerSeqCommand extends Command
         }
 
         $exit = self::FAILURE;
-        $tenant->runPlatform(operation: function () use ($backfill, &$exit): void {
+        $tenant->runFor(TenantKey::platform(), operation: function () use ($backfill, &$exit): void {
             $report = $backfill->inspect();
             $this->line(json_encode($report, JSON_THROW_ON_ERROR));
 

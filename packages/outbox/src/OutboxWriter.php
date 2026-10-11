@@ -8,6 +8,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Events\NotDurable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -26,7 +27,7 @@ final readonly class OutboxWriter
         if (DB::connection()->transactionLevel() < 1 || $event instanceof NotDurable) {
             throw new LogicException('Outbox требует транзакцию доменной записи и свершившийся факт.');
         }
-        $this->tenant->assertSchool($event->schoolId);
+        TenantKey::assertColumn($this->tenant, $event->schoolId);
         $payload = $this->registry->validate($event);
         $row = [
             'id' => $event->eventId,

@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Marketplace\Application\Run\ComposeCourseTransition;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\MarketNotice;
@@ -24,7 +25,7 @@ final readonly class RejectSubmission
     {
         OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.handle');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.reject',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -37,7 +38,7 @@ final readonly class RejectSubmission
     {
         OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.requestChanges');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.request_changes',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,

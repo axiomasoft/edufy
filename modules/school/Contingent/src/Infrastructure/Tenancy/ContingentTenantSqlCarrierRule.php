@@ -6,6 +6,7 @@ namespace Contingent\Infrastructure\Tenancy;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,7 +26,7 @@ final class ContingentTenantSqlCarrierRule implements TenantSqlCarrierRule
 
     public function decide(string $sql, array $bindings, string $table, array $frames, Connection $connection, TenantContext $tenant): bool
     {
-        $school = $tenant->schoolId();
+        $school = $tenant->key()->storedId();
         if ($school === null) {
             throw new LogicException('Transfer SQL requires an explicit school.');
         }
@@ -70,7 +71,7 @@ final class ContingentTenantSqlCarrierRule implements TenantSqlCarrierRule
             if ($schoolId !== null && ! is_string($schoolId)) {
                 throw new LogicException('School binding must be a string or null.');
             }
-            $tenant->assertSchool($schoolId);
+            TenantKey::assertColumn($tenant, $schoolId);
         }
 
         return true;

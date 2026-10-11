@@ -18,7 +18,7 @@ final readonly class ErasureSchoolQuery
      */
     public static function scoped(string $modelClass): Builder
     {
-        $schoolId = app(TenantContext::class)->schoolId();
+        $schoolId = app(TenantContext::class)->key()->storedId();
 
         /** @var Builder<TModel> $query */
         $query = $modelClass::query();

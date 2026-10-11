@@ -8,6 +8,7 @@ use Closure;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\ServiceCatalog;
 use Identity\Contracts\CanonicalAccountResolver;
 use Identity\Contracts\ConsentHistory;
@@ -47,7 +48,7 @@ final readonly class AppendOnlyConsentService implements ConsentService
     public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
     {
         $this->assertScope(scope: $scope, schoolId: $schoolId);
-        $this->tenant()->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant(), $schoolId);
 
         if (User::query()->whereKey($studentId)->whereNotNull('merged_into_id')->exists()) {
             return null;
@@ -108,7 +109,7 @@ final readonly class AppendOnlyConsentService implements ConsentService
     private function record(ConsentRequest $request, bool $granted): ConsentRecord
     {
         $this->assertScope(scope: $request->scope, schoolId: $request->schoolId);
-        $this->tenant()->assertSchool($request->schoolId);
+        TenantKey::assertColumn($this->tenant(), $request->schoolId);
         $this->authorizer()->authorize(request: $request);
 
         return $this->history()->synchronized(studentId: $request->studentId, operation: function () use ($request, $granted): ConsentRecord {

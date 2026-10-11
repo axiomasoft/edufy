@@ -9,7 +9,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Domain\Models\User;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Database\Schema\Blueprint;
@@ -29,7 +29,7 @@ use Platform\Domain\Models\SetValue;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Settings\SettingsCacheKey;
 use Platform\Tests\Feature\Fixtures\SchoolRecord;
-use SchoolOrg\Domain\Models\School;
+use Platform\Tests\Support\CanonicalReferenceStub;
 use Tests\TestCase;
 
 final class PlatformCoreTest extends TestCase
@@ -46,9 +46,10 @@ final class PlatformCoreTest extends TestCase
     {
         parent::setUp();
         config(['cache.default' => 'array']);
-        $this->schoolA = (string) School::factory()->create()->getKey();
-        $this->schoolB = (string) School::factory()->create()->getKey();
-        $this->actor = (string) User::factory()->create()->getKey();
+        $this->schoolA = (string) Str::uuid();
+        $this->schoolB = (string) Str::uuid();
+        $this->actor = (string) Str::uuid();
+        CanonicalReferenceStub::install();
         $this->seed(SetScopeLevelsSeeder::class);
         Schema::create('fixture_school_records', function (Blueprint $table): void {
             $table->uuid('id')->primary();
@@ -89,22 +90,22 @@ final class PlatformCoreTest extends TestCase
     public function test_worker_context_is_scoped_and_restored_after_exception(): void
     {
         $tenant = $this->tenant();
-        $a = $tenant->runForSchool(schoolId: $this->schoolA, operation: fn () => SchoolRecord::query()->create(['school_id' => $this->schoolA]));
-        $b = $tenant->runForSchool(schoolId: $this->schoolB, operation: fn () => SchoolRecord::query()->create(['school_id' => $this->schoolB]));
-        $tenant->runForSchool(schoolId: $this->schoolA, operation: function () use ($a, $b): void {
+        $a = $tenant->runFor(new TenantKey('school', $this->schoolA), fn () => SchoolRecord::query()->create(['school_id' => $this->schoolA]));
+        $b = $tenant->runFor(new TenantKey('school', $this->schoolB), fn () => SchoolRecord::query()->create(['school_id' => $this->schoolB]));
+        $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($a, $b): void {
             $this->assertSame([$a->id], SchoolRecord::query()->pluck('id')->all());
             $this->assertNull(SchoolRecord::query()->find($b->id));
             $this->assertSame(0, SchoolRecord::query()->whereKey($b->id)->update(['name' => 'forbidden']));
         });
 
         try {
-            $tenant->runForSchool(schoolId: $this->schoolA, operation: fn () => throw new LogicException('job failed'));
+            $tenant->runFor(new TenantKey('school', $this->schoolA), fn () => throw new LogicException('job failed'));
         } catch (LogicException $e) {
             $this->assertSame('job failed', $e->getMessage());
         }
 
-        $tenant->runForSchool(schoolId: $this->schoolB, operation: fn () => $this->assertSame([$b->id], SchoolRecord::query()->pluck('id')->all()));
-        $tenant->runPlatform(fn () => $this->assertSame(0, SchoolRecord::query()->count()));
+        $tenant->runFor(new TenantKey('school', $this->schoolB), fn () => $this->assertSame([$b->id], SchoolRecord::query()->pluck('id')->all()));
+        $tenant->runFor(TenantKey::platform(), fn () => $this->assertSame(0, SchoolRecord::query()->count()));
         $this->expectException(LogicException::class);
         SchoolRecord::query()->count();
     }
@@ -112,7 +113,7 @@ final class PlatformCoreTest extends TestCase
     public function test_cross_tenant_create_and_reassignment_are_rejected(): void
     {
         $tenant = $this->tenant();
-        $tenant->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        $tenant->runFor(new TenantKey('school', $this->schoolA), function (): void {
             try {
                 SchoolRecord::query()->create(['school_id' => $this->schoolB]);
                 $this->fail('cross-tenant create accepted');
@@ -128,7 +129,7 @@ final class PlatformCoreTest extends TestCase
 
     public function test_raw_tenant_query_is_rejected(): void
     {
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function (): void {
             $this->expectException(LogicException::class);
             DB::table('fixture_school_records')->get();
         });
@@ -139,7 +140,7 @@ final class PlatformCoreTest extends TestCase
         $definition = $this->settingsFixture();
         $settings = app(SettingsPort::class);
         $tenant = $this->tenant();
-        $tenant->runForSchool(schoolId: $this->schoolA, operation: function () use ($settings, $definition): void {
+        $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($settings, $definition): void {
             $class = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             $otherClass = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             $settings->put(key: $definition->key, level: 'school', scopeId: $this->schoolA, value: 'request');
@@ -147,14 +148,14 @@ final class PlatformCoreTest extends TestCase
             $this->assertSame('off', $settings->resolve(key: $definition->key, scopeIds: ['class' => $class->id]));
             $this->assertSame('request', $settings->resolve(key: $definition->key, scopeIds: ['class' => $otherClass->id]));
         });
-        $tenant->runForSchool(schoolId: $this->schoolB, operation: fn () => $this->assertSame('auto', $settings->resolve($definition->key)));
+        $tenant->runFor(new TenantKey('school', $this->schoolB), fn () => $this->assertSame('auto', $settings->resolve($definition->key)));
     }
 
     public function test_scope_filter_and_json_override_do_not_merge(): void
     {
         $definition = $this->settingsFixture(type: 'json', default: ['default' => true]);
         $settings = app(SettingsPort::class);
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($settings, $definition): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($settings, $definition): void {
             $class = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             $settings->put(key: $definition->key, level: 'school', scopeId: $this->schoolA, value: ['school' => true]);
             $settings->put(key: $definition->key, level: 'class', scopeId: $class->id, value: ['class' => true]);
@@ -168,7 +169,7 @@ final class PlatformCoreTest extends TestCase
     {
         $definition = $this->settingsFixture(constraints: ['min' => 1, 'max' => 500, 'platform_minimum' => 180], type: 'int', default: 180);
         $settings = app(SettingsPort::class);
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($settings, $definition): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($settings, $definition): void {
             $settings->put(key: $definition->key, level: 'school', scopeId: $this->schoolA, value: 200);
             $this->assertSame(200, $settings->resolve($definition->key));
             try {
@@ -190,8 +191,8 @@ final class PlatformCoreTest extends TestCase
     public function test_settings_scope_ids_cannot_cross_school_boundary(): void
     {
         $definition = $this->settingsFixture();
-        $classB = $this->tenant()->runForSchool(schoolId: $this->schoolB, operation: fn () => SchoolRecord::query()->create(['school_id' => $this->schoolB]));
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($definition, $classB): void {
+        $classB = $this->tenant()->runFor(new TenantKey('school', $this->schoolB), fn () => SchoolRecord::query()->create(['school_id' => $this->schoolB]));
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($definition, $classB): void {
             $this->expectException(LogicException::class);
             app(SettingsPort::class)->resolve(key: $definition->key, scopeIds: ['class' => $classB->id]);
         });
@@ -201,7 +202,7 @@ final class PlatformCoreTest extends TestCase
     {
         $definition = $this->settingsFixture();
         $settings = app(SettingsPort::class);
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($settings, $definition): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($settings, $definition): void {
             $settings->put(key: $definition->key, level: 'school', scopeId: $this->schoolA, value: 'request');
             $this->assertSame('request', $settings->resolve($definition->key));
             DB::beginTransaction();
@@ -215,7 +216,7 @@ final class PlatformCoreTest extends TestCase
             $this->assertSame('off', $settings->resolve($definition->key));
             $this->assertSame('off', $settings->resolve($definition->key));
         });
-        $this->tenant()->runForSchool(schoolId: $this->schoolB, operation: fn () => $this->assertSame('auto', $settings->resolve($definition->key)));
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolB), fn () => $this->assertSame('auto', $settings->resolve($definition->key)));
     }
 
     public function test_cache_key_includes_full_scope_chain_and_ttl_is_finite(): void
@@ -245,7 +246,7 @@ final class PlatformCoreTest extends TestCase
         $machine = $this->registerMachine(action: function () use (&$called): void {
             $called = true;
         });
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine, &$called): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($machine, &$called): void {
             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             $actor = $this->actor;
             $this->assertSame('approved', $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: $actor));
@@ -263,7 +264,7 @@ final class PlatformCoreTest extends TestCase
         $machine = $this->registerMachine(action: function () use (&$called): void {
             $called = true;
         });
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine, &$called): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($machine, &$called): void {
             foreach ([['name' => 'invalid', 'actor' => (string) Str::uuid7()], ['name' => 'valid', 'actor' => null]] as $case) {
                 $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA, 'name' => $case['name']]);
                 try {
@@ -274,7 +275,7 @@ final class PlatformCoreTest extends TestCase
                 }
             }
             $this->assertFalse($called);
-            $this->assertSame(0, AuditLog::query()->count());
+            $this->assertSame(1, AuditLog::query()->where('action', 'fixture.approve.denied')->count());
         });
     }
 
@@ -284,7 +285,7 @@ final class PlatformCoreTest extends TestCase
             SchoolRecord::query()->whereKey($subject['id'])->update(['name' => 'changed']);
             throw new LogicException('action failed');
         });
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($machine): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($machine): void {
             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             try {
                 $machine->fire(edge: 'fixture.approve', subjectType: 'fixture', subjectId: $subject->id, actorId: $this->actor);
@@ -300,7 +301,7 @@ final class PlatformCoreTest extends TestCase
     public function test_direct_status_update_is_rejected_even_with_a_tenant_predicate(): void
     {
         $this->registerMachine();
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function (): void {
             $subject = SchoolRecord::query()->create(['school_id' => $this->schoolA]);
             $this->expectException(LogicException::class);
             SchoolRecord::query()->whereKey($subject->id)->update(['status' => 'approved']);
@@ -311,7 +312,7 @@ final class PlatformCoreTest extends TestCase
     {
         $month = new DateTimeImmutable('first day of this month 12:00:00', new DateTimeZone('UTC'));
         $audit = app(AuditPort::class);
-        $this->tenant()->runPlatform(function () use ($audit, $month): void {
+        $this->tenant()->runFor(TenantKey::platform(), function () use ($audit, $month): void {
             $first = $audit->write(new AuditRecord(action: 'fixture.first', createdAt: $month));
             DB::selectOne(query: "SELECT setval(pg_get_serial_sequence('audit_log', 'id'), ?, false)", bindings: [$first->id]);
             $second = $audit->write(new AuditRecord(action: 'fixture.second', createdAt: $month->modify('+1 month')));
@@ -333,7 +334,7 @@ final class PlatformCoreTest extends TestCase
 
     public function test_sensitive_read_logs_before_returning_pii(): void
     {
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function (): void {
             $actor = $this->actor;
             $result = app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: $actor, actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function (): string {
                 $this->assertSame(1, AuditLog::query()->where('access_kind', 'read')->count());
@@ -342,15 +343,15 @@ final class PlatformCoreTest extends TestCase
             });
             $this->assertSame('sensitive', $result);
         });
-        $this->tenant()->runForSchool(schoolId: $this->schoolB, operation: fn () => $this->assertSame(0, AuditLog::query()->count()));
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolB), fn () => $this->assertSame(0, AuditLog::query()->count()));
     }
 
     public function test_joined_school_alias_requires_its_own_tenant_predicate(): void
     {
         foreach ([$this->schoolA, $this->schoolB] as $school) {
-            $this->tenant()->runForSchool(schoolId: $school, operation: fn () => SchoolRecord::query()->create(['school_id' => $school]));
+            $this->tenant()->runFor(new TenantKey('school', $school), fn () => SchoolRecord::query()->create(['school_id' => $school]));
         }
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function (): void {
             $this->expectException(LogicException::class);
             SchoolRecord::query()->join('fixture_school_records as other', 'other.name', '=', 'fixture_school_records.name')->pluck('other.school_id');
         });
@@ -359,7 +360,7 @@ final class PlatformCoreTest extends TestCase
     public function test_aliased_status_update_is_rejected(): void
     {
         $this->registerMachine();
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function (): void {
             $this->expectException(LogicException::class);
             DB::update('UPDATE fixture_school_records AS subject SET status = ? WHERE subject.school_id = ?', ['approved', $this->schoolA]);
         });
@@ -375,7 +376,7 @@ final class PlatformCoreTest extends TestCase
     {
         $definition = $this->settingsFixture(constraints: ['editable_by' => ['platform_admin']]);
         $definition->update(['category' => 'privacy']);
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($definition): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($definition): void {
             $this->expectException(LogicException::class);
             app(SettingsPort::class)->put(key: $definition->key, level: 'school', scopeId: $this->schoolA, value: 'off');
         });
@@ -384,7 +385,7 @@ final class PlatformCoreTest extends TestCase
     public function test_sensitive_read_rejects_rollbackable_audit_before_callback(): void
     {
         $called = false;
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use (&$called): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use (&$called): void {
             DB::beginTransaction();
             try {
                 app(AuditPort::class)->sensitiveRead(record: new AuditRecord(action: 'fixture.read', actorId: $this->actor, actorRole: 'teacher', panel: 'school', schoolId: $this->schoolA, accessKind: 'read', objectType: 'fixture_sensitive'), read: function () use (&$called): void {
@@ -429,7 +430,7 @@ final class PlatformCoreTest extends TestCase
         app()->instance(\Illuminate\Contracts\Cache\Repository::class, new Repository($store));
         $definition = $this->settingsFixture();
         $settings = app(SettingsPort::class);
-        $this->tenant()->runForSchool(schoolId: $this->schoolA, operation: function () use ($definition, $settings, $store): void {
+        $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($definition, $settings, $store): void {
             $settings->put(key: $definition->key, level: 'school', scopeId: $this->schoolA, value: 'request');
             $this->assertSame('request', $settings->resolve($definition->key));
             $store->failWrites = true;
@@ -447,8 +448,10 @@ final class PlatformCoreTest extends TestCase
     {
         $active = SetScopeLevel::query()->where('is_active', true)->pluck('key')->all();
         $this->assertContains('platform', $active);
-        $this->assertSame(9, SetScopeLevel::query()->count());
-        $this->tenant()->runPlatform(function (): void {
+        $this->assertSame(11, SetScopeLevel::query()->count());
+        $this->assertContains('ministry', $active);
+        $this->assertContains('club', $active);
+        $this->tenant()->runFor(TenantKey::platform(), function (): void {
             $value = SetValue::factory()->create();
             $this->assertSame(['enabled' => false], SetValue::query()->findOrFail($value->id)->value);
             $row = AuditLog::factory()->create();

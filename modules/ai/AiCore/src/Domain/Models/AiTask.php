@@ -9,7 +9,7 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\Concerns\HasAiTaskWritePath;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\StateMachine\HasStateMachine;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -47,7 +47,7 @@ use Illuminate\Database\Eloquent\Model;
 final class AiTask extends Model
 {
     /** @use HasFactory<AiTaskFactory> */
-    use BelongsToSchool, HasAiTaskWritePath, HasFactory, HasStateMachine, HasUuids;
+    use BelongsToTenant, HasAiTaskWritePath, HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

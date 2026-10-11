@@ -239,7 +239,7 @@ final readonly class FinalizeTerm implements TermMarkFinalizer
     public function correct(string $markId, string $value, string $actorId): MarkData
     {
         return DB::transaction(callback: function () use ($markId, $value, $actorId): MarkData {
-            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['statement-corrections:'.app(TenantContext::class)->schoolId()]);
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['statement-corrections:'.app(TenantContext::class)->key()->storedId()]);
             $mark = Mark::query()->whereKey($markId)->lockForUpdate()->firstOrFail();
             if (! in_array($mark->mark_kind->value, ['term', 'year', 'exam'], true)) {
                 throw new JournalException('Этим сценарием исправляются только итоговые оценки.');

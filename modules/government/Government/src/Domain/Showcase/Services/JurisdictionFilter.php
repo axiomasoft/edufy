@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Government\Domain\Showcase\Services;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Illuminate\Database\Eloquent\Builder;
 use LogicException;
@@ -77,7 +78,7 @@ final class JurisdictionFilter
     {
         $current = null;
         try {
-            $current = $this->tenant->schoolId();
+            $current = $this->tenant->key()->storedId();
         } catch (LogicException) {
         }
 
@@ -85,7 +86,7 @@ final class JurisdictionFilter
             return $operation();
         }
 
-        return $this->tenant->runForSchool(schoolId: $schoolId, operation: $operation);
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), $operation);
     }
 
     /** @return Builder<SchoolMinistryHistory> */

@@ -9,6 +9,7 @@ use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -33,7 +34,7 @@ afterEach(function (): void {
 });
 
 it('treats pretraining as satisfied when kb.pretraining_gate_enabled defaults to false', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         expect(app(PretrainingGate::class)->isSatisfied(
             studentId: $this->student->id,
             topicId: $this->topic->id,
@@ -42,7 +43,7 @@ it('treats pretraining as satisfied when kb.pretraining_gate_enabled defaults to
 });
 
 it('requires pretraining completion when the school gate is enabled', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         app(SettingsPort::class)->put(
             key: 'kb.pretraining_gate_enabled',
             level: 'school',
@@ -58,7 +59,7 @@ it('requires pretraining completion when the school gate is enabled', function (
 });
 
 it('reports satisfied after RecordPretrainingCompletion when the gate is enabled', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         app(SettingsPort::class)->put(
             key: 'kb.pretraining_gate_enabled',
             level: 'school',

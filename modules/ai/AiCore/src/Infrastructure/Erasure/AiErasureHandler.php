@@ -19,6 +19,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 final readonly class AiErasureHandler implements ErasureHandler
@@ -29,10 +30,10 @@ final readonly class AiErasureHandler implements ErasureHandler
     {
         OwnerAdmission::require('ai.infrastructure.erasure.aierasurehandler.erase');
         OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(operation: function () use ($subjectUserId): void {
-            $school = app(TenantContext::class)->schoolId();
+            $school = app(TenantContext::class)->key()->storedId();
             $requests = app(ErasureReviewSource::class)->requests(studentId: $subjectUserId);
             if ($school !== null) {
-                array_push($requests, ...app(TenantContext::class)->runPlatform(fn (): array => app(ErasureReviewSource::class)->requests(studentId: $subjectUserId)));
+                array_push($requests, ...app(TenantContext::class)->runFor(TenantKey::platform(), fn (): array => app(ErasureReviewSource::class)->requests(studentId: $subjectUserId)));
             }
             foreach ([KnowledgeMapEntry::class, AiRecommendation::class, AiLessonSummary::class] as $model) {
                 $type = match ($model) {
@@ -40,7 +41,7 @@ final readonly class AiErasureHandler implements ErasureHandler
                     AiRecommendation::class => 'recommendation',
                     AiLessonSummary::class => 'summary',
                 };
-                foreach ($model::query()->where('student_id', $subjectUserId)->where($type === 'knowledge' ? 'source_school_id' : 'school_id', app(TenantContext::class)->schoolId())->get() as $target) {
+                foreach ($model::query()->where('student_id', $subjectUserId)->where($type === 'knowledge' ? 'source_school_id' : 'school_id', app(TenantContext::class)->key()->storedId())->get() as $target) {
                     if ($requests === []) {
                         throw new LogicException('AI erasure requires a human-reviewed request.');
                     }
@@ -69,7 +70,7 @@ final readonly class AiErasureHandler implements ErasureHandler
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }
 
-            $school = app(TenantContext::class)->schoolId();
+            $school = app(TenantContext::class)->key()->storedId();
             $counts['personal_artifacts_retained'] += KnowledgeMapEntry::query()->where('student_id', $subjectUserId)->where('source_school_id', $school)->count()
                 + AiRecommendation::query()->where('student_id', $subjectUserId)->where('school_id', $school)->count()
                 + AiLessonSummary::query()->where('student_id', $subjectUserId)->where('school_id', $school)->count();

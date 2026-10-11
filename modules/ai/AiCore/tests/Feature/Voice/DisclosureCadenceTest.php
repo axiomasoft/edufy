@@ -10,6 +10,7 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -36,7 +37,7 @@ it('shows the disclosure before the first reply and again after fifteen minutes'
     $fixture = voiceInteractiveFixture();
     $sessionId = startVoiceInteractiveSession($fixture);
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($sessionId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($sessionId): void {
         $session = AiSession::query()->findOrFail($sessionId);
         expect($session->disclosure_shown_at)->toHaveCount(1);
 

@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use Edufy\Kernel\Tenancy\BelongsToSchool;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Kernel\Tenancy\BelongsToTenantScope;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
@@ -64,34 +65,28 @@ it('adds ministry_id to org_schools without program_id in government migrations'
     expect($grep)->toBe(0);
 });
 
-it('keeps gov read-models off BelongsToSchool while history stays school-scoped', function (): void {
-    expect(array_key_exists(BelongsToSchoolScope::class, (new GovMinistrySchoolStatsDaily)->getGlobalScopes()))->toBeFalse()
-        ->and(array_key_exists(BelongsToSchoolScope::class, (new GovSchoolContingentSnapshot)->getGlobalScopes()))->toBeFalse()
-        ->and(in_array(BelongsToSchool::class, class_uses_recursive(SchoolMinistryHistory::class), true))->toBeTrue();
+it('keeps gov read-models off BelongsToTenant while history stays school-scoped', function (): void {
+    expect(array_key_exists(BelongsToTenantScope::class, (new GovMinistrySchoolStatsDaily)->getGlobalScopes()))->toBeFalse()
+        ->and(array_key_exists(BelongsToTenantScope::class, (new GovSchoolContingentSnapshot)->getGlobalScopes()))->toBeFalse()
+        ->and(in_array(BelongsToTenant::class, class_uses_recursive(SchoolMinistryHistory::class), true))->toBeTrue();
 });
 
 it('rejects overlapping ministry history periods for the same school', function (): void {
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
-    $history = $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): SchoolMinistryHistory => SchoolMinistryHistory::factory()->create([
-            'school_id' => $school->id,
-            'valid_from' => '2026-01-01',
-            'valid_to' => '2026-06-01',
-        ]),
-    );
+    $history = $tenant->runFor(new TenantKey('school', $school->id), fn (): SchoolMinistryHistory => SchoolMinistryHistory::factory()->create([
+        'school_id' => $school->id,
+        'valid_from' => '2026-01-01',
+        'valid_to' => '2026-06-01',
+    ]));
 
-    expect(fn () => $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn () => SchoolMinistryHistory::factory()->create([
-            'school_id' => $school->id,
-            'ministry_id' => $history->ministry_id,
-            'valid_from' => '2026-03-01',
-            'valid_to' => null,
-            'created_by' => $history->created_by,
-        ]),
-    ))->toThrow(QueryException::class);
+    expect(fn () => $tenant->runFor(new TenantKey('school', $school->id), fn () => SchoolMinistryHistory::factory()->create([
+        'school_id' => $school->id,
+        'ministry_id' => $history->ministry_id,
+        'valid_from' => '2026-03-01',
+        'valid_to' => null,
+        'created_by' => $history->created_by,
+    ])))->toThrow(QueryException::class);
 });
 
 it('rejects ministry staff rows that violate active and revoked sync', function (): void {
@@ -102,26 +97,20 @@ it('rejects ministry staff rows that violate active and revoked sync', function 
 it('rejects gov stats rows that violate k-anonymity check', function (): void {
     $tenant = app(TenantContext::class);
     $school = School::factory()->create();
-    $baseline = $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): GovMinistrySchoolStatsDaily => GovMinistrySchoolStatsDaily::factory()->create([
-            'school_id' => $school->id,
-            'ministry_id' => Ministry::factory()->create()->id,
-        ]),
-    );
-    expect(fn () => $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn () => GovMinistrySchoolStatsDaily::query()->create([
-            'ministry_id' => $baseline->ministry_id,
-            'school_id' => $school->id,
-            'date' => '2099-01-02',
-            'students_active_count' => 3,
-            'attendance_rate' => 0.9,
-            'avg_mark' => 4.5,
-            'classes_count' => 0,
-            'staff_active_count' => 0,
-        ]),
-    ))->toThrow(QueryException::class);
+    $baseline = $tenant->runFor(new TenantKey('school', $school->id), fn (): GovMinistrySchoolStatsDaily => GovMinistrySchoolStatsDaily::factory()->create([
+        'school_id' => $school->id,
+        'ministry_id' => Ministry::factory()->create()->id,
+    ]));
+    expect(fn () => $tenant->runFor(new TenantKey('school', $school->id), fn () => GovMinistrySchoolStatsDaily::query()->create([
+        'ministry_id' => $baseline->ministry_id,
+        'school_id' => $school->id,
+        'date' => '2099-01-02',
+        'students_active_count' => 3,
+        'attendance_rate' => 0.9,
+        'avg_mark' => 4.5,
+        'classes_count' => 0,
+        'staff_active_count' => 0,
+    ])))->toThrow(QueryException::class);
 });
 
 it('SC-GOV-009 AC5 rejects active SQL rows without verification or expiry', function (string $missing): void {

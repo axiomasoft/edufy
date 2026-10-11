@@ -7,6 +7,7 @@ use AiCore\Domain\Sessions\Enums\VlmTriggerType;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\Artisan;
 
 require_once __DIR__.'/SessionLifecycleTest.php';
@@ -38,7 +39,7 @@ describe('SocraticGate', function (): void {
         $fixture = interactiveFixture();
         $sessionId = startInteractiveSession($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($sessionId): void {
             $result = app(RecordVlmResult::class)->execute(
                 sessionId: $sessionId,
                 imageHash: str_repeat('a', 64),

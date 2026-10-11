@@ -19,6 +19,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
@@ -53,7 +54,7 @@ beforeEach(function (): void {
     $this->tenant = app(TenantContext::class);
     $this->school = School::factory()->create();
     $this->module = CntModule::factory()->create();
-    $this->aiTask = $this->tenant->runPlatform(fn () => AiTask::factory()->create());
+    $this->aiTask = $this->tenant->runFor(TenantKey::platform(), fn () => AiTask::factory()->create());
 });
 
 afterEach(function (): void {
@@ -75,7 +76,7 @@ function sampleGenerationRequest(CntModule $module): GenerationRequest
 }
 
 it('does not create a job for foreign video provider when cross-border generation is disabled', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         app(SettingsPort::class)->put(
             key: 'content.default_video_provider',
             level: 'school',
@@ -99,7 +100,7 @@ it('does not create a job for foreign video provider when cross-border generatio
 });
 
 it('creates a job for foreign video provider when cross-border generation is enabled by the school', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         app(SettingsPort::class)->put(
             key: 'content.default_video_provider',
             level: 'school',
@@ -128,7 +129,7 @@ it('creates a job for foreign video provider when cross-border generation is ena
 });
 
 it('creates a job for ru tts provider regardless of cross-border setting', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         app(SettingsPort::class)->put(
             key: 'content.default_tts_provider',
             level: 'school',
@@ -151,7 +152,7 @@ it('creates a job for ru tts provider regardless of cross-border setting', funct
 });
 
 it('returns configuration refusal when default provider key is empty', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         $outcome = app(DispatchVidGenerationJob::class)->execute(
             jobType: VidJobType::VideoGen,
             moduleId: $this->module->id,
@@ -168,7 +169,7 @@ it('returns configuration refusal when default provider key is empty', function 
 });
 
 it('defaults content.allow_cross_border_generation to false', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         expect((bool) app(SettingsPort::class)->resolve(
             key: 'content.allow_cross_border_generation',
             scopeIds: contentScopeIds(school: $this->school),
@@ -177,7 +178,7 @@ it('defaults content.allow_cross_border_generation to false', function (): void 
 });
 
 it('blocks foreign tts when cross-border generation is disabled', function (): void {
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         app(SettingsPort::class)->put(
             key: 'content.default_tts_provider',
             level: 'school',
@@ -203,7 +204,7 @@ it('does not start AgentRunner when gateway dispatch is blocked by the cross-bor
     seedContentPipeline();
     config(['aicore.llm.driver' => 'fake']);
 
-    $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
         gateSchoolAccount(school: $this->school, balance: '500.0000');
         app(SettingsPort::class)->put(
             key: 'content.default_video_provider',

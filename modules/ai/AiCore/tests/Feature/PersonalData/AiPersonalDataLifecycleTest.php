@@ -29,6 +29,7 @@ use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Country;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
@@ -93,7 +94,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
         $this->seed([SchoolOrgScopeLevelsSeeder::class, AiAgentsSeeder::class]);
         app(EnsureTaskPartitions::class)->execute();
 
-        $taskId = $tenant->runForSchool(schoolId: $this->schoolA->id, operation: function (): string {
+        $taskId = $tenant->runFor(new TenantKey('school', $this->schoolA->id), function (): string {
             $task = AiTask::factory()->create([
                 'agent_id' => AiAgent::query()->where('code', 'homework_check')->firstOrFail()->id,
                 'school_id' => $this->schoolA->id,
@@ -113,7 +114,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
             return $task->id;
         });
 
-        $tenant->runPlatform(operation: fn () => AiTaskPayload::factory()->create([
+        $tenant->runFor(TenantKey::platform(), operation: fn () => AiTaskPayload::factory()->create([
             'ai_task_id' => $taskId,
             'student_id' => $this->student->id,
             'input' => ['answer' => 'private'],
@@ -123,7 +124,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
         $authority = \Mockery::mock(PrivacyReviewAuthority::class);
         $authority->shouldReceive('authorize')->andReturn('platform_moderator');
         app()->instance(PrivacyReviewAuthority::class, $authority);
-        $tenant->runPlatform(function () use ($reviewer): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($reviewer): void {
             app(SubmitErasureRequest::class)->execute($this->student->id, $reviewer->id);
             $review = app(ConsentExclusionReview::class);
             foreach ($review->pending($this->student->id, $reviewer->id) as $target) {
@@ -132,13 +133,13 @@ final class AiPersonalDataLifecycleTest extends TestCase
             }
         });
 
-        $report = $tenant->runPlatform(
+        $report = $tenant->runFor(TenantKey::platform(),
             operation: fn () => app(AiErasureHandler::class)->erase(subjectUserId: $this->student->id),
         );
 
         expect(KnowledgeMapEntry::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1);
 
-        $tenant->runForSchool(schoolId: $this->schoolA->id, operation: function (): void {
+        $tenant->runFor(new TenantKey('school', $this->schoolA->id), function (): void {
             expect(AiRecommendation::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1)
                 ->and(AiLessonSummary::query()->where('student_id', $this->student->id)->whereNotNull('tombstoned_at')->count())->toBe(1);
         });
@@ -159,7 +160,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
         ]);
         $tenant = app(TenantContext::class);
 
-        $tenant->runPlatform(operation: function () use ($parent): void {
+        $tenant->runFor(TenantKey::platform(), operation: function () use ($parent): void {
             app(ConsentService::class)->grant(new ConsentRequest(
                 actorId: $parent->id,
                 studentId: $this->student->id,
@@ -176,7 +177,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
             delta: new KnowledgeRunDelta(topic: 'fractions', subtopic: null, mastery: 0.4),
         );
 
-        $tenant->runPlatform(operation: function () use ($parent): void {
+        $tenant->runFor(TenantKey::platform(), operation: function () use ($parent): void {
             app(ConsentService::class)->revoke(new ConsentRequest(
                 actorId: $parent->id,
                 studentId: $this->student->id,
@@ -238,7 +239,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
         $catalog = app(SettingsCatalog::class);
         $tenant = app(TenantContext::class);
 
-        $tenant->runPlatform(operation: function () use ($settings, $catalog): void {
+        $tenant->runFor(TenantKey::platform(), operation: function () use ($settings, $catalog): void {
             foreach (['privacy.ai_task_retention_days', 'privacy.ai_prescreen_retention_days'] as $key) {
                 $definition = $catalog->definition(key: $key);
                 expect($definition->constraints['min'] ?? null)->toBe(1);

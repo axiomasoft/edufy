@@ -17,7 +17,7 @@ final readonly class FinalizedTermInputDriftDetector
     /** @return list<string> Finalized root term marks with inputs recorded afterwards. */
     public function markIds(): array
     {
-        $schoolId = $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
+        $schoolId = $this->tenant->key()->storedId() ?? throw new JournalException('Нужен контекст школы.');
 
         return ModelSnapshot::stringList(Mark::query()
             ->join('jrn_marks as input', function (JoinClause $join) use ($schoolId): void {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Marketplace\Application\Ports\School\PrescreenPort;
@@ -41,7 +42,7 @@ it('(а) publishes only after prescreen and a human approval', function (): void
         }
     });
 
-    $result = app(TenantContext::class)->runPlatform(function () use ($author, $moderator, $profile, $listing): array {
+    $result = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): array {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
         app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
         app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id);
@@ -76,7 +77,7 @@ it('(б) refuses publish without an approved submission', function (): void {
         }
     });
 
-    app(TenantContext::class)->runPlatform(function () use ($author, $moderator, $profile, $listing): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): void {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
         app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
         app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id);
@@ -105,7 +106,7 @@ it('(г) keeps a hard block and a missing provider in the human queue', function
         'status' => MktListingStatus::Draft->value,
     ]);
 
-    app(TenantContext::class)->runPlatform(function () use ($author, $moderator, $profile, $listing, $blocked): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing, $blocked): void {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
         app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
         app()->instance(PrescreenPort::class, new class implements PrescreenPort
@@ -146,7 +147,7 @@ it('(г) keeps a hard block and a missing provider in the human queue', function
 it('(д) requires a new submission to relist and returns a withdrawn submission to draft', function (): void {
     [$author, $moderator, $profile, $listing] = publishedMarketListing();
 
-    app(TenantContext::class)->runPlatform(function () use ($author, $listing): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $listing): void {
         app(WithdrawListing::class)->handle(listingId: $listing->id, actorId: $author->id);
         app(RelistListing::class)->handle(listingId: $listing->id, actorId: $author->id);
     });
@@ -162,7 +163,7 @@ it('(д) requires a new submission to relist and returns a withdrawn submission 
         'age_to' => 17,
         'status' => MktListingStatus::Draft->value,
     ]);
-    app(TenantContext::class)->runPlatform(function () use ($author, $draft): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $draft): void {
         app(SendListingToModeration::class)->handle(listingId: $draft->id, actorId: $author->id);
         $submissionId = (string) $draft->submissions()->value('id');
         app(SendListingToModeration::class)->withdraw(submissionId: $submissionId, actorId: $author->id);
@@ -175,11 +176,11 @@ it('(д) requires a new submission to relist and returns a withdrawn submission 
 it('(ж) hides and removes a listing only from the complaint contour', function (): void {
     [$author, $moderator, $profile, $listing] = publishedMarketListing();
 
-    expect(fn () => app(TenantContext::class)->runPlatform(
+    expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(RemoveListing::class)->hide(listingId: $listing->id, actorId: $moderator->id),
     ))->toThrow(LogicException::class);
 
-    app(TenantContext::class)->runPlatform(function () use ($moderator, $listing): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($moderator, $listing): void {
         Report::query()->create([
             'school_id' => null,
             'reportable_type' => 'mkt_listings',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Edufy\Testing;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\ServiceIdentity;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Eloquent\Model;
@@ -179,7 +180,7 @@ abstract class ServiceComponentTestCase extends ServiceTestCase
             self::fail('the tenant SQL guard allowed the statement');
         };
 
-        $tenant->runForSchool($schoolA, function () use ($probe, $carrier, $schoolA, $schoolB, $denied): void {
+        $tenant->runFor(new TenantKey('school', $schoolA), function () use ($probe, $carrier, $schoolA, $schoolB, $denied): void {
             $raw = 'Raw-доступ к школьному носителю вне allowlist запрещён.';
             $denied(fn () => DB::select('select * from "'.$probe.'" where "'.$probe.'"."school_id" = ?', [$schoolA]), $raw);
             $denied(fn () => DB::insert('insert into "'.$probe.'" ("id", "school_id") values (?, ?)', [(string) Str::uuid(), $schoolA]), $raw);

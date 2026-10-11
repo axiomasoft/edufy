@@ -8,6 +8,7 @@ use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
@@ -68,7 +69,7 @@ function bindMembershipConcurrencyPorts($app, string $leaderId): void
 
 if (($argv[1] ?? '') === 'worker') {
     bindMembershipConcurrencyPorts($app, $argv[4]);
-    $result = app(TenantContext::class)->runPlatform(operation: function () use ($argv): array {
+    $result = app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($argv): array {
         try {
             app(ClubMembershipService::class)->activate(membershipId: $argv[2], actorId: $argv[3]);
 
@@ -83,7 +84,7 @@ if (($argv[1] ?? '') === 'worker') {
 }
 
 bindMembershipConcurrencyPorts($app, '00000000-0000-4000-8000-000000000000');
-$fixture = app(TenantContext::class)->runPlatform(operation: function (): array {
+$fixture = app(TenantContext::class)->runFor(TenantKey::platform(), operation: function (): array {
     $club = Club::factory()->create(['capacity' => 1]);
     $leader = User::factory()->create();
     $studentA = User::factory()->create();
@@ -154,7 +155,7 @@ if (count($activated) !== 1 || count($rejected) !== 1) {
     throw new RuntimeException('Expected exactly one activation and one rejection, got: '.json_encode($results, JSON_THROW_ON_ERROR));
 }
 
-app(TenantContext::class)->runPlatform(operation: function () use ($fixture): void {
+app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($fixture): void {
     $activeCount = ClubMember::query()->where('club_id', $fixture['club_id'])->where('status', 'active')->count();
     if ($activeCount !== 1) {
         throw new RuntimeException("Active membership count must be 1, got {$activeCount}.");

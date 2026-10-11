@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
@@ -20,24 +21,18 @@ describe('GovernmentInvariants inv 84', function (): void {
         $actor = User::factory()->create();
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(
+        $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $school->id,
-                newMinistryId: $ministryA->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-01-01',
-            ),
-        );
-        $tenant->runForSchool(
+            newMinistryId: $ministryA->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-01-01',
+        ));
+        $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $school->id,
-                newMinistryId: $ministryB->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-06-01',
-            ),
-        );
+            newMinistryId: $ministryB->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-06-01',
+        ));
 
         $filter = app(JurisdictionFilter::class);
         expect($filter->schoolInMinistryOn(ministryId: $ministryA->id, schoolId: $school->id, date: '2026-03-15'))->toBeTrue()
@@ -52,24 +47,18 @@ describe('GovernmentInvariants inv 84', function (): void {
         $actor = User::factory()->create();
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(
+        $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $school->id,
-                newMinistryId: $ministryA->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-01-01',
-            ),
-        );
-        $tenant->runForSchool(
+            newMinistryId: $ministryA->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-01-01',
+        ));
+        $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $school->id,
-                newMinistryId: $ministryB->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-06-01',
-            ),
-        );
+            newMinistryId: $ministryB->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-06-01',
+        ));
 
         $filter = app(JurisdictionFilter::class);
         $filter->strictInnerJoin = false;

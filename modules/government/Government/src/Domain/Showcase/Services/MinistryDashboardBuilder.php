@@ -6,6 +6,7 @@ namespace Government\Domain\Showcase\Services;
 
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Domain\Showcase\GovColumnAllowlist;
 use Government\Domain\Showcase\GovSourceRegistry;
@@ -68,12 +69,12 @@ final readonly class MinistryDashboardBuilder
         };
 
         try {
-            if ($this->tenant->schoolId() === $schoolId) {
+            if ($this->tenant->key()->storedId() === $schoolId) {
                 return $build();
             }
         } catch (\LogicException) {
         }
 
-        return $this->tenant->runForSchool(schoolId: $schoolId, operation: $build);
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), $build);
     }
 }

@@ -21,7 +21,7 @@ final readonly class EpisodeDriftDetector
         if ($limit < 1 || $limit > 1000) {
             throw new \InvalidArgumentException('Размер пачки должен быть от 1 до 1000.');
         }
-        $school = $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
+        $school = $this->tenant->key()->storedId() ?? throw new JournalException('Нужен контекст школы.');
         $base = Attendance::query()->where('jrn_attendance.source', 'episode');
         if ($afterId !== null) {
             $base->where('jrn_attendance.id', '>', $afterId);

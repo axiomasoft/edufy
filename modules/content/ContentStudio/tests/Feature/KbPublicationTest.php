@@ -15,6 +15,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use ContentStudio\Infrastructure\Knowledge\KbCacheKey;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Repository;
@@ -38,7 +39,7 @@ beforeEach(function (): void {
 });
 
 it('rejects publication without moderation metadata via guard and database check', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $entry = kbDraftEntry(creator: $this->actor);
         kbSubmitForModeration(entry: $entry, actor: $this->actor);
 
@@ -57,7 +58,7 @@ it('rejects publication without moderation metadata via guard and database check
 });
 
 it('rejects publication when the legal gate is not cleared', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::SovietTextbook->value,
             'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -75,7 +76,7 @@ it('rejects publication when the legal gate is not cleared', function (): void {
 });
 
 it('blocks direct status updates outside the kb entry state machine', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $entry = kbDraftEntry(creator: $this->actor);
 
         expect(fn () => $entry->update(['status' => KbEntryStatus::Published->value]))
@@ -87,7 +88,7 @@ it('blocks direct status updates outside the kb entry state machine', function (
 });
 
 it('archives the previous published entry atomically when publishing a new version', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $topic = KbTopic::factory()->create();
         $shared = [
             'topic_id' => $topic->id,
@@ -128,7 +129,7 @@ it('routes unconfigured prescreen into held moderation without auto publishing',
         $mock->shouldReceive('start')->andReturn(['verdict' => 'hold', 'unconfigured' => true]);
     });
 
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $entry = kbDraftEntry(creator: $this->actor);
         $target = app(SubmitEntry::class)->execute(entryId: $entry->id, actorId: $this->actor->id);
 
@@ -144,7 +145,7 @@ it('runs submit reject prescreen back to draft', function (): void {
         $mock->shouldReceive('start')->andReturn(['verdict' => 'reject', 'reasons' => ['unsafe content']]);
     });
 
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $entry = kbDraftEntry(creator: $this->actor);
         $target = app(SubmitEntry::class)->execute(entryId: $entry->id, actorId: $this->actor->id);
 
@@ -154,7 +155,7 @@ it('runs submit reject prescreen back to draft', function (): void {
 });
 
 it('publishes through the named edges when legal and moderation gates pass', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::SovietTextbook->value,
             'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -180,7 +181,7 @@ it('publishes through the named edges when legal and moderation gates pass', fun
 });
 
 it('invalidates resolver cache during publish transition', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $topic = KbTopic::factory()->create(['topic_key' => 'cache-topic']);
         $entry = kbDraftEntry(creator: $this->actor, overrides: ['topic_id' => $topic->id]);
         $generationKey = app(KbCacheKey::class)

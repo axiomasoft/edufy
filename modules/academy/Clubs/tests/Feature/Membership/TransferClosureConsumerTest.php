@@ -13,6 +13,7 @@ use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Domain\Models\NotificationPreference;
 use Platform\Domain\Models\DomainEventInbox;
@@ -70,7 +71,7 @@ it('SC-TRANSFER-014 closes only the donor school club through the registered con
             'status' => 'active',
         ]);
     });
-    $externalMember = $tenant->runPlatform(function () use ($world): ClubMember {
+    $externalMember = $tenant->runFor(TenantKey::platform(), function () use ($world): ClubMember {
         $club = Club::factory()->create(['school_id' => null]);
 
         return ClubMember::factory()->create([
@@ -129,7 +130,7 @@ it('SC-TRANSFER-014 closes only the donor school club through the registered con
     });
 
     expect($world->school('C')->run(fn () => ClubMember::query()->findOrFail($otherSchoolMember->id)->status->value))->toBe('active')
-        ->and($tenant->runPlatform(fn () => ClubMember::query()->findOrFail($externalMember->id)->status->value))->toBe('active');
+        ->and($tenant->runFor(TenantKey::platform(), fn () => ClubMember::query()->findOrFail($externalMember->id)->status->value))->toBe('active');
 });
 
 function p52CompleteClubTransfer(TransferWorld $world): void

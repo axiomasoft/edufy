@@ -28,7 +28,7 @@ final readonly class MembershipRoleSource
         } catch (CapabilityUnavailable) {
             // Merge confirmation stays with identity. School still reads its own membership rows.
         }
-        $school = $this->resolveTenant()->schoolId();
+        $school = $this->resolveTenant()->key()->storedId();
         if ($school === null) {
             return [];
         }

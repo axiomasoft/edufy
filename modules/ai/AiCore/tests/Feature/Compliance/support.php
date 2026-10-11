@@ -12,6 +12,7 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use SchoolOrg\Domain\Models\School;
@@ -29,21 +30,18 @@ function crossBorderFixture(): array
 /** @param array{school: School, student: User, actor: User} $fixture */
 function crossBorderAuthorize(array $fixture, DateTimeImmutable $asOf): CrossBorderDecision
 {
-    return app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn () => app(CrossBorderInteractiveGate::class)->authorize(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            adapterName: 'fake_interactive_foreign',
-            kind: 'llm',
-            asOf: $asOf,
-        ),
-    );
+    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => app(CrossBorderInteractiveGate::class)->authorize(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        adapterName: 'fake_interactive_foreign',
+        kind: 'llm',
+        asOf: $asOf,
+    ));
 }
 
 function crossBorderRecipient(User $author, AdequacyStatus $status, bool $dpa = false, string $assessmentDate = '2026-08-01'): AiCrossBorderRecipient
 {
-    return app(TenantContext::class)->runPlatform(
+    return app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(RegisterRecipientAssessment::class)->execute(
             authorId: $author->id,
             providerAdapter: 'fake_interactive_foreign',
@@ -64,7 +62,7 @@ function crossBorderRecipient(User $author, AdequacyStatus $status, bool $dpa = 
 
 function crossBorderNotification(User $author, AiCrossBorderRecipient $recipient, DateTimeImmutable $submittedAt, RknVerdict $verdict): void
 {
-    app(TenantContext::class)->runPlatform(
+    app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(RecordRknNotification::class)->execute(
             authorId: $author->id,
             recipientId: $recipient->id,
@@ -83,7 +81,7 @@ function crossBorderNotification(User $author, AiCrossBorderRecipient $recipient
 /** @param array{school: School, student: User, actor: User} $fixture */
 function crossBorderConsent(array $fixture): void
 {
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         Consent::factory()->create([
             'parent_id' => $fixture['actor']->id,
             'student_id' => $fixture['student']->id,
@@ -96,7 +94,7 @@ function crossBorderConsent(array $fixture): void
 
 function crossBorderEnable(School $school): void
 {
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         app(SettingsPort::class)->put(
             key: CrossBorderInteractiveGate::SWITCH_KEY,
             level: 'school',

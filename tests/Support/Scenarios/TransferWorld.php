@@ -10,6 +10,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Region;
 use Identity\Contracts\SchoolContextResolver;
@@ -192,45 +193,42 @@ final class TransferWorld
             'locale' => 'ru',
         ]);
 
-        return app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($key, $school, $region, $actor): TransferSchoolContext {
-                SchoolStaff::factory()->create([
-                    'id' => '30000000-0000-5000-8000-00000000000'.strtolower($key),
-                    'school_id' => $school->id,
-                    'user_id' => $actor->id,
-                    'position' => 'admin',
-                    'hired_at' => '2026-09-01',
-                    'is_active' => true,
-                ]);
-                $academicYear = AcademicYear::factory()->create([
-                    'id' => '40000000-0000-5000-8000-00000000000'.strtolower($key),
-                    'school_id' => $school->id,
-                    'name' => '2026/2027',
-                    'starts_on' => '2026-09-01',
-                    'ends_on' => '2027-05-31',
-                    'is_current' => true,
-                ]);
-                $class = SchoolClass::factory()->create([
-                    'id' => '50000000-0000-5000-8000-00000000000'.strtolower($key),
-                    'school_id' => $school->id,
-                    'name' => '7A',
-                    'grade' => 7,
-                    'academic_year_id' => $academicYear->id,
-                    'room_id' => null,
-                    'is_active' => true,
-                ]);
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($key, $school, $region, $actor): TransferSchoolContext {
+            SchoolStaff::factory()->create([
+                'id' => '30000000-0000-5000-8000-00000000000'.strtolower($key),
+                'school_id' => $school->id,
+                'user_id' => $actor->id,
+                'position' => 'admin',
+                'hired_at' => '2026-09-01',
+                'is_active' => true,
+            ]);
+            $academicYear = AcademicYear::factory()->create([
+                'id' => '40000000-0000-5000-8000-00000000000'.strtolower($key),
+                'school_id' => $school->id,
+                'name' => '2026/2027',
+                'starts_on' => '2026-09-01',
+                'ends_on' => '2027-05-31',
+                'is_current' => true,
+            ]);
+            $class = SchoolClass::factory()->create([
+                'id' => '50000000-0000-5000-8000-00000000000'.strtolower($key),
+                'school_id' => $school->id,
+                'name' => '7A',
+                'grade' => 7,
+                'academic_year_id' => $academicYear->id,
+                'room_id' => null,
+                'is_active' => true,
+            ]);
 
-                return new TransferSchoolContext(
-                    key: $key,
-                    region: $region,
-                    school: $school,
-                    academicYear: $academicYear,
-                    class: $class,
-                    actor: $actor,
-                );
-            },
-        );
+            return new TransferSchoolContext(
+                key: $key,
+                region: $region,
+                school: $school,
+                academicYear: $academicYear,
+                class: $class,
+                actor: $actor,
+            );
+        });
     }
 
     private static function createEnrollment(TransferSchoolContext $context, User $student, string $enrolledAt): void

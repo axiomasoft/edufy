@@ -17,6 +17,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Models\DomainEventOutbox;
 
@@ -62,7 +63,7 @@ afterEach(function (): void {
 it('keeps the module storyboarded and emits content.production.blocked_by_credits when credits are insufficient', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         contentPipelineRunScriptAndStoryboard(school: $this->school, module: $this->module);
 
         expect($this->module->fresh()->status)->toBe(ContentModuleStatus::Storyboarded);
@@ -83,7 +84,7 @@ it('does not consume credits or fire generate when a foreign provider is forbidd
     $scope = contentPipelineScope(school: $this->school);
     $this->account->forceFill(['balance' => '500.0000'])->save();
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         app(SettingsPort::class)->put(
             key: 'content.allow_cross_border_generation',
             level: 'school',
@@ -118,7 +119,7 @@ it('does not consume credits or fire generate when the configured production ada
     $scope = contentPipelineScope(school: $this->school);
     $this->account->forceFill(['balance' => '500.0000'])->save();
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         app(SettingsPort::class)->put(
             key: 'content.default_video_provider',
             level: 'school',
@@ -147,7 +148,7 @@ it('consumes exactly video plus tts prices for an allowed fake provider and tran
     $scope = contentPipelineScope(school: $this->school);
     $this->account->forceFill(['balance' => '500.0000'])->save();
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         contentPipelineRunScriptAndStoryboard(school: $this->school, module: $this->module);
 
         $result = app(DispatchGenerationJobs::class)->execute(
@@ -178,7 +179,7 @@ it('does not fire module.generate when the storyboard has no scenes', function (
     $scope = contentPipelineScope(school: $this->school);
     $this->account->forceFill(['balance' => '500.0000'])->save();
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         contentPipelineRunScriptAndStoryboard(school: $this->school, module: $this->module);
         VidScene::query()->delete();
 

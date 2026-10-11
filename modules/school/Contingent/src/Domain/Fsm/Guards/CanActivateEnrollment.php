@@ -11,6 +11,7 @@ use Contingent\Domain\Enums\EducationForm;
 use Contingent\Domain\Models\SchoolEnrollment;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use SchoolOrg\Contracts\SchoolClassReader;
@@ -24,7 +25,7 @@ final readonly class CanActivateEnrollment
     {
         $schoolId = TypedArray::string($payload, 'school_id');
         $studentId = TypedArray::string($payload, 'student_id');
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
         if (! Str::isUuid($studentId) || ! $this->accounts->exists($studentId)) {
             throw new EnrollmentException('student-account-not-found');
         }

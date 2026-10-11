@@ -10,6 +10,7 @@ use Billing\Domain\Models\Invoice;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 final readonly class IssueInvoice
@@ -32,7 +33,7 @@ final readonly class IssueInvoice
     ): string {
         OwnerAdmission::require('commerce.application.invoices.issueinvoice.execute');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
             $invoice = Invoice::query()->create([
                 'customer_type' => LegacyMorphTypes::SCHOOL,
                 'customer_id' => $schoolId,

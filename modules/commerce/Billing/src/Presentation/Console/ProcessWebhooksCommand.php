@@ -9,6 +9,7 @@ use Billing\Domain\Enums\WebhookStatus;
 use Billing\Domain\Models\PaymentWebhook;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Throwable;
@@ -28,7 +29,7 @@ final class ProcessWebhooksCommand extends Command
         $processed = 0;
         $failed = 0;
 
-        $tenant->runPlatform(function () use ($processor, $limit, &$processed, &$failed): void {
+        $tenant->runFor(TenantKey::platform(), function () use ($processor, $limit, &$processed, &$failed): void {
             PaymentWebhook::query()
                 ->whereIn('status', [
                     WebhookStatus::Received->value,

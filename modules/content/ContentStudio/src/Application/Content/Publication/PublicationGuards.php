@@ -123,7 +123,7 @@ final readonly class PublicationGuards
             $report->entitlementOutcome = $line;
             OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.publication.entitlement_na',
-                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
                 objectType: 'cnt_module',
                 objectId: $moduleId,
                 payload: ['line' => $line],

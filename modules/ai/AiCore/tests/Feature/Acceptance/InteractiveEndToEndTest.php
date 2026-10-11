@@ -30,6 +30,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,7 +57,7 @@ it('runs the interactive acceptance path on fake drivers', function (): void {
     $actor = User::factory()->create();
     $topic = KbTopic::factory()->create();
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student, $actor): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
         SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
         Consent::factory()->create([
             'parent_id' => $actor->id,
@@ -66,7 +67,7 @@ it('runs the interactive acceptance path on fake drivers', function (): void {
             'granted' => true,
         ]);
     });
-    app(TenantContext::class)->runPlatform(function () use ($topic, $actor, $school): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $actor, $school): void {
         KbEntry::factory()->published(moderator: $actor)->create([
             'topic_id' => $topic->id,
             'created_by' => $actor->id,
@@ -77,24 +78,18 @@ it('runs the interactive acceptance path on fake drivers', function (): void {
         ]);
     });
 
-    $ceiling = app(TenantContext::class)->runForSchool(
-        $school->id,
-        fn (): RealtimeMediaMode => app(ResolveStartMode::class)->consentCeiling(
-            studentId: $student->id,
-            schoolId: $school->id,
-        ),
-    );
-    $sessionId = app(TenantContext::class)->runForSchool(
-        $school->id,
-        fn (): string => app(StartSession::class)->execute(
-            studentId: $student->id,
-            schoolId: $school->id,
-            topicKey: $topic->topic_key,
-            actorId: $actor->id,
-        ),
-    );
+    $ceiling = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): RealtimeMediaMode => app(ResolveStartMode::class)->consentCeiling(
+        studentId: $student->id,
+        schoolId: $school->id,
+    ));
+    $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => app(StartSession::class)->execute(
+        studentId: $student->id,
+        schoolId: $school->id,
+        topicKey: $topic->topic_key,
+        actorId: $actor->id,
+    ));
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($sessionId, $actor, $ceiling): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($sessionId, $actor, $ceiling): void {
         $session = AiSession::query()->findOrFail($sessionId);
         $context = app(BuildSessionContext::class)->build(session: $session);
         $guarded = (new SocraticOutputGuard)->guard(output: [
@@ -143,7 +138,7 @@ it('runs the interactive acceptance path on fake drivers', function (): void {
     app()->forgetInstance(CloseSession::class);
     app()->instance(CreditGate::class, $spy);
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($sessionId, $actor, $spy): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($sessionId, $actor, $spy): void {
         AiSession::query()->whereKey($sessionId)->update([
             'started_at' => now()->subMinutes(3),
         ]);

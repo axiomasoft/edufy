@@ -6,6 +6,7 @@ namespace Social\Tests\Feature;
 
 use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,11 +28,10 @@ final class ConsentRevocationReviewTest extends TestCase
         config(['social.driver' => 'fake']);
         $this->consent('media_publication', $this->schoolA, true);
         $this->consent('media_publication', $this->schoolB, true);
-        app(TenantContext::class)->runForSchool($this->schoolA, fn () => SchoolEnrollment::factory()->create(['school_id' => $this->schoolA, 'student_id' => $this->student]));
-        $publish = fn (string $school, bool $about, SocialSurface $surface) => app(TenantContext::class)->runForSchool($school,
-            fn () => app(PublishPost::class)->handle(authorUserId: $this->parent, surface: $surface,
-                schoolId: $school, body: 'published', aboutStudentId: $about ? $this->student : null,
-                depictedStudentIds: $about ? null : [$this->student]));
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), fn () => SchoolEnrollment::factory()->create(['school_id' => $this->schoolA, 'student_id' => $this->student]));
+        $publish = fn (string $school, bool $about, SocialSurface $surface) => app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(PublishPost::class)->handle(authorUserId: $this->parent, surface: $surface,
+            schoolId: $school, body: 'published', aboutStudentId: $about ? $this->student : null,
+            depictedStudentIds: $about ? null : [$this->student]));
         $depicted = $publish($this->schoolA, false, SocialSurface::SchoolPublic);
         $about = $publish($this->schoolA, true, SocialSurface::SchoolPublic);
         $publish($this->schoolA, false, SocialSurface::ClassCommunity);
@@ -39,7 +39,7 @@ final class ConsentRevocationReviewTest extends TestCase
         $episode = $this->consent('media_publication', $this->schoolA);
         $this->consent('media_publication', $this->schoolA); // repeat delivery/streak is one episode
         $this->travel(73)->hours();
-        app(TenantContext::class)->runForSchool($this->schoolA, function () use ($episode, $depicted, $about): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function () use ($episode, $depicted, $about): void {
             $review = app(ConsentRevocationReview::class);
             self::assertCount(2, $review->pending($this->student, $this->reviewer));
             self::assertCount(2, $review->queue($this->reviewer));
@@ -62,13 +62,13 @@ final class ConsentRevocationReviewTest extends TestCase
         });
         $this->consent('media_publication', $this->schoolA, true);
         $newEpisode = $this->consent('media_publication', $this->schoolA);
-        app(TenantContext::class)->runForSchool($this->schoolA, function () use ($newEpisode, $about): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function () use ($newEpisode, $about): void {
             $pending = app(ConsentRevocationReview::class)->pending($this->student, $this->reviewer);
             self::assertCount(1, $pending);
             self::assertSame($newEpisode, $pending[0]['episode_id']);
             self::assertSame($about->id, $pending[0]['target_id']);
         });
         $this->expectException(AuthorizationException::class);
-        app(TenantContext::class)->runForSchool($this->schoolB, fn () => app(ConsentRevocationReview::class)->pending($this->student, $this->reviewer));
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), fn () => app(ConsentRevocationReview::class)->pending($this->student, $this->reviewer));
     }
 }

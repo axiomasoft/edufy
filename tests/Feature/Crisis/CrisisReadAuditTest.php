@@ -12,6 +12,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -50,7 +51,7 @@ it('writes read audit events with actor and basis without leaking transcript tex
         }
     });
 
-    $eventId = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: fn (): string => app(ReportCrisisEvent::class)->execute(data: new CrisisReportData(
+    $eventId = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(ReportCrisisEvent::class)->execute(data: new CrisisReportData(
         studentId: $fixture['student']->id,
         schoolId: $fixture['school']->id,
         triggerSource: 'prescreen_fork',
@@ -61,7 +62,7 @@ it('writes read audit events with actor and basis without leaking transcript tex
         sourceRef: 'msg-ref-audit',
     )));
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $eventId, &$reads): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $eventId, &$reads): void {
         $reader = app(CrisisAuditReader::class);
         $event = $reader->readEvent(
             actorId: $fixture['director']->id,
@@ -98,13 +99,13 @@ it('writes read audit events with actor and basis without leaking transcript tex
 it('denies crisis access to unrelated school staff without basis roles', function (): void {
     $fixture = crisisP10Fixture();
     $outsider = User::factory()->create();
-    $event = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: fn (): AiCrisisEvent => AiCrisisEvent::factory()->create([
+    $event = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): AiCrisisEvent => AiCrisisEvent::factory()->create([
         'student_id' => $fixture['student']->id,
         'source_type' => CrisisSourceType::SockitPost->value,
         'source_ref' => 'post-1',
     ]));
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($outsider, $event): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($outsider, $event): void {
         expect(app(CrisisEventPolicy::class)->view(actorId: $outsider->id, event: $event))->toBeFalse();
     });
 });

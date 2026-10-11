@@ -15,6 +15,7 @@ use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
 use ContentStudio\Infrastructure\Lifecycle\RejectedVidAssetsRetentionPolicy;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Application\Lifecycle\CompletenessReport;
@@ -33,32 +34,32 @@ afterEach(function (): void {
 });
 
 it('purges rejected module vid assets using the platform retention floor', function (): void {
-    $module = $this->tenant->runPlatform(fn () => CntModule::factory()->create([
+    $module = $this->tenant->runFor(TenantKey::platform(), fn () => CntModule::factory()->create([
         'status' => ContentModuleStatus::Rejected->value,
     ]));
-    $this->tenant->runPlatform(fn () => VidAsset::factory()->create([
+    $this->tenant->runFor(TenantKey::platform(), fn () => VidAsset::factory()->create([
         'module_id' => $module->id,
         'created_at' => now('UTC')->subDays(30),
     ]));
 
-    $this->tenant->runPlatform(fn () => app(SettingsPort::class)->put(
+    $this->tenant->runFor(TenantKey::platform(), fn () => app(SettingsPort::class)->put(
         key: 'content.rejected_assets_retention_days',
         level: 'platform',
         scopeId: null,
         value: 7,
     ));
 
-    $result = $this->tenant->runPlatform(
+    $result = $this->tenant->runFor(TenantKey::platform(),
         fn () => app(RejectedVidAssetsRetentionPolicy::class)->purge(at: CarbonImmutable::now('UTC')),
     );
 
     expect($result->purged)->toBeGreaterThanOrEqual(1)
-        ->and($this->tenant->runPlatform(fn () => VidAsset::query()->count()))->toBe(0);
+        ->and($this->tenant->runFor(TenantKey::platform(), fn () => VidAsset::query()->count()))->toBe(0);
 });
 
 it('erases content authorship and anonymizes manifest human refs while keeping rows', function (): void {
     $subject = User::factory()->create();
-    $moduleId = $this->tenant->runPlatform(function () use ($subject): string {
+    $moduleId = $this->tenant->runFor(TenantKey::platform(), function () use ($subject): string {
         $manifest = (new ProductionManifest(
             schemaVersion: ProductionManifest::CURRENT_SCHEMA_VERSION,
             aiGenerated: true,
@@ -83,8 +84,8 @@ it('erases content authorship and anonymizes manifest human refs while keeping r
     expect($report->counts['scripts_anonymized'] ?? 0)->toBeGreaterThanOrEqual(1)
         ->and($report->counts['qa_reviews_anonymized'] ?? 0)->toBeGreaterThanOrEqual(1)
         ->and($report->counts['manifest_human_refs_anonymized'] ?? 0)->toBeGreaterThanOrEqual(1)
-        ->and($this->tenant->runPlatform(fn () => CntQaReview::query()->where('module_id', $moduleId)->exists()))->toBeTrue()
-        ->and($this->tenant->runPlatform(fn () => CntModule::query()->whereKey($moduleId)->value('production_manifest')))->toBeArray();
+        ->and($this->tenant->runFor(TenantKey::platform(), fn () => CntQaReview::query()->where('module_id', $moduleId)->exists()))->toBeTrue()
+        ->and($this->tenant->runFor(TenantKey::platform(), fn () => CntModule::query()->whereKey($moduleId)->value('production_manifest')))->toBeArray();
 });
 
 it('reports content erasure contour in completeness output', function (): void {

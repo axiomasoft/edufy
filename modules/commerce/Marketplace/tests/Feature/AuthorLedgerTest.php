@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ require_once dirname(__DIR__, 5).'/modules/commerce/Billing/tests/Feature/Paymen
 require_once __DIR__.'/market-helpers.php';
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         config(['billing.webhook.backoff_base_seconds' => 0]);
@@ -65,7 +66,7 @@ it('records refund_reversal without mutating prior ledger rows (AC-5e)', functio
     $before = MktAuthorLedgerEntry::query()->orderBy('created_at')->get();
     $checksum = md5(json_encode($before->map(fn ($row) => [$row->id, $row->delta, $row->balance_after])->all(), JSON_THROW_ON_ERROR));
 
-    app(TenantContext::class)->runPlatform(fn () => app(RefundPurchase::class)->execute(purchaseId: $purchase->id));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(RefundPurchase::class)->execute(purchaseId: $purchase->id));
 
     $after = MktAuthorLedgerEntry::query()->orderBy('created_at')->get();
     expect($after->count())->toBe($before->count() + 1)

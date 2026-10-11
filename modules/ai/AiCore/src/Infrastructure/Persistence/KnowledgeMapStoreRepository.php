@@ -25,7 +25,7 @@ final class KnowledgeMapStoreRepository
         return OwnerAdmission::resolve($this->history, ConsentHistory::class)->synchronized(studentId: $studentId, operation: function () use ($studentId, $disciplineId, $delta, $kbTopicId): KnowledgeMapEntry {
             // Person-level legacy callers have no school origin; scoped callers retain theirs.
             try {
-                $schoolId = OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId();
+                $schoolId = OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
             } catch (\LogicException) {
                 $schoolId = null;
             }

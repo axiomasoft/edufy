@@ -22,6 +22,7 @@ use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +64,7 @@ it('routes a fake dictation into exactly one confirmed table', function (): void
     $sessionId = startVoiceInteractiveSession($fixture);
     $transcript = 'Ученик спокойно работал на уроке';
 
-    $taskId = app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId, $transcript): string {
+    $taskId = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $transcript): string {
         $handle = app(StartDictation::class)->execute(
             schoolId: $fixture['school']->id,
             sessionId: $sessionId,
@@ -81,7 +82,7 @@ it('routes a fake dictation into exactly one confirmed table', function (): void
         );
     });
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId, $taskId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $taskId): void {
         $awaiting = AiTask::query()->findOrFail($taskId);
         expect($awaiting->status)->toBe(AiTaskStatus::AwaitingConfirmation)
             ->and($awaiting->external_session_id)->toStartWith('fake-')
@@ -116,7 +117,7 @@ it('writes the table the teacher chose on confirm', function (): void {
 
     $taskId = dictate($fixture, $sessionId, 'Хвалю ученика');
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $taskId, $text): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $taskId, $text): void {
         app(ConfirmDictation::class)->confirm(
             taskId: $taskId,
             actorId: $fixture['actor']->id,
@@ -140,7 +141,7 @@ it('creates no domain row and no credit charge when the teacher rejects', functi
     $sessionId = startVoiceInteractiveSession($fixture);
     $taskId = dictate($fixture, $sessionId, 'Черновик, который не нужен');
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $taskId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $taskId): void {
         app(ConfirmDictation::class)->reject(
             taskId: $taskId,
             actorId: $fixture['actor']->id,
@@ -148,7 +149,7 @@ it('creates no domain row and no credit charge when the teacher rejects', functi
         );
     });
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($taskId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($taskId): void {
         expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::Rejected)
             ->and(TchReport::query()->count())->toBe(0)
             ->and(BehaviorNote::query()->count())->toBe(0);
@@ -162,17 +163,14 @@ it('refuses soc_posts while that table is absent', function (): void {
     $sessionId = startVoiceInteractiveSession($fixture);
     $taskId = dictate($fixture, $sessionId, 'Пост для ленты');
 
-    expect(fn () => app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn () => app(ConfirmDictation::class)->confirm(
-            taskId: $taskId,
-            actorId: $fixture['actor']->id,
-            routeTo: 'soc_posts',
-            text: 'Текст поста',
-        ),
-    ))->toThrow(DictationRouteUnavailable::class, 'soc_posts');
+    expect(fn () => app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => app(ConfirmDictation::class)->confirm(
+        taskId: $taskId,
+        actorId: $fixture['actor']->id,
+        routeTo: 'soc_posts',
+        text: 'Текст поста',
+    )))->toThrow(DictationRouteUnavailable::class, 'soc_posts');
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($taskId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($taskId): void {
         expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::AwaitingConfirmation)
             ->and(TchReport::query()->count())->toBe(0);
     });
@@ -181,7 +179,7 @@ it('refuses soc_posts while that table is absent', function (): void {
 /** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
 function dictate(array $fixture, string $sessionId, string $transcript): string
 {
-    return app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId, $transcript): string {
+    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $transcript): string {
         $handle = app(StartDictation::class)->execute(
             schoolId: $fixture['school']->id,
             sessionId: $sessionId,

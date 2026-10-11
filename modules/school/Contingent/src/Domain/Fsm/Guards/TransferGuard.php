@@ -7,6 +7,7 @@ namespace Contingent\Domain\Fsm\Guards;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
@@ -23,7 +24,7 @@ final readonly class TransferGuard
         if (! is_string($student) || ! Str::isUuid($student) || $from === $to
             || ($from !== null && (! is_string($from) || ! Str::isUuid($from)))
             || ($to !== null && (! is_string($to) || ! Str::isUuid($to)))
-            || ! in_array($this->tenant->schoolId(), array_filter([$from, $to]), true)) {
+            || ! in_array($this->tenant->key()->storedId(), array_filter([$from, $to]), true)) {
             return false;
         }
         if (($to === null && (! is_string($payload['reason'] ?? null) || trim($payload['reason']) === ''))
@@ -63,7 +64,7 @@ final readonly class TransferGuard
 
     public function activeId(string $studentId, string $schoolId): ?string
     {
-        $id = $this->tenant->runForSchool(schoolId: $schoolId, operation: fn (): ?string => SchoolEnrollment::query()
+        $id = $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): ?string => SchoolEnrollment::query()
             ->where(column: 'student_id', operator: '=', value: $studentId)
             ->whereIn(column: 'status', values: ['active', 'academic_leave'])->first()?->id);
 
@@ -77,7 +78,7 @@ final readonly class TransferGuard
         $id = $subject[$endpoint.'_enrollment_id'] ?? null;
 
         return is_string($school) && is_string($id)
-            && $this->tenant->runForSchool(schoolId: $school, operation: fn (): bool => SchoolEnrollment::query()
+            && $this->tenant->runFor(new TenantKey('school', $school), fn (): bool => SchoolEnrollment::query()
                 ->whereKey($id)->lockForUpdate()->where(column: 'student_id', operator: '=', value: $subject['student_id'])
                 ->where(column: 'school_id', operator: '=', value: $school)
                 ->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists());

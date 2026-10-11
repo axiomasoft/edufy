@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Models\Sanction;
@@ -31,7 +32,7 @@ final class NoAutoEscalationTest extends TestCase
             }
         });
 
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
             for ($i = 0; $i < 50; $i++) {
                 app(PrescreenGate::class)->screen(request: [
                     'school_id' => $school->id,
@@ -48,6 +49,6 @@ final class NoAutoEscalationTest extends TestCase
     public function test_auto_escalation_ritual_path_would_fail_if_added(): void
     {
         $school = School::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn (): mixed => self::assertSame(0, Sanction::query()->count()));
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): mixed => self::assertSame(0, Sanction::query()->count()));
     }
 }

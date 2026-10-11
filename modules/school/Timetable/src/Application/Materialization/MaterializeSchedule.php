@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Timetable\Application\Materialization;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Timetable\Contracts\ClassSessionWriter;
 use Timetable\Contracts\SessionWriteResult;
@@ -21,7 +22,7 @@ final readonly class MaterializeSchedule
 
     public function execute(string $schoolId, ?string $from = null, ?string $to = null): SessionWriteResult
     {
-        return $this->tenant->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $from, $to): SessionWriteResult {
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $from, $to): SessionWriteResult {
             $window = $this->window->resolve(schoolId: $schoolId, from: $from, to: $to);
             if ($window === null || $window['from']->gt($window['to'])) {
                 return new SessionWriteResult;

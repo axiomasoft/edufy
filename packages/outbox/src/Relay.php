@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Jobs\OutboxPublishedJob;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\QueryException;
@@ -53,7 +54,7 @@ class Relay
         foreach ($this->localConsumerKeys() as $key) {
             $consumed += $this->consumeLocal($key);
         }
-        $this->tenant->runPlatform(function (): void {
+        $this->tenant->runFor(TenantKey::platform(), function (): void {
             $this->deadLetters->alertOverdue($this->limit('outbox_dead_letter_alert_after_minutes', 15, 1440));
         });
 
@@ -70,10 +71,13 @@ class Relay
             DB::select('SELECT integration.regconsumer(?)', [$consumerKey]);
         } catch (QueryException $error) {
             $state = (string) ($error->errorInfo[0] ?? '');
-            if ($state === '42501' || $state === '42883') {
+            // 42883/3F000: this database has no integration schema. Local delivery still runs. 42501 is a denial.
+            if ($state === '42501') {
                 return 0;
             }
-            throw $error;
+            if ($state !== '42883' && $state !== '3F000') {
+                throw $error;
+            }
         }
         $done = 0;
         $consumer = $this->fenced();
@@ -110,7 +114,7 @@ class Relay
             return $read();
         }
 
-        return $this->tenant->runPlatform($read);
+        return $this->tenant->runFor(TenantKey::platform(), $read);
     }
 
     private function publishRows(): int
@@ -153,7 +157,7 @@ class Relay
             ]);
         } catch (QueryException $error) {
             // Module-test databases are not provisioned and have no integration.appendevt. 42501 is a real denial.
-            if (($error->errorInfo[0] ?? '') === '42883') {
+            if (in_array($error->errorInfo[0] ?? '', ['42883', '3F000'], true)) {
                 return false;
             }
             throw $error;
@@ -235,7 +239,7 @@ class Relay
 
     public function deliver(string $eventId, string $token, string $consumerKey): void
     {
-        $row = $this->tenant->runPlatform(fn () => DB::table($this->outboxTable)->where('id', $eventId)
+        $row = $this->tenant->runFor(TenantKey::platform(), fn () => DB::table($this->outboxTable)->where('id', $eventId)
             ->whereIn('status', ['delivering', 'pending', 'dead'])->where('claimed_by', $token)->first());
         if ($row === null) {
             return;
@@ -257,16 +261,16 @@ class Relay
             Log::info('domain-event.processed', $event->jsonSerialize() + ['consumer_key' => $consumerKey]);
         };
         if ($event->schoolId === null) {
-            $this->tenant->runPlatform($operation);
+            $this->tenant->runFor(TenantKey::platform(), $operation);
         } else {
-            $this->tenant->runForSchool(schoolId: $event->schoolId, operation: $operation);
+            $this->tenant->runFor(new TenantKey('school', $event->schoolId), $operation);
         }
         $this->acknowledge(eventId: $eventId, token: $token);
     }
 
     public function acknowledge(string $eventId, string $token): void
     {
-        $this->tenant->runPlatform(fn () => DB::transaction(function () use ($eventId, $token): void {
+        $this->tenant->runFor(TenantKey::platform(), fn () => DB::transaction(function () use ($eventId, $token): void {
             $row = DB::table($this->outboxTable)->where('id', $eventId)->where('status', 'delivering')
                 ->where('claimed_by', $token)->lockForUpdate()->first();
             if ($row === null) {
@@ -286,7 +290,7 @@ class Relay
 
     public function fail(string $eventId, string $token, Throwable $error): void
     {
-        $this->tenant->runPlatform(fn () => DB::transaction(function () use ($eventId, $token, $error): void {
+        $this->tenant->runFor(TenantKey::platform(), fn () => DB::transaction(function () use ($eventId, $token, $error): void {
             $row = DB::table($this->outboxTable)->where('id', $eventId)->where('status', 'delivering')
                 ->where('claimed_by', $token)->lockForUpdate()->first();
             if ($row !== null) {

@@ -9,6 +9,7 @@ use Billing\Domain\Models\Invoice;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class SweepOverdueInvoices
 {
@@ -21,7 +22,7 @@ final readonly class SweepOverdueInvoices
     {
         OwnerAdmission::require('commerce.application.invoices.sweepoverdueinvoices.execute');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
             $count = 0;
             $today = now()->toDateString();
 

@@ -25,6 +25,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -98,7 +99,7 @@ final readonly class TransferProcessHandler implements TransferProcess
     {
         $date = $this->date($payload['agreed_exit_date'] ?? null);
         $orderId = $payload['exit_order_id'] ?? $payload['order_id'] ?? null;
-        if ($orderId === null || ! $this->tenant->runForSchool(schoolId: $this->requiredId($subject['from_school_id']), operation: fn (): bool => EnrollmentOrder::query()->whereKey($orderId)->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->exists())) {
+        if ($orderId === null || ! $this->tenant->runFor(new TenantKey('school', $this->requiredId($subject['from_school_id'])), fn (): bool => EnrollmentOrder::query()->whereKey($orderId)->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->exists())) {
             throw new LogicException('Приказ должен принадлежать школе-донору.');
         }
         StudentTransfer::query()->whereKey($subject['id'])->update(['agreed_exit_date' => $date, 'exit_order_id' => $orderId]);
@@ -116,7 +117,7 @@ final readonly class TransferProcessHandler implements TransferProcess
             throw new LogicException('Форма обучения должна быть enum-строкой.');
         }
         $form = EducationForm::from(is_string($payload['education_form'] ?? null) ? $payload['education_form'] : 'full_time')->value;
-        $this->tenant->runForSchool(schoolId: $this->requiredId($subject['to_school_id']), operation: function () use ($subject, $payload, $date, $form): void {
+        $this->tenant->runFor(new TenantKey('school', $this->requiredId($subject['to_school_id'])), function () use ($subject, $payload, $date, $form): void {
             $id = $this->enrollments->openSchoolEpisode(studentId: $subject['student_id'], schoolId: $this->requiredId($subject['to_school_id']), educationForm: $form, enrolledAt: $date, entryBasis: 'transfer_in', entryOrderId: TypedArray::optionalString($payload, 'entry_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
             StudentTransfer::query()->whereKey($subject['id'])->update(['to_enrollment_id' => $id, 'agreed_exit_date' => $date]);
             $this->events->publish(new SchoolEnrollmentOpened(tenant: $this->tenant, registry: $this->registry, payload: ['student_id' => $subject['student_id'], 'enrollment_id' => $id, 'enrolled_at' => $date, 'education_form' => $form, 'entry_basis' => 'transfer_in'], actor: ['type' => 'user', 'id' => $this->requiredId($payload['_actor_id'])]));
@@ -142,7 +143,7 @@ final readonly class TransferProcessHandler implements TransferProcess
     {
         $date = $this->date($subject['agreed_exit_date'] ?? null);
         if ($subject['from_school_id'] !== null) {
-            $this->tenant->runForSchool(schoolId: $this->requiredId($subject['from_school_id']), operation: function () use ($subject, $payload, $date): void {
+            $this->tenant->runFor(new TenantKey('school', $this->requiredId($subject['from_school_id'])), function () use ($subject, $payload, $date): void {
                 $this->enrollments->closeSchoolEpisode(enrollmentId: $this->requiredId($subject['from_enrollment_id']), leftAt: $date, exitBasis: 'transfer', exitOrderId: $subject['exit_order_id']);
                 StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'school_id', operator: '=', value: $subject['from_school_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date, $subject): void {
                     foreach ($rows as $row) {
@@ -180,7 +181,7 @@ final readonly class TransferProcessHandler implements TransferProcess
     {
         if ($subject['to_enrollment_id'] !== null) {
             $date = $this->date($payload['left_at'] ?? now()->toDateString());
-            $this->tenant->runForSchool(schoolId: $this->requiredId($subject['to_school_id']), operation: function () use ($subject, $date, $payload): void {
+            $this->tenant->runFor(new TenantKey('school', $this->requiredId($subject['to_school_id'])), function () use ($subject, $date, $payload): void {
                 $this->enrollments->closeSchoolEpisode(enrollmentId: $this->requiredId($subject['to_enrollment_id']), leftAt: $date, exitBasis: 'other', exitOrderId: TypedArray::optionalString($payload, 'exit_order_id') ?? TypedArray::optionalString($payload, 'order_id'));
                 StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $subject['student_id'])->where(column: 'is_active', operator: '=', value: true)->chunkById(count: 100, callback: function ($rows) use ($date, $payload): void {
                     foreach ($rows as $row) {
@@ -221,7 +222,7 @@ final readonly class TransferProcessHandler implements TransferProcess
         $payload = ['transfer_id' => $subject['id'], 'edge' => $edge];
         foreach (array_unique(array_filter($schools)) as $school) {
             /** @var list<string> $ids */
-            $ids = $this->tenant->runForSchool(schoolId: $school, operation: function () use ($school, $payload, $notified): array {
+            $ids = $this->tenant->runFor(new TenantKey('school', $school), function () use ($school, $payload, $notified): array {
                 $ids = array_values(array_diff($this->permissions()->actorIdsFor(permission: 'app.contingent.transfer.notify'), $notified));
                 $this->notifications->notifyRecipients(userIds: $ids, payload: $payload, schoolId: $school);
 
@@ -230,7 +231,7 @@ final readonly class TransferProcessHandler implements TransferProcess
             $notified = [...$notified, ...$ids];
         }
         if ($includeInitiator && ! in_array($subject['initiated_by'], $notified, true)) {
-            $this->notifications->notifyRecipients(userIds: [$subject['initiated_by']], payload: $payload, schoolId: $this->requiredId($this->tenant->schoolId()));
+            $this->notifications->notifyRecipients(userIds: [$subject['initiated_by']], payload: $payload, schoolId: $this->requiredId($this->tenant->key()->storedId()));
         }
     }
 
@@ -265,7 +266,7 @@ final readonly class TransferProcessHandler implements TransferProcess
         try {
             return $operation();
         } catch (LogicException $error) {
-            $this->audit->write(new AuditRecord(action: $edge.'.denied', actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: 'transfer', objectId: $transferId, payload: ['category' => 'enrollment', 'result' => 'denied']));
+            $this->audit->write(new AuditRecord(action: $edge.'.denied', actorId: $actorId, schoolId: $this->tenant->key()->storedId(), objectType: 'transfer', objectId: $transferId, payload: ['category' => 'enrollment', 'result' => 'denied']));
             throw $error;
         }
     }

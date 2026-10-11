@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Platform\Domain\Models;
 
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +26,7 @@ use Platform\Database\Factories\DomainEventOutboxFactory;
 #[Table(name: 'domain_event_outbox')]
 final class DomainEventOutbox extends Model
 {
-    use BelongsToSchool, HasUuids;
+    use BelongsToTenant, HasUuids;
 
     /** @use HasFactory<DomainEventOutboxFactory> */
     use HasFactory;

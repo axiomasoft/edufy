@@ -9,6 +9,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Connection;
@@ -48,7 +49,7 @@ if (($argv[1] ?? '') === 'worker') {
     /** @var array{operation:'initiate',school:string,actor:string,payload:array<string,mixed>,name:string}|array{operation:'accept',school:string,actor:string,id:string,name:string} $input */
     $input = json_decode($argv[2], true, flags: JSON_THROW_ON_ERROR);
     $db->select('SELECT set_config(?, ?, false)', ['application_name', $input['name']]);
-    $tenant->runForSchool(schoolId: $input['school'], operation: function () use ($input, $db): void {
+    $tenant->runFor(new TenantKey('school', $input['school']), function () use ($input, $db): void {
         try {
             $process = app(TransferProcess::class);
             $value = $input['operation'] === 'initiate'
@@ -80,7 +81,7 @@ foreach (range(0, 2) as $index) {
     $actor = User::factory()->create();
     $schools[] = $school->id;
     $actors[] = $actor->id;
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor, $student, $index): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $actor, $student, $index): void {
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $actor->id, 'position' => 'admin']);
         if ($index < 2) {
             SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id, 'status' => 'active', 'enrolled_at' => '2026-09-01']);
@@ -163,7 +164,7 @@ function transferRace(array $inputs, string $lock): array
 $payload = ['student_id' => $student->id, 'from_school_id' => $schools[0], 'to_school_id' => $schools[2]];
 $input = ['operation' => 'initiate', 'school' => $schools[0], 'actor' => $actors[0], 'payload' => $payload];
 $initiate = transferRace(inputs: [$input, $input], lock: 'transfer:'.$student->id);
-$tenant->runForSchool(schoolId: $schools[0], operation: function () use ($student, $actors): void {
+$tenant->runFor(new TenantKey('school', $schools[0]), function () use ($student, $actors): void {
     $rows = StudentTransfer::query()->where('student_id', $student->id)->get();
     if ($rows->count() !== 1) {
         throw new RuntimeException('Duplicate initiation must persist exactly one coordinator.');
@@ -172,7 +173,7 @@ $tenant->runForSchool(schoolId: $schools[0], operation: function () use ($studen
 });
 $ids = [];
 foreach ([0, 1] as $index) {
-    $ids[] = $tenant->runForSchool(schoolId: $schools[$index], operation: function () use ($schools, $actors, $student, $index): string {
+    $ids[] = $tenant->runFor(new TenantKey('school', $schools[$index]), function () use ($schools, $actors, $student, $index): string {
         $process = app(TransferProcess::class);
         $id = $process->initiate(payload: ['student_id' => $student->id, 'from_school_id' => $schools[$index], 'to_school_id' => $schools[2]], actorId: $actors[$index]);
         $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $actors[$index]);
@@ -183,7 +184,7 @@ foreach ([0, 1] as $index) {
 }
 $inputs = array_map(fn (string $id): array => ['operation' => 'accept', 'school' => $schools[2], 'actor' => $actors[2], 'id' => $id], $ids);
 $accept = transferRace(inputs: $inputs, lock: 'enrollment:'.$schools[2].':'.$student->id);
-$counts = $tenant->runForSchool(schoolId: $schools[2], operation: fn (): array => [
+$counts = $tenant->runFor(new TenantKey('school', $schools[2]), fn (): array => [
     'active_recipient_episodes' => SchoolEnrollment::query()->where('student_id', $student->id)->whereIn('status', ['active', 'academic_leave'])->count(),
     'approved_coordinators' => StudentTransfer::query()->whereIn('id', $ids)->where('status', 'approved')->count(),
     'waiting_coordinators' => StudentTransfer::query()->whereIn('id', $ids)->where('status', 'pending_recipient')->count(),
@@ -193,7 +194,7 @@ if ($counts !== ['active_recipient_episodes' => 1, 'approved_coordinators' => 1,
     throw new RuntimeException('Concurrent acceptance duplicated an episode or an event: '.json_encode($counts, JSON_THROW_ON_ERROR));
 }
 foreach ([0, 1] as $index) {
-    $open = $tenant->runForSchool(schoolId: $schools[$index], operation: fn (): int => SchoolEnrollment::query()->where('student_id', $student->id)->where('status', 'active')->count());
+    $open = $tenant->runFor(new TenantKey('school', $schools[$index]), fn (): int => SchoolEnrollment::query()->where('student_id', $student->id)->where('status', 'active')->count());
     if ($open !== 1) {
         throw new RuntimeException('Acceptance must keep both donor episodes open.');
     }

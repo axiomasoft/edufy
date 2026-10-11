@@ -7,7 +7,7 @@ namespace Analytics\Domain\Models;
 use Analytics\Database\Factories\ParentDigestFactory;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,7 +31,7 @@ use Illuminate\Database\Eloquent\Model;
 final class ParentDigest extends Model
 {
     /** @use HasFactory<ParentDigestFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     public const CREATED_AT = null;
 

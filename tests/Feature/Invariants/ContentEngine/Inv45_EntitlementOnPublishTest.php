@@ -11,6 +11,7 @@ use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ describe('ContentEngineInvariants inv 45', function (): void {
     it('records platform-scope entitlement as n/a while publishing', function (): void {
         contentInvariantBindAudit();
         app(TenantContext::class)->clear();
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $entry = KbEntry::factory()->create(['scope_type' => null, 'scope_id' => null, 'source_id' => null]);
             $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
             $module = CntModule::factory()->create([
@@ -53,7 +54,7 @@ describe('ContentEngineInvariants inv 45', function (): void {
     it('detector query finds no published school-scope modules without entitlement when grants exist', function (): void {
         contentInvariantBindAudit();
         grantPublicationEntitlement(school: $this->school);
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentPipelineModule(school: $this->school);
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $module);
             contentInvariantPublishModule(module: $module, school: $this->school);
@@ -69,7 +70,7 @@ describe('ContentEngineInvariants inv 45', function (): void {
 
     it('negative ritual: school-scope publication blocks missing entitlement', function (): void {
         contentInvariantBindAudit();
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $account = CreditAccount::query()
                 ->where('holder_type', $this->school->getMorphClass())
                 ->where('holder_id', $this->school->id)
@@ -83,7 +84,7 @@ describe('ContentEngineInvariants inv 45', function (): void {
             ]);
         });
 
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentPipelineModule(school: $this->school);
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $module);
             attachApprovedQaReview(module: $module);

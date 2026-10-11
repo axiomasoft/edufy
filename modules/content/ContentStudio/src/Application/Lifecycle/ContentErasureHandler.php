@@ -14,6 +14,7 @@ use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class ContentErasureHandler implements ErasureHandlerContract
 {
@@ -34,7 +35,7 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
         ];
 
         OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.erase');
-        $this->tenant->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
+        $this->tenant->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $replacementId = $this->anonymizedActorId();
 
             $counts['scripts_anonymized'] += CntScript::query()

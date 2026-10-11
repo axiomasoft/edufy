@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Files\Application;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
@@ -23,8 +24,8 @@ final readonly class UploadFile implements UploadFileContract
             throw new InvalidArgumentException('Метаданные загружаемого файла некорректны.');
         }
 
-        $resolvedSchoolId = $schoolId ?? $this->tenant->schoolId();
-        $this->tenant->assertSchool($resolvedSchoolId);
+        $resolvedSchoolId = $schoolId ?? $this->tenant->key()->storedId();
+        TenantKey::assertColumn($this->tenant, $resolvedSchoolId);
 
         $file = new File;
         $file->forceFill([

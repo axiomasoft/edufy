@@ -9,6 +9,7 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentExpulsion;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -22,7 +23,7 @@ it('SC-EXPULSION-001 closes only the selected school and its active class enroll
     $b = enrollmentFixture(student: $a['student']);
     $second = activateEnrollmentFixture($b);
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $first): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $first): void {
         $process = app(ExpulsionProcess::class);
         $order = EnrollmentOrder::factory()->create(['school_id' => $a['school']->id, 'signed_by' => $a['actor']->id, 'order_type' => 'graduation']);
         $id = $process->request(['student_id' => $a['student']->id, 'enrollment_id' => $first->enrollmentId, 'basis_hint' => 'graduation'], $a['actor']->id);
@@ -37,14 +38,14 @@ it('SC-EXPULSION-001 closes only the selected school and its active class enroll
             ->and(DomainEventOutbox::query()->where('name', 'contingent.school_enrollment.closed')->count())->toBe(1);
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $b['school']->id, operation: fn () => expect(SchoolEnrollment::query()->findOrFail($second->enrollmentId)->status->value)->toBe('active'));
+    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(SchoolEnrollment::query()->findOrFail($second->enrollmentId)->status->value)->toBe('active'));
 });
 
 it('cancels an expulsion before finalization without changing enrollment state', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f);
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $process = app(ExpulsionProcess::class);
         $id = $process->request(['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'other'], $f['actor']->id);
         $process->fire('expulsion.cancel', $id, [], $f['actor']->id);
@@ -59,7 +60,7 @@ it('SC-EXPULSION-002 allows a linked parent to request expulsion and closes the 
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $parent = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active, $parent): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $parent): void {
         ParentLink::factory()->create(['parent_id' => $parent->id, 'student_id' => $f['student']->id]);
         $process = app(ExpulsionProcess::class);
         $id = $process->request(['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'parent_decision'], $parent->id);
@@ -77,7 +78,7 @@ it('blocks finalization while an outbound school transfer is active', function (
     $active = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
     $b = enrollmentFixture(student: $a['student']);
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $active, $b): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $active, $b): void {
         StudentTransfer::factory()->create(['student_id' => $a['student']->id, 'from_school_id' => $a['school']->id, 'to_school_id' => $b['school']->id, 'from_enrollment_id' => $active->enrollmentId, 'initiated_by' => $a['actor']->id, 'status' => 'pending_donor']);
         $process = app(ExpulsionProcess::class);
         $id = $process->request(['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'other'], $a['actor']->id);
@@ -93,7 +94,7 @@ it('does not let a school B administrator operate a school A expulsion', functio
     $active = activateEnrollmentFixture($a);
     $b = enrollmentFixture(student: $a['student']);
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $active, $b): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $active, $b): void {
         $process = app(ExpulsionProcess::class);
         $id = $process->request(['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'other'], $a['actor']->id);
 

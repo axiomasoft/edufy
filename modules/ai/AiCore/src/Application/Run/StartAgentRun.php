@@ -25,6 +25,7 @@ use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -57,7 +58,7 @@ final readonly class StartAgentRun implements AgentRunner
     public function run(AgentRunRequest $request): AgentRunHandle
     {
         OwnerAdmission::require('ai.application.run.startagentrun.run');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($request->schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $request->schoolId);
         $definition = OwnerAdmission::resolve($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
 
         if (! OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode)) {

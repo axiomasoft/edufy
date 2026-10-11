@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use SchoolOrg\Domain\Models\School;
@@ -18,7 +19,7 @@ it('persists an event and its participant in the event school context', function
     $organizer = User::factory()->create();
     $participant = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: schoolEventModelKey($school), operation: function () use ($school, $organizer, $participant): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', schoolEventModelKey($school)), function () use ($school, $organizer, $participant): void {
         $event = SchoolEvent::factory()->create(['school_id' => schoolEventModelKey($school), 'organizer_id' => schoolEventModelKey($organizer)]);
         $eventParticipant = SchoolEventParticipant::factory()->create(['event_id' => schoolEventModelKey($event), 'user_id' => schoolEventModelKey($participant)]);
 

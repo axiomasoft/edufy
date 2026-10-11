@@ -9,6 +9,7 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntTemplate;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\Discipline;
 
@@ -26,7 +27,7 @@ afterEach(function (): void {
 });
 
 it('excludes the last five templates on the sixth run when six templates exist', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $discipline = Discipline::factory()->create();
         $course = CntCourse::factory()->create(['discipline_id' => $discipline->id]);
         $templates = CntTemplate::factory()->count(6)->create();
@@ -51,7 +52,7 @@ it('excludes the last five templates on the sixth run when six templates exist',
 });
 
 it('collapses the rotation window when only three templates exist and still picks one', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $discipline = Discipline::factory()->create();
         $course = CntCourse::factory()->create(['discipline_id' => $discipline->id]);
         $templates = CntTemplate::factory()->count(3)->create();
@@ -72,7 +73,7 @@ it('collapses the rotation window when only three templates exist and still pick
 });
 
 it('picks the same template for the same deterministic seed', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $course = CntCourse::factory()->create();
         CntTemplate::factory()->count(4)->create();
         $scope = contentPipelineScope(school: $this->school);

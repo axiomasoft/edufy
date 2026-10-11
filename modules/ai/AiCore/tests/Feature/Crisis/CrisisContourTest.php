@@ -26,6 +26,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\AccountReader;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
@@ -98,7 +99,7 @@ function crisisFixture(): array
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    return $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): array {
+    return $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): array {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $student = User::factory()->create();
         $parent = User::factory()->create();
@@ -120,7 +121,7 @@ function crisisFixture(): array
 
 function crisisDeliverPending(string $schoolId): void
 {
-    app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId): void {
         $listener = app(RouteDomainEventListener::class);
         foreach (DomainEventOutbox::query()->where('name', 'aicore.crisis.detected')->where('status', 'pending')->get() as $row) {
             /** @var array<string, mixed> $payload */
@@ -140,7 +141,7 @@ function crisisDeliverPending(string $schoolId): void
 
 function crisisReport(array $fixture, ?string $aiTaskId = null): string
 {
-    $eventId = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $aiTaskId): string {
+    $eventId = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $aiTaskId): string {
         return app(ReportCrisisEvent::class)->execute(data: new CrisisReportData(
             studentId: $fixture['student']->id,
             schoolId: $fixture['school']->id,
@@ -164,7 +165,7 @@ it('reports a crisis event and initiates notification within SLA', function (): 
     $started = now();
     $eventId = crisisReport(fixture: $fixture);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $eventId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $eventId): void {
         $event = AiCrisisEvent::query()->whereKey($eventId)->firstOrFail();
         $elapsed = app(CrisisSlaMetrics::class)->elapsedMinutes(event: $event);
         expect($event->parent_notified_at)->not->toBeNull()
@@ -175,7 +176,7 @@ it('reports a crisis event and initiates notification within SLA', function (): 
 
 it('delivers crisis in-app despite disabled preferences', function (): void {
     $fixture = crisisFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         foreach ([NotificationChannel::Push, NotificationChannel::Email, NotificationChannel::Sms] as $channel) {
             NotificationPreference::query()->create([
                 'user_id' => $fixture['parent']->id,
@@ -188,7 +189,7 @@ it('delivers crisis in-app despite disabled preferences', function (): void {
 
     crisisReport(fixture: $fixture);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         expect(Notification::query()
             ->where('category', NotificationCategory::Crisis)
             ->where('notifiable_id', $fixture['parent']->id)
@@ -200,7 +201,7 @@ it('reports and notifies when ai_task_id is null or failed', function (): void {
     $fixture = crisisFixture();
     crisisReport(fixture: $fixture, aiTaskId: null);
 
-    $failedTaskId = app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): string {
+    $failedTaskId = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): string {
         $agent = AiAgent::query()->where('code', AgentCode::Crisis->value)->firstOrFail();
 
         return (string) AiTask::factory()->create([
@@ -215,7 +216,7 @@ it('reports and notifies when ai_task_id is null or failed', function (): void {
 
     crisisReport(fixture: $fixture, aiTaskId: $failedTaskId);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function (): void {
         expect(AiCrisisEvent::query()->count())->toBe(2)
             ->and(AiCrisisEvent::query()->whereNull('parent_notified_at')->count())->toBe(0);
     });
@@ -251,7 +252,7 @@ it('writes audit read events when accessing crisis data', function (): void {
         }
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $eventId, $reviewer, &$reads): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $eventId, $reviewer, &$reads): void {
         $reader = app(CrisisAuditReader::class);
         $event = $reader->readEvent(
             actorId: $reviewer->id,
@@ -276,7 +277,7 @@ it('writes audit read events when accessing crisis data', function (): void {
 
 it('returns only unreviewed events in the review queue and removes them after review', function (): void {
     $fixture = crisisFixture();
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         foreach (range(1, 10) as $index) {
             AiCrisisEvent::factory()->create([
                 'student_id' => $fixture['student']->id,
@@ -306,11 +307,11 @@ it('scopes crisis event visibility to the current school', function (): void {
     $fixtureB = crisisFixture();
     $eventId = crisisReport(fixture: $fixtureA);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixtureA['school']->id, operation: function () use ($fixtureA, $eventId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixtureA['school']->id), function () use ($fixtureA, $eventId): void {
         expect(app(CrisisEventPolicy::class)->view(actorId: $fixtureA['director']->id, event: AiCrisisEvent::query()->findOrFail($eventId)))->toBeTrue();
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixtureB['school']->id, operation: function () use ($fixtureB, $eventId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixtureB['school']->id), function () use ($fixtureB, $eventId): void {
         expect(app(CrisisEventPolicy::class)->view(actorId: $fixtureB['director']->id, event: AiCrisisEvent::query()->findOrFail($eventId)))->toBeFalse();
     });
 });
@@ -319,7 +320,7 @@ it('minimizes transcript fragments to the required length', function (): void {
     $fixture = crisisFixture();
     $long = str_repeat('а', 600);
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $long): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $long): void {
         $eventId = app(ReportCrisisEvent::class)->execute(data: new CrisisReportData(
             studentId: $fixture['student']->id,
             schoolId: $fixture['school']->id,

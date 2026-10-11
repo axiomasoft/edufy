@@ -16,6 +16,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\School;
@@ -67,7 +68,7 @@ function contentPipelineAiTask(School $school, string $agentCode = 'content_vide
 it('creates a new job row with attempt 2 and a new ai_task_id while the previous job becomes retrying', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         contentPipelineRunScriptAndStoryboard(school: $this->school, module: $this->module);
 
         $firstTask = contentPipelineAiTask(school: $this->school);
@@ -93,7 +94,7 @@ it('creates a new job row with attempt 2 and a new ai_task_id while the previous
 it('marks the job failed and emits content.job.failed when max attempts is exceeded', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         app(SettingsPort::class)->put(key: 'content.max_job_attempts', level: 'school', scopeId: $this->school->id, value: 1);
 
         $task = contentPipelineAiTask(school: $this->school);
@@ -113,7 +114,7 @@ it('marks the job failed and emits content.job.failed when max attempts is excee
 it('does not start a job when style profile is unavailable', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         app()->instance(ResolveStyleProfile::class, new class extends ResolveStyleProfile
         {
             public function forModule(string $moduleId): ?string
@@ -136,7 +137,7 @@ it('does not start a job when style profile is unavailable', function (): void {
 it('does not consume credits or open a new job when retry hits a forbidden foreign provider', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         AiAgent::query()->where('code', 'content_video_gen')->update(['credit_price' => 25]);
         app(SettingsPort::class)->put(
             key: 'content.allow_cross_border_generation',
@@ -176,7 +177,7 @@ it('does not consume credits or open a new job when retry hits a forbidden forei
 it('consumes exactly one video price on an allowed fake retry and keeps consume idempotent for the new task', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         AiAgent::query()->where('code', 'content_video_gen')->update(['credit_price' => 25]);
 
         contentPipelineRunScriptAndStoryboard(school: $this->school, module: $this->module);

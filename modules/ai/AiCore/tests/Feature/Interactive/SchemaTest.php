@@ -10,6 +10,7 @@ use AiCore\Domain\Sessions\Enums\VlmTriggerType;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,7 +49,7 @@ describe('AiCoreInteractiveSchema', function (): void {
     it('rejects invalid realtime_media_mode values', function (): void {
         expect(DB::table('pg_constraint')->where('conname', 'ai_sessions_realtime_media_mode_domain')->exists())->toBeTrue();
 
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $student = User::factory()->create();
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
@@ -117,7 +118,7 @@ describe('AiCoreInteractiveSchema', function (): void {
 
     it('nulls ai_crisis_events.ai_session_id when the session is deleted', function (): void {
         $school = School::factory()->create();
-        $eventId = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): string {
+        $eventId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): string {
             $student = User::factory()->create();
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
@@ -148,7 +149,7 @@ describe('AiCoreInteractiveSchema', function (): void {
 
     it('persists a vlm result row linked to a session', function (): void {
         $school = School::factory()->create();
-        $sessionId = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): string {
+        $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): string {
             $student = User::factory()->create();
             $session = AiSession::query()->create([
                 'student_id' => $student->id,

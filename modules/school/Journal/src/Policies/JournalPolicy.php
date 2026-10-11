@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Policies;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Journal\Application\Ports\Identity\ParentRelationshipReader;
 use Journal\Application\Ports\Identity\SchoolMembershipReader;
 use Journal\Contracts\JournalException;
@@ -25,7 +26,7 @@ final readonly class JournalPolicy
     public function write(string $actorId, string $subjectId, ?string $plannedTeacherId = null): JournalSubjectData
     {
         $subject = $this->subject($subjectId);
-        $this->tenant->assertSchool($subject->schoolId);
+        TenantKey::assertColumn($this->tenant, $subject->schoolId);
         $facts = $this->memberships->inSchool(userId: $actorId, schoolId: $subject->schoolId);
         if (array_intersect($facts->positions, ['admin', 'director']) !== []
             || in_array('teacher', $facts->positions, true) && $actorId === ($plannedTeacherId ?? $subject->teacherId)) {

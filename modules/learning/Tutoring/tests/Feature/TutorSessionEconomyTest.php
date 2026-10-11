@@ -16,6 +16,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -39,7 +40,7 @@ it('SC-TUTOR-001 closes one paid interactive session with one completed run and 
     $actor = User::factory()->create();
     $topic = KbTopic::factory()->create();
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($actor, $school, $student): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($actor, $school, $student): void {
         SchoolEnrollment::factory()->create([
             'school_id' => $school->id,
             'student_id' => $student->id,
@@ -52,22 +53,19 @@ it('SC-TUTOR-001 closes one paid interactive session with one completed run and 
             'granted' => true,
         ]);
     });
-    $account = app(TenantContext::class)->runPlatform(fn (): CreditAccount => CreditAccount::factory()->create([
+    $account = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): CreditAccount => CreditAccount::factory()->create([
         'holder_id' => $school->id,
         'balance' => '20.0000',
     ]));
 
-    $sessionId = app(TenantContext::class)->runForSchool(
-        $school->id,
-        fn (): string => app(StartSession::class)->execute(
-            studentId: $student->id,
-            schoolId: $school->id,
-            topicKey: $topic->topic_key,
-            actorId: $actor->id,
-        ),
-    );
+    $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => app(StartSession::class)->execute(
+        studentId: $student->id,
+        schoolId: $school->id,
+        topicKey: $topic->topic_key,
+        actorId: $actor->id,
+    ));
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($account, $actor, $sessionId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($account, $actor, $sessionId): void {
         AiSession::query()->whereKey($sessionId)->update(['started_at' => now()->subMinutes(3)]);
 
         $first = app(CloseSession::class)->execute(sessionId: $sessionId, actorId: $actor->id);
@@ -81,7 +79,7 @@ it('SC-TUTOR-001 closes one paid interactive session with one completed run and 
             ->and($task->subject_id)->toBe($sessionId)
             ->and(AiTask::query()->where('subject_type', 'ai_session')->where('subject_id', $sessionId)->count())->toBe(1);
 
-        app(TenantContext::class)->runPlatform(function () use ($account, $task): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $task): void {
             $entry = CreditEntry::query()
                 ->whereKey($task->credit_entry_id)
                 ->where('account_id', $account->id)

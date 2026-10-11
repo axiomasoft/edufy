@@ -26,6 +26,7 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -126,7 +127,7 @@ describe('BillingPayments invoice FSM', function (): void {
         $school = School::factory()->create();
         paymentsSchoolAccount(school: $school);
 
-        $numbers = app(TenantContext::class)->runPlatform(function () use ($school): array {
+        $numbers = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school): array {
             $collected = [];
             foreach (range(1, 50) as $i) {
                 $invoiceId = app(IssueInvoice::class)->execute(
@@ -311,7 +312,7 @@ describe('BillingPayments overdue gate', function (): void {
             'updated_at' => now(),
         ]);
 
-        $decision = app(TenantContext::class)->runPlatform(
+        $decision = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => app(CreditGate::class)->reserve(
                 subject: new CreditGateSubject(schoolId: $school->id),
                 agentCode: 'recommendations',

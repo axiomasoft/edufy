@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @phpstan-require-extends Model
  */
-interface RelatedSchoolRecord
+interface RelatedTenantRecord
 {
     /**
      * @return array{0: string, 1: class-string<Model>|null}

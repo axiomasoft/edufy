@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Identity\Tests\Feature\Onboarding;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Onboarding\SettingsSchoolOnboardingService;
 use Identity\Application\Ports\Platform\SettingsPort;
 use Identity\Contracts\OnboardingChannel;
@@ -27,7 +28,7 @@ final class SettingsSchoolOnboardingServiceTest extends TestCase
 
         foreach (['admin_only', 'parent_self_service', 'hybrid'] as $mode) {
             $school = (string) Str::uuid7();
-            $tenant->runForSchool(schoolId: $school, operation: function () use ($mode, $onboarding, $school, $settings): void {
+            $tenant->runFor(new TenantKey('school', $school), function () use ($mode, $onboarding, $school, $settings): void {
                 $settings->put(key: 'idt.child_account_creation_mode', level: 'school', scopeId: $school, value: $mode);
 
                 foreach ([OnboardingChannel::SchoolAdmin, OnboardingChannel::ParentSelfService] as $channel) {
@@ -62,7 +63,7 @@ final class SettingsSchoolOnboardingServiceTest extends TestCase
         $settings = $this->settings();
         $onboarding = new SettingsSchoolOnboardingService(settings: $settings, tenant: app(TenantContext::class));
 
-        app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($parent, $school, $student, $settings, $onboarding): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($parent, $school, $student, $settings, $onboarding): void {
             $settings->put(key: 'idt.child_account_creation_mode', level: 'school', scopeId: $school, value: 'parent_self_service');
             $decision = $onboarding->linkParent(schoolId: $school, parentId: $parent, studentId: $student);
 

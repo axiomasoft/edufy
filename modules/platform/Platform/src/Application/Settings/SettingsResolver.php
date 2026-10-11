@@ -94,7 +94,9 @@ final readonly class SettingsResolver implements SettingsPort
             }
 
             $scopeId = $level->key === 'platform' ? null : $scopeIds[$level->key];
-            $this->scopes->authorize(level: $level->key, scopeId: $scopeId, tenant: $this->tenant);
+            if (! ($level->key === 'platform' && ! $this->tenant->isPlatform())) {
+                $this->scopes->authorize(level: $level->key, scopeId: $scopeId, tenant: $this->tenant);
+            }
             $override = $overrides === null
                 ? $this->repository->value(key: $key, level: $level, scopeId: $scopeId, scopeIds: $scopeIds,
                     catalogHash: $definition->catalog_hash, authoritative: $authoritative)
@@ -217,6 +219,28 @@ final readonly class SettingsResolver implements SettingsPort
                     throw ValidationException::withMessages([$definition->key => 'Value is below the applicable territorial minimum.']);
                 }
             });
+    }
+
+    /**
+     * @param  list<string>  $keys
+     * @param  array<string, string>  $scopeIds
+     * @return array{version: int, values: array<string, mixed>}
+     */
+    public function snapshot(array $keys, array $scopeIds = []): array
+    {
+        $values = [];
+        $version = 0;
+        foreach (array_values(array_unique($keys)) as $key) {
+            $explained = $this->explain(key: $key, scopeIds: $scopeIds, authoritative: true);
+            $values[$key] = $explained['value'];
+            $version = max($version, (int) ($explained['source']['revision'] ?? 0));
+            $floor = $explained['floor'] ?? null;
+            if (is_array($floor) && $explained['value'] !== $explained['raw_value']) {
+                $version = max($version, (int) ($floor['source']['revision'] ?? 0));
+            }
+        }
+
+        return ['version' => $version, 'values' => $values];
     }
 
     public function resolveMany(array $keys, array $scopeIds = []): array

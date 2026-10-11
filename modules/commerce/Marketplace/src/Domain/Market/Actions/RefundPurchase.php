@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
@@ -20,7 +21,7 @@ final readonly class RefundPurchase
     public function execute(string $purchaseId, ?string $actorId = null): void
     {
         OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.refund',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,

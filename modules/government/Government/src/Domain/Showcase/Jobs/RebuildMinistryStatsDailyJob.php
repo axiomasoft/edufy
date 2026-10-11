@@ -6,6 +6,7 @@ namespace Government\Domain\Showcase\Jobs;
 
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Showcase\IncrementalWindow;
@@ -30,7 +31,7 @@ final readonly class RebuildMinistryStatsDailyJob
         GovernmentAdmission::require('government.school.daily_projection');
         $window ??= IncrementalWindow::nightly(runAt: $runAt);
 
-        return $this->tenant->runPlatform(function () use ($runAt, $window): int {
+        return $this->tenant->runFor(TenantKey::platform(), function () use ($runAt, $window): int {
             $written = 0;
             foreach ($window->dates(runAt: $runAt) as $date) {
                 $day = $date->format('Y-m-d');
@@ -62,25 +63,22 @@ final readonly class RebuildMinistryStatsDailyJob
     {
         GovernmentAdmission::require('government.school.daily_projection');
 
-        return $this->tenant->runForSchool(
-            schoolId: $schoolId,
-            operation: function () use ($schoolId, $from, $to): int {
-                $written = 0;
-                $cursor = $from->setTime(hour: 0, minute: 0, second: 0);
-                $end = $to->setTime(hour: 0, minute: 0, second: 0);
-                while ($cursor <= $end) {
-                    $day = $cursor->format('Y-m-d');
-                    foreach ($this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $day) as $pair) {
-                        if ($this->writePair(ministryId: $pair['ministry_id'], schoolId: $schoolId, date: $cursor)) {
-                            $written++;
-                        }
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $from, $to): int {
+            $written = 0;
+            $cursor = $from->setTime(hour: 0, minute: 0, second: 0);
+            $end = $to->setTime(hour: 0, minute: 0, second: 0);
+            while ($cursor <= $end) {
+                $day = $cursor->format('Y-m-d');
+                foreach ($this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $day) as $pair) {
+                    if ($this->writePair(ministryId: $pair['ministry_id'], schoolId: $schoolId, date: $cursor)) {
+                        $written++;
                     }
-                    $cursor = $cursor->modify('+1 day');
                 }
+                $cursor = $cursor->modify('+1 day');
+            }
 
-                return $written;
-            },
-        );
+            return $written;
+        });
     }
 
     private function writePair(string $ministryId, string $schoolId, DateTimeImmutable $date): bool

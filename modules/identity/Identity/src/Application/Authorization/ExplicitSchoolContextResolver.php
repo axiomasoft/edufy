@@ -6,6 +6,7 @@ namespace Identity\Application\Authorization;
 
 use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Contracts\SchoolMembershipReader;
@@ -51,7 +52,7 @@ final readonly class ExplicitSchoolContextResolver implements SchoolContextResol
             panelId: 'app',
             type: 'school',
             id: $schoolId,
-            operation: fn (): mixed => $this->tenant()->runForSchool(schoolId: $schoolId, operation: $operation),
+            operation: fn (): mixed => $this->tenant()->runFor(new TenantKey('school', $schoolId), $operation),
         );
     }
 

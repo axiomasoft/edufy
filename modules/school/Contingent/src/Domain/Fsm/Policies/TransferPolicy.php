@@ -8,6 +8,7 @@ use Contingent\Application\Ports\Identity\AccountReader;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
 use Contingent\Application\Ports\Identity\SchoolMembershipReader;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;
 
 /** @phpstan-import-type TransferSubject from \Contingent\Application\Transfer\TransferProcessHandler */
@@ -41,7 +42,7 @@ final readonly class TransferPolicy
     /** @param array{from_school_id?: string|null, to_school_id?: string|null, initiated_by?: string, student_id?: string} $subject */
     public function recipient(?string $actorId, array $subject): bool
     {
-        return $this->tenant->schoolId() === ($subject['to_school_id'] ?? null)
+        return $this->tenant->key()->storedId() === ($subject['to_school_id'] ?? null)
             && $this->staff(actorId: $actorId, schoolId: $subject['to_school_id'] ?? null);
     }
 
@@ -65,13 +66,13 @@ final readonly class TransferPolicy
     {
         $school = ($subject['to_school_id'] ?? null) ?? ($subject['from_school_id'] ?? null);
 
-        return $actorId !== null && Str::isUuid($actorId) && $school !== null && $this->tenant->schoolId() === $school
-            && $this->tenant->runForSchool(schoolId: $school, operation: fn (): bool => in_array('admin', $this->memberships->inSchool(userId: $actorId, schoolId: $school)->positions, true));
+        return $actorId !== null && Str::isUuid($actorId) && $school !== null && $this->tenant->key()->storedId() === $school
+            && $this->tenant->runFor(new TenantKey('school', $school), fn (): bool => in_array('admin', $this->memberships->inSchool(userId: $actorId, schoolId: $school)->positions, true));
     }
 
     public function staff(?string $actorId, ?string $schoolId): bool
     {
         return $actorId !== null && Str::isUuid($actorId) && $schoolId !== null
-            && $this->tenant->runForSchool(schoolId: $schoolId, operation: fn (): bool => array_intersect(['admin', 'secretary'], $this->memberships->inSchool(userId: $actorId, schoolId: $schoolId)->positions) !== []);
+            && $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): bool => array_intersect(['admin', 'secretary'], $this->memberships->inSchool(userId: $actorId, schoolId: $schoolId)->positions) !== []);
     }
 }

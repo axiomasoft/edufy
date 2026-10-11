@@ -10,7 +10,9 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
 
@@ -21,7 +23,7 @@ final readonly class LocalAuditWriter implements AuditPort
 
     public function write(AuditRecord $record): AuditKey
     {
-        $this->tenant->assertSchool($record->schoolId);
+        TenantKey::assertColumn($this->tenant, $record->schoolId);
         if (! in_array($record->accessKind, ['read', 'write'], true)) {
             throw new InvalidArgumentException('Неизвестный вид доступа аудита.');
         }
@@ -38,6 +40,27 @@ final readonly class LocalAuditWriter implements AuditPort
         );
         if (! is_object($row) || ! isset($row->id, $row->created_at)) {
             throw new LogicException('Audit insert did not return a row.');
+        }
+        if (DB::connection()->transactionLevel() > 0) {
+            $eventId = (string) Str::uuid7();
+            DB::table('carrier_outbox')->insert([
+                'id' => $eventId,
+                'name' => 'owner.audit.recorded',
+                'schema_version' => 1,
+                'owner_module' => 'owner',
+                'actor_type' => $record->actorId === null ? 'system' : 'user',
+                'actor_id' => $record->actorId,
+                'payload' => json_encode([
+                    'audit_id' => (int) $row->id,
+                    'action' => $record->action,
+                    'scope_type' => $record->scopeType,
+                    'scope_id' => $record->scopeId,
+                ], JSON_THROW_ON_ERROR),
+                'occurred_at' => $created,
+                'next_attempt_at' => $created,
+                'created_at' => $created,
+                'updated_at' => $created,
+            ]);
         }
 
         return new AuditKey(id: (int) $row->id, createdAt: new DateTimeImmutable((string) $row->created_at));
@@ -60,7 +83,7 @@ final readonly class LocalAuditWriter implements AuditPort
     public function find(AuditKey $key): ?AuditRecord
     {
         $query = DB::table('carrier_audit')->where('id', $key->id)->where('created_at', $key->createdAt->format('Y-m-d H:i:s.uP'));
-        $school = $this->tenant->schoolId();
+        $school = $this->tenant->key()->storedId();
         if ($school !== null) {
             $query->where('school_id', $school);
         }

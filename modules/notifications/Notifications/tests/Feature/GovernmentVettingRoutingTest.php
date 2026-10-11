@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Domain\Events\MinistryVettingNotificationRequested;
 use Government\Domain\Ministry\Jobs\ExpireMinistryMembershipsJob;
@@ -31,7 +32,7 @@ it('routes a registered government notice to its addressed adult without documen
     })->andReturn(new NotificationData(id: (string) Str::uuid7(), createdAt: now()->toDateTimeImmutable(), recipientId: $user->id,
         category: 'government', payload: [], schoolId: null));
     $this->app->instance(NotificationBus::class, $bus);
-    app(TenantContext::class)->runPlatform(function () use ($user): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($user): void {
         $event = new MinistryVettingNotificationRequested(tenant: app(TenantContext::class), registry: app(EventRegistry::class),
             payload: ['user_id' => $user->id, 'ministry_id' => (string) Str::uuid7(),
                 'verification_id' => (string) Str::uuid7(), 'status' => 'expired']);
@@ -45,7 +46,7 @@ it('SC-GOV-009 addresses reviewers on submission and only the matching ministry 
     $candidate = User::factory()->create();
     $reviewer = User::factory()->create(['is_platform_admin' => true]);
     $ministry = Ministry::factory()->create();
-    app(TenantContext::class)->runPlatform(function () use ($candidate, $reviewer, $ministry): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($candidate, $reviewer, $ministry): void {
         $id = app(MinistryVettingProcess::class)->submit(payload: [
             'user_id' => $candidate->id, 'ministry_id' => $ministry->id, 'basis_kind' => 'order',
             'basis_reference' => 'Confidential order reference', 'requested_until' => today()->addYear()->toDateString(),

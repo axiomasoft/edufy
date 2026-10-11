@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
-use Edufy\Kernel\Tenancy\SchoolQueryBuilder;
+use Edufy\Kernel\Tenancy\TenantQueryBuilder;
 use LogicException;
 
 /** Audit restrictions stay with the audit owner, before any SQL. */
-final class AuditQueryBuilder extends SchoolQueryBuilder
+final class AuditQueryBuilder extends TenantQueryBuilder
 {
     public function update(array $values)
     {

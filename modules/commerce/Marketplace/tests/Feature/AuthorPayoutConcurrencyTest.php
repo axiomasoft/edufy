@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +57,7 @@ final class AuthorPayoutConcurrencyTest extends TestCase
         $this->assertSame($first['entry_id'], $second['entry_id']);
         $this->assertSame(1, MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->count());
         $this->assertSame('70.00', MktAuthorLedgerEntry::query()->findOrFail($first['entry_id'])->balance_after);
-        $audits = app(TenantContext::class)->runPlatform(
+        $audits = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
         );
         $this->assertSame(1, $audits);

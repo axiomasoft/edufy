@@ -9,6 +9,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Journal\Contracts\ClassSessionWriter;
@@ -32,7 +33,7 @@ final class JournalFixture
         app(DatabaseSeeder::class)->run();
         $school = School::factory()->create();
 
-        return app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $conduct): array {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $conduct): array {
             $year = AcademicYear::factory()->create(['school_id' => $school->id]);
             $teacher = User::factory()->create();
             $student = User::factory()->create();
@@ -69,6 +70,6 @@ final class JournalFixture
      */
     public static function run(array $fixture, callable $operation): mixed
     {
-        return app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: $operation);
+        return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), $operation);
     }
 }

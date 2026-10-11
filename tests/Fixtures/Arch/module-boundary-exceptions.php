@@ -25,9 +25,9 @@ use Edufy\Kernel\Lifecycle\Concerns\PurgesRowsByRetentionDays;
 use Edufy\Kernel\StateMachine\HasStateMachine;
 use Edufy\Kernel\StateMachine\StateMachineRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
-use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
-use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
+use Edufy\Kernel\Tenancy\BelongsToRelatedTenant;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
+use Edufy\Kernel\Tenancy\RelatedTenantRecord;
 use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Identity\Application\Users\UserRecordWriter;
 use Identity\Domain\Enums\ConsentType;
@@ -56,11 +56,11 @@ return [
         ],
     ],
     'shared_internal' => [
-        BelongsToRelatedSchool::class,
-        BelongsToSchool::class,
+        BelongsToRelatedTenant::class,
+        BelongsToTenant::class,
         DomainEventOutbox::class,
         ModelSnapshot::class,
-        RelatedSchoolRecord::class,
+        RelatedTenantRecord::class,
         PurgesRowsByRetentionDays::class,
         ErasureSchoolQuery::class,
         TombstoneRetentionRunner::class,

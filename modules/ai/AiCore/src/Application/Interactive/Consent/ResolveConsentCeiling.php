@@ -11,6 +11,7 @@ use AiCore\Application\Ports\Identity\StudentAgeReader;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 /**
  * Потолок медиа-режима и право дать согласие.
@@ -81,7 +82,7 @@ final readonly class ResolveConsentCeiling
     {
         OwnerAdmission::require('ai.application.interactive.consent.resolveconsentceiling.platform');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(),
             operation: fn (): ?ConsentRecord => OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
                 studentId: $studentId,
                 type: $type,

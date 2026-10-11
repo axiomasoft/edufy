@@ -6,6 +6,7 @@ namespace Moderation\Tests\Feature;
 
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
@@ -31,7 +32,7 @@ final class Fsm21ComplaintTest extends TestCase
         $this->school = School::factory()->create()->id;
         $this->teacher = User::factory()->create()->id;
         $this->reviewer = User::factory()->create()->id;
-        app(TenantContext::class)->runForSchool(schoolId: $this->school, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school), function (): void {
             SchoolStaff::factory()->create(['school_id' => $this->school, 'user_id' => $this->teacher, 'is_active' => true]);
             SchoolStaff::factory()->create(['school_id' => $this->school, 'user_id' => $this->reviewer, 'position' => 'admin', 'is_active' => true]);
         });
@@ -56,7 +57,7 @@ final class Fsm21ComplaintTest extends TestCase
 
     private function inSchool(callable $operation): mixed
     {
-        return app(TenantContext::class)->runForSchool(schoolId: $this->school, operation: $operation);
+        return app(TenantContext::class)->runFor(new TenantKey('school', $this->school), $operation);
     }
 
     private function fire(string $edge, string $id): string

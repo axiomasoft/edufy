@@ -102,7 +102,7 @@ final readonly class AppendEntry
             OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'billing.ledger.adjustment',
                 actorId: $draft->actorId,
-                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
                 objectType: 'credit_account',
                 objectId: $draft->accountId,
                 payload: [

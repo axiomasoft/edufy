@@ -10,6 +10,7 @@ use Clubs\Contracts\ClubVettingProcess;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -54,12 +55,12 @@ final class ExpireClubPrescreenHoldCommand extends Command
         };
         try {
             if (is_string($schoolId)) {
-                $tenant->runForSchool(schoolId: $schoolId, operation: fn () => $expire($schoolId));
+                $tenant->runFor(new TenantKey('school', $schoolId), fn () => $expire($schoolId));
             } else {
-                $tenant->runPlatform(fn () => $expire(null));
+                $tenant->runFor(TenantKey::platform(), fn () => $expire(null));
                 if (! $this->option('platform')) {
                     foreach ($schools->schoolIds() as $id) {
-                        $tenant->runForSchool(schoolId: $id, operation: fn () => $expire($id));
+                        $tenant->runFor(new TenantKey('school', $id), fn () => $expire($id));
                     }
                 }
             }

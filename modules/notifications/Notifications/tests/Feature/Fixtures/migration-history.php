@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +19,7 @@ TestResourceGuard::assertSafe($app);
 $db = DB::selectOne('SELECT current_database() AS name')->name;
 $storage = realpath(config('filesystems.disks.testing.root'));
 $receipt = storage_path('framework/testing/p167-migration-history.json');
-$result = app(TenantContext::class)->runPlatform(operation: function () use ($receipt): array {
+$result = app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($receipt): array {
     if (($GLOBALS['argv'][1] ?? '') === 'seed') {
         $user = User::factory()->create();
         $notification = Notification::query()->create(['type' => 'notifications.digest', 'notifiable_type' => User::class,

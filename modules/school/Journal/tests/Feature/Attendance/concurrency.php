@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Queue;
 use Journal\Contracts\AbsenceInput;
@@ -29,7 +30,7 @@ $tenant = app(TenantContext::class);
 
 if (($argv[1] ?? '') === 'worker') {
     $db->select('SELECT set_config(?, ?, false)', ['application_name', $argv[5]]);
-    $tenant->runForSchool(schoolId: $argv[2], operation: function () use ($argv, $db): void {
+    $tenant->runFor(new TenantKey('school', $argv[2]), function () use ($argv, $db): void {
         $writer = app(AttendanceWriter::class);
         $count = $argv[6] === 'confirm'
             ? $writer->apply(episodeId: $argv[3], actorId: $argv[4], confirm: true)

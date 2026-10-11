@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Actions;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Marketplace\Application\Run\ComposeCourseTransition;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\MarketNotice;
@@ -34,7 +35,7 @@ final readonly class SendListingToModeration
     {
         OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.resubmit');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.resubmit',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -47,7 +48,7 @@ final readonly class SendListingToModeration
     {
         OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.withdraw');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.withdraw_submission',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -103,7 +104,7 @@ final readonly class SendListingToModeration
     {
         OwnerAdmission::require('commerce.domain.market.actions.sendlistingtomoderation.fire');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_listing',
             subjectId: $listingId,

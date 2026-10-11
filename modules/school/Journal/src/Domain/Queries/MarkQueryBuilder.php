@@ -6,6 +6,7 @@ namespace Journal\Domain\Queries;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Builder;
 use Journal\Domain\Models\Mark;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
@@ -109,7 +110,7 @@ final class MarkQueryBuilder extends Builder
                     throw new LogicException('school_id оценки должен быть строкой.');
                 }
 
-                app(TenantContext::class)->assertSchool($schoolId);
+                TenantKey::assertColumn(app(TenantContext::class), $schoolId);
             }
         }
 

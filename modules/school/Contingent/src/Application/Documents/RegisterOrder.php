@@ -22,7 +22,7 @@ final readonly class RegisterOrder
     {
         return DB::transaction(function () use ($attributes): EnrollmentOrder {
             $orderId = (string) Str::uuid7();
-            $order = new EnrollmentOrder(attributes: [...$attributes, 'id' => $orderId, 'school_id' => $this->tenant->schoolId()]);
+            $order = new EnrollmentOrder(attributes: [...$attributes, 'id' => $orderId, 'school_id' => $this->tenant->key()->storedId()]);
             $fileId = $order->getAttribute(key: 'file_id');
 
             if (is_string($fileId)) {

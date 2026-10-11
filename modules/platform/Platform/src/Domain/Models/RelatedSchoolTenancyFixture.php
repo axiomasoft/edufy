@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Platform\Domain\Models;
 
-use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
-use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
+use Edufy\Kernel\Tenancy\BelongsToRelatedTenant;
+use Edufy\Kernel\Tenancy\RelatedTenantRecord;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @internal Ensures {@see BelongsToRelatedSchool} is analysed in Platform-only PHPStan runs.
+ * @internal Ensures {@see BelongsToRelatedTenant} is analysed in Platform-only PHPStan runs.
  */
-final class RelatedSchoolTenancyFixture extends Model implements RelatedSchoolRecord
+final class RelatedSchoolTenancyFixture extends Model implements RelatedTenantRecord
 {
-    use BelongsToRelatedSchool;
+    use BelongsToRelatedTenant;
 
     protected $table = 'related_school_tenancy_fixture';
 

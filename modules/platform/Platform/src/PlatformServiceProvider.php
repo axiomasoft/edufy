@@ -6,11 +6,20 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModulePath;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
+use Edufy\Outbox\DeadLetter;
+use Edufy\Outbox\InboxDeduplicator as CarrierInbox;
+use Edufy\Outbox\Relay;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
@@ -35,20 +44,15 @@ use Platform\Contracts\ScopeLevelRegistry;
 use Platform\Contracts\SettingsPort;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
-use Edufy\Outbox\DeadLetter;
-use Edufy\Outbox\InboxDeduplicator as CarrierInbox;
-use Edufy\Outbox\Relay;
 use Platform\Infrastructure\Audit\AuditReadRepository;
 use Platform\Infrastructure\Audit\AuditRepository;
-use Platform\Infrastructure\Outbox\DeadLetterStore;
-use Platform\Infrastructure\Outbox\InboxDeduplicator;
-use Platform\Infrastructure\Outbox\OutboxRelay;
 use Platform\Infrastructure\Erasure\ErasureReviewReader;
 use Platform\Infrastructure\Erasure\RegistryBinding;
 use Platform\Infrastructure\Lifecycle\AuditLogRetentionPolicy;
 use Platform\Infrastructure\Lifecycle\CommunicationsRetentionGuard;
 use Platform\Infrastructure\Lifecycle\PartitionRetentionRepository;
 use Platform\Infrastructure\Lifecycle\RegistryImpl;
+use Platform\Infrastructure\Outbox\OutboxRelay;
 use Platform\Infrastructure\Settings\EloquentScopeLevelRegistry;
 use Platform\Infrastructure\Tenancy\PlatformTenantSqlCarrierRule;
 use Platform\Infrastructure\Tenancy\PlatformTenantSqlExemption;
@@ -58,12 +62,41 @@ use Platform\Presentation\Console\MakeModuleCommand;
 use Platform\Presentation\Console\RelaySweepCommand;
 use Platform\Presentation\Console\RetentionPurgeCommand;
 use Platform\Presentation\Console\RunErasureCommand;
+use Platform\Presentation\Internal\PlatformHandlers;
 use RuntimeException;
 
 final class PlatformServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/settings.php', 'settings');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'platform.wire');
+        $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
+        $this->app->singleton(CredentialStore::class, function (): CredentialStore {
+            $entries = config('platform.wire.credentials');
+
+            return new CredentialStore('platform', is_array($entries) ? $entries : [], $this->app->environment('production'));
+        });
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = $this->app->make(ContractCatalog::class);
+            $handlers = new HandlerRegistry($catalog, 'platform');
+            foreach ([
+                'platform.settings.snapshot' => 'snapshot',
+                'platform.settings_catalog_sync.synchronize' => 'synchronize',
+                'platform.scope_level_registry.active_levels_for' => 'activeLevels',
+                'platform.audit_read_feed.for_action' => 'auditForAction',
+            ] as $operation => $method) {
+                $handlers->bind($operation, fn ($request) => $this->app->make(PlatformHandlers::class)->{$method}($request));
+            }
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'platform',
+                credentials: $this->app->make(CredentialStore::class),
+                handlers: $handlers,
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
         $this->app->singleton(DataLifecycleRegistry::class, RegistryImpl::class);
         $this->app->singleton(RetentionHoldFacts::class, CommunicationsRetentionGuard::class);
         $this->app->scoped(RetentionDays::class, ResolveEffectiveRetention::class);
@@ -78,8 +111,11 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsScopeRegistry::class);
         $this->app->singleton(ModuleCatalog::class, fn (): ModuleRegistryReader => ModuleRegistryReader::fromProjectMap());
         $this->app->scoped(abstract: EventBus::class, concrete: PublishDomainEvent::class);
-        $this->app->bind(CarrierInbox::class, InboxDeduplicator::class);
-        $this->app->bind(DeadLetter::class, DeadLetterStore::class);
+        $this->app->bind(CarrierInbox::class, fn (): CarrierInbox => new CarrierInbox('domain_event_inbox'));
+        $this->app->bind(DeadLetter::class, fn (): DeadLetter => new DeadLetter(
+            $this->app->make(TenantContext::class),
+            'domain_event_outbox',
+        ));
         $this->app->bind(Relay::class, OutboxRelay::class);
         $this->app->singleton(EventRegistry::class, function (Application $app): EventRegistryReader {
             $modules = array_values(array_filter(ModuleRegistryReader::fromProjectMap()->modules(),
@@ -131,6 +167,10 @@ final class PlatformServiceProvider extends ServiceProvider
             $schedule->command('retention:purge')->dailyAt('03:00')->withoutOverlapping();
         });
         $modulePath = dirname(__DIR__);
+        $console = $modulePath.'/routes/console.php';
+        if (is_file($console)) {
+            require $console;
+        }
 
         if (is_file($modulePath.'/routes.php')) {
             $this->loadRoutesFrom($modulePath.'/routes.php');
@@ -139,5 +179,19 @@ final class PlatformServiceProvider extends ServiceProvider
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 }

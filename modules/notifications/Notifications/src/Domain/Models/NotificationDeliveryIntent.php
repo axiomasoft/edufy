@@ -6,7 +6,7 @@ namespace Notifications\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -45,7 +45,7 @@ use Notifications\Infrastructure\Casts\CategoryCast;
 #[Table(name: 'notification_delivery_intents')]
 final class NotificationDeliveryIntent extends Model
 {
-    use BelongsToSchool, HasUuids;
+    use BelongsToTenant, HasUuids;
 
     protected $guarded = [];
 

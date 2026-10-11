@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,7 +39,7 @@ it('delivers crisis in-app immediately despite daily digest and disabled prefere
     $tenant = app(TenantContext::class);
     $delivered = [];
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($user, $school, &$delivered, $tenant): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($user, $school, &$delivered, $tenant): void {
         foreach ([NotificationChannel::Push, NotificationChannel::Email, NotificationChannel::Sms] as $channel) {
             NotificationPreference::query()->create([
                 'user_id' => $user->id,
@@ -83,7 +84,7 @@ it('rejects channels outside the category allowlist and audits the refusal', fun
     $delivered = [];
     $audit = notificationAudit();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($user, $school, &$delivered, $tenant, $audit): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($user, $school, &$delivered, $tenant, $audit): void {
         $action = notificationAction(
             tenant: $tenant,
             settings: notificationSettings(
@@ -113,7 +114,7 @@ it('scopes notification reads to the current school', function (): void {
     $user = User::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(schoolId: $firstSchool->id, operation: function () use ($firstSchool, $user): void {
+    $tenant->runFor(new TenantKey('school', $firstSchool->id), function () use ($firstSchool, $user): void {
         Notification::query()->create([
             'type' => NotificationCategory::Grades->value,
             'notifiable_type' => User::class,
@@ -123,7 +124,7 @@ it('scopes notification reads to the current school', function (): void {
             'school_id' => $firstSchool->id,
         ]);
     });
-    $tenant->runForSchool(schoolId: $secondSchool->id, operation: function () use ($secondSchool, $user): void {
+    $tenant->runFor(new TenantKey('school', $secondSchool->id), function () use ($secondSchool, $user): void {
         Notification::query()->create([
             'type' => NotificationCategory::Grades->value,
             'notifiable_type' => User::class,
@@ -134,7 +135,7 @@ it('scopes notification reads to the current school', function (): void {
         ]);
     });
 
-    $tenant->runForSchool(schoolId: $firstSchool->id, operation: function (): void {
+    $tenant->runFor(new TenantKey('school', $firstSchool->id), function (): void {
         expect(Notification::query()->count())->toBe(1);
     });
 });
@@ -145,7 +146,7 @@ it('relays a durable digest intent once and stores the driver acknowledgement', 
     $tenant = app(TenantContext::class);
     $delivered = [];
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $tenant, $user, &$delivered): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant, $user, &$delivered): void {
         $source = Notification::query()->create(['type' => 'grades', 'notifiable_type' => User::class, 'notifiable_id' => $user->id,
             'data' => [], 'category' => NotificationCategory::Grades, 'school_id' => $school->id]);
         $digest = Notification::query()->create([

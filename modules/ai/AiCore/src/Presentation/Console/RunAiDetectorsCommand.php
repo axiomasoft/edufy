@@ -17,6 +17,7 @@ use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class RunAiDetectorsCommand extends Command
@@ -52,7 +53,7 @@ final class RunAiDetectorsCommand extends Command
         $creditAccountXor = OwnerAdmission::resolve($creditAccountXor, CreditAccountXorViolationDetector::class);
         $partialConsumeLedger = OwnerAdmission::resolve($partialConsumeLedger, PartialConsumeLedgerDetector::class);
         $tenant = OwnerAdmission::resolve($tenant, TenantContext::class);
-        $findings = $tenant->runPlatform(operation: fn (): array => [
+        $findings = $tenant->runFor(TenantKey::platform(), operation: fn (): array => [
             'atomic_homework_submissions' => $atomicHomework->submissionIds(),
             'atomic_homework_marks' => $atomicHomework->markIds(),
             'crisis_awaiting_confirmation' => $crisisAwaitingConfirmation->taskIds(),

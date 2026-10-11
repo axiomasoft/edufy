@@ -7,6 +7,7 @@ use Clubs\Domain\Models\ClubMember;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
@@ -59,12 +60,12 @@ function messengerSampleAttachment(): array
 
 function messengerRunPlatform(callable $operation): mixed
 {
-    return app(TenantContext::class)->runPlatform(operation: $operation);
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
 }
 
 function messengerRunForSchool(string $schoolId, callable $operation): mixed
 {
-    return app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $operation);
+    return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
 }
 
 function messengerMockStudentAge(?bool $isMinor): void

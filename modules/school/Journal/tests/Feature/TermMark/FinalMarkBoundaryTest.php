@@ -7,6 +7,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\FinalMarkInput;
@@ -290,11 +291,11 @@ function foreignClassStudentId(array $fixture): string
 
 function foreignSchoolStudentId(): string
 {
-    return app(TenantContext::class)->runPlatform(operation: function (): string {
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: function (): string {
         $school = School::factory()->create();
         $student = User::factory()->create();
 
-        return app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student): string {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): string {
             $year = AcademicYear::factory()->create(['school_id' => $school->id]);
             $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
             EnrollmentFixture::run(operation: function () use ($school, $student, $class): void {

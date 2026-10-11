@@ -13,6 +13,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,7 @@ it('activate creates matching school and class grains with atomic audit and regi
     $f = enrollmentFixture();
     $result = activateEnrollmentFixture($f);
     expect($result->entryBasis)->toBe('initial')->and($result->classEnrollmentId)->not->toBeNull();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $result): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $result): void {
         $school = SchoolEnrollment::query()->findOrFail($result->enrollmentId);
         $class = StudentEnrollment::query()->findOrFail($result->classEnrollmentId);
         expect($school->school_id)->toBe($class->school_id)->toBe($f['school']->id)
@@ -60,14 +61,14 @@ it('activate creates family and self education school grains without a class gra
     $f = enrollmentFixture();
     $result = activateEnrollmentFixture(fixture: $f, form: $form);
     expect($result->classEnrollmentId)->toBeNull();
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function (): void {
         expect(SchoolEnrollment::query()->count())->toBe(1)->and(StudentEnrollment::query()->count())->toBe(0);
     });
 })->with(['family', 'self_education']);
 it('activate determines re enrollment from a closed episode and creates a new episode', function (): void {
     $f = enrollmentFixture();
     $first = activateEnrollmentFixture(fixture: $f, enrolledAt: now()->subMonth()->toDateString());
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: fn () => EnrollmentFixture::run(function () use ($first): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), fn () => EnrollmentFixture::run(function () use ($first): void {
         SchoolEnrollment::query()->whereKey($first->enrollmentId)->update(['status' => 'left', 'left_at' => now()->subDay()->toDateString(), 'exit_basis' => 'parent_decision']);
         StudentEnrollment::query()->whereKey($first->classEnrollmentId)->update(['is_active' => false, 'left_at' => now()->subDay()->toDateString(), 'left_reason' => 'withdrawal']);
     }));
@@ -84,7 +85,7 @@ it('activate rollback removes both grains audit and outbox on an outer transacti
     } catch (RuntimeException $e) {
         expect($e->getMessage())->toBe('rollback fixture');
     }
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function (): void {
         expect(SchoolEnrollment::query()->count())->toBe(0)->and(StudentEnrollment::query()->count())->toBe(0)
             ->and(DomainEventOutbox::query()->count())->toBe(0)->and(AuditLog::query()->count())->toBe(0);
     });
@@ -97,7 +98,7 @@ it('activate rolls back action and outbox when audit persistence fails', functio
     app()->forgetScopedInstances();
     app()->instance(AuditPort::class, $audit);
     expect(fn () => activateEnrollmentFixture($f))->toThrow(RuntimeException::class, 'audit unavailable');
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function (): void {
         expect(SchoolEnrollment::query()->count())->toBe(0)->and(StudentEnrollment::query()->count())->toBe(0)->and(DomainEventOutbox::query()->count())->toBe(0);
     });
 });
@@ -107,7 +108,7 @@ it('activate rolls back both grains when outbox publication fails', function ():
     $bus->shouldReceive('publish')->once()->andThrow(new RuntimeException('outbox unavailable'));
     app()->instance(EventBus::class, $bus);
     expect(fn () => activateEnrollmentFixture($f))->toThrow(RuntimeException::class, 'outbox unavailable');
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function (): void {
         expect(SchoolEnrollment::query()->count())->toBe(0)->and(StudentEnrollment::query()->count())->toBe(0)->and(AuditLog::query()->count())->toBe(0);
     });
 });
@@ -123,14 +124,14 @@ it('activate denies foreign school admins and refuses implicit or platform conte
     $b = enrollmentFixture();
     $call = fn () => app(EnrollmentService::class)->activate(studentId: $a['student']->id, schoolId: $a['school']->id, educationForm: 'full_time', enrolledAt: now()->toDateString(), actorId: $b['actor']->id, classId: $a['class']->id);
     expect($call)->toThrow(LogicException::class);
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: fn () => expect($call)->toThrow(EnrollmentException::class, 'enrollment-policy-denied'));
-    app(TenantContext::class)->runPlatform(operation: fn () => expect($call)->toThrow(LogicException::class));
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), fn () => expect($call)->toThrow(EnrollmentException::class, 'enrollment-policy-denied'));
+    app(TenantContext::class)->runFor(TenantKey::platform(), operation: fn () => expect($call)->toThrow(LogicException::class));
 });
 it('activate validates student, form, date, class and deferred order without any writes', function (string $field, mixed $value, string $reason): void {
     $f = enrollmentFixture();
     $payload = ['studentId' => $f['student']->id, 'schoolId' => $f['school']->id, 'educationForm' => 'full_time', 'enrolledAt' => now()->toDateString(), 'actorId' => $f['actor']->id, 'classId' => $f['class']->id];
     $payload[$field] = $value;
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($payload, $reason): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($payload, $reason): void {
         foreach (['studentId', 'schoolId', 'educationForm', 'enrolledAt', 'actorId'] as $requiredKey) {
             if (! is_string($payload[$requiredKey] ?? null)) {
                 throw new LogicException('Enrollment validation fixture requires string fields.');
@@ -162,7 +163,7 @@ it('activate validates student, form, date, class and deferred order without any
 it('inv95 denies model query raw SQL and direct Action writes outside the named edge', function (): void {
     $f = enrollmentFixture();
     $result = activateEnrollmentFixture($f);
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $result): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $result): void {
         expect(fn () => SchoolEnrollment::query()->create(['student_id' => $f['student']->id, 'school_id' => $f['school']->id, 'enrolled_at' => now()->toDateString()]))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => app(ActivateEnrollment::class)->persist(payload: ['school_id' => $f['school']->id, 'student_id' => UserRecords::create()->id, 'education_form' => 'family', 'class_id' => null, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => SchoolEnrollment::query()->whereKey($result->enrollmentId)->update(['status' => 'academic_leave']))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
@@ -177,7 +178,7 @@ it('inv95 denies model query raw SQL and direct Action writes outside the named 
 it('inv95 rejects MERGE COPY and TRUNCATE before PostgreSQL executes them', function (): void {
     $f = enrollmentFixture();
     $result = activateEnrollmentFixture($f);
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($result): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($result): void {
         expect(fn () => DB::statement('MERGE INTO idt_school_enrollments e USING (VALUES (?::uuid)) s(id) ON e.id=s.id WHEN MATCHED THEN UPDATE SET status = ?', [$result->enrollmentId, 'academic_leave']))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => DB::statement('MERGE INTO ONLY "public"."idt_school_enrollments" e USING (VALUES (?::uuid)) s(id) ON e.id=s.id WHEN MATCHED THEN UPDATE SET status = ?', [$result->enrollmentId, 'academic_leave']))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => DB::statement('TRUNCATE TABLE idt_student_enrollments'))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
@@ -190,7 +191,7 @@ it('inv95 rejects MERGE COPY and TRUNCATE before PostgreSQL executes them', func
 it('inv95 rejects calling activation Action from a different creation edge with permissive checks', function (): void {
     $f = enrollmentFixture(position: 'teacher');
     app(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.bypass', transitionFactory: fn () => new NamedCreationTransition(name: 'enrollment.bypass', from: 'approved', to: 'enrolled', guard: fn () => true, policy: fn () => true, action: app(ActivateEnrollment::class)->persist(...)));
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
         expect(fn () => app(StateMachinePort::class)->create(edge: 'enrollment.bypass', subjectType: 'enrollment', payload: ['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'education_form' => 'full_time', 'class_id' => $f['class']->id, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(SchoolEnrollment::query()->count())->toBe(0)->and(StudentEnrollment::query()->count())->toBe(0)->and(AuditLog::query()->count())->toBe(0)->and(DomainEventOutbox::query()->count())->toBe(0);
     });

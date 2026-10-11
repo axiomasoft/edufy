@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Billing\Domain\Models\Payment;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\BelongsToTenantScope;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -34,8 +34,8 @@ it('creates the six marketplace tables without school_id in migrations', functio
     expect($grep)->toBe(0);
 });
 
-it('keeps marketplace models outside BelongsToSchool global scope', function (): void {
-    expect(array_key_exists(BelongsToSchoolScope::class, (new MktListing)->getGlobalScopes()))->toBeFalse();
+it('keeps marketplace models outside BelongsToTenant global scope', function (): void {
+    expect(array_key_exists(BelongsToTenantScope::class, (new MktListing)->getGlobalScopes()))->toBeFalse();
 });
 
 it('rejects a second non-terminal submission for the same listing', function (): void {

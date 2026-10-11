@@ -12,6 +12,7 @@ use Clubs\Infrastructure\Listeners\SchoolEnrollmentClosedListener;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,7 +30,7 @@ afterEach(function (): void {
 
 it('activates a parent request only through the named membership edge and emits enrollment routing event', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create());
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
     $student = User::factory()->create();
     $parent = User::factory()->create();
     $leader = User::factory()->create();
@@ -46,7 +47,7 @@ it('activates a parent request only through the named membership edge and emits 
     app()->instance(StudentAgeReader::class, $age);
     app()->instance(ClubLeadership::class, $leadership);
 
-    $tenant->runPlatform(function () use ($club, $student, $parent, $leader): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $parent, $leader): void {
         $service = app(ClubMembershipService::class);
         $membershipId = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $parent->id);
         expect(fn () => app(StateMachinePort::class)->fire(edge: 'club.activate', subjectType: 'club', subjectId: $membershipId, actorId: $leader->id))->toThrow(LogicException::class);
@@ -62,33 +63,33 @@ it('closes only school memberships when a school enrollment is closed', function
     $school = School::factory()->create();
     $otherSchool = School::factory()->create();
     $student = User::factory()->create();
-    $schoolClub = $tenant->runForSchool($school->id, fn (): Club => Club::factory()->create(['school_id' => $school->id]));
-    $otherSchoolClub = $tenant->runForSchool($otherSchool->id, fn (): Club => Club::factory()->create(['school_id' => $otherSchool->id]));
-    $externalClub = $tenant->runPlatform(fn (): Club => Club::factory()->create());
-    $schoolMember = $tenant->runForSchool($school->id, fn (): ClubMember => ClubMember::factory()->create(['club_id' => $schoolClub->id, 'student_id' => $student->id, 'school_id' => $school->id, 'created_by' => $student->id, 'status' => 'active']));
-    $otherSchoolMember = $tenant->runForSchool($otherSchool->id, fn (): ClubMember => ClubMember::factory()->create(['club_id' => $otherSchoolClub->id, 'student_id' => $student->id, 'school_id' => $otherSchool->id, 'created_by' => $student->id, 'status' => 'active']));
-    $externalMember = $tenant->runPlatform(fn (): ClubMember => ClubMember::factory()->create(['club_id' => $externalClub->id, 'student_id' => $student->id, 'school_id' => null, 'created_by' => $student->id, 'status' => 'active']));
+    $schoolClub = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
+    $otherSchoolClub = $tenant->runFor(new TenantKey('school', $otherSchool->id), fn (): Club => Club::factory()->create(['school_id' => $otherSchool->id]));
+    $externalClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
+    $schoolMember = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $schoolClub->id, 'student_id' => $student->id, 'school_id' => $school->id, 'created_by' => $student->id, 'status' => 'active']));
+    $otherSchoolMember = $tenant->runFor(new TenantKey('school', $otherSchool->id), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $otherSchoolClub->id, 'student_id' => $student->id, 'school_id' => $otherSchool->id, 'created_by' => $student->id, 'status' => 'active']));
+    $externalMember = $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $externalClub->id, 'student_id' => $student->id, 'school_id' => null, 'created_by' => $student->id, 'status' => 'active']));
     $event = new EventEnvelopeData(eventId: (string) Str::uuid7(), name: 'contingent.school_enrollment.closed', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: $school->id, actor: ['type' => 'system', 'id' => null], payload: ['student_id' => $student->id]);
 
-    $tenant->runForSchool($school->id, fn () => app(SchoolEnrollmentClosedListener::class)->handle($event));
-    $tenant->runForSchool($school->id, fn () => app(SchoolEnrollmentClosedListener::class)->handle($event));
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(SchoolEnrollmentClosedListener::class)->handle($event));
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(SchoolEnrollmentClosedListener::class)->handle($event));
 
-    $closed = $tenant->runForSchool($school->id, fn (): ClubMember => ClubMember::query()->findOrFail($schoolMember->id));
+    $closed = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::query()->findOrFail($schoolMember->id));
     expect($closed->status->value)->toBe('left');
     expect($closed->reason)->toBe('закрыто процессом contingent.school_enrollment.closed');
-    expect($tenant->runForSchool($otherSchool->id, fn () => ClubMember::query()->findOrFail($otherSchoolMember->id)->status->value))->toBe('active');
-    expect($tenant->runPlatform(fn () => ClubMember::query()->findOrFail($externalMember->id)->status->value))->toBe('active');
+    expect($tenant->runFor(new TenantKey('school', $otherSchool->id), fn () => ClubMember::query()->findOrFail($otherSchoolMember->id)->status->value))->toBe('active');
+    expect($tenant->runFor(TenantKey::platform(), fn () => ClubMember::query()->findOrFail($externalMember->id)->status->value))->toBe('active');
 });
 
 it('keeps a request pending when capacity has been exhausted', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['capacity' => 1]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['capacity' => 1]));
     $activeStudent = User::factory()->create();
     $student = User::factory()->create();
     $parent = User::factory()->create();
     $leader = User::factory()->create();
     ParentLink::query()->create(['parent_id' => $parent->id, 'student_id' => $student->id]);
-    $tenant->runPlatform(fn (): ClubMember => ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $activeStudent->id, 'school_id' => null, 'created_by' => $activeStudent->id, 'status' => 'active']));
+    $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $activeStudent->id, 'school_id' => null, 'created_by' => $activeStudent->id, 'status' => 'active']));
 
     $settings = Mockery::mock(SettingsPort::class);
     $settings->shouldReceive('resolve')->with('clubs.enrollment_parent_approval', [])->andReturn(false);
@@ -97,7 +98,7 @@ it('keeps a request pending when capacity has been exhausted', function (): void
     app()->instance(SettingsPort::class, $settings);
     app()->instance(ClubLeadership::class, $leadership);
 
-    $tenant->runPlatform(function () use ($club, $student, $parent, $leader): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $parent, $leader): void {
         $service = app(ClubMembershipService::class);
         $membershipId = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $parent->id);
 
@@ -108,7 +109,7 @@ it('keeps a request pending when capacity has been exhausted', function (): void
 
 it('requires and records parent approval for a minor self-enrollment', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create());
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
     $student = User::factory()->create();
     $parent = User::factory()->create();
     $leader = User::factory()->create();
@@ -125,7 +126,7 @@ it('requires and records parent approval for a minor self-enrollment', function 
     app()->instance(StudentAgeReader::class, $age);
     app()->instance(ClubLeadership::class, $leadership);
 
-    $tenant->runPlatform(function () use ($club, $student, $parent, $leader): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $parent, $leader): void {
         $service = app(ClubMembershipService::class);
         $membershipId = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $student->id);
 
@@ -142,12 +143,12 @@ it('requires and records parent approval for a minor self-enrollment', function 
 
 it('creates a new membership after a terminal withdrawal', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create());
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
     $student = User::factory()->create();
     $parent = User::factory()->create();
     ParentLink::query()->create(['parent_id' => $parent->id, 'student_id' => $student->id]);
 
-    $tenant->runPlatform(function () use ($club, $student, $parent): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $parent): void {
         $service = app(ClubMembershipService::class);
         $first = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $parent->id);
         $service->withdraw(membershipId: $first, actorId: $parent->id);
@@ -161,7 +162,7 @@ it('creates a new membership after a terminal withdrawal', function (): void {
 
 it('rejects activation when the club is closed', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['is_active' => false]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['is_active' => false]));
     $student = User::factory()->create();
     $parent = User::factory()->create();
     $leader = User::factory()->create();
@@ -174,7 +175,7 @@ it('rejects activation when the club is closed', function (): void {
     app()->instance(SettingsPort::class, $settings);
     app()->instance(ClubLeadership::class, $leadership);
 
-    $tenant->runPlatform(function () use ($club, $student, $parent, $leader): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $parent, $leader): void {
         $service = app(ClubMembershipService::class);
         expect(fn () => $service->request(clubId: $club->id, studentId: $student->id, createdBy: $parent->id))
             ->toThrow(LogicException::class);
@@ -193,7 +194,7 @@ it('rejects activation when the club is closed', function (): void {
 
 it('allows a pending retry after capacity frees when an active member leaves', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['capacity' => 1]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['capacity' => 1]));
     $holder = User::factory()->create();
     $student = User::factory()->create();
     $parent = User::factory()->create();
@@ -207,7 +208,7 @@ it('allows a pending retry after capacity frees when an active member leaves', f
     app()->instance(SettingsPort::class, $settings);
     app()->instance(ClubLeadership::class, $leadership);
 
-    $tenant->runPlatform(function () use ($club, $holder, $student, $parent, $leader): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $holder, $student, $parent, $leader): void {
         $service = app(ClubMembershipService::class);
         $activeId = ClubMember::factory()->create([
             'club_id' => $club->id,
@@ -227,7 +228,7 @@ it('allows a pending retry after capacity frees when an active member leaves', f
 
 it('rejects a second activate on an already active membership without duplicating enrollment', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create());
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
     $student = User::factory()->create();
     $parent = User::factory()->create();
     $leader = User::factory()->create();
@@ -240,7 +241,7 @@ it('rejects a second activate on an already active membership without duplicatin
     app()->instance(SettingsPort::class, $settings);
     app()->instance(ClubLeadership::class, $leadership);
 
-    $tenant->runPlatform(function () use ($club, $student, $parent, $leader): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $parent, $leader): void {
         $service = app(ClubMembershipService::class);
         $membershipId = $service->request(clubId: $club->id, studentId: $student->id, createdBy: $parent->id);
         $service->activate(membershipId: $membershipId, actorId: $leader->id);

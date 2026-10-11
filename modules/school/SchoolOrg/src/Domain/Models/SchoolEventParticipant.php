@@ -6,8 +6,8 @@ namespace SchoolOrg\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
-use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
+use Edufy\Kernel\Tenancy\BelongsToRelatedTenant;
+use Edufy\Kernel\Tenancy\RelatedTenantRecord;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -27,10 +27,10 @@ use SchoolOrg\Domain\Enums\EventParticipantStatus;
  */
 #[PersonalData(subject: 'user_id')]
 #[Table(name: 'org_school_event_participants')]
-final class SchoolEventParticipant extends Model implements RelatedSchoolRecord
+final class SchoolEventParticipant extends Model implements RelatedTenantRecord
 {
     /** @use HasFactory<SchoolEventParticipantFactory> */
-    use BelongsToRelatedSchool, HasFactory, HasUuids;
+    use BelongsToRelatedTenant, HasFactory, HasUuids;
 
     /** @return array{0: string, 1: class-string<SchoolEvent>} */
     public static function schoolRelation(): array

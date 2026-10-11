@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Contracts\JournalStudentReader;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Application\Ports\Identity\AccountReader;
@@ -142,7 +143,7 @@ it('keeps a held lesson that has no current planned candidate', function (): voi
     $school = School::factory()->create(['timezone' => 'Europe/Volgograd']);
     $student = User::factory()->create();
 
-    $tenant->runForSchool($school->id, function () use ($school, $student, $tenant): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $tenant): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         $subject = ClassSubject::factory()->create([
@@ -254,9 +255,9 @@ it('does not leak scoped reader state across school contexts in one worker', fun
     $schoolA = School::factory()->create(['timezone' => 'Europe/Volgograd']);
     $schoolB = School::factory()->create(['timezone' => 'Europe/Volgograd']);
 
-    $tenant->runForSchool($schoolA->id, fn (): Journal\Contracts\StudentLessonReader => app(Journal\Contracts\StudentLessonReader::class));
-    $tenant->runForSchool($schoolB->id, fn (): Journal\Contracts\StudentLessonReader => app(Journal\Contracts\StudentLessonReader::class));
-    $restored = $tenant->runForSchool($schoolA->id, fn (): string => app(TenantContext::class)->schoolId() ?? '');
+    $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): Journal\Contracts\StudentLessonReader => app(Journal\Contracts\StudentLessonReader::class));
+    $tenant->runFor(new TenantKey('school', $schoolB->id), fn (): Journal\Contracts\StudentLessonReader => app(Journal\Contracts\StudentLessonReader::class));
+    $restored = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): string => app(TenantContext::class)->key()->storedId() ?? '');
 
     expect($restored)->toBe($schoolA->id);
 });

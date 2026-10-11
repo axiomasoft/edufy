@@ -29,7 +29,7 @@ final readonly class NotificationAudienceReader implements Reader
         if ($createdAt === null) {
             return null;
         }
-        $schoolId = $this->tenant->schoolId() ?? throw new \LogicException('Journal audience требует школу.');
+        $schoolId = $this->tenant->key()->storedId() ?? throw new \LogicException('Journal audience требует школу.');
         $hours = $this->settings->resolve(key: $key, scopeIds: ['school' => $schoolId]);
         if (! is_int($hours) || $hours < 0) {
             throw new \LogicException('Неверная задержка родительской видимости.');

@@ -18,6 +18,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -44,7 +45,7 @@ final readonly class ReconcileCreditBijection
      */
     public function execute(): array
     {
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): array {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): array {
             $tasksBackfilled = $this->backfillMissingConsumes();
             $orphanAdjustments = $this->compensateConsumeOrphans();
 
@@ -64,13 +65,10 @@ final readonly class ReconcileCreditBijection
         $taskMorph = (new AiTask)->getMorphClass();
 
         foreach (OwnerAdmission::resolve($this->schools, LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
-            $repaired += (int) OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-                schoolId: (string) $schoolId,
-                operation: fn (): int => $this->backfillForScope(cutoff: $cutoff, taskMorph: $taskMorph),
-            );
+            $repaired += (int) OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', (string) $schoolId), fn (): int => $this->backfillForScope(cutoff: $cutoff, taskMorph: $taskMorph));
         }
 
-        $repaired += (int) OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(
+        $repaired += (int) OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(),
             fn (): int => $this->backfillForScope(cutoff: $cutoff, taskMorph: $taskMorph, platformOnly: true),
         );
 
@@ -184,13 +182,10 @@ final readonly class ReconcileCreditBijection
             return true;
         }
 
-        return ! OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-            schoolId: $schoolId,
-            operation: fn (): bool => AiTask::query()
-                ->whereKey($entry->referenceId)
-                ->where('status', AiTaskStatus::Completed->value)
-                ->exists(),
-        );
+        return ! OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => AiTask::query()
+            ->whereKey($entry->referenceId)
+            ->where('status', AiTaskStatus::Completed->value)
+            ->exists());
     }
 
     private function compensateOrphan(CreditEntryData $entry): bool
@@ -227,7 +222,7 @@ final readonly class ReconcileCreditBijection
         OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'aicore.reconcile.credit_repair',
             actorId: null,
-            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
             objectType: 'ai_task',
             objectId: $referenceId,
             payload: [

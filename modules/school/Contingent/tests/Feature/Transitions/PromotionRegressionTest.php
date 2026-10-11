@@ -12,6 +12,7 @@ use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +70,7 @@ function promotionTestEffects(): array
 it('preserves the source membership and debt year and denies premature or wrong-year clearance', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $basis = app(PromotionState::class)->basis($conditional->attributesToArray());
         expect($basis?->from_enrollment_id)->toBe($active->classEnrollmentId)
@@ -90,7 +91,7 @@ it('preserves the source membership and debt year and denies premature or wrong-
 it('opens only the matching resolution edge and preserves history without duplicate effects', function (string $resolution, string $allowed, string $state): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active, $resolution, $allowed, $state): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $resolution, $allowed, $state): void {
         [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $original = $conditional->getAttributes();
         $newDebt = promotionTestDebt($f, $next); // New-year debt cannot block resolution of the original basis.
@@ -129,9 +130,9 @@ it('opens only the matching resolution edge and preserves history without duplic
 
 it('makes the next annual cycle available after debt resolution', function (string $edge, string $resolution): void {
     $f = enrollmentFixture();
-    app(TenantContext::class)->runForSchool($f['school']->id, fn () => $f['class']->update(['grade' => 8]));
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), fn () => $f['class']->update(['grade' => 8]));
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge, $resolution): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $edge, $resolution): void {
         [$conditional, $debt, $next] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update($resolution === 'liquidated' ? ['status' => 'liquidated', 'resolved_on' => '2027-06-05'] : ['status' => 'expired', 'resolution' => $resolution, 'resolved_on' => '2027-06-05']);
         app(PromotionProcess::class)->fire($resolution === 'liquidated' ? 'promotion.clear_debt' : 'promotion.reroute_after_debt', $conditional->id, [], $f['actor']->id);
@@ -152,7 +153,7 @@ it('rejects an invalid annual target without closing the source', function (stri
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $other = enrollmentFixture();
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge, $invalid, $other): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $edge, $invalid, $other): void {
         $grade = $edge === 'promotion.retain' ? 7 : 8;
         $target = promotionTestClass($f, 2027, $grade);
         SchoolClass::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $target->academic_year_id, 'grade' => 11]);
@@ -183,7 +184,7 @@ it('rejects an invalid annual target without closing the source', function (stri
 it('retains annually in the same grade of the next year', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $target = promotionTestClass($f, 2027, 7);
         app(PromotionProcess::class)->fire('promotion.retain', $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'), EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], edge: 'promotion.retain', subjectId: $active->classEnrollmentId), $f['actor']->id);
         expect(StudentEnrollment::query()->where('is_active', true)->sole()->class_id)->toBe($target->id)
@@ -194,7 +195,7 @@ it('retains annually in the same grade of the next year', function (): void {
 it('rejects a debt retention target in a different year or grade', function (int $year, int $grade): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $year, $grade): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $year, $grade): void {
         [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'expired', 'resolution' => 'repeat_year', 'resolved_on' => '2027-06-05']);
         $target = promotionTestClass($f, $year, $grade);
@@ -207,7 +208,7 @@ it('rejects a debt retention target in a different year or grade', function (int
 it('rolls back promotion memberships facts audit and outbox on publication failure', function (string $edge): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $edge): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $edge): void {
         $source = StudentEnrollment::query()->findOrFail($active->classEnrollmentId);
         $target = promotionTestClass($f, 2027, 8);
         if ($edge !== 'promotion.promote_conditionally') {
@@ -233,7 +234,7 @@ it('rolls back promotion memberships facts audit and outbox on publication failu
 it('does not accept a lying promotion action as a reached state', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $machines = app(StateMachinePort::class);
         $state = app(PromotionState::class);
         $machines->register('promotion_no_effect', StudentEnrollment::class, [new NamedTransition(name: 'promotion.promote', from: ['enrolled_current_year'], to: 'promoted', guard: fn () => true, policy: fn () => true, action: fn () => 'promoted')], new NamedStateCarrier(fields: ['is_active'], read: $state->read(...), verify: fn ($result, $snapshot, $target) => $state->verify($snapshot, $target)));
@@ -248,13 +249,13 @@ it('keeps debts facts and class memberships isolated between schools of the same
     $aActive = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
     $b = enrollmentFixture(student: $a['student']);
     $bActive = activateEnrollmentFixture($b, enrolledAt: '2026-09-01');
-    $bBefore = app(TenantContext::class)->runForSchool($b['school']->id, function () use ($b, $bActive): array {
+    $bBefore = app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), function () use ($b, $bActive): array {
         [$conditional, $debt] = promotionTestConditional($b, $bActive->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
 
         return [StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), PromotionFact::query()->get()->toArray(), AcademicDebt::query()->get()->toArray(), promotionTestEffects()];
     });
-    app(TenantContext::class)->runForSchool($a['school']->id, function () use ($a, $aActive, $b): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $aActive, $b): void {
         [$conditional, $debt] = promotionTestConditional($a, $aActive->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $before = promotionTestEffects();
         expect(fn () => app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $a['actor']->id))->toThrow(LogicException::class)
@@ -264,7 +265,7 @@ it('keeps debts facts and class memberships isolated between schools of the same
         app(PromotionProcess::class)->fire('promotion.clear_debt', $conditional->id, [], $a['actor']->id);
         expect(app(PromotionState::class)->read($conditional->refresh()->attributesToArray()))->toBe('promoted');
     });
-    app(TenantContext::class)->runForSchool($b['school']->id, function () use ($bBefore): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), function () use ($bBefore): void {
         expect([StudentEnrollment::query()->get()->toArray(), SchoolEnrollment::query()->get()->toArray(), PromotionFact::query()->get()->toArray(), AcademicDebt::query()->get()->toArray(), promotionTestEffects()])->toBe($bBefore);
     });
 });
@@ -272,7 +273,7 @@ it('keeps debts facts and class memberships isolated between schools of the same
 it('requires all original debts to be liquidated and never resolves an expired debt without a decision', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         [$conditional, $first] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $second = promotionTestDebt($f, $f['class']);
         $first->update(['status' => 'liquidated', 'resolved_on' => '2027-06-05']);
@@ -290,7 +291,7 @@ it('rejects foreign and inactive current-year debt retention classes', function 
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $b = enrollmentFixture();
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $b, $invalid): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $b, $invalid): void {
         [$conditional, $debt] = promotionTestConditional($f, $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'));
         $debt->update(['status' => 'expired', 'resolution' => 'repeat_year', 'resolved_on' => '2027-06-05']);
         $target = promotionTestClass($f, 2027, 7);
@@ -304,7 +305,7 @@ it('rejects foreign and inactive current-year debt retention classes', function 
 it('does not invent a debt basis for an old conditional flag without a source fact', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         EnrollmentFixture::run(fn () => StudentEnrollment::query()->whereKey($active->classEnrollmentId)->update(['conditional_promotion' => true]));
         $row = StudentEnrollment::query()->findOrFail($active->classEnrollmentId);
         expect(app(PromotionState::class)->read($row->attributesToArray()))->toBe('missing_promotion_basis');
@@ -315,7 +316,7 @@ it('does not invent a debt basis for an old conditional flag without a source fa
 it('rejects ambiguous next-year calendars and facts contradicting the source debt', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $target = promotionTestClass($f, 2027, 8);
         $ambiguous = AcademicYear::factory()->create(['school_id' => $f['school']->id, 'name' => 'duplicate-calendar', 'starts_on' => '2027-09-01', 'ends_on' => '2028-05-31']);
         expect(fn () => app(PromotionProcess::class)->fire('promotion.promote', $active->classEnrollmentId ?? throw new LogicException('Expected class enrollment.'), EnrollmentOrderFixture::payload(['transitioned_at' => '2027-06-01', 'next_class_id' => $target->id], edge: 'promotion.promote', subjectId: $active->classEnrollmentId), $f['actor']->id))->toThrow(LogicException::class);

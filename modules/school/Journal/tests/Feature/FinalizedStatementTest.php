@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -154,7 +155,7 @@ final class FinalizedStatementTest extends TestCase
         });
         $other = School::factory()->create();
         $this->expectException(JournalException::class);
-        app(TenantContext::class)->runForSchool($other->id, fn () => $this->finalize($f));
+        app(TenantContext::class)->runFor(new TenantKey('school', $other->id), fn () => $this->finalize($f));
     }
 
     public function test_concurrent_identical_requests_return_one_statement_and_one_set_of_marks(): void

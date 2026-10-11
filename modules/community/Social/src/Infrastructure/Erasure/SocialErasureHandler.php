@@ -8,6 +8,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Social\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Social\Contracts\SocialPort;
 use Social\Domain\Models\Poll;
@@ -29,14 +30,14 @@ final readonly class SocialErasureHandler implements ErasureHandler
         OwnerAdmission::require('community.infrastructure.erasure.socialerasurehandler.erase');
         $counts = ['host_rows_anonymized' => 0, 'port_not_implemented' => 0, 'port_failed' => 0];
 
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $counts['host_rows_anonymized'] += ModelSnapshot::intValue(PollVote::query()
                 ->where('voter_id', $subjectUserId)
                 ->delete());
         });
 
         foreach (OwnerAdmission::resolve($this->schools, LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $subjectUserId, &$counts): void {
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $subjectUserId, &$counts): void {
                 $promotionIds = array_values(array_unique(ModelSnapshot::stringList([
                     ...PostPromotion::query()->where('school_id', $schoolId)->where('about_student_id', $subjectUserId)->pluck('id')->all(),
                     ...PostPromotion::query()->where('school_id', $schoolId)->where('author_user_id', $subjectUserId)->pluck('id')->all(),

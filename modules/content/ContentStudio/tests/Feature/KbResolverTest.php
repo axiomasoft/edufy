@@ -9,6 +9,7 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Region;
 use Identity\Domain\Models\User;
@@ -32,7 +33,7 @@ beforeEach(function (): void {
 
 it('reproduces the doc 13 section 2.1 control vector', function (): void {
     $tenant = app(TenantContext::class);
-    $fixture = $tenant->runPlatform(function () {
+    $fixture = $tenant->runFor(TenantKey::platform(), function () {
         $country = Country::query()->create(['code' => 'RU', 'name' => 'Russia']);
         $region = Region::query()->create(['code' => 'TA', 'name' => 'Tatarstan', 'country_id' => $country->id]);
         $school = School::factory()->create(['country_id' => $country->id, 'region_id' => $region->id, 'name' => 'Gymnasium 42']);
@@ -45,18 +46,15 @@ it('reproduces the doc 13 section 2.1 control vector', function (): void {
 
         return compact('region', 'school', 'topic');
     });
-    $class = $tenant->runForSchool(
-        schoolId: $fixture['school']->id,
-        operation: function () use ($fixture) {
-            $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
+    $class = $tenant->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture) {
+        $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
 
-            return SchoolClass::factory()->create([
-                'school_id' => $fixture['school']->id,
-                'academic_year_id' => $year->id,
-                'name' => '1A',
-            ]);
-        },
-    );
+        return SchoolClass::factory()->create([
+            'school_id' => $fixture['school']->id,
+            'academic_year_id' => $year->id,
+            'name' => '1A',
+        ]);
+    });
 
     $resolution = $this->resolver->resolve(
         topicId: $fixture['topic']->id,

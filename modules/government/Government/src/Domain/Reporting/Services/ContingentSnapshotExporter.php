@@ -7,6 +7,7 @@ namespace Government\Domain\Reporting\Services;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ministry\MinistryContextRunner;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\SettingsPort;
@@ -40,45 +41,42 @@ final readonly class ContingentSnapshotExporter
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         /** @var list<array<string, mixed>> $rows */
-        $rows = $this->tenant->runForSchool(
-            schoolId: $schoolId,
-            operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
-                if (! $this->jurisdiction->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
-                    throw new AuthorizationException('School is outside ministry jurisdiction.');
+        $rows = $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+            if (! $this->jurisdiction->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
+                throw new AuthorizationException('School is outside ministry jurisdiction.');
+            }
+
+            /** @var list<array<string, mixed>> $authorizedRows */
+            $authorizedRows = $this->context->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+                if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
+                    throw new AuthorizationException('Ministry export permission required.');
                 }
 
-                /** @var list<array<string, mixed>> $authorizedRows */
-                $authorizedRows = $this->context->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
-                    if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
-                        throw new AuthorizationException('Ministry export permission required.');
-                    }
+                /** @var list<array<string, mixed>> $auditedRows */
+                $auditedRows = $this->audit->sensitiveRead(record: new AuditRecord(
+                    action: 'gov.contingent_snapshot.export', actorId: $officialUserId,
+                    actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
+                    panel: 'gov', schoolId: $schoolId, accessKind: 'read',
+                    objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
+                    scopeType: 'ministry', scopeId: $ministryId,
+                ), read: function () use ($schoolId, $rolloutDate, $ministryId): array {
+                    $snapshotModel = new GovSchoolContingentSnapshot;
 
-                    /** @var list<array<string, mixed>> $auditedRows */
-                    $auditedRows = $this->audit->sensitiveRead(record: new AuditRecord(
-                        action: 'gov.contingent_snapshot.export', actorId: $officialUserId,
-                        actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
-                        panel: 'gov', schoolId: $schoolId, accessKind: 'read',
-                        objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
-                        scopeType: 'ministry', scopeId: $ministryId,
-                    ), read: function () use ($schoolId, $rolloutDate, $ministryId): array {
-                        $snapshotModel = new GovSchoolContingentSnapshot;
-
-                        return array_values(GovSchoolContingentSnapshot::query()
-                            ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                            ->where(column: $snapshotModel->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
-                            ->orderBy($snapshotModel->qualifyColumn('snapshot_date'))
-                            ->get()
-                            ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
-                            ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row))
-                            ->all());
-                    });
-
-                    return $auditedRows;
+                    return array_values(GovSchoolContingentSnapshot::query()
+                        ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
+                        ->where(column: $snapshotModel->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
+                        ->orderBy($snapshotModel->qualifyColumn('snapshot_date'))
+                        ->get()
+                        ->filter(fn (GovSchoolContingentSnapshot $row): bool => $this->isExportable(row: $row, rolloutDate: $rolloutDate))
+                        ->map(fn (GovSchoolContingentSnapshot $row): array => $this->serializeRow(row: $row))
+                        ->all());
                 });
 
-                return $authorizedRows;
-            },
-        );
+                return $auditedRows;
+            });
+
+            return $authorizedRows;
+        });
 
         return $rows;
     }
@@ -157,7 +155,7 @@ final readonly class ContingentSnapshotExporter
 
     private function platformString(string $key): string
     {
-        $value = $this->tenant->runPlatform(
+        $value = $this->tenant->runFor(TenantKey::platform(),
             fn (): mixed => $this->settings->resolve(key: $key),
         );
         if (! is_string($value) || $value === '') {

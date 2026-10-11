@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -22,7 +23,7 @@ it('resolves active students of a cross-class teaching group through the public 
     $studentA = User::factory()->create();
     $studentB = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: classSubjectKey($school), operation: function () use ($school, $studentA, $studentB): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', classSubjectKey($school)), function () use ($school, $studentA, $studentB): void {
         $year = AcademicYear::factory()->create(['school_id' => classSubjectKey($school)]);
         $classA = SchoolClass::factory()->create(['school_id' => classSubjectKey($school), 'academic_year_id' => classSubjectKey($year)]);
         $classB = SchoolClass::factory()->create(['school_id' => classSubjectKey($school), 'academic_year_id' => classSubjectKey($year)]);
@@ -61,7 +62,7 @@ it('resolves active students of a cross-class teaching group through the public 
 it('enforces exactly one teaching recipient at the database boundary', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: classSubjectKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', classSubjectKey($school)), function () use ($school): void {
         $year = AcademicYear::factory()->create(['school_id' => classSubjectKey($school)]);
         $class = SchoolClass::factory()->create(['school_id' => classSubjectKey($school), 'academic_year_id' => classSubjectKey($year)]);
         $group = ClassGroup::factory()->create(['school_id' => classSubjectKey($school), 'academic_year_id' => classSubjectKey($year)]);
@@ -91,7 +92,7 @@ it('keeps class groups and teaching assignments tenant-scoped', function (): voi
     $fixturesA = classSubjectFixtures(school: $schoolA);
     $fixturesB = classSubjectFixtures(school: $schoolB);
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: classSubjectKey($schoolA), operation: function () use ($fixturesA, $fixturesB): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', classSubjectKey($schoolA)), function () use ($fixturesA, $fixturesB): void {
         expect(ClassGroup::query()->pluck('id')->all())->toBe([classSubjectKey($fixturesA['group'])])
             ->and(ClassSubject::query()->pluck('id')->all())->toBe([classSubjectKey($fixturesA['subject'])]);
         expect(ClassGroup::query()->find(classSubjectKey($fixturesB['group'])))->toBeNull()
@@ -109,7 +110,7 @@ it('supports the discipline hierarchy through its self foreign key', function ()
 /** @return array{group: ClassGroup, subject: ClassSubject} */
 function classSubjectFixtures(School $school): array
 {
-    return app(abstract: TenantContext::class)->runForSchool(schoolId: classSubjectKey($school), operation: function () use ($school): array {
+    return app(abstract: TenantContext::class)->runFor(new TenantKey('school', classSubjectKey($school)), function () use ($school): array {
         $year = AcademicYear::factory()->create(['school_id' => classSubjectKey($school)]);
         $class = SchoolClass::factory()->create(['school_id' => classSubjectKey($school), 'academic_year_id' => classSubjectKey($year)]);
         $group = ClassGroup::factory()->create(['school_id' => classSubjectKey($school), 'academic_year_id' => classSubjectKey($year), 'class_id' => classSubjectKey($class)]);

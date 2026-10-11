@@ -21,13 +21,15 @@ final class SetScopeLevelsSeeder extends Seeder
             ['school_type', 60, 'org_school_types', 'schoolorg', ['set'], 'Категория школ'],
             ['region', 70, 'org_regions', 'gov', ['set', 'kb'], 'Географическое множество школ'],
             ['country', 80, 'org_countries', 'gov', ['set'], 'Страна школы'],
+            ['club', 42, null, 'platform', ['set'], 'Непрозрачный контур кружка'],
+            ['ministry', 75, null, 'platform', ['set'], 'Непрозрачный контур министерства'],
             ['platform', 99, null, 'platform', ['set', 'kb'], 'Платформенный хвост каскада'],
         ] as [$key, $precedence, $carrier, $owner, $resolvers, $description]) {
             // Новые записи активируются по доступным carriers; повтор не меняет выбор оператора.
             SetScopeLevel::query()->firstOrCreate(attributes: ['key' => $key], values: [
                 'precedence' => $precedence, 'carrier_table' => $carrier, 'owner_module' => $owner,
                 'resolvers' => $resolvers, 'description' => $description,
-                'is_active' => in_array($key, ['platform', 'country', 'region', 'school', 'class', 'class_subject', 'network', 'school_type'], true),
+                'is_active' => in_array($key, ['platform', 'country', 'region', 'school', 'class', 'class_subject', 'network', 'school_type', 'ministry', 'club', 'user'], true),
             ]);
         }
     }

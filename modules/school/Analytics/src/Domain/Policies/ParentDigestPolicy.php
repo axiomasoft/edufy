@@ -21,7 +21,7 @@ final readonly class ParentDigestPolicy
             return true;
         }
 
-        $schoolId = $digest->school_id ?? $this->tenant->schoolId();
+        $schoolId = $digest->school_id ?? $this->tenant->key()->storedId();
         if ($schoolId === null) {
             return false;
         }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Homework\ConfirmAiCheck;
@@ -46,26 +47,23 @@ file_put_contents($config['barrier'].'/ready-'.$slot, '1');
 $await();
 
 try {
-    app(TenantContext::class)->runForSchool(
-        schoolId: $config['school_id'],
-        operation: function () use ($config, $operation): void {
-            if ($operation === 'confirm') {
-                app(ConfirmAiCheck::class)->confirm(
-                    submissionId: $config['submission_id'],
-                    actorId: $config['teacher_id'],
-                    value: '5',
-                );
-
-                return;
-            }
-
-            app(RejectAiCheck::class)->reject(
+    app(TenantContext::class)->runFor(new TenantKey('school', $config['school_id']), function () use ($config, $operation): void {
+        if ($operation === 'confirm') {
+            app(ConfirmAiCheck::class)->confirm(
                 submissionId: $config['submission_id'],
                 actorId: $config['teacher_id'],
-                reason: 'Конкурентный отказ.',
+                value: '5',
             );
-        },
-    );
+
+            return;
+        }
+
+        app(RejectAiCheck::class)->reject(
+            submissionId: $config['submission_id'],
+            actorId: $config['teacher_id'],
+            reason: 'Конкурентный отказ.',
+        );
+    });
     $result = ['slot' => $slot, 'result' => 'ok', 'operation' => $operation];
 } catch (Throwable $exception) {
     $result = [

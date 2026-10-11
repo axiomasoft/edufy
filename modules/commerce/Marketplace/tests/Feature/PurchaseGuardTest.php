@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use LogicException;
 use Marketplace\Domain\Market\Actions\ConfirmPurchasePayment;
@@ -18,7 +19,7 @@ require_once dirname(__DIR__, 5).'/modules/commerce/Billing/tests/Feature/Paymen
 require_once __DIR__.'/market-helpers.php';
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         marketEnsureAdultThreshold();
@@ -90,7 +91,7 @@ it('keeps paid purchases when listing is withdrawn (AC-6)', function (): void {
         studentId: $student->id,
     );
 
-    app(TenantContext::class)->runPlatform(fn () => app(WithdrawListing::class)->handle(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(WithdrawListing::class)->handle(
         listingId: $listing->id,
         actorId: $author->id,
     ));
@@ -122,7 +123,7 @@ it('INV98 rechecks buyer adulthood at payment after a birth date correction', fu
     expect($purchase->payment_id)->not->toBeNull();
     $parent->update(['birth_date' => $correctedBirthDate]);
 
-    app(TenantContext::class)->runPlatform(function () use ($purchase): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($purchase): void {
         expect(fn () => app(ConfirmPurchasePayment::class)->handleByPaymentId(paymentId: (string) $purchase->payment_id))->toThrow(LogicException::class);
         expect($purchase->refresh()->status)->toBe(MktPurchaseStatus::Pending)
             ->and($purchase->paid_at)->toBeNull()
@@ -142,7 +143,7 @@ it('INV98 records payment on the buyers eighteenth birthday using payment time',
     $paidAt = CarbonImmutable::parse('2026-09-28 12:00:00', 'UTC');
     $this->travelTo($paidAt);
 
-    app(TenantContext::class)->runPlatform(fn () => app(ConfirmPurchasePayment::class)->handleByPaymentId(paymentId: (string) $purchase->payment_id));
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(ConfirmPurchasePayment::class)->handleByPaymentId(paymentId: (string) $purchase->payment_id));
 
     expect($purchase->refresh()->status)->toBe(MktPurchaseStatus::Paid)
         ->and($purchase->paid_at?->toAtomString())->toBe($paidAt->toAtomString());

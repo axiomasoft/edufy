@@ -13,6 +13,7 @@ use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 
 afterEach(fn () => app(TenantContext::class)->clear());
@@ -21,7 +22,7 @@ it('SC-LIBRARY-001 resolves only a published library segment through the public 
     $topic = KbTopic::factory()->create();
     $author = User::factory()->create();
 
-    app(TenantContext::class)->runPlatform(function () use ($author, $topic): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $topic): void {
         $entry = KbEntry::factory()->create([
             'topic_id' => $topic->id,
             'created_by' => $author->id,

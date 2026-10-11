@@ -6,6 +6,7 @@ namespace Analytics\Application\Digest;
 
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 final readonly class DigestSubscriber
@@ -101,11 +102,11 @@ final readonly class DigestSubscriber
     private function runInTenant(?string $schoolId, callable $operation): void
     {
         if ($schoolId === null) {
-            $this->tenant->runPlatform(operation: $operation);
+            $this->tenant->runFor(TenantKey::platform(), operation: $operation);
 
             return;
         }
 
-        $this->tenant->runForSchool(schoolId: $schoolId, operation: $operation);
+        $this->tenant->runFor(new TenantKey('school', $schoolId), $operation);
     }
 }

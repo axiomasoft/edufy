@@ -14,6 +14,7 @@ use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -38,7 +39,7 @@ beforeEach(function (): void {
         'is_primary' => true,
     ]);
 
-    app(TenantContext::class)->runPlatform(operation: function () use ($parent): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($parent): void {
         app(ConsentService::class)->grant(new ConsentRequest(
             actorId: $parent->id,
             studentId: $this->student->id,

@@ -28,6 +28,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use PHPUnit\Framework\Attributes\Test;
@@ -136,7 +137,7 @@ final class InteractiveRetentionTest extends TestCase
             return [$old->id, $fresh->id];
         });
 
-        $this->tenant->runPlatform(function (): void {
+        $this->tenant->runFor(TenantKey::platform(), function (): void {
             app(SettingsPort::class)->put(key: 'privacy.ai_session_retention_days', level: 'platform', scopeId: null, value: 30);
             app(SettingsPort::class)->put(key: 'privacy.ai_vlm_result_retention_days', level: 'platform', scopeId: null, value: 30);
         });
@@ -186,7 +187,7 @@ final class InteractiveRetentionTest extends TestCase
     {
         $school = aiLifecycleSchool();
         $student = User::factory()->create();
-        $account = $this->tenant->runPlatform(fn () => CreditAccount::factory()->create([
+        $account = $this->tenant->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create([
             'holder_id' => $school->id,
             'balance' => '20.0000',
         ]));

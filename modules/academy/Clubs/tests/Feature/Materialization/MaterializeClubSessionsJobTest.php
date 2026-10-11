@@ -24,6 +24,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
@@ -69,34 +70,34 @@ afterEach(function (): void {
 it('is idempotent for an external club and never applies a school calendar to it', function (): void {
     $tenant = app(TenantContext::class);
     $today = now()->toDateString();
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $student = User::factory()->create();
-    $tenant->runPlatform(fn (): ClubMember => ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => null, 'status' => 'active', 'joined_at' => now()->subDay(), 'created_by' => $student->id]));
-    $tenant->runPlatform(fn (): ClubSchedule => ClubSchedule::factory()->create(['club_id' => $club->id, 'school_id' => null, 'weekday' => (int) now()->isoWeekday(), 'valid_from' => $today, 'valid_to' => null, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00']));
+    $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => null, 'status' => 'active', 'joined_at' => now()->subDay(), 'created_by' => $student->id]));
+    $tenant->runFor(TenantKey::platform(), fn (): ClubSchedule => ClubSchedule::factory()->create(['club_id' => $club->id, 'school_id' => null, 'weekday' => (int) now()->isoWeekday(), 'valid_from' => $today, 'valid_to' => null, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00']));
     $settings = Mockery::mock(SettingsPort::class);
     $settings->shouldReceive('resolve')->with('sch.materialization_horizon_days', [])->twice()->andReturn(1);
     $calendarSource = Mockery::mock(ScheduleSource::class);
     $calendarSource->shouldNotReceive('calendar');
     $job = clubMaterializationJob($tenant, $settings, $calendarSource, auditWrites: 2, eventPublishes: 2);
 
-    $first = $tenant->runPlatform(fn (): array => $job->materialize($club->id, $today, $today));
-    $snapshot = $tenant->runPlatform(fn (): array => ClubSession::query()->orderBy('id')->get()->map->getAttributes()->all());
-    $second = $tenant->runPlatform(fn (): array => $job->materialize($club->id, $today, $today));
+    $first = $tenant->runFor(TenantKey::platform(), fn (): array => $job->materialize($club->id, $today, $today));
+    $snapshot = $tenant->runFor(TenantKey::platform(), fn (): array => ClubSession::query()->orderBy('id')->get()->map->getAttributes()->all());
+    $second = $tenant->runFor(TenantKey::platform(), fn (): array => $job->materialize($club->id, $today, $today));
 
-    expect($first['created'])->toBe(1)->and($second['unchanged'])->toBe(1)->and($tenant->runPlatform(fn (): array => ClubSession::query()->orderBy('id')->get()->map->getAttributes()->all()))->toBe($snapshot);
+    expect($first['created'])->toBe(1)->and($second['unchanged'])->toBe(1)->and($tenant->runFor(TenantKey::platform(), fn (): array => ClubSession::query()->orderBy('id')->get()->map->getAttributes()->all()))->toBe($snapshot);
 });
 
 it('cancels obsolete planned sessions after schedule close and reopen at a new time', function (): void {
     $tenant = app(TenantContext::class);
     $day = now()->toDateString();
     $weekday = (int) now()->isoWeekday();
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $student = User::factory()->create();
-    $tenant->runPlatform(fn (): ClubMember => ClubMember::factory()->create([
+    $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id, 'student_id' => $student->id, 'school_id' => null, 'status' => 'active',
         'joined_at' => now()->subDay(), 'created_by' => $student->id,
     ]));
-    $firstRow = $tenant->runPlatform(fn (): string => app(OpenScheduleRow::class)->open($club->id, [
+    $firstRow = $tenant->runFor(TenantKey::platform(), fn (): string => app(OpenScheduleRow::class)->open($club->id, [
         'weekday' => $weekday, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00', 'valid_from' => now()->subMonth()->toDateString(),
     ]));
     $settings = Mockery::mock(SettingsPort::class);
@@ -105,20 +106,20 @@ it('cancels obsolete planned sessions after schedule close and reopen at a new t
     $calendarSource->shouldNotReceive('calendar');
     $job = clubMaterializationJob($tenant, $settings, $calendarSource, auditWrites: 2, eventPublishes: 2);
 
-    $tenant->runPlatform(fn (): array => $job->materialize($club->id, $day, $day));
-    $stale = $tenant->runPlatform(fn (): ClubSession => ClubSession::query()->where('starts_at', '15:00:00')->sole());
+    $tenant->runFor(TenantKey::platform(), fn (): array => $job->materialize($club->id, $day, $day));
+    $stale = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::query()->where('starts_at', '15:00:00')->sole());
     expect($stale->status->value)->toBe('planned');
 
-    $tenant->runPlatform(fn (): null => app(OpenScheduleRow::class)->close($firstRow, $day));
-    $tenant->runPlatform(fn (): string => app(OpenScheduleRow::class)->open($club->id, [
+    $tenant->runFor(TenantKey::platform(), fn (): null => app(OpenScheduleRow::class)->close($firstRow, $day));
+    $tenant->runFor(TenantKey::platform(), fn (): string => app(OpenScheduleRow::class)->open($club->id, [
         'weekday' => $weekday, 'starts_at' => '17:00:00', 'ends_at' => '18:00:00', 'valid_from' => $day,
     ]));
-    $second = $tenant->runPlatform(fn (): array => $job->materialize($club->id, $day, $day));
+    $second = $tenant->runFor(TenantKey::platform(), fn (): array => $job->materialize($club->id, $day, $day));
 
     expect($second['created'])->toBe(1)
         ->and($second['cancelled'])->toBe(1)
-        ->and($tenant->runPlatform(fn (): string => ClubSession::query()->findOrFail($stale->id)->status->value))->toBe('cancelled')
-        ->and($tenant->runPlatform(fn (): string => ClubSession::query()->where('starts_at', '17:00:00')->sole()->status->value))->toBe('planned');
+        ->and($tenant->runFor(TenantKey::platform(), fn (): string => ClubSession::query()->findOrFail($stale->id)->status->value))->toBe('cancelled')
+        ->and($tenant->runFor(TenantKey::platform(), fn (): string => ClubSession::query()->where('starts_at', '17:00:00')->sole()->status->value))->toBe('planned');
 });
 
 it('cancels planned schedule sessions on a school holiday without touching ad-hoc or held sessions', function (): void {
@@ -126,13 +127,13 @@ it('cancels planned schedule sessions on a school holiday without touching ad-ho
     $day = now()->toDateString();
     $weekday = (int) now()->isoWeekday();
     $school = School::factory()->create();
-    $club = $tenant->runForSchool($school->id, fn (): Club => Club::factory()->create(['school_id' => $school->id]));
+    $club = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
     $student = User::factory()->create();
-    $tenant->runForSchool($school->id, fn (): ClubMember => ClubMember::factory()->create([
+    $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active',
         'joined_at' => now()->subDay(), 'created_by' => $student->id,
     ]));
-    $tenant->runForSchool($school->id, fn (): ClubSchedule => ClubSchedule::factory()->create([
+    $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubSchedule => ClubSchedule::factory()->create([
         'club_id' => $club->id, 'school_id' => $school->id, 'weekday' => $weekday,
         'valid_from' => $day, 'valid_to' => null, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00',
     ]));
@@ -163,27 +164,27 @@ it('cancels planned schedule sessions on a school holiday without touching ad-ho
         $materializationAudit, $events, $registry,
     );
 
-    $tenant->runForSchool($school->id, fn (): array => $job->materialize($club->id, $day, $day));
-    $materialized = $tenant->runForSchool($school->id, fn (): ClubSession => ClubSession::query()->whereNotNull('schedule_id')->sole());
-    $adhoc = $tenant->runForSchool($school->id, fn (): ClubSession => ClubSession::query()->create([
+    $tenant->runFor(new TenantKey('school', $school->id), fn (): array => $job->materialize($club->id, $day, $day));
+    $materialized = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubSession => ClubSession::query()->whereNotNull('schedule_id')->sole());
+    $adhoc = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubSession => ClubSession::query()->create([
         'club_id' => $club->id, 'school_id' => $school->id, 'schedule_id' => null,
         'date' => $day, 'starts_at' => '10:00:00', 'ends_at' => '11:00:00', 'status' => 'planned',
     ]));
-    $held = $tenant->runForSchool($school->id, fn (): ClubSession => ClubSession::query()->create([
+    $held = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubSession => ClubSession::query()->create([
         'club_id' => $club->id, 'school_id' => $school->id, 'schedule_id' => null,
         'date' => $day, 'starts_at' => '12:00:00', 'ends_at' => '13:00:00', 'status' => 'held', 'topic' => 'Сохранить',
     ]));
-    $tenant->runForSchool($school->id, fn (): ClubAttendance => ClubAttendance::factory()->create([
+    $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubAttendance => ClubAttendance::factory()->create([
         'session_id' => $materialized->id, 'school_id' => $school->id, 'student_id' => $student->id,
         'marked_by' => $student->id, 'status' => 'present',
     ]));
 
-    $second = $tenant->runForSchool($school->id, fn (): array => $job->materialize($club->id, $day, $day));
+    $second = $tenant->runFor(new TenantKey('school', $school->id), fn (): array => $job->materialize($club->id, $day, $day));
 
     expect($second['cancelled'])->toBe(1)
-        ->and($tenant->runForSchool($school->id, fn (): string => $materialized->fresh()->status->value))->toBe('cancelled')
-        ->and($tenant->runForSchool($school->id, fn (): int => ClubAttendance::query()->where('session_id', $materialized->id)->count()))->toBe(1)
-        ->and($tenant->runForSchool($school->id, fn (): string => $adhoc->fresh()->status->value))->toBe('planned')
-        ->and($tenant->runForSchool($school->id, fn (): string => $held->fresh()->status->value))->toBe('held')
-        ->and($tenant->runForSchool($school->id, fn (): ?string => $held->fresh()->topic))->toBe('Сохранить');
+        ->and($tenant->runFor(new TenantKey('school', $school->id), fn (): string => $materialized->fresh()->status->value))->toBe('cancelled')
+        ->and($tenant->runFor(new TenantKey('school', $school->id), fn (): int => ClubAttendance::query()->where('session_id', $materialized->id)->count()))->toBe(1)
+        ->and($tenant->runFor(new TenantKey('school', $school->id), fn (): string => $adhoc->fresh()->status->value))->toBe('planned')
+        ->and($tenant->runFor(new TenantKey('school', $school->id), fn (): string => $held->fresh()->status->value))->toBe('held')
+        ->and($tenant->runFor(new TenantKey('school', $school->id), fn (): ?string => $held->fresh()->topic))->toBe('Сохранить');
 });

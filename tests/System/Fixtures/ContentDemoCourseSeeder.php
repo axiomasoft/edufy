@@ -34,6 +34,7 @@ use ContentStudio\Infrastructure\Providers\FakeVideoGenAdapter;
 use Contingent\Contracts\PrescreenPort;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -63,7 +64,7 @@ final class ContentDemoCourseSeeder extends Seeder
         $actor = UserRecords::create();
         $reviewer = UserRecords::create();
 
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor, $reviewer): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $actor, $reviewer): void {
             $settings = app(SettingsPort::class);
             $settings->put(key: 'content.default_video_provider', level: 'school', scopeId: $school->id, value: FakeVideoGenAdapter::ADAPTER_NAME);
             $settings->put(key: 'content.default_tts_provider', level: 'school', scopeId: $school->id, value: FakeTtsAdapter::ADAPTER_NAME_RU);
@@ -84,7 +85,7 @@ final class ContentDemoCourseSeeder extends Seeder
                 'reset_interval' => 'month',
             ]);
 
-            $courseId = app(TenantContext::class)->runPlatform(function () use ($school, $actor): string {
+            $courseId = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school, $actor): string {
                 $discipline = OrgRecords::firstOrCreateDiscipline(
                     code: KbDemoCorpusSeeder::DEMO_DISCIPLINE_CODE,
                     values: ['name' => 'Демо: математика (7 класс)', 'is_active' => true],

@@ -10,6 +10,7 @@ use Billing\Contracts\CreditLedger;
 use Billing\Contracts\CreditLedgerQuery;
 use Billing\Domain\Models\CreditEntry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,7 +34,7 @@ describe('BillingLedger consume atomicity', function (): void {
         $account = ledgerAccount(balance: '0.0000');
         ledgerGrant(account: $account, amount: '20.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             try {
                 DB::transaction(function () use ($account): void {
                     app(CreditLedger::class)->consume(
@@ -79,7 +80,7 @@ describe('BillingLedger consume atomicity', function (): void {
             $entryId = app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $fresh->getMorphClass(), referenceId: $fresh->id);
             expect($entryId)->not->toBeNull();
 
-            app(TenantContext::class)->runPlatform(
+            app(TenantContext::class)->runFor(TenantKey::platform(),
                 fn () => expect(CreditEntry::query()->whereKey($entryId)->value('account_id'))->toBe($account->id),
             );
         });

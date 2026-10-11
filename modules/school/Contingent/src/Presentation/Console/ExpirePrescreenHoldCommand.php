@@ -8,6 +8,7 @@ use Contingent\Application\Ports\Platform\SettingsPort;
 use Contingent\Domain\Models\StaffVerification;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class ExpirePrescreenHoldCommand extends Command
@@ -23,7 +24,7 @@ final class ExpirePrescreenHoldCommand extends Command
             return self::INVALID;
         }
 
-        $tenant->runForSchool(schoolId: $schoolId, operation: function () use ($settings, $machines): void {
+        $tenant->runFor(new TenantKey('school', $schoolId), function () use ($settings, $machines): void {
             StaffVerification::query()->where('status', 'prescreen_hold')->orderBy('updated_at')->each(function (StaffVerification $verification) use ($settings, $machines): void {
                 $minutes = $settings->resolve(key: 'ai.vetting_prescreen_hold_timeout_minutes', scopeIds: ['school' => $verification->school_id]);
                 if (! is_int($minutes) || $verification->updated_at->addMinutes($minutes)->isFuture()) {

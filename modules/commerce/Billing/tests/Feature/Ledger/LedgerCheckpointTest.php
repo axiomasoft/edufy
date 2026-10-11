@@ -11,6 +11,7 @@ use Billing\Domain\Models\CreditEntry;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ describe('BillingLedger checkpoints', function (): void {
     it('writes snapshot_balance plus tail sum equal to account balance and repeats are no-op', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '40.0000', periodKey: '2026-09');
             $ledger->consume(
@@ -65,7 +66,7 @@ describe('BillingLedger checkpoints', function (): void {
         $account = ledgerAccount();
         ledgerGrant(account: $account);
 
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             expect(Artisan::call('billing:checkpoints'))->toBe(0)
                 ->and(BalanceCheckpoint::query()->count())->toBeGreaterThanOrEqual(1);
         });
@@ -78,7 +79,7 @@ describe('BillingLedger checkpoints', function (): void {
         Carbon::setTestNow($frozen);
 
         try {
-            app(TenantContext::class)->runPlatform(function () use ($account, $frozen): void {
+            app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $frozen): void {
                 $ledger = app(CreditLedger::class);
                 $ledger->grant(accountId: $account->id, amount: '10.0000', periodKey: '2026-09');
                 $ledger->purchase(accountId: $account->id, amount: '1.0000', referenceType: 'probe', referenceId: (string) Str::uuid7());

@@ -20,7 +20,7 @@ final readonly class AiConfirmedMarkDetector
      */
     public function markIds(): array
     {
-        $schoolId = $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
+        $schoolId = $this->tenant->key()->storedId() ?? throw new JournalException('Нужен контекст школы.');
 
         $withoutTask = Mark::query()
             ->where('jrn_marks.source', 'ai_confirmed')

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Marketplace\Domain\Market\Actions\SuspendAuthor;
 use Marketplace\Domain\Market\Actions\WithdrawListing;
@@ -19,7 +20,7 @@ require_once __DIR__.'/../market-helpers.php';
 uses()->group('MarketplaceInvariants');
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         marketEnsureAdultThreshold();
@@ -35,7 +36,7 @@ describe('MarketplaceInvariants inv 102', function (): void {
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
-        app(TenantContext::class)->runPlatform(fn () => app(WithdrawListing::class)->handle(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(WithdrawListing::class)->handle(
             listingId: $listing->id,
             actorId: $author->id,
         ));
@@ -52,7 +53,7 @@ describe('MarketplaceInvariants inv 102', function (): void {
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
         $listingStatusBefore = $listing->status;
 
-        app(TenantContext::class)->runPlatform(fn () => app(SuspendAuthor::class)->handle(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(SuspendAuthor::class)->handle(
             profileId: $profile->id,
             actorId: $moderator->id,
             reason: 'ops',

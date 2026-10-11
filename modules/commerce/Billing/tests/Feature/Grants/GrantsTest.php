@@ -18,6 +18,7 @@ use Billing\Infrastructure\Ledger\AccountRowLock;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -179,42 +180,30 @@ describe('BillingGrants EntitlementPort', function (): void {
         $port = app(EntitlementPort::class);
 
         grantsAgentEntitlement(account: $account, agentCode: AgentCode::HomeworkCheck->value, enabled: true);
-        $enabledRow = app(TenantContext::class)->runForSchool(
+        $enabledRow = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $school->id,
-            operation: fn (): bool => $port->isAgentEnabled(
-                schoolId: $school->id,
-                agentCode: AgentCode::HomeworkCheck->value,
-            ),
-        );
+            agentCode: AgentCode::HomeworkCheck->value,
+        ));
 
         grantsAgentEntitlement(account: $account, agentCode: AgentCode::Recommendations->value, enabled: false);
-        $disabledRow = app(TenantContext::class)->runForSchool(
+        $disabledRow = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $school->id,
-            operation: fn (): bool => $port->isAgentEnabled(
-                schoolId: $school->id,
-                agentCode: AgentCode::Recommendations->value,
-            ),
-        );
+            agentCode: AgentCode::Recommendations->value,
+        ));
 
         $schoolDefaultTrue = School::factory()->create();
         grantsSchoolAccount(school: $schoolDefaultTrue);
-        $defaultTrue = app(TenantContext::class)->runForSchool(
+        $defaultTrue = app(TenantContext::class)->runFor(new TenantKey('school', $schoolDefaultTrue->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $schoolDefaultTrue->id,
-            operation: fn (): bool => $port->isAgentEnabled(
-                schoolId: $schoolDefaultTrue->id,
-                agentCode: AgentCode::HomeworkCheck->value,
-            ),
-        );
+            agentCode: AgentCode::HomeworkCheck->value,
+        ));
 
         $schoolDefaultFalse = School::factory()->create();
         grantsSchoolAccount(school: $schoolDefaultFalse);
-        $defaultFalse = app(TenantContext::class)->runForSchool(
+        $defaultFalse = app(TenantContext::class)->runFor(new TenantKey('school', $schoolDefaultFalse->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $schoolDefaultFalse->id,
-            operation: fn (): bool => $port->isAgentEnabled(
-                schoolId: $schoolDefaultFalse->id,
-                agentCode: AgentCode::Recommendations->value,
-            ),
-        );
+            agentCode: AgentCode::Recommendations->value,
+        ));
 
         expect($enabledRow)->toBeTrue()
             ->and($disabledRow)->toBeFalse()
@@ -232,13 +221,10 @@ describe('BillingGrants events', function (): void {
 
         app(ResetGrants::class)->execute(periodKey: '2026-09');
 
-        $outbox = app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: fn () => DomainEventOutbox::query()
-                ->whereIn('name', ['billing.grant.expired', 'billing.grant.applied'])
-                ->pluck('name')
-                ->all(),
-        );
+        $outbox = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => DomainEventOutbox::query()
+            ->whereIn('name', ['billing.grant.expired', 'billing.grant.applied'])
+            ->pluck('name')
+            ->all());
 
         expect($outbox)->toContain('billing.grant.expired')
             ->and($outbox)->toContain('billing.grant.applied');

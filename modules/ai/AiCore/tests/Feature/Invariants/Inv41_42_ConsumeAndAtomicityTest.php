@@ -7,6 +7,7 @@ use AiCore\Infrastructure\Detectors\PartialConsumeLedgerDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use Billing\Domain\Models\CreditAccount;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
@@ -32,7 +33,7 @@ describe('AiCoreInvariants inv 41/42', function (): void {
 
     it('частично: денежное плечо — P9 flags priced terminal failures for later consume checks', function (): void {
         $school = aiLifecycleSchool();
-        $account = app(TenantContext::class)->runPlatform(
+        $account = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn (): CreditAccount => CreditAccount::factory()->create([
                 'holder_id' => $school->id,
                 'balance' => '10.0000',

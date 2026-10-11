@@ -8,6 +8,7 @@ use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -30,14 +31,14 @@ final class ClassGroupMembershipConcurrencyTest extends TestCase
         $school = School::factory()->create();
         $actor = User::factory()->create();
         $student = User::factory()->create();
-        $class = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor): SchoolClass {
+        $class = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $actor): SchoolClass {
             SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $actor->id, 'position' => 'admin']);
             $year = AcademicYear::factory()->create(['school_id' => $school->id]);
 
             return SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         });
         app(SchoolContextResolver::class)->runForSchool(userId: $actor->id, schoolId: $school->id, operation: fn () => app(EnrollmentService::class)->activate(studentId: $student->id, schoolId: $school->id, educationForm: 'full_time', enrolledAt: '2026-09-01', actorId: $actor->id, classId: $class->id, entryOrderId: EnrollmentOrder::factory()->create(['school_id' => $school->id])->id));
-        $groups = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn (): array => [
+        $groups = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): array => [
             ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $class->academic_year_id, 'class_id' => $class->id, 'kind' => 'language']),
             ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $class->academic_year_id, 'class_id' => $class->id, 'kind' => 'language']),
         ]);
@@ -78,7 +79,7 @@ final class ClassGroupMembershipConcurrencyTest extends TestCase
             $secondResult = json_decode($second->getOutput(), true, flags: JSON_THROW_ON_ERROR);
             $this->assertSame('assigned', $firstResult['result']);
             $this->assertSame('rejected', $secondResult['result']);
-            app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn () => $this->assertSame(1, ClassGroupMember::query()->where('student_id', $student->id)->whereNull('left_at')->count()));
+            app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => $this->assertSame(1, ClassGroupMember::query()->where('student_id', $student->id)->whereNull('left_at')->count()));
         } finally {
             $first->stop();
             $second->stop();

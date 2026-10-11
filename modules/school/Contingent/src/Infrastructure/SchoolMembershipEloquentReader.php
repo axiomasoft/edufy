@@ -13,6 +13,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use SchoolOrg\Contracts\HomeroomClassReader;
@@ -44,7 +45,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        $this->resolveTenant()->assertSchool($schoolId);
+        TenantKey::assertColumn($this->resolveTenant(), $schoolId);
         $student = SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->exists()
             || StudentEnrollment::query()->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->exists();
         $children = $this->childrenOf(parentId: $userId);
@@ -63,7 +64,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     {
         return TypedArray::stringList(
             SchoolStaff::query()
-                ->where(column: 'school_id', operator: '=', value: $this->resolveTenant()->schoolId())
+                ->where(column: 'school_id', operator: '=', value: $this->resolveTenant()->key()->storedId())
                 ->where(column: 'is_active', operator: '=', value: true)
                 ->orderBy('user_id')
                 ->pluck('user_id')
@@ -74,7 +75,7 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     public function adminDirectorStaffUserIds(): array
     {
         $base = SchoolStaff::query()
-            ->where(column: 'school_id', operator: '=', value: $this->resolveTenant()->schoolId())
+            ->where(column: 'school_id', operator: '=', value: $this->resolveTenant()->key()->storedId())
             ->where(column: 'is_active', operator: '=', value: true);
 
         return TypedArray::uniqueSortedStrings([

@@ -27,7 +27,7 @@ final readonly class SanctionsPolicy
     public function schoolReviewer(?string $actorId, array $subject): bool
     {
         return $actorId !== null
-            && $this->tenant->schoolId() === ($subject['school_id'] ?? null)
+            && $this->tenant->key()->storedId() === ($subject['school_id'] ?? null)
             && in_array($actorId, $this->permissions()->actorIdsFor(permission: 'app.contingent.vetting.review'), true);
     }
 

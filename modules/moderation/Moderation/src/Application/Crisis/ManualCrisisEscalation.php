@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Application\Crisis;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 use Moderation\Application\Ports\Ai\CrisisReportData;
 use Moderation\Application\Ports\Ai\CrisisReporter;
@@ -71,7 +72,7 @@ final readonly class ManualCrisisEscalation
             throw new LogicException('Crisis escalation requires a student subject.');
         }
 
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($report, $resolvedStudentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
             OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
                 studentId: $resolvedStudentId,
                 schoolId: $schoolId,

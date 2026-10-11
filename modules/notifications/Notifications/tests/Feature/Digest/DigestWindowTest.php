@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Application\Digest\DeterministicJitter;
@@ -58,7 +59,7 @@ it('marks source notifications only when it atomically creates a digest', functi
     };
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $user, $now, $settings, $jitter): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $user, $now, $settings, $jitter): void {
         $source = Notification::query()->create([
             'type' => 'journal.mark.published', 'notifiable_type' => User::class, 'notifiable_id' => $user->id,
             'data' => [], 'category' => NotificationCategory::Grades, 'school_id' => $school->id,

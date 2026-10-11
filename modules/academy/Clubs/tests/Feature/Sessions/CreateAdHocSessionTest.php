@@ -18,6 +18,7 @@ use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
@@ -30,10 +31,10 @@ afterEach(function (): void {
 
 it('creates a leader-authorized ad hoc session outside the schedule with its overlap warning', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $actor = User::factory()->create();
     $student = User::factory()->create();
-    $tenant->runPlatform(fn (): ClubMember => ClubMember::factory()->create([
+    $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id,
         'student_id' => $student->id,
         'school_id' => null,
@@ -48,7 +49,7 @@ it('creates a leader-authorized ad hoc session outside the schedule with its ove
     $reader->shouldNotReceive('forInterval');
     $audit = Mockery::mock(AuditPort::class);
     $audit->shouldReceive('write')->once()->andReturn(new AuditKey(1, new DateTimeImmutable));
-    $result = $tenant->runPlatform(fn (): array => (new CreateAdHocSession(
+    $result = $tenant->runFor(TenantKey::platform(), fn (): array => (new CreateAdHocSession(
         tenant: $tenant,
         leadership: $leadership,
         overlaps: new LessonOverlapCheck($settings, $reader, $audit),
@@ -62,14 +63,14 @@ it('creates a leader-authorized ad hoc session outside the schedule with its ove
     ));
 
     expect($result['warnings'])->toBe(['not_applicable:external_club'])
-        ->and($tenant->runPlatform(fn (): ?ClubSession => ClubSession::query()->find($result['session_id']))->schedule_id)->toBeNull();
+        ->and($tenant->runFor(TenantKey::platform(), fn (): ?ClubSession => ClubSession::query()->find($result['session_id']))->schedule_id)->toBeNull();
 });
 
 it('does not insert an ad hoc session when enforce finds a lesson overlap', function (): void {
     $tenant = app(TenantContext::class);
     $school = School::factory()->create(['timezone' => 'Europe/Volgograd']);
 
-    $tenant->runForSchool($school->id, function () use ($school, $tenant): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
         $actor = User::factory()->create();
         $student = User::factory()->create();

@@ -12,6 +12,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -35,7 +36,7 @@ function aiLifecycleSchool(): School
 
 function aiInSchool(string $schoolId, callable $operation): mixed
 {
-    return app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: $operation);
+    return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
 }
 
 function aiRunRequest(
@@ -78,7 +79,7 @@ function aiRunAgent(AgentRunRequest $request): AgentRunHandle
 
 function aiAgent(string $code): AiAgent
 {
-    return app(TenantContext::class)->runPlatform(
+    return app(TenantContext::class)->runFor(TenantKey::platform(),
         fn (): AiAgent => AiAgent::query()->where('code', $code)->firstOrFail(),
     );
 }
@@ -86,7 +87,7 @@ function aiAgent(string $code): AiAgent
 /** @param array<string, mixed> $attributes */
 function aiRunDetector(callable $operation): mixed
 {
-    return app(TenantContext::class)->runPlatform(operation: $operation);
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
 }
 
 function aiCreateTask(string $schoolId, array $attributes = []): AiTask

@@ -6,6 +6,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ it('persists both membership grains through their factories in the school contex
     $student = User::factory()->create();
     $staffUser = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: contingentModelKey($school), operation: function () use ($school, $student, $staffUser): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', contingentModelKey($school)), function () use ($school, $student, $staffUser): void {
         $year = AcademicYear::factory()->create(['school_id' => contingentModelKey($school)]);
         $class = SchoolClass::factory()->create(['school_id' => contingentModelKey($school), 'academic_year_id' => contingentModelKey($year)]);
         $staff = SchoolStaff::factory()->create(['school_id' => contingentModelKey($school), 'user_id' => contingentModelKey($staffUser)]);

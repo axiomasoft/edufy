@@ -7,6 +7,7 @@ namespace Identity\Tests\Feature;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Database\Factories\ConsentFactory;
@@ -39,15 +40,15 @@ final class ParentConsentOwnershipTest extends TestCase
         $this->createConsentFixture(attributes: [...$attributes, 'school_id' => $otherSchool->id, 'granted' => true]);
         $this->createConsentFixture(attributes: [...$attributes, 'school_id' => null, 'granted' => true]);
         $service = app(ConsentService::class);
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($service, $student, $school, $lastId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($service, $student, $school, $lastId): void {
             $current = $service->current(studentId: $student->id, type: 'personal_data', scope: ConsentScope::School, schoolId: $school->id);
             $this->assertSame($lastId, $current?->id);
             $this->assertFalse($current?->granted);
             $this->assertNull($service->current(studentId: $student->id, type: 'media_publication', scope: ConsentScope::School, schoolId: $school->id));
         });
-        app(TenantContext::class)->runForSchool(schoolId: $otherSchool->id, operation: fn () => $this->assertTrue($service->isGranted(studentId: $student->id, type: 'personal_data', schoolId: $otherSchool->id)));
-        app(TenantContext::class)->runPlatform(operation: fn () => $this->assertTrue($service->isGranted(studentId: $student->id, type: 'personal_data')));
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn () => $this->assertSame(2, Consent::query()->where('student_id', $student->id)->count()));
+        app(TenantContext::class)->runFor(new TenantKey('school', $otherSchool->id), fn () => $this->assertTrue($service->isGranted(studentId: $student->id, type: 'personal_data', schoolId: $otherSchool->id)));
+        app(TenantContext::class)->runFor(TenantKey::platform(), operation: fn () => $this->assertTrue($service->isGranted(studentId: $student->id, type: 'personal_data')));
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => $this->assertSame(2, Consent::query()->where('student_id', $student->id)->count()));
     }
 
     public function test_author_scoped_consent_does_not_override_other_authors_or_unscoped_consent(): void
@@ -62,7 +63,7 @@ final class ParentConsentOwnershipTest extends TestCase
         $this->createConsentFixture(attributes: ['id' => '01900000-0000-7000-8000-000000000001', ...$attributes, 'scope_type' => 'author', 'scope_id' => $author->id, 'granted' => true]);
         $revocation = $this->createConsentFixture(attributes: ['id' => '01900000-0000-7000-8000-000000000002', ...$attributes, 'scope_type' => 'author', 'scope_id' => $author->id, 'granted' => false]);
         $this->createConsentFixture(attributes: [...$attributes, 'scope_type' => 'author', 'scope_id' => $otherAuthor->id, 'granted' => true]);
-        app(TenantContext::class)->runPlatform(operation: function () use ($student, $author, $otherAuthor, $revocation): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($student, $author, $otherAuthor, $revocation): void {
             $service = app(ConsentService::class);
             $current = $service->currentScoped(studentId: $student->id, type: 'personal_data', scopeType: 'author', scopeId: $author->id);
             $this->assertSame($revocation->id, $current?->id);
@@ -70,7 +71,7 @@ final class ParentConsentOwnershipTest extends TestCase
             $this->assertTrue($service->currentScoped(studentId: $student->id, type: 'personal_data', scopeType: 'author', scopeId: $otherAuthor->id)?->granted);
             $this->assertTrue($service->isGranted(studentId: $student->id, type: 'personal_data'));
         });
-        app(TenantContext::class)->runPlatform(operation: fn () => $this->assertSame(4, Consent::query()->where('student_id', $student->id)->count()));
+        app(TenantContext::class)->runFor(TenantKey::platform(), operation: fn () => $this->assertSame(4, Consent::query()->where('student_id', $student->id)->count()));
     }
 
     /** @param array<string, mixed> $attributes */
@@ -80,8 +81,8 @@ final class ParentConsentOwnershipTest extends TestCase
         $operation = fn (): Consent => Consent::factory()->create($attributes);
 
         return $attributes['school_id'] === null
-            ? $tenant->runPlatform(operation: $operation)
-            : $tenant->runForSchool(schoolId: $attributes['school_id'], operation: $operation);
+            ? $tenant->runFor(TenantKey::platform(), operation: $operation)
+            : $tenant->runFor(new TenantKey('school', $attributes['school_id']), $operation);
     }
 
     public function test_identity_is_the_single_owner_of_parent_links_and_consents(): void

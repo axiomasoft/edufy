@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -48,7 +49,7 @@ it('materializes a real weekday window and is byte-for-byte idempotent including
     $second = p33Run($this->school, '2026-09-14', '2026-09-20');
     expect($first->created)->toBe(1)->and($second->created)->toBe(0)->and($second->skipped)->toBe(1)
         ->and(p33Snapshot($this->school))->toBe($before);
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($f): void {
         $row = ClassSession::query()->sole();
         expect($row->date->toDateString())->toBe('2026-09-14')->and($row->planned_teacher_id)->toBe($f['teacher']->id)
             ->and($row->conducted_by)->toBeNull()->and($row->room_id)->toBe($f['room']->id);
@@ -59,7 +60,7 @@ it('materializes a real weekday window and is byte-for-byte idempotent including
 it('preserves every held and cancelled field when the input changes', function (string $status): void {
     $f = p33Fixtures($this->school);
     p33Run($this->school);
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($f, $status): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($f, $status): void {
         ClassSession::query()->sole()->update(['status' => $status, 'topic' => 'Исторический факт', 'conducted_by' => $f['teacher']->id, 'notes' => 'Сохранить']);
         $f['entry']->update(['room_id' => null]);
     });
@@ -262,7 +263,7 @@ it('removes only a stale plan when entry validity is shortened', function (): vo
 
 function p33School(School $school, callable $operation): mixed
 {
-    return app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: $operation);
+    return app(TenantContext::class)->runFor(new TenantKey('school', $school->id), $operation);
 }
 
 function p33Run(School $school, string $from = '2026-09-14', string $to = '2026-09-14'): SessionWriteResult

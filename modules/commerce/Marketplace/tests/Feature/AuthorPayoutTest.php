@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Domain\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -58,7 +59,7 @@ it('records one confirmed payout and returns the same outcome on retry (SC-MARKE
     p510Sale($profile, '100.00');
     $payload = ['provider' => 'bank-ledger', 'confirmed_at' => '2026-09-27T07:30:00Z'];
 
-    [$first, $retry] = app(TenantContext::class)->runPlatform(function () use ($actor, $author, $payload): array {
+    [$first, $retry] = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($actor, $author, $payload): array {
         $payouts = app(RecordAuthorPayout::class);
 
         return [
@@ -68,7 +69,7 @@ it('records one confirmed payout and returns the same outcome on retry (SC-MARKE
     });
 
     $payout = MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->sole();
-    $auditCount = app(TenantContext::class)->runPlatform(
+    $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(),
         fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
     );
     expect($retry)->toBe($first)
@@ -84,30 +85,30 @@ it('rejects a conflicting reference payload and every non-RUB attempt without ef
     [$actor, $author, $profile] = p510PayoutActors();
     p510Sale($profile, '100.00');
     $payouts = app(RecordAuthorPayout::class);
-    app(TenantContext::class)->runPlatform(fn () => $payouts->recordConfirmed(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $payouts->recordConfirmed(
         $actor->id, $author->id, 'payout-X', ['provider' => 'bank-ledger'], 'RUB', '30.00',
     ));
     $before = MktAuthorLedgerEntry::query()->count();
 
-    app(TenantContext::class)->runPlatform(fn () => expect(fn () => $payouts->recordConfirmed(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => $payouts->recordConfirmed(
         $actor->id, $author->id, 'payout-X', ['provider' => 'bank-ledger'], 'RUB', '31.00',
     ))->toThrow(DomainException::class));
-    app(TenantContext::class)->runPlatform(fn () => expect(fn () => $payouts->recordConfirmed(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => $payouts->recordConfirmed(
         $actor->id, $author->id, 'payout-X', ['provider' => 'different-bank'], 'RUB', '30.00',
     ))->toThrow(DomainException::class));
     foreach (['0.00', '-1.00', '1.001'] as $invalidAmount) {
-        app(TenantContext::class)->runPlatform(fn () => expect(fn () => $payouts->recordConfirmed(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => $payouts->recordConfirmed(
             $actor->id, $author->id, 'invalid-'.$invalidAmount, [], 'RUB', $invalidAmount,
         ))->toThrow(DomainException::class));
     }
     foreach (['payout-new', 'payout-X'] as $reference) {
-        app(TenantContext::class)->runPlatform(fn () => expect(fn () => $payouts->recordConfirmed(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => $payouts->recordConfirmed(
             $actor->id, $author->id, $reference, ['provider' => 'bank-ledger'], 'USD', '30.00',
         ))->toThrow(DomainException::class));
     }
 
     $payout = MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->sole();
-    $auditCount = app(TenantContext::class)->runPlatform(
+    $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(),
         fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
     );
     expect(MktAuthorLedgerEntry::query()->count())->toBe($before)
@@ -124,22 +125,22 @@ it('requires platform authority and a canonical author account', function (): vo
     expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
         $actor->id, $author->id, 'outside-platform', [], 'RUB', '10.00',
     ))->toThrow(AuthorizationException::class);
-    app(TenantContext::class)->runPlatform(fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
         $ordinary->id, $author->id, 'author-self-report', [], 'RUB', '10.00',
     ))->toThrow(AuthorizationException::class));
 
-    app(TenantContext::class)->runPlatform(fn () => app(MergeDuplicateAccounts::class)->merge(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MergeDuplicateAccounts::class)->merge(
         actorId: $actor->id,
         sourceId: $author->id,
         targetId: $canonical->id,
         confirmedPair: $author->id.':'.$canonical->id,
         evidence: 'confirmed duplicate author account',
     ));
-    app(TenantContext::class)->runPlatform(fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
         $actor->id, $author->id, 'alias-receiver', [], 'RUB', '10.00',
     ))->toThrow(DomainException::class));
 
-    $auditCount = app(TenantContext::class)->runPlatform(
+    $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(),
         fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
     );
     expect(MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->count())->toBe(0)
@@ -153,7 +154,7 @@ it('rolls back the payout when its audit cannot be recorded', function (): void 
     $audit->shouldReceive('write')->once()->andThrow(new RuntimeException('audit unavailable'));
     app()->instance(AuditPort::class, $audit);
 
-    app(TenantContext::class)->runPlatform(fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
         $actor->id, $author->id, 'audit-failure', [], 'RUB', '30.00',
     ))->toThrow(RuntimeException::class, 'audit unavailable'));
 

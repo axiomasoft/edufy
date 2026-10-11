@@ -10,6 +10,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -21,7 +22,7 @@ final readonly class AuditRepository implements AuditPort
 
     public function write(AuditRecord $record): AuditKey
     {
-        $this->tenant->assertSchool($record->schoolId);
+        TenantKey::assertColumn($this->tenant, $record->schoolId);
 
         if (! in_array($record->accessKind, ['read', 'write'], true)) {
             throw new InvalidArgumentException('Неизвестный вид доступа аудита.');

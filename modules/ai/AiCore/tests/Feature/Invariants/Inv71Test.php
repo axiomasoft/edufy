@@ -8,6 +8,7 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
@@ -35,7 +36,7 @@ describe('AiCoreInvariants inv 71', function (): void {
 
         $school = School::factory()->create();
         $student = User::factory()->create();
-        $sessionId = app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student): string {
+        $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): string {
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
                 'school_id' => $school->id,
@@ -47,7 +48,7 @@ describe('AiCoreInvariants inv 71', function (): void {
             return $session->id;
         });
 
-        expect(fn () => app(TenantContext::class)->runForSchool($school->id, fn () => app(StateMachinePort::class)->fire(
+        expect(fn () => app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => app(StateMachinePort::class)->fire(
             edge: 'media.jump_to_audio',
             subjectType: 'ai_session_media',
             subjectId: $sessionId,

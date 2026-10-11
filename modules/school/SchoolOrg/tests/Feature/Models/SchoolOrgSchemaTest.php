@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,7 @@ use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 it('rejects invalid moved study weekdays at the calendar write boundary', function (string $type, ?int $weekday): void {
     $school = School::factory()->create();
     $schoolId = schoolOrgModelKey($school);
-    app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $type, $weekday): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $type, $weekday): void {
         $year = AcademicYear::factory()->create(['school_id' => $schoolId]);
         try {
             DB::transaction(fn () => CalendarDay::withoutEvents(fn () => CalendarDay::factory()->create([
@@ -51,7 +52,7 @@ it('SC-ORG-001 creates every SchoolOrg model through its factory in its school c
 
     $schoolId = schoolOrgModelKey($school);
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId): void {
         $year = AcademicYear::factory()->create(['school_id' => $schoolId]);
         $building = Building::factory()->create(['school_id' => $schoolId]);
         $room = Room::factory()->create(['school_id' => $schoolId, 'building_id' => schoolOrgModelKey($building)]);

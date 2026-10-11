@@ -10,6 +10,7 @@ use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 
@@ -40,7 +41,7 @@ describe('AiCoreInvariants inv 45', function (): void {
             'agent_code' => AgentCode::Recommendations->value,
         ])->id;
 
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             AiAgent::query()->where('code', 'recommendations')->update(['default_enabled' => false]);
             AiAgent::query()->where('code', 'lesson_summary')->update(['is_active' => false]);
         });
@@ -64,7 +65,7 @@ describe('AiCoreInvariants inv 45', function (): void {
 
     it('rejects starting a disabled agent before publication can occur', function (): void {
         $school = aiLifecycleSchool();
-        app(TenantContext::class)->runPlatform(
+        app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => AiAgent::query()->where('code', AgentCode::HomeworkCheck->value)->update(['default_enabled' => false]),
         );
 

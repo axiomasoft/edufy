@@ -11,6 +11,7 @@ use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class ComputeAvailableCredits
 {
@@ -24,13 +25,10 @@ final readonly class ComputeAvailableCredits
     public function execute(CreditAccount $account): string
     {
         if (in_array($account->holder_type, ['org_schools', LegacyMorphTypes::SCHOOL], true)) {
-            return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-                schoolId: $account->holder_id,
-                operation: fn (): string => $this->available($account),
-            );
+            return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $account->holder_id), fn (): string => $this->available($account));
         }
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => $this->available($account));
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => $this->available($account));
     }
 
     /** @return numeric-string */

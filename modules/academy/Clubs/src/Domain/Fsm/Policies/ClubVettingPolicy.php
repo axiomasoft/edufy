@@ -56,7 +56,7 @@ final readonly class ClubVettingPolicy
             return AcademyAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
         }
 
-        return AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() === $staff->school_id
+        return AcademyAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === $staff->school_id
             && AcademyAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->roleFor(actorId: $actorId, permission: 'app.contingent.vetting.review') !== null;
     }
 
@@ -69,7 +69,7 @@ final readonly class ClubVettingPolicy
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'] ?? null)->first();
 
         return $staff !== null && $actorId !== null && $actorId !== 'system' && $staff->user_id !== $actorId
-            && $subject['school_id'] === $staff->school_id && AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() === $staff->school_id
+            && $subject['school_id'] === $staff->school_id && AcademyAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === $staff->school_id
             && AcademyAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
     }
 
@@ -91,6 +91,6 @@ final readonly class ClubVettingPolicy
             return array_values(array_filter($moderators->actorIdsForClubVetting(), fn (string $id): bool => $moderators->canReviewClubVetting(userId: $id)));
         }
 
-        return AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() === $schoolId ? AcademyAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review') : [];
+        return AcademyAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === $schoolId ? AcademyAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review') : [];
     }
 }

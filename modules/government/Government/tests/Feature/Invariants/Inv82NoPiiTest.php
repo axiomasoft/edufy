@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
@@ -39,7 +40,7 @@ describe('GovernmentInvariants inv 82', function (): void {
     });
 
     it('suppressor enforces k-threshold and secondary differencing guard', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $suppressor = app(AggregateSuppressor::class);
             $k = $suppressor->effectiveThreshold();
 
@@ -73,7 +74,7 @@ describe('GovernmentInvariants inv 82', function (): void {
     });
 
     it('negative ritual: disabling secondary suppression exposes differencing leakage', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $settings = app(SettingsPort::class);
             $suppressor = new AggregateSuppressor(
                 settings: $settings,

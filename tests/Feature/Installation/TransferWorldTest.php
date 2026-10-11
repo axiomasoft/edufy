@@ -9,6 +9,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Domain\Models\StudentTransfer;
 use Database\Seeders\DatabaseSeeder;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Authorization\SchoolContextException;
 use Identity\Contracts\SchoolContextResolver;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -70,11 +71,7 @@ it('builds deterministic transfer prerequisites without performing a transfer', 
     $foreignSchools = $resolver->availableSchools($world->actorIds['C']);
     sort($foreignSchools);
     expect($foreignSchools)->toBe([$world->schoolIds['C']]);
-    expect(fn () => $resolver->runForSchool(
-        userId: $world->actorIds['C'],
-        schoolId: $world->schoolIds['A'],
-        operation: fn (): null => null,
-    ))->toThrow(SchoolContextException::class, 'school-membership-required');
+    expect(fn () => $resolver->runFor(new TenantKey('school', $world->schoolIds['A']), fn (): null => null))->toThrow(SchoolContextException::class, 'school-membership-required');
 })->with([
     'A then B then C' => [['A', 'B', 'C']],
     'C then B then A' => [['C', 'B', 'A']],

@@ -7,6 +7,7 @@ require_once __DIR__.'/TimetableInvariantFixtures.php';
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -30,7 +31,7 @@ afterEach(function (): void {
 it('rejects an added lesson in an occupied room', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school): void {
         $first = invariantFixtures(school: $school, teacherId: null);
         $second = invariantFixtures(school: $school, teacherId: null);
         $schedule = BellSchedule::factory()->create(['school_id' => invariantKey($school)]);
@@ -52,7 +53,7 @@ it('rejects an added lesson in an occupied room', function (): void {
 it('permits an added lesson without a timed period', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school): void {
         $fixtures = invariantFixtures(school: $school, teacherId: null);
         $writer = timetableWriter();
 
@@ -70,7 +71,7 @@ it('rejects an added lesson that conflicts with an already substituted teacher',
     $originalTeacher = User::factory()->create();
     $substitute = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school, $originalTeacher, $substitute): void {
         $first = invariantFixtures(school: $school, teacherId: invariantKey($originalTeacher));
         $second = invariantFixtures(school: $school, teacherId: invariantKey($substitute));
         $writer = timetableWriter();
@@ -96,7 +97,7 @@ it('rejects an added lesson that conflicts with an already substituted teacher',
 it('lets a cancelled lesson free its room for an added lesson', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school): void {
         $first = invariantFixtures(school: $school, teacherId: null);
         $second = invariantFixtures(school: $school, teacherId: null);
         $writer = timetableWriter();
@@ -124,7 +125,7 @@ it('rejects a second added lesson in the effective day grid', function (): void 
     $school = School::factory()->create();
     $teacher = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school, $teacher): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school, $teacher): void {
         $first = invariantFixtures(school: $school, teacherId: invariantKey($teacher));
         $second = invariantFixtures(school: $school, teacherId: invariantKey($teacher));
         $writer = timetableWriter();
@@ -150,7 +151,7 @@ it('rejects a second added lesson in the effective day grid', function (): void 
 it('rejects a second moved lesson in the effective day grid', function (): void {
     $school = School::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school): void {
         $first = invariantFixtures(school: $school, teacherId: null);
         $second = invariantFixtures(school: $school, teacherId: null);
         $writer = timetableWriter();

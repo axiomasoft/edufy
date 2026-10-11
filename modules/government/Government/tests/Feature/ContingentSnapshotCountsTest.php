@@ -9,6 +9,7 @@ use Contingent\Domain\Models\EducationDocument;
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
@@ -46,7 +47,7 @@ final class ContingentSnapshotCountsTest extends TestCase
         $foreign = enrollmentFixture();
         activateEnrollmentFixture($foreign, enrolledAt: '2026-09-01');
         $ministry = Ministry::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: fn () => SchoolMinistryHistory::factory()->create(['school_id' => $fixture['school']->id, 'ministry_id' => $ministry->id, 'valid_from' => '2026-09-01', 'valid_to' => null]));
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => SchoolMinistryHistory::factory()->create(['school_id' => $fixture['school']->id, 'ministry_id' => $ministry->id, 'valid_from' => '2026-09-01', 'valid_to' => null]));
 
         $snapshot = app(ContingentSnapshotBuilder::class)->buildAnnual(
             schoolId: $fixture['school']->id, snapshotDate: '2026-09-20', ministryId: $ministry->id,
@@ -63,7 +64,7 @@ final class ContingentSnapshotCountsTest extends TestCase
     {
         $fixture = enrollmentFixture();
         $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $active): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $active): void {
             $target = SchoolClass::factory()->create([
                 'school_id' => $fixture['school']->id, 'academic_year_id' => $fixture['class']->academic_year_id,
                 'name' => '7B', 'grade' => 7,
@@ -81,7 +82,7 @@ final class ContingentSnapshotCountsTest extends TestCase
             );
         });
         $ministry = Ministry::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: fn () => SchoolMinistryHistory::factory()->create(['school_id' => $fixture['school']->id, 'ministry_id' => $ministry->id, 'valid_from' => '2026-09-01', 'valid_to' => null]));
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => SchoolMinistryHistory::factory()->create(['school_id' => $fixture['school']->id, 'ministry_id' => $ministry->id, 'valid_from' => '2026-09-01', 'valid_to' => null]));
         $builder = app(ContingentSnapshotBuilder::class);
         $before = $builder->buildAnnual(schoolId: $fixture['school']->id, snapshotDate: '2026-09-20', ministryId: $ministry->id);
         $after = $builder->buildAnnual(schoolId: $fixture['school']->id, snapshotDate: '2026-09-21', ministryId: $ministry->id);
@@ -96,7 +97,7 @@ final class ContingentSnapshotCountsTest extends TestCase
     {
         $f = enrollmentFixture();
         $ministry = Ministry::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $ministry): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $ministry): void {
             SchoolMinistryHistory::factory()->create(['school_id' => $f['school']->id, 'ministry_id' => $ministry->id, 'valid_from' => '2026-09-01']);
             $students = [$f['student'], User::factory()->create()];
             foreach ($students as $i => $student) {
@@ -114,7 +115,7 @@ final class ContingentSnapshotCountsTest extends TestCase
             SchoolStaff::factory()->create(['school_id' => $f['school']->id, 'user_id' => User::factory()->create()->id, 'hired_at' => '2026-09-21', 'qualification_category' => 'highest']);
         });
         $foreign = enrollmentFixture();
-        app(TenantContext::class)->runForSchool(schoolId: $foreign['school']->id, operation: function () use ($foreign): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $foreign['school']->id), function () use ($foreign): void {
             GiaAdmission::factory()->admitted()->create(['school_id' => $foreign['school']->id, 'academic_year_id' => $foreign['class']->academic_year_id, 'decided_on' => '2026-09-05']);
             EducationDocument::factory()->create(['school_id' => $foreign['school']->id, 'academic_year_id' => $foreign['class']->academic_year_id, 'issued_by' => $foreign['actor']->id, 'issued_on' => '2026-09-16', 'with_honors' => true]);
         });

@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Live\Actions;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Domain\Live\Services\LiveSessionGuard;
@@ -31,7 +32,7 @@ final readonly class ScheduleLiveSession
     ): string {
         OwnerAdmission::require('commerce.domain.live.actions.schedulelivesession.handle');
 
-        return $this->tenant->runPlatform(function () use (
+        return $this->tenant->runFor(TenantKey::platform(), function () use (
             $listingId,
             $authorProfileId,
             $startsAt,

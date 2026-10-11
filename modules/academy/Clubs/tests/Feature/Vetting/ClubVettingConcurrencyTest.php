@@ -15,6 +15,7 @@ use Clubs\Domain\Models\ClubStaffVerification;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
@@ -46,7 +47,7 @@ final class ClubVettingConcurrencyTest extends TestCase
         self::assertSame('accepted', $first['result']);
         self::assertSame('duplicate', $second['result']);
         self::assertSame('23505', $second['sqlstate']);
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function () use ($fixture): void {
             self::assertSame(1, ClubStaff::query()->where('club_id', $fixture['club_id'])->where('user_id', $fixture['user_id'])->count());
             self::assertSame(1, ClubStaffVerification::query()->count());
             self::assertFalse(app(ClubLeadership::class)->canLead(userId: $fixture['user_id'], clubId: $fixture['club_id']));
@@ -66,7 +67,7 @@ final class ClubVettingConcurrencyTest extends TestCase
         [$first, $second] = $this->race($fixture, $scenario);
         self::assertSame('accepted', $first['result']);
         self::assertSame($scenario === 'revoke-first' ? 'denied' : 'accepted', $second['result']);
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture, $scenario): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function () use ($fixture, $scenario): void {
             $source = ClubStaffVerification::query()->findOrFail($fixture['source_id']);
             self::assertSame('rejected', $source->status->value);
             self::assertSame($source->id, $source->clubStaff->verification_id);
@@ -118,7 +119,7 @@ final class ClubVettingConcurrencyTest extends TestCase
             return new NotificationData(id: $notification->id, createdAt: $notification->created_at->toDateTimeImmutable(), recipientId: $recipientId, category: $category->value, payload: $payload, schoolId: $schoolId);
         });
         $this->app->instance(NotificationBus::class, $bus);
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function () use ($fixture): void {
             DB::transaction(function () use ($fixture): void {
                 $process = app(ClubVettingProcess::class);
                 $id = $process->submit(payload: ['club_id' => $fixture['club_id'], 'user_id' => $fixture['user_id']], actorId: $fixture['user_id']);
@@ -138,7 +139,7 @@ final class ClubVettingConcurrencyTest extends TestCase
             $job->handle($relay);
             $job->handle($relay);
         }
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function (): void {
             self::assertSame(9, Notification::query()->count());
             self::assertSame(5, DomainEventInbox::query()->where('consumer_key', 'notify.route_event')->count());
             self::assertSame(5, DomainEventOutbox::query()->where('status', 'delivered')->count());
@@ -151,7 +152,7 @@ final class ClubVettingConcurrencyTest extends TestCase
         $userId = User::factory()->create()->id;
         $reviewerId = User::factory()->create()->id;
 
-        return app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $userId, $reviewerId, $withSource): array {
+        return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $userId, $reviewerId, $withSource): array {
             SchoolStaff::factory()->create(['school_id' => $schoolId, 'user_id' => $reviewerId, 'position' => 'admin', 'is_active' => true]);
             $club = Club::factory()->create(['school_id' => $schoolId]);
             $input = ['school_id' => $schoolId, 'user_id' => $userId, 'reviewer_id' => $reviewerId, 'club_id' => $club->id];
@@ -170,7 +171,7 @@ final class ClubVettingConcurrencyTest extends TestCase
     public function test_direct_files_replacements_serialize_and_leave_only_the_last_set(): void
     {
         $fixture = $this->fixture();
-        $fixture = app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture): array {
+        $fixture = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function () use ($fixture): array {
             $id = app(ClubVettingProcess::class)->submit(payload: ['club_id' => $fixture['club_id'], 'user_id' => $fixture['user_id']], actorId: $fixture['user_id']);
             $files = [File::factory()->create(['school_id' => $fixture['school_id'], 'uploaded_by' => $fixture['user_id']]), File::factory()->create(['school_id' => $fixture['school_id'], 'uploaded_by' => $fixture['user_id']])];
 
@@ -179,7 +180,7 @@ final class ClubVettingConcurrencyTest extends TestCase
         [$first, $second] = $this->race($fixture, 'replacement');
         self::assertSame('accepted', $first['result']);
         self::assertSame('accepted', $second['result']);
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function () use ($fixture): void {
             self::assertSame([$fixture['second_file_id']], File::query()->where('attachable_type', ClubStaffVerification::class)->where('attachable_id', $fixture['source_id'])->pluck('id')->all());
             self::assertNull(File::query()->findOrFail($fixture['first_file_id'])->attachable_id);
         });
@@ -188,7 +189,7 @@ final class ClubVettingConcurrencyTest extends TestCase
     public function test_teacher_source_is_rechecked_after_concurrent_staff_deactivation(): void
     {
         $fixture = $this->fixture();
-        $fixture = app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function () use ($fixture): array {
+        $fixture = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function () use ($fixture): array {
             $staff = SchoolStaff::factory()->create(['school_id' => $fixture['school_id'], 'user_id' => $fixture['user_id'], 'is_active' => true]);
             StaffVerification::factory()->create(['school_id' => $fixture['school_id'], 'school_staff_id' => $staff->id, 'status' => 'approved']);
 
@@ -197,7 +198,7 @@ final class ClubVettingConcurrencyTest extends TestCase
         [$first, $second] = $this->race($fixture, 'teacher-fire');
         self::assertSame('accepted', $first['result']);
         self::assertSame('denied', $second['result']);
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school_id'], operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school_id']), function (): void {
             self::assertSame(0, ClubStaffVerification::query()->count());
         });
     }

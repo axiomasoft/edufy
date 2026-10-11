@@ -8,6 +8,7 @@ use Billing\Domain\Models\Invoice;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class CancelInvoice
 {
@@ -20,7 +21,7 @@ final readonly class CancelInvoice
     public function execute(string $invoiceId, ?string $actorId = null): void
     {
         OwnerAdmission::require('commerce.application.invoices.cancelinvoice.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($invoiceId, $actorId): void {
             $snapshot = Invoice::query()->whereKey($invoiceId)->firstOrFail()->attributesToArray();
 
             OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(

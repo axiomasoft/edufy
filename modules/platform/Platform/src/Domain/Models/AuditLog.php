@@ -6,7 +6,7 @@ namespace Platform\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +34,7 @@ use Platform\Database\Factories\AuditLogFactory;
 final class AuditLog extends Model
 {
     /** @use HasFactory<AuditLogFactory> */
-    use BelongsToSchool, HasFactory;
+    use BelongsToTenant, HasFactory;
 
     protected $guarded = [];
 

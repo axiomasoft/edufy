@@ -23,7 +23,7 @@ final readonly class ParentVisibilityPolicy implements ParentVisibility
     {
         $result = array_fill_keys($markIds, false);
         $delay = $this->delay('jrn.parent_sees_marks_delay_hours');
-        $schoolId = $this->tenant->schoolId();
+        $schoolId = $this->tenant->key()->storedId();
         $scopeIds = $schoolId === null ? [] : ['school' => $schoolId];
         $hideDisputes = (bool) $this->settings->resolve(key: 'jrn.dispute_hides_mark_pending_review', scopeIds: $scopeIds);
         foreach (array_chunk(array_values(array_unique($markIds)), 200) as $batch) {
@@ -74,7 +74,7 @@ final readonly class ParentVisibilityPolicy implements ParentVisibility
 
     private function delay(string $key): int
     {
-        $schoolId = $this->tenant->schoolId();
+        $schoolId = $this->tenant->key()->storedId();
 
         return ModelSnapshot::intFromScalar($this->settings->resolve(
             key: $key,

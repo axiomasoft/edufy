@@ -15,6 +15,7 @@ use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -131,7 +132,7 @@ it('stores the RKN deadline as ten production-calendar working days', function (
     $recipient = crossBorderRecipient($fixture['actor'], AdequacyStatus::NonAdequate, dpa: true);
     $submitted = new DateTimeImmutable('2026-04-27');
 
-    $notification = app(TenantContext::class)->runPlatform(
+    $notification = app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(RecordRknNotification::class)->execute(
             authorId: $fixture['actor']->id,
             recipientId: $recipient->id,
@@ -156,24 +157,21 @@ it('allows a complete non-adequate dossier when the switch is on and lists the a
     crossBorderCompleteDossier($fixture, assessmentDate: '2026-08-01');
     crossBorderEnable($fixture['school']);
 
-    $decision = app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn () => app(DispatchInteractiveTransfer::class)->execute(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            adapterName: 'fake_interactive_foreign',
-            kind: 'llm',
-            body: 'Транскрипт урока',
-            asOf: new DateTimeImmutable('2026-09-22'),
-        ),
-    );
+    $decision = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => app(DispatchInteractiveTransfer::class)->execute(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        adapterName: 'fake_interactive_foreign',
+        kind: 'llm',
+        body: 'Транскрипт урока',
+        asOf: new DateTimeImmutable('2026-09-22'),
+    ));
 
     $calls = app(InteractiveTransferPort::class);
     expect($decision->allowed)->toBeTrue()
         ->and($calls)->toBeInstanceOf(RecordingInteractiveTransfer::class)
         ->and($calls->calls)->toHaveCount(1);
 
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         expect(Artisan::call('ai:cross-border:report'))->toBe(0);
         $output = Artisan::output();
         expect($output)->toContain('2026-08-01')
@@ -181,7 +179,7 @@ it('allows a complete non-adequate dossier when the switch is on and lists the a
             ->and($output)->toContain('fake_interactive_foreign');
     });
 
-    $rows = app(TenantContext::class)->runPlatform(fn (): array => app(CrossBorderReport::class)->execute());
+    $rows = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): array => app(CrossBorderReport::class)->execute());
     expect($rows)->not->toBeEmpty()
         ->and($rows[0]['assessment_date'])->toBe('2026-08-01')
         ->and($rows[0]['notifications'][0]['purpose'])->toBe('Интерактивный диалог');
@@ -198,26 +196,20 @@ it('does not let one school switch authorize another school', function (): void 
     ]);
     crossBorderEnable($fixture['school']);
 
-    $allowed = app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn () => app(CrossBorderInteractiveGate::class)->authorize(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            adapterName: 'fake_interactive_foreign',
-            kind: 'llm',
-            asOf: new DateTimeImmutable('2026-09-22'),
-        ),
-    );
-    $denied = app(TenantContext::class)->runForSchool(
-        $other->id,
-        fn () => app(CrossBorderInteractiveGate::class)->authorize(
-            studentId: $fixture['student']->id,
-            schoolId: $other->id,
-            adapterName: 'fake_interactive_foreign',
-            kind: 'llm',
-            asOf: new DateTimeImmutable('2026-09-22'),
-        ),
-    );
+    $allowed = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => app(CrossBorderInteractiveGate::class)->authorize(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        adapterName: 'fake_interactive_foreign',
+        kind: 'llm',
+        asOf: new DateTimeImmutable('2026-09-22'),
+    ));
+    $denied = app(TenantContext::class)->runFor(new TenantKey('school', $other->id), fn () => app(CrossBorderInteractiveGate::class)->authorize(
+        studentId: $fixture['student']->id,
+        schoolId: $other->id,
+        adapterName: 'fake_interactive_foreign',
+        kind: 'llm',
+        asOf: new DateTimeImmutable('2026-09-22'),
+    ));
 
     expect($allowed->allowed)->toBeTrue()
         ->and($denied->reason)->toBe(CrossBorderDenyReason::SwitchOff);
@@ -226,16 +218,13 @@ it('does not let one school switch authorize another school', function (): void 
 it('allows a ru adapter without a foreign dossier', function (): void {
     $fixture = crossBorderFixture();
 
-    $decision = app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn () => app(CrossBorderInteractiveGate::class)->authorize(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            adapterName: 'fake_interactive_ru',
-            kind: 'tts',
-            asOf: new DateTimeImmutable('2026-09-22'),
-        ),
-    );
+    $decision = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => app(CrossBorderInteractiveGate::class)->authorize(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        adapterName: 'fake_interactive_ru',
+        kind: 'tts',
+        asOf: new DateTimeImmutable('2026-09-22'),
+    ));
 
     expect($decision->allowed)->toBeTrue();
 });

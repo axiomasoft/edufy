@@ -22,7 +22,7 @@ final readonly class UnpricedCreditGate
         OwnerAdmission::require('ai.infrastructure.billing.unpricedcreditgate.reserve');
         OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'billing.credit_gate.unpriced',
-            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
             objectType: 'credit_account',
             objectId: $accountId,
             payload: [

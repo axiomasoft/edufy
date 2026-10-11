@@ -18,6 +18,7 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use SchoolOrg\Domain\Models\School;
 
@@ -68,7 +69,7 @@ function walkContentModuleToQaPending(School $school, CntModule $module): CntMod
 
     $actor = contentPipelineActor();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($module, $school, $scope, $actor): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($module, $school, $scope, $actor): void {
         app(GenerateScript::class)->execute(
             moduleId: $module->id,
             schoolId: $school->id,
@@ -98,7 +99,7 @@ function classifyModuleForPublication(CntModule $module, User $actor): void
 
 function grantPublicationEntitlement(School $school): void
 {
-    app(TenantContext::class)->runPlatform(function () use ($school): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school): void {
         $account = CreditAccount::query()
             ->where('holder_type', $school->getMorphClass())
             ->where('holder_id', $school->id)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -32,7 +33,7 @@ beforeEach(function (): void {
 it('writes entries for two bell schedules of one school', function (): void {
     $school = School::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school): void {
         $fixtures = timetableFixtures(school: $school);
         $secondSchedule = BellSchedule::factory()->create([
             'school_id' => timetableKey($school),
@@ -65,11 +66,11 @@ it('writes entries for two bell schedules of one school', function (): void {
 it('rejects a period whose denormalized school differs from its bell schedule', function (): void {
     $schoolA = School::factory()->create();
     $schoolB = School::factory()->create();
-    $schedule = app(TenantContext::class)->runForSchool(schoolId: timetableKey($schoolA), operation: fn (): BellSchedule => BellSchedule::factory()->create([
+    $schedule = app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($schoolA)), fn (): BellSchedule => BellSchedule::factory()->create([
         'school_id' => timetableKey($schoolA),
     ]));
 
-    app(TenantContext::class)->runForSchool(schoolId: timetableKey($schoolB), operation: function () use ($schoolB, $schedule): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($schoolB)), function () use ($schoolB, $schedule): void {
         expect(fn () => Period::factory()->create([
             'school_id' => timetableKey($schoolB),
             'bell_schedule_id' => timetableKey($schedule),
@@ -82,7 +83,7 @@ it('evaluates retroactive edits in the school timezone', function (): void {
     $school = School::factory()->create(['timezone' => 'America/Los_Angeles']);
 
     try {
-        app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school): void {
             $fixtures = timetableFixtures(school: $school);
             $writer = timetableWriter();
 
@@ -112,7 +113,7 @@ it('marks a long substitution clone and rejects a short clone', function (): voi
     $substitute = User::factory()->create();
 
     try {
-        app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school, $originalTeacher, $substitute): void {
             $fixtures = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
             $writer = timetableWriter();
             $entry = $writer->createEntry(attributes: timetableEntryAttributes(
@@ -152,7 +153,7 @@ it('allows a future substitution for an already active grid entry', function ():
     $substitute = User::factory()->create();
 
     try {
-        app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school, $originalTeacher, $substitute): void {
             $fixtures = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
             $writer = timetableWriter();
             $entry = TimetableEntry::factory()->create(array_replace(
@@ -181,7 +182,7 @@ it('rolls back closing the original grid entry when the substitution conflicts',
     $originalTeacher = User::factory()->create();
     $substitute = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $originalTeacher, $substitute): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school, $originalTeacher, $substitute): void {
         $first = timetableFixtures(school: $school, teacherId: timetableKey($originalTeacher));
         $writer = timetableWriter();
         $entry = $writer->createEntry(attributes: timetableEntryAttributes(
@@ -226,7 +227,7 @@ it('rolls back closing the original grid entry when the substitution conflicts',
 it('supports a stream recipient and lets PostgreSQL reject an invalid audience pair', function (): void {
     $school = School::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school): void {
         $fixtures = timetableFixtures(school: $school, stream: true);
         $writer = timetableWriter();
         $entry = $writer->createEntry(attributes: timetableEntryAttributes(
@@ -258,7 +259,7 @@ it('keeps bell schedules and periods tenant-scoped', function (): void {
     $fixturesA = timetableFixtures(school: $schoolA);
     $fixturesB = timetableFixtures(school: $schoolB);
 
-    app(TenantContext::class)->runForSchool(schoolId: timetableKey($schoolA), operation: function () use ($fixturesA, $fixturesB): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($schoolA)), function () use ($fixturesA, $fixturesB): void {
         expect(BellSchedule::query()->pluck('id')->all())->toBe([timetableKey($fixturesA['schedule'])])
             ->and(Period::query()->pluck('id')->all())->toBe([timetableKey($fixturesA['period'])])
             ->and(BellSchedule::query()->find(timetableKey($fixturesB['schedule'])))->toBeNull()
@@ -271,7 +272,7 @@ it('keeps bell schedules and periods tenant-scoped', function (): void {
  */
 function timetableFixtures(School $school, ?string $teacherId = null, bool $stream = false): array
 {
-    return app(TenantContext::class)->runForSchool(schoolId: timetableKey($school), operation: function () use ($school, $teacherId, $stream): array {
+    return app(TenantContext::class)->runFor(new TenantKey('school', timetableKey($school)), function () use ($school, $teacherId, $stream): array {
         $year = AcademicYear::factory()->create(['school_id' => timetableKey($school)]);
         $class = SchoolClass::factory()->create([
             'school_id' => timetableKey($school),

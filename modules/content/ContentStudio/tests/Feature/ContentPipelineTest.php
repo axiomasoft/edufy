@@ -30,6 +30,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -74,7 +75,7 @@ it('walks every legal module edge and blocks skipped-step shortcuts', function (
     $scope = contentPipelineScope(school: $this->school);
     $actorId = $this->actor->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($module, $scope, $actorId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($module, $scope, $actorId): void {
         app(GenerateScript::class)->execute(
             moduleId: $module->id,
             schoolId: $this->school->id,
@@ -122,7 +123,7 @@ it('persists script and storyboard from ai output with explicit actor approval',
     $scope = contentPipelineScope(school: $this->school);
     $actorId = $this->actor->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($module, $scope, $actorId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($module, $scope, $actorId): void {
         app(GenerateScript::class)->execute(
             moduleId: $module->id,
             schoolId: $this->school->id,
@@ -148,7 +149,7 @@ it('persists script and storyboard from ai output with explicit actor approval',
 it('requires explicit actor for script generation', function (): void {
     $scope = contentPipelineScope(school: $this->school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($scope): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($scope): void {
         expect(fn () => app(GenerateScript::class)->execute(
             moduleId: $this->module->id,
             schoolId: $this->school->id,
@@ -162,7 +163,7 @@ it('does not advance module when consistency verdict fails', function (): void {
     $scope = contentPipelineScope(school: $this->school);
     $actorId = $this->actor->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($module, $scope, $actorId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($module, $scope, $actorId): void {
         app(GenerateScript::class)->execute(
             moduleId: $module->id,
             schoolId: $this->school->id,
@@ -219,7 +220,7 @@ it('does not assemble when storage artifact is missing', function (): void {
     $scope = contentPipelineScope(school: $this->school);
     $actorId = $this->actor->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($module, $scope, $actorId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($module, $scope, $actorId): void {
         app(GenerateScript::class)->execute(
             moduleId: $module->id,
             schoolId: $this->school->id,
@@ -247,7 +248,7 @@ it('does not assemble when storage artifact is missing', function (): void {
 it('blocks direct status updates outside the content module state machine', function (): void {
     $module = $this->module;
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($module): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($module): void {
         expect(fn () => $module->update(['status' => ContentModuleStatus::Published->value]))
             ->toThrow(LogicException::class);
 
@@ -260,7 +261,7 @@ it('rejects illegal shortcuts generating to published, storyboarded to assembled
     $module = $this->module;
     $actorId = $this->actor->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function () use ($module, $actorId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function () use ($module, $actorId): void {
         $machine = app(StateMachinePort::class);
         $scope = contentPipelineScope(school: $this->school);
 
@@ -295,7 +296,7 @@ it('rejects illegal shortcuts generating to published, storyboarded to assembled
 });
 
 it('archives a published module', function (): void {
-    app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
         $published = publishedCntModuleFixture([
             'course_id' => $this->module->course_id,
             'sequence' => 2,

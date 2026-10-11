@@ -6,6 +6,7 @@ use Contingent\Contracts\ClassGroupMembershipProcess;
 use Contingent\Contracts\ClassTransferProcess;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -20,7 +21,7 @@ it('SC-CLASS-001 reassigns a class and closes all prior group memberships throug
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $target = SchoolClass::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'name' => '7B']);
         $group = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
         $membershipId = app(ClassGroupMembershipProcess::class)->assign(['group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-01'], $f['actor']->id);
@@ -41,7 +42,7 @@ it('enforces group kind disjointness and reassigns by closing the historical row
     $f = enrollmentFixture();
     activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
         $first = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
         $second = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
         $process = app(ClassGroupMembershipProcess::class);
@@ -60,7 +61,7 @@ it('keeps completed group episodes and permits a student to return to the same g
     $f = enrollmentFixture();
     activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
         $group = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
         $process = app(ClassGroupMembershipProcess::class);
         $firstId = $process->assign(['group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-01'], $f['actor']->id);
@@ -77,7 +78,7 @@ it('rejects overlapping historical episodes at the database boundary', function 
     $f = enrollmentFixture();
     activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
         $group = ClassGroup::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'class_id' => $f['class']->id, 'kind' => 'language']);
         ClassGroupMember::factory()->create(['school_id' => $f['school']->id, 'group_id' => $group->id, 'student_id' => $f['student']->id, 'joined_at' => '2026-09-01', 'left_at' => '2026-09-15']);
 
@@ -89,7 +90,7 @@ it('cancels an unapproved class transfer without touching either class enrollmen
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f);
 
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $target = SchoolClass::factory()->create(['school_id' => $f['school']->id, 'academic_year_id' => $f['class']->academic_year_id, 'name' => '7B']);
         $process = app(ClassTransferProcess::class);
         $transferId = $process->request(['from_class_enrollment_id' => $active->classEnrollmentId, 'to_class_id' => $target->id], $f['actor']->id);
@@ -104,7 +105,7 @@ it('SC-CLASS-002 does not let a school B administrator operate a school A class 
     $active = activateEnrollmentFixture($a, enrolledAt: '2026-09-01');
     $b = enrollmentFixture(student: $a['student']);
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $active, $b): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $active, $b): void {
         $target = SchoolClass::factory()->create(['school_id' => $a['school']->id, 'academic_year_id' => $a['class']->academic_year_id, 'name' => '7B']);
         $process = app(ClassTransferProcess::class);
         $transferId = $process->request(['from_class_enrollment_id' => $active->classEnrollmentId, 'to_class_id' => $target->id], $a['actor']->id);

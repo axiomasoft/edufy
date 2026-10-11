@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Model;
@@ -42,10 +43,7 @@ if (($argv[1] ?? '') === 'worker') {
     $attributes = json_decode(base64_decode($argv[4], strict: true), true, flags: JSON_THROW_ON_ERROR);
 
     try {
-        $tenant->runForSchool(
-            schoolId: $argv[2],
-            operation: fn (): string => app(TimetableWriter::class)->createEntry(new TimetableEntryInput($attributes)),
-        );
+        $tenant->runFor(new TenantKey('school', $argv[2]), fn (): string => app(TimetableWriter::class)->createEntry(new TimetableEntryInput($attributes)));
         $result = 'created';
     } catch (ValidationException) {
         $result = 'rejected';
@@ -60,11 +58,8 @@ if (($argv[1] ?? '') === 'worker') {
 SetScopeLevel::query()->where('key', 'school')->update(['is_active' => true]);
 $school = Model::withoutEvents(fn (): School => School::factory()->create());
 $settings = app(SettingsPort::class);
-$tenant->runForSchool(
-    schoolId: $school->id,
-    operation: fn (): mixed => $settings->put(key: 'sch.room_overlap_check_mode', level: 'school', scopeId: $school->id, value: 'enforce'),
-);
-$payloads = $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): array {
+$tenant->runFor(new TenantKey('school', $school->id), fn (): mixed => $settings->put(key: 'sch.room_overlap_check_mode', level: 'school', scopeId: $school->id, value: 'enforce'));
+$payloads = $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): array {
     return Model::withoutEvents(function () use ($school): array {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
@@ -138,7 +133,7 @@ try {
             throw new RuntimeException('Concurrent writer returned invalid JSON: '.$output, previous: $exception);
         }
     }
-    $persisted = $tenant->runForSchool(schoolId: $school->id, operation: fn (): int => TimetableEntry::query()->count());
+    $persisted = $tenant->runFor(new TenantKey('school', $school->id), fn (): int => TimetableEntry::query()->count());
     $outcomes = array_count_values(array_column($results, 'result'));
     if (($outcomes['created'] ?? 0) !== 1 || ($outcomes['rejected'] ?? 0) !== 1 || $persisted !== 1) {
         throw new RuntimeException('Concurrent overlap writes must create one entry and reject one rival.');

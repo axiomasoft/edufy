@@ -8,6 +8,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Application\Queue\QueueSlaMetric;
@@ -50,7 +51,7 @@ final class HeldQueueTest extends TestCase
             }
         });
         $school = School::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
             $result = app(PrescreenGate::class)->screen(request: [
                 'school_id' => $school->id,
                 'surface' => 'class_community',
@@ -70,7 +71,7 @@ final class HeldQueueTest extends TestCase
     public function test_manual_resolution_closes_held_without_case(): void
     {
         $school = School::factory()->create();
-        $held = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn (): HeldContent => HeldContent::query()->create([
+        $held = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): HeldContent => HeldContent::query()->create([
             'school_id' => $school->id,
             'surface' => 'school_community',
             'content_ref' => 'post-2',
@@ -80,7 +81,7 @@ final class HeldQueueTest extends TestCase
             'status' => HeldContentStatus::Held,
             'minor_surface' => true,
         ]));
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($held): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($held): void {
             app(ResolveHeldContent::class)->execute(heldId: $held->id, resolution: ['verdict' => 'allow', 'original_body' => 'held'], actorId: null);
             self::assertSame(HeldContentStatus::Resolved, $held->fresh()->status);
         });
@@ -89,7 +90,7 @@ final class HeldQueueTest extends TestCase
     public function test_rescreen_applies_verdict_when_provider_restored(): void
     {
         $school = School::factory()->create();
-        $held = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: fn (): HeldContent => HeldContent::query()->create([
+        $held = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): HeldContent => HeldContent::query()->create([
             'school_id' => $school->id,
             'surface' => 'club',
             'content_ref' => 'post-3',
@@ -111,7 +112,7 @@ final class HeldQueueTest extends TestCase
                 return ['state' => 'published'];
             }
         });
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($held): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($held): void {
             self::assertSame(1, app(RescreenHeldJob::class)->handle(heldId: $held->id));
             self::assertSame(HeldContentStatus::Resolved, $held->fresh()->status);
         });
@@ -121,7 +122,7 @@ final class HeldQueueTest extends TestCase
     {
         $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]);
         $school = School::factory()->create();
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
             $snapshot = app(QueueSlaMetric::class)->snapshot(schoolId: $school->id);
             self::assertSame(24, $snapshot['sla_hours']);
         });

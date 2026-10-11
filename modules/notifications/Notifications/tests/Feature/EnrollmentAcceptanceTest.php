@@ -11,6 +11,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -54,7 +55,7 @@ final class EnrollmentAcceptanceTest extends TestCase
         $parent = $this->parentFor($fixture['student']);
         $foreignParent = User::factory()->create();
         $tenant = app(TenantContext::class);
-        $tenant->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $parent, $foreignParent): void {
+        $tenant->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $parent, $foreignParent): void {
             $site = Site::factory()->create(['school_id' => $fixture['school']->id, 'is_published' => true, 'published_at' => now()]);
             $writer = app(ShowcaseWriter::class);
             $requestId = $writer->submitRequest(
@@ -98,11 +99,11 @@ final class EnrollmentAcceptanceTest extends TestCase
         $this->enableInAppOnly($other['actor']);
         $parallel = activateEnrollmentFixture($other);
         $tenant = app(TenantContext::class);
-        $before = $tenant->runForSchool(schoolId: $other['school']->id, operation: fn (): array => [
+        $before = $tenant->runFor(new TenantKey('school', $other['school']->id), fn (): array => [
             SchoolEnrollment::query()->findOrFail($parallel->enrollmentId)->getRawOriginal(),
             StudentEnrollment::query()->findOrFail($parallel->classEnrollmentId)->getRawOriginal(),
         ]);
-        $tenant->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $parent, $active): void {
+        $tenant->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $parent, $active): void {
             $process = app(ExpulsionProcess::class);
             $id = $process->request(payload: ['enrollment_id' => $active->enrollmentId, 'basis_hint' => 'parent_decision'], actorId: $parent->id);
             $process->fire(edge: 'expulsion.take_in_review', expulsionId: $id, payload: [], actorId: $fixture['actor']->id);
@@ -122,7 +123,7 @@ final class EnrollmentAcceptanceTest extends TestCase
             $this->deliverOutbox();
             $this->assertParentDelivery($parent, 'contingent.school_enrollment.closed');
         });
-        $tenant->runForSchool(schoolId: $other['school']->id, operation: function () use ($parallel, $before): void {
+        $tenant->runFor(new TenantKey('school', $other['school']->id), function () use ($parallel, $before): void {
             $this->assertSame($before, [
                 SchoolEnrollment::query()->findOrFail($parallel->enrollmentId)->getRawOriginal(),
                 StudentEnrollment::query()->findOrFail($parallel->classEnrollmentId)->getRawOriginal(),
@@ -136,9 +137,9 @@ final class EnrollmentAcceptanceTest extends TestCase
         $this->enableInAppOnly($fixture['student']);
         $this->enableInAppOnly($fixture['actor']);
         $parent = $this->parentFor($fixture['student']);
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: fn () => $fixture['class']->update(['grade' => 7]));
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => $fixture['class']->update(['grade' => 7]));
         $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
-        app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $parent, $active): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $parent, $active): void {
             $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id, 'name' => '2027/2028', 'starts_on' => '2027-09-01', 'ends_on' => '2028-05-31', 'is_current' => false]);
             $next = SchoolClass::factory()->create(['school_id' => $fixture['school']->id, 'academic_year_id' => $year->id, 'grade' => $fixture['class']->grade + 1]);
             $subject = ClassSubject::factory()->create(['school_id' => $fixture['school']->id, 'class_id' => $fixture['class']->id, 'group_id' => null, 'discipline_id' => Discipline::factory()]);
@@ -206,7 +207,7 @@ final class EnrollmentAcceptanceTest extends TestCase
         $this->assertCount(1, $notices);
         $notice = $notices->sole();
         $this->assertSame(NotificationCategory::Enrollment, $notice->category);
-        $this->assertSame(app(TenantContext::class)->schoolId(), $notice->school_id);
+        $this->assertSame(app(TenantContext::class)->key()->storedId(), $notice->school_id);
         $this->assertFalse($notice->delivered_in_digest);
         $this->assertNotEmpty($notice->data['event_id']);
     }

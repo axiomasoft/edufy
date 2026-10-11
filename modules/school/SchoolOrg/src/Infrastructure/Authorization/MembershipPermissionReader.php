@@ -58,7 +58,7 @@ final readonly class MembershipPermissionReader implements SchoolPermissionReade
     private function hasSchoolContext(): bool
     {
         try {
-            return $this->resolveTenant()->schoolId() !== null;
+            return $this->resolveTenant()->key()->storedId() !== null;
         } catch (LogicException) {
             return false;
         }

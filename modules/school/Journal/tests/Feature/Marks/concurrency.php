@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Queue;
 use Journal\Contracts\JournalException;
@@ -27,7 +28,7 @@ $tenant = app(TenantContext::class);
 
 if (($argv[1] ?? '') === 'worker') {
     $db->select('SELECT set_config(?, ?, false)', ['application_name', $argv[5]]);
-    $tenant->runForSchool(schoolId: $argv[2], operation: function () use ($argv, $db): void {
+    $tenant->runFor(new TenantKey('school', $argv[2]), function () use ($argv, $db): void {
         try {
             $mark = app(MarkWriter::class)->correct(markId: $argv[3], value: '4', actorId: $argv[4]);
             $outcome = ['status' => 'corrected', 'id' => $mark->id];
@@ -43,7 +44,7 @@ $f = JournalFixture::make();
 $mark = JournalFixture::run(fixture: $f, operation: fn () => app(MarkWriter::class)->record(input: JournalFixture::input($f), actorId: $f['teacher']->id));
 $workers = [];
 $db->beginTransaction();
-$tenant->runForSchool(schoolId: $f['school']->id, operation: fn () => Mark::query()->whereKey($mark->id)->lockForUpdate()->firstOrFail());
+$tenant->runFor(new TenantKey('school', $f['school']->id), fn () => Mark::query()->whereKey($mark->id)->lockForUpdate()->firstOrFail());
 $prefix = 'p42-'.bin2hex(random_bytes(6));
 try {
     foreach (['A', 'B'] as $name) {

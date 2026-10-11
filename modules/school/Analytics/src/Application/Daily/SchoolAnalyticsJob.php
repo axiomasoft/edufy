@@ -15,6 +15,7 @@ use Analytics\Domain\Models\SchoolAnalyticsDaily;
 use DateTimeImmutable;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\Log;
 
 final readonly class SchoolAnalyticsJob
@@ -34,7 +35,7 @@ final readonly class SchoolAnalyticsJob
     {
         $window ??= IncrementalWindow::nightly(runAt: $runAt);
 
-        return $this->tenant->runPlatform(function () use ($runAt, $window): int {
+        return $this->tenant->runFor(TenantKey::platform(), function () use ($runAt, $window): int {
             $started = microtime(as_float: true);
             $rows = 0;
             $maxAgeMinutes = 120;
@@ -50,10 +51,7 @@ final readonly class SchoolAnalyticsJob
 
             foreach ($this->schools->schoolIds() as $schoolId) {
                 foreach ($window->dates(runAt: $runAt) as $date) {
-                    $written = $this->tenant->runForSchool(
-                        schoolId: $schoolId,
-                        operation: fn (): int => $this->writeSchoolDate(schoolId: $schoolId, date: $date) ? 1 : 0,
-                    );
+                    $written = $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): int => $this->writeSchoolDate(schoolId: $schoolId, date: $date) ? 1 : 0);
                     $rows += $written;
                 }
             }

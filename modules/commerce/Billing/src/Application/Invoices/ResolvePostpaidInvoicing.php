@@ -8,6 +8,7 @@ use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\LegacyMorphTypes;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class ResolvePostpaidInvoicing
 {
@@ -22,13 +23,10 @@ final readonly class ResolvePostpaidInvoicing
         OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool');
 
         return [
-            'postpaid_invoicing' => OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-                schoolId: $schoolId,
-                operation: fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
-                    key: 'billing.postpaid_invoicing',
-                    scopeIds: ['school' => $schoolId],
-                ),
-            ),
+            'postpaid_invoicing' => OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+                key: 'billing.postpaid_invoicing',
+                scopeIds: ['school' => $schoolId],
+            )),
         ];
     }
 

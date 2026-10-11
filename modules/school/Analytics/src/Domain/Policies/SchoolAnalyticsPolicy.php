@@ -18,7 +18,7 @@ final readonly class SchoolAnalyticsPolicy
     public function view(string $actorId, SchoolAnalyticsDaily $row): bool
     {
         $schoolId = $row->school_id;
-        if ($this->tenant->schoolId() !== null && $this->tenant->schoolId() !== $schoolId) {
+        if ($this->tenant->key()->storedId() !== null && $this->tenant->key()->storedId() !== $schoolId) {
             return false;
         }
 

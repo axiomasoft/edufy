@@ -8,6 +8,7 @@ use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -19,9 +20,9 @@ afterEach(function (): void {
 
 it('holds a planned session for an approved leader and preserves it on repeat', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $actor = User::factory()->create();
-    $session = $tenant->runPlatform(fn (): ClubSession => ClubSession::factory()->create([
+    $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
         'status' => 'planned',
@@ -31,10 +32,10 @@ it('holds a planned session for an approved leader and preserves it on repeat', 
     $leadership->shouldReceive('canLead')->twice()->with($actor->id, $club->id)->andReturnTrue();
     $action = new HoldSession($leadership);
 
-    $tenant->runPlatform(fn (): null => $action->hold(sessionId: $session->id, actorId: $actor->id, topic: 'Тема'));
-    $tenant->runPlatform(fn (): null => $action->hold(sessionId: $session->id, actorId: $actor->id, topic: 'Тема'));
+    $tenant->runFor(TenantKey::platform(), fn (): null => $action->hold(sessionId: $session->id, actorId: $actor->id, topic: 'Тема'));
+    $tenant->runFor(TenantKey::platform(), fn (): null => $action->hold(sessionId: $session->id, actorId: $actor->id, topic: 'Тема'));
 
-    $fresh = $tenant->runPlatform(fn (): ClubSession => ClubSession::query()->findOrFail($session->id));
+    $fresh = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::query()->findOrFail($session->id));
     expect($fresh->status->value)->toBe('held')
         ->and($fresh->conducted_by)->toBe($actor->id)
         ->and($fresh->topic)->toBe('Тема');
@@ -42,9 +43,9 @@ it('holds a planned session for an approved leader and preserves it on repeat', 
 
 it('cancels a planned session for an approved leader', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $actor = User::factory()->create();
-    $session = $tenant->runPlatform(fn (): ClubSession => ClubSession::factory()->create([
+    $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
         'status' => 'planned',
@@ -52,16 +53,16 @@ it('cancels a planned session for an approved leader', function (): void {
     $leadership = Mockery::mock(ClubLeadership::class);
     $leadership->shouldReceive('canLead')->once()->with($actor->id, $club->id)->andReturnTrue();
 
-    $tenant->runPlatform(fn (): null => (new CancelSession($leadership))->cancel(sessionId: $session->id, actorId: $actor->id, notes: 'Отмена'));
+    $tenant->runFor(TenantKey::platform(), fn (): null => (new CancelSession($leadership))->cancel(sessionId: $session->id, actorId: $actor->id, notes: 'Отмена'));
 
-    expect($tenant->runPlatform(fn (): string => ClubSession::query()->findOrFail($session->id)->status->value))->toBe('cancelled');
+    expect($tenant->runFor(TenantKey::platform(), fn (): string => ClubSession::query()->findOrFail($session->id)->status->value))->toBe('cancelled');
 });
 
 it('rejects hold and cancel for a leader who is not approved for the club', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $actor = User::factory()->create();
-    $session = $tenant->runPlatform(fn (): ClubSession => ClubSession::factory()->create([
+    $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
         'status' => 'planned',
@@ -69,17 +70,17 @@ it('rejects hold and cancel for a leader who is not approved for the club', func
     $leadership = Mockery::mock(ClubLeadership::class);
     $leadership->shouldReceive('canLead')->twice()->with($actor->id, $club->id)->andReturnFalse();
 
-    expect(fn (): null => $tenant->runPlatform(fn (): null => (new HoldSession($leadership))->hold(sessionId: $session->id, actorId: $actor->id)))
+    expect(fn (): null => $tenant->runFor(TenantKey::platform(), fn (): null => (new HoldSession($leadership))->hold(sessionId: $session->id, actorId: $actor->id)))
         ->toThrow(LogicException::class);
-    expect(fn (): null => $tenant->runPlatform(fn (): null => (new CancelSession($leadership))->cancel(sessionId: $session->id, actorId: $actor->id)))
+    expect(fn (): null => $tenant->runFor(TenantKey::platform(), fn (): null => (new CancelSession($leadership))->cancel(sessionId: $session->id, actorId: $actor->id)))
         ->toThrow(LogicException::class);
 });
 
 it('rejects holding a cancelled session', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $actor = User::factory()->create();
-    $session = $tenant->runPlatform(fn (): ClubSession => ClubSession::factory()->create([
+    $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
         'status' => 'cancelled',
@@ -87,15 +88,15 @@ it('rejects holding a cancelled session', function (): void {
     $leadership = Mockery::mock(ClubLeadership::class);
     $leadership->shouldReceive('canLead')->once()->with($actor->id, $club->id)->andReturnTrue();
 
-    expect(fn (): null => $tenant->runPlatform(fn (): null => (new HoldSession($leadership))->hold(sessionId: $session->id, actorId: $actor->id)))
+    expect(fn (): null => $tenant->runFor(TenantKey::platform(), fn (): null => (new HoldSession($leadership))->hold(sessionId: $session->id, actorId: $actor->id)))
         ->toThrow(LogicException::class, 'неотменённое');
 });
 
 it('rejects cancelling a held session', function (): void {
     $tenant = app(TenantContext::class);
-    $club = $tenant->runPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
+    $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $actor = User::factory()->create();
-    $session = $tenant->runPlatform(fn (): ClubSession => ClubSession::factory()->create([
+    $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
         'status' => 'held',
@@ -104,6 +105,6 @@ it('rejects cancelling a held session', function (): void {
     $leadership = Mockery::mock(ClubLeadership::class);
     $leadership->shouldReceive('canLead')->once()->with($actor->id, $club->id)->andReturnTrue();
 
-    expect(fn (): null => $tenant->runPlatform(fn (): null => (new CancelSession($leadership))->cancel(sessionId: $session->id, actorId: $actor->id)))
+    expect(fn (): null => $tenant->runFor(TenantKey::platform(), fn (): null => (new CancelSession($leadership))->cancel(sessionId: $session->id, actorId: $actor->id)))
         ->toThrow(LogicException::class, 'непроведённое');
 });

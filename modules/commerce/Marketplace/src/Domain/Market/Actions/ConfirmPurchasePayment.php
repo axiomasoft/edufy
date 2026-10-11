@@ -7,6 +7,7 @@ namespace Marketplace\Domain\Market\Actions;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
@@ -39,7 +40,7 @@ final readonly class ConfirmPurchasePayment
             return;
         }
 
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
             edge: 'course.confirm_payment',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,

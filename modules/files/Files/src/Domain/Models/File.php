@@ -6,7 +6,7 @@ namespace Files\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Files\Contracts\AttachmentKind;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
@@ -50,7 +50,7 @@ use LogicException;
 final class File extends Model
 {
     /** @use HasFactory<FileFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = ['expires_at', 'bytes_purged_at', 'retention_hold_until', 'retention_hold_reason', 'scan_status', 'visibility'];
 

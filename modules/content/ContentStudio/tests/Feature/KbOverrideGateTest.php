@@ -13,6 +13,7 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\AcademicYear;
@@ -31,7 +32,7 @@ beforeEach(function (): void {
 });
 
 it('rejects class override publication when the linked source lacks approved legal status', function (): void {
-    $fixture = $this->tenant->runPlatform(function (): array {
+    $fixture = $this->tenant->runFor(TenantKey::platform(), function (): array {
         $school = School::factory()->create();
         $topic = KbTopic::factory()->create();
         $source = KbSource::factory()->create([
@@ -43,19 +44,16 @@ it('rejects class override publication when the linked source lacks approved leg
         return compact('school', 'topic', 'source');
     });
 
-    $class = $this->tenant->runForSchool(
-        schoolId: $fixture['school']->id,
-        operation: function () use ($fixture) {
-            $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
+    $class = $this->tenant->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture) {
+        $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
 
-            return SchoolClass::factory()->create([
-                'school_id' => $fixture['school']->id,
-                'academic_year_id' => $year->id,
-            ]);
-        },
-    );
+        return SchoolClass::factory()->create([
+            'school_id' => $fixture['school']->id,
+            'academic_year_id' => $year->id,
+        ]);
+    });
 
-    $this->tenant->runPlatform(function () use ($fixture, $class): void {
+    $this->tenant->runFor(TenantKey::platform(), function () use ($fixture, $class): void {
         $entry = KbEntry::factory()->create([
             'topic_id' => $fixture['topic']->id,
             'source_id' => $fixture['source']->id,
@@ -80,7 +78,7 @@ it('rejects class override publication when the linked source lacks approved leg
 });
 
 it('rejects school override publication when the linked source lacks approved legal status', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $school = School::factory()->create();
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::Hybrid->value,
@@ -111,7 +109,7 @@ it('rejects school override publication when the linked source lacks approved le
 });
 
 it('requires human moderation for school overrides even when moderation metadata is present', function (): void {
-    $this->tenant->runPlatform(function (): void {
+    $this->tenant->runFor(TenantKey::platform(), function (): void {
         $school = School::factory()->create();
         $entry = KbEntry::factory()->create([
             'topic_id' => KbTopic::factory()->create()->id,

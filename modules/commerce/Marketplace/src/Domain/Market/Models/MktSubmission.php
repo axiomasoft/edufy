@@ -16,7 +16,7 @@ use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).
- * Модель намеренно вне глобального tenancy-скоупа `BelongsToSchool`.
+ * Модель намеренно вне глобального tenancy-скоупа `BelongsToTenant`.
  * Морф-цель пре-скрина: `ai_tasks.subject_type = mkt_submissions`.
  *
  * @property string $id

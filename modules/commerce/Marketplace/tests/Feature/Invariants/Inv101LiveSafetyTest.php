@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Marketplace\Domain\Live\Actions\StartLiveSession;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
@@ -13,7 +14,7 @@ require_once __DIR__.'/../live-helpers.php';
 uses()->group('MarketplaceInvariants');
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         marketEnsureAdultThreshold();
         marketSeedCommissionSchedule();
     });
@@ -27,7 +28,7 @@ describe('MarketplaceInvariants inv 101', function (): void {
         $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
-        app(TenantContext::class)->runPlatform(function () use ($listing, $parent, $student): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing, $parent, $student): void {
             MktPurchase::factory()->create([
                 'listing_id' => $listing->id,
                 'buyer_id' => $parent->id,

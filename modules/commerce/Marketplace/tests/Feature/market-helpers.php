@@ -6,6 +6,7 @@ use Billing\Application\Webhooks\ProcessWebhookEvent;
 use Billing\Application\Webhooks\ReceiveProviderWebhook;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
@@ -86,7 +87,7 @@ function publishedMarketListing(): array
         }
     });
 
-    app(TenantContext::class)->runPlatform(function () use ($author, $moderator, $profile, $listing): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): void {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
         app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
         app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id);
@@ -112,7 +113,7 @@ function marketMinorBirthDate(): string
 
 function marketEnsureAdultThreshold(): void
 {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         app(SettingsPort::class)->put(
             key: 'marketplace.adult_age_years',
             level: 'platform',
@@ -124,7 +125,7 @@ function marketEnsureAdultThreshold(): void
 
 function marketClearAdultThreshold(): void
 {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         app(SettingsPort::class)->forget(
             key: 'marketplace.adult_age_years',
             level: 'platform',
@@ -156,7 +157,7 @@ function marketStartPurchase(string $listingId, string $buyerId, string $student
 
 function marketConfirmPurchaseWebhook(string $externalPaymentId, string $eventId = 'evt_market_paid'): void
 {
-    app(TenantContext::class)->runPlatform(function () use ($externalPaymentId, $eventId): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($externalPaymentId, $eventId): void {
         $received = app(ReceiveProviderWebhook::class)->execute(
             provider: 'yookassa',
             headers: [],

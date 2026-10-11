@@ -7,6 +7,7 @@ namespace Moderation\Tests\Feature;
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -40,11 +41,11 @@ final class Fsm21SanctionTest extends TestCase
         $this->schoolB = School::factory()->create()->id;
         $this->teacher = User::factory()->create()->id;
         $this->reviewer = User::factory()->create()->id;
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function (): void {
             SchoolStaff::factory()->create(['school_id' => $this->schoolA, 'user_id' => $this->teacher, 'is_active' => true]);
             SchoolStaff::factory()->create(['school_id' => $this->schoolA, 'user_id' => $this->reviewer, 'position' => 'admin', 'is_active' => true]);
         });
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolB, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), function (): void {
             SchoolStaff::factory()->create(['school_id' => $this->schoolB, 'user_id' => $this->teacher, 'is_active' => true]);
         });
     }
@@ -90,15 +91,15 @@ final class Fsm21SanctionTest extends TestCase
                 actorId: $this->reviewer,
             );
         });
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolA, operation: fn (): mixed => self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->value('is_active')));
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolB, operation: fn (): mixed => self::assertTrue(SchoolStaff::query()->where('user_id', $this->teacher)->value('is_active')));
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), fn (): mixed => self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->value('is_active')));
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), fn (): mixed => self::assertTrue(SchoolStaff::query()->where('user_id', $this->teacher)->value('is_active')));
     }
 
     public function test_platform_ban_deactivates_all_schools(): void
     {
         $moderator = User::factory()->create()->id;
         $this->allowModerator($moderator);
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolA, operation: function () use ($moderator): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function () use ($moderator): void {
             SchoolStaff::factory()->create(['school_id' => $this->schoolA, 'user_id' => $moderator, 'position' => 'admin', 'is_active' => true]);
             app(SchoolContextResolver::class)->runForSchool(userId: $moderator, schoolId: $this->schoolA, operation: function () use ($moderator): void {
                 $reportId = app(ComplaintProcess::class)->report(payload: ['school_id' => $this->schoolA, 'reportable_type' => 'users', 'reportable_id' => $this->teacher, 'reason' => 'other'], actorId: $this->reviewer);
@@ -111,13 +112,13 @@ final class Fsm21SanctionTest extends TestCase
                 );
             });
         });
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolA, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function (): void {
             self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->where('is_active', true)->exists());
         });
-        app(TenantContext::class)->runForSchool(schoolId: $this->schoolB, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), function (): void {
             self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->where('is_active', true)->exists());
         });
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             self::assertNull(Sanction::query()->where('user_id', $this->teacher)->value('school_id'));
         });
     }
@@ -132,7 +133,7 @@ final class Fsm21SanctionTest extends TestCase
 
     private function inSchool(string $schoolId, callable $operation): mixed
     {
-        return app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn () => app(SchoolContextResolver::class)->runForSchool(userId: $this->reviewer, schoolId: $schoolId, operation: $operation));
+        return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn () => app(SchoolContextResolver::class)->runForSchool(userId: $this->reviewer, schoolId: $schoolId, operation: $operation));
     }
 
     private function allowModerator(string $userId): void

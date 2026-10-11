@@ -8,6 +8,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Detectors\DuplicateActiveSubjectDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -61,7 +62,7 @@ describe('AiCoreInvariants inv 40', function (): void {
         $agent = AiAgent::query()->where('code', AgentCode::HomeworkCheck->value)->firstOrFail();
         $subjectId = (string) Str::uuid7();
 
-        $tenant->runPlatform(fn () => AiTask::factory()->create([
+        $tenant->runFor(TenantKey::platform(), fn () => AiTask::factory()->create([
             'agent_id' => $agent->id,
             'agent_code' => AgentCode::HomeworkCheck->value,
             'subject_type' => 'jrn_submissions',
@@ -69,7 +70,7 @@ describe('AiCoreInvariants inv 40', function (): void {
             'status' => AiTaskStatus::Running->value,
         ]));
 
-        expect(fn () => $tenant->runPlatform(fn () => DB::transaction(fn () => AiTask::factory()->create([
+        expect(fn () => $tenant->runFor(TenantKey::platform(), fn () => DB::transaction(fn () => AiTask::factory()->create([
             'agent_id' => $agent->id,
             'agent_code' => AgentCode::HomeworkCheck->value,
             'subject_type' => 'jrn_submissions',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\Ministry;
@@ -27,15 +28,12 @@ function govFixtureSchoolUnderMinistry(Ministry $ministry, string $effectiveFrom
 {
     $school = School::factory()->create();
     $actor = User::factory()->create();
-    app(TenantContext::class)->runForSchool(
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
         schoolId: $school->id,
-        operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-            schoolId: $school->id,
-            newMinistryId: $ministry->id,
-            actorId: $actor->id,
-            effectiveFrom: $effectiveFrom,
-        ),
-    );
+        newMinistryId: $ministry->id,
+        actorId: $actor->id,
+        effectiveFrom: $effectiveFrom,
+    ));
 
     return $school;
 }
@@ -59,15 +57,12 @@ it('school_transferred_is_visible_only_for_period_of_subordination', function ()
     $ministryB = Ministry::factory()->create();
     $school = govFixtureSchoolUnderMinistry(ministry: $ministryA, effectiveFrom: '2026-01-01');
     $actor = User::factory()->create();
-    app(TenantContext::class)->runForSchool(
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
         schoolId: $school->id,
-        operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-            schoolId: $school->id,
-            newMinistryId: $ministryB->id,
-            actorId: $actor->id,
-            effectiveFrom: '2026-06-01',
-        ),
-    );
+        newMinistryId: $ministryB->id,
+        actorId: $actor->id,
+        effectiveFrom: '2026-06-01',
+    ));
 
     $builder = app(MinistryDashboardBuilder::class);
     expect($builder->buildRow(ministryId: $ministryA->id, schoolId: $school->id, date: new DateTimeImmutable('2026-03-15')))->not->toBeNull()

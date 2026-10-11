@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\Ministry;
@@ -29,35 +30,26 @@ describe('GovernmentInvariants inv 83', function (): void {
         $actor = User::factory()->create();
         $tenant = app(TenantContext::class);
 
-        $tenant->runForSchool(
+        $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $school->id,
-                newMinistryId: $ministryA->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-01-01',
-            ),
-        );
+            newMinistryId: $ministryA->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-01-01',
+        ));
 
-        $tenant->runForSchool(
+        $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $school->id,
-                newMinistryId: $ministryB->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-06-01',
-            ),
-        );
+            newMinistryId: $ministryB->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-06-01',
+        ));
 
-        $tenant->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($school, $ministryB): void {
-                expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->count())->toBe(2)
-                    ->and(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
-                    ->toBe($ministryB->id)
-                    ->and($school->fresh()->ministry_id)->toBe($ministryB->id);
-            },
-        );
+        $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $ministryB): void {
+            expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->count())->toBe(2)
+                ->and(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
+                ->toBe($ministryB->id)
+                ->and($school->fresh()->ministry_id)->toBe($ministryB->id);
+        });
     });
 
     it('negative ritual: direct denorm write outside the service is blocked', function (): void {

@@ -7,6 +7,7 @@ use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Tests\Support\EnrollmentOrderFixture;
 
@@ -16,7 +17,7 @@ it('SC-LEAVE-001 closes a class on academic leave and opens a new row on return'
     $fixture = enrollmentFixture();
     $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $active): void {
         $process = app(LeaveProcess::class);
         $process->grant(enrollmentId: $active->enrollmentId, payload: EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant', subjectId: null), actorId: $fixture['actor']->id);
         $leave = EnrollmentLeave::query()->where('enrollment_id', $active->enrollmentId)->whereNull('ended_at')->firstOrFail();
@@ -33,7 +34,7 @@ it('extends the existing episode and rejects both another edge and another open 
     $fixture = enrollmentFixture();
     $active = activateEnrollmentFixture($fixture, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $fixture['school']->id, operation: function () use ($fixture, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $active): void {
         $process = app(LeaveProcess::class);
         $process->grant(enrollmentId: $active->enrollmentId, payload: EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10', 'planned_until' => '2026-10-01'], edge: 'leave.grant', subjectId: null), actorId: $fixture['actor']->id);
         $leave = EnrollmentLeave::query()->where('enrollment_id', $active->enrollmentId)->whereNull('ended_at')->firstOrFail();
@@ -52,7 +53,7 @@ it('keeps a second school untouched and appends a second leave after return', fu
     $b = enrollmentFixture(student: $a['student']);
     $bActive = activateEnrollmentFixture($b, enrolledAt: '2026-09-01');
 
-    app(TenantContext::class)->runForSchool(schoolId: $a['school']->id, operation: function () use ($a, $aActive): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $aActive): void {
         $process = app(LeaveProcess::class);
         $process->grant(enrollmentId: $aActive->enrollmentId, payload: EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant', subjectId: null), actorId: $a['actor']->id);
         $process->fire(edge: 'leave.return', subjectId: $aActive->enrollmentId, payload: EnrollmentOrderFixture::payload(['returned_at' => '2026-09-15', 'class_id' => $a['class']->id], edge: 'leave.return', subjectId: $aActive->enrollmentId), actorId: $a['actor']->id);
@@ -61,5 +62,5 @@ it('keeps a second school untouched and appends a second leave after return', fu
         expect(EnrollmentLeave::query()->where('enrollment_id', $aActive->enrollmentId)->count())->toBe(2);
     });
 
-    app(TenantContext::class)->runForSchool(schoolId: $b['school']->id, operation: fn () => expect(SchoolEnrollment::query()->findOrFail($bActive->enrollmentId)->status->value)->toBe('active')->and(StudentEnrollment::query()->where('student_id', $a['student']->id)->where('is_active', true)->exists())->toBeTrue());
+    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(SchoolEnrollment::query()->findOrFail($bActive->enrollmentId)->status->value)->toBe('active')->and(StudentEnrollment::query()->where('student_id', $a['student']->id)->where('is_active', true)->exists())->toBeTrue());
 });

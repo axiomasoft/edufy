@@ -9,6 +9,7 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
@@ -30,7 +31,7 @@ describe('AiCoreReconciliation credit spend report', function (): void {
         $account = ledgerAccount(balance: '0.0000');
         $taskMorph = (new AiTask)->getMorphClass();
 
-        app(TenantContext::class)->runPlatform(function () use ($account, $taskMorph): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $taskMorph): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '50.0000', periodKey: now()->format('Y-m'));
 

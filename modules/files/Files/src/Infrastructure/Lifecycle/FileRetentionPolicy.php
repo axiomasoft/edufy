@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\Capabilities;
 use Files\Application\Ports\Platform\RetentionDays;
 use Files\Domain\Models\File;
@@ -63,7 +64,7 @@ final readonly class FileRetentionPolicy implements RetentionPolicy
         if ($this->tenant->isPlatform()) {
             foreach ($this->schoolIds() as $schoolId) {
                 /** @var RetentionResult $schoolResult */
-                $schoolResult = $this->tenant->runForSchool(schoolId: $schoolId, operation: fn () => $this->purge(at: $at));
+                $schoolResult = $this->tenant->runFor(new TenantKey('school', $schoolId), fn () => $this->purge(at: $at));
                 $result->candidates += $schoolResult->candidates;
                 $result->purged += $schoolResult->purged;
                 foreach ($schoolResult->skipped as $reason => $count) {

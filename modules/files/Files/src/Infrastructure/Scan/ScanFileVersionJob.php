@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Files\Infrastructure\Scan;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Application\Scans\ScanRecords;
 use Files\Contracts\AntivirusScanner;
 use Files\Contracts\ScanStatus;
@@ -47,11 +48,11 @@ final class ScanFileVersionJob implements ShouldQueue
         };
         try {
             if (is_string($this->schoolId) && $this->schoolId !== '') {
-                $tenant->runForSchool(schoolId: $this->schoolId, operation: $run);
+                $tenant->runFor(new TenantKey('school', $this->schoolId), $run);
 
                 return;
             }
-            $tenant->runPlatform(operation: $run);
+            $tenant->runFor(TenantKey::platform(), operation: $run);
         } catch (Throwable) {
             // Leave the stored status pending. Do not write clean.
         }

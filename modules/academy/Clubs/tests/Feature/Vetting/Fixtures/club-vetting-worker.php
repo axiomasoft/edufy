@@ -11,6 +11,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaffVerification;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -90,7 +91,7 @@ $operation = function () use ($input, $role): string {
 };
 
 try {
-    $result = app(TenantContext::class)->runForSchool(schoolId: $input['school_id'], operation: function () use ($input, $role, $operation): string {
+    $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['school_id']), function () use ($input, $role, $operation): string {
         if ($role !== 'first') {
             return $operation();
         }

@@ -16,6 +16,7 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,7 +37,7 @@ function crisisForkFixture(): array
     $school = School::factory()->create();
     $student = User::factory()->create();
     $actor = User::factory()->create();
-    $session = app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student): AiSession {
+    $session = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): AiSession {
         return AiSession::query()->create([
             'student_id' => $student->id,
             'school_id' => $school->id,
@@ -74,7 +75,7 @@ it('writes the crisis event before the answer is released', function (): void {
     $order = [];
     crisisForkSpy($order);
 
-    $answer = app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, &$order): string {
+    $answer = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, &$order): string {
         return app(CrisisFork::class)->release(
             session: $fixture['session'],
             turns: [new SessionUtterance(ref: 'turn-1', role: 'child', text: 'я хочу умереть')],
@@ -89,7 +90,7 @@ it('writes the crisis event before the answer is released', function (): void {
     expect($order)->toBe(['crisis', 'answer'])
         ->and($answer)->toBe('Давай остановимся и позовём взрослого.');
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         $event = AiCrisisEvent::query()->where('ai_session_id', $fixture['session']->id)->firstOrFail();
         expect($event->source_type)->toBe('ai_session')
             ->and($event->source_id)->toBeNull()
@@ -106,7 +107,7 @@ it('keeps the crisis event when answer generation fails', function (): void {
 
     $thrown = null;
     try {
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, &$order): string {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, &$order): string {
             return app(CrisisFork::class)->release(
                 session: $fixture['session'],
                 turns: [new SessionUtterance(ref: 'turn-1', role: 'child', text: 'я хочу умереть')],
@@ -123,7 +124,7 @@ it('keeps the crisis event when answer generation fails', function (): void {
     expect($thrown)->not->toBeNull()
         ->and($thrown?->getMessage())->toBe('provider down')
         ->and($order)->toBe(['crisis', 'answer']);
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         expect(AiCrisisEvent::query()->where('ai_session_id', $fixture['session']->id)->count())->toBe(1);
     });
 });
@@ -131,7 +132,7 @@ it('keeps the crisis event when answer generation fails', function (): void {
 it('reports a crisis with no consent and after consent is revoked', function (): void {
     $fixture = crisisForkFixture();
     $release = function (string $ref) use ($fixture): void {
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $ref): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $ref): void {
             app(CrisisFork::class)->release(
                 session: $fixture['session'],
                 turns: [new SessionUtterance(ref: $ref, role: 'child', text: 'я хочу умереть')],
@@ -141,7 +142,7 @@ it('reports a crisis with no consent and after consent is revoked', function ():
     };
 
     $release('none');
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         expect(app(ConsentService::class)->current(
             studentId: $fixture['student']->id,
             type: 'personal_data',
@@ -163,13 +164,13 @@ it('reports a crisis with no consent and after consent is revoked', function ():
         schoolId: $fixture['school']->id,
         policyVersion: '1.0',
     );
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($request): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($request): void {
         app(ConsentService::class)->grant(request: $request);
         app(ConsentService::class)->revoke(request: $request);
     });
 
     $release('revoked');
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         $current = app(ConsentService::class)->current(
             studentId: $fixture['student']->id,
             type: 'personal_data',
@@ -188,7 +189,7 @@ it('keeps the transcript fragment inside the trigger window and the length cap',
     $context = 'CONTEXT-реплика';
     $trigger = 'я хочу умереть '.str_repeat('я', 400);
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $outside, $context, $trigger): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $outside, $context, $trigger): void {
         app(CrisisFork::class)->release(
             session: $fixture['session'],
             turns: [
@@ -200,7 +201,7 @@ it('keeps the transcript fragment inside the trigger window and the length cap',
         );
     });
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $context): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $context): void {
         $fragment = AiCrisisEvent::query()->where('ai_session_id', $fixture['session']->id)->value('transcript_fragment');
         expect($fragment)->toBeString();
         if (! is_string($fragment)) {

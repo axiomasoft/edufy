@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Files\Contracts\Hold;
 use Files\Contracts\ReleaseHold;
@@ -20,7 +21,7 @@ LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
 SQL);
     $school = (string) Str::uuid7();
     $actor = (string) Str::uuid7();
-    app(TenantContext::class)->runForSchool($school, function () use ($school, $actor): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor): void {
         $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
         $held = app(Hold::class)->hold(fileId: $file->id, until: now()->addDays(730), reason: 'academic_archive');
         expect($held->retentionHoldReason)->toBe('academic_archive')->and($held->retentionHoldUntil)->not->toBeNull();

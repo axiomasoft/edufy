@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Identity\Presentation\Console;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\BootstrapAdmin;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ final class FirstAdminCommand extends Command
             }
             $credential = $this->readCredential($this->requiredOption('credential-file'));
 
-            $adminId = $tenant->runPlatform(fn (): string => DB::transaction(function () use ($admins, $email, $credential, $fault): string {
+            $adminId = $tenant->runFor(TenantKey::platform(), fn (): string => DB::transaction(function () use ($admins, $email, $credential, $fault): string {
                 DB::select(query: 'SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', bindings: ['edufy-identity-first-admin']);
                 $adminId = $admins->ensure(email: $email, credential: $credential);
                 if ($fault === 'admin') {

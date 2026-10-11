@@ -15,7 +15,7 @@ final readonly class AuthorOrHomeroomDisputeResolver implements DisputeResolver
 
     public function authorize(string $actorId, string $gradedBy, ?string $classId): void
     {
-        $schoolId = $this->tenant->schoolId() ?? throw new JournalException('Разбор спора требует школьного контекста.');
+        $schoolId = $this->tenant->key()->storedId() ?? throw new JournalException('Разбор спора требует школьного контекста.');
         $facts = $this->memberships->inSchool(userId: $actorId, schoolId: $schoolId);
         if ($facts->positions !== [] && $actorId === $gradedBy
             || $classId !== null && in_array($classId, $facts->homeroomClassIds, true)) {

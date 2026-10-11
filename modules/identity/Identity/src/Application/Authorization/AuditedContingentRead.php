@@ -21,7 +21,7 @@ final readonly class AuditedContingentRead
 
     public function execute(string $actorId, string $permission, string $objectType, string $objectId, callable $read): mixed
     {
-        $school = $this->tenant()->schoolId();
+        $school = $this->tenant()->key()->storedId();
         $role = $this->permissions()->roleFor(actorId: $actorId, permission: $permission);
         if ($school === null || $role === null) {
             throw new SchoolContextException('sensitive-access-denied');

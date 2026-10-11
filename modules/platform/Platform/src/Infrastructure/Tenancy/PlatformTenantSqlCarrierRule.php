@@ -6,8 +6,12 @@ namespace Platform\Infrastructure\Tenancy;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierRule;
+use Edufy\Outbox\DeadLetter;
+use Edufy\Outbox\InboxDeduplicator as CarrierInbox;
+use Edufy\Outbox\Relay;
 use Illuminate\Database\Connection;
 use LogicException;
+use Platform\Infrastructure\Audit\AuditRepository;
 use Platform\Infrastructure\Outbox\DeadLetterStore;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use Platform\Infrastructure\Outbox\OutboxRelay;
@@ -26,7 +30,7 @@ final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
         return match ($table) {
             'domain_event_outbox' => $this->outbox(frames: $frames, tenant: $tenant),
             'set_values' => $this->settings(sql: $sql, frames: $frames, tenant: $tenant),
-            'audit_log' => $this->audit(sql: $sql),
+            'audit_log' => $this->audit(sql: $sql, frames: $frames, tenant: $tenant),
             default => false,
         };
     }
@@ -42,14 +46,16 @@ final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
         if (! $tenant->isPlatform()) {
             return false;
         }
+        $relay = ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'];
+        $dead = ['replay', 'acknowledge', 'alertOverdue'];
         foreach ($frames as $frame) {
             $class = $frame['class'] ?? '';
             $function = $frame['function'] ?? '';
-            if ($class === InboxDeduplicator::class && $function === 'process') {
+            if (($class === InboxDeduplicator::class || $class === CarrierInbox::class) && $function === 'process') {
                 return false;
             }
-            if ($class === OutboxRelay::class && in_array($function, ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'], true)
-                || $class === DeadLetterStore::class && in_array($function, ['replay', 'acknowledge', 'alertOverdue'], true)) {
+            if ((($class === OutboxRelay::class || $class === Relay::class) && in_array($function, $relay, true))
+                || (($class === DeadLetterStore::class || $class === DeadLetter::class) && in_array($function, $dead, true))) {
                 return true;
             }
         }
@@ -70,6 +76,11 @@ final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
                 return false;
             }
         }
+        try {
+            $tenant->key();
+        } catch (LogicException) {
+            return false;
+        }
         if (preg_match('/^\s*select\b/i', $sql) !== 1 || ! $tenant->isPlatform()) {
             throw new LogicException('set_values доступен через SettingsPort; модель допускает только platform-чтение.');
         }
@@ -80,10 +91,21 @@ final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
         return false;
     }
 
-    private function audit(string $sql): bool
+    /**
+     * @param  list<array<string, mixed>>  $frames
+     */
+    private function audit(string $sql, array $frames, TenantContext $tenant): bool
     {
         if (preg_match('/^\s*(update|delete)/i', $sql) === 1) {
             throw new LogicException('AuditLog — append-only; raw UPDATE/DELETE запрещены.');
+        }
+        if ($tenant->key()->type === 'school' || $tenant->key()->isPlatform()) {
+            return false;
+        }
+        foreach ($frames as $frame) {
+            if (($frame['class'] ?? '') === AuditRepository::class && ($frame['function'] ?? '') === 'write') {
+                return true;
+            }
         }
 
         return false;

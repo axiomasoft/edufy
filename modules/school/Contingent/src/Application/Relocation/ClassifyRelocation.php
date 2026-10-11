@@ -10,6 +10,7 @@ use Contingent\Domain\Fsm\Policies\TransferPolicy;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 final readonly class ClassifyRelocation implements RelocationRouter
@@ -18,7 +19,7 @@ final readonly class ClassifyRelocation implements RelocationRouter
 
     public function classify(string $studentId, string $schoolId, string $route, string $actorId): string
     {
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
         if (! in_array($route, ['resolved_via_transfer', 'resolved_via_remote_form', 'resolved_via_no_action'], true)
             || $this->guard->activeId(studentId: $studentId, schoolId: $schoolId) === null) {
             $this->denied(studentId: $studentId, schoolId: $schoolId, actorId: $actorId);

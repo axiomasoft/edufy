@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 use SchoolOrg\Contracts\ScheduleSource;
@@ -11,7 +12,7 @@ use Timetable\Application\Jobs\MaterializeScheduleJob;
 Artisan::command('timetable:materialize', function (): void {
     $tenant = app(TenantContext::class);
     $source = app(ScheduleSource::class);
-    $tenant->runPlatform(function () use ($source): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($source): void {
         $afterId = null;
         do {
             $ids = $source->activeSchoolIds(afterId: $afterId, limit: 100);

@@ -18,6 +18,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
@@ -46,7 +47,7 @@ final readonly class StartSession
         ?string $actorId = null,
     ): string {
         OwnerAdmission::require('ai.application.interactive.startsession.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         if (! OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
             throw ValidationException::withMessages(['student_id' => ['Ученик не состоит в выбранной школе.']]);
         }

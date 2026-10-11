@@ -7,6 +7,7 @@ namespace Platform\Infrastructure\Settings;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +43,7 @@ final readonly class CachedSettingsRepository
             foreach ($levels as $level) {
                 if ($level->key === 'platform' || isset($scopeIds[$level->key])) {
                     $query->orWhere(function (Builder $query) use ($level, $scopeIds): void {
-                        $query->where('scope_level', $level->key)->where('scope_type', $level->carrier_table)
+                        $query->where('scope_level', $level->key)->where('scope_type', $this->scopeType($level))
                             ->where('scope_id', $level->key === 'platform' ? null : $scopeIds[$level->key]);
                     });
                 }
@@ -67,7 +68,7 @@ final readonly class CachedSettingsRepository
             foreach (DB::table('set_values')->where('definition_key', $definition->key)->cursor() as $row) {
                 /** @var object{scope_level: string, scope_type: string|null, value: string, schema_version: int|string} $row */
                 $scope = $levels->get($row->scope_level);
-                if ($scope === null || $scope->carrier_table !== $row->scope_type
+                if ($scope === null || $this->scopeType($scope) !== $row->scope_type
                     || (int) $row->schema_version !== $definition->schema_version
                     || ($row->scope_level !== 'platform' && ! in_array($row->scope_level, $definition->scope_levels, true))) {
                     throw new LogicException("Settings overrides for {$definition->key} require an explicit migration before catalog sync.");
@@ -109,7 +110,7 @@ final readonly class CachedSettingsRepository
         /** @var object{id: string, value: string, revision: int|string, schema_version: int|string}|null $row */
         $row = DB::table('set_values')->where(column: 'definition_key', operator: '=', value: $key)
             ->where(column: 'scope_level', operator: '=', value: $level->key)
-            ->where(column: 'scope_type', operator: '=', value: $level->carrier_table)
+            ->where(column: 'scope_type', operator: '=', value: $this->scopeType($level))
             ->where(column: 'scope_id', operator: '=', value: $scopeId)->first();
         $result = ['found' => $row !== null, 'value' => $row === null ? null : SettingsJsonCast::decode(json: $row->value),
             'revision' => $row === null ? 0 : (int) $row->revision, 'schema_version' => $row === null ? null : (int) $row->schema_version];
@@ -148,7 +149,7 @@ final readonly class CachedSettingsRepository
             }
 
             if ($level === 'platform') {
-                $this->tenant->assertSchool(null);
+                TenantKey::assertColumn($this->tenant, null);
             }
 
             $this->scopes->authorize(level: $level, scopeId: $scopeId, tenant: $this->tenant);
@@ -166,7 +167,7 @@ final readonly class CachedSettingsRepository
                 $policy($definition, $value);
             }
             $now = now();
-            $target = DB::table('set_values')->where('definition_key', $key)->where('scope_type', $scope->carrier_table)->where('scope_id', $scopeId);
+            $target = DB::table('set_values')->where('definition_key', $key)->where('scope_type', $this->scopeType($scope))->where('scope_id', $scopeId);
             /** @var object{id: string, revision: int|string}|null $existing */
             $existing = $target->first();
             if ($expectedRevision !== null && $expectedRevision !== ($existing === null ? 0 : (int) $existing->revision)) {
@@ -187,10 +188,10 @@ final readonly class CachedSettingsRepository
             } elseif ($existing !== null) {
                 $target->update($values);
             } else {
-                DB::table('set_values')->insert($values + ['id' => $id, 'definition_key' => $key, 'scope_type' => $scope->carrier_table, 'scope_id' => $scopeId, 'created_at' => $now]);
+                DB::table('set_values')->insert($values + ['id' => $id, 'definition_key' => $key, 'scope_type' => $this->scopeType($scope), 'scope_id' => $scopeId, 'created_at' => $now]);
             }
             $audit->write(record: new AuditRecord(action: $forget ? 'settings.forgotten' : 'settings.changed', actorId: $updatedBy,
-                schoolId: $this->tenant->schoolId(), objectType: 'set_values', objectId: $id, scopeType: $scope->carrier_table,
+                schoolId: $this->tenant->key()->type === 'school' ? $this->tenant->key()->id : null, objectType: 'set_values', objectId: $id, scopeType: $scope->carrier_table,
                 scopeId: $scopeId, payload: ['key' => $key, 'level' => $level, 'previous_revision' => $existing === null ? 0 : (int) $existing->revision,
                     'revision' => $revision, 'schema_version' => $definition->schema_version]));
 
@@ -204,5 +205,14 @@ final readonly class CachedSettingsRepository
                 }
             });
         });
+    }
+
+    private function scopeType(SetScopeLevel $level): ?string
+    {
+        if ($level->key === 'platform') {
+            return null;
+        }
+
+        return $level->carrier_table ?? $level->key;
     }
 }

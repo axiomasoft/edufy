@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Identity\Tests\Feature;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\Auth\PrincipalResolver;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -108,7 +109,7 @@ final class PrincipalProtocolTest extends TestCase
         $this->login($source);
         $beforeMerge = $this->exchange('caller-audience');
         $target = User::factory()->create();
-        app(TenantContext::class)->runPlatform(fn () => app(MergeDuplicateAccounts::class)->merge(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MergeDuplicateAccounts::class)->merge(
             User::factory()->create(['is_platform_admin' => true])->id,
             $source->id,
             $target->id,

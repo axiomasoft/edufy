@@ -15,6 +15,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 final readonly class EscalateExpiredReservations
@@ -35,7 +36,7 @@ final readonly class EscalateExpiredReservations
     {
         OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.execute');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function (): int {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
             $ttlMinutes = ModelSnapshot::intFromScalar(OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
             $escalated = 0;
 
@@ -45,21 +46,18 @@ final readonly class EscalateExpiredReservations
                     continue;
                 }
 
-                OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-                    schoolId: $schoolId,
-                    operation: function () use ($slot): void {
-                        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ReservationExpired(
-                            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
-                            payload: [
-                                'task_id' => $slot->taskId,
-                                'agent_code' => $slot->agentCode,
-                                'credit_account_id' => $slot->creditAccountId,
-                                'initiated_by' => $slot->initiatedBy,
-                            ],
-                        ));
-                    },
-                );
+                OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($slot): void {
+                    OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ReservationExpired(
+                        tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
+                        registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+                        payload: [
+                            'task_id' => $slot->taskId,
+                            'agent_code' => $slot->agentCode,
+                            'credit_account_id' => $slot->creditAccountId,
+                            'initiated_by' => $slot->initiatedBy,
+                        ],
+                    ));
+                });
 
                 OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->markEscalated(taskId: $slot->taskId);
                 OwnerAdmission::resolve($this->metrics, GateMetrics::class)->recordExpiredReservation();

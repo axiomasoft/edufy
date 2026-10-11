@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Domain\Models;
 
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Table(name: 'soc_consent_review_resolutions', timestamps: false)]
 final class ConsentReviewResolution extends Model
 {
-    use BelongsToSchool, HasUuids;
+    use BelongsToTenant, HasUuids;
 
     protected $guarded = [];
 

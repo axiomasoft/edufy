@@ -40,7 +40,7 @@ final readonly class StatementArchive
         $hash = hash('sha256', json_encode([$composition, $periodId, $kind, $actorId, $signatureRef], JSON_THROW_ON_ERROR));
 
         return DB::transaction(function () use ($composition, $periodId, $kind, $actorId, $key, $hash, $finalize, $signatureRef): FinalizedStatement {
-            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['statement:'.$this->tenant->schoolId().':'.$key]);
+            DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['statement:'.$this->tenant->key()->storedId().':'.$key]);
             $existing = FinalizedStatement::query()->where('idempotency_key', $key)->first();
             if ($existing !== null) {
                 if ($existing->request_hash !== $hash) {
@@ -83,7 +83,7 @@ final readonly class StatementArchive
         usort($entries, fn (array $a, array $b): int => [$a['student_id'], $a['class_subject_id']] <=> [$b['student_id'], $b['class_subject_id']]);
         $captured = array_map(fn (array $entry): array => array_diff_key($entry, ['mark_id' => true]), $entries);
         $statement = FinalizedStatement::query()->create([
-            'school_id' => $this->tenant->schoolId(), 'period_id' => $periodId, 'kind' => $kind,
+            'school_id' => $this->tenant->key()->storedId(), 'period_id' => $periodId, 'kind' => $kind,
             'composition_version' => hash('sha256', json_encode($captured, JSON_THROW_ON_ERROR)),
             'request_hash' => $hash, 'idempotency_key' => $key, 'entry_count' => count($entries),
             'finalized_by' => $actorId, 'finalized_at' => CarbonImmutable::now(),

@@ -9,9 +9,10 @@ use Contingent\Database\Factories\StudentTransferFactory;
 use Contingent\Domain\Enums\StudentTransferStatus;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\StateMachine\HasStateMachine;
-use Edufy\Kernel\Tenancy\BelongsToRelatedSchool;
-use Edufy\Kernel\Tenancy\RelatedSchoolRecord;
+use Edufy\Kernel\Tenancy\BelongsToRelatedTenant;
+use Edufy\Kernel\Tenancy\RelatedTenantRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -39,10 +40,10 @@ use LogicException;
  */
 #[PersonalData(subject: 'student_id')]
 #[Table(name: 'idt_student_transfers')]
-final class StudentTransfer extends Model implements RelatedSchoolRecord
+final class StudentTransfer extends Model implements RelatedTenantRecord
 {
     /** @use HasFactory<StudentTransferFactory> */
-    use BelongsToRelatedSchool, HasFactory, HasStateMachine, HasUuids;
+    use BelongsToRelatedTenant, HasFactory, HasStateMachine, HasUuids;
 
     /** @return array{0: string, 1: null} */
     public static function schoolRelation(): array
@@ -50,10 +51,10 @@ final class StudentTransfer extends Model implements RelatedSchoolRecord
         return ['from_school_id', null];
     }
 
-    public static function bootBelongsToRelatedSchool(): void
+    public static function bootBelongsToRelatedTenant(): void
     {
         self::addGlobalScope('related-school', function (Builder $builder): void {
-            $school = app(TenantContext::class)->schoolId();
+            $school = app(TenantContext::class)->key()->storedId();
             if ($school === null) {
                 throw new LogicException('Transfer requires an explicit school.');
             }
@@ -61,14 +62,14 @@ final class StudentTransfer extends Model implements RelatedSchoolRecord
                 $query->where(column: 'idt_student_transfers.from_school_id', operator: '=', value: $school)
                     ->orWhere(column: 'idt_student_transfers.to_school_id', operator: '=', value: $school);
             });
-            $builder->beforeQuery(fn () => app(TenantContext::class)->assertSchool($school));
+            $builder->beforeQuery(fn () => TenantKey::assertColumn(app(TenantContext::class), $school));
         });
     }
 
     /** @param array<string, mixed> $values */
     public function assertRelatedSchoolValues(array $values, bool $required = false): void
     {
-        $school = app(TenantContext::class)->schoolId();
+        $school = app(TenantContext::class)->key()->storedId();
         if ($school === null) {
             throw new LogicException('Transfer requires an explicit school.');
         }
@@ -87,7 +88,7 @@ final class StudentTransfer extends Model implements RelatedSchoolRecord
     /** @param Builder<static> $query @return Builder<static> */
     protected function setKeysForSaveQuery($query)
     {
-        $school = app(TenantContext::class)->schoolId();
+        $school = app(TenantContext::class)->key()->storedId();
 
         return $query->where(column: $this->getKeyName(), operator: '=', value: $this->getKeyForSaveQuery())->where(function (Builder $builder) use ($school): void {
             $builder->where(column: 'idt_student_transfers.from_school_id', operator: '=', value: $school)

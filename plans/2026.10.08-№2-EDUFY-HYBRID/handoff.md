@@ -5,9 +5,20 @@
 
 ## Сейчас (2026-10-11)
 
-Источник правды — [status.json](status.json). **B3.2 done.** Дальше B4.1.
+Источник правды — [status.json](status.json). **B4.1 done.** Дальше B4.2.
 Волна A по коду принята (review r2). A5.2-5 остаётся внешним блокером биллинга
-и волну B не останавливает.
+и волну B не останавливает. Порты AccountRetentionClock и LifecycleSchoolDirectory
+остаются на B4.2.
+
+## B4.1 — done
+
+- Platform отдаёт `POST /internal/v1/settings/snapshot` (`platform.settings.snapshot`). Ответ — `version` и действующие значения после обязательного floor. `scope_type` только school, ministry, club, person, platform. Пустой id принимается только у platform и не выбирает platform для остальных типов.
+- Владельцы с `SettingsPort` держат `carrier_policy_snapshot` в своей схеме. Версия и срок свежести видны. Нет снимка, он устарел или версия не та — команда закрывается до бизнес-SQL. Неудачный вызов Platform не удаляет локальную строку и не подставляет значение. Локальное переопределение ниже floor отвергается. ministry и club — непрозрачные ступени platform (`carrier_table` null).
+- Эффект, аудит и outbox владельца пишутся в одной транзакции. Откат снимает все три. Проекция `audit_projection` асинхронная: cursor, revision, одна строка на event id. Пока проектор не запущен, локальный аудит остаётся. Проектор не читает чужую схему.
+- `TenantKey` заменяет классы chassis с именем School. Колонка `school_id` не переименована. Null id не становится platform. В `packages/kernel/src/StateMachine` доменного класса не осталось; `NamedStateMachine` остаётся в `packages/runtime`.
+- Проверки: application `b41apps` 90/0; snapshot `b41verify` 6/32; unit `b41unit2` 4/8; component `b41comp3` 7/51 на одноразовом Postgres; container-sweep platform binding 0; ledger 468 files, violations 0; workspace OK; kernel phpunit 12/32.
+- Не запускались образы и GitHub Actions. `contracts check` не запускался: схемы не менялись. Полные сьюты потребителей не запускались. Component на `edufy-k1b22a` отказался (exit 2): база `edufy_clean_k1clean2` без маркера прогона. Dev-БД не менялась.
+- Утверждения, которым нужны чужие таблицы (`org_schools`, файлы, пользователи, партиции уведомлений), сняты с platform-сьюта. В чужой модуль они не переносились и не помечались skip. Команды erasure, relay sweep и retention purge остаются закрытыми до B4.2.
 
 ## B3.2 — done
 

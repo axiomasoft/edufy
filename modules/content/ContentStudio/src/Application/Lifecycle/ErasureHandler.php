@@ -12,6 +12,7 @@ use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class ErasureHandler implements ErasureHandlerContract
 {
@@ -29,7 +30,7 @@ final readonly class ErasureHandler implements ErasureHandlerContract
         ];
 
         OwnerAdmission::require('content.application.lifecycle.erasurehandler.erase');
-        $this->tenant->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
+        $this->tenant->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $deleted = KbPretrainingCompletion::query()
                 ->where('student_id', $subjectUserId)
                 ->delete();

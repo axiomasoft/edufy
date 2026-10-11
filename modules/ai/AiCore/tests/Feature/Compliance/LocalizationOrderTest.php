@@ -10,6 +10,7 @@ use AiCore\Domain\Models\AiPrimaryCollection;
 use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -55,7 +56,7 @@ it('writes the child transcript in the RF database before the external call', fu
     };
     app()->instance(InteractiveTransferPort::class, $spy);
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($student, $school, $spy): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($student, $school, $spy): void {
         expect(fn () => $spy->invoke(adapterName: 'fake_interactive_foreign', kind: 'llm', body: 'ещё не записано'))
             ->toThrow(RuntimeException::class, 'transfer-before-local-store');
 

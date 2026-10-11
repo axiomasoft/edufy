@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime\TestsPgsql;
 
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
 use Edufy\Runtime\Database\Tenancy\TenantSchoolColumnMetadataCache;
 use Edufy\Runtime\Service;
@@ -140,9 +141,9 @@ final class TenantSqlGuardMetadataTest extends TestCase
     public function test_caches_school_id_metadata_across_repeated_scoped_reads_on_the_same_table(): void
     {
         $tenant = $this->app->make(TenantContext::class);
-        $tenant->runForSchool(self::SCHOOL_A, fn () => Enrollment::query()->create(['school_id' => self::SCHOOL_A, 'student' => 's']));
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), fn () => Enrollment::query()->create(['school_id' => self::SCHOOL_A, 'student' => 's']));
 
-        $probes = $this->probes(fn () => $tenant->runForSchool(self::SCHOOL_A, function (): void {
+        $probes = $this->probes(fn () => $tenant->runFor(new TenantKey('school', self::SCHOOL_A), function (): void {
             Enrollment::query()->count();
             Enrollment::query()->count();
             Enrollment::query()->count();
@@ -163,13 +164,13 @@ final class TenantSqlGuardMetadataTest extends TestCase
     public function test_does_not_leak_school_permissions_when_worker_context_switches_a_then_b_then_cleared(): void
     {
         $tenant = $this->app->make(TenantContext::class);
-        $tenant->runForSchool(self::SCHOOL_A, function (): void {
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_A), function (): void {
             Enrollment::query()->create(['school_id' => self::SCHOOL_A, 'student' => 's']);
             self::assertSame(1, Enrollment::query()->count());
         });
-        $tenant->runForSchool(self::SCHOOL_B, fn () => self::assertSame(0, Enrollment::query()->count()));
+        $tenant->runFor(new TenantKey('school', self::SCHOOL_B), fn () => self::assertSame(0, Enrollment::query()->count()));
         try {
-            $tenant->runForSchool(self::SCHOOL_A, fn () => throw new RuntimeException('worker failed'));
+            $tenant->runFor(new TenantKey('school', self::SCHOOL_A), fn () => throw new RuntimeException('worker failed'));
             self::fail('the worker exception was swallowed');
         } catch (RuntimeException $e) {
             self::assertSame('worker failed', $e->getMessage());
@@ -177,12 +178,12 @@ final class TenantSqlGuardMetadataTest extends TestCase
         $tenant->clear();
 
         $this->expectException(LogicException::class);
-        $tenant->schoolId();
+        $tenant->key()->storedId();
     }
 
     public function test_still_denies_raw_school_table_access_outside_eloquent_and_registered_owners(): void
     {
-        $this->app->make(TenantContext::class)->runForSchool(self::SCHOOL_A, function (): void {
+        $this->app->make(TenantContext::class)->runFor(new TenantKey('school', self::SCHOOL_A), function (): void {
             try {
                 $this->db->table('rtpg_enrollments')->where('school_id', self::SCHOOL_A)->count();
                 self::fail('raw access to a school carrier was allowed');
@@ -228,7 +229,7 @@ final class Account extends Model
 
 final class Enrollment extends Model
 {
-    use BelongsToSchool, HasUuids;
+    use BelongsToTenant, HasUuids;
 
     public $timestamps = false;
 

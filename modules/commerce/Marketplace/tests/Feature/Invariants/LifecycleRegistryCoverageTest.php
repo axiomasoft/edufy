@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Identity\Domain\Models\User;
 use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
@@ -45,7 +46,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
     });
 
     it('purges a sole-student recording, anonymizes purchase subjects, and keeps the ledger row', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             seedBillingLedger();
             paymentsSetPaymentDriver(driver: 'fake');
             marketEnsureAdultThreshold();
@@ -59,7 +60,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
         $ledgerBefore = MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->count();
 
-        $session = app(TenantContext::class)->runPlatform(function () use ($listing, $parent): MktLiveSession {
+        $session = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing, $parent): MktLiveSession {
             $file = File::factory()->create([
                 'school_id' => null,
                 'uploaded_by' => $parent->id,
@@ -71,7 +72,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
             ]);
         });
 
-        app(TenantContext::class)->runPlatform(function () use ($student): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($student): void {
             $registry = app(DataLifecycleRegistry::class);
             $registry->erasureFor(model: MktLiveSession::class)->erase(subjectUserId: $student->id);
             $registry->erasureFor(model: MktPurchase::class)->erase(subjectUserId: $student->id);
@@ -86,7 +87,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
     });
 
     it('retains a recording shared with another paid student', function (): void {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             seedBillingLedger();
             paymentsSetPaymentDriver(driver: 'fake');
             marketEnsureAdultThreshold();
@@ -102,7 +103,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $other->id);
 
-        $session = app(TenantContext::class)->runPlatform(function () use ($listing, $parent): MktLiveSession {
+        $session = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing, $parent): MktLiveSession {
             $file = File::factory()->create([
                 'school_id' => null,
                 'uploaded_by' => $parent->id,
@@ -115,7 +116,7 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         });
         $fileId = $session->recording_file_id;
 
-        app(TenantContext::class)->runPlatform(function () use ($student): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($student): void {
             app(DataLifecycleRegistry::class)->erasureFor(model: MktLiveSession::class)->erase(subjectUserId: $student->id);
         });
 

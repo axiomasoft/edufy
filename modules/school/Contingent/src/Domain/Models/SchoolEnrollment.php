@@ -11,7 +11,7 @@ use Contingent\Domain\Enums\EnrollmentEntryBasis;
 use Contingent\Domain\Enums\EnrollmentExitBasis;
 use Contingent\Domain\Enums\SchoolEnrollmentStatus;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -40,7 +40,7 @@ use Illuminate\Support\Carbon;
 final class SchoolEnrollment extends Model
 {
     /** @use HasFactory<SchoolEnrollmentFactory> */
-    use BelongsToSchool, HasEnrollmentWritePath, HasFactory, HasUuids;
+    use BelongsToTenant, HasEnrollmentWritePath, HasFactory, HasUuids;
 
     protected $guarded = [];
 

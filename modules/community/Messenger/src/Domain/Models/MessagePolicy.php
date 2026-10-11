@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Messenger\Domain\Models;
 
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,7 +28,7 @@ use Messenger\Domain\Enums\MessagePermission;
 final class MessagePolicy extends Model
 {
     /** @use HasFactory<MessagePolicyFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

@@ -5,43 +5,10 @@ declare(strict_types=1);
 namespace Analytics\Infrastructure\Unavailable;
 
 use Analytics\Application\Ports\Platform\SettingsPort;
-use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Outbox\ReadsPolicySnapshot;
 
-/** A2.5: platform capability is not available in the school service until pending:B4.1; every call throws before any SQL/IO. */
+/** B4.1: local required policy snapshot. A fresh row is used without calling platform. */
 final class PlatformSettingsPort implements SettingsPort
 {
-    public function resolve(string $key, array $scopeIds = []): mixed
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.resolve', 'platform', 'pending:B4.1');
-    }
-
-    public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.put', 'platform', 'pending:B4.1');
-    }
-
-    public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.forget', 'platform', 'pending:B4.1');
-    }
-
-    public function resolveMany(array $keys, array $scopeIds = []): array
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.resolveMany', 'platform', 'pending:B4.1');
-    }
-
-    public function explain(string $key, array $scopeIds = [], bool $authoritative = false): array
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.explain', 'platform', 'pending:B4.1');
-    }
-
-    public function registerScope(string $level, callable $authorize): void
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.registerScope', 'platform', 'pending:B4.1');
-    }
-
-    public function registerParents(string $level, callable $parents): void
-    {
-        throw new CapabilityUnavailable('school.platform.settings_port.registerParents', 'platform', 'pending:B4.1');
-    }
+    use ReadsPolicySnapshot;
 }

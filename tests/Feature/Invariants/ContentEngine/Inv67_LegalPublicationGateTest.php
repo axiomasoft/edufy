@@ -13,6 +13,7 @@ use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Infrastructure\Detectors\PublishedContentWithoutLegalApprovalDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -35,7 +36,7 @@ afterEach(function (): void {
 
 describe('ContentEngineInvariants inv 67', function (): void {
     it('publishes only when the kb legal gate is cleared', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $module = contentPipelineModule(school: $this->school);
             $module = contentInvariantWalkToQaPending(school: $this->school, module: $module);
             contentInvariantPublishModule(module: $module, school: $this->school);
@@ -45,7 +46,7 @@ describe('ContentEngineInvariants inv 67', function (): void {
     });
 
     it('detector lists published modules tied to protected sources lacking legal approval', function (): void {
-        $moduleId = app(TenantContext::class)->runPlatform(function (): string {
+        $moduleId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
             $school = contentPipelineSchool();
             $source = KbSource::factory()->create([
                 'source_type' => KbSourceType::ModernTextbook->value,
@@ -67,7 +68,7 @@ describe('ContentEngineInvariants inv 67', function (): void {
     });
 
     it('negative ritual: publication guard blocks uncleared legal sources', function (): void {
-        app(TenantContext::class)->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school->id), function (): void {
             $source = KbSource::factory()->create([
                 'source_type' => KbSourceType::Hybrid->value,
                 'legal_status' => KbLegalStatus::LegalReviewPending->value,

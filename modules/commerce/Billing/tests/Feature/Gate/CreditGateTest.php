@@ -17,6 +17,7 @@ use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,24 +117,21 @@ describe('BillingGate CreditGate', function (): void {
         gateSetReservationTtlMinutes(minutes: 60);
 
         $taskId = (string) Str::uuid7();
-        app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($school, $account, $taskId): void {
-                AiTask::factory()->create([
-                    'id' => $taskId,
-                    'agent_id' => DB::table('ai_agents')->value('id'),
-                    'agent_code' => 'recommendations',
-                    'school_id' => $school->id,
-                    'status' => AiTaskStatus::AwaitingConfirmation->value,
-                    'confirm_required' => true,
-                    'estimate' => '5.0000',
-                    'credits_cost' => '5.0000',
-                    'credit_account_id' => $account->id,
-                    'created_at' => now()->subHours(25),
-                    'updated_at' => now()->subHours(25),
-                ]);
-            },
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $account, $taskId): void {
+            AiTask::factory()->create([
+                'id' => $taskId,
+                'agent_id' => DB::table('ai_agents')->value('id'),
+                'agent_code' => 'recommendations',
+                'school_id' => $school->id,
+                'status' => AiTaskStatus::AwaitingConfirmation->value,
+                'confirm_required' => true,
+                'estimate' => '5.0000',
+                'credits_cost' => '5.0000',
+                'credit_account_id' => $account->id,
+                'created_at' => now()->subHours(25),
+                'updated_at' => now()->subHours(25),
+            ]);
+        });
 
         DB::table('ai_task_slots')->insert([
             'task_id' => $taskId,
@@ -146,7 +144,7 @@ describe('BillingGate CreditGate', function (): void {
             'contour' => 'confirmable',
         ]);
 
-        $available = app(TenantContext::class)->runPlatform(
+        $available = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => app(ComputeAvailableCredits::class)->execute(
                 account: CreditAccount::query()->whereKey($account->id)->firstOrFail(),
             ),
@@ -155,10 +153,7 @@ describe('BillingGate CreditGate', function (): void {
         expect($available)->toBe('5.0000')
             ->and(DB::table('ai_task_slots')->where('task_id', $taskId)->exists())->toBeTrue();
 
-        $status = app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: fn () => AiTask::query()->whereKey($taskId)->value('status'),
-        );
+        $status = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => AiTask::query()->whereKey($taskId)->value('status'));
 
         expect($status)->toBe(AiTaskStatus::AwaitingConfirmation);
     });
@@ -171,25 +166,22 @@ describe('BillingGate CreditGate', function (): void {
         $initiator = User::factory()->create()->id;
         $taskId = (string) Str::uuid7();
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($school, $account, $initiator, $taskId): void {
-                AiTask::factory()->create([
-                    'id' => $taskId,
-                    'agent_id' => DB::table('ai_agents')->value('id'),
-                    'agent_code' => 'recommendations',
-                    'school_id' => $school->id,
-                    'initiated_by' => $initiator,
-                    'status' => AiTaskStatus::AwaitingConfirmation->value,
-                    'confirm_required' => true,
-                    'estimate' => '1.0000',
-                    'credits_cost' => '1.0000',
-                    'credit_account_id' => $account->id,
-                    'created_at' => now()->subHours(2),
-                    'updated_at' => now()->subHours(2),
-                ]);
-            },
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $account, $initiator, $taskId): void {
+            AiTask::factory()->create([
+                'id' => $taskId,
+                'agent_id' => DB::table('ai_agents')->value('id'),
+                'agent_code' => 'recommendations',
+                'school_id' => $school->id,
+                'initiated_by' => $initiator,
+                'status' => AiTaskStatus::AwaitingConfirmation->value,
+                'confirm_required' => true,
+                'estimate' => '1.0000',
+                'credits_cost' => '1.0000',
+                'credit_account_id' => $account->id,
+                'created_at' => now()->subHours(2),
+                'updated_at' => now()->subHours(2),
+            ]);
+        });
 
         DB::table('ai_task_slots')->insert([
             'task_id' => $taskId,
@@ -205,58 +197,55 @@ describe('BillingGate CreditGate', function (): void {
 
         expect(app(EscalateExpiredReservations::class)->execute())->toBe(1);
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($school, $initiator): void {
-                $bus = Mockery::mock(NotificationBus::class);
-                $bus->shouldReceive('notify')
-                    ->once()
-                    ->withArgs(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId) use ($initiator, $school): bool {
-                        return $recipientId === $initiator
-                            && $category === NotificationCategory::Billing
-                            && ($payload['event_name'] ?? null) === 'billing.reservation.expired'
-                            && $schoolId === $school->id;
-                    })
-                    ->andReturnUsing(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId): NotificationData {
-                        $notification = Notification::query()->create([
-                            'type' => $category->value,
-                            'notifiable_type' => User::class,
-                            'notifiable_id' => $recipientId,
-                            'data' => $payload,
-                            'category' => $category,
-                            'school_id' => $schoolId,
-                        ]);
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $initiator): void {
+            $bus = Mockery::mock(NotificationBus::class);
+            $bus->shouldReceive('notify')
+                ->once()
+                ->withArgs(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId) use ($initiator, $school): bool {
+                    return $recipientId === $initiator
+                        && $category === NotificationCategory::Billing
+                        && ($payload['event_name'] ?? null) === 'billing.reservation.expired'
+                        && $schoolId === $school->id;
+                })
+                ->andReturnUsing(function (string $recipientId, NotificationCategory $category, array $payload, ?string $schoolId): NotificationData {
+                    $notification = Notification::query()->create([
+                        'type' => $category->value,
+                        'notifiable_type' => User::class,
+                        'notifiable_id' => $recipientId,
+                        'data' => $payload,
+                        'category' => $category,
+                        'school_id' => $schoolId,
+                    ]);
 
-                        return new NotificationData(
-                            id: $notification->id,
-                            createdAt: $notification->created_at->toDateTimeImmutable(),
-                            recipientId: $recipientId,
-                            category: $category->value,
-                            payload: $payload,
-                            schoolId: $schoolId,
-                        );
-                    });
-                app()->instance(NotificationBus::class, $bus);
-                app()->forgetInstance(RouteDomainEventListener::class);
-
-                $listener = app(RouteDomainEventListener::class);
-                foreach (DomainEventOutbox::query()->where('name', 'billing.reservation.expired')->get() as $row) {
-                    /** @var array<string, mixed> $payload */
-                    $payload = $row->payload;
-                    $listener->handle(new EventEnvelopeData(
-                        eventId: (string) $row->id,
-                        name: (string) $row->name,
-                        schemaVersion: (int) $row->schema_version,
-                        occurredAt: $row->occurred_at->toDateTimeImmutable(),
-                        schoolId: $school->id,
-                        actor: ['type' => (string) $row->actor_type, 'id' => $row->actor_id],
+                    return new NotificationData(
+                        id: $notification->id,
+                        createdAt: $notification->created_at->toDateTimeImmutable(),
+                        recipientId: $recipientId,
+                        category: $category->value,
                         payload: $payload,
-                    ));
-                }
+                        schoolId: $schoolId,
+                    );
+                });
+            app()->instance(NotificationBus::class, $bus);
+            app()->forgetInstance(RouteDomainEventListener::class);
 
-                expect(Notification::query()->count())->toBe(1);
-            },
-        );
+            $listener = app(RouteDomainEventListener::class);
+            foreach (DomainEventOutbox::query()->where('name', 'billing.reservation.expired')->get() as $row) {
+                /** @var array<string, mixed> $payload */
+                $payload = $row->payload;
+                $listener->handle(new EventEnvelopeData(
+                    eventId: (string) $row->id,
+                    name: (string) $row->name,
+                    schemaVersion: (int) $row->schema_version,
+                    occurredAt: $row->occurred_at->toDateTimeImmutable(),
+                    schoolId: $school->id,
+                    actor: ['type' => (string) $row->actor_type, 'id' => $row->actor_id],
+                    payload: $payload,
+                ));
+            }
+
+            expect(Notification::query()->count())->toBe(1);
+        });
 
         expect(app(EscalateExpiredReservations::class)->execute())->toBe(0);
     });
@@ -264,13 +253,13 @@ describe('BillingGate CreditGate', function (): void {
     it('reserves old queued and running tasks but excludes only expired confirmation and terminal tasks', function (): void {
         $school = School::factory()->create();
         $account = gateSchoolAccount(school: $school, balance: '20.0000');
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $account): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $account): void {
             foreach ([['queued', 30, '3.0000'], ['running', 30, '4.0000'], ['awaiting_confirmation', 25, '5.0000'], ['awaiting_confirmation', 2, '2.0000'], ['completed', 1, '7.0000']] as [$status, $hours, $estimate]) {
                 AiTask::factory()->create(['school_id' => $school->id, 'credit_account_id' => $account->id, 'agent_id' => DB::table('ai_agents')->value('id'), 'agent_code' => 'recommendations', 'status' => $status, 'estimate' => $estimate, 'credits_cost' => $estimate, 'created_at' => now()->subHours($hours)]);
             }
         });
         expect(app(ComputeAvailableCredits::class)->execute($account))->toBe('11.0000');
-        app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function (): void {
             expect(AiTask::query()->where('status', 'awaiting_confirmation')->count())->toBe(2);
         });
         $index = DB::selectOne("SELECT indexdef FROM pg_indexes WHERE indexname = 'ai_tasks_gate_idx'");
@@ -283,7 +272,7 @@ describe('BillingGate CreditGate', function (): void {
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
         gateSetReservationTtlMinutes(minutes: 60);
 
-        $plan = app(TenantContext::class)->runPlatform(
+        $plan = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => app(SlotReservationRepository::class)->explainAggregatePlan(
                 accountId: $account->id,
                 ttlMinutes: 60,
@@ -313,7 +302,7 @@ describe('BillingGate CreditGate', function (): void {
         $school = School::factory()->create();
         $account = gateSchoolAccount(school: $school, balance: '100.0000');
 
-        app(TenantContext::class)->runPlatform(
+        app(TenantContext::class)->runFor(TenantKey::platform(),
             fn () => app(SettingsPort::class)->put(
                 key: 'billing.overdue_policy',
                 level: 'platform',
@@ -350,7 +339,7 @@ describe('BillingGate CreditGate', function (): void {
         test()->seed(AiAgentsSeeder::class);
         $agentId = DB::table('ai_agents')->value('id');
 
-        expect(fn () => app(TenantContext::class)->runPlatform(fn () => AiTask::factory()->create([
+        expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTask::factory()->create([
             'agent_id' => $agentId,
             'agent_code' => 'recommendations',
             'credits_cost' => 1,

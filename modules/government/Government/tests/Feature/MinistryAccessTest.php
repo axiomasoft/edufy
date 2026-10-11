@@ -8,6 +8,7 @@ use AzGuard\Contracts\PermissionResolverInterface;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ministry\MinistryContextRunner;
 use Government\Application\Ministry\MinistrySchoolDashboardReader;
 use Government\Authorization\GovPermission;
@@ -66,31 +67,25 @@ final class MinistryAccessTest extends TestCase
         $actor = User::factory()->create();
         $this->reviewer = User::factory()->create(['is_platform_admin' => true]);
 
-        $this->tenant->runForSchool(
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $this->school->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $this->school->id,
-                newMinistryId: $this->ministry->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-01-01',
-            ),
-        );
+            newMinistryId: $this->ministry->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-01-01',
+        ));
 
         MinistryStaff::factory()->create(['user_id' => $this->official->id, 'ministry_id' => $this->ministry->id]);
     }
 
     public function test_official_sees_dashboard_for_school_in_jurisdiction(): void
     {
-        $this->tenant->runForSchool(
-            schoolId: $this->school->id,
-            operation: fn () => GovMinistrySchoolStatsDaily::factory()->create([
-                'ministry_id' => $this->ministry->id,
-                'school_id' => $this->school->id,
-                'students_active_count' => 120,
-                'attendance_rate' => 0.91,
-                'avg_mark' => 4.2,
-            ]),
-        );
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => GovMinistrySchoolStatsDaily::factory()->create([
+            'ministry_id' => $this->ministry->id,
+            'school_id' => $this->school->id,
+            'students_active_count' => 120,
+            'attendance_rate' => 0.91,
+            'avg_mark' => 4.2,
+        ]));
 
         $payload = app(MinistrySchoolDashboardReader::class)->read(
             officialUserId: $this->official->id,
@@ -111,23 +106,17 @@ final class MinistryAccessTest extends TestCase
         $this->mock(AuditPort::class)->shouldNotReceive('sensitiveRead');
         $foreignSchool = School::factory()->create();
         $actor = User::factory()->create();
-        $this->tenant->runForSchool(
+        $this->tenant->runFor(new TenantKey('school', $foreignSchool->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
             schoolId: $foreignSchool->id,
-            operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                schoolId: $foreignSchool->id,
-                newMinistryId: $this->otherMinistry->id,
-                actorId: $actor->id,
-                effectiveFrom: '2026-01-01',
-            ),
-        );
-        $this->tenant->runForSchool(
-            schoolId: $foreignSchool->id,
-            operation: fn () => GovMinistrySchoolStatsDaily::factory()->create([
-                'ministry_id' => $this->otherMinistry->id,
-                'school_id' => $foreignSchool->id,
-                'students_active_count' => 200,
-            ]),
-        );
+            newMinistryId: $this->otherMinistry->id,
+            actorId: $actor->id,
+            effectiveFrom: '2026-01-01',
+        ));
+        $this->tenant->runFor(new TenantKey('school', $foreignSchool->id), fn () => GovMinistrySchoolStatsDaily::factory()->create([
+            'ministry_id' => $this->otherMinistry->id,
+            'school_id' => $foreignSchool->id,
+            'students_active_count' => 200,
+        ]));
 
         $payload = app(MinistrySchoolDashboardReader::class)->read(
             officialUserId: $this->official->id,
@@ -140,14 +129,11 @@ final class MinistryAccessTest extends TestCase
 
     public function test_audits_the_ministry_actor_and_scope_before_reading_dashboard_statistics(): void
     {
-        $this->tenant->runForSchool(
-            schoolId: $this->school->id,
-            operation: fn () => GovMinistrySchoolStatsDaily::factory()->create([
-                'ministry_id' => $this->ministry->id,
-                'school_id' => $this->school->id,
-                'students_active_count' => 120,
-            ]),
-        );
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), fn () => GovMinistrySchoolStatsDaily::factory()->create([
+            'ministry_id' => $this->ministry->id,
+            'school_id' => $this->school->id,
+            'students_active_count' => 120,
+        ]));
         $observedRead = false;
         DB::listen(function (QueryExecuted $query) use (&$observedRead): void {
             if (! str_starts_with(strtolower($query->sql), 'select')
@@ -256,7 +242,7 @@ final class MinistryAccessTest extends TestCase
 
     public function test_export_audits_actor_and_scope_before_query_and_filters_historical_foreign_ministry(): void
     {
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function (): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function (): void {
             $year = AcademicYear::factory()->create(['school_id' => $this->school->id]);
             GovSchoolContingentSnapshot::query()->create(['students_by_grade' => [], 'payload' => [], 'payload_schema_version' => 'oo1-483-v2', 'school_id' => $this->school->id, 'ministry_id' => $this->ministry->id, 'academic_year_id' => $year->id, 'snapshot_date' => '2026-09-20', 'students_total' => 30, 'is_backfill' => false]);
             GovSchoolContingentSnapshot::query()->create(['students_by_grade' => [], 'payload' => [], 'payload_schema_version' => 'oo1-483-v2', 'school_id' => $this->school->id, 'ministry_id' => $this->otherMinistry->id, 'academic_year_id' => $year->id, 'snapshot_date' => '2026-09-21', 'students_total' => 900, 'is_backfill' => false]);
@@ -336,7 +322,7 @@ final class MinistryAccessTest extends TestCase
             ->where('ministry_id', $this->ministry->id)
             ->firstOrFail();
 
-        app(TenantContext::class)->runPlatform(fn () => app(RevokeMinistryMembership::class)->execute(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(RevokeMinistryMembership::class)->execute(
             membership: $membership,
             actorId: $this->reviewer->id,
         ));
@@ -381,14 +367,11 @@ final class MinistryAccessTest extends TestCase
     public function test_s_c_go_v_006_keeps_ministry_and_foreign_school_grants_separated_after_ministry_revoke(): void
     {
         $foreignSchool = School::factory()->create();
-        $this->tenant->runForSchool(
-            schoolId: $foreignSchool->id,
-            operation: fn () => SchoolStaff::factory()->create([
-                'school_id' => $foreignSchool->id,
-                'user_id' => $this->official->id,
-                'position' => 'admin',
-            ]),
-        );
+        $this->tenant->runFor(new TenantKey('school', $foreignSchool->id), fn () => SchoolStaff::factory()->create([
+            'school_id' => $foreignSchool->id,
+            'user_id' => $this->official->id,
+            'position' => 'admin',
+        ]));
 
         app(SchoolContextResolver::class)->runForSchool(
             userId: $this->official->id,
@@ -417,7 +400,7 @@ final class MinistryAccessTest extends TestCase
             ->where('user_id', $this->official->id)
             ->where('ministry_id', $this->ministry->id)
             ->firstOrFail();
-        $this->tenant->runPlatform(fn () => app(RevokeMinistryMembership::class)->execute(
+        $this->tenant->runFor(TenantKey::platform(), fn () => app(RevokeMinistryMembership::class)->execute(
             membership: $membership,
             actorId: $this->reviewer->id,
         ));

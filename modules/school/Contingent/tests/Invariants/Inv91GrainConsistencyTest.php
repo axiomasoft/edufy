@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Database\Factories\UserRecords;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -15,7 +16,7 @@ require_once __DIR__.'/../Feature/Enrollment/bootstrap.php';
 it('inv91 activation enforces matching grains and denies orphan creation outside the service', function (): void {
     $f = enrollmentFixture();
     $result = activateEnrollmentFixture($f);
-    app(TenantContext::class)->runForSchool(schoolId: $f['school']->id, operation: function () use ($f, $result): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $result): void {
         $class = StudentEnrollment::query()->findOrFail($result->classEnrollmentId);
         $school = SchoolEnrollment::query()->findOrFail($result->enrollmentId);
         expect($class->student_id)->toBe($school->student_id)->and($class->school_id)->toBe($school->school_id);

@@ -6,6 +6,7 @@ namespace Government\Domain\Reporting\Services;
 
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Ports\School\SchoolAttestationCountsReader;
@@ -39,62 +40,59 @@ final readonly class ContingentSnapshotBuilder
     ): GovSchoolContingentSnapshot {
         GovernmentAdmission::require('government.school.contingent_projection');
 
-        return $this->tenant->runForSchool(
-            schoolId: $schoolId,
-            operation: function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
-                $snapshotModel = new GovSchoolContingentSnapshot;
-                $existing = GovSchoolContingentSnapshot::query()
-                    ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                    ->where(column: $snapshotModel->qualifyColumn('snapshot_date'), operator: '=', value: $snapshotDate)
-                    ->first();
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
+            $snapshotModel = new GovSchoolContingentSnapshot;
+            $existing = GovSchoolContingentSnapshot::query()
+                ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
+                ->where(column: $snapshotModel->qualifyColumn('snapshot_date'), operator: '=', value: $snapshotDate)
+                ->first();
 
-                if ($existing !== null) {
-                    return $existing;
-                }
+            if ($existing !== null) {
+                return $existing;
+            }
 
-                $academicYear = $this->facts()->academicYearOn(schoolId: $schoolId, date: $snapshotDate)
-                    ?? throw new \LogicException('No academic year covers the snapshot date.');
+            $academicYear = $this->facts()->academicYearOn(schoolId: $schoolId, date: $snapshotDate)
+                ?? throw new \LogicException('No academic year covers the snapshot date.');
 
-                $resolvedRevision = $revision ?? ContingentFormRevision::currentForAcademicYear(yearName: $academicYear['name']);
+            $resolvedRevision = $revision ?? ContingentFormRevision::currentForAcademicYear(yearName: $academicYear['name']);
 
-                $jurisdictionMinistry = $this->resolveMinistryId(schoolId: $schoolId, date: $snapshotDate);
-                if ($ministryId !== null && $ministryId !== $jurisdictionMinistry) {
-                    throw new \LogicException('Snapshot ministry is outside the school jurisdiction.');
-                }
-                $ministryId = $jurisdictionMinistry;
-                if ($ministryId === null) {
-                    throw new \LogicException('School has no ministry jurisdiction on snapshot date.');
-                }
+            $jurisdictionMinistry = $this->resolveMinistryId(schoolId: $schoolId, date: $snapshotDate);
+            if ($ministryId !== null && $ministryId !== $jurisdictionMinistry) {
+                throw new \LogicException('Snapshot ministry is outside the school jurisdiction.');
+            }
+            $ministryId = $jurisdictionMinistry;
+            if ($ministryId === null) {
+                throw new \LogicException('School has no ministry jurisdiction on snapshot date.');
+            }
 
-                $yearStart = $academicYear['starts_on'];
-                $counts = $this->facts()->contingentCounts(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
-                $reportCounts = $this->reportCounts(schoolId: $schoolId, academicYearId: $academicYear['id'], snapshotDate: $snapshotDate, yearStart: $yearStart);
-                $validatedPayload = $this->payloadValidator->assertValid(payload: $payload);
-                $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
-                $isBackfill = $snapshotDate < $rolloutDate;
+            $yearStart = $academicYear['starts_on'];
+            $counts = $this->facts()->contingentCounts(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
+            $reportCounts = $this->reportCounts(schoolId: $schoolId, academicYearId: $academicYear['id'], snapshotDate: $snapshotDate, yearStart: $yearStart);
+            $validatedPayload = $this->payloadValidator->assertValid(payload: $payload);
+            $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
+            $isBackfill = $snapshotDate < $rolloutDate;
 
-                return GovSchoolContingentSnapshot::query()->create([
-                    ...$reportCounts,
-                    'school_id' => $schoolId,
-                    'ministry_id' => $ministryId,
-                    'academic_year_id' => $academicYear['id'],
-                    'form_regulation_ref' => $resolvedRevision->formRegulationRef,
-                    'form_okud' => $resolvedRevision->formOkud,
-                    'reporting_year_label' => $resolvedRevision->reportingYearLabel,
-                    'snapshot_date' => $snapshotDate,
-                    'students_total' => $counts['students_total'],
-                    'students_by_grade' => $counts['students_by_grade'],
-                    'admissions_count' => $counts['admissions_count'],
-                    'withdrawals_count' => $counts['withdrawals_count'],
-                    'graduates_count' => $counts['graduates_count'],
-                    'staff_total' => $counts['staff_total'],
-                    'payload' => $validatedPayload,
-                    'payload_schema_version' => $this->payloadValidator->schemaVersion(),
-                    'submitted_at' => $submittedAt,
-                    'is_backfill' => $isBackfill,
-                ]);
-            },
-        );
+            return GovSchoolContingentSnapshot::query()->create([
+                ...$reportCounts,
+                'school_id' => $schoolId,
+                'ministry_id' => $ministryId,
+                'academic_year_id' => $academicYear['id'],
+                'form_regulation_ref' => $resolvedRevision->formRegulationRef,
+                'form_okud' => $resolvedRevision->formOkud,
+                'reporting_year_label' => $resolvedRevision->reportingYearLabel,
+                'snapshot_date' => $snapshotDate,
+                'students_total' => $counts['students_total'],
+                'students_by_grade' => $counts['students_by_grade'],
+                'admissions_count' => $counts['admissions_count'],
+                'withdrawals_count' => $counts['withdrawals_count'],
+                'graduates_count' => $counts['graduates_count'],
+                'staff_total' => $counts['staff_total'],
+                'payload' => $validatedPayload,
+                'payload_schema_version' => $this->payloadValidator->schemaVersion(),
+                'submitted_at' => $submittedAt,
+                'is_backfill' => $isBackfill,
+            ]);
+        });
     }
 
     /** @return array{gia_participants_count: int, gia_passed_count: int, certificates_issued_count: int, certificates_with_honors_count: int, staff_by_category: array<string, array<string, int>>} */
@@ -114,7 +112,7 @@ final readonly class ContingentSnapshotBuilder
 
     private function platformString(string $key): string
     {
-        $value = $this->tenant->runPlatform(
+        $value = $this->tenant->runFor(TenantKey::platform(),
             fn (): mixed => $this->settings->resolve(key: $key),
         );
         if (! is_string($value) || $value === '') {

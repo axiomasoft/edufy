@@ -13,6 +13,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -47,7 +48,7 @@ it('rejects weakening a hard-floor agent autonomy at school scope', function ():
     $school = School::factory()->create();
     $settings = app(SettingsPort::class);
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($settings, $school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($settings, $school): void {
         expect(fn () => $settings->put(
             key: 'ai.agent_autonomy.homework_check',
             level: 'school',
@@ -62,7 +63,7 @@ it('allows tightening a configurable agent autonomy at school scope', function (
     $registry = app(AgentRegistry::class);
     $settings = app(SettingsPort::class);
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($settings, $school, $registry): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($settings, $school, $registry): void {
         $settings->put(
             key: 'ai.agent_autonomy.lesson_summary',
             level: 'school',
@@ -79,7 +80,7 @@ it('resolves effective autonomy only through settings', function (): void {
     $school = School::factory()->create();
     $registry = app(AgentRegistry::class);
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($registry, $school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($registry, $school): void {
         expect($registry->effectiveAutonomy(code: AgentCode::SchoolCopilot->value, schoolId: $school->id))
             ->toBe(AgentAutonomy::Assist);
     });
@@ -89,18 +90,12 @@ it('answers entitlement through default_enabled and is_active with an audit reco
     $school = School::factory()->create();
     $this->seed(AiAgentsSeeder::class);
 
-    $enabled = app(TenantContext::class)->runForSchool(
+    $enabled = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
         schoolId: $school->id,
-        operation: fn (): bool => app(EntitlementPort::class)->isAgentEnabled(
-            schoolId: $school->id,
-            agentCode: AgentCode::Recommendations->value,
-        ),
-    );
+        agentCode: AgentCode::Recommendations->value,
+    ));
 
-    $hasAudit = app(TenantContext::class)->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): bool => AuditLog::query()->where('action', 'billing.entitlement.agent_unchecked')->exists(),
-    );
+    $hasAudit = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => AuditLog::query()->where('action', 'billing.entitlement.agent_unchecked')->exists());
 
     expect($enabled)->toBeFalse()
         ->and($hasAudit)->toBeTrue();

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,7 +30,7 @@ it('registers an owner module category without extending the compatibility enum 
         ->and(NotificationCategoryRecord::query()->where('key', 'marketplace')->sole()->owner_module)->toBe('marketplace');
     $user = User::factory()->create();
     $delivered = [];
-    app(TenantContext::class)->runPlatform(operation: function () use ($user, &$delivered): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($user, &$delivered): void {
         $bus = notificationAction(tenant: app(TenantContext::class), settings: notificationSettings(allowlist: ['marketplace' => ['inapp']], digestMode: 'realtime'), audit: notificationAudit(), drivers: ['inapp' => notificationDriver(NotificationChannel::InApp, $delivered)], producerModule: 'marketplace');
         $data = $bus->notify(recipientId: $user->id, category: new CategoryKey('marketplace'), payload: []);
         expect($data->category)->toBe('marketplace')
@@ -42,7 +43,7 @@ it('rejects wrong owners and unknown or inactive categories before creating noti
     $user = User::factory()->create();
     $delivered = [];
     NotificationCategoryRecord::query()->where('key', 'marketplace')->update(['is_active' => false]);
-    app(TenantContext::class)->runPlatform(operation: function () use ($user, &$delivered): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($user, &$delivered): void {
         $bus = notificationAction(tenant: app(TenantContext::class), settings: notificationSettings(allowlist: ['government' => ['inapp']], digestMode: 'realtime'), audit: notificationAudit(), drivers: ['inapp' => notificationDriver(NotificationChannel::InApp, $delivered)], producerModule: 'marketplace');
         foreach (['government', 'missing_category', 'marketplace'] as $key) {
             expect(fn () => $bus->notify(recipientId: $user->id, category: new CategoryKey($key), payload: []))->toThrow(LogicException::class);
@@ -87,7 +88,7 @@ it('protects a dynamic crisis floor in preferences and policy and delivers it ou
         $connection->rollBack();
     }
     $delivered = [];
-    app(TenantContext::class)->runPlatform(operation: function () use ($user, $category, &$delivered): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($user, $category, &$delivered): void {
         $bus = notificationAction(tenant: app(TenantContext::class), settings: notificationSettings(allowlist: ['marketplace' => []], digestMode: 'daily_digest'), audit: notificationAudit(), drivers: ['inapp' => notificationDriver(NotificationChannel::InApp, $delivered)], producerModule: 'marketplace');
         $bus->notify(recipientId: $user->id, category: $category, payload: []);
     });

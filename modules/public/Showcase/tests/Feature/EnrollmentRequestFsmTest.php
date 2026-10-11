@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -28,7 +29,7 @@ function withShowcaseSchool(callable $callback): void
     $tenant = app(TenantContext::class);
     $school = School::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $callback): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $callback): void {
         $admin = User::factory()->create();
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $admin->id, 'position' => 'admin', 'is_active' => true]);
         $site = Site::factory()->create([
@@ -45,7 +46,7 @@ it('rejects anonymous requests against unpublished sites', function (): void {
     $tenant = app(TenantContext::class);
     $school = School::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $site = Site::factory()->create(['school_id' => $school->id, 'is_published' => false]);
 
         expect(fn () => app(ShowcaseWriter::class)->submitRequest(

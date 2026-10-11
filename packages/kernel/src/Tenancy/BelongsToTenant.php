@@ -11,21 +11,21 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @phpstan-require-extends Model
  */
-trait BelongsToSchool
+trait BelongsToTenant
 {
-    public static function bootBelongsToSchool(): void
+    public static function bootBelongsToTenant(): void
     {
-        static::addGlobalScope(new BelongsToSchoolScope);
+        static::addGlobalScope(new BelongsToTenantScope);
         static::saving(function (self $model): void {
             $tenant = app(TenantContext::class);
-            $tenant->assertSchool($model->school_id);
+            TenantKey::assertColumn($tenant, $model->school_id);
 
             if ($model->exists) {
-                self::assertSchoolAttribute($tenant, $model->getRawOriginal('school_id'));
+                self::assertColumnAttribute($tenant, $model->getRawOriginal('school_id'));
             }
         });
         static::deleting(function (self $model): void {
-            self::assertSchoolAttribute(app(TenantContext::class), $model->getRawOriginal('school_id'));
+            self::assertColumnAttribute(app(TenantContext::class), $model->getRawOriginal('school_id'));
         });
     }
 
@@ -52,15 +52,11 @@ trait BelongsToSchool
 
     public function newEloquentBuilder($query)
     {
-        return new SchoolQueryBuilder($query);
+        return new TenantQueryBuilder($query);
     }
 
-    private static function assertSchoolAttribute(TenantContext $tenant, mixed $schoolId): void
+    private static function assertColumnAttribute(TenantContext $tenant, mixed $columnId): void
     {
-        if ($schoolId !== null && ! is_string($schoolId)) {
-            throw new \LogicException('school_id должен быть uuid-строкой или null.');
-        }
-
-        $tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($tenant, $columnId);
     }
 }

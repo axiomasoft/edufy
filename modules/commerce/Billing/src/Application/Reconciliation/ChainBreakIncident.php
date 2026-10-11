@@ -32,7 +32,7 @@ final readonly class ChainBreakIncident
         OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'billing.reconcile.chain_break',
             actorId: null,
-            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->schoolId(),
+            schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
             objectType: 'credit_account',
             objectId: $accountId,
             payload: [

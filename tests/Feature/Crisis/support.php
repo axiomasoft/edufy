@@ -17,6 +17,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\AccountReader;
 use Identity\Contracts\SchoolMembershipReader;
 use Identity\Domain\Models\ParentLink;
@@ -118,7 +119,7 @@ function crisisP10Fixture(): array
     $school = School::factory()->create();
     $tenant = app(TenantContext::class);
 
-    return $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school): array {
+    return $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): array {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $student = User::factory()->create();
         $parent = User::factory()->create();
@@ -140,7 +141,7 @@ function crisisP10Fixture(): array
 
 function crisisP10DeliverPending(string $schoolId): void
 {
-    app(TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($schoolId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId): void {
         $listener = app(RouteDomainEventListener::class);
         foreach (DomainEventOutbox::query()->where('name', 'aicore.crisis.detected')->where('status', 'pending')->get() as $row) {
             /** @var array<string, mixed> $payload */

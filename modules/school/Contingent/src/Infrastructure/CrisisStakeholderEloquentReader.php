@@ -29,7 +29,7 @@ final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholde
             ServiceCatalog::requireCapability('school.identity.parent_relationships');
         }
 
-        $schoolId = $this->resolveTenant()->schoolId() ?? throw new \LogicException('Кризисные получатели требуют школьного контекста.');
+        $schoolId = $this->resolveTenant()->key()->storedId() ?? throw new \LogicException('Кризисные получатели требуют школьного контекста.');
         $recipientIds = [];
 
         foreach ($roles as $role) {

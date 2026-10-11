@@ -8,6 +8,7 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\LocalLifecycleRegistry;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
@@ -113,12 +114,12 @@ final class RegistryImpl implements DataLifecycleRegistry
     public function forEachContext(callable $operation): void
     {
         $tenant = $this->container->make(TenantContext::class);
-        $tenant->runPlatform(operation: $operation);
+        $tenant->runFor(TenantKey::platform(), operation: $operation);
         // Проекция каталога возвращает только ID школ через контракт владельца.
         /** @var LifecycleSchoolDirectory $directory */
         $directory = $this->container->make(LifecycleSchoolDirectory::class);
         foreach ($directory->schoolIds() as $schoolId) {
-            $tenant->runForSchool(schoolId: $schoolId, operation: $operation);
+            $tenant->runFor(new TenantKey('school', $schoolId), $operation);
         }
     }
 }

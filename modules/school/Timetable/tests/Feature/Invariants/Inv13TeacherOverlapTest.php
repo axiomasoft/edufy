@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__.'/TimetableInvariantFixtures.php';
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
 use SchoolOrg\Domain\Models\School;
@@ -16,7 +17,7 @@ it('Inv13 rejects an overlapping teacher slot from a different bell schedule', f
     $school = School::factory()->create();
     $teacher = User::factory()->create();
 
-    app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school, $teacher): void {
+    app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school, $teacher): void {
         $first = invariantFixtures(school: $school, teacherId: invariantKey($teacher));
         $second = invariantFixtures(school: $school, teacherId: invariantKey($teacher));
         $overlappingSchedule = BellSchedule::factory()->create(['school_id' => invariantKey($school)]);

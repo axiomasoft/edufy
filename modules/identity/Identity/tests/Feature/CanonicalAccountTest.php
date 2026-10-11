@@ -7,6 +7,7 @@ namespace Identity\Tests\Feature;
 use DomainException;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Application\Users\MergeDuplicateAccounts;
 use Identity\Contracts\AccountReader;
@@ -30,7 +31,7 @@ final class CanonicalAccountTest extends TestCase
     {
         $actor ??= User::factory()->create(['is_platform_admin' => true]);
 
-        return app(TenantContext::class)->runPlatform(fn () => app(MergeDuplicateAccounts::class)->merge(
+        return app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MergeDuplicateAccounts::class)->merge(
             $actor->id, $source->id, $target->id, $source->id.':'.$target->id, 'human-reviewed duplicate evidence',
         ));
     }
@@ -49,7 +50,7 @@ final class CanonicalAccountTest extends TestCase
         $this->assertCount(2, $reader->historyIds($a->id));
         $this->assertSame($a->id, $link->refresh()->student_id);
         $this->assertNotNull($a->refresh()->merged_at);
-        $this->assertSame(1, app(TenantContext::class)->runPlatform(fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
+        $this->assertSame(1, app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
         $this->assertSame([$b->id], app(AccountReader::class)->notificationRecipientIds([$a->id, $b->id]));
     }
 
@@ -87,14 +88,14 @@ final class CanonicalAccountTest extends TestCase
                     $case === 'empty-evidence' ? '' : 'verified pair',
                 );
                 $case === 'school'
-                    ? app(TenantContext::class)->runForSchool((string) Str::uuid7(), $operation)
-                    : app(TenantContext::class)->runPlatform($operation);
+                    ? app(TenantContext::class)->runFor(new TenantKey('school', (string) Str::uuid7()), $operation)
+                    : app(TenantContext::class)->runFor(TenantKey::platform(), $operation);
                 $this->fail('Unauthorized merge accepted: '.$case);
             } catch (AuthorizationException) {
                 $this->assertNull($a->refresh()->merged_into_id);
             }
         }
-        $this->assertSame(0, app(TenantContext::class)->runPlatform(fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
+        $this->assertSame(0, app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CarrierAuditProbe::query()->where('action', 'identity.account.merged')->whereRaw('"carrier_audit"."school_id" is null')->count()));
     }
 
     public function test_audit_failure_rolls_back_carrier_and_alias_retargeting(): void
@@ -171,13 +172,13 @@ final class CanonicalAccountTest extends TestCase
     public function test_conflicting_pre_merge_consents_fail_closed_until_fresh_canonical_confirmation(): void
     {
         [$a, $b, $parent] = User::factory()->count(3)->create()->all();
-        app(TenantContext::class)->runPlatform(function () use ($a, $b, $parent): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($a, $b, $parent): void {
             foreach ([[$a, false], [$b, true]] as [$user, $grant]) {
                 Consent::factory()->create(['parent_id' => $parent->id, 'student_id' => $user->id, 'school_id' => null, 'type' => 'media_publication', 'granted' => $grant, 'granted_at' => now()->subDay()]);
             }
         });
         $this->merge($a, $b);
-        app(TenantContext::class)->runPlatform(function () use ($a, $b, $parent): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($a, $b, $parent): void {
             $this->assertFalse(app(ConsentService::class)->isGranted($a->id, 'media_publication'));
             $this->assertFalse(app(ConsentService::class)->isGranted($b->id, 'media_publication'));
             $this->travel(1)->seconds();
@@ -192,9 +193,9 @@ final class CanonicalAccountTest extends TestCase
         $a = User::factory()->create(['is_platform_admin' => true]);
         $b = User::factory()->create();
         $parent = User::factory()->create();
-        app(TenantContext::class)->runPlatform(fn () => Consent::factory()->create(['parent_id' => $parent->id, 'student_id' => $a->id, 'school_id' => null, 'type' => 'media_publication']));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => Consent::factory()->create(['parent_id' => $parent->id, 'student_id' => $a->id, 'school_id' => null, 'type' => 'media_publication']));
         $this->merge($a, $b);
-        app(TenantContext::class)->runPlatform(function () use ($a, $b): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($a, $b): void {
             foreach ([$a, $b] as $user) {
                 $this->assertFalse(app(AuthorizationEngine::class)->grants(user: $user, panelId: 'admin', permission: 'admin.account.merge'));
                 $this->assertFalse(app(AuthorizationEngine::class)->grants(user: $user, panelId: 'admin', permission: 'admin.school.create'));

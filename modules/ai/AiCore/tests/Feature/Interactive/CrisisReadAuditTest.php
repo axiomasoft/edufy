@@ -13,6 +13,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
@@ -29,7 +30,7 @@ it('writes an audit read for the event, the fragment, and the review queue', fun
     $school = School::factory()->create();
     $student = User::factory()->create();
     $reviewer = User::factory()->create();
-    $session = app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student): AiSession {
+    $session = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): AiSession {
         return AiSession::query()->create([
             'student_id' => $student->id,
             'school_id' => $school->id,
@@ -37,7 +38,7 @@ it('writes an audit read for the event, the fragment, and the review queue', fun
             'started_at' => now(),
         ]);
     });
-    $eventId = app(TenantContext::class)->runForSchool($school->id, function () use ($session): string {
+    $eventId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($session): string {
         app(OutputSafetyFilter::class)->screen(
             text: 'я хочу умереть сегодня',
             session: $session,
@@ -78,7 +79,7 @@ it('writes an audit read for the event, the fragment, and the review queue', fun
     app()->forgetInstance(CrisisAuditReader::class);
     app()->forgetInstance(ReadCrisisEvent::class);
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school, $reviewer, $eventId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $reviewer, $eventId): void {
         $reader = app(ReadCrisisEvent::class);
         $event = $reader->readEvent(
             actorId: $reviewer->id,

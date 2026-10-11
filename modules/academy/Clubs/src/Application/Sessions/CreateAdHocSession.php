@@ -14,6 +14,7 @@ use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -74,10 +75,10 @@ final readonly class CreateAdHocSession
 
             return;
         }
-        if (AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() !== $schoolId) {
+        if (AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || AcademyAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() !== $schoolId) {
             throw new LogicException('Точечное занятие требует совпадающий школьный контекст.');
         }
-        AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
     }
 
     /** @return array{DateTimeImmutable, DateTimeImmutable} */

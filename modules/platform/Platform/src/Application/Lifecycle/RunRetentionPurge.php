@@ -7,6 +7,7 @@ namespace Platform\Application\Lifecycle;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -35,7 +36,7 @@ final readonly class RunRetentionPurge
             $table = (new ($policy->model()))->getTable();
             try {
                 /** @var RetentionResult $result */
-                $result = $this->tenant->runPlatform(operation: fn () => $policy->purge(at: $at));
+                $result = $this->tenant->runFor(TenantKey::platform(), operation: fn () => $policy->purge(at: $at));
                 $this->metrics->success(contour: $table, at: $at, result: $result);
                 $results[$table] = $result->toArray();
             } catch (Throwable $exception) {

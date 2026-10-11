@@ -104,7 +104,7 @@ final readonly class ClassGroupMembershipEloquentWriter implements ClassGroupMem
             ->where($memberTable.'.student_id', $studentId)
             ->whereNull($memberTable.'.left_at')
             ->where($groupTable.'.class_id', $classId)
-            ->where($groupTable.'.school_id', $this->tenant->schoolId())
+            ->where($groupTable.'.school_id', $this->tenant->key()->storedId())
             ->pluck($memberTable.'.id')
             ->all());
     }

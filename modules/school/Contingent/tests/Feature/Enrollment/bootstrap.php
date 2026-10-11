@@ -7,6 +7,7 @@ use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Database\Factories\UserRecords;
 use Identity\Domain\Models\User;
@@ -23,7 +24,7 @@ function enrollmentFixture(?User $student = null, string $position = 'admin'): a
 {
     $school = OrgRecords::school();
     $actor = UserRecords::create();
-    $class = app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $actor, $position): SchoolClass {
+    $class = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $actor, $position): SchoolClass {
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $actor->id, 'position' => $position]);
         $year = OrgRecords::year(['school_id' => $school->id]);
 

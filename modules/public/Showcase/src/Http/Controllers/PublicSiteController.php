@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Showcase\Http\Controllers;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Http\Response;
 use Showcase\Application\News\PublicNewsReader;
 use Showcase\Application\Sites\PublicSiteReader;
@@ -22,25 +23,22 @@ final class PublicSiteController
 
     public function show(string $slug): Response
     {
-        $site = $this->tenant->runPlatform(fn (): Site => $this->sites->findPublishedBySlug(slug: $slug));
+        $site = $this->tenant->runFor(TenantKey::platform(), fn (): Site => $this->sites->findPublishedBySlug(slug: $slug));
 
-        return $this->tenant->runForSchool(
-            schoolId: (string) $site->school_id,
-            operation: function () use ($site): Response {
-                $pages = Page::query()
-                    ->where(column: 'site_id', operator: '=', value: $site->id)
-                    ->where(column: 'status', operator: '=', value: PageStatus::Published->value)
-                    ->orderBy('sort_order')
-                    ->get(['slug', 'title', 'blocks']);
+        return $this->tenant->runFor(new TenantKey('school', (string) $site->school_id), function () use ($site): Response {
+            $pages = Page::query()
+                ->where(column: 'site_id', operator: '=', value: $site->id)
+                ->where(column: 'status', operator: '=', value: PageStatus::Published->value)
+                ->orderBy('sort_order')
+                ->get(['slug', 'title', 'blocks']);
 
-                $newsItems = $this->news->forSchool(schoolId: (string) $site->school_id);
+            $newsItems = $this->news->forSchool(schoolId: (string) $site->school_id);
 
-                return response()->view('showcase::public.site', [
-                    'site' => $site,
-                    'pages' => $pages,
-                    'news' => $newsItems,
-                ]);
-            },
-        );
+            return response()->view('showcase::public.site', [
+                'site' => $site,
+                'pages' => $pages,
+                'news' => $newsItems,
+            ]);
+        });
     }
 }

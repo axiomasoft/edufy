@@ -8,6 +8,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 use Showcase\Application\Ports\Community\NewsFeed;
 use Showcase\Application\Ports\Community\SocialPort;
@@ -25,10 +26,7 @@ final readonly class PublicNewsReader
     /** @return list<array{ref: string, body: ?string, status: string}> */
     public function forSchool(string $schoolId): array
     {
-        return $this->tenant->runForSchool(
-            schoolId: $schoolId,
-            operation: fn (): array => $this->hydrateForSchool(schoolId: $schoolId),
-        );
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), fn (): array => $this->hydrateForSchool(schoolId: $schoolId));
     }
 
     /** @return list<array{ref: string, body: ?string, status: string}> */

@@ -8,6 +8,7 @@ use Contingent\Contracts\JournalStudentReader;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Journal\Application\Ports\Identity\AccountReader;
 use Journal\Contracts\StudentLessonData;
 use Journal\Contracts\StudentLessonReader as StudentLessonReaderContract;
@@ -243,9 +244,9 @@ final readonly class StudentLessonReader implements StudentLessonReaderContract
 
     private function assertContext(string $schoolId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): void
     {
-        if ($startsAt >= $endsAt || $this->tenant->isPlatform() || $this->tenant->schoolId() !== $schoolId) {
+        if ($startsAt >= $endsAt || $this->tenant->isPlatform() || $this->tenant->key()->storedId() !== $schoolId) {
             throw new LogicException('Чтение уроков требует совпадающий школьный контекст и валидный интервал.');
         }
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
     }
 }

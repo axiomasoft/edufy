@@ -7,6 +7,7 @@ use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;
 use Contingent\Domain\Models\EnrollmentLeave;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ it('publishes a fail-closed GIA admission predicate backed by journal rows', fun
     $school = School::factory()->create();
     $student = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
 
         expect(app(GiaAdmissionPort::class)->isAdmitted(studentId: $student->id, academicYearId: $year->id, level: 'basic_general'))->toBeFalse();
@@ -45,7 +46,7 @@ it('rejects a GIA admission without the canonical prerequisites', function (): v
     $school = School::factory()->create();
     $student = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
 
         expect(fn () => GiaAdmission::factory()->create(['school_id' => $school->id, 'student_id' => $student->id, 'academic_year_id' => $year->id, 'status' => 'admitted']))->toThrow(QueryException::class);
@@ -66,7 +67,7 @@ it('persists debt attempts and GIA results through their canonical foreign keys'
     $student = User::factory()->create();
     $teacher = User::factory()->create();
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school, $student, $teacher): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $teacher): void {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
         $group = ClassGroup::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
         $subject = ClassSubject::factory()->create(['school_id' => $school->id, 'class_id' => null, 'group_id' => $group->id, 'discipline_id' => Discipline::factory()]);

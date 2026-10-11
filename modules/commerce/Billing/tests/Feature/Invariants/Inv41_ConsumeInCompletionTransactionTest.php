@@ -11,6 +11,7 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\OrphanConsumeEntryDetector;
 use Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -57,22 +58,19 @@ describe('BillingInvariants inv 41', function (): void {
             fn (): string => (string) CreditEntry::query()->where('reference_id', $orphanTaskId)->value('id'),
         );
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $school->id,
-            operation: function () use ($school, $account, $failedTaskId): void {
-                $agent = aiAgent(code: AgentCode::HomeworkCheck->value);
-                AiTask::factory()->create([
-                    'id' => $failedTaskId,
-                    'agent_id' => $agent->id,
-                    'agent_code' => $agent->code,
-                    'school_id' => $school->id,
-                    'status' => AiTaskStatus::Failed->value,
-                    'credits_cost' => '3.0000',
-                    'credit_account_id' => $account->id,
-                    'finished_at' => now(),
-                ]);
-            },
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $account, $failedTaskId): void {
+            $agent = aiAgent(code: AgentCode::HomeworkCheck->value);
+            AiTask::factory()->create([
+                'id' => $failedTaskId,
+                'agent_id' => $agent->id,
+                'agent_code' => $agent->code,
+                'school_id' => $school->id,
+                'status' => AiTaskStatus::Failed->value,
+                'credits_cost' => '3.0000',
+                'credit_account_id' => $account->id,
+                'finished_at' => now(),
+            ]);
+        });
 
         billingRunDetector(function () use ($account, $failedTaskId, $taskMorph): void {
             app(CreditLedger::class)->consume(

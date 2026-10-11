@@ -9,7 +9,7 @@ use Contingent\Database\Factories\StaffVerificationFactory;
 use Contingent\Domain\Enums\StaffVerificationStatus;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\StateMachine\HasStateMachine;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 final class StaffVerification extends Model
 {
     /** @use HasFactory<StaffVerificationFactory> */
-    use BelongsToSchool, HasFactory, HasStateMachine, HasUuids;
+    use BelongsToTenant, HasFactory, HasStateMachine, HasUuids;
 
     protected $guarded = [];
 

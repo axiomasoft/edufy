@@ -35,7 +35,7 @@ final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegritySc
             ->pluck('id')
             ->all());
 
-        $schoolId = $this->tenant->isPlatform() ? null : $this->tenant->schoolId();
+        $schoolId = $this->tenant->isPlatform() ? null : $this->tenant->key()->storedId();
         $brokenPair = ModelSnapshot::stringList($this->marks()
             ->where('source', 'ai_confirmed')
             ->whereNotNull('submission_id')
@@ -97,7 +97,7 @@ final readonly class HomeworkIntegrityScanAdapter implements HomeworkIntegritySc
             return $query;
         }
 
-        $schoolId = $this->tenant->schoolId();
+        $schoolId = $this->tenant->key()->storedId();
         if ($schoolId === null) {
             return $query->whereNull("{$table}.school_id");
         }

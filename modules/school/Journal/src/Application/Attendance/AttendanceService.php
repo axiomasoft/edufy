@@ -28,7 +28,7 @@ final readonly class AttendanceService
 
     public function school(): string
     {
-        return $this->tenant->schoolId() ?? throw new JournalException('Нужен контекст школы.');
+        return $this->tenant->key()->storedId() ?? throw new JournalException('Нужен контекст школы.');
     }
 
     public function authorize(string $actorId): void

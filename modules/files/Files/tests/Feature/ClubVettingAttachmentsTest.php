@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Application\AttachFile;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\ReplaceAttachments;
@@ -26,7 +27,7 @@ SQL);
     $actor = (string) Str::uuid7();
     $object = (string) Str::uuid7();
     $otherObject = (string) Str::uuid7();
-    app(TenantContext::class)->runForSchool($school, function () use ($school, $actor, $object, $otherObject): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $object, $otherObject): void {
         $old = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
         $next = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
         $bound = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
@@ -61,7 +62,7 @@ SQL);
     $school = (string) Str::uuid7();
     $actor = (string) Str::uuid7();
     $object = (string) Str::uuid7();
-    $fileId = app(TenantContext::class)->runForSchool($school, function () use ($school, $actor, $object): string {
+    $fileId = app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $object): string {
         $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $actor]);
         app(AttachFile::class)->attachFor($file->id, 'note', $object, 'school', 'downloads.authorize', null);
         app(ScanRecords::class)->record($file->id, ScanStatus::Clean);
@@ -70,7 +71,7 @@ SQL);
 
         return $file->id;
     });
-    app(TenantContext::class)->runForSchool((string) Str::uuid7(), function () use ($fileId, $actor): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', (string) Str::uuid7()), function () use ($fileId, $actor): void {
         expect(app(ResolveDownload::class)->resolve($fileId, $actor))->toBeNull();
     });
 });

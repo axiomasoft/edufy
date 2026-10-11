@@ -9,6 +9,7 @@
         "edufy/outbox": "dev-main",
         "edufy/platform": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
         "ext-ctype": "*",
         "ext-filter": "*",
         "laravel/framework": "^13.8",

@@ -10,6 +10,7 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,7 +36,7 @@ describe('AiCoreInvariants inv 77/78', function (): void {
     it('inv 78 rejects paid runs without credit_account_id through the schema CHECK', function (): void {
         $agent = aiAgent(code: AgentCode::LessonSummary->value);
 
-        expect(fn () => app(TenantContext::class)->runPlatform(fn () => AiTask::factory()->create([
+        expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiTask::factory()->create([
             'agent_id' => $agent->id,
             'agent_code' => $agent->code,
             'credits_cost' => 2,

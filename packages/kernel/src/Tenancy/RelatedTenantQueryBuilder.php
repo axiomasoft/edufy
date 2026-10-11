@@ -14,13 +14,13 @@ use LogicException;
  *
  * @extends Builder<TModel>
  */
-class RelatedSchoolQueryBuilder extends Builder
+class RelatedTenantQueryBuilder extends Builder
 {
     public function update(array $values)
     {
         $model = $this->getModel();
-        if (! $model instanceof RelatedSchoolRecord) {
-            throw new LogicException('Related-school builder requires a RelatedSchoolRecord model.');
+        if (! $model instanceof RelatedTenantRecord) {
+            throw new LogicException('Related-tenant builder requires a RelatedTenantRecord model.');
         }
         $model->assertRelatedSchoolValues($values);
 
@@ -53,8 +53,8 @@ class RelatedSchoolQueryBuilder extends Builder
             }
             $rows = array_is_list($values) ? $values : [$values];
             $model = $this->getModel();
-            if (! $model instanceof RelatedSchoolRecord) {
-                throw new LogicException('Related-school builder requires a RelatedSchoolRecord model.');
+            if (! $model instanceof RelatedTenantRecord) {
+                throw new LogicException('Related-tenant builder requires a RelatedTenantRecord model.');
             }
             foreach ($rows as $row) {
                 if (! is_array($row)) {

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Model;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
@@ -19,7 +20,7 @@ require_once dirname(__DIR__).'/TimetableWriterTestAdapter.php';
 /** @return array{class: SchoolClass, period: Period, room: Room, subject: ClassSubject} */
 function invariantFixtures(School $school, ?string $teacherId): array
 {
-    return app(abstract: TenantContext::class)->runForSchool(schoolId: invariantKey($school), operation: function () use ($school, $teacherId): array {
+    return app(abstract: TenantContext::class)->runFor(new TenantKey('school', invariantKey($school)), function () use ($school, $teacherId): array {
         $year = AcademicYear::query()->firstOrCreate(
             attributes: ['school_id' => invariantKey($school), 'name' => '2026/2027'],
             values: ['starts_on' => '2026-09-01', 'ends_on' => '2027-05-31', 'is_current' => false],

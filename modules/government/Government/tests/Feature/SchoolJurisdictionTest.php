@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\SchoolMinistryHistory;
@@ -21,41 +22,32 @@ it('change_school_jurisdiction_is_atomic_on_rollback', function (): void {
     $actor = User::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
         schoolId: $school->id,
-        operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-            schoolId: $school->id,
-            newMinistryId: $ministryA->id,
-            actorId: $actor->id,
-            effectiveFrom: '2026-01-01',
-        ),
-    );
+        newMinistryId: $ministryA->id,
+        actorId: $actor->id,
+        effectiveFrom: '2026-01-01',
+    ));
 
     try {
         DB::transaction(function () use ($school, $ministryB, $actor, $tenant): void {
-            $tenant->runForSchool(
+            $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
                 schoolId: $school->id,
-                operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-                    schoolId: $school->id,
-                    newMinistryId: $ministryB->id,
-                    actorId: $actor->id,
-                    effectiveFrom: '2026-06-01',
-                ),
-            );
+                newMinistryId: $ministryB->id,
+                actorId: $actor->id,
+                effectiveFrom: '2026-06-01',
+            ));
             throw new RuntimeException('rollback fixture');
         });
     } catch (RuntimeException $e) {
         expect($e->getMessage())->toBe('rollback fixture');
     }
 
-    $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: function () use ($school, $ministryA): void {
-            expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
-                ->toBe($ministryA->id)
-                ->and($school->fresh()->ministry_id)->toBe($ministryA->id);
-        },
-    );
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $ministryA): void {
+        expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
+            ->toBe($ministryA->id)
+            ->and($school->fresh()->ministry_id)->toBe($ministryA->id);
+    });
 });
 
 it('direct_update_of_org_schools_ministry_id_is_forbidden', function (): void {
@@ -75,37 +67,28 @@ it('forbidden_ministry_denorm_update_on_autocommit_connection_leaves_row_history
     $school = School::factory()->create(['ministry_id' => $ministryA->id]);
     $intruder = Ministry::factory()->create()->id;
     $tenant = app(TenantContext::class);
-    [$historyCount, $outboxCount] = $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn (): array => [
-            SchoolMinistryHistory::query()->where('school_id', $school->id)->count(),
-            DomainEventOutbox::query()->where('name', 'gov.school.jurisdiction_changed')->count(),
-        ],
-    );
+    [$historyCount, $outboxCount] = $tenant->runFor(new TenantKey('school', $school->id), fn (): array => [
+        SchoolMinistryHistory::query()->where('school_id', $school->id)->count(),
+        DomainEventOutbox::query()->where('name', 'gov.school.jurisdiction_changed')->count(),
+    ]);
 
     expect($connection->transactionLevel())->toBe(0);
 
-    $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: function () use ($school, $intruder): void {
-            expect(fn () => $school->update(['ministry_id' => $intruder]))
-                ->toThrow(LogicException::class, 'school-ministry-denorm-write-outside-service');
-        },
-    );
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $intruder): void {
+        expect(fn () => $school->update(['ministry_id' => $intruder]))
+            ->toThrow(LogicException::class, 'school-ministry-denorm-write-outside-service');
+    });
 
-    $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: function () use ($school, $ministryA, $historyCount, $outboxCount, $intruder): void {
-            expect(DB::table('org_schools')->where('id', $school->id)->value('ministry_id'))->toBe($ministryA->id)
-                ->and(SchoolMinistryHistory::query()->where('school_id', $school->id)->count())->toBe($historyCount)
-                ->and(DomainEventOutbox::query()->where('name', 'gov.school.jurisdiction_changed')->count())->toBe($outboxCount);
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $ministryA, $historyCount, $outboxCount, $intruder): void {
+        expect(DB::table('org_schools')->where('id', $school->id)->value('ministry_id'))->toBe($ministryA->id)
+            ->and(SchoolMinistryHistory::query()->where('school_id', $school->id)->count())->toBe($historyCount)
+            ->and(DomainEventOutbox::query()->where('name', 'gov.school.jurisdiction_changed')->count())->toBe($outboxCount);
 
-            expect(fn () => DB::table('org_schools')->where('id', $school->id)->update(['ministry_id' => $intruder]))
-                ->toThrow(LogicException::class, 'school-ministry-denorm-write-outside-service');
+        expect(fn () => DB::table('org_schools')->where('id', $school->id)->update(['ministry_id' => $intruder]))
+            ->toThrow(LogicException::class, 'school-ministry-denorm-write-outside-service');
 
-            expect(DB::table('org_schools')->where('id', $school->id)->value('ministry_id'))->toBe($ministryA->id);
-        },
-    );
+        expect(DB::table('org_schools')->where('id', $school->id)->value('ministry_id'))->toBe($ministryA->id);
+    });
 });
 
 it('forbidden_ministry_denorm_update_still_blocked_after_connection_reconnect', function (): void {
@@ -120,13 +103,10 @@ it('forbidden_ministry_denorm_update_still_blocked_after_connection_reconnect', 
 
     $connection->reconnect();
 
-    app(TenantContext::class)->runForSchool(
-        schoolId: $school->id,
-        operation: function () use ($school, $intruder): void {
-            expect(fn () => School::query()->whereKey($school->id)->update(['ministry_id' => $intruder]))
-                ->toThrow(LogicException::class, 'school-ministry-denorm-write-outside-service');
-        },
-    );
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $intruder): void {
+        expect(fn () => School::query()->whereKey($school->id)->update(['ministry_id' => $intruder]))
+            ->toThrow(LogicException::class, 'school-ministry-denorm-write-outside-service');
+    });
 
     expect(DB::table('org_schools')->where('id', $school->id)->value('ministry_id'))->toBe($ministryA->id);
 });
@@ -138,36 +118,24 @@ it('change_school_jurisdiction_updates_history_and_denorm', function (): void {
     $actor = User::factory()->create();
     $tenant = app(TenantContext::class);
 
-    $tenant->runForSchool(
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
         schoolId: $school->id,
-        operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-            schoolId: $school->id,
-            newMinistryId: $ministryA->id,
-            actorId: $actor->id,
-            effectiveFrom: '2026-01-01',
-        ),
-    );
+        newMinistryId: $ministryA->id,
+        actorId: $actor->id,
+        effectiveFrom: '2026-01-01',
+    ));
 
-    $tenant->runForSchool(
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(ChangeSchoolJurisdiction::class)->execute(
         schoolId: $school->id,
-        operation: fn () => app(ChangeSchoolJurisdiction::class)->execute(
-            schoolId: $school->id,
-            newMinistryId: $ministryB->id,
-            actorId: $actor->id,
-            effectiveFrom: '2026-06-01',
-        ),
-    );
+        newMinistryId: $ministryB->id,
+        actorId: $actor->id,
+        effectiveFrom: '2026-06-01',
+    ));
 
-    $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: function () use ($school, $ministryB): void {
-            expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
-                ->toBe($ministryB->id)
-                ->and($school->fresh()->ministry_id)->toBe($ministryB->id);
-        },
-    );
-    $tenant->runForSchool(
-        schoolId: $school->id,
-        operation: fn () => expect(DomainEventOutbox::query()->where('name', 'gov.school.jurisdiction_changed')->exists())->toBeTrue(),
-    );
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $ministryB): void {
+        expect(SchoolMinistryHistory::query()->where('school_id', $school->id)->whereNull('valid_to')->value('ministry_id'))
+            ->toBe($ministryB->id)
+            ->and($school->fresh()->ministry_id)->toBe($ministryB->id);
+    });
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => expect(DomainEventOutbox::query()->where('name', 'gov.school.jurisdiction_changed')->exists())->toBeTrue());
 });

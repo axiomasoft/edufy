@@ -7,6 +7,7 @@ namespace Government\Application\Ministry;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
@@ -34,71 +35,68 @@ final readonly class MinistrySchoolDashboardReader
     {
         GovernmentAdmission::require('government.dashboard.read');
         /** @var array<string, mixed>|null $dashboard */
-        $dashboard = $this->tenant->runForSchool(
-            schoolId: $schoolId,
-            operation: function () use ($officialUserId, $ministryId, $schoolId): ?array {
-                $inJurisdiction = $this->jurisdiction->isSchoolUnderMinistry(
-                    ministryId: $ministryId,
-                    schoolId: $schoolId,
-                );
-                if ($this->jurisdiction->seeLevel(
-                    target: MinistryVisibilityTarget::SchoolOrganization,
-                    schoolInJurisdiction: $inJurisdiction,
-                ) !== MinistrySeeLevel::Dashboard) {
-                    return null;
-                }
+        $dashboard = $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($officialUserId, $ministryId, $schoolId): ?array {
+            $inJurisdiction = $this->jurisdiction->isSchoolUnderMinistry(
+                ministryId: $ministryId,
+                schoolId: $schoolId,
+            );
+            if ($this->jurisdiction->seeLevel(
+                target: MinistryVisibilityTarget::SchoolOrganization,
+                schoolInJurisdiction: $inJurisdiction,
+            ) !== MinistrySeeLevel::Dashboard) {
+                return null;
+            }
 
-                /** @var array<string, mixed>|null $ministryDashboard */
-                $ministryDashboard = $this->context->runForMinistry(
-                    userId: $officialUserId,
-                    ministryId: $ministryId,
-                    operation: function () use ($officialUserId, $ministryId, $schoolId): ?array {
-                        if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
-                            return null;
-                        }
+            /** @var array<string, mixed>|null $ministryDashboard */
+            $ministryDashboard = $this->context->runForMinistry(
+                userId: $officialUserId,
+                ministryId: $ministryId,
+                operation: function () use ($officialUserId, $ministryId, $schoolId): ?array {
+                    if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
+                        return null;
+                    }
 
-                        /** @var array<string, mixed>|null $result */
-                        $result = $this->audit->sensitiveRead(
-                            record: new AuditRecord(
-                                action: 'gov.school_dashboard.read',
-                                actorId: $officialUserId,
-                                actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
-                                panel: 'gov',
-                                schoolId: $schoolId,
-                                accessKind: 'read',
-                                objectType: 'gov_ministry_school_stats_daily',
-                                objectId: $schoolId,
-                                scopeType: 'ministry',
-                                scopeId: $ministryId,
-                            ),
-                            read: function () use ($ministryId, $schoolId): ?array {
-                                $stats = new GovMinistrySchoolStatsDaily;
-                                $row = GovMinistrySchoolStatsDaily::query()
-                                    ->where(column: $stats->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
-                                    ->where(column: $stats->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                                    ->orderByDesc(column: 'date')
-                                    ->first();
+                    /** @var array<string, mixed>|null $result */
+                    $result = $this->audit->sensitiveRead(
+                        record: new AuditRecord(
+                            action: 'gov.school_dashboard.read',
+                            actorId: $officialUserId,
+                            actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
+                            panel: 'gov',
+                            schoolId: $schoolId,
+                            accessKind: 'read',
+                            objectType: 'gov_ministry_school_stats_daily',
+                            objectId: $schoolId,
+                            scopeType: 'ministry',
+                            scopeId: $ministryId,
+                        ),
+                        read: function () use ($ministryId, $schoolId): ?array {
+                            $stats = new GovMinistrySchoolStatsDaily;
+                            $row = GovMinistrySchoolStatsDaily::query()
+                                ->where(column: $stats->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
+                                ->where(column: $stats->qualifyColumn('school_id'), operator: '=', value: $schoolId)
+                                ->orderByDesc(column: 'date')
+                                ->first();
 
-                                if ($row === null) {
-                                    return null;
-                                }
+                            if ($row === null) {
+                                return null;
+                            }
 
-                                return [
-                                    'school_id' => $schoolId,
-                                    'students_active_count' => $row->students_active_count,
-                                    'attendance_rate' => $row->attendance_rate !== null ? (float) $row->attendance_rate : null,
-                                    'avg_mark' => $row->avg_mark !== null ? (float) $row->avg_mark : null,
-                                ];
-                            },
-                        );
+                            return [
+                                'school_id' => $schoolId,
+                                'students_active_count' => $row->students_active_count,
+                                'attendance_rate' => $row->attendance_rate !== null ? (float) $row->attendance_rate : null,
+                                'avg_mark' => $row->avg_mark !== null ? (float) $row->avg_mark : null,
+                            ];
+                        },
+                    );
 
-                        return $result;
-                    },
-                );
+                    return $result;
+                },
+            );
 
-                return $ministryDashboard;
-            },
-        );
+            return $ministryDashboard;
+        });
 
         return $dashboard;
     }

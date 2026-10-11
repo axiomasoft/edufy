@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
@@ -15,7 +16,7 @@ require_once __DIR__.'/../market-helpers.php';
 uses()->group('MarketplaceInvariants');
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         marketEnsureAdultThreshold();
@@ -31,7 +32,7 @@ describe('MarketplaceInvariants inv 98 (extended F-84)', function (): void {
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
-        $violations = app(TenantContext::class)->runPlatform(
+        $violations = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn (): array => MarketplaceInvariantDetectors::invalidBuyerPurchases(guard: app(PurchaseGuard::class)),
         );
         expect($violations)->toBe([]);

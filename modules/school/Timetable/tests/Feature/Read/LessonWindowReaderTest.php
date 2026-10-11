@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolReader;
@@ -85,9 +86,9 @@ it('does not leak scoped reader state across school contexts in one worker', fun
     $schoolA = School::factory()->create(['timezone' => 'Europe/Volgograd']);
     $schoolB = School::factory()->create(['timezone' => 'Europe/Volgograd']);
 
-    $tenant->runForSchool($schoolA->id, fn (): LessonWindowReader => app(LessonWindowReader::class));
-    $tenant->runForSchool($schoolB->id, fn (): LessonWindowReader => app(LessonWindowReader::class));
-    $restored = $tenant->runForSchool($schoolA->id, fn (): string => app(TenantContext::class)->schoolId() ?? '');
+    $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): LessonWindowReader => app(LessonWindowReader::class));
+    $tenant->runFor(new TenantKey('school', $schoolB->id), fn (): LessonWindowReader => app(LessonWindowReader::class));
+    $restored = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): string => app(TenantContext::class)->key()->storedId() ?? '');
 
     expect($restored)->toBe($schoolA->id);
 });

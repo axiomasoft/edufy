@@ -16,6 +16,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 use SchoolOrg\Domain\Models\SchoolClass;
 
@@ -26,7 +27,7 @@ final readonly class ClassTransferProcessHandler implements ClassTransferProcess
     public function assignClass(array $payload, string $actorId): string
     {
         $enrollment = SchoolEnrollment::query()->whereKey($payload['school_enrollment_id'] ?? null)->firstOrFail();
-        $this->tenant->assertSchool($enrollment->school_id);
+        TenantKey::assertColumn($this->tenant, $enrollment->school_id);
 
         return $this->machines->create(
             edge: 'class_transfer.assign',

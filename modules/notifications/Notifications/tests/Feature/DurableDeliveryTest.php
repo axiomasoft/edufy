@@ -11,6 +11,7 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,7 +74,7 @@ final class DurableDeliveryTest extends TestCase
             tenant: $this->tenant, audit: app(AuditPort::class), visibility: app(ParentVisibility::class),
             drivers: ['inapp' => $this->driver], accounts: app(AccountReader::class), recipientSettings: app(RecipientSettings::class));
         $this->app->instance(NotificationBus::class, $this->bus);
-        $this->tenant->runPlatform(function (): void {
+        $this->tenant->runFor(TenantKey::platform(), function (): void {
             $this->settings->put(key: 'ntf.digest_send_jitter_minutes', level: 'platform', scopeId: null, value: 0);
             $this->settings->put(key: 'ntf.channel_allowlist', level: 'platform', scopeId: null, value: array_fill_keys(array_column(NotificationCategory::cases(), 'value'), ['inapp']));
         });
@@ -82,7 +83,7 @@ final class DurableDeliveryTest extends TestCase
     private function recipient(bool $member = true): User
     {
         $user = User::factory()->create();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user, $member): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($user, $member): void {
             SchoolStaff::factory()->create(['school_id' => $this->school->id, 'user_id' => $user->id, 'is_active' => $member, 'fired_at' => $member ? null : now()]);
             if ($member) {
                 $this->settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $user->id, value: 'daily_digest');
@@ -96,13 +97,13 @@ final class DurableDeliveryTest extends TestCase
     {
         return Notification::query()->create(['id' => $id ?? (string) str()->uuid7(), 'type' => $category->value,
             'notifiable_type' => User::class, 'notifiable_id' => $user->id, 'data' => ['event_id' => (string) str()->uuid7()],
-            'category' => $category, 'school_id' => $this->tenant->schoolId(), 'created_at' => now()->subHour(), 'updated_at' => now()->subHour()]);
+            'category' => $category, 'school_id' => $this->tenant->key()->storedId(), 'created_at' => now()->subHour(), 'updated_at' => now()->subHour()]);
     }
 
     public function test_digest_enqueue_failure_rolls_back_intent_digest_and_full_partition_source_key(): void
     {
         $user = $this->recipient();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($user): void {
             $source = $this->source($user);
             $this->app->instance(NotificationBus::class, new class($this->bus) implements NotificationBus
             {
@@ -140,7 +141,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_stale_claim_after_external_acceptance_reuses_key_and_acknowledges_once(): void
     {
         $user = $this->recipient();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($user): void {
             $this->source($user);
             self::assertSame(1, app(DigestJob::class)->run(now()->toDateTimeImmutable()));
             $intent = NotificationDeliveryIntent::query()->sole();
@@ -158,14 +159,14 @@ final class DurableDeliveryTest extends TestCase
         });
         self::assertFalse($this->tenant->isPlatform());
         $this->expectException(\LogicException::class);
-        $this->tenant->schoolId();
+        $this->tenant->key()->storedId();
     }
 
     public function test_driver_failure_records_backoff_and_second_recipient_still_runs(): void
     {
         $user = $this->recipient();
         $second = $this->recipient();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user, $second): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($user, $second): void {
             $this->source($user);
             $this->source($second);
             self::assertSame(2, app(DigestJob::class)->run(now()->toDateTimeImmutable()));
@@ -187,8 +188,8 @@ final class DurableDeliveryTest extends TestCase
         $erased = $this->recipient();
         $former = $this->recipient(false);
         $active = $this->recipient();
-        $this->tenant->runPlatform(fn () => $this->settings->put(key: 'ntf.digest_mode', level: 'platform', scopeId: null, value: 'daily_digest'));
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($erased, $former, $active): void {
+        $this->tenant->runFor(TenantKey::platform(), fn () => $this->settings->put(key: 'ntf.digest_mode', level: 'platform', scopeId: null, value: 'daily_digest'));
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($erased, $former, $active): void {
             foreach ([$erased, $former, $active] as $user) {
                 $this->source($user);
             }
@@ -204,7 +205,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_disabled_old_batch_does_not_starve_new_eligible_source_and_categories_use_their_own_preferences(): void
     {
         $user = $this->recipient();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($user): void {
             foreach (NotificationChannel::cases() as $channel) {
                 NotificationPreference::query()->create(['user_id' => $user->id, 'category' => NotificationCategory::Grades, 'channel' => $channel, 'is_enabled' => false]);
             }
@@ -225,7 +226,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_platform_user_override_is_resolved_and_erasure_cancels_existing_intents(): void
     {
         $user = $this->recipient();
-        $this->tenant->runPlatform(function () use ($user): void {
+        $this->tenant->runFor(TenantKey::platform(), function () use ($user): void {
             $this->source($user);
             self::assertSame(1, app(DigestJob::class)->run(now()->toDateTimeImmutable()));
             app(NotificationErasureHandler::class)->erase($user->id);
@@ -238,7 +239,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_parent_24h_intent_survives_early_relay_then_sends_once_with_historical_event_unchanged(): void
     {
         [$parent, $note, $event] = $this->parentFixture();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($parent, $note, $event): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($parent, $note, $event): void {
             app(RouteDomainEventListener::class)->handle($event);
             app(RouteDomainEventListener::class)->handle($event);
             $intent = NotificationDeliveryIntent::query()->where('kind', 'parent')->sole();
@@ -257,7 +258,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_current_hiding_or_lost_kinship_denies_parent_without_early_inbox_or_digest_leak(): void
     {
         [$parent, $note, $event] = $this->parentFixture();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($parent, $note, $event): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($parent, $note, $event): void {
             app(RouteDomainEventListener::class)->handle($event);
             $note->update(['is_visible_to_parent' => false]);
             $this->travel(24)->hours();
@@ -276,7 +277,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_legacy_parent_carrier_in_digest_keeps_current_policy_after_original_intent_completes(): void
     {
         [$parent, $note, $event] = $this->parentFixture();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($parent, $note, $event): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($parent, $note, $event): void {
             $this->settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $parent->id, value: 'daily_digest');
             $source = Notification::query()->create(['type' => 'behavior', 'notifiable_type' => User::class, 'notifiable_id' => $parent->id,
                 'data' => ['event_id' => $event->eventId], 'category' => NotificationCategory::Behavior, 'school_id' => $this->school->id,
@@ -300,7 +301,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_legacy_parent_migration_and_same_event_replay_preserve_one_delivery_key(): void
     {
         [$parent, $note, $event] = $this->parentFixture();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($parent, $note, $event): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($parent, $note, $event): void {
             $source = Notification::query()->create(['type' => 'behavior', 'notifiable_type' => User::class, 'notifiable_id' => $parent->id,
                 'data' => ['event_id' => $event->eventId], 'category' => NotificationCategory::Behavior, 'school_id' => $this->school->id]);
             $intent = NotificationDeliveryIntent::query()->create(['recipient_id' => $parent->id, 'notification_id' => $source->id,
@@ -327,7 +328,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_legacy_prepared_digest_rechecks_category_channel_before_delivery(): void
     {
         $user = $this->recipient();
-        $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($user): void {
+        $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($user): void {
             $source = $this->source($user);
             self::assertSame(1, app(DigestJob::class)->run(now()->toDateTimeImmutable()));
             $digest = Notification::query()->where('type', 'notifications.digest')->sole();
@@ -349,7 +350,7 @@ final class DurableDeliveryTest extends TestCase
     public function test_parent_mark_dispute_at_send_time_keeps_the_notification_unavailable(): void
     {
         $f = JournalFixture::make();
-        $this->tenant->runForSchool(schoolId: $f['school']->id, operation: function () use ($f): void {
+        $this->tenant->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
             $this->settings->put(key: 'jrn.parent_sees_marks_delay_hours', level: 'school', scopeId: $f['school']->id, value: 24);
             $this->settings->put(key: 'jrn.dispute_hides_mark_pending_review', level: 'school', scopeId: $f['school']->id, value: true);
             $this->settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $f['student']->id, value: 'daily_digest');
@@ -371,7 +372,7 @@ final class DurableDeliveryTest extends TestCase
         $student = $this->recipient();
         ParentLink::query()->create(['parent_id' => $parent->id, 'student_id' => $student->id]);
 
-        return $this->tenant->runForSchool(schoolId: $this->school->id, operation: function () use ($parent, $student): array {
+        return $this->tenant->runFor(new TenantKey('school', $this->school->id), function () use ($parent, $student): array {
             SchoolEnrollment::factory()->create(['school_id' => $this->school->id, 'student_id' => $student->id]);
             $this->settings->put(key: 'jrn.parent_sees_behavior_delay_hours', level: 'school', scopeId: $this->school->id, value: 24);
             $this->settings->put(key: 'ntf.digest_mode', level: 'user', scopeId: $parent->id, value: 'realtime');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Identity\Application\Consents;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\ConsentHistory;
 use Identity\Contracts\ConsentRecord;
 use Identity\Domain\Models\Consent;
@@ -16,7 +17,7 @@ final readonly class ConsentHistoryReader implements ConsentHistory
 
     public function revocations(string $studentId, string $type, ?string $schoolId): array
     {
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
         $records = [];
         $previousGranted = true;
         foreach (Consent::query()->where('student_id', $studentId)->where('type', $type)

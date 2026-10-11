@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\School;
@@ -21,7 +22,7 @@ it('creates and publishes a site through the showcase writer', function (): void
     $school = School::factory()->create();
     $admin = User::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $admin): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $admin): void {
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $admin->id, 'position' => 'admin']);
         $writer = app(ShowcaseWriter::class);
         $siteId = $writer->createSite(schoolId: $school->id, slug: 'demo-school', title: 'Demo School');
@@ -38,7 +39,7 @@ it('upserts pages and enforces unique site slug pairs', function (): void {
     $school = School::factory()->create();
     $admin = User::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $admin): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $admin): void {
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $admin->id, 'position' => 'admin']);
         $writer = app(ShowcaseWriter::class);
         $siteId = $writer->createSite(schoolId: $school->id, slug: 'site-a', title: 'Site A');
@@ -59,7 +60,7 @@ it('records child grade for a public request through the writer facade during re
     $school = School::factory()->create();
     $admin = User::factory()->create();
 
-    $tenant->runForSchool(schoolId: $school->id, operation: function () use ($school, $admin): void {
+    $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $admin): void {
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $admin->id, 'position' => 'admin', 'is_active' => true]);
         $site = Site::factory()->create([
             'school_id' => $school->id,

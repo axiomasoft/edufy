@@ -40,7 +40,7 @@ abstract class DomainEvent implements JsonSerializable
     ) {
         $this->eventId = $eventId ?? self::uuid7();
         $this->occurredAt = $occurredAt ?? new DateTimeImmutable;
-        $this->schoolId = $tenant->schoolId();
+        $this->schoolId = $tenant->key()->storedId();
         $this->schemaVersion = static::version();
 
         $actor = self::normalizeActor($actor);

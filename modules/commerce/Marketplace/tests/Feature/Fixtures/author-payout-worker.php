@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +33,7 @@ try {
         if (! is_string($actor) || ! is_string($author) || ! is_string($reference) || ! is_string($amount)) {
             throw new InvalidArgumentException('Payout worker input is incomplete.');
         }
-        $entryId = app(TenantContext::class)->runPlatform(fn (): string => app(RecordAuthorPayout::class)->recordConfirmed(
+        $entryId = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): string => app(RecordAuthorPayout::class)->recordConfirmed(
             actorId: $actor,
             authorId: $author,
             referenceKey: $reference,

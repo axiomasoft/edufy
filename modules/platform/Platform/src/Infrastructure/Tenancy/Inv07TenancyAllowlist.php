@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Platform\Infrastructure\Tenancy;
 
-/** Registered exceptions to invariant 7: models without school_id and without BelongsToSchool. */
+/** Registered exceptions to invariant 7: models without school_id and without BelongsToTenant. */
 final class Inv07TenancyAllowlist
 {
     /** @return array<string, string> table => justification */

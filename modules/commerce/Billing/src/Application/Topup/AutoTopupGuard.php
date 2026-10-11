@@ -15,6 +15,7 @@ use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class AutoTopupGuard
 {
@@ -35,13 +36,10 @@ final readonly class AutoTopupGuard
             ? $account->holder_id
             : null;
 
-        if ($schoolId !== null && ! OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(
-            schoolId: $schoolId,
-            operation: fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
-                key: 'billing.auto_topup_allowed',
-                scopeIds: ['school' => $schoolId],
-            ),
-        )) {
+        if ($schoolId !== null && ! OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+            key: 'billing.auto_topup_allowed',
+            scopeIds: ['school' => $schoolId],
+        ))) {
             return false;
         }
 

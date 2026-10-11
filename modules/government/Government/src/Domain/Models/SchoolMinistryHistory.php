@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Government\Domain\Models;
 
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Government\Database\Factories\SchoolMinistryHistoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
 final class SchoolMinistryHistory extends Model
 {
     /** @use HasFactory<SchoolMinistryHistoryFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

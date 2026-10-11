@@ -6,6 +6,7 @@ namespace Marketplace\Domain\Market\Services;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Marketplace\Application\Ports\School\PrescreenPort;
@@ -26,7 +27,7 @@ final readonly class MarketPrescreenRunner
     {
         OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.run');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($submissionId): string {
+        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($submissionId): string {
             $submission = MktSubmission::query()->findOrFail($submissionId);
             if ($submission->status === MktSubmissionStatus::InReview) {
                 return $submission->status->value;

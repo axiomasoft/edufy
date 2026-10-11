@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Edufy\Runtime\Database\Tenancy;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptionRegistry;
 use Edufy\Kernel\Tenancy\TenantSqlWriteOwnerRegistry;
@@ -93,7 +94,7 @@ final class TenantSqlGuard
      */
     private function checkSchoolCarrier(string $sql, array $bindings, string $table, array $frames, TenantContext $tenant): void
     {
-        $school = $tenant->schoolId();
+        $school = $tenant->key()->storedId();
         $eloquent = false;
         $owner = false;
         foreach ($frames as $frame) {
@@ -166,6 +167,6 @@ final class TenantSqlGuard
             throw new LogicException('School binding must be a string or null.');
         }
 
-        $tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($tenant, $schoolId);
     }
 }

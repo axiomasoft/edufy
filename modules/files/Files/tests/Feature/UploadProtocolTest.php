@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
 use Files\Application\Downloads\RevokeReceipt;
@@ -96,7 +97,7 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
     $created->assertOk();
     $uploadId = $created->json('data.result.upload_id');
     expect($uploadId)->toBeString()
-        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId)))->toBeNull()
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->find($uploadId)))->toBeNull()
         ->and(UploadIntent::query()->find($uploadId))->not->toBeNull();
 
     $mismatch = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
@@ -104,7 +105,7 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
         'CONTENT_TYPE' => 'application/octet-stream',
     ], 'abce');
     expect($mismatch->getStatusCode())->toBe(422)
-        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId)))->toBeNull()
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->find($uploadId)))->toBeNull()
         ->and(app(FilesDisk::class)->exists('versions/'.$uploadId))->toBeFalse();
 
     $ok = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
@@ -112,7 +113,7 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
         'CONTENT_TYPE' => 'application/octet-stream',
     ], $bytes);
     expect($ok->getStatusCode())->toBe(204);
-    $file = app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId));
+    $file = app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->find($uploadId));
     expect($file)->not->toBeNull()
         ->and($file->id)->toBe($uploadId)
         ->and($file->sha256)->toBe($hash)
@@ -126,14 +127,14 @@ it('keeps no version when declared bytes do not match and rejects a second diffe
     ], 'zzzz');
     expect($again->getStatusCode())->toBe(409)
         ->and(app(FilesDisk::class)->get('versions/'.$uploadId))->toBe($bytes)
-        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->find($uploadId)?->sha256))->toBe($hash);
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->find($uploadId)?->sha256))->toBe($hash);
 
     $same = $this->call('POST', '/internal/v1/uploads/'.$uploadId.'/bytes', [], [], [], [
         'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
         'CONTENT_TYPE' => 'application/octet-stream',
     ], $bytes);
     expect($same->getStatusCode())->toBe(204)
-        ->and(app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->whereKey($uploadId)->count()))->toBe(1);
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->whereKey($uploadId)->count()))->toBe(1);
 });
 
 it('queues a scan on files and leaves the version pending when the scanner throws', function (): void {
@@ -145,7 +146,7 @@ it('queues a scan on files and leaves the version pending when the scanner throw
     app()->bind(AntivirusScanner::class, ThrowingScanner::class);
     $job = new ScanFileVersionJob($uploadId, FILES_SCHOOL);
     $job->handle(app(ScanRecords::class), app(TenantContext::class));
-    $file = app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->findOrFail($uploadId));
+    $file = app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->findOrFail($uploadId));
     expect($file->scan_status)->toBe(ScanStatus::Pending)
         ->and(app(ScanRecords::class)->current($uploadId))->toBeNull();
 });
@@ -166,10 +167,10 @@ it('does not treat skipped as clean and blocks pending, infected, expired, and p
     app()->bind(AntivirusScanner::class, fn () => new FixedScanner(ScanStatus::Skipped));
     (new ScanFileVersionJob($uploadId, FILES_SCHOOL))->handle(app(ScanRecords::class), app(TenantContext::class));
     expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
-    $skipped = app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => File::query()->findOrFail($uploadId));
+    $skipped = app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => File::query()->findOrFail($uploadId));
     expect($skipped->scan_status)->toBe(ScanStatus::Skipped);
 
-    app(TenantContext::class)->runForSchool(FILES_SCHOOL, function () use ($uploadId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId): void {
         File::query()->findOrFail($uploadId)->forceFill(['scan_status' => ScanStatus::Pending, 'scan_revision' => 0])->save();
         ScanVerdict::query()->where('file_version_id', $uploadId)->delete();
     });
@@ -179,7 +180,7 @@ it('does not treat skipped as clean and blocks pending, infected, expired, and p
     expect(authorize($this, $uploadId)->json('data.result'))->toBeNull();
 
     $this->permission->allow = false;
-    app(TenantContext::class)->runForSchool(FILES_SCHOOL, function () use ($uploadId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId): void {
         app(ScanRecords::class)->record($uploadId, ScanStatus::Clean);
         File::query()->findOrFail($uploadId)->forceFill(['visibility' => FileVisibility::Public])->save();
     });
@@ -188,7 +189,7 @@ it('does not treat skipped as clean and blocks pending, infected, expired, and p
 
 it('authorizes only a current clean file, hides a foreign school, and denies a stale revision, revoked permission, and revoked receipt', function (): void {
     $uploadId = uploadBytes($this, 'clean');
-    app(TenantContext::class)->runForSchool(FILES_SCHOOL, fn () => app(ScanRecords::class)->record($uploadId, ScanStatus::Clean));
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), fn () => app(ScanRecords::class)->record($uploadId, ScanStatus::Clean));
     $object = '01920000-0000-7000-8000-0000000000b1';
     $attached = $this->withToken(FILES_BEARER)->postJson('/internal/v1/attach-file/attach', filesEnvelope('attach_file.attach', [
         'file_id' => $uploadId,
@@ -256,7 +257,7 @@ it('prepares an exact set without binding it and denies an owner with no visibil
     $prepared->assertOk();
     $operation = $prepared->json('data.result.prepared_operation_id');
     expect($operation)->toBeString();
-    app(TenantContext::class)->runForSchool(FILES_SCHOOL, function () use ($uploadId, $operation): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function () use ($uploadId, $operation): void {
         $file = File::query()->findOrFail($uploadId);
         expect($file->attachable_id)->toBeNull();
         $row = PreparedAttachment::query()->where('operation_id', $operation)->first();

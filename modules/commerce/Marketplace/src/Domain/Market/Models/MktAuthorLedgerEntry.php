@@ -15,7 +15,7 @@ use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 
 /**
  * Платформенный контур маркетплейса: колонки `school_id` нет по конструкции (инв. 97).
- * Модель намеренно вне глобального tenancy-скоупа `BelongsToSchool`.
+ * Модель намеренно вне глобального tenancy-скоупа `BelongsToTenant`.
  *
  * @property string $id
  * @property string $author_profile_id

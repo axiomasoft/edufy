@@ -9,6 +9,7 @@ use Billing\Domain\Models\PaymentWebhook;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -33,7 +34,7 @@ final readonly class ReceiveProviderWebhook
 
         /** @var array{duplicate: bool, webhook_id: ?string} $result */
         OwnerAdmission::require('commerce.application.webhooks.receiveproviderwebhook.execute');
-        $result = OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($provider, $headers, $payload): array {
+        $result = OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($provider, $headers, $payload): array {
             $verified = OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
 
             $webhookId = (string) Str::uuid7();

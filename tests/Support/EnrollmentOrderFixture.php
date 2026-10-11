@@ -7,6 +7,7 @@ namespace Tests\Support;
 use Contingent\Domain\Models\EnrollmentOrder;
 use Contingent\Domain\Models\StudentTransfer;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 /** Explicit registry orders for existing successful movement scenarios. */
 final class EnrollmentOrderFixture
@@ -20,7 +21,7 @@ final class EnrollmentOrderFixture
             return $payload;
         }
         $tenant = app(TenantContext::class);
-        $schoolId = $tenant->schoolId();
+        $schoolId = $tenant->key()->storedId();
         if (str_starts_with($edge, 'transfer.') && $subjectId !== null) {
             $transfer = StudentTransfer::query()->find($subjectId);
             if ($transfer !== null) {
@@ -30,7 +31,7 @@ final class EnrollmentOrderFixture
         if ($schoolId === null) {
             return $payload;
         }
-        $id = $tenant->runForSchool($schoolId, fn (): string => EnrollmentOrder::factory()->create(['school_id' => $schoolId])->id);
+        $id = $tenant->runFor(new TenantKey('school', $schoolId), fn (): string => EnrollmentOrder::factory()->create(['school_id' => $schoolId])->id);
 
         return ['order_id' => $id, ...$payload];
     }

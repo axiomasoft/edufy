@@ -15,6 +15,7 @@ use AiCore\Domain\Models\TchReport;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -39,7 +40,7 @@ final readonly class ConfirmDictation
         OwnerAdmission::require('ai.application.dictation.confirmdictation.confirm');
         DB::transaction(function () use ($taskId, $actorId, $routeTo, $text, $kind, $studentId): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($task->school_id);
+            TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $task->school_id);
             $payload = AiTaskPayload::query()->where('ai_task_id', $taskId)->firstOrFail();
             $output = is_array($payload->output) ? $payload->output : [];
             $input = $payload->input;

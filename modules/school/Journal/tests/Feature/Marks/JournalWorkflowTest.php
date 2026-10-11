@@ -7,6 +7,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Journal\Application\Ports\Platform\SettingsPort;
@@ -121,7 +122,7 @@ it('allows the effective substitute to conduct and grade a lesson without moving
     $f = JournalFixture::make(conduct: false);
     $otherSchool = School::factory()->create();
     $otherSchoolTeacher = User::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $otherSchool->id, operation: function () use ($otherSchool, $otherSchoolTeacher): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $otherSchool->id), function () use ($otherSchool, $otherSchoolTeacher): void {
         SchoolStaff::factory()->create(['school_id' => $otherSchool->id, 'user_id' => $otherSchoolTeacher->id, 'position' => 'teacher']);
     });
     JournalFixture::run(fixture: $f, operation: function () use ($f, $otherSchoolTeacher): void {
@@ -215,7 +216,7 @@ it('keeps another school and a missing tenant outside all grade reads', function
     $f = JournalFixture::make();
     $mark = JournalFixture::run(fixture: $f, operation: fn () => app(MarkWriter::class)->record(input: JournalFixture::input($f), actorId: $f['teacher']->id));
     $other = School::factory()->create();
-    app(TenantContext::class)->runForSchool(schoolId: $other->id, operation: function () use ($mark): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $other->id), function () use ($mark): void {
         expect(app(MarkWriter::class)->effective(rootIds: [$mark->rootId]))->toBe([]);
         expect(fn () => app(MarkWriter::class)->correct(markId: $mark->id, value: '4', actorId: $mark->studentId))->toThrow(ModelNotFoundException::class);
     });

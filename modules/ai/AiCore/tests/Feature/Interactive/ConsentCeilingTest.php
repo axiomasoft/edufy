@@ -29,6 +29,7 @@ use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Identity\Domain\Models\User;
@@ -55,7 +56,7 @@ afterEach(fn () => app(TenantContext::class)->clear());
 it('refuses to start an interactive session without base consent', function (): void {
     $fixture = consentCeilingFixture();
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         expect(fn () => app(StartSession::class)->execute(
             studentId: $fixture['student']->id,
             schoolId: $fixture['school']->id,
@@ -70,7 +71,7 @@ it('starts at library_assist when biometric consent is absent for any requested 
     consentCeilingAllowAvatar();
     $fixture = consentCeilingFixture(withBaseConsent: true);
     consentCeilingPublishClip($fixture['topic'], $fixture['actor']);
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(SettingsPort::class)->put(
             key: 'realtime_tutor.default_variant',
             level: 'school',
@@ -80,10 +81,7 @@ it('starts at library_assist when biometric consent is absent for any requested 
     });
 
     $sessionId = consentCeilingStart($fixture);
-    $mode = app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode,
-    );
+    $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
 
     expect($mode)->toBe(RealtimeMediaMode::LibraryAssist);
 });
@@ -96,7 +94,7 @@ it('drops the active session to library_assist as soon as biometric consent is r
         'parent_id' => $fixture['actor']->id,
         'student_id' => $fixture['student']->id,
     ]);
-    app(TenantContext::class)->runPlatform(function () use ($fixture): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
         app(ConsentService::class)->grant(new ConsentRequest(
             actorId: $fixture['actor']->id,
             studentId: $fixture['student']->id,
@@ -106,7 +104,7 @@ it('drops the active session to library_assist as soon as biometric consent is r
             policyVersion: '1.0',
         ));
     });
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(SettingsPort::class)->put(
             key: 'realtime_tutor.default_variant',
             level: 'school',
@@ -117,7 +115,7 @@ it('drops the active session to library_assist as soon as biometric consent is r
 
     $sessionId = consentCeilingStart($fixture);
 
-    app(TenantContext::class)->runPlatform(function () use ($fixture): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
         app(ConsentService::class)->revoke(new ConsentRequest(
             actorId: $fixture['actor']->id,
             studentId: $fixture['student']->id,
@@ -128,17 +126,14 @@ it('drops the active session to library_assist as soon as biometric consent is r
         ));
     });
 
-    $mode = app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode,
-    );
+    $mode = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): ?RealtimeMediaMode => AiSession::query()->findOrFail($sessionId)->realtime_media_mode);
 
     expect($mode)->toBe(RealtimeMediaMode::LibraryAssist);
 });
 
 it('does not raise the ceiling for a self-written biometric consent while the age threshold is unset', function (): void {
     $fixture = consentCeilingFixture(withBaseConsent: true);
-    app(TenantContext::class)->runPlatform(function () use ($fixture): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
         Consent::factory()->create([
             'parent_id' => $fixture['student']->id,
             'student_id' => $fixture['student']->id,
@@ -148,13 +143,10 @@ it('does not raise the ceiling for a self-written biometric consent while the ag
         ]);
     });
 
-    $ceiling = app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn (): RealtimeMediaMode => app(InteractiveConsentGate::class)->maximumMode(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-        ),
-    );
+    $ceiling = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): RealtimeMediaMode => app(InteractiveConsentGate::class)->maximumMode(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+    ));
     $resolver = app(ResolveConsentCeiling::class);
 
     expect($ceiling)->toBe(RealtimeMediaMode::LibraryAssist)
@@ -177,12 +169,12 @@ it('requires voice_processing before a voice session and keeps the interactive c
     $fixture = consentCeilingFixture(withBaseConsent: true);
     $sessionId = consentCeilingStart($fixture);
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         expect(fn () => app(InteractiveConsentGate::class)->assertVoiceProcessing(studentId: $fixture['student']->id))
             ->toThrow(ValidationException::class, 'voice_processing');
     });
 
-    app(TenantContext::class)->runPlatform(function () use ($fixture): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
         Consent::factory()->create([
             'parent_id' => $fixture['actor']->id,
             'student_id' => $fixture['student']->id,
@@ -192,7 +184,7 @@ it('requires voice_processing before a voice session and keeps the interactive c
         ]);
     });
 
-    app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
         app(InteractiveConsentGate::class)->assertVoiceProcessing(studentId: $fixture['student']->id);
         expect(AiSession::query()->findOrFail($sessionId)->status->value)->toBe('active');
     });
@@ -215,7 +207,7 @@ function consentCeilingFixture(bool $withBaseConsent = false): array
     $actor = User::factory()->create();
     $topic = KbTopic::factory()->create();
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student, $actor, $withBaseConsent): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor, $withBaseConsent): void {
         SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
         if ($withBaseConsent) {
             Consent::factory()->create([
@@ -234,15 +226,12 @@ function consentCeilingFixture(bool $withBaseConsent = false): array
 /** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
 function consentCeilingStart(array $fixture): string
 {
-    return app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn (): string => app(StartSession::class)->execute(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            topicKey: $fixture['topic']->topic_key,
-            actorId: $fixture['actor']->id,
-        ),
-    );
+    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        topicKey: $fixture['topic']->topic_key,
+        actorId: $fixture['actor']->id,
+    ));
 }
 
 function consentCeilingAllowAvatar(): void
@@ -258,7 +247,7 @@ function consentCeilingAllowAvatar(): void
 
 function consentCeilingPublishClip(KbTopic $topic, User $author): void
 {
-    app(TenantContext::class)->runPlatform(function () use ($topic, $author): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author): void {
         $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);
         $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
         CntModule::factory()->create([

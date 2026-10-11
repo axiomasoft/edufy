@@ -47,7 +47,7 @@ final readonly class NamedStateMachine implements StateMachinePort
     public function create(string $edge, string $subjectType, array $payload, ?string $actorId = null): string
     {
         $this->assertComposition();
-        $this->tenant->schoolId();
+        $this->tenant->key()->storedId();
         $transition = $this->registry->creation(subjectType: $subjectType, edge: $edge);
 
         return $this->transactional(function () use ($transition, $payload, $actorId, $subjectType): string {
@@ -61,7 +61,7 @@ final readonly class NamedStateMachine implements StateMachinePort
             if (! is_string($id) || ! Str::isUuid($id)) {
                 throw new LogicException('Action создания должна вернуть UUID носителя.');
             }
-            $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $id, payload: ['from' => $transition->from, 'to' => $transition->to]));
+            $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->key()->storedId(), objectType: $subjectType, objectId: $id, payload: ['from' => $transition->from, 'to' => $transition->to]));
 
             return $id;
         });
@@ -71,7 +71,7 @@ final readonly class NamedStateMachine implements StateMachinePort
     public function fire(string $edge, string $subjectType, string $subjectId, ?string $actorId = null, array $payload = []): string
     {
         $this->assertComposition();
-        $this->tenant->schoolId();
+        $this->tenant->key()->storedId();
         $definition = $this->registry->subject($subjectType);
         $transition = $definition['edges'][$edge] ?? throw new LogicException('Именованное ребро не зарегистрировано.');
         $modelClass = $definition['model'];
@@ -113,7 +113,7 @@ final readonly class NamedStateMachine implements StateMachinePort
                     $this->writeState(modelClass: $modelClass, subjectId: $stateSubjectId, snapshot: ModelSnapshot::encodeRaw($subject), carrier: $carrier, target: $target, payload: $payload, actionResult: $actionResult);
                 }
 
-                $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->schoolId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
+                $this->audit->write(new AuditRecord(action: $transition->name, actorId: $actorId, schoolId: $this->tenant->key()->storedId(), objectType: $subjectType, objectId: $subjectId, payload: ['from' => $currentStatus, 'to' => $target]));
 
                 return $target;
             });
@@ -121,7 +121,7 @@ final readonly class NamedStateMachine implements StateMachinePort
             $this->audit->write(new AuditRecord(
                 action: $transition->name.'.denied',
                 actorId: $actorId,
-                schoolId: $this->tenant->schoolId(),
+                schoolId: $this->tenant->key()->storedId(),
                 objectType: $subjectType,
                 objectId: $subjectId,
                 payload: ['result' => 'denied', 'reason' => 'policy'],

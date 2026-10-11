@@ -15,6 +15,7 @@ use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -80,7 +81,7 @@ it('rejects duplicate consume references through the partial unique index', func
     $tenant = app(TenantContext::class);
     $referenceId = (string) Str::uuid7();
 
-    $tenant->runPlatform(function () use ($referenceId): void {
+    $tenant->runFor(TenantKey::platform(), function () use ($referenceId): void {
         $account = CreditAccount::factory()->create([
             'holder_type' => (new School)->getMorphClass(),
             'holder_id' => School::factory()->create()->id,
@@ -96,7 +97,7 @@ it('rejects duplicate consume references through the partial unique index', func
 it('rejects duplicate plan_grant rows for the same account period key', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create([
             'holder_type' => (new School)->getMorphClass(),
             'holder_id' => School::factory()->create()->id,
@@ -112,7 +113,7 @@ it('rejects duplicate plan_grant rows for the same account period key', function
 it('rejects ledger rows with invalid entry types through the CHECK domain', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create([
             'holder_type' => (new School)->getMorphClass(),
             'holder_id' => School::factory()->create()->id,
@@ -133,7 +134,7 @@ it('rejects ledger rows with invalid entry types through the CHECK domain', func
 it('rejects non-RUB invoice currency through the CHECK domain', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         expect(fn () => DB::table('bil_invoices')->insert([
             'id' => (string) Str::uuid7(),
             'customer_type' => (new School)->getMorphClass(),
@@ -152,7 +153,7 @@ it('rejects non-RUB invoice currency through the CHECK domain', function (): voi
 it('generates invoice numbers from the PostgreSQL sequence', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         $school = School::factory()->create();
         $first = Invoice::factory()->create([
             'customer_type' => (new School)->getMorphClass(),
@@ -175,7 +176,7 @@ it('generates invoice numbers from the PostgreSQL sequence', function (): void {
 it('rejects duplicate payment provider external ids through the partial unique index', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         Payment::factory()->create([
             'provider' => PaymentProvider::Yookassa->value,
             'external_id' => 'evt-duplicate',
@@ -193,7 +194,7 @@ it('accepts retryable webhook status and retry columns on the inbox', function (
 
     expect(Schema::hasColumns('bil_payment_webhooks', ['attempt_count', 'next_retry_at', 'last_error']))->toBeTrue();
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         $webhook = PaymentWebhook::factory()->create([
             'status' => WebhookStatus::Retryable->value,
             'attempt_count' => 2,
@@ -207,7 +208,7 @@ it('accepts retryable webhook status and retry columns on the inbox', function (
 it('rejects duplicate payment webhook deliveries through the unique inbox key', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         PaymentWebhook::factory()->create([
             'provider' => PaymentProvider::Yookassa->value,
             'external_event_id' => 'evt-1',
@@ -223,7 +224,7 @@ it('rejects duplicate payment webhook deliveries through the unique inbox key', 
 it('rejects a second entitlement for the same account feature code', function (): void {
     $tenant = app(TenantContext::class);
 
-    $tenant->runPlatform(function (): void {
+    $tenant->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create([
             'holder_type' => (new School)->getMorphClass(),
             'holder_id' => School::factory()->create()->id,
@@ -306,7 +307,7 @@ it('seeds billing settings keys idempotently and resolves them through SettingsP
 
     expect($firstCount)->toBe(11);
 
-    app(TenantContext::class)->runPlatform(function () use ($billingKeys): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($billingKeys): void {
         $settings = app(SettingsPort::class);
 
         foreach ($billingKeys as $key) {

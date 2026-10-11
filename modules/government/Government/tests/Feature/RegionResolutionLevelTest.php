@@ -8,6 +8,7 @@ use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Country;
 use Government\Domain\Models\Region;
 use Identity\Domain\Models\User;
@@ -39,7 +40,7 @@ it('resolves kb inheritance region to school to class without KbResolver code ch
 
     $tenant = app(TenantContext::class);
     $creator = User::factory()->create();
-    $fixture = $tenant->runPlatform(function () use ($creator) {
+    $fixture = $tenant->runFor(TenantKey::platform(), function () use ($creator) {
         $country = Country::factory()->create(['code' => 'RU', 'name' => 'Russia']);
         $region = Region::factory()->create(['code' => 'TA', 'name' => 'Tatarstan', 'country_id' => $country->id]);
         $school = School::factory()->create(['country_id' => $country->id, 'region_id' => $region->id]);
@@ -51,17 +52,14 @@ it('resolves kb inheritance region to school to class without KbResolver code ch
         return compact('region', 'school', 'topic');
     });
 
-    $class = $tenant->runForSchool(
-        schoolId: $fixture['school']->id,
-        operation: function () use ($fixture) {
-            $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
+    $class = $tenant->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture) {
+        $year = AcademicYear::factory()->create(['school_id' => $fixture['school']->id]);
 
-            return SchoolClass::factory()->create([
-                'school_id' => $fixture['school']->id,
-                'academic_year_id' => $year->id,
-            ]);
-        },
-    );
+        return SchoolClass::factory()->create([
+            'school_id' => $fixture['school']->id,
+            'academic_year_id' => $year->id,
+        ]);
+    });
 
     $resolution = app(KbResolverPort::class)->resolve(
         topicId: $fixture['topic']->id,

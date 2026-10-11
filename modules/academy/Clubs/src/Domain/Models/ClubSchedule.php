@@ -6,7 +6,7 @@ namespace Clubs\Domain\Models;
 
 use Carbon\CarbonImmutable;
 use Clubs\Database\Factories\ClubScheduleFactory;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Model;
 final class ClubSchedule extends Model
 {
     /** @use HasFactory<ClubScheduleFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

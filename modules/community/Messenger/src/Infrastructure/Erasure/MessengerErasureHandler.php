@@ -7,6 +7,7 @@ namespace Messenger\Infrastructure\Erasure;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Messenger\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Models\BridgeEvent;
@@ -29,7 +30,7 @@ final readonly class MessengerErasureHandler implements ErasureHandler
         $counts = ['host_rows_anonymized' => 0, 'port_not_implemented' => 0, 'port_failed' => 0];
         $portResult = null;
 
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: function () use ($subjectUserId, &$counts): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $counts['host_rows_anonymized'] += HeldMessage::query()
                 ->where('sender_id', $subjectUserId)
                 ->update(['body' => null, 'attachments' => null]);
@@ -39,7 +40,7 @@ final readonly class MessengerErasureHandler implements ErasureHandler
         });
 
         foreach (OwnerAdmission::resolve($this->schools, LifecycleSchoolDirectory::class)->schoolIds() as $schoolId) {
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: function () use ($subjectUserId, &$counts): void {
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($subjectUserId, &$counts): void {
                 $counts['host_rows_anonymized'] += ErasureSchoolQuery::scoped(ChannelMeta::class)
                     ->where('provisioned_by', $subjectUserId)
                     ->update(['provisioned_by' => null]);

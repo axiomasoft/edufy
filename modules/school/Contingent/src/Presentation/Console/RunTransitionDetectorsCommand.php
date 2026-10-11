@@ -15,6 +15,7 @@ use Contingent\Domain\Detectors\OrphanClassEnrollmentsDetector;
 use Contingent\Domain\Detectors\StatusFlagMismatchDetector;
 use Contingent\Domain\Detectors\UnverifiedActiveStaffDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;
 
 final class RunTransitionDetectorsCommand extends Command
@@ -36,7 +37,7 @@ final class RunTransitionDetectorsCommand extends Command
         MissingTenantScopeDetector $missingTenantScope,
         TenantContext $tenant,
     ): int {
-        $findings = $tenant->runPlatform(operation: fn (): array => [
+        $findings = $tenant->runFor(TenantKey::platform(), operation: fn (): array => [
             'orphan_class_enrollments' => $orphanClassEnrollments->ids(),
             'double_active_school_episodes' => $doubleActiveEpisodes->ids(),
             'status_flag_mismatches' => $statusFlagMismatch->classEnrollmentIds(),

@@ -7,6 +7,7 @@ namespace Moderation\Tests\Feature;
 use Contingent\Domain\Models\SchoolStaff;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,7 +44,7 @@ final class Fsm21AppealTest extends TestCase
         $this->teacher = User::factory()->create()->id;
         $this->issuer = User::factory()->create()->id;
         $this->reviewer = User::factory()->create()->id;
-        app(TenantContext::class)->runForSchool(schoolId: $this->school, operation: function (): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $this->school), function (): void {
             SchoolStaff::factory()->create(['school_id' => $this->school, 'user_id' => $this->teacher, 'is_active' => false, 'fired_at' => now()]);
             SchoolStaff::factory()->create(['school_id' => $this->school, 'user_id' => $this->issuer, 'position' => 'admin', 'is_active' => true]);
         });
@@ -104,7 +105,7 @@ final class Fsm21AppealTest extends TestCase
 
     private function inSchool(callable $operation): mixed
     {
-        return app(TenantContext::class)->runForSchool(schoolId: $this->school, operation: fn () => app(SchoolContextResolver::class)->runForSchool(userId: $this->issuer, schoolId: $this->school, operation: $operation));
+        return app(TenantContext::class)->runFor(new TenantKey('school', $this->school), fn () => app(SchoolContextResolver::class)->runForSchool(userId: $this->issuer, schoolId: $this->school, operation: $operation));
     }
 
     private function allowModerator(string $userId): void

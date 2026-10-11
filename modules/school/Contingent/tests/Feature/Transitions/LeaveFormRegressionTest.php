@@ -12,6 +12,7 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -28,7 +29,7 @@ function leaveFormEffects(): array
 it('preserves inv93 for leave then form and rejects direct attestation opening', function (string $form): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $form): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $form): void {
         app(LeaveProcess::class)->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
         $before = leaveFormEffects();
         $payload = ['education_form' => $form, 'class_id' => $f['class']->id, 'transitioned_at' => '2026-09-15'];
@@ -46,7 +47,7 @@ it('preserves inv93 for leave then form and rejects direct attestation opening',
 it('enforces the leave rule at the shared writer even with a permissive creation guard', function (): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         app(LeaveProcess::class)->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
         $machines = app(StateMachinePort::class);
         $machines->registerCreation('writer_leave_probe', 'form.attestation_open', fn () => new NamedCreationTransition(
@@ -64,8 +65,8 @@ it('preserves inv93 for form then leave then return without touching the other s
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $b = enrollmentFixture(student: $f['student']);
     $bActive = activateEnrollmentFixture($b, enrolledAt: '2026-09-01');
-    $bBefore = app(TenantContext::class)->runForSchool($b['school']->id, fn () => leaveFormEffects());
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active): void {
+    $bBefore = app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => leaveFormEffects());
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active): void {
         $forms = app(EducationFormProcess::class);
         $leaves = app(LeaveProcess::class);
         $forms->fire('form.switch_to_alternative', $active->enrollmentId, EnrollmentOrderFixture::payload(['education_form' => 'family', 'transitioned_at' => '2026-09-05', 'class_id' => $f['class']->id], edge: 'form.switch_to_alternative', subjectId: $active->enrollmentId), $f['actor']->id);
@@ -85,14 +86,14 @@ it('preserves inv93 for form then leave then return without touching the other s
         $before = leaveFormEffects();
         expect(fn () => $leaves->fire('leave.return', $active->enrollmentId, EnrollmentOrderFixture::payload(['returned_at' => '2026-09-16', 'class_id' => $f['class']->id], edge: 'leave.return', subjectId: $active->enrollmentId), $f['actor']->id))->toThrow(LogicException::class)->and(leaveFormEffects())->toBe($before);
     });
-    app(TenantContext::class)->runForSchool($b['school']->id, fn () => expect(leaveFormEffects())->toBe($bBefore));
+    app(TenantContext::class)->runFor(new TenantKey('school', $b['school']->id), fn () => expect(leaveFormEffects())->toBe($bBefore));
 });
 
 it('rolls back all leave return writes if opening or publication fails', function (string $failure): void {
     $f = enrollmentFixture();
     $active = activateEnrollmentFixture($f, enrolledAt: '2026-09-01');
     $b = enrollmentFixture();
-    app(TenantContext::class)->runForSchool($f['school']->id, function () use ($f, $active, $b, $failure): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $active, $b, $failure): void {
         $leaves = app(LeaveProcess::class);
         $leaves->grant($active->enrollmentId, EnrollmentOrderFixture::payload(['starts_at' => '2026-09-10'], edge: 'leave.grant'), $f['actor']->id);
         $before = leaveFormEffects();

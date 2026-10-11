@@ -14,6 +14,7 @@ use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -64,7 +65,7 @@ it('rejects vid_assets rows without generation_job_id', function (): void {
 });
 
 it('allows vid_generation_jobs with a null output_asset_id', function (): void {
-    $job = app(TenantContext::class)->runPlatform(
+    $job = app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => VidGenerationJob::factory()->create(['output_asset_id' => null]),
     );
 
@@ -74,7 +75,7 @@ it('allows vid_generation_jobs with a null output_asset_id', function (): void {
 it('links generation jobs and assets in one transaction and rolls back cleanly', function (): void {
     $module = CntModule::factory()->create();
 
-    expect(fn () => app(TenantContext::class)->runPlatform(function () use ($module): void {
+    expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($module): void {
         $aiTask = AiTask::factory()->create();
 
         DB::transaction(function () use ($module, $aiTask): void {
@@ -133,7 +134,7 @@ it('enforces a single qa review per module', function (): void {
 });
 
 it('nulls kb pretraining video_ref when the linked vid asset is deleted', function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $student = User::factory()->create();
         $topic = KbTopic::factory()->create();
         $module = CntModule::factory()->create();

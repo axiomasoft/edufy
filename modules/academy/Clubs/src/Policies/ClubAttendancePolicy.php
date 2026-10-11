@@ -14,6 +14,7 @@ use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 final readonly class ClubAttendancePolicy
@@ -43,10 +44,10 @@ final readonly class ClubAttendancePolicy
             if (! AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
                 throw new LogicException('Внешкольная секция требует платформенный контекст.');
             }
-        } elseif (AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || AcademyAdmission::resolve($this->tenant, TenantContext::class)->schoolId() !== $schoolId) {
+        } elseif (AcademyAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || AcademyAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() !== $schoolId) {
             throw new LogicException('Посещаемость секции требует совпадающий школьный контекст.');
         } else {
-            AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+            TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         }
         [$startsAt, $endsAt] = $this->sessionInterval($session, $schoolId);
         if (! $this->wasParticipantDuringSession($clubId, $studentId, $startsAt, $endsAt)) {

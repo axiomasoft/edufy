@@ -12,6 +12,7 @@ use Billing\Infrastructure\Ledger\LedgerTailQuery;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ describe('BillingLedger append path', function (): void {
     it('builds a continuous balance_after chain and syncs account balance', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '50.0000', periodKey: '2026-09');
             app(CreditLedger::class)->consume(
                 accountId: $account->id,
@@ -57,7 +58,7 @@ describe('BillingLedger append path', function (): void {
     it('publishes billing.entry.appended to the outbox', function (): void {
         $account = ledgerAccount();
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '10.0000', periodKey: '2026-09');
             expect(DomainEventOutbox::query()->where('name', 'billing.entry.appended')->count())->toBe(1);
         });
@@ -65,7 +66,7 @@ describe('BillingLedger append path', function (): void {
 
     it('rejects direct update and delete on bil_credit_entries at the database layer', function (): void {
         $account = ledgerAccount();
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '5.0000', periodKey: '2026-09');
             $entryId = CreditEntry::query()->where('account_id', $account->id)->value('id');
 
@@ -79,7 +80,7 @@ describe('BillingLedger append path', function (): void {
     it('exposes read queries for entries and balanceAt', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '12.0000', periodKey: '2026-09');
             app(CreditLedger::class)->consume(
                 accountId: $account->id,
@@ -101,7 +102,7 @@ describe('BillingLedger append path', function (): void {
         Carbon::setTestNow($frozen);
 
         try {
-            app(TenantContext::class)->runPlatform(function () use ($account): void {
+            app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
                 $ledger = app(CreditLedger::class);
                 $ledger->grant(accountId: $account->id, amount: '30.0000', periodKey: '2026-09');
                 $ledger->purchase(
@@ -139,7 +140,7 @@ describe('BillingLedger append path', function (): void {
     it('retries a stale tail unique violation on a savepoint without aborting the caller transaction', function (): void {
         $account = ledgerAccount(balance: '0.0000');
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '20.0000', periodKey: '2026-09');
             $genesis = ledgerChainTail(accountId: $account->id);

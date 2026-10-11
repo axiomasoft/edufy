@@ -8,6 +8,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +30,7 @@ describe('CommunicationsInvariants inv 45', function (): void {
         require_once base_path('modules/ai/AiCore/tests/Feature/Invariants/../Lifecycle/support.php');
         seedAiTaskLifecycle();
         $school = aiLifecycleSchool();
-        app(TenantContext::class)->runPlatform(fn () => AiAgent::query()->where('code', 'recommendations')->update(['default_enabled' => false]));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiAgent::query()->where('code', 'recommendations')->update(['default_enabled' => false]));
         $taskId = aiCreateTask(schoolId: $school->id, attributes: ['agent_code' => AgentCode::Recommendations->value])->id;
         $id = aiInSchool(schoolId: $school->id, operation: fn () => (string) AiRecommendation::factory()->create([
             'school_id' => $school->id,
@@ -44,7 +45,7 @@ describe('CommunicationsInvariants inv 45', function (): void {
         require_once base_path('modules/ai/AiCore/tests/Feature/Invariants/../Lifecycle/support.php');
         seedAiTaskLifecycle();
         $school = aiLifecycleSchool();
-        app(TenantContext::class)->runPlatform(fn () => AiAgent::query()->where('code', AgentCode::HomeworkCheck->value)->update(['default_enabled' => false]));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => AiAgent::query()->where('code', AgentCode::HomeworkCheck->value)->update(['default_enabled' => false]));
         expect(fn () => aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,

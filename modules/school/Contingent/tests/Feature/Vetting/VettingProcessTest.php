@@ -10,6 +10,7 @@ use Contingent\Contracts\VettingProcess;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
@@ -23,7 +24,7 @@ it('SC-VETTING-001 keeps an applicant inactive until a school reviewer approves 
     $applicant = User::factory()->create()->id;
     $reviewer = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant, $reviewer): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant, $reviewer): void {
         SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $reviewer, 'position' => 'admin', 'is_active' => true]);
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'documents' => []], actorId: $applicant);
@@ -51,7 +52,7 @@ it('rejects a duplicate open verification for the same school staff member', fun
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $vetting = app(VettingProcess::class);
         $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
 
@@ -64,7 +65,7 @@ it('SC-VETTING-002 denies fast track while the sanction port has no configured i
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         expect(fn () => app(VettingProcess::class)->fastTrack(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant))->toThrow(LogicException::class, 'Guard отклонил создание.');
     });
 });
@@ -73,7 +74,7 @@ it('sends an unconfigured prescreen to human review with an explicit incomplete 
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
 
@@ -86,7 +87,7 @@ it('returns rejected prescreen materials for changes instead of rejecting the ap
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
         $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
@@ -101,7 +102,7 @@ it('accepts an asynchronous moderation resolution only for the saved hold case',
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
         $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
@@ -129,14 +130,14 @@ it('SC-VETTING-003 reuses only the same applicant approved verification in anoth
     });
 
     try {
-        app(TenantContext::class)->runForSchool(schoolId: $schoolA, operation: function () use ($schoolA, $applicant, $otherApplicant): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolA), function () use ($schoolA, $applicant, $otherApplicant): void {
             $sourceStaff = SchoolStaff::factory()->create(['school_id' => $schoolA, 'user_id' => $applicant]);
             StaffVerification::factory()->create(['school_id' => $schoolA, 'school_staff_id' => $sourceStaff->id, 'status' => 'approved']);
             $otherStaff = SchoolStaff::factory()->create(['school_id' => $schoolA, 'user_id' => $otherApplicant]);
             StaffVerification::factory()->create(['school_id' => $schoolA, 'school_staff_id' => $otherStaff->id, 'status' => 'approved']);
         });
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolB, operation: function () use ($schoolB, $applicant): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB), function () use ($schoolB, $applicant): void {
             $id = app(VettingProcess::class)->fastTrack(payload: ['school_id' => $schoolB, 'user_id' => $applicant], actorId: $applicant);
 
             expect(StaffVerification::query()->findOrFail($id)->status->value)->toBe('in_review')
@@ -151,7 +152,7 @@ it('expires a prescreen hold into review without approving the applicant', funct
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
         $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
@@ -192,7 +193,7 @@ it('expires a prescreen hold into review without approving the applicant', funct
         app()->instance(SettingsPort::class, $defaultSettings);
     }
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($applicant, $school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($applicant, $school): void {
         $verification = StaffVerification::query()->where('school_id', $school)->firstOrFail();
 
         expect($verification->status->value)->toBe('in_review')
@@ -205,7 +206,7 @@ it('clears the school context when the all-schools expiry job fails', function (
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $vetting = app(VettingProcess::class);
         $id = $vetting->submit(payload: ['school_id' => $school, 'user_id' => $applicant], actorId: $applicant);
         $vetting->fire(edge: 'vetting.start_prescreen', verificationId: $id, payload: [], actorId: null);
@@ -220,7 +221,7 @@ it('clears the school context when the all-schools expiry job fails', function (
     $source->shouldReceive('activeSchoolIds')->once()->with(null, 100)->andReturn([$school]);
     $settings = Mockery::mock(SettingsPort::class);
     $settings->shouldReceive('resolve')->times(3)->andReturnUsing(function () use ($tenant, $school): never {
-        expect($tenant->schoolId())->toBe($school);
+        expect($tenant->key()->storedId())->toBe($school);
         throw new RuntimeException('expiry failure fixture');
     });
     app()->instance(ScheduleSource::class, $source);
@@ -233,7 +234,7 @@ it('clears the school context when the all-schools expiry job fails', function (
             // Artisan может вернуть код ошибки либо пробросить исключение; в обоих
             // случаях finally tenant context обязан быть очищен.
         }
-        expect(fn () => $tenant->schoolId())->toThrow(LogicException::class);
+        expect(fn () => $tenant->key()->storedId())->toThrow(LogicException::class);
     } finally {
         app()->instance(ScheduleSource::class, $defaultSource);
         app()->instance(SettingsPort::class, $defaultSettings);
@@ -244,7 +245,7 @@ it('attaches submitted document scans to the verification morph target', functio
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $file = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
         $id = app(VettingProcess::class)->submit(payload: ['school_id' => $school, 'user_id' => $applicant, 'document_file_ids' => [$file->id]], actorId: $applicant);
 
@@ -257,7 +258,7 @@ it('resubmits only corrected materials, clears an old prescreen correlation, and
     $school = School::factory()->create()->id;
     $applicant = User::factory()->create()->id;
 
-    app(TenantContext::class)->runForSchool(schoolId: $school, operation: function () use ($school, $applicant): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $applicant): void {
         $oldFile = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
         $newFile = File::factory()->create(['school_id' => $school, 'uploaded_by' => $applicant]);
         $vetting = app(VettingProcess::class);

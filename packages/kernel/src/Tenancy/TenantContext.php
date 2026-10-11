@@ -6,11 +6,11 @@ namespace Edufy\Kernel\Tenancy;
 
 interface TenantContext
 {
-    public function schoolId(): ?string;
+    public function key(): TenantKey;
 
     public function isPlatform(): bool;
 
-    public function assertSchool(?string $schoolId): void;
+    public function assertKey(TenantKey $key): void;
 
     /**
      * @template T
@@ -18,15 +18,7 @@ interface TenantContext
      * @param  callable(): T  $operation
      * @return T
      */
-    public function runForSchool(string $schoolId, callable $operation): mixed;
-
-    /**
-     * @template T
-     *
-     * @param  callable(): T  $operation
-     * @return T
-     */
-    public function runPlatform(callable $operation): mixed;
+    public function runFor(TenantKey $key, callable $operation): mixed;
 
     public function clear(): void;
 }

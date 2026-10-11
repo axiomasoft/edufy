@@ -9,7 +9,7 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
     // Review A F1/F2 (owner decisions R1/R2): the school scope, the named state machine and the session hygiene are
     // chassis now, so the chassis sources are scanned too (the former modules/platform paths no longer exist).
     $allowlist = [
-        'packages/kernel/src/Tenancy/BelongsToSchoolScope.php' => ['getQuery'],
+        'packages/kernel/src/Tenancy/BelongsToTenantScope.php' => ['getQuery'],
         'packages/runtime/src/StateMachine/NamedStateMachine.php' => ['toBase'],
         // A3.2 session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
         'packages/runtime/src/Database/ConnectionHygiene.php' => ['getRawPdo', 'unprepared', 'getPdo'],

@@ -20,6 +20,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -47,7 +48,7 @@ final readonly class MaterializeClubSessionsJob
             $club = Club::query()->lockForUpdate()->findOrFail($clubId);
             $schoolId = $club->school_id;
             if ($schoolId !== null) {
-                AcademyAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+                TenantKey::assertColumn(AcademyAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
             }
             [$start, $end] = $this->window(schoolId: $schoolId, from: $from, to: $to);
             $follow = $schoolId !== null && AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'clubs.follow_school_calendar', scopeIds: ['school' => $schoolId]) === true;

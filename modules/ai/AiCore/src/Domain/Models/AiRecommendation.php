@@ -9,7 +9,7 @@ use AiCore\Domain\Enums\RecommendationStatus;
 use AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,7 +41,7 @@ use Illuminate\Database\Eloquent\Model;
 final class AiRecommendation extends Model
 {
     /** @use HasFactory<AiRecommendationFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     use GuardsPersonalArtifactWrites;
 

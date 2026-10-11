@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
-use Edufy\Kernel\Tenancy\BelongsToSchoolScope;
+use Edufy\Kernel\Tenancy\BelongsToTenantScope;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -25,7 +25,7 @@ describe('ContentEngineInvariants inv 7', function (): void {
                 ->and(Schema::hasColumn($table, 'school_id'))->toBeFalse();
         }
 
-        expect(array_key_exists(BelongsToSchoolScope::class, (new CntModule)->getGlobalScopes()))->toBeFalse()
+        expect(array_key_exists(BelongsToTenantScope::class, (new CntModule)->getGlobalScopes()))->toBeFalse()
             ->and(Inv07TenancyAllowlist::entries())->not->toHaveKey('cnt_modules')
             ->and(class_exists(CntCourse::class));
     });

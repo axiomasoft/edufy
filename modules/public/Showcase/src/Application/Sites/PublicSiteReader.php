@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Showcase\Application\Sites;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Showcase\Domain\Models\Site;
 
@@ -26,12 +27,9 @@ final readonly class PublicSiteReader
                 ->firstOrFail();
         }
 
-        return $this->tenant->runForSchool(
-            schoolId: $row->school_id,
-            operation: fn (): Site => Site::query()
-                ->whereKey($row->id)
-                ->where(column: 'is_published', operator: '=', value: true)
-                ->firstOrFail(),
-        );
+        return $this->tenant->runFor(new TenantKey('school', $row->school_id), fn (): Site => Site::query()
+            ->whereKey($row->id)
+            ->where(column: 'is_published', operator: '=', value: true)
+            ->firstOrFail());
     }
 }

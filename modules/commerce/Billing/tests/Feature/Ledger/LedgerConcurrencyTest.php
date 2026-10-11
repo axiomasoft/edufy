@@ -8,6 +8,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
@@ -87,7 +88,7 @@ final class LedgerConcurrencyTest extends TestCase
         $okCount = collect($results)->where('result', 'ok')->count();
         self::assertSame(20, $okCount, json_encode($results, JSON_THROW_ON_ERROR));
 
-        app(TenantContext::class)->runPlatform(function () use ($account): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             $entries = CreditEntry::query()->where('account_id', $account->id)->orderBy('seq')->get();
             self::assertCount(21, $entries);
 

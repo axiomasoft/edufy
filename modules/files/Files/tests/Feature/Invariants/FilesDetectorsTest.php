@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Contracts\AttachableRegistry;
 use Files\Contracts\Hold;
 use Files\Contracts\NamedFileReference;
@@ -27,7 +28,7 @@ SQL);
     $carrier = (string) Str::uuid7();
     $otherCarrier = (string) Str::uuid7();
 
-    app(TenantContext::class)->runForSchool($school, function () use ($school, $uploader, $now, $carrier, $otherCarrier): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $uploader, $now, $carrier, $otherCarrier): void {
         $orphan = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader, 'created_at' => $now->subDays(2)]);
         $partialMorph = File::factory()->create(['school_id' => $school, 'uploaded_by' => $uploader]);
         $partialMorph->forceFill(['attachable_type' => 'Files\\LocalCarrier', 'attachable_id' => null])->save();

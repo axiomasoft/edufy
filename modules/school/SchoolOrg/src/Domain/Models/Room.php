@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Domain\Models;
 
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +22,7 @@ use SchoolOrg\Database\Factories\RoomFactory;
 final class Room extends Model
 {
     /** @use HasFactory<RoomFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

@@ -21,7 +21,7 @@ final readonly class ExportStudentFile implements StudentFileExport
 
     public function export(string $studentId, string $actorId): StudentFile
     {
-        $schoolId = $this->tenant->schoolId();
+        $schoolId = $this->tenant->key()->storedId();
         $role = $this->permissions->roleFor(actorId: $actorId, permission: 'app.contingent.documents.read');
         if ($role === null || ! SchoolEnrollment::query()->where(column: 'student_id', operator: '=', value: $studentId)->exists()) {
             throw new LogicException('Экспорт требует права чтения контингента и ученика текущей школы.');

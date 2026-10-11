@@ -18,6 +18,7 @@ use Contingent\Domain\Models\StudentEnrollment;
 use Contingent\Infrastructure\Enrollment\EnrollmentWriteGuard;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use SchoolOrg\Contracts\SchoolClassReader;
@@ -54,7 +55,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
     public function openSchoolEpisode(string $studentId, string $schoolId, string $educationForm, string $enrolledAt, string $entryBasis, ?string $entryOrderId = null): string
     {
         $this->writes->assertOperation(__FUNCTION__);
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
         EducationForm::from($educationForm);
         EnrollmentEntryBasis::from($entryBasis);
         $this->date($enrolledAt);
@@ -97,7 +98,7 @@ final readonly class EnrollmentWriter implements EnrollmentService
     public function openClassEnrollment(string $studentId, string $schoolId, string $classId, string $enrolledAt, bool $conditionalPromotion = false, ?string $entryOrderId = null): string
     {
         $this->writes->assertOperation(__FUNCTION__);
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
         $this->date($enrolledAt);
         $class = $this->classes->get($classId);
         if ($class === null || $class->schoolId !== $schoolId) {

@@ -17,6 +17,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StaffVerification;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
 use Identity\Domain\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
@@ -93,7 +94,7 @@ final class ClubVettingProcessTest extends TestCase
         $this->allowTeaching();
         $otherSchool = School::factory()->create()->id;
         $foreign = User::factory()->create()->id;
-        app(TenantContext::class)->runForSchool(schoolId: $otherSchool, operation: fn () => SchoolStaff::factory()->create(['school_id' => $otherSchool, 'user_id' => $foreign, 'position' => 'admin', 'is_active' => true]));
+        app(TenantContext::class)->runFor(new TenantKey('school', $otherSchool), fn () => SchoolStaff::factory()->create(['school_id' => $otherSchool, 'user_id' => $foreign, 'position' => 'admin', 'is_active' => true]));
         $this->inSchool(function () use ($foreign): void {
             $id = $this->inReview();
             $this->rejected(fn () => $this->fire('approve', $id, $this->applicant));
@@ -209,7 +210,7 @@ final class ClubVettingProcessTest extends TestCase
             $this->assertStringContainsString('таймаута', $v->review_notes);
             $this->assertFalse(app(ClubLeadership::class)->canLead(userId: $this->applicant, clubId: $this->club));
         });
-        $this->rejected(fn () => app(TenantContext::class)->schoolId());
+        $this->rejected(fn () => app(TenantContext::class)->key()->storedId());
         $events = app(Schedule::class)->events();
         $this->assertNotEmpty(array_filter($events, fn ($event): bool => str_contains($event->command ?? '', 'clubs:expire-prescreen-holds')));
     }
@@ -258,7 +259,7 @@ final class ClubVettingProcessTest extends TestCase
         $this->allowTeaching();
         $this->allowFastTrack();
         $other = School::factory()->create()->id;
-        app(TenantContext::class)->runForSchool(schoolId: $other, operation: function () use ($other): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $other), function () use ($other): void {
             $staff = SchoolStaff::factory()->create(['school_id' => $other, 'user_id' => $this->applicant, 'is_active' => true]);
             StaffVerification::factory()->create(['school_id' => $other, 'school_staff_id' => $staff->id, 'status' => 'approved']);
         });
@@ -307,7 +308,7 @@ final class ClubVettingProcessTest extends TestCase
     {
         $this->allowTeaching();
         $moderator = $this->reviewer;
-        app(TenantContext::class)->runPlatform(function () use ($moderator): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($moderator): void {
             $club = Club::factory()->create();
             $id = app(ClubVettingProcess::class)->submit(payload: ['club_id' => $club->id, 'user_id' => $this->applicant], actorId: $this->applicant);
             $this->fire('start_prescreen', $id, null);
@@ -336,7 +337,7 @@ final class ClubVettingProcessTest extends TestCase
 
     private function inSchool(callable $operation): mixed
     {
-        return app(TenantContext::class)->runForSchool(schoolId: $this->school, operation: $operation);
+        return app(TenantContext::class)->runFor(new TenantKey('school', $this->school), $operation);
     }
 
     private function submit(): string
@@ -355,7 +356,7 @@ final class ClubVettingProcessTest extends TestCase
 
     private function fire(string $verb, string $id, ?string $actor, array $payload = []): string
     {
-        if ($actor === $this->reviewer && app(TenantContext::class)->schoolId() === $this->school) {
+        if ($actor === $this->reviewer && app(TenantContext::class)->key()->storedId() === $this->school) {
             return app(SchoolContextResolver::class)->runForSchool(userId: $actor, schoolId: $this->school,
                 operation: fn (): string => app(ClubVettingProcess::class)->fire(edge: 'club_vetting.'.$verb, verificationId: $id, payload: $payload, actorId: $actor));
         }

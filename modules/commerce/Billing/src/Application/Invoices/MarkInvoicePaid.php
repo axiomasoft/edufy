@@ -9,6 +9,7 @@ use Billing\Domain\Models\Invoice;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 
 final readonly class MarkInvoicePaid
@@ -22,7 +23,7 @@ final readonly class MarkInvoicePaid
     public function execute(string $invoiceId, ?string $actorId = null): void
     {
         OwnerAdmission::require('commerce.application.invoices.markinvoicepaid.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(function () use ($invoiceId, $actorId): void {
+        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($invoiceId, $actorId): void {
             $invoice = Invoice::query()->whereKey($invoiceId)->firstOrFail();
             $value = $invoice->status->value;
 

@@ -10,6 +10,8 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -28,7 +30,6 @@ use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
 use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use Platform\Infrastructure\Outbox\OutboxRelay;
 use RuntimeException;
-use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -95,21 +96,21 @@ final class DomainEventsTest extends TestCase
             return $event;
         };
 
-        return $school === null ? app(TenantContext::class)->runPlatform($operation)
-            : app(TenantContext::class)->runForSchool(schoolId: $school, operation: $operation);
+        return $school === null ? app(TenantContext::class)->runFor(TenantKey::platform(), $operation)
+            : app(TenantContext::class)->runFor(new TenantKey('school', $school), $operation);
     }
 
     private function school(): string
     {
-        return (string) School::factory()->create()->getKey();
+        return (string) Str::uuid();
     }
 
     private function row(FixtureEvent $event): DomainEventOutbox
     {
         $operation = fn () => DomainEventOutbox::query()->findOrFail($event->eventId);
 
-        return $event->schoolId === null ? app(TenantContext::class)->runPlatform($operation)
-            : app(TenantContext::class)->runForSchool(schoolId: $event->schoolId, operation: $operation);
+        return $event->schoolId === null ? app(TenantContext::class)->runFor(TenantKey::platform(), $operation)
+            : app(TenantContext::class)->runFor(new TenantKey('school', $event->schoolId), $operation);
     }
 
     private function work(): void
@@ -121,7 +122,7 @@ final class DomainEventsTest extends TestCase
 
     public function test_rollback_leaves_neither_domain_effect_nor_outbox_and_does_not_dispatch(): void
     {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             try {
                 DB::transaction(function (): void {
                     $event = $this->event();
@@ -166,7 +167,7 @@ final class DomainEventsTest extends TestCase
     {
         $this->seed(SetScopeLevelsSeeder::class);
         $this->seed(SetDefinitionsSeeder::class);
-        app(TenantContext::class)->runPlatform(fn () => app(SettingsPort::class)->put(key: 'platform.outbox_max_attempts', level: 'platform', scopeId: null, value: 2));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(SettingsPort::class)->put(key: 'platform.outbox_max_attempts', level: 'platform', scopeId: null, value: 2));
         $this->app->instance(FirstConsumer::class, new FirstConsumer(fail: true));
         $event = $this->publish();
         app(OutboxRelay::class)->sweep();
@@ -216,7 +217,7 @@ final class DomainEventsTest extends TestCase
         $row = $this->row($event);
         $envelope = new EventEnvelopeData(eventId: $event->eventId, name: $event::name(), schemaVersion: 1,
             occurredAt: $event->occurredAt, schoolId: null, actor: $event->actor, payload: $row->payload);
-        app(TenantContext::class)->runPlatform(fn () => app(InboxDeduplicator::class)->process(
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(InboxDeduplicator::class)->process(
             event: $envelope, consumerKey: 'platform.first', handler: [new FirstConsumer, 'handle'],
         ));
         self::assertSame('delivering', $this->row($event)->status);
@@ -235,7 +236,7 @@ final class DomainEventsTest extends TestCase
 
     public function test_dlq_alert_acknowledge_and_replay_are_explicit_and_idempotent(): void
     {
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $row = DomainEventOutbox::factory()->create(['status' => 'dead', 'created_at' => now()->subMinutes(16)]);
             $dead = app(DeadLetterStore::class);
             Log::spy();
@@ -255,14 +256,14 @@ final class DomainEventsTest extends TestCase
     public function test_outbox_and_inbox_models_factories_round_trip_uuid7_casts_and_tenancy(): void
     {
         $school = $this->school();
-        $row = app(TenantContext::class)->runForSchool(schoolId: $school, operation: fn () => DomainEventOutbox::factory()->create(['payload' => ['entity_id' => (string) Str::uuid7()]]));
+        $row = app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => DomainEventOutbox::factory()->create(['payload' => ['entity_id' => (string) Str::uuid7()]]));
         self::assertSame('7', $row->id[14]);
         self::assertIsArray($row->payload);
         $inbox = DomainEventInbox::factory()->create(['event_id' => $row->id]);
         self::assertSame('7', $inbox->id[14]);
         self::assertSame($row->id, $inbox->fresh()->event_id);
         self::assertInstanceOf(\DateTimeImmutable::class, $inbox->processed_at);
-        app(TenantContext::class)->runForSchool(schoolId: (string) Str::uuid7(), operation: function () use ($row): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', (string) Str::uuid7()), function () use ($row): void {
             self::assertNull(DomainEventOutbox::query()->find($row->id));
             self::assertSame(0, DomainEventOutbox::query()->whereKey($row->id)->update(['status' => 'dead']));
         });
@@ -277,7 +278,7 @@ final class DomainEventsTest extends TestCase
     public function test_outbox_requires_producer_transaction(): void
     {
         $this->expectException(LogicException::class);
-        app(TenantContext::class)->runPlatform(fn () => app(EventBus::class)->publish($this->event()));
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(EventBus::class)->publish($this->event()));
     }
 
     public function test_registry_rejects_collisions_foreign_namespace_and_pii_and_accepts_versions(): void
@@ -318,8 +319,16 @@ final class DomainEventsTest extends TestCase
 
     public function test_scheduler_and_repeat_command_sweeps_are_idempotent(): void
     {
-        $this->artisan('relay:sweep')->expectsOutput('Outbox claimed: 0')->assertExitCode(0);
-        $this->artisan('relay:sweep')->expectsOutput('Outbox claimed: 0')->assertExitCode(0);
+        // platform.console.relaysweepcommand stays closed in the catalog. The sweep itself is idempotent.
+        foreach ([1, 2] as $ignored) {
+            try {
+                $this->artisan('relay:sweep');
+                self::fail('relay:sweep must stay closed');
+            } catch (CapabilityUnavailable $exception) {
+                self::assertStringContainsString('platform.console.relaysweepcommand', $exception->getMessage());
+            }
+            self::assertSame(0, app(OutboxRelay::class)->sweep());
+        }
         $this->artisan('schedule:list')->expectsOutputToContain('relay:sweep')->assertExitCode(0);
     }
 
@@ -374,12 +383,13 @@ final class DomainEventsTest extends TestCase
         self::assertSame(2, DB::table('fixture_event_effects')->count());
     }
 
-    private function await(callable $ready): void
+    private function await(callable $ready, ?Process $process = null): void
     {
         $deadline = microtime(true) + 6;
         while (! $ready()) {
             if (microtime(true) >= $deadline) {
-                self::fail('Concurrency barrier timeout');
+                $detail = $process === null ? '' : $process->getOutput()."\n".$process->getErrorOutput();
+                self::fail('Concurrency barrier timeout '.$detail);
             }
             usleep(10000);
         }
@@ -394,7 +404,7 @@ final class DomainEventsTest extends TestCase
         $second = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'second', $id, $directory], base_path());
         try {
             $first->start();
-            $this->await(fn () => is_file($directory.'/ready'));
+            $this->await(fn () => is_file($directory.'/ready'), $first);
             $second->start();
             $this->await(fn () => DB::table('pg_stat_activity')->where('application_name', 'edufy-p15-second')->where('wait_event_type', 'Lock')->exists());
             file_put_contents($directory.'/release', '1');
@@ -422,7 +432,7 @@ final class DomainEventsTest extends TestCase
         $worker = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'lock', $first->eventId, $directory], base_path());
         try {
             $worker->start();
-            $this->await(fn () => is_file($directory.'/ready'));
+            $this->await(fn () => is_file($directory.'/ready'), $worker);
             self::assertSame(1, app(OutboxRelay::class)->sweep());
             self::assertSame('pending', $this->row($first)->status);
             self::assertSame('delivering', $this->row($second)->status);
@@ -444,9 +454,10 @@ final class DomainEventsTest extends TestCase
         try {
             $this->app->forgetInstance(EventRegistry::class);
             $registeredClasses = array_column(app(EventRegistry::class)->all(), 'class');
-            $document = json_decode(file_get_contents(base_path('modules/platform/Platform/resources/events-registry.json')), true, flags: JSON_THROW_ON_ERROR);
+            $root = dirname(__DIR__, 3);
+            $document = json_decode((string) file_get_contents($root.'/resources/events-registry.json'), true, flags: JSON_THROW_ON_ERROR);
             self::assertSame([], $document['events']);
-            foreach (glob(base_path('modules/*/*/src/Domain/Events/*.php')) as $file) {
+            foreach (glob($root.'/src/Domain/Events/*.php') ?: [] as $file) {
                 $source = file_get_contents($file);
                 self::assertSame(1, preg_match('/namespace\s+([^;]+);/', $source, $namespace));
                 $class = $namespace[1].'\\'.pathinfo($file, PATHINFO_FILENAME);
@@ -467,7 +478,7 @@ final class DomainEventsTest extends TestCase
         $entry['subscribers'] = [];
         $this->registry([$entry]);
         $this->expectException(LogicException::class);
-        app(TenantContext::class)->runPlatform(function (): void {
+        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
             $event = new PreActionEvent(tenant: app(TenantContext::class), registry: app(EventRegistry::class), payload: []);
             DB::transaction(fn () => app(EventBus::class)->publish($event));
         });
@@ -501,7 +512,7 @@ final readonly class FirstConsumer
 
     public function handle(EventEnvelopeData $event): void
     {
-        app(TenantContext::class)->assertSchool($event->schoolId);
+        TenantKey::assertColumn(app(TenantContext::class), $event->schoolId);
         DB::table('fixture_event_effects')->insert(['event_id' => $event->eventId, 'consumer' => 'first']);
         if ($this->steal) {
             DB::table('domain_event_outbox')->delete();
@@ -519,7 +530,7 @@ final readonly class SecondConsumer
 {
     public function handle(EventEnvelopeData $event): void
     {
-        app(TenantContext::class)->assertSchool($event->schoolId);
+        TenantKey::assertColumn(app(TenantContext::class), $event->schoolId);
         DB::table('fixture_event_effects')->insert(['event_id' => $event->eventId, 'consumer' => 'second']);
     }
 }

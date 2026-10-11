@@ -8,6 +8,7 @@ use Contingent\Contracts\TransferProcess;
 use Contingent\Domain\Models\StudentEnrollment;
 use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -72,15 +73,12 @@ final class TransferBoundaryTest extends TestCase
 
         DB::beginTransaction();
         try {
-            app(TenantContext::class)->runForSchool(
-                schoolId: $fixture['b']['school']->id,
-                operation: fn () => app(TransferProcess::class)->fire(
-                    edge: 'transfer.complete',
-                    transferId: $fixture['id'],
-                    payload: [],
-                    actorId: $fixture['b']['actor']->id,
-                ),
-            );
+            app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn () => app(TransferProcess::class)->fire(
+                edge: 'transfer.complete',
+                transferId: $fixture['id'],
+                payload: [],
+                actorId: $fixture['b']['actor']->id,
+            ));
 
             $before = $this->transferRow(connection: $observer, transferId: $fixture['id']);
             self::assertSame('approved', $before['status']);
@@ -117,26 +115,20 @@ final class TransferBoundaryTest extends TestCase
     public function test_late_completion_failure_rolls_back_state_and_outbox(): void
     {
         $fixture = $this->transferFixture();
-        app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['a']['school']->id,
-            operation: fn () => EnrollmentFixture::run(
-                operation: fn () => StudentEnrollment::query()
-                    ->whereKey($fixture['enrollment']->classEnrollmentId)
-                    ->update(['enrolled_at' => '2026-09-16']),
-            ),
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['a']['school']->id), fn () => EnrollmentFixture::run(
+            operation: fn () => StudentEnrollment::query()
+                ->whereKey($fixture['enrollment']->classEnrollmentId)
+                ->update(['enrolled_at' => '2026-09-16']),
+        ));
         $this->accept($fixture);
 
         try {
-            app(TenantContext::class)->runForSchool(
-                schoolId: $fixture['b']['school']->id,
-                operation: fn () => app(TransferProcess::class)->fire(
-                    edge: 'transfer.complete',
-                    transferId: $fixture['id'],
-                    payload: [],
-                    actorId: $fixture['b']['actor']->id,
-                ),
-            );
+            app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn () => app(TransferProcess::class)->fire(
+                edge: 'transfer.complete',
+                transferId: $fixture['id'],
+                payload: [],
+                actorId: $fixture['b']['actor']->id,
+            ));
             self::fail('The late class closure must reject completion.');
         } catch (LogicException) {
             self::assertSame(0, DB::transactionLevel());
@@ -165,46 +157,31 @@ final class TransferBoundaryTest extends TestCase
         $this->accept($fixture);
         $this->clearOutboxForSchools($fixture['a']['school']->id, $fixture['b']['school']->id);
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['b']['school']->id,
-            operation: fn () => app(TransferProcess::class)->fire(
-                edge: 'transfer.complete',
-                transferId: $fixture['id'],
-                payload: [],
-                actorId: $fixture['b']['actor']->id,
-            ),
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn () => app(TransferProcess::class)->fire(
+            edge: 'transfer.complete',
+            transferId: $fixture['id'],
+            payload: [],
+            actorId: $fixture['b']['actor']->id,
+        ));
 
-        $event = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['b']['school']->id,
-            operation: function () use ($fixture): DomainEventOutbox {
-                $event = DomainEventOutbox::query()
-                    ->where('name', 'contingent.transfer.completed')
-                    ->get()
-                    ->first(fn (DomainEventOutbox $candidate): bool => $candidate->payload['transfer_id'] === $fixture['id']);
-                self::assertInstanceOf(DomainEventOutbox::class, $event);
-
-                return $event;
-            },
-        );
-        $closureEvent = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['a']['school']->id,
-            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()
-                ->where('name', 'contingent.school_enrollment.closed')
+        $event = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), function () use ($fixture): DomainEventOutbox {
+            $event = DomainEventOutbox::query()
+                ->where('name', 'contingent.transfer.completed')
                 ->get()
-                ->sole(fn (DomainEventOutbox $candidate): bool => ($candidate->payload['enrollment_id'] ?? null) === $fixture['enrollment']->enrollmentId),
-        );
+                ->first(fn (DomainEventOutbox $candidate): bool => $candidate->payload['transfer_id'] === $fixture['id']);
+            self::assertInstanceOf(DomainEventOutbox::class, $event);
+
+            return $event;
+        });
+        $closureEvent = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['a']['school']->id), fn (): DomainEventOutbox => DomainEventOutbox::query()
+            ->where('name', 'contingent.school_enrollment.closed')
+            ->get()
+            ->sole(fn (DomainEventOutbox $candidate): bool => ($candidate->payload['enrollment_id'] ?? null) === $fixture['enrollment']->enrollmentId));
         self::assertSame('pending', $event->status);
         self::assertSame('pending', $closureEvent->status);
         self::assertSame(2, app(OutboxRelay::class)->sweep());
-        $claimed = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['b']['school']->id,
-            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($event->id),
-        );
-        $claimedClosure = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['a']['school']->id,
-            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($closureEvent->id),
-        );
+        $claimed = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($event->id));
+        $claimedClosure = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['a']['school']->id), fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($closureEvent->id));
         self::assertSame('delivering', $claimed->status);
         self::assertNotNull($claimed->claimed_by);
         self::assertSame('delivering', $claimedClosure->status);
@@ -226,21 +203,12 @@ final class TransferBoundaryTest extends TestCase
             $workers[] = $worker;
         }
 
-        $delivered = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['b']['school']->id,
-            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($event->id),
-        );
-        $deliveredClosure = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['a']['school']->id,
-            operation: fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($closureEvent->id),
-        );
-        $notificationCount = app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['b']['school']->id,
-            operation: fn (): int => Notification::query()
-                ->get()
-                ->filter(fn (Notification $notification): bool => ($notification->data['event_id'] ?? null) === $event->id)
-                ->count(),
-        );
+        $delivered = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($event->id));
+        $deliveredClosure = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['a']['school']->id), fn (): DomainEventOutbox => DomainEventOutbox::query()->findOrFail($closureEvent->id));
+        $notificationCount = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn (): int => Notification::query()
+            ->get()
+            ->filter(fn (Notification $notification): bool => ($notification->data['event_id'] ?? null) === $event->id)
+            ->count());
         self::assertSame('delivered', $delivered->status);
         self::assertSame('delivered', $deliveredClosure->status);
         self::assertSame(1, DomainEventInbox::query()->where('event_id', $event->id)->where('consumer_key', 'notify.route_event')->count());
@@ -266,21 +234,18 @@ final class TransferBoundaryTest extends TestCase
         $a = enrollmentFixture();
         $enrollment = activateEnrollmentFixture(fixture: $a, enrolledAt: '2026-09-01');
         $b = enrollmentFixture(student: $a['student']);
-        $id = app(TenantContext::class)->runForSchool(
-            schoolId: $a['school']->id,
-            operation: function () use ($a, $b): string {
-                $process = app(TransferProcess::class);
-                $id = $process->initiate(payload: [
-                    'student_id' => $a['student']->id,
-                    'from_school_id' => $a['school']->id,
-                    'to_school_id' => $b['school']->id,
-                ], actorId: $a['actor']->id);
-                $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $a['actor']->id);
-                $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), actorId: $a['actor']->id);
+        $id = app(TenantContext::class)->runFor(new TenantKey('school', $a['school']->id), function () use ($a, $b): string {
+            $process = app(TransferProcess::class);
+            $id = $process->initiate(payload: [
+                'student_id' => $a['student']->id,
+                'from_school_id' => $a['school']->id,
+                'to_school_id' => $b['school']->id,
+            ], actorId: $a['actor']->id);
+            $process->fire(edge: 'transfer.submit', transferId: $id, payload: [], actorId: $a['actor']->id);
+            $process->fire(edge: 'transfer.donor_release', transferId: $id, payload: EnrollmentOrderFixture::payload(['agreed_exit_date' => '2026-09-15'], edge: 'transfer.donor_release', subjectId: $id), actorId: $a['actor']->id);
 
-                return $id;
-            },
-        );
+            return $id;
+        });
 
         return ['a' => $a, 'b' => $b, 'enrollment' => $enrollment, 'id' => $id];
     }
@@ -288,15 +253,12 @@ final class TransferBoundaryTest extends TestCase
     /** @param TransferFixture $fixture */
     private function accept(array $fixture): void
     {
-        app(TenantContext::class)->runForSchool(
-            schoolId: $fixture['b']['school']->id,
-            operation: fn () => app(TransferProcess::class)->fire(
-                edge: 'transfer.accept',
-                transferId: $fixture['id'],
-                payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $fixture['id']),
-                actorId: $fixture['b']['actor']->id,
-            ),
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['b']['school']->id), fn () => app(TransferProcess::class)->fire(
+            edge: 'transfer.accept',
+            transferId: $fixture['id'],
+            payload: EnrollmentOrderFixture::payload([], edge: 'transfer.accept', subjectId: $fixture['id']),
+            actorId: $fixture['b']['actor']->id,
+        ));
     }
 
     private function scalar(PDO $connection, string $query): string
@@ -358,10 +320,7 @@ final class TransferBoundaryTest extends TestCase
     private function clearOutboxForSchools(string ...$schoolIds): void
     {
         foreach ($schoolIds as $schoolId) {
-            app(TenantContext::class)->runForSchool(
-                schoolId: $schoolId,
-                operation: fn () => DomainEventOutbox::query()->delete(),
-            );
+            app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn () => DomainEventOutbox::query()->delete());
         }
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Live\Actions;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Contracts\LiveConferenceProvider;
@@ -24,7 +25,7 @@ final readonly class StartLiveSession
     public function handle(string $sessionId): void
     {
         OwnerAdmission::require('commerce.domain.live.actions.startlivesession.handle');
-        $this->tenant->runPlatform(function () use ($sessionId): void {
+        $this->tenant->runFor(TenantKey::platform(), function () use ($sessionId): void {
             if (! OwnerAdmission::resolve($this->conference, LiveConferenceProvider::class)->isConfigured()) {
                 throw new LogicException('Live conference provider is not configured.');
             }

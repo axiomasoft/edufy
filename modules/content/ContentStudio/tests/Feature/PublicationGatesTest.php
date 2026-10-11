@@ -17,6 +17,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -55,7 +56,7 @@ afterEach(function (): void {
 });
 
 it('allows platform-scope publication and records inv 45 as n/a in the report', function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $entry = KbEntry::factory()->create([
             'scope_type' => null,
             'scope_id' => null,
@@ -89,7 +90,7 @@ it('rejects school-scope publication when the holder lacks entitlement', functio
         'reset_interval' => 'month',
     ]);
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $module = contentPipelineModule(school: $school);
         $module = walkContentModuleToQaPending(school: $school, module: $module);
         attachApprovedQaReview(module: $module);
@@ -104,7 +105,7 @@ it('prefers the legal gate failure reason when legal and QA gates fail together'
     $school = contentPipelineSchool();
     contentPipelineConfigureProviders(school: $school);
 
-    app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($school): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $source = KbSource::factory()->create([
             'source_type' => KbSourceType::ModernTextbook->value,
             'legal_status' => KbLegalStatus::LegalReviewPending->value,
@@ -133,7 +134,7 @@ it('prefers the legal gate failure reason when legal and QA gates fail together'
 });
 
 it('audits platform-scope entitlement n/a outcomes', function (): void {
-    app(TenantContext::class)->runPlatform(function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         $entry = KbEntry::factory()->create(['scope_type' => null, 'scope_id' => null]);
         $course = CntCourse::factory()->create(['kb_entry_id' => $entry->id]);
         $module = CntModule::factory()->create([

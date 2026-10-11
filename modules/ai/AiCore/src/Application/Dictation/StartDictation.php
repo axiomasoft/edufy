@@ -10,6 +10,7 @@ use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 
 final readonly class StartDictation
 {
@@ -25,7 +26,7 @@ final readonly class StartDictation
         ?string $topicId = null,
         ?string $moduleId = null,
     ): VoiceSessionHandle {
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->assertSchool($schoolId);
+        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         $handle = OwnerAdmission::resolve($this->voice, VoiceSessionPort::class)->open(new VoiceSessionRequest(
             sessionId: $sessionId,
             studentId: $studentId,

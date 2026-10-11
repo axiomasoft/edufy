@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Validation\ValidationException;
 use Marketplace\Domain\Market\Actions\AcceptPartnerAgreement;
 use Marketplace\Domain\Market\Services\CommissionResolver;
@@ -12,7 +13,7 @@ use Marketplace\Infrastructure\Market\MktPartnerAgreementStoreRepository;
 require_once __DIR__.'/market-helpers.php';
 
 beforeEach(function (): void {
-    app(TenantContext::class)->runPlatform(fn () => marketEnsureAdultThreshold());
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => marketEnsureAdultThreshold());
 });
 
 it('rejects listing commission change without announced effective schedule (з)', function (): void {
@@ -45,7 +46,7 @@ it('keeps superseded partner agreement readable after replacement (и)', functio
         effectiveFrom: CarbonImmutable::now('UTC')->subYears(3),
     );
 
-    app(TenantContext::class)->runPlatform(fn () => app(AcceptPartnerAgreement::class)->execute(
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(AcceptPartnerAgreement::class)->execute(
         agreementId: $second['id'],
         acceptedBy: $profile->user_id,
     ));

@@ -8,6 +8,7 @@ use Contingent\Domain\Events\TransferCompleted;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -62,20 +63,17 @@ final class TransferConsumerContractTest extends TestCase
         $recipient = User::factory()->create();
         $this->enableInAppOnly(user: $recipient);
         $missingRecipient = (string) Str::uuid7();
-        $baselineCAttributes = app(TenantContext::class)->runForSchool(
-            schoolId: $schoolC->id,
-            operation: function () use ($recipient, $schoolC): array {
-                Notification::factory()->create([
-                    'notifiable_id' => $recipient->id,
-                    'school_id' => $schoolC->id,
-                    'data' => ['marker' => 'school-c'],
-                ]);
+        $baselineCAttributes = app(TenantContext::class)->runFor(new TenantKey('school', $schoolC->id), function () use ($recipient, $schoolC): array {
+            Notification::factory()->create([
+                'notifiable_id' => $recipient->id,
+                'school_id' => $schoolC->id,
+                'data' => ['marker' => 'school-c'],
+            ]);
 
-                return Notification::query()->sole()->getRawOriginal();
-            },
-        );
+            return Notification::query()->sole()->getRawOriginal();
+        });
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolB, $recipient, $missingRecipient): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolB, $recipient, $missingRecipient): void {
             $port = app(TransferNotifier::class);
 
             self::assertInstanceOf(NotificationsTransferNotifier::class, $port);
@@ -95,10 +93,7 @@ final class TransferConsumerContractTest extends TestCase
             self::assertSame(0, NotificationDeliveryIntent::query()->count());
         });
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $schoolC->id,
-            operation: fn () => self::assertSame($baselineCAttributes, Notification::query()->sole()->getRawOriginal()),
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolC->id), fn () => self::assertSame($baselineCAttributes, Notification::query()->sole()->getRawOriginal()));
     }
 
     public function test_foreign_school_scope_is_rejected_without_rows(): void
@@ -108,7 +103,7 @@ final class TransferConsumerContractTest extends TestCase
         $recipient = User::factory()->create();
         $this->enableInAppOnly(user: $recipient);
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolA->id, operation: function () use ($schoolB, $recipient): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolA->id), function () use ($schoolB, $recipient): void {
             self::assertThrows(
                 fn () => app(TransferNotifier::class)->notifyRecipients(
                     userIds: [$recipient->id],
@@ -121,17 +116,14 @@ final class TransferConsumerContractTest extends TestCase
             self::assertSame(0, NotificationDeliveryIntent::query()->count());
         });
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $schoolB->id,
-            operation: fn () => self::assertSame(0, Notification::query()->count()),
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), fn () => self::assertSame(0, Notification::query()->count()));
     }
 
     public function test_empty_and_unavailable_recipients_are_no_effect_successes(): void
     {
         $schoolB = School::factory()->create();
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolB): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolB): void {
             $port = app(TransferNotifier::class);
             $payload = ['transfer_id' => (string) Str::uuid7(), 'edge' => 'transfer.complete'];
 
@@ -149,7 +141,7 @@ final class TransferConsumerContractTest extends TestCase
         $recipient = User::factory()->create();
         $this->enableInAppOnly(user: $recipient);
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolB, $recipient): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolB, $recipient): void {
             try {
                 DB::transaction(function () use ($schoolB, $recipient): never {
                     app(TransferNotifier::class)->notifyRecipients(
@@ -178,20 +170,17 @@ final class TransferConsumerContractTest extends TestCase
         $student = User::factory()->create();
         $actor = User::factory()->create();
         $this->enableInAppOnly(user: $student);
-        $baselineCAttributes = app(TenantContext::class)->runForSchool(
-            schoolId: $schoolC->id,
-            operation: function () use ($student, $schoolC): array {
-                Notification::factory()->create([
-                    'notifiable_id' => $student->id,
-                    'school_id' => $schoolC->id,
-                    'data' => ['marker' => 'school-c'],
-                ]);
+        $baselineCAttributes = app(TenantContext::class)->runFor(new TenantKey('school', $schoolC->id), function () use ($student, $schoolC): array {
+            Notification::factory()->create([
+                'notifiable_id' => $student->id,
+                'school_id' => $schoolC->id,
+                'data' => ['marker' => 'school-c'],
+            ]);
 
-                return Notification::query()->sole()->getRawOriginal();
-            },
-        );
+            return Notification::query()->sole()->getRawOriginal();
+        });
 
-        app(TenantContext::class)->runForSchool(schoolId: $schoolB->id, operation: function () use ($schoolA, $schoolB, $student, $actor): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolB->id), function () use ($schoolA, $schoolB, $student, $actor): void {
             $domainEvent = new TransferCompleted(
                 tenant: app(TenantContext::class),
                 registry: app(EventRegistry::class),
@@ -240,10 +229,7 @@ final class TransferConsumerContractTest extends TestCase
             self::assertSame(0, NotificationDeliveryIntent::query()->count());
         });
 
-        app(TenantContext::class)->runForSchool(
-            schoolId: $schoolC->id,
-            operation: fn () => self::assertSame($baselineCAttributes, Notification::query()->sole()->getRawOriginal()),
-        );
+        app(TenantContext::class)->runFor(new TenantKey('school', $schoolC->id), fn () => self::assertSame($baselineCAttributes, Notification::query()->sole()->getRawOriginal()));
     }
 
     private function enableInAppOnly(User $user): void

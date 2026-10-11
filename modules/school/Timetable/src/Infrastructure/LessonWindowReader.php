@@ -7,6 +7,7 @@ namespace Timetable\Infrastructure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use LogicException;
 use SchoolOrg\Contracts\SchoolReader;
 use Timetable\Application\Materialization\BuildSessionCandidates;
@@ -88,9 +89,9 @@ final readonly class LessonWindowReader implements LessonWindowReaderContract
 
     private function assertContext(string $schoolId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): void
     {
-        if ($startsAt >= $endsAt || $this->tenant->isPlatform() || $this->tenant->schoolId() !== $schoolId) {
+        if ($startsAt >= $endsAt || $this->tenant->isPlatform() || $this->tenant->key()->storedId() !== $schoolId) {
             throw new LogicException('Чтение окон уроков требует совпадающий школьный контекст и валидный интервал.');
         }
-        $this->tenant->assertSchool($schoolId);
+        TenantKey::assertColumn($this->tenant, $schoolId);
     }
 }

@@ -98283,6 +98283,40 @@
      "via": "B3.2: ministry approval calls files.commit_binding_v1 on the open government connection and does not call the files HTTP download client inside that transaction."
     }
    ]
+  },
+  "b4_1": {
+   "iteration": "B4.1",
+   "rule": "Overlay only. Historical by_link, a2_4, a2_5, a5_1, b3_1 and b3_2 dispositions stay.",
+   "links": [
+    {
+     "id": "b41-settings-snapshot",
+     "disposition": "api",
+     "path": "modules/platform/Platform/src/Presentation/Internal/PlatformHandlers.php",
+     "test": "modules/platform/Platform/tests/Feature/SettingsSnapshotTest.php",
+     "via": "B4.1: platform.settings.snapshot on WireKernel. A null scope id is accepted only for platform. Returned values are effective values after the mandatory floor. The version changes only when an override or floor that affects the values changes."
+    },
+    {
+     "id": "b41-policy-snapshot",
+     "disposition": "local",
+     "path": "packages/outbox/src/PolicySnapshot.php",
+     "test": "modules/platform/Platform/tests/Feature/SettingsSnapshotTest.php",
+     "via": "B4.1: an owner that already has a SettingsPort stores carrier_policy_snapshot in its own schema. A missing, stale or unknown version closes the command before business SQL. A platform HTTP failure does not invent a value and does not delete the local row."
+    },
+    {
+     "id": "b41-audit-projection",
+     "disposition": "event",
+     "path": "modules/platform/Platform/src/Infrastructure/Audit/AuditProjector.php",
+     "test": "modules/platform/Platform/tests/Feature/SettingsSnapshotTest.php",
+     "via": "B4.1: the owner effect, audit and outbox commit on one connection. Rollback removes all three. Platform projects asynchronously and a second delivery does not insert a second audit_projection row. The projector does not SELECT another service schema."
+    },
+    {
+     "id": "b41-tenant-key",
+     "disposition": "kernel",
+     "path": "packages/kernel/src/Tenancy/TenantKey.php",
+     "test": "packages/kernel/tests/KernelTest.php",
+     "via": "B4.1: chassis tenancy is TenantKey. A null id never selects platform. The stored column remains school_id."
+    }
+   ]
   }
  },
  "runtime_stubs": {

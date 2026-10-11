@@ -7,7 +7,7 @@ namespace AiCore\Domain\Models;
 use AiCore\Database\Factories\TchReportFactory;
 use AiCore\Domain\Enums\TchReportStatus;
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Tenancy\BelongsToSchool;
+use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,7 +36,7 @@ use Illuminate\Database\Eloquent\Model;
 final class TchReport extends Model
 {
     /** @use HasFactory<TchReportFactory> */
-    use BelongsToSchool, HasFactory, HasUuids;
+    use BelongsToTenant, HasFactory, HasUuids;
 
     protected $guarded = [];
 

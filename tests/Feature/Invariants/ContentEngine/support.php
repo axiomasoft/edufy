@@ -13,6 +13,7 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use SchoolOrg\Domain\Models\School;
 
@@ -42,12 +43,12 @@ function contentInvariantBindAudit(): void
 
 function contentRunDetector(callable $operation): mixed
 {
-    return app(TenantContext::class)->runPlatform(operation: $operation);
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
 }
 
 function contentInvariantPublishModule(CntModule $module, School $school, ?User $classifier = null): CntModule
 {
-    return app(TenantContext::class)->runForSchool(schoolId: $school->id, operation: function () use ($module, $classifier): CntModule {
+    return app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($module, $classifier): CntModule {
         $module = $module->fresh();
         if ($module->status !== ContentModuleStatus::QaPending) {
             throw new InvalidArgumentException('Module must be qa_pending before publication.');

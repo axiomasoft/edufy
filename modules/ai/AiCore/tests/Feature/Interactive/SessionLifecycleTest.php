@@ -19,6 +19,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,7 +52,7 @@ function interactiveFixture(bool $withConsent = true): array
     $actor = User::factory()->create();
     $topic = KbTopic::factory()->create();
 
-    app(TenantContext::class)->runForSchool($school->id, function () use ($school, $student, $actor, $withConsent): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor, $withConsent): void {
         SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
         if ($withConsent) {
             Consent::factory()->create([
@@ -70,22 +71,19 @@ function interactiveFixture(bool $withConsent = true): array
 /** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
 function startInteractiveSession(array $fixture): string
 {
-    return app(TenantContext::class)->runForSchool(
-        $fixture['school']->id,
-        fn (): string => app(StartSession::class)->execute(
-            studentId: $fixture['student']->id,
-            schoolId: $fixture['school']->id,
-            topicKey: $fixture['topic']->topic_key,
-            actorId: $fixture['actor']->id,
-        ),
-    );
+    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
+        studentId: $fixture['student']->id,
+        schoolId: $fixture['school']->id,
+        topicKey: $fixture['topic']->topic_key,
+        actorId: $fixture['actor']->id,
+    ));
 }
 
 describe('AiSessionLifecycle', function (): void {
     it('allows exactly active to ended, aborted, or expired and rejects four terminal edges', function (): void {
         $fixture = interactiveFixture();
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
             $ended = startInteractiveSession($fixture);
             app(CloseSession::class)->execute(sessionId: $ended, actorId: $fixture['actor']->id);
 
@@ -123,14 +121,14 @@ describe('AiSessionLifecycle', function (): void {
         $fixture = interactiveFixture();
         $sessionId = startInteractiveSession($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, fn () => expect(
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn () => expect(
             fn () => DB::table('ai_sessions')->where('id', $sessionId)->update(['status' => 'ended']),
         )->toThrow(LogicException::class, 'Прямой UPDATE status'));
     });
 
     it('denies missing consent and a draft course module before creating a session', function (): void {
         $withoutConsent = interactiveFixture(withConsent: false);
-        app(TenantContext::class)->runForSchool($withoutConsent['school']->id, function () use ($withoutConsent): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $withoutConsent['school']->id), function () use ($withoutConsent): void {
             expect(fn () => app(StartSession::class)->execute(
                 studentId: $withoutConsent['student']->id,
                 schoolId: $withoutConsent['school']->id,
@@ -141,7 +139,7 @@ describe('AiSessionLifecycle', function (): void {
 
         $fixture = interactiveFixture();
         $draft = CntModule::factory()->create(['status' => ContentModuleStatus::Decomposed->value]);
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $draft): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $draft): void {
             expect(fn () => app(StartSession::class)->execute(
                 studentId: $fixture['student']->id,
                 schoolId: $fixture['school']->id,
@@ -154,7 +152,7 @@ describe('AiSessionLifecycle', function (): void {
         $fixture = interactiveFixture();
         $sessionId = startInteractiveSession($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($fixture, $sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
             $first = app(CloseSession::class)->execute(sessionId: $sessionId, actorId: $fixture['actor']->id);
             $second = app(CloseSession::class)->execute(sessionId: $sessionId, actorId: $fixture['actor']->id);
             $session = AiSession::query()->findOrFail($sessionId);
@@ -173,7 +171,7 @@ describe('AiSessionLifecycle', function (): void {
         $fixture = interactiveFixture();
         $sessionId = startInteractiveSession($fixture);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($sessionId): void {
             $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
             $session->timestamps = false;
             $session->forceFill([
@@ -186,7 +184,7 @@ describe('AiSessionLifecycle', function (): void {
         expect(app(SweepIdleSessionsJob::class)->sweep($fixture['school']->id))->toBe(1)
             ->and(app(SweepIdleSessionsJob::class)->sweep($fixture['school']->id))->toBe(0);
 
-        app(TenantContext::class)->runForSchool($fixture['school']->id, function () use ($sessionId): void {
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($sessionId): void {
             $session = AiSession::query()->findOrFail($sessionId);
             $task = AiTask::query()->findOrFail($session->ai_task_id);
             $payload = DB::table('ai_task_payloads')->where('ai_task_id', $task->id)->value('input');

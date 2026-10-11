@@ -8,6 +8,7 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Application\Ports\School\PlatformBanStaffMembership;
@@ -175,7 +176,7 @@ final readonly class SanctionsProcessHandler
         });
 
         return $kind === SanctionKind::PlatformBan
-            ? OwnerAdmission::resolve($this->tenant, TenantContext::class)->runPlatform(operation: $issue)
+            ? OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $issue)
             : $issue();
     }
 

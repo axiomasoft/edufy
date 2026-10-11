@@ -7,6 +7,7 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +31,7 @@ function invariantClubSchool(): School
  */
 function clubsInvariantRunAsPlatform(callable $operation): mixed
 {
-    return app(TenantContext::class)->runPlatform(operation: $operation);
+    return app(TenantContext::class)->runFor(TenantKey::platform(), operation: $operation);
 }
 
 /**
@@ -41,10 +42,7 @@ function clubsInvariantRunAsPlatform(callable $operation): mixed
  */
 function clubsInvariantRunForSchool(School $school, callable $operation): mixed
 {
-    return app(TenantContext::class)->runForSchool(
-        schoolId: clubsInvariantModelKey($school),
-        operation: $operation,
-    );
+    return app(TenantContext::class)->runFor(new TenantKey('school', clubsInvariantModelKey($school)), $operation);
 }
 
 function clubsInvariantExpectQueryException(callable $operation): void

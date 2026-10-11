@@ -10,6 +10,7 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 final readonly class SweepStaleRunsJob
@@ -64,7 +65,7 @@ final readonly class SweepStaleRunsJob
         };
 
         if ($schoolId !== null) {
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runForSchool(schoolId: $schoolId, operation: fn () => $runner($schoolId));
+            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn () => $runner($schoolId));
         } else {
             $runner(null);
         }
