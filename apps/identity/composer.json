@@ -4,18 +4,19 @@
     "type": "project",
     "license": "proprietary",
     "require": {
+        "php": "~8.5.0",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "ext-posix": "*",
         "axiomasoft/azguard": "dev-main",
         "edufy/identity": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
-        "ext-filter": "*",
-        "ext-mbstring": "*",
-        "ext-posix": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "php": "~8.5.0"
+        "symfony/http-foundation": "^8.1"
     },
     "require-dev": {
         "edufy/testing": "dev-main",

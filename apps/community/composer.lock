@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2d0d49bf78eccdf5f7a282620fb86d53",
+    "content-hash": "9e1c2174e3e17f8734f8a141ae6e3f97",
     "packages": [
         {
             "name": "axiomasoft/chatom",

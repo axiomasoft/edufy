@@ -90,7 +90,7 @@ jobs:
           php tools/bin/fetch-private --only=azguard-private,chatom
           php tools/bin/fetch-private --check --only=azguard-private,chatom
 
-      - name: workspace check (W1-W8)
+      - name: workspace check (W1-W10, incl. new-service --check)
         run: php tools/bin/workspace check
 
       - name: manifests generated from service.json + module composer.json

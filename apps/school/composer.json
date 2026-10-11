@@ -4,6 +4,11 @@
     "type": "project",
     "license": "proprietary",
     "require": {
+        "php": "~8.5.0",
+        "ext-bcmath": "*",
+        "ext-ctype": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
         "axiomasoft/azguard": "dev-main",
         "edufy/analytics": "dev-main",
         "edufy/contingent": "dev-main",
@@ -14,12 +19,8 @@
         "edufy/school-org": "dev-main",
         "edufy/timetable": "dev-main",
         "edufy/wire": "dev-main",
-        "ext-bcmath": "*",
-        "ext-ctype": "*",
-        "ext-mbstring": "*",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13",
-        "php": "~8.5.0"
+        "nesbot/carbon": "^3.13"
     },
     "require-dev": {
         "edufy/testing": "dev-main",

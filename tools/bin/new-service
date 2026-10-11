@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /**
- * tools/bin/new-service <id> [--kind=owner|bff] [--force] | --all [--force]
+ * tools/bin/new-service <id> [--kind=owner|bff] [--force] | --all [--force] | --check
  *
  * Creates apps/<id> (Service_Monorepo_Standard §2/§4/§6): composer.json with path repositories for
  * ../../packages/* and ../../modules/<id>/* only (+ pinned private checkouts the service's modules need),
@@ -16,7 +16,11 @@ declare(strict_types=1);
  * Source of the service metadata: an existing apps/<id>/service.json (the only manual manifest);
  * otherwise the A1 entry in architecture/manifests/profiles.json (bootstrap, A2.3); otherwise defaults.
  * Without --force existing generated files are left untouched; service.json is never overwritten.
- * Exit: 0 ok, 1 error, 64 usage.
+ * --check (P13): generates every service in memory and compares with the tree (generated files and the compose.yaml
+ * block); writes nothing, exit 1 on drift. Run by tools/bin/workspace check, hence by gate and CI.
+ * require is sorted like `composer require` with sort-packages (php, ext-*, lib-*, then packages), so a later
+ * composer require/update keeps the generated order.
+ * Exit: 0 ok, 1 error or drift, 64 usage.
  */
 
 namespace EdufyTools;
@@ -24,8 +28,12 @@ namespace EdufyTools;
 require __DIR__.'/lib/workspace.php';
 
 [$args, $opts] = parseArgs($argv);
+if (isset($opts['check'])) {
+    $opts['all'] = true;
+    $GLOBALS['newServiceCheck'] = [];
+}
 if (isset($opts['help']) || (! isset($opts['all']) && count($args) !== 1)) {
-    fwrite(STDOUT, "Usage: tools/bin/new-service <id> [--kind=owner|bff] [--force] | --all [--force]\n");
+    fwrite(STDOUT, "Usage: tools/bin/new-service <id> [--kind=owner|bff] [--force] | --all [--force] | --check\n");
     exit(isset($opts['help']) ? 0 : 64);
 }
 $force = isset($opts['force']);
@@ -49,6 +57,14 @@ foreach ($ids as $id) {
     generate($id, $profiles[$id] ?? null, $opts['kind'] ?? null, $force, $modules, $chassis, $private, $profilesDoc);
 }
 writeComposeProfiles(services());
+if (isset($GLOBALS['newServiceCheck'])) {
+    foreach ($GLOBALS['newServiceCheck'] as $drift) {
+        fwrite(STDERR, "new-service --check: {$drift} differs from the generator (run tools/bin/new-service --all --force)\n");
+    }
+    $n = count($GLOBALS['newServiceCheck']);
+    fwrite(STDOUT, 'new-service check: '.($n === 0 ? 'OK' : "{$n} drifted file(s)")."\n");
+    exit($n === 0 ? 0 : 1);
+}
 exit(0);
 
 /**
@@ -94,6 +110,13 @@ function writeComposeProfiles(array $services): void
             fail('new-service: cannot place service profiles in compose.yaml (no unique pgsql service)');
         }
         $yaml = str_replace($anchor, $block."\n".$anchor, $yaml);
+    }
+    if (isset($GLOBALS['newServiceCheck'])) {
+        if ($yaml !== (string) file_get_contents($file)) {
+            $GLOBALS['newServiceCheck'][] = 'compose.yaml (generated service profiles)';
+        }
+
+        return;
     }
     file_put_contents($file, $yaml);
 }
@@ -188,10 +211,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     }
     $requireDev = array_diff_key($requireDev, $require);
     ksort($requireDev);
-    $php = $require['php'];
-    unset($require['php']);
-    ksort($require);
-    $require = ['php' => $php] + $require;
+    $require = composerSorted($require);
 
     $chassisVersions = [];
     foreach ($chassis as $name => $_) {
@@ -238,6 +258,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         $providers[] = 'Edufy\\Outbox\\OutboxServiceProvider';
     }
     foreach ($privateUsed as $package) {
+        if (isset($package['providers_deferred'][$id])) {
+            continue; // architecture/manifests/private-packages.json providers_deferred: the package is required, its provider is not registered yet
+        }
         $pc = readJson(root().'/'.$package['path'].'/composer.json');
         foreach ($pc['extra']['laravel']['providers'] ?? [] as $provider) {
             $providers[] = $provider;
@@ -340,6 +363,13 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     }
     foreach ($files as $relative => $contents) {
         $path = $app.'/'.$relative;
+        if (isset($GLOBALS['newServiceCheck'])) {
+            if (! is_file($path) || (string) file_get_contents($path) !== $contents) {
+                $GLOBALS['newServiceCheck'][] = "apps/{$id}/{$relative}";
+            }
+
+            continue;
+        }
         if (is_file($path) && ! $force) {
             continue;
         }
@@ -351,7 +381,30 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
             chmod($path, 0755);
         }
     }
-    fwrite(STDOUT, "apps/{$id}: ".count($declared).' module(s), '.count($providers)." provider(s)\n");
+    if (! isset($GLOBALS['newServiceCheck'])) {
+        fwrite(STDOUT, "apps/{$id}: ".count($declared).' module(s), '.count($providers)." provider(s)\n");
+    }
+}
+
+/**
+ * The order `composer require` writes with config.sort-packages (Composer JsonManipulator::sortPackages): php, hhvm,
+ * ext-*, lib-*, other platform packages, then packages, each compared with strnatcmp.
+ *
+ * @param  array<string, string>  $require
+ * @return array<string, string>
+ */
+function composerSorted(array $require): array
+{
+    $key = static function (string $name): string {
+        if (preg_match('/^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9](?:[_.-]?[a-z0-9]+)*|composer(?:-(?:plugin|runtime))?-api)$/iD', $name) === 1) {
+            return (string) preg_replace(['/^php/', '/^hhvm/', '/^ext/', '/^lib/', '/^\\D/'], ['0-$0', '1-$0', '2-$0', '3-$0', '4-$0'], $name, 1);
+        }
+
+        return '5-'.$name;
+    };
+    uksort($require, static fn (string $a, string $b): int => strnatcmp($key($a), $key($b)));
+
+    return $require;
 }
 
 function bootTest(string $id, bool $http): string

@@ -56,7 +56,10 @@
         {
           "name": "axiomasoft/chatom",
           "subdir": "packages/core",
-          "branch_alias": null
+          "branch_alias": null,
+          "providers_deferred": {
+            "community": "C5.2: the Chatom provider is not registered until the community realtime role (SocKit) exists; removed from apps/community in A2.5 (f280a3ed)"
+          }
         }
       ],
       "public": false,

@@ -6,7 +6,7 @@
 # image as .github/workflows/tests.yml; it never weakens or replaces CI (ci-gate stays the only required check).
 #   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 15) — a run must not die on a full disk
 #   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files
-#   3 workspace  workspace check, manifest --check (W1–W8, generated manifests)
+#   3 workspace  workspace check, manifest --check (W1–W10 incl. new-service --check, generated manifests)
 #   4 locks      composer validate (lock in sync with composer.json) for each impacted app; when a composer.json/lock or
 #                package manifest changed also tools/tests/lock-branch-independence.sh per impacted app
 #   5 contracts  contracts check + compat against <base> (N/N-1)

@@ -21,6 +21,8 @@ declare(strict_types=1);
  *   W7 third-party versions aligned across app locks unless listed in architecture/manifests/version-exceptions.json.
  *   W8 architecture/manifests/{profiles,modules}.json (+ 19_MODULE_MAP view) equal `manifest --write` output.
  *   W9 module migrations reference only tables created by the module itself or by modules it requires (A4.2).
+ *   W10 apps/<s> generated files (composer.json, bootstrap, config, …) and the compose profiles equal
+ *      `tools/bin/new-service --check` output (P13; needs the pinned private checkouts like W4).
  * manifest — generates architecture/manifests/{profiles,modules}.json from apps/<s>/service.json and the module
  *   composer.json files (+ the fenced view in docs/03_Dev/design/19_MODULE_MAP.md). Hand-maintained fields are kept:
  *   profile plan/status fields, module data-ownership fields (owns_prefixes, owns_tables, not_owned; see data-ownership.json).
@@ -36,7 +38,7 @@ $flags = array_slice($argv, 2);
 $root = root();
 
 if ($command === 'check') {
-    $errors = check($root);
+    $errors = [...check($root), ...generatorDrift($root)];
     if (in_array('--json', $flags, true)) {
         fwrite(STDOUT, encodeJson(['errors' => $errors, 'count' => count($errors)]));
     } else {
@@ -69,6 +71,23 @@ if ($command === 'manifest' && ($flags === ['--write'] || $flags === ['--check']
 }
 fwrite(STDERR, "Usage: tools/bin/workspace check [--json] | manifest --write|--check\n");
 exit(64);
+
+/** @return list<string> W10: drift between tools/bin/new-service output and the committed apps (P13). */
+function generatorDrift(string $root): array
+{
+    exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($root.'/tools/bin/new-service').' --check 2>&1', $output, $status);
+    if ($status === 0) {
+        return [];
+    }
+    $errors = [];
+    foreach ($output as $line) {
+        if (str_starts_with($line, 'new-service --check: ')) {
+            $errors[] = 'W10 '.substr($line, strlen('new-service --check: '));
+        }
+    }
+
+    return $errors !== [] ? $errors : ['W10 tools/bin/new-service --check failed (exit '.$status.'): '.implode(' | ', $output)];
+}
 
 /** @return list<string> */
 function check(string $root): array

@@ -128,6 +128,7 @@ function privatePackages(): array
                 'path' => rtrim($manifest['checkout_root'], '/').'/'.$repo['id'].'/'.$package['subdir'],
                 'commit' => $repo['commit'],
                 'consumers' => $repo['consumers'],
+                'providers_deferred' => $package['providers_deferred'] ?? [],
             ];
         }
     }
