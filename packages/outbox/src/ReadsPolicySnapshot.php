@@ -27,19 +27,51 @@ trait ReadsPolicySnapshot
     {
         [$type, $id] = $this->scope($scopeIds);
         $local = app(PolicySnapshot::class)->fresh($type, $id);
-        if ($local !== null) {
-            $values = app(PolicySnapshot::class)->values($local);
-            $picked = [];
-            foreach ($keys as $key) {
-                $picked[$key] = $values[$key] ?? null;
-            }
-
-            return $picked;
-        }
-        $remote = $this->pull($type, $id, array_values($keys));
+        $values = $local !== null ? app(PolicySnapshot::class)->values($local) : $this->pull($type, $id, array_values($keys));
         $picked = [];
         foreach ($keys as $key) {
-            $picked[$key] = $remote[$key] ?? null;
+            $picked[$key] = $values[$key] ?? null;
+        }
+
+        $picked = $this->overridden($type, $id, $picked);
+        // C1.1: owner-local finer levels below the contour (e.g. a school's class_subject) override last, in order.
+        foreach ($scopeIds as $level => $scopeId) {
+            if (is_string($level) && ! $this->isContour($level) && is_string($scopeId)) {
+                $picked = $this->overridden($this->localLevel($level), $scopeId, $picked);
+            }
+        }
+
+        return $picked;
+    }
+
+    private function isContour(string $level): bool
+    {
+        return in_array($level, ['user', 'person', 'school', 'ministry', 'club', 'platform'], true);
+    }
+
+    /** An owner-local level below the tenant contour; it never names a platform contour. */
+    private function localLevel(string $level): string
+    {
+        if (preg_match('/^[a-z][a-z_]{0,39}$/', $level) !== 1) {
+            throw new LogicException('Неизвестный тип контура.');
+        }
+
+        return $level;
+    }
+
+    /**
+     * C1.1: an owner-local override written by put() (above the floor, assertOverride) wins over the snapshot value of
+     * the same scope; without it put() had no effect on resolve().
+     *
+     * @param  array<string, mixed>  $picked
+     * @return array<string, mixed>
+     */
+    private function overridden(string $type, ?string $id, array $picked): array
+    {
+        $query = DB::table('carrier_policy_override')->where('scope_type', $type)->whereIn('setting_key', array_keys($picked));
+        $id === null ? $query->whereNull('scope_id') : $query->where('scope_id', $id);
+        foreach ($query->get(['setting_key', 'value']) as $row) {
+            $picked[(string) $row->setting_key] = json_decode((string) $row->value, true);
         }
 
         return $picked;
@@ -47,12 +79,37 @@ trait ReadsPolicySnapshot
 
     public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void
     {
-        $type = $this->scopeType($level);
-        app(PolicySnapshot::class)->putOverride($type, $scopeId, $key, $value);
+        if ($this->isContour($level)) {
+            app(PolicySnapshot::class)->putOverride($this->scopeType($level), $scopeId, $key, $value);
+
+            return;
+        }
+        // C1.1: a finer owner-local level (class_subject, ...) inside the current tenant; the tenant contour's floor
+        // still applies, so a local override cannot weaken a mandatory minimum.
+        $level = $this->localLevel($level);
+        if ($scopeId === null) {
+            throw new LogicException('Неизвестный тип контура.');
+        }
+        $tenant = app(TenantContext::class)->key();
+        $store = app(PolicySnapshot::class);
+        $store->assertOverride($tenant->type, $tenant->id, $key, $value);
+        $encoded = json_encode($value, JSON_THROW_ON_ERROR);
+        $query = DB::table('carrier_policy_override')->where('scope_type', $level)->where('scope_id', $scopeId)->where('setting_key', $key);
+        if ($query->exists()) {
+            $query->update(['value' => $encoded, 'updated_at' => now()]);
+
+            return;
+        }
+        DB::table('carrier_policy_override')->insert(['scope_type' => $level, 'scope_id' => $scopeId, 'setting_key' => $key, 'value' => $encoded, 'updated_at' => now()]);
     }
 
     public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void
     {
+        if (! $this->isContour($level)) {
+            DB::table('carrier_policy_override')->where('scope_type', $this->localLevel($level))->where('scope_id', $scopeId)->where('setting_key', $key)->delete();
+
+            return;
+        }
         $type = $this->scopeType($level);
         $store = app(PolicySnapshot::class);
         $store->assertCurrent($type, $scopeId, $store->storedVersion($type, $scopeId));
