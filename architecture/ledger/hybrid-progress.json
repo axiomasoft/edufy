@@ -44,55 +44,7 @@
    "local": 461,
    "pending:A2.4": 708,
    "pending:A2.5": 854,
-   "pending:A5.1": 721,
-   "b5_1_ci_fix": {
-    "iteration": "B5.1",
-    "rule": "CI repair continuation within fix cycle 1; historical dispositions unchanged.",
-    "links": [
-     {
-      "id": "b51ci-academy-prepared-binding",
-      "disposition": "K2",
-      "path": "modules/academy/Clubs/src/Contracts/PreparedFileBinding.php",
-      "test": "tools/tests/k2-binding.php",
-      "via": "Owning consumer contract + DI; existing infrastructure still commits on the caller connection and retries the whole command."
-     },
-     {
-      "id": "b51ci-school-prepared-binding",
-      "disposition": "K2",
-      "path": "modules/school/Contingent/src/Contracts/PreparedFileBinding.php",
-      "test": "tools/tests/k2-binding.php",
-      "via": "Owning consumer contract + DI; existing infrastructure still commits on the caller connection and retries the whole command."
-     },
-     {
-      "id": "b51ci-government-prepared-binding",
-      "disposition": "K2",
-      "path": "modules/government/Government/src/Contracts/PreparedFileBinding.php",
-      "test": "tools/tests/k2-binding.php",
-      "via": "Owning consumer contract + DI; existing infrastructure still commits on the caller connection and retries the whole command."
-     },
-     {
-      "id": "b51ci-file-bytes",
-      "disposition": "local",
-      "path": "modules/files/Files/src/Contracts/FileBytes.php",
-      "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
-      "via": "Owner storage through DI; scan scheduling remains afterCommit."
-     },
-     {
-      "id": "b51ci-carrier-inventory",
-      "disposition": "local",
-      "path": "modules/platform/Platform/src/Contracts/CarrierInventory.php",
-      "test": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
-      "via": "Local carrier readiness and audit retention remain in Platform."
-     },
-     {
-      "id": "b51ci-school-membership",
-      "disposition": "local",
-      "path": "modules/school/Contingent/src/Contracts/SchoolMembershipReader.php",
-      "test": "apps/school/tests/Component/MembershipCatalogTest.php",
-      "via": "Same-service consumers use the Contingent public contract; old FQNs remain aliases."
-     }
-    ]
-   }
+   "pending:A5.1": 721
   },
   "contracts_moved_or_deduplicated_A2.4": 34,
   "contracts_remaining_in_packages_contracts": [
@@ -98704,6 +98656,54 @@
      "path": "modules/school/Journal/src/Infrastructure/Clients/Notifications/HttpNotificationIntent.php",
      "test": "modules/school/Journal/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
      "via": "B5.1: Journal, Contingent and Clubs submit recipient ids they already have. Notifications does not read their tables."
+    }
+   ]
+  },
+  "b5_1_ci_fix": {
+   "iteration": "B5.1",
+   "rule": "CI repair continuation within fix cycle 1; historical dispositions unchanged.",
+   "links": [
+    {
+     "id": "b51ci-academy-prepared-binding",
+     "disposition": "K2",
+     "path": "modules/academy/Clubs/src/Contracts/PreparedFileBinding.php",
+     "test": "tools/tests/k2-binding.php",
+     "via": "Owning consumer contract + DI; existing infrastructure still commits on the caller connection and retries the whole command."
+    },
+    {
+     "id": "b51ci-school-prepared-binding",
+     "disposition": "K2",
+     "path": "modules/school/Contingent/src/Contracts/PreparedFileBinding.php",
+     "test": "tools/tests/k2-binding.php",
+     "via": "Owning consumer contract + DI; existing infrastructure still commits on the caller connection and retries the whole command."
+    },
+    {
+     "id": "b51ci-government-prepared-binding",
+     "disposition": "K2",
+     "path": "modules/government/Government/src/Contracts/PreparedFileBinding.php",
+     "test": "tools/tests/k2-binding.php",
+     "via": "Owning consumer contract + DI; existing infrastructure still commits on the caller connection and retries the whole command."
+    },
+    {
+     "id": "b51ci-file-bytes",
+     "disposition": "local",
+     "path": "modules/files/Files/src/Contracts/FileBytes.php",
+     "test": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
+     "via": "Owner storage through DI; scan scheduling remains afterCommit."
+    },
+    {
+     "id": "b51ci-carrier-inventory",
+     "disposition": "local",
+     "path": "modules/platform/Platform/src/Contracts/CarrierInventory.php",
+     "test": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
+     "via": "Local carrier readiness and audit retention remain in Platform."
+    },
+    {
+     "id": "b51ci-school-membership",
+     "disposition": "local",
+     "path": "modules/school/Contingent/src/Contracts/SchoolMembershipReader.php",
+     "test": "apps/school/tests/Component/MembershipCatalogTest.php",
+     "via": "Same-service consumers use the Contingent public contract; old FQNs remain aliases."
     }
    ]
   }
