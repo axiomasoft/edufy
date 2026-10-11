@@ -552,6 +552,10 @@
       "gate": {
         "run": "g2206423792966",
         "note": "all steps PASS except isolation-ai flake (testbench bootstrap cache); rerun OK"
+      },
+      "head": "64fff3ff882b8d3a2a6093988a44e9f73827e632",
+      "ci": {
+        "green": "https://github.com/edufier/edufy/actions/runs/38180195767 (64fff3ff: 38/38 success)"
       }
     }
   },

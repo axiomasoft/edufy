@@ -7,6 +7,7 @@ C1.1 status: **ready_for_review** (C5.1 тоже ready_for_review). Файл и�
   (moderation, notifications, AI attestation), owner gaps fail closed с именованным владельцем.
 - Wire endpoints school_reader.get / platform_ban_staff_membership.*; `school:reconcile-orphans` (только отчёт).
 - Gate g2206423792966: suites ×15 0 failed, db 36/36; isolation-ai — flake testbench cache, повтор OK (stability.md #9).
+- Mirror CI 64fff3ff: [run 38180195767](https://github.com/edufier/edufy/actions/runs/38180195767) 38/38 success.
 
 ## История — C5.1 Moderation (волна C)
 

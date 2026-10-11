@@ -23,4 +23,5 @@ not_run: реальные Identity readers (parent_relationship_reader без в
 rollback: revert двух коммитов C1.1; consumer ports возвращаются к Unavailable (fail closed).
 
 ## Record head
-- (заполняется после CI)
+- 64fff3ff → CI [38180195767](https://github.com/edufier/edufy/actions/runs/38180195767) **38/38 success**.
+- Диск: 59.2 GiB до уборки → 62.1 GiB после (prune + удаление worktree c11).

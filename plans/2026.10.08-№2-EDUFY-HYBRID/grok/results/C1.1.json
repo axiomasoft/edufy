@@ -3,7 +3,7 @@
   "title": "Локальный school и внешние capabilities",
   "status": "ready_for_review",
   "base": "6de3385b",
-  "head": "pending-record-head",
+  "head": "64fff3ff882b8d3a2a6093988a44e9f73827e632",
   "commits": [
     "b5db86bd fix(outbox): owner-local policy overrides and finer levels in ReadsPolicySnapshot",
     "d21c84e1 feat(school): C1.1 local school service with owner capabilities, wire endpoints and orphan reconcile"
@@ -96,6 +96,16 @@
           "integration": 19
         }
       }
+    },
+    {
+      "cmd": "mirror CI 64fff3ff",
+      "run": "https://github.com/edufier/edufy/actions/runs/38180195767",
+      "result": "success 38/38"
+    },
+    {
+      "cmd": "mirror CI 6de3385b (P12, Q2, P13 before C1.1)",
+      "run": "https://github.com/edufier/edufy/actions/runs/38179091967",
+      "result": "success 38/38"
     }
   ],
   "ledger": {
@@ -125,5 +135,9 @@
     "school lifecycle registry school-local instead of platform.data_lifecycle_registry (removes 5 consumed ops)",
     "cross-service scenarios (Showcase activation, staff verification recipients) moved to root pending C6.1/C1.2, not faked",
     "isolation-ai red treated as infra flake after clean rerun; recorded in stability.md #9"
-  ]
+  ],
+  "disk": {
+    "before_prune_gib": 59.2,
+    "after_prune_and_worktree_removal_gib": 62.1
+  }
 }
