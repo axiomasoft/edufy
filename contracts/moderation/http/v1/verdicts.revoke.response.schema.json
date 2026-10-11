@@ -17,12 +17,75 @@
         "result": {
           "type": "object",
           "required": [
-            "revision"
+            "prescreen_id",
+            "verdict",
+            "status",
+            "complete",
+            "current",
+            "object_revision",
+            "policy_version",
+            "revision",
+            "held_id",
+            "reasons"
           ],
           "properties": {
-            "revision": {
+            "prescreen_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "verdict": {
+              "enum": [
+                "allowed",
+                "held",
+                "rejected"
+              ]
+            },
+            "status": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "current": {
+              "type": "boolean"
+            },
+            "object_revision": {
               "type": "integer",
               "minimum": 0
+            },
+            "policy_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "held_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 20
+            },
+            "content_out": {
+              "type": "string",
+              "maxLength": 100000
             }
           },
           "additionalProperties": false

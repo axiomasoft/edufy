@@ -15,8 +15,25 @@
       ],
       "properties": {
         "result": {
-          "type": "array",
-          "items": {}
+          "type": "object",
+          "required": [
+            "state",
+            "held_id",
+            "unconfigured"
+          ],
+          "properties": {
+            "state": {
+              "const": "held"
+            },
+            "held_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "unconfigured": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

@@ -15,7 +15,8 @@
       ],
       "properties": {
         "result": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         }
       },
       "additionalProperties": false

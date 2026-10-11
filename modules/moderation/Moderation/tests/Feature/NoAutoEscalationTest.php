@@ -4,21 +4,20 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Models\Sanction;
-use SchoolOrg\Domain\Models\School;
+use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
+/** C5.1: schools are plain ids (no SchoolOrg rows); assertions unchanged. */
 final class NoAutoEscalationTest extends TestCase
 {
-    use RefreshDatabase;
+    use ModerationTestSupport, RefreshDatabase;
 
     public function test_prescreen_reject_never_creates_sanctions(): void
     {
-        $school = School::factory()->create();
+        $school = $this->uuid();
         $this->app->instance(PrescreenGate::class, new class implements PrescreenGate
         {
             public function screen(array $request): array
@@ -32,10 +31,10 @@ final class NoAutoEscalationTest extends TestCase
             }
         });
 
-        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): void {
+        $this->inSchool($school, function () use ($school): void {
             for ($i = 0; $i < 50; $i++) {
                 app(PrescreenGate::class)->screen(request: [
-                    'school_id' => $school->id,
+                    'school_id' => $school,
                     'surface' => 'class_community',
                     'content_ref' => 'post-'.$i,
                     'body' => 'reject me',
@@ -48,7 +47,6 @@ final class NoAutoEscalationTest extends TestCase
 
     public function test_auto_escalation_ritual_path_would_fail_if_added(): void
     {
-        $school = School::factory()->create();
-        app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): mixed => self::assertSame(0, Sanction::query()->count()));
+        $this->inSchool($this->uuid(), fn (): mixed => self::assertSame(0, Sanction::query()->count()));
     }
 }

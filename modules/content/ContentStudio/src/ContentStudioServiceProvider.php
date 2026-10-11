@@ -81,6 +81,7 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
+use ContentStudio\Infrastructure\Clients\Moderation\HttpHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Content\PublishedModuleEloquentReader;
 use ContentStudio\Infrastructure\Knowledge\CachedKbResolver;
@@ -103,7 +104,6 @@ use ContentStudio\Infrastructure\Unavailable\AiProductionProvenance;
 use ContentStudio\Infrastructure\Unavailable\CommerceCreditReservations;
 use ContentStudio\Infrastructure\Unavailable\CommerceEntitlementPort;
 use ContentStudio\Infrastructure\Unavailable\IdentityAnonymizedActors;
-use ContentStudio\Infrastructure\Unavailable\ModerationHeldPrescreenQueue;
 use ContentStudio\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use ContentStudio\Infrastructure\Unavailable\PlatformEventOutboxReader;
 use ContentStudio\Infrastructure\Unavailable\PlatformRetentionDays;
@@ -118,6 +118,11 @@ use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistry;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -295,9 +300,53 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
         $this->app->bind(ProductionProvenance::class, AiProductionProvenance::class);
         $this->app->bind(AnonymizedActors::class, IdentityAnonymizedActors::class);
-        $this->app->bind(HeldPrescreenQueue::class, ModerationHeldPrescreenQueue::class);
+        $this->app->bind(HeldPrescreenQueue::class, fn (): HeldPrescreenQueue => new HttpHeldPrescreenQueue($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(ClassDirectory::class, SchoolClassDirectory::class);
         $this->app->bind(EventOutboxReader::class, PlatformEventOutboxReader::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
+    }
+
+    /** C5.1: wire client of the moderation owner (CONTENT_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    private function moderationClient(): WireClient
+    {
+        $secret = getenv('CONTENT_MODERATION_CREDENTIAL');
+        $url = getenv('CONTENT_MODERATION_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('content.moderation', 'moderation', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(
+            new ContractCatalog($this->moderationContractsDir()),
+            new OwnerEndpoint('content', 'moderation', $url, $secret, $testing),
+        );
+    }
+
+    /** @return \Closure(string, ?string): CallContext school scope of the object, platform scope without a school */
+    private function moderationContext(): \Closure
+    {
+        return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
+            operationId: CallContext::uuid(),
+            correlationId: CallContext::uuid(),
+            scope: ['type' => $schoolId === null ? 'platform' : 'school', 'owner' => 'moderation', 'id' => $schoolId, 'purpose' => $purpose],
+        );
+    }
+
+    private function moderationContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 }

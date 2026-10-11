@@ -7,6 +7,7 @@ namespace Moderation\Application\Prescreen;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Domain\Events\ModerationProviderUnconfigured;
@@ -28,6 +29,17 @@ final readonly class HeldWithoutCase
     public function enqueue(array $request): array
     {
         OwnerAdmission::require('moderation.application.prescreen.heldwithoutcase.enqueue');
+
+        // C5.1: the held row and its outbox alert commit together (the outbox writer requires the domain transaction).
+        return DB::transaction(fn (): array => $this->enqueueInTransaction($request));
+    }
+
+    /**
+     * @param  array<string, mixed>  $request
+     * @return array{state: string, held_id: string, unconfigured: true}
+     */
+    private function enqueueInTransaction(array $request): array
+    {
         $heldId = OwnerAdmission::resolve($this->queue, ModerationQueue::class)->enqueueHeldWithoutCase(payload: [
             'school_id' => $request['school_id'] ?? null,
             'surface' => $request['surface'] ?? 'unknown',

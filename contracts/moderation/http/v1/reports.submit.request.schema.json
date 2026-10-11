@@ -19,18 +19,32 @@
       "properties": {
         "subject_type": {
           "type": "string",
-          "maxLength": 255
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "maxLength": 60
         },
         "subject_id": {
           "type": "string",
           "format": "uuid"
         },
         "content_hash": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         },
         "reason_code": {
-          "type": "string",
-          "maxLength": 255
+          "enum": [
+            "spam",
+            "bullying",
+            "inappropriate",
+            "danger",
+            "other"
+          ]
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2000
         }
       },
       "additionalProperties": false

@@ -10,12 +10,24 @@ use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\WireKernel;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentTaskReader;
 use Moderation\Application\Ports\Ai\CrisisDetectionParser;
 use Moderation\Application\Ports\Ai\CrisisReporter;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
+use Moderation\Application\Ports\Identity\ActorPrincipals;
 use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Moderation\Application\Ports\Identity\SchoolPermissionReader;
@@ -43,10 +55,13 @@ use Moderation\Domain\Fsm\SanctionMachine;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
+use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
+use Moderation\Infrastructure\Clients\Identity\HttpActorPrincipals;
 use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Moderation\Infrastructure\Erasure\ModerationErasureHandler;
 use Moderation\Infrastructure\Files\ReportAttachmentVisibility;
 use Moderation\Infrastructure\Lifecycle\ModerationRetentionHoldReader;
+use Moderation\Infrastructure\Settings\PolicySnapshotSettings;
 use Moderation\Infrastructure\Tenancy\ModerationTenantSqlExemption;
 use Moderation\Infrastructure\Unavailable\AiAgentRunner;
 use Moderation\Infrastructure\Unavailable\AiAgentTaskReader;
@@ -57,17 +72,23 @@ use Moderation\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Moderation\Infrastructure\Unavailable\IdentityPrivacyReviewAuthority;
 use Moderation\Infrastructure\Unavailable\IdentitySchoolPermissionReader;
 use Moderation\Infrastructure\Unavailable\NotificationsCategoryRegistry;
-use Moderation\Infrastructure\Unavailable\PlatformAuditReadFeed;
 use Moderation\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
-use Moderation\Infrastructure\Unavailable\PlatformSettingsPort;
 use Moderation\Infrastructure\Unavailable\SchoolPlatformBanStaffMembership;
 use Moderation\Infrastructure\Unavailable\SchoolSchoolStaffDirectory;
+use Moderation\Presentation\Console\ReconcileOrphansCommand;
+use Moderation\Presentation\Internal\ModerationHandlers;
 
 final class ModerationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'moderation.wire');
         $this->registerUnavailableAdapters();
+        $this->registerWire();
+        $this->app->bind(ActorPrincipals::class, fn (): ActorPrincipals => new HttpActorPrincipals($this->identityClient()));
+        // C5.1: owner-local adapters (B4.1 carriers) replace the former Platform consumer adapters.
+        $this->app->bind(SettingsPort::class, PolicySnapshotSettings::class);
+        $this->app->bind(AuditReadFeed::class, LocalAuditReadFeed::class);
         $this->app->scoped(abstract: PrescreenGate::class, concrete: PrescreenAdapter::class);
         $this->app->scoped(abstract: ModerationQueue::class, concrete: ModerationQueueService::class);
         $this->app->scoped(abstract: SanctionGate::class, concrete: SanctionGateAdapter::class);
@@ -81,7 +102,7 @@ final class ModerationServiceProvider extends ServiceProvider
     {
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new ModerationTenantSqlExemption);
-        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_held_content', 'mod_reports');
+        $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'mod_sanctions', 'mod_held_content', 'mod_reports', 'mod_prescreen_verdicts');
         $this->app->make(AttachmentRegistrar::class)->register(
             attachableType: Report::class,
             visibility: function () {
@@ -109,6 +130,13 @@ final class ModerationServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
+        if ($this->app->runningInConsole()) {
+            $this->commands(commands: [ReconcileOrphansCommand::class]);
+        }
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('moderation:reconcile-orphans')->dailyAt('03:30')->withoutOverlapping();
+        });
+
         $registry = $this->app->make(LifecycleRegistrar::class);
         $this->app->make(RetentionReaderRegistrar::class)->register(id: 'moderation.retention_hold', readerClass: ModerationRetentionHoldReader::class, factory: fn () => $this->app->make(ModerationRetentionHoldReader::class));
         $registry->registerErasure(
@@ -128,13 +156,72 @@ final class ModerationServiceProvider extends ServiceProvider
         $this->app->bind(CrisisReporter::class, AiCrisisReporter::class);
         $this->app->bind(EntitlementPort::class, CommerceEntitlementPort::class);
         $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
-        $this->app->bind(AuditReadFeed::class, PlatformAuditReadFeed::class);
-        $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolPermissionReader::class, IdentitySchoolPermissionReader::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(PlatformBanStaffMembership::class, SchoolPlatformBanStaffMembership::class);
         $this->app->bind(SchoolStaffDirectory::class, SchoolSchoolStaffDirectory::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);
+    }
+
+    /** C5.1: the moderation owner boundary (contracts/moderation/http/v1); one handler per operation. */
+    private function registerWire(): void
+    {
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = new ContractCatalog($this->contractsDir());
+            $entries = config('moderation.wire.credentials');
+            $handlers = new HandlerRegistry($catalog, 'moderation');
+            $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenRequest($r));
+            $handlers->bind('moderation.prescreen.status', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenStatus($r));
+            $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->verdictRevoke($r));
+            $handlers->bind('moderation.prescreen_gate.resolve_held', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->resolveHeld($r));
+            $handlers->bind('moderation.held_prescreen_queue.enqueue', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->enqueueHeld($r));
+            $handlers->bind('moderation.held_message_reports.open', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openHeldMessageReport($r));
+            $handlers->bind('moderation.reports.submit', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->submitReport($r));
+            $handlers->bind('moderation.active_complaint_reader.is_active', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->complaintIsActive($r));
+            $handlers->bind('moderation.listing_report_status.has_open_report', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasOpenReport($r));
+            $handlers->bind('moderation.listing_report_status.has_confirmed_violation', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->listingHasConfirmedViolation($r));
+            $handlers->bind('moderation.teaching_sanction_lookup.has_blocking_sanction', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->hasBlockingSanction($r));
+            $handlers->bind('moderation.school_moderation_analytics_reader.open_report_count', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->openReportCount($r));
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'moderation',
+                credentials: new CredentialStore('moderation', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: $handlers,
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
+    }
+
+    /** C5.1: Identity resolves actor credentials (identity.principals.validate); an unset endpoint fails closed. */
+    private function identityClient(): WireClient
+    {
+        $secret = getenv('MODERATION_IDENTITY_CREDENTIAL');
+        $url = getenv('MODERATION_IDENTITY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('moderation.identity.principals.validate', 'identity', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('m', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('moderation', 'identity', $url, $secret, $testing));
+    }
+
+    private function contractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 }

@@ -12,17 +12,28 @@
       "type": "object",
       "required": [
         "school_id",
-        "sender_id"
+        "sender_id",
+        "held_message_key"
       ],
       "properties": {
         "school_id": {
-          "type": [
-            "string",
-            "null"
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "sender_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
+        },
+        "held_message_key": {
+          "type": "string",
+          "format": "uuid"
         }
       },
       "additionalProperties": false

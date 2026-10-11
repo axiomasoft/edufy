@@ -1,4 +1,25 @@
-# Передача — оставшиеся CI исправления B5.1
+# Передача — C5.1 Moderation (волна C)
+
+Волна C начата по **owner GO 2026-10-11** (Дмитрий): выполнена только C5.1, C1.1 не начата.
+Строка «следующая работа — независимый recheck B5.1» ниже устарела: recheck не выполнялся и заменён
+решением владельца (`status.json` → `owner_authorization.wave_C`).
+
+C5.1 status: **ready_for_review**. Текущий файл итерации — [grok/iteration.md](grok/iteration.md),
+пакет — [grok/results/C5.1.json](grok/results/C5.1.json), предложения и decisions_needed —
+[grok/wave-C-proposals.md](grok/wave-C-proposals.md).
+
+- Moderation — владелец verdict: `moderation.prescreen.request` синхронно возвращает verdict по
+  owner/object/revision/hash/policy (snapshot или Files ref), product таблицы не читаются. held = неполный
+  verdict; revoke — именованный, идемпотентный, публикует `moderation.verdict.revoked`.
+- Reports/held-message cascades именованы и идемпотентны (`source_key`, `held_message_key`).
+- Crisis работает при выключенных AI/commerce: человек + audit `moderation.crisis.manual_without_ai`.
+- Consumer adapters 7 портов (community/commerce/content/school) — HTTP wire вместо `pending:C5.1`
+  Unavailable; результаты с contract double — component, не интеграция.
+- Готово (a)(b)(c) + reconcile сирот (только отчёт). Интеграция с реальными product owners — в их итерациях.
+- Gate: `g1711093225838` suites ×15 green (110: 85 passed, 19 no-tests, 6 skeleton, 0 failed), единственный красный
+  isolation-community (shadow ext-mbstring из `mb_substr`) исправлен; повторный `tools/bin/gate` `g1759033291818` PASS.
+
+## История — оставшиеся CI исправления B5.1
 
 status: **ready_for_review**; review: **needs_changes**. Независимый recheck ещё не выполнялся.
 

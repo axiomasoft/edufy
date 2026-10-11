@@ -98706,6 +98706,172 @@
      "via": "Same-service consumers use the Contingent public contract; old FQNs remain aliases."
     }
    ]
+  },
+  "c5_1": {
+    "iteration": "C5.1",
+    "rule": "Overlay only. Historical by_link and earlier sections stay.",
+    "counts": {
+      "pending:C5.1": 19,
+      "local": 3,
+      "api": 14,
+      "removed": 2
+    },
+    "links": [
+      {
+        "id": "code-0519f0c77e5102982806",
+        "disposition": "local",
+        "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+        "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
+        "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
+      },
+      {
+        "id": "code-14d13c4ef52eda0b2012",
+        "disposition": "api",
+        "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
+        "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+        "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
+      },
+      {
+        "id": "code-1adf2b52b1b4d4860872",
+        "disposition": "local",
+        "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+        "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
+        "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
+      },
+      {
+        "id": "code-24932af9479c727a76d0",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
+      },
+      {
+        "id": "code-402b1978f765c4b6af09",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
+      },
+      {
+        "id": "code-46debf70e8cabaa3a57e",
+        "disposition": "removed",
+        "path": "apps/moderation/bootstrap/providers.php",
+        "test": "apps/moderation/tests/Boot/BootTest.php",
+        "via": "C5.1: the root composition is gone (A2.5). Only apps/moderation boots the moderation provider."
+      },
+      {
+        "id": "code-4e773af4b29172aa3667",
+        "disposition": "api",
+        "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
+        "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+        "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
+      },
+      {
+        "id": "code-614e6ba6e3941c4a3853",
+        "disposition": "removed",
+        "path": "apps/moderation/bootstrap/providers.php",
+        "test": "apps/moderation/tests/Boot/BootTest.php",
+        "via": "C5.1: the root composition is gone (A2.5). Only apps/moderation boots the moderation provider."
+      },
+      {
+        "id": "code-63b4a9eff4d4e96ba219",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpActiveComplaintReader.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.active_complaint_reader.is_active. Any failure is RetentionHoldLookupFailed, so the row is not purged."
+      },
+      {
+        "id": "code-6b6ec22f8457094288f3",
+        "disposition": "api",
+        "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
+        "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+        "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
+      },
+      {
+        "id": "code-771c8da8bd7ab927d559",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpActiveComplaintReader.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.active_complaint_reader.is_active. Any failure is RetentionHoldLookupFailed, so the row is not purged."
+      },
+      {
+        "id": "code-80cba41121717dd2a46a",
+        "disposition": "api",
+        "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
+        "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+        "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
+      },
+      {
+        "id": "code-88a644bbe37c0df25b70",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
+      },
+      {
+        "id": "code-b8a248c1840c696c2b90",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
+      },
+      {
+        "id": "code-d3dcbdb050c8584944e1",
+        "disposition": "local",
+        "path": "modules/government/Government/src/Infrastructure/Isolation/GovernmentPerimeterModelList.php",
+        "test": "modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php",
+        "via": "C5.1: a class-name string in the Government invariant-80 denylist. It is never resolved or imported; no runtime edge to moderation."
+      },
+      {
+        "id": "code-edb67dcb1b67f0ca6bb5",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpPrescreenGate.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.prescreen.request with the content snapshot and sha256; the verdict maps to published/held/rejected. Moderation does not read community tables."
+      },
+      {
+        "id": "code-efaec1db5e9f93fa68d8",
+        "disposition": "api",
+        "path": "modules/content/ContentStudio/src/Infrastructure/Clients/Moderation/HttpHeldPrescreenQueue.php",
+        "test": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+        "via": "C5.1: moderation.held_prescreen_queue.enqueue, idempotent by the owner request id."
+      },
+      {
+        "id": "code-efb6ff189911a64c1353",
+        "disposition": "api",
+        "path": "modules/community/Messenger/src/Infrastructure/Clients/Moderation/HttpHeldMessageReports.php",
+        "test": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "via": "C5.1: moderation.held_message_reports.open, idempotent by held_message_key (derived from channel and client message id)."
+      },
+      {
+        "id": "code-fab4b01f2c59ae84a3d2",
+        "disposition": "api",
+        "path": "modules/school/Analytics/src/Infrastructure/Clients/Moderation/HttpSchoolModerationAnalyticsReader.php",
+        "test": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+        "via": "C5.1: moderation.school_moderation_analytics_reader.open_report_count in the school scope."
+      },
+      {
+        "id": "c51-moderation-boundary",
+        "disposition": "api",
+        "path": "modules/moderation/Moderation/src/Presentation/Internal/ModerationHandlers.php",
+        "test": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
+        "via": "C5.1: 12 moderation operations on WireKernel. prescreen.request returns a synchronous verdict per owner/object/revision/hash/policy. verdicts.revoke publishes moderation.verdict.revoked. reports.submit and held_message_reports.open are named and idempotent."
+      },
+      {
+        "id": "c51-marketplace-adapters",
+        "disposition": "api",
+        "path": "modules/commerce/Marketplace/src/Infrastructure/Clients/Moderation",
+        "test": "modules/commerce/Marketplace/tests/Unit/Clients/Moderation/HttpModerationReadersTest.php",
+        "via": "C5.1: listing_report_status and teaching_sanction_lookup replace the Marketplace pending:C5.1 Unavailable adapters. An outage is CapabilityUnavailable, never false."
+      },
+      {
+        "id": "c51-orphan-reconcile",
+        "disposition": "local",
+        "path": "modules/moderation/Moderation/src/Application/Reconcile/OrphanReferences.php",
+        "test": "modules/moderation/Moderation/tests/Feature/Reconcile/OrphanReferencesTest.php",
+        "via": "C5.1: report-only reconcile of K1 orphans (moderation:reconcile-orphans, daily). Evidence is kept (retention); the disposition of orphan rows is in decisions_needed."
+      }
+    ]
   }
  },
  "runtime_stubs": {

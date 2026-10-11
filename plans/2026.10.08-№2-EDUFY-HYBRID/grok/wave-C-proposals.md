@@ -1,0 +1,95 @@
+# Волна C — глобальные проблемы и предложения
+
+Живой список: каждая итерация C дописывает свой раздел. Здесь только наблюдения и
+варианты; ничего из этого не реализовано вне плана итерации. Рекомендации помечены **→**.
+
+## C5.1 (Moderation)
+
+### P1. Синхронный вызов владельца внутри транзакции потребителя
+`HeldMessageStoreRepository::createHeldWithReport` (Messenger) и `SanctionsProcessHandler` →
+`PlatformBanStaffMembership` (School) вызывают чужого владельца внутри `DB::transaction`.
+При откате локальной транзакции удалённый эффект остаётся. C5.1 смягчила Messenger: ключ held
+message детерминирован (канал + client message id), повтор получит тот же report.
+- A: оставить; идемпотентные ключи на всех таких командах.
+- B: outbox intent → relay, как notifications intents (B5.1).
+- C: saga с компенсацией.
+**→ B** для эффектов «запиши у владельца» (ban membership, held report): тот же механизм, что уже есть
+в B5.1. Сделать в итерации владельца потребителя (C5.2 community, C1.1 school).
+
+### P2. Идемпотентность wire-сервера только в памяти процесса
+`InMemoryIdempotencyRegistry` во всех WireKernel. После рестарта или на второй реплике повтор
+operation_id исполнится заново. Moderation защищена бизнес-ключами (prescreen key, report source_key,
+held request_id), но это не общая гарантия.
+- A: таблица `carrier_idempotency` в `packages/outbox` + `DbIdempotencyRegistry` с retention из
+  `idempotency_retention_days` контракта.
+- B: Redis.
+**→ A**: те же носители B4.1, без новой инфраструктуры. Отдельная итерация платформы (D2.x) или
+пакетный шаг перед C6.2.
+
+### P3. Credentials wire берутся только из `config/wire.php` (пусто)
+Все сервисы: `credentials => []`, тесты подставляют config. Production-путь загрузки (env/secret
+mount) не описан и не проверен.
+**→** Общий loader в `packages/wire` (`EDUFY_WIRE_CREDENTIALS_FILE`, sha256 only), проверка в boot suite.
+Решение владельца по формату секрета — в decisions_needed.
+
+### P4. Identity readers модерации ещё Unavailable
+Revoke и authority модератора (`SanctionsPolicy`) зависят от Identity readers, которые в moderation
+по-прежнему `CapabilityUnavailable` (B2.1 закрыл только часть портов). В C5.1 работают только с
+doubles; production revoke сейчас вернёт `unavailable` (fail closed, это корректно).
+**→** Закрыть в C1.1/C1.2 (identity/school readers) и повторить boundary test с реальным Identity.
+
+### P5. Контракты moderation остаются `draft`
+12 операций реализованы и проверены doubles + producer test, но статус draft (waivers в
+`breaking_changes`). **→** Перевести в `stable` после интеграции первого реального потребителя (C5.2);
+до этого compat допускает изменения с waiver.
+
+### P6. Расхождение age_band
+ContentStudio шлёт `"10-14"`, контракт moderation — `child|teen|adult|unknown`. Сейчас такой запрос
+отвергается схемой (422 → `CapabilityUnavailable`, контент удерживается — fail closed).
+**→** Маппинг в адаптере ContentStudio (C4.x), не расширять enum moderation.
+
+### P7. Port `PrescreenGate` в Messenger без production-вызова
+`PrescreenGatePipe` (Chatom pipe) в hybrid не перенесён; адаптер готов, вызывающего нет.
+**→** Подключить при переносе Chatom pipes (C5.2).
+
+### P8. Кросс-тенантное чтение через exemption
+`ActiveTeachingSanctionLookup`, `ModerationRetentionHoldReader`, `OrphanReferences` читают
+`mod_*` вне scope через `ModerationTenantSqlExemption` (allowlist по классам backtrace).
+- A: оставить allowlist (явный, проверяемый).
+- B: platform-scoped read model (материализация «активные санкции по user_id» без school_id).
+**→ A** сейчас; B — если появится второй такой reader.
+
+### P9. Платформенные порты Settings/AuditFeed заменены owner-local адаптерами
+Moderation больше не вызывает Platform для settings (читает `carrier_policy_snapshot`) и audit feed
+(свой `carrier_audit`). Platform contract `operations.json` всё ещё перечисляет Unavailable-адаптеры
+Moderation как consumer (устаревшие метаданные).
+**→** Очистить метаданные контрактов Platform в итерации платформы; не трогать в C5.1 (чужой owner).
+
+### P10. Точность времени в носителях
+`carrier_audit.created_at` был `timestamp(0)` (Laravel default precision 0) — исторические проверки
+`read_at == created_at` ломались. C5.1 расширила только `carrier_audit` до микросекунд. У
+`carrier_outbox`/`carrier_inbox` тот же default.
+**→** Расширить остальные timestamp носителей одной миграцией пакета (нужна только если порядок
+событий в пределах секунды станет значимым).
+
+### P11. `OwnerAdmission` в Application слое (baseline Deptrac 1658)
+Старые Application классы вызывают `Infrastructure\Composition\OwnerAdmission` (require/resolve) —
+это пропущенные (baseline) нарушения слоёв. Новые классы C5.1 используют обычную constructor injection,
+без admission; Deptrac ratchet это удерживает.
+- A: оставить baseline, сокращать по мере переноса модулей.
+- B: перенести admission в Presentation/handlers (точка входа), Application — чистый DI.
+**→ B** постепенно, в итерации каждого владельца (сокращать baseline, не расширять).
+
+## decisions_needed (C5.1)
+
+1. **Сироты K1 в moderation.** Reconcile сейчас только сообщает и пишет audit (DP-08: evidence
+   хранится). Варианты: (a) только отчёт (текущее); (b) псевдонимизация account id в сиротских строках
+   после retention; (c) удаление после retention. Рекомендация: (b) после срока retention.
+2. **Отзыв verdict → withdraw у владельца.** Сделано событием `moderation.verdict.revoked`
+   (у product owners пока нет команд withdraw). Подписчики появятся в их итерациях. Нужен ли
+   синхронный withdraw-command в контракте владельцев (C4.x/C5.2)? Рекомендация: событие + idempotent
+   consumer, без синхронной команды.
+3. **reports.submit на `users`.** Guard ComplaintMachine принимает жалобу на пользователя только если
+   цель — учитель школы. Через wire пользователи/ученики могут захотеть жаловаться на других
+   учеников. Расширять ли guard? Рекомендация: не расширять в C5.1, решение продукта.
+4. **Формат production wire credentials** (P3): файл секрета vs env JSON.

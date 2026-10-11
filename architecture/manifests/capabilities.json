@@ -1432,174 +1432,174 @@
       "reason": "Owner business protocols and integration acceptance pending."
     },
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.skipReason": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.isActive": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.erasure.moderationerasurehandler.erase": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.appealprocess.submit": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.appealprocess.fire": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.complaintprocess.report": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.complaintprocess.fire": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.reportAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.resolveWithSanctionAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.issueAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.appealResolveAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.appealOverturnAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.restoreMembershipIfAllowed": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionprocess.issue": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionprocess.fire": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.prescreen.heldwithoutcase.enqueue": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.prescreen.prescreenadapter.screen": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.pendingsnapshotreaddetector.violations": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.queueslametric.snapshot": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.readpendingsnapshot.execute": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.readpendingsnapshot.ttlHours": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.crisissourceresolver.resolve": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.manualcrisisescalation.fromDangerReport": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.manualcrisisescalation.report": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.crisisfork.maybeForkFromPrescreen": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.crisis.crisisfork.forkFromPrescreen": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.ports.prescreenportadapter.start": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.ports.platformmoderationreaderadapter.canReviewClubVetting": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.ports.platformmoderationreaderadapter.actorIdsForClubVetting": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.platformModerator": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.permissions": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.migrations.execute": {
       "available": true,
@@ -1607,94 +1607,94 @@
       "reason": "A3.1: owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
     },
     "moderation.infrastructure.lifecycle.moderationretentionholdreader.hasActiveSanctionForRow": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.ports.activeteachingsanctionlookup.hasBlockingSanction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.infrastructure.schoolmoderationanalyticseloquentreader.openReportCount": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.dismissAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.resolveNoSanctionAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.revokeAction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.appealSubmit": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.requireSanction": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.processes.sanctionsprocesshandler.requireReport": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.reports.heldmessagereportwriter.open": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.rescreenheldjob.handle": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.moderationqueueservice.resolve": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.moderationqueueservice.overdueHeldIds": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.application.queue.readpendingsnapshot.validate": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.teacherSubject": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "moderation.domain.fsm.policies.sanctionspolicy.appealReviewer": {
-      "available": false,
+      "available": true,
       "owner": "moderation",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C5.1: owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "commerce.package.tariffler": {
       "available": false,

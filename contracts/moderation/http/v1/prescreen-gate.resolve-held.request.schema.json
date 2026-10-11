@@ -15,8 +15,43 @@
       ],
       "properties": {
         "resolution": {
-          "type": "array",
-          "items": {}
+          "type": "object",
+          "required": [
+            "verdict"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "content_out": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 100000
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "maxItems": 20
+            },
+            "original_body": {
+              "type": "string",
+              "maxLength": 100000
+            },
+            "case_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 40
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

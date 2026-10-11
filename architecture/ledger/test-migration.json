@@ -14542,5 +14542,147 @@
         "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
       }
     ]
+  },
+  "c5_1": {
+    "iteration": "C5.1",
+    "note": "Moderation owner boundary. The 9 pending:C5.1 moderation files moved with assertions kept (application and integration runs c51b/c51i: 50/50 each); new boundary, crisis, reconcile and tenant guard files; consumer adapter unit files run against the moderation contract double (component results, not integration).",
+    "files": [
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/PendingSnapshotAccessTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: Identity privacy-review authority as a scripted owner double; read events in the owner-local carrier_audit (AuditPort, B4.1) instead of Platform audit_log; the detector reads LocalAuditReadFeed. carrier_audit.created_at widened to microseconds (packages/outbox migration) so read_at == created_at holds.",
+        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/ClubVettingDriversTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: School/Identity readers scripted (ScriptedSchool); assertions kept.",
+        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Fsm21AppealTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: scripted School/Identity owners, Platform policy snapshot values; assertions kept.",
+        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Fsm21ComplaintTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: scripted School staff directory; teacher-only guard kept.",
+        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Fsm21SanctionTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: platform ban membership through the scripted School port; multi-school isolation kept.",
+        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/HeldQueueTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: commerce entitlement off holds instead of failing the mandatory gate (new case); SLA from the policy snapshot.",
+        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/NoAutoEscalationTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: scripted owners; assertions kept.",
+        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/NotificationRoutingTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: producer side only. complaint.reported, sanction.issued and appeal.resolved are written once to the owner-local outbox with the school of the case; audience routing is asserted in the Notifications owner tests (B5.1).",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/PrescreenMappingTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1: scripted owners; canonical age band before entitlement kept.",
+        "result": {"application": {"passed": 14, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1 new: wire boundary over HTTP + PostgreSQL. stale/incomplete verdict, revision/policy mismatch, conflict, tenant mismatch, actor missing/rejected/non-moderator, Identity outage/timeout -> unavailable, revoke + one moderation.verdict.revoked event, outbox failure rolls back the verdict, named idempotent report and held-message cascades. Component result.",
+        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/CrisisWithoutAiTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1 new: danger report with AI unavailable and commerce off stays on the human FSM path, complaint event in outbox, audit moderation.crisis.manual_without_ai.",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Reconcile/OrphanReferencesTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1 new: report-only orphan reconcile (K1 stub rejects one account), audited, nothing deleted.",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/Tenancy/RawModerationSqlGuardTest.php",
+        "kind": "test",
+        "service": "moderation",
+        "status": "moved",
+        "note": "C5.1 new (Done b): raw/query-builder access to mod_reports/mod_prescreen_verdicts outside the allowlist is denied; scoped Eloquent never reads another school.",
+        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "moved",
+        "note": "C5.1 new: Messenger moderation adapters against the moderation contract double (success/duplicate/reject/unavailable/stale/timeout).",
+        "result": {"unit": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Unit/Clients/Moderation/HttpModerationReadersTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C5.1 new: Marketplace moderation readers against the contract double; outage/timeout fail closed.",
+        "result": {"unit": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
+        "kind": "test",
+        "service": "content",
+        "status": "moved",
+        "note": "C5.1 new: ContentStudio held queue adapter against the contract double.",
+        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      },
+      {
+        "file": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C5.1 new: Analytics moderation reader against the contract double.",
+        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      }
+    ]
   }
 }

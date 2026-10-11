@@ -8,12 +8,20 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Moderation\Application\Prescreen\PrescreenAdapter;
 use Moderation\Application\Prescreen\VerdictMapper;
+use Moderation\Tests\Support\ModerationTestSupport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
+/** C5.1: legacy mapping assertions kept; the commerce entitlement is a scripted owner double (disabled). */
 final class PrescreenMappingTest extends TestCase
 {
-    use RefreshDatabase;
+    use ModerationTestSupport, RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->scriptOwners();
+    }
 
     /** @return array<string, array{0: array<string, mixed>, 1: string}> */
     public static function syncMappings(): array

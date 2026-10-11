@@ -25,7 +25,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Moderation\\ActiveComplaintReader",
           "method": "isActive",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationActiveComplaintReader"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpActiveComplaintReader"
         }
       ],
       "examples": {
@@ -77,7 +77,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Moderation\\HeldMessageReports",
           "method": "open",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationHeldMessageReports"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpHeldMessageReports"
         }
       ],
       "examples": {
@@ -95,7 +95,8 @@
           "reason": null,
           "payload": {
             "school_id": "01920000-0000-7000-8000-000000000001",
-            "sender_id": "01920000-0000-7000-8000-000000000001"
+            "sender_id": "01920000-0000-7000-8000-0000000000b1",
+            "held_message_key": "01920000-0000-7000-8000-00000000c003"
           },
           "expected_revision": null
         },
@@ -104,7 +105,7 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": "example"
+            "result": "01920000-0000-7000-8000-00000000e002"
           }
         }
       }
@@ -131,7 +132,7 @@
           "consumer_module": "ContentStudio",
           "port": "ContentStudio\\Application\\Ports\\Moderation\\HeldPrescreenQueue",
           "method": "enqueue",
-          "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\ModerationHeldPrescreenQueue"
+          "adapter": "ContentStudio\\Infrastructure\\Clients\\Moderation\\HttpHeldPrescreenQueue"
         }
       ],
       "examples": {
@@ -148,7 +149,14 @@
           },
           "reason": null,
           "payload": {
-            "request": []
+            "request": {
+              "school_id": "01920000-0000-7000-8000-000000000001",
+              "surface": "unknown",
+              "content_ref": "01920000-0000-7000-8000-00000000b002",
+              "body": "{\"title\":\"KB\"}",
+              "request_id": "01920000-0000-7000-8000-00000000c002",
+              "minor_surface": true
+            }
           },
           "expected_revision": null
         },
@@ -157,7 +165,11 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "state": "held",
+              "held_id": "01920000-0000-7000-8000-00000000d001",
+              "unconfigured": true
+            }
           }
         }
       }
@@ -184,7 +196,7 @@
           "consumer_module": "Marketplace",
           "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
           "method": "hasConfirmedViolation",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\ModerationListingReportStatus"
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpListingReportStatus"
         }
       ],
       "examples": {
@@ -194,14 +206,14 @@
           "causation_id": null,
           "actor_credential": null,
           "scope": {
-            "type": "school",
+            "type": "platform",
             "owner": "moderation",
-            "id": "01920000-0000-7000-8000-000000000001",
+            "id": null,
             "purpose": "listing_report_status.has_confirmed_violation"
           },
           "reason": null,
           "payload": {
-            "listing_id": "01920000-0000-7000-8000-000000000001"
+            "listing_id": "01920000-0000-7000-8000-00000000b003"
           }
         },
         "response": {
@@ -209,7 +221,7 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": true
+            "result": false
           }
         }
       }
@@ -236,7 +248,7 @@
           "consumer_module": "Marketplace",
           "port": "Marketplace\\Application\\Ports\\Moderation\\ListingReportStatus",
           "method": "hasOpenReport",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\ModerationListingReportStatus"
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpListingReportStatus"
         }
       ],
       "examples": {
@@ -246,14 +258,14 @@
           "causation_id": null,
           "actor_credential": null,
           "scope": {
-            "type": "school",
+            "type": "platform",
             "owner": "moderation",
-            "id": "01920000-0000-7000-8000-000000000001",
+            "id": null,
             "purpose": "listing_report_status.has_open_report"
           },
           "reason": null,
           "payload": {
-            "listing_id": "01920000-0000-7000-8000-000000000001"
+            "listing_id": "01920000-0000-7000-8000-00000000b003"
           }
         },
         "response": {
@@ -261,7 +273,7 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": true
+            "result": false
           }
         }
       }
@@ -276,7 +288,7 @@
       "timeout_class": "default",
       "request": "prescreen.request.request.schema.json",
       "responses": {
-        "202": "prescreen.request.response.schema.json",
+        "200": "prescreen.request.response.schema.json",
         "error": "../../../_shared/error.schema.json"
       },
       "source": "catalog+consumer_port",
@@ -288,7 +300,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate",
           "method": "screen",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationPrescreenGate"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpPrescreenGate"
         },
         {
           "consumer_service": "school",
@@ -312,16 +324,38 @@
           },
           "reason": null,
           "payload": {
-            "request": []
+            "owner": "community",
+            "object_type": "post",
+            "object_id": "01920000-0000-7000-8000-00000000b001",
+            "object_revision": 3,
+            "content_hash": "a962d5c62d070f8e74672ba1e2dcb3f0c87ad854fb5a66d87d86f17514cd356e",
+            "snapshot": {
+              "body": "Hello class!"
+            },
+            "age_band": "child",
+            "surface": "class_community",
+            "minor_surface": true,
+            "school_id": "01920000-0000-7000-8000-000000000001"
           },
           "expected_revision": null
         },
         "response": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
-          "status": "pending",
+          "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "prescreen_id": "01920000-0000-7000-8000-00000000f001",
+              "verdict": "held",
+              "status": "active",
+              "complete": false,
+              "current": true,
+              "object_revision": 3,
+              "policy_version": 1,
+              "revision": 1,
+              "held_id": "01920000-0000-7000-8000-00000000d001",
+              "reasons": []
+            }
           }
         }
       }
@@ -357,7 +391,7 @@
           },
           "reason": null,
           "payload": {
-            "prescreen_id": "01920000-0000-7000-8000-000000000001"
+            "prescreen_id": "01920000-0000-7000-8000-00000000f001"
           }
         },
         "response": {
@@ -366,9 +400,16 @@
           "revision": null,
           "data": {
             "result": {
-              "prescreen_id": "01920000-0000-7000-8000-000000000001",
-              "verdict": "pending",
-              "policy_revision": 1
+              "prescreen_id": "01920000-0000-7000-8000-00000000f001",
+              "verdict": "held",
+              "status": "active",
+              "complete": false,
+              "current": true,
+              "object_revision": 3,
+              "policy_version": 1,
+              "revision": 1,
+              "held_id": "01920000-0000-7000-8000-00000000d001",
+              "reasons": []
             }
           }
         }
@@ -396,7 +437,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate",
           "method": "resolveHeld",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\ModerationPrescreenGate"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpPrescreenGate"
         }
       ],
       "examples": {
@@ -413,7 +454,12 @@
           },
           "reason": null,
           "payload": {
-            "resolution": []
+            "resolution": {
+              "verdict": "reject",
+              "reasons": [
+                "Manual reject"
+              ]
+            }
           }
         },
         "response": {
@@ -421,7 +467,12 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "state": "rejected",
+              "reasons": [
+                "Manual reject"
+              ]
+            }
           }
         }
       }
@@ -448,19 +499,19 @@
           "operation_id": "01920000-0000-7000-8000-00000000a001",
           "correlation_id": "01920000-0000-7000-8000-00000000c001",
           "causation_id": null,
-          "actor_credential": null,
+          "actor_credential": "example-opaque-actor-credential",
           "scope": {
-            "type": "school",
+            "type": "platform",
             "owner": "moderation",
-            "id": "01920000-0000-7000-8000-000000000001",
+            "id": null,
             "purpose": "reports.submit"
           },
           "reason": null,
           "payload": {
-            "subject_type": "example",
-            "subject_id": "01920000-0000-7000-8000-000000000001",
-            "content_hash": "example",
-            "reason_code": "example"
+            "subject_type": "mkt_listings",
+            "subject_id": "01920000-0000-7000-8000-00000000b003",
+            "content_hash": "a962d5c62d070f8e74672ba1e2dcb3f0c87ad854fb5a66d87d86f17514cd356e",
+            "reason_code": "spam"
           },
           "expected_revision": null
         },
@@ -470,7 +521,7 @@
           "revision": null,
           "data": {
             "result": {
-              "report_id": "01920000-0000-7000-8000-000000000001"
+              "report_id": "01920000-0000-7000-8000-00000000e003"
             }
           }
         }
@@ -498,7 +549,7 @@
           "consumer_module": "Analytics",
           "port": "Analytics\\Application\\Ports\\Moderation\\SchoolModerationAnalyticsReader",
           "method": "openReportCount",
-          "unavailable_adapter": "Analytics\\Infrastructure\\Unavailable\\ModerationSchoolModerationAnalyticsReader"
+          "adapter": "Analytics\\Infrastructure\\Clients\\Moderation\\HttpSchoolModerationAnalyticsReader"
         }
       ],
       "examples": {
@@ -524,7 +575,7 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": 1
+            "result": 2
           }
         }
       }
@@ -551,7 +602,7 @@
           "consumer_module": "Marketplace",
           "port": "Marketplace\\Application\\Ports\\Moderation\\TeachingSanctionLookup",
           "method": "hasBlockingSanction",
-          "unavailable_adapter": "Marketplace\\Infrastructure\\Unavailable\\ModerationTeachingSanctionLookup"
+          "adapter": "Marketplace\\Infrastructure\\Clients\\Moderation\\HttpTeachingSanctionLookup"
         }
       ],
       "examples": {
@@ -561,14 +612,14 @@
           "causation_id": null,
           "actor_credential": null,
           "scope": {
-            "type": "school",
+            "type": "platform",
             "owner": "moderation",
-            "id": "01920000-0000-7000-8000-000000000001",
+            "id": null,
             "purpose": "teaching_sanction_lookup.has_blocking_sanction"
           },
           "reason": null,
           "payload": {
-            "user_id": "01920000-0000-7000-8000-000000000001"
+            "user_id": "01920000-0000-7000-8000-0000000000b1"
           }
         },
         "response": {
@@ -576,7 +627,7 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": true
+            "result": false
           }
         }
       }
@@ -603,7 +654,7 @@
           "operation_id": "01920000-0000-7000-8000-00000000a001",
           "correlation_id": "01920000-0000-7000-8000-00000000c001",
           "causation_id": null,
-          "actor_credential": null,
+          "actor_credential": "example-opaque-actor-credential",
           "scope": {
             "type": "school",
             "owner": "moderation",
@@ -612,21 +663,93 @@
           },
           "reason": null,
           "payload": {
-            "verdict_id": "01920000-0000-7000-8000-000000000001"
+            "prescreen_id": "01920000-0000-7000-8000-00000000f001",
+            "reason": "policy violation found after publication"
           },
           "expected_revision": null
         },
         "response": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",
           "status": "done",
-          "revision": null,
+          "revision": 2,
           "data": {
             "result": {
-              "revision": 1
+              "prescreen_id": "01920000-0000-7000-8000-00000000f001",
+              "verdict": "rejected",
+              "status": "revoked",
+              "complete": true,
+              "current": false,
+              "object_revision": 3,
+              "policy_version": 1,
+              "revision": 2,
+              "held_id": null,
+              "reasons": []
             }
           }
         }
       }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "moderation.active_complaint_reader.is_active",
+      "iteration": "C5.1",
+      "reason": "C5.1 requires uuid report ids (moderation ids are uuid). The Messenger adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.held_message_reports.open",
+      "iteration": "C5.1",
+      "reason": "C5.1 adds the required held_message_key (durable idempotency of the report cascade) and uuid formats. The Messenger adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.held_prescreen_queue.enqueue",
+      "iteration": "C5.1",
+      "reason": "Draft request/result were untyped arrays. C5.1 types the ContentStudio held request and the held result. The ContentStudio adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.listing_report_status.has_confirmed_violation",
+      "iteration": "C5.1",
+      "reason": "C5.1 requires uuid listing ids (mod_reports.reportable_id is uuid). The Marketplace adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.listing_report_status.has_open_report",
+      "iteration": "C5.1",
+      "reason": "C5.1 requires uuid listing ids (mod_reports.reportable_id is uuid). The Marketplace adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.prescreen.request",
+      "iteration": "C5.1",
+      "reason": "Draft request had an untyped `request: []` array. C5.1 binds the producer: owner, object id/revision, sha256 content hash, snapshot or Files ref, age band, surface, school; the verdict is synchronous (200 done) instead of 202 pending. No consumer was bound before C5.1 (Contingent port is pending:C1.1)."
+    },
+    {
+      "operation": "moderation.prescreen.status",
+      "iteration": "C5.1",
+      "reason": "Draft status returned pending/allowed/held/rejected with policy_revision. C5.1 returns the full verdict view (status, complete, current, object/policy revision, held id). The operation had no consumer."
+    },
+    {
+      "operation": "moderation.prescreen_gate.resolve_held",
+      "iteration": "C5.1",
+      "reason": "Draft resolution/result were untyped arrays. C5.1 types the resolution object and the mapped state. The Messenger adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.reports.submit",
+      "iteration": "C5.1",
+      "reason": "C5.1 restricts reason_code to the moderation reasons, subject_type to a type name, and adds an optional comment. The operation had no consumer."
+    },
+    {
+      "operation": "moderation.school_moderation_analytics_reader.open_report_count",
+      "iteration": "C5.1",
+      "reason": "C5.1 requires a uuid school id equal to the school scope and a non-negative count. The Analytics adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.teaching_sanction_lookup.has_blocking_sanction",
+      "iteration": "C5.1",
+      "reason": "C5.1 requires uuid user ids (canonical account ids). The Marketplace adapter is bound in C5.1."
+    },
+    {
+      "operation": "moderation.verdicts.revoke",
+      "iteration": "C5.1",
+      "reason": "Draft revoke took verdict_id. C5.1 names it prescreen_id (the id returned by prescreen.request), requires a reason and an actor credential and returns the verdict view. The operation had no consumer."
     }
   ]
 }

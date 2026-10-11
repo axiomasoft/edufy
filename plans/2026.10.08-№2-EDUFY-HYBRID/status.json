@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "updated_at": "2026-10-11",
-  "status": "wave_B_authorized",
-  "phase": "B",
-  "step": "B5.1",
+  "status": "wave_C_authorized",
+  "phase": "C",
+  "step": "C5.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -25,20 +25,26 @@
     "C2": "planned",
     "C3": "planned",
     "C4": "planned",
-    "C5": "planned",
+    "C5": "in_progress",
     "C6": "planned",
     "D1": "planned",
     "D2": "planned",
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "B5.1",
+  "next_iteration": "C5.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
       "by": "Дмитрий",
       "decision": "Волна B разрешена. Зелёный GitHub Actions на draft PR #14 не является предусловием. A5.2-5 остаётся blocked_external (биллинг аккаунта).",
       "launcher": "grok/orchestrator/run-wave-b.sh"
+    },
+    "wave_C": {
+      "at": "2026-10-11",
+      "by": "Дмитрий",
+      "decision": "Owner GO для волны C. Выполнять только C5.1 (первая после B5.1 в iteration_order); C1.1 не начинать без отдельной команды. Независимый recheck B5.1 не выполнялся и заменён решением владельца.",
+      "scope": "C5.1 only"
     }
   },
   "iteration_count": 40,
@@ -452,6 +458,36 @@
         "jobs_success": 38,
         "ci_gate": "success"
       }
+    },
+    "C5.1": {
+      "status": "ready_for_review",
+      "base": "61f046ae",
+      "result": "grok/results/C5.1.json",
+      "scope": "Moderation owner boundary (12 wire ops), consumer adapters for 7 ports, orphan reconcile",
+      "done_criteria": {
+        "container_sweep_binding_errors": 0,
+        "known_json_empty": true,
+        "tenant_guard_component_and_module": true,
+        "pending_C5_1_moved": 9,
+        "orphan_reconcile": "report_only"
+      },
+      "tests": {
+        "moderation_application": "50/50",
+        "moderation_integration": "50/50",
+        "moderation_service_suites": "5 passed, 1 no-tests (declared), 0 failed",
+        "consumer_unit": {
+          "Messenger": 4,
+          "Marketplace": 2,
+          "ContentStudio": 1,
+          "Analytics": 1
+        }
+      },
+      "decisions_needed": "grok/wave-C-proposals.md#decisions_needed-c51",
+      "gate": {
+        "run": "g1759033291818",
+        "result": "PASS",
+        "note": "suites x15 green in g1711093225838 (110 suites: 85 passed, 19 no-tests, 6 skeleton, 0 failed); its only red isolation-community (ext-mbstring shadow via mb_substr) fixed"
+      }
     }
   },
   "wave_A_review": {
@@ -480,7 +516,7 @@
       "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)"
     }
   },
-  "next_work": "independent recheck B5.1",
+  "next_work": "C5.1 ready_for_review (wave C started by owner GO 2026-10-11; independent recheck B5.1 superseded, not performed). C1.1 only after an explicit owner command.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,

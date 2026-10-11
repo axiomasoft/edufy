@@ -9,6 +9,11 @@ use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 use Marketplace\Application\Ports\Identity\AccountReader;
@@ -46,6 +51,8 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Infrastructure\Clients\Moderation\HttpListingReportStatus;
+use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Files\LiveSessionRecordingVisibility;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
@@ -59,8 +66,6 @@ use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Marketplace\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Marketplace\Infrastructure\Unavailable\IdentityStudentAgeReader;
-use Marketplace\Infrastructure\Unavailable\ModerationListingReportStatus;
-use Marketplace\Infrastructure\Unavailable\ModerationTeachingSanctionLookup;
 use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformRetentionDays;
@@ -156,9 +161,53 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
-        $this->app->bind(ListingReportStatus::class, ModerationListingReportStatus::class);
-        $this->app->bind(TeachingSanctionLookup::class, ModerationTeachingSanctionLookup::class);
+        $this->app->bind(ListingReportStatus::class, fn (): ListingReportStatus => new HttpListingReportStatus($this->moderationClient(), $this->moderationContext()));
+        $this->app->bind(TeachingSanctionLookup::class, fn (): TeachingSanctionLookup => new HttpTeachingSanctionLookup($this->moderationClient(), $this->moderationContext()));
         $this->app->bind(ErasureTombstones::class, IdentityErasureTombstones::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
+    }
+
+    /** C5.1: wire client of the moderation owner (COMMERCE_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    private function moderationClient(): WireClient
+    {
+        $secret = getenv('COMMERCE_MODERATION_CREDENTIAL');
+        $url = getenv('COMMERCE_MODERATION_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('commerce.moderation', 'moderation', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(
+            new ContractCatalog($this->moderationContractsDir()),
+            new OwnerEndpoint('commerce', 'moderation', $url, $secret, $testing),
+        );
+    }
+
+    /** @return \Closure(string, ?string): CallContext school scope of the object, platform scope without a school */
+    private function moderationContext(): \Closure
+    {
+        return static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
+            operationId: CallContext::uuid(),
+            correlationId: CallContext::uuid(),
+            scope: ['type' => $schoolId === null ? 'platform' : 'school', 'owner' => 'moderation', 'id' => $schoolId, 'purpose' => $purpose],
+        );
+    }
+
+    private function moderationContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+        if (is_dir($candidate.'/_shared')) {
+            return $candidate;
+        }
+
+        return dirname(__DIR__, 4).'/contracts';
     }
 }

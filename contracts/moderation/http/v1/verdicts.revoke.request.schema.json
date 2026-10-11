@@ -11,12 +11,18 @@
     "payload": {
       "type": "object",
       "required": [
-        "verdict_id"
+        "prescreen_id",
+        "reason"
       ],
       "properties": {
-        "verdict_id": {
+        "prescreen_id": {
           "type": "string",
           "format": "uuid"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
         }
       },
       "additionalProperties": false

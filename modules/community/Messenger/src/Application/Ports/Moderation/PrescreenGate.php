@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Ports\Moderation;
 
-/** Local consumer copy of Moderation/Contracts/PrescreenGate (owner: moderation); disposition pending:C5.1 (A2.5). */
+/** Local consumer copy of Moderation/Contracts/PrescreenGate (owner: moderation); disposition api (C5.1: wire client Infrastructure/Clients/Moderation). */
 interface PrescreenGate
 {
     /**

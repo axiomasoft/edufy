@@ -6,6 +6,8 @@ namespace Moderation\Infrastructure\Tenancy;
 
 use Edufy\Kernel\Tenancy\OwnerFrameSqlExemption;
 use Illuminate\Database\Connection;
+use Moderation\Application\Reconcile\OrphanReferences;
+use Moderation\Infrastructure\Audit\LocalAuditReadFeed;
 use Moderation\Infrastructure\Lifecycle\ModerationRetentionHoldReader;
 use Moderation\Infrastructure\Ports\ActiveTeachingSanctionLookup;
 
@@ -16,6 +18,10 @@ final class ModerationTenantSqlExemption extends OwnerFrameSqlExemption
     {
         return [
             ModerationRetentionHoldReader::class,
+            // C5.1: the platform reconcile job reads K1 account columns across schools (report only, no writes).
+            OrphanReferences::class,
+            // C5.1: the owner-local audit feed filters carrier_audit by the current school itself.
+            LocalAuditReadFeed::class,
         ];
     }
 

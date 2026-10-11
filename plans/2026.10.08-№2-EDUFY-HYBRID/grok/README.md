@@ -115,6 +115,13 @@ SQL-исключение, перенос модуля между сервиса�
    `--suites` при изменении поведения сервиса) и `php tools/bin/doctor disk`,
    см. [stability.md](stability.md). Обычный fast-forward push, сверка
    удалённого SHA. Не force-push, не merge в main, не deploy.
+8. **Уборка (правило владельца, 2026-10-11).** После каждой итерации (или группы шагов
+   внутри неё): `php tools/bin/doctor disk` (до) → `php tools/bin/doctor prune --projects`
+   (Edufy-labelled test containers/images/volumes, старые `edufy/base:<id>`, dangling) →
+   build cache (`docker builder prune -f`) → временные clones (`/tmp/edufy-*`,
+   `storage/hybrid/lockcheck-*`) и старые логи gate (`storage/hybrid/gate*/` кроме последнего
+   прогона) → `php tools/bin/doctor disk` (после). Свободное место до/после — в отчёте итерации.
+   Pinned upstream images, `edufy/base:runtime`, `edufy/tools:local` и чужие объекты не трогать.
 
 Generated stages, vendor, Docker/OCI, scan output — только в ignored
 `storage/hybrid/<ID>-<run>/` или в каталогах, перечисленных в `.gitignore`.

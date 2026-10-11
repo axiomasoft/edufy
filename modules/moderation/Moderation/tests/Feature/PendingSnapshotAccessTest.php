@@ -8,23 +8,67 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Tests\Feature\PrivacyReviewFixtures;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
+use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
+use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Moderation\Application\Prescreen\VerdictMapper;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Application\Queue\PendingSnapshotReadDetector;
 use Moderation\Application\Queue\ReadPendingSnapshot;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Platform\Domain\Models\AuditLog;
+use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
+/**
+ * C5.1: the Identity privacy-review authority is a scripted owner double (platform moderator vs school admin); read
+ * events are asserted in the owner-local carrier_audit written by AuditPort (B4.1) instead of Platform audit_log; the
+ * detector reads the same local feed. Settings come from the local policy snapshot. Assertions kept.
+ */
 final class PendingSnapshotAccessTest extends TestCase
 {
-    use DatabaseMigrations, PrivacyReviewFixtures;
+    use DatabaseMigrations, ModerationTestSupport;
+
+    private string $schoolA;
+
+    private string $platformReviewer;
+
+    private string $reviewer;
+
+    private function privacyFixtures(): void
+    {
+        $this->installCanonicalReferenceStub();
+        $this->scriptOwners();
+        $this->schoolA = $this->uuid();
+        $this->platformReviewer = $this->uuid();
+        $this->reviewer = $this->uuid();
+        $this->school->addStaff($this->schoolA, $this->uuid())->addReviewer($this->schoolA, $this->reviewer);
+        $this->policy('school', $this->schoolA);
+        $this->policy('platform', null);
+        $this->app->instance(PrivacyReviewAuthority::class, new class($this->platformReviewer) implements PrivacyReviewAuthority
+        {
+            public function __construct(private string $platformReviewer) {}
+
+            public function authorize(string $actorId, bool $platformOnly = false): string
+            {
+                if ($actorId !== $this->platformReviewer) {
+                    throw new AuthorizationException('Privacy review requires the platform contour.');
+                }
+
+                return 'platform_moderator';
+            }
+        });
+    }
+
+    /** @return list<AuditRecord> read events of school A in the owner-local audit feed */
+    private function readEvents(): array
+    {
+        return array_map(static fn (array $entry): AuditRecord => $entry['record'],
+            $this->inSchool($this->schoolA, fn (): array => app(AuditReadFeed::class)->forAction(ReadPendingSnapshot::ACTION)));
+    }
 
     public function test_platform_reader_case_ttl_boundary_and_durable_historical_read(): void
     {
@@ -38,15 +82,13 @@ final class PendingSnapshotAccessTest extends TestCase
         self::assertSame('private original', $read());
         $this->travelTo($case->created_at->addHours(72));
         self::assertSame('private original', $read());
-        $tenant->runFor(new TenantKey('school', $this->schoolA), function () use ($snapshot): void {
-            $events = AuditLog::query()->where('action', ReadPendingSnapshot::ACTION)->get();
-            self::assertCount(3, $events);
-            self::assertSame('read', $events->firstOrFail()->access_kind);
-            self::assertSame($snapshot->id, $events->firstOrFail()->object_id);
-            self::assertStringNotContainsString('private original', $events->toJson());
-            self::assertArrayNotHasKey('original_body', $snapshot->toArray());
-            self::assertArrayNotHasKey('body', $snapshot->toArray());
-        });
+        $events = $this->readEvents();
+        self::assertCount(3, $events);
+        self::assertSame('read', $events[0]->accessKind);
+        self::assertSame($snapshot->id, $events[0]->objectId);
+        self::assertStringNotContainsString('private original', json_encode($events, JSON_THROW_ON_ERROR));
+        self::assertArrayNotHasKey('original_body', $snapshot->toArray());
+        self::assertArrayNotHasKey('body', $snapshot->toArray());
         $this->travel(1)->seconds();
         $this->denied($read); // fresh snapshot cannot reset case age
         $this->closeCase($case->id, 'sanctions.resolve_no_sanction');
@@ -86,14 +128,14 @@ final class PendingSnapshotAccessTest extends TestCase
             DB::rollBack();
         }
         // Real database insert failure, not a fake successful audit.
-        DB::statement("ALTER TABLE audit_log ADD CONSTRAINT p57_audit_failure CHECK (action <> 'moderation.pending_snapshot.read')");
+        DB::statement("ALTER TABLE carrier_audit ADD CONSTRAINT p57_audit_failure CHECK (action <> 'moderation.pending_snapshot.read')");
         try {
             $read();
             self::fail('Failed audit returned raw content');
         } catch (QueryException) {
-            $tenant->runFor(new TenantKey('school', $this->schoolA), fn () => self::assertSame(0, AuditLog::query()->where('action', ReadPendingSnapshot::ACTION)->count()));
+            self::assertSame([], $this->readEvents());
         } finally {
-            DB::statement('ALTER TABLE audit_log DROP CONSTRAINT p57_audit_failure');
+            DB::statement('ALTER TABLE carrier_audit DROP CONSTRAINT p57_audit_failure');
         }
         $this->closeCase($case->id, 'sanctions.dismiss');
         $this->denied($read);

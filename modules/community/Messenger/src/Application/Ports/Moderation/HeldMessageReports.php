@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Ports\Moderation;
 
-/** A2.5 consumer port (moderation capability, pending:C5.1): open a moderation report for a held message (replaces Moderation Application/Reports/HeldMessageReportWriter) */
+/**
+ * Consumer port of moderation.held_message_reports.open (C5.1; replaces Moderation Application/Reports/HeldMessageReportWriter).
+ * The held message key makes the command idempotent: the same key always returns the same report.
+ */
 interface HeldMessageReports
 {
-    public function open(?string $schoolId, string $senderId): string;
+    public function open(?string $schoolId, string $senderId, ?string $heldMessageKey = null): string;
 }

@@ -1,0 +1,244 @@
+{
+  "iteration": "C5.1",
+  "title": "Moderation как владелец verdict/crisis",
+  "status": "ready_for_review",
+  "base": "61f046ae",
+  "head": "see status.json iterations.C5.1.head (record-head commit)",
+  "authorization": "owner GO wave C 2026-10-11 (Дмитрий), C5.1 only; B5.1 independent recheck superseded, not performed",
+  "result_kind": "component (PostgreSQL + owner doubles / contract doubles); integration with real product owners not claimed",
+  "done_criteria": {
+    "container_sweep_moderation": {
+      "classes": 88,
+      "ok": 52,
+      "unavailable": 0,
+      "binding": 0,
+      "known_json_empty": true
+    },
+    "tenant_guard": {
+      "component": "ServiceComponentTestCase::test_tenant_sql_guard_denies_raw_and_foreign_school_sql (moderation component 7/7)",
+      "module": "modules/moderation/Moderation/tests/Feature/Tenancy/RawModerationSqlGuardTest.php 3/3"
+    },
+    "pending_C5_1_tests_moved": 9,
+    "orphan_reconcile": "moderation:reconcile-orphans (report-only, audited; OrphanReferencesTest 1/1)"
+  },
+  "checks_C5_1": [
+    "stale/incomplete verdict",
+    "revision/policy mismatch",
+    "conflict same revision",
+    "tenant mismatch",
+    "actor missing/rejected/non-moderator",
+    "Identity timeout/outage -> unavailable",
+    "report/held cascade duplicates",
+    "crisis without AI and commerce",
+    "local effect + outbox rollback",
+    "consumer timeout/unavailable/stale via contract double"
+  ],
+  "runs": [
+    {
+      "cmd": "storage/hybrid/C5.1/t.sh c51b module Moderation --suite application",
+      "exit": 0,
+      "tests": 50,
+      "passed": 50
+    },
+    {
+      "cmd": "storage/hybrid/C5.1/t.sh c51i module Moderation --suite integration",
+      "exit": 0,
+      "tests": 50,
+      "passed": 50
+    },
+    {
+      "cmd": "tools/tests/service-suites.sh moderation (TEST_RUN_ID c51svc2)",
+      "exit": 0,
+      "suites": 6,
+      "passed": 5,
+      "no_tests": 1,
+      "failed": 0
+    },
+    {
+      "cmd": "module unit Messenger/Marketplace/ContentStudio/Analytics",
+      "exit": 0,
+      "passed": {
+        "Messenger": 4,
+        "Marketplace": 2,
+        "ContentStudio": 1,
+        "Analytics": 1
+      }
+    },
+    {
+      "cmd": "tools/bin/contracts check",
+      "exit": 0,
+      "errors": 0,
+      "client_calls": 25
+    },
+    {
+      "cmd": "tools/bin/contracts doubles --owner=moderation",
+      "exit": 0,
+      "ops": 12,
+      "scenarios": 6,
+      "errors": 0
+    },
+    {
+      "cmd": "tools/bin/workspace check && manifest --check",
+      "exit": 0
+    },
+    {
+      "cmd": "tools/bin/test ledger",
+      "exit": 0,
+      "violations": 0
+    },
+    {
+      "cmd": "tools/bin/gate --suites --keep-going (run g1711093225838)",
+      "exit": 1,
+      "failed_steps": [
+        "isolation-community: CDA shadow dependency ext-mbstring (mb_substr in Messenger HttpPrescreenGate)"
+      ],
+      "suites_total": {
+        "suites": 110,
+        "passed": 85,
+        "no_tests": 19,
+        "skeleton": 6,
+        "failed": 0
+      },
+      "suites": {
+        "academy": {
+          "suites": 6,
+          "passed": 4,
+          "no_tests": 2,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "admin": {
+          "suites": 3,
+          "passed": 3,
+          "no_tests": 0,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "ai": {
+          "suites": 6,
+          "passed": 5,
+          "no_tests": 1,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "commerce": {
+          "suites": 9,
+          "passed": 6,
+          "no_tests": 3,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "community": {
+          "suites": 9,
+          "passed": 6,
+          "no_tests": 3,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "content": {
+          "suites": 9,
+          "passed": 6,
+          "no_tests": 0,
+          "skeleton": 3,
+          "failed": 0
+        },
+        "files": {
+          "suites": 6,
+          "passed": 5,
+          "no_tests": 1,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "government": {
+          "suites": 8,
+          "passed": 8,
+          "no_tests": 0,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "identity": {
+          "suites": 6,
+          "passed": 5,
+          "no_tests": 1,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "learning": {
+          "suites": 6,
+          "passed": 3,
+          "no_tests": 0,
+          "skeleton": 3,
+          "failed": 0
+        },
+        "moderation": {
+          "suites": 6,
+          "passed": 5,
+          "no_tests": 1,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "notifications": {
+          "suites": 6,
+          "passed": 5,
+          "no_tests": 1,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "platform": {
+          "suites": 6,
+          "passed": 6,
+          "no_tests": 0,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "public": {
+          "suites": 6,
+          "passed": 3,
+          "no_tests": 3,
+          "skeleton": 0,
+          "failed": 0
+        },
+        "school": {
+          "suites": 18,
+          "passed": 15,
+          "no_tests": 3,
+          "skeleton": 0,
+          "failed": 0
+        }
+      },
+      "fix": "substr instead of mb_substr (ASCII ids); gate rerun without --suites below"
+    },
+    {
+      "cmd": "tools/bin/gate --keep-going (run g1759033291818, after the mb_substr fix; suites already green in g1711093225838)",
+      "exit": 0,
+      "result": "PASS",
+      "steps": "disk impact workspace locks contracts ledger pint deptrac static-arch isolation x15"
+    },
+    {
+      "cmd": "storage/hybrid/C5.1/t.sh c51mu module Messenger --suite unit (after fix)",
+      "exit": 0,
+      "tests": 4,
+      "passed": 4
+    }
+  ],
+  "ledger": {
+    "hybrid_progress_c5_1": {
+      "pending:C5.1": 19,
+      "api": 14,
+      "local": 3,
+      "removed": 2,
+      "extra_entries": 3
+    },
+    "test_migration_c5_1": {
+      "moved": 9,
+      "new_moderation": 4,
+      "new_consumer_unit": 4
+    }
+  },
+  "not_run": [
+    "integration with real community/content/commerce/school owners (their iterations)",
+    "production wire credentials (undefined, proposal P3)",
+    "Identity readers of moderation still Unavailable (P4)"
+  ],
+  "decisions_needed": "grok/wave-C-proposals.md#decisions_needed-c51"
+}

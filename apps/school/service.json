@@ -11,8 +11,7 @@
   "skeleton_modules": [],
   "suites_absent": [
     "Contingent:unit",
-    "Timetable:unit",
-    "Analytics:unit"
+    "Timetable:unit"
   ],
   "db": {
     "schema": "school",

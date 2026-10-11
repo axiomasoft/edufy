@@ -4,26 +4,22 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Contingent\Domain\Models\SchoolStaff;
-use Database\Seeders\SetDefinitionsSeeder;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
-use Moderation\Application\Ports\Identity\PlatformModerationReader;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Application\Processes\SanctionProcess;
 use Moderation\Domain\Enums\SanctionKind;
 use Moderation\Domain\Models\Sanction;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Domain\Models\School;
+use Moderation\Tests\Support\ModerationTestSupport;
 use Tests\TestCase;
 
+/**
+ * C5.1: staff membership effects are asserted on the scripted School owner (PlatformBanStaffMembership port) instead
+ * of SchoolStaff rows; school admins / platform moderators come from the scripted Identity owner. Assertions kept.
+ */
 final class Fsm21SanctionTest extends TestCase
 {
-    use RefreshDatabase;
+    use ModerationTestSupport, RefreshDatabase;
 
     private string $schoolA;
 
@@ -36,18 +32,17 @@ final class Fsm21SanctionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]);
-        $this->schoolA = School::factory()->create()->id;
-        $this->schoolB = School::factory()->create()->id;
-        $this->teacher = User::factory()->create()->id;
-        $this->reviewer = User::factory()->create()->id;
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function (): void {
-            SchoolStaff::factory()->create(['school_id' => $this->schoolA, 'user_id' => $this->teacher, 'is_active' => true]);
-            SchoolStaff::factory()->create(['school_id' => $this->schoolA, 'user_id' => $this->reviewer, 'position' => 'admin', 'is_active' => true]);
-        });
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), function (): void {
-            SchoolStaff::factory()->create(['school_id' => $this->schoolB, 'user_id' => $this->teacher, 'is_active' => true]);
-        });
+        $this->installCanonicalReferenceStub();
+        $this->scriptOwners();
+        $this->schoolA = $this->uuid();
+        $this->schoolB = $this->uuid();
+        $this->teacher = $this->uuid();
+        $this->reviewer = $this->uuid();
+        $this->school->addStaff($this->schoolA, $this->teacher)->addReviewer($this->schoolA, $this->reviewer);
+        $this->school->addStaff($this->schoolB, $this->teacher);
+        $this->policy('school', $this->schoolA);
+        $this->policy('school', $this->schoolB);
+        $this->policy('platform', null);
     }
 
     public function test_ac1_teaching_suspension_and_expire_restores_membership(): void
@@ -61,9 +56,9 @@ final class Fsm21SanctionTest extends TestCase
                 actorId: $this->reviewer,
             );
             $sanctionId = (string) Sanction::query()->where('report_id', $reportId)->value('id');
-            self::assertFalse(SchoolStaff::query()->where('school_id', $this->schoolA)->where('user_id', $this->teacher)->value('is_active'));
+            self::assertFalse($this->school->active($this->schoolA, $this->teacher));
             self::assertSame('expired', app(SanctionProcess::class)->fire(edge: 'sanctions.expire', sanctionId: $sanctionId, payload: [], actorId: null));
-            self::assertTrue(SchoolStaff::query()->where('school_id', $this->schoolA)->where('user_id', $this->teacher)->value('is_active'));
+            self::assertTrue($this->school->active($this->schoolA, $this->teacher));
         });
     }
 
@@ -91,34 +86,29 @@ final class Fsm21SanctionTest extends TestCase
                 actorId: $this->reviewer,
             );
         });
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), fn (): mixed => self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->value('is_active')));
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), fn (): mixed => self::assertTrue(SchoolStaff::query()->where('user_id', $this->teacher)->value('is_active')));
+        self::assertFalse($this->school->active($this->schoolA, $this->teacher));
+        self::assertTrue($this->school->active($this->schoolB, $this->teacher));
+        $this->inSchool($this->schoolB, fn (): mixed => self::assertSame(0, Sanction::query()->count()));
     }
 
     public function test_platform_ban_deactivates_all_schools(): void
     {
-        $moderator = User::factory()->create()->id;
-        $this->allowModerator($moderator);
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function () use ($moderator): void {
-            SchoolStaff::factory()->create(['school_id' => $this->schoolA, 'user_id' => $moderator, 'position' => 'admin', 'is_active' => true]);
-            app(SchoolContextResolver::class)->runForSchool(userId: $moderator, schoolId: $this->schoolA, operation: function () use ($moderator): void {
-                $reportId = app(ComplaintProcess::class)->report(payload: ['school_id' => $this->schoolA, 'reportable_type' => 'users', 'reportable_id' => $this->teacher, 'reason' => 'other'], actorId: $this->reviewer);
-                app(ComplaintProcess::class)->fire(edge: 'sanctions.take_in_review', reportId: $reportId, payload: [], actorId: $this->reviewer);
-                app(ComplaintProcess::class)->fire(
-                    edge: 'sanctions.resolve_with_sanction',
-                    reportId: $reportId,
-                    payload: ['user_id' => $this->teacher, 'kind' => SanctionKind::PlatformBan->value],
-                    actorId: $moderator,
-                );
-            });
+        $moderator = $this->uuid();
+        $this->school->platformModerators[] = $moderator;
+        $this->school->addStaff($this->schoolA, $moderator);
+        $this->inSchool($this->schoolA, function () use ($moderator): void {
+            $reportId = app(ComplaintProcess::class)->report(payload: ['school_id' => $this->schoolA, 'reportable_type' => 'users', 'reportable_id' => $this->teacher, 'reason' => 'other'], actorId: $this->reviewer);
+            app(ComplaintProcess::class)->fire(edge: 'sanctions.take_in_review', reportId: $reportId, payload: [], actorId: $this->reviewer);
+            app(ComplaintProcess::class)->fire(
+                edge: 'sanctions.resolve_with_sanction',
+                reportId: $reportId,
+                payload: ['user_id' => $this->teacher, 'kind' => SanctionKind::PlatformBan->value],
+                actorId: $moderator,
+            );
         });
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolA), function (): void {
-            self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->where('is_active', true)->exists());
-        });
-        app(TenantContext::class)->runFor(new TenantKey('school', $this->schoolB), function (): void {
-            self::assertFalse(SchoolStaff::query()->where('user_id', $this->teacher)->where('is_active', true)->exists());
-        });
-        app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+        self::assertFalse($this->school->active($this->schoolA, $this->teacher));
+        self::assertFalse($this->school->active($this->schoolB, $this->teacher));
+        $this->inPlatform(function (): void {
             self::assertNull(Sanction::query()->where('user_id', $this->teacher)->value('school_id'));
         });
     }
@@ -129,29 +119,6 @@ final class Fsm21SanctionTest extends TestCase
         app(ComplaintProcess::class)->fire(edge: 'sanctions.take_in_review', reportId: $id, payload: [], actorId: $this->reviewer);
 
         return $id;
-    }
-
-    private function inSchool(string $schoolId, callable $operation): mixed
-    {
-        return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn () => app(SchoolContextResolver::class)->runForSchool(userId: $this->reviewer, schoolId: $schoolId, operation: $operation));
-    }
-
-    private function allowModerator(string $userId): void
-    {
-        $this->app->instance(PlatformModerationReader::class, new class($userId) implements PlatformModerationReader
-        {
-            public function __construct(private string $id) {}
-
-            public function canReviewClubVetting(string $userId): bool
-            {
-                return $userId === $this->id;
-            }
-
-            public function actorIdsForClubVetting(): array
-            {
-                return [$this->id];
-            }
-        });
     }
 
     private function rejected(callable $operation): void

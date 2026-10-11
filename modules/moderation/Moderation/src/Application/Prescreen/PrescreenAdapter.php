@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Prescreen;
 
+use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Moderation\Application\Crisis\CrisisFork;
@@ -42,7 +43,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
             throw ValidationException::withMessages(['school_id' => ['school_id uuid is required.']]);
         }
 
-        if (! OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value)) {
+        if (! $this->agentEnabled(schoolId: $schoolId)) {
             return OwnerAdmission::resolve($this->heldWithoutCase, HeldWithoutCase::class)->enqueue(request: [
                 ...$request,
                 'original_body' => $originalBody,
@@ -96,6 +97,19 @@ final readonly class PrescreenAdapter implements PrescreenGate
                 'original_body' => $originalBody,
                 'request_id' => $request['request_id'] ?? (string) Str::uuid7(),
             ]);
+        }
+    }
+
+    /**
+     * C5.1: the AI agent is optional (commerce entitlement). An unavailable commerce owner is "not enabled", so the
+     * mandatory gate still answers: the content is held for the human queue instead of failing the request.
+     */
+    private function agentEnabled(string $schoolId): bool
+    {
+        try {
+            return OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value);
+        } catch (CapabilityUnavailable) {
+            return false;
         }
     }
 

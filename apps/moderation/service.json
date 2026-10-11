@@ -42,7 +42,8 @@
       "moderation.complaint.reported",
       "moderation.crisis.fork_failed",
       "moderation.provider.unconfigured",
-      "moderation.sanction.issued"
+      "moderation.sanction.issued",
+      "moderation.verdict.revoked"
     ]
   },
   "consumes": {
@@ -59,6 +60,7 @@
       "commerce.entitlements.check",
       "identity.platform_moderation_reader.actor_ids_for_club_vetting",
       "identity.platform_moderation_reader.can_review_club_vetting",
+      "identity.principals.validate",
       "identity.privacy_review_authority.authorize",
       "identity.school_permission_reader.actor_ids_for",
       "identity.school_permission_reader.role_for",

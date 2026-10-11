@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/moderation/events/moderation.verdict.revoked/v1.schema.json",
+  "title": "moderation.verdict.revoked",
+  "$comment": "C5.1: a prescreen verdict became negative (revoked). The product owner withdraws exposure of the object revision bound to verdict_id (it stored the prescreen_id from moderation.prescreen.request). Consumers subscribe in their owner iteration (C2.x/C3.x/C4.x).",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "moderation.verdict.revoked"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "moderation"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "verdict_id",
+        "owner",
+        "object_revision"
+      ],
+      "properties": {
+        "verdict_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "owner": {
+          "enum": [
+            "academy",
+            "ai",
+            "commerce",
+            "community",
+            "content",
+            "files",
+            "government",
+            "identity",
+            "learning",
+            "notifications",
+            "platform",
+            "public",
+            "school"
+          ]
+        },
+        "object_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "school_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "moderation.verdict.revoked",
+      "version": 1,
+      "producer": "moderation",
+      "occurred_at": "2026-10-11T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "moderation",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "verdicts.revoke"
+      },
+      "aggregate_id": "01920000-0000-7000-8000-00000000f001",
+      "revision": 2,
+      "payload": {
+        "verdict_id": "01920000-0000-7000-8000-00000000f001",
+        "owner": "community",
+        "object_revision": 3,
+        "school_id": "01920000-0000-7000-8000-000000000001"
+      }
+    }
+  ]
+}

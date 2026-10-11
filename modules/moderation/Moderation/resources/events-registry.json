@@ -87,6 +87,24 @@
             "status": "active",
             "deprecated_since": null,
             "replaced_by": null
+        },
+        {
+            "name": "moderation.verdict.revoked",
+            "schema_version": 1,
+            "owner_module": "Moderation",
+            "class": "Moderation\\Domain\\Events\\ModerationVerdictRevoked",
+            "payload_fields": [
+                {"name": "verdict_id", "type": "uuid", "required": true},
+                {"name": "owner", "type": "enum", "required": true, "values": ["academy", "ai", "commerce", "community", "content", "files", "government", "identity", "learning", "notifications", "platform", "public", "school"]},
+                {"name": "object_revision", "type": "integer", "required": true},
+                {"name": "school_id", "type": "uuid", "required": false}
+            ],
+            "emitters": ["Moderation"],
+            "subscribers": [],
+            "cancellable": false,
+            "status": "active",
+            "deprecated_since": null,
+            "replaced_by": null
         }
     ]
 }

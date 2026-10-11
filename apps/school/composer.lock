@@ -518,7 +518,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Analytics",
-                "reference": "c8633e238ca47e9d7d325f01b2231610086205c1"
+                "reference": "cdedbb1ec5e29ec62cad970dd8cb5e0e6ea8ae81"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -527,6 +527,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
@@ -10236,5 +10237,5 @@
         "php": "~8.5.0"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

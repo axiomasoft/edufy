@@ -15,8 +15,39 @@
       ],
       "properties": {
         "result": {
-          "type": "array",
-          "items": {}
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "published",
+                "held",
+                "rejected"
+              ]
+            },
+            "published_body": {
+              "type": "string",
+              "maxLength": 100000
+            },
+            "original_body": {
+              "type": "string",
+              "maxLength": 100000
+            },
+            "case_id": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
