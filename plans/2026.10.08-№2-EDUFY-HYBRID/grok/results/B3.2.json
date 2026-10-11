@@ -2,7 +2,7 @@
   "id": "B3.2",
   "status": "done",
   "base": "803ff06c58109f0c6cd58d8a0e0a7fa80af6f2e3",
-  "head": "this commit",
+  "head": "356f506dab75dca90384c99e5eb3409b9e7202cd",
   "test_run_id": ["b32bind5", "b32clean", "b32files"],
   "checks": [
     {"cmd": "TEST_RUN_ID=b32bind5 bash tools/tests/k2-binding.sh", "exit": 0, "counts": "19 passed, 0 failed"},

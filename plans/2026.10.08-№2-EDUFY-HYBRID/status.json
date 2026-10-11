@@ -400,7 +400,7 @@
     "B3.2": {
       "status": "done",
       "base": "803ff06c58109f0c6cd58d8a0e0a7fa80af6f2e3",
-      "head": "this commit",
+      "head": "356f506dab75dca90384c99e5eb3409b9e7202cd",
       "commit_subject": "feat(hybrid): B3.2 files K2 binding",
       "result": "grok/results/B3.2.json",
       "review_gate": false,
