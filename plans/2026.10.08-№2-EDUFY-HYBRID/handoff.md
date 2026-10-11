@@ -18,6 +18,8 @@ C5.1 status: **ready_for_review**. Текущий файл итерации — 
 - Готово (a)(b)(c) + reconcile сирот (только отчёт). Интеграция с реальными product owners — в их итерациях.
 - Gate: `g1711093225838` suites ×15 green (110: 85 passed, 19 no-tests, 6 skeleton, 0 failed), единственный красный
   isolation-community (shadow ext-mbstring из `mb_substr`) исправлен; повторный `tools/bin/gate` `g1759033291818` PASS.
+- Mirror CI: 85c42b76 красный (V1, таблица без data-ownership) → fix 8ad83d51 →
+  [run 38165535190](https://github.com/edufier/edufy/actions/runs/38165535190) 38/38 success. Gate получил шаг `db`.
 
 ## История — оставшиеся CI исправления B5.1
 

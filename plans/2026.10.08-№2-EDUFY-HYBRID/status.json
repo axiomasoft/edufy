@@ -487,7 +487,17 @@
         "run": "g1759033291818",
         "result": "PASS",
         "note": "suites x15 green in g1711093225838 (110 suites: 85 passed, 19 no-tests, 6 skeleton, 0 failed); its only red isolation-community (ext-mbstring shadow via mb_substr) fixed"
-      }
+      },
+      "head": "8ad83d510a6b2858cc243caa3c0a66066a9679ab",
+      "commits": [
+        "85c42b76a3cd9d6f209e8a6f91c2872f2a3516a9 feat C5.1",
+        "8ad83d510a6b2858cc243caa3c0a66066a9679ab fix data ownership mod_prescreen_verdicts"
+      ],
+      "ci": {
+        "red": "https://github.com/edufier/edufy/actions/runs/38164174402 (85c42b76: 36/38, DB clean install V1 + ci-gate)",
+        "green": "https://github.com/edufier/edufy/actions/runs/38165535190 (8ad83d51: 38/38 success)"
+      },
+      "gate_change": "tools/bin/gate step 12 db (db-clean-install) — the gap behind run 38164174402"
     }
   },
   "wave_A_review": {

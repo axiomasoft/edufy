@@ -15,6 +15,7 @@ preflight в `tools/bin/image build`.
 | 5 | **Проверки, молча не проверявшие ничего / устаревшие negatives** | A5.2: static-arch с A2.2 смотрел в несуществующий `Modules/`; A2.4: workspace-negatives все errored; B5.1: N9/N10/B7 ждали старый diagnostic | gate гоняет ci-negatives + workspace-negatives при изменении `tools/`, `.github/`, `docker/` |
 | 6 | **Окружение и прерывания**: readiness Postgres по сокету раньше TCP, `*.invalid` резолвится в proxy (зависание), прерванные прогоны (approval card, правка скрипта во время прогона, лимиты сессии), SSH clone | B5.1-ci-contours (exit 255 bfixgovsplit), A4.1 (198.18.0.1), B5.1-ci-fixes environment_failures | gate: свой Compose project `edufy-gate-<run>`, `down -v` по trap даже при прерывании; остатки прерванных прогонов — `doctor prune --projects` |
 | 7 | **Pint** на изменённых файлах краснел после push | 333e7efe (массовый reformat), pint-коммиты A/B | gate: `pint --test` по изменённым PHP и `tools/bin/*` |
+| 8 | **Gate не покрывал job «DB clean install»** (provision + migrate всех схем + `db verify` V1–V6) | C5.1: gate PASS, suites ×15 green, но mirror run 38164174402 красный — новая таблица `mod_prescreen_verdicts` без записи в `data-ownership.json` (V1). Suites мигрируют по одному сервису и catalog не сверяют | fix 8ad83d51; gate шаг 12 `db` (`tools/tests/db-clean-install.sh` с тем же env, что CI) при изменении миграций, `data-ownership.json`, `tools/bin/db`, `packages/*` |
 
 ## Порядок работы (с C5.1)
 

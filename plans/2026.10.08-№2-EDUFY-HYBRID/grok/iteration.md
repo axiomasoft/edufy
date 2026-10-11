@@ -1,5 +1,5 @@
 # C5.1 — Moderation как владелец verdict/crisis
-base: 61f046ae  head: (code commit; SHA и CI — в записи record-head ниже)  status: ready_for_review
+base: 61f046ae  head: 8ad83d51 (85c42b76 + fix data ownership)  status: ready_for_review
 start: owner GO волны C 2026-10-11 (Дмитрий), только C5.1; C1.1 не начата. Независимый recheck B5.1
 не выполнялся — заменён решением владельца (status.json owner_authorization.wave_C).
 
@@ -49,3 +49,9 @@ rollback: revert commit C5.1; миграции moderation и `carrier_audit` и�
 возвращаются к Unavailable классам из истории Git (fail closed). Mandatory gate не выключается.
 
 Предыдущая итерация (B5.1, fix cycle 1) — история Git этого файла и `results/B5.1-*.json`.
+
+## Record head
+
+- 85c42b76 → CI [38164174402](https://github.com/edufier/edufy/actions/runs/38164174402) красный: DB clean install V1 (новая таблица без data-ownership).
+- 8ad83d51 fix → CI [38165535190](https://github.com/edufier/edufy/actions/runs/38165535190) **38/38 success**.
+- Пробел gate закрыт: шаг 12 `db` (db-clean-install), см. stability.md п. 8.

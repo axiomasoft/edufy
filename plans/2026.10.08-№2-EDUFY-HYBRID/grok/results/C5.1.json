@@ -3,7 +3,7 @@
   "title": "Moderation как владелец verdict/crisis",
   "status": "ready_for_review",
   "base": "61f046ae",
-  "head": "see status.json iterations.C5.1.head (record-head commit)",
+  "head": "8ad83d510a6b2858cc243caa3c0a66066a9679ab",
   "authorization": "owner GO wave C 2026-10-11 (Дмитрий), C5.1 only; B5.1 independent recheck superseded, not performed",
   "result_kind": "component (PostgreSQL + owner doubles / contract doubles); integration with real product owners not claimed",
   "done_criteria": {
@@ -219,6 +219,23 @@
       "exit": 0,
       "tests": 4,
       "passed": 4
+    },
+    {
+      "cmd": "mirror CI 85c42b76",
+      "run": "https://github.com/edufier/edufy/actions/runs/38164174402",
+      "result": "failure 36/38",
+      "cause": "db verify V1: mod_prescreen_verdicts not classified in data-ownership.json"
+    },
+    {
+      "cmd": "tools/tests/db-clean-install.sh (local, after fix)",
+      "exit": 0,
+      "passed": 36,
+      "failed": 0
+    },
+    {
+      "cmd": "mirror CI 8ad83d51",
+      "run": "https://github.com/edufier/edufy/actions/runs/38165535190",
+      "result": "success 38/38"
     }
   ],
   "ledger": {

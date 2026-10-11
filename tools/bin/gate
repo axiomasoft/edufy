@@ -17,6 +17,9 @@
 #  10 isolation  re-mirrored composer install apps/<s> (own lock) + tools/bin/isolation + isolation-gate
 #  11 suites     (--suites) tools/tests/service-suites.sh per impacted service on a disposable PostgreSQL,
 #                with the declared fixture-owner apps installed, as in CI
+#  12 db         tools/tests/db-clean-install.sh (provision, migrate every owner schema, db verify V1–V6, negatives)
+#                when a migration, data-ownership manifest, tools/bin/db, packages/* or the script itself changed —
+#                the CI job "DB clean install" (C5.1: a new table without a data-ownership entry passed the gate)
 # Docker objects use the Compose project edufy-gate-<run> and are removed at exit (also on failure/interrupt).
 # Stops at the first failing step unless --keep-going. Exit: 0 all passed, 1 a step failed, 64 usage, 75 not enough disk.
 # Private sources must already be fetched (tools/bin/fetch-private); the gate does not fetch or need tokens.
@@ -134,6 +137,22 @@ if [ "$suites" = 1 ] && [ "${#services[@]}" -gt 0 ]; then
     php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
     step "suites-$s" suites_one "$s"
   done
+fi
+
+# CI job "DB clean install": every owner app installed, all schemas migrated on one disposable database, catalog verified.
+db_clean_install() {
+  local s
+  for s in platform identity files notifications moderation ai commerce school government academy learning content community public; do
+    install_app "$s" || return 1
+  done
+  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_db" -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_PORT=5432 \
+    -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only -e DB_TEST_OUT="$OUT/db-clean-install" \
+    -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array \
+    -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr --entrypoint bash test tools/tests/db-clean-install.sh
+}
+if grep -qE '(/database/migrations/|^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)' "$OUT/changed.txt"; then
+  step pgsql-db "${DC[@]}" --profile db up -d --wait pgsql
+  step db db_clean_install
 fi
 
 if [ "${#failed[@]}" -gt 0 ]; then echo "gate: FAILED [${failed[*]}] — logs in $OUT"; exit 1; fi
