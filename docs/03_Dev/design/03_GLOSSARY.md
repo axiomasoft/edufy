@@ -445,4 +445,4 @@ DP-файле владельца или эскалируется, не реша�
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/17_CHATOM_MESSENGER.md` §8 (глоссарий-дельта P6.2)
 - `~/projects/edufy/docs/02_Workflow/Glossary.md` (as-is предметный глоссарий)
 - `~/projects/edufy/docs/03_Dev/Glossary.md` (as-is кодовый глоссарий)
-- `plans/archive/EDUFY/phases/P3.md` (Phase Context методики + Phase Status items)
+- `plans/archive/EDUFY/phases/P3.md [removed from tree 2026-10-10]` (Phase Context методики + Phase Status items)

@@ -30,7 +30,7 @@ cleanup подтверждены логами. Новых baseline blockers не
 | RV-A1-04 | P2 | `new ($policy->model())` lifecycle sites отсутствуют в dynamic discovery/witnesses | a1_links: parser/site witness regression в работе |
 | RV-A1-05 | P2 | Весь mixed CanonicalAccountResolver interface становится K1, включая historyIds/effectiveId | a1_links: method-aware API/K1 split в работе |
 | RV-A1-06 | note | Catalog verification receipt содержит stale data-manifest hash после интеграции | root: обновить все receipts после final source freeze, не выдавать старую receipt за current proof |
-| RV-A1-07 | note | Ссылки отчётов на gitignored logs потеряются после checkout | root: bounded artifacts/.gitignore исключение добавлено; проверить staging всех referenced logs |
+| RV-A1-07 | note | Ссылки отчётов на gitignored logs потеряются после checkout | root: bounded artifacts/.gitignore [removed from tree 2026-10-10] исключение добавлено; проверить staging всех referenced logs |
 
 Findings относятся к completeness/attribution A1. Исправления настоящего
 bootstrap, role grants, protocols и business scenarios остаются A2–D и не

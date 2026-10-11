@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Social\CommunicationActorBoundaryTest" file="tests/Feature/Social/CommunicationActorBoundaryTest.php" tests="1" assertions="8" errors="0" failures="0" skipped="0" time="10.279087">
-    <testcase name="it rejects an AI agent UUID as a publication actor while permitting an explicit human post linked to its task" file="tests/Feature/Social/CommunicationActorBoundaryTest.php::it rejects an AI agent UUID as a publication actor while permitting an explicit human post linked to its task" class="Tests\Feature\Social\CommunicationActorBoundaryTest" classname="Tests.Feature.Social.CommunicationActorBoundaryTest" assertions="8" time="10.279087"/>
-  </testsuite>
-</testsuites>

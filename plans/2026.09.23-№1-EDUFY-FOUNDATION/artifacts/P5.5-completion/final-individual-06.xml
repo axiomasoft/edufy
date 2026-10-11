@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Marketplace\AuthorLedgerTest" file="tests/Feature/Marketplace/AuthorLedgerTest.php" tests="1" assertions="5" errors="0" failures="0" skipped="0" time="7.994996">
-    <testcase name="it INV104 rolls purchase status and reversal back together when the ledger insert fails" file="tests/Feature/Marketplace/AuthorLedgerTest.php::it INV104 rolls purchase status and reversal back together when the ledger insert fails" class="Tests\Feature\Marketplace\AuthorLedgerTest" classname="Tests.Feature.Marketplace.AuthorLedgerTest" assertions="5" time="7.994996"/>
-  </testsuite>
-</testsuites>

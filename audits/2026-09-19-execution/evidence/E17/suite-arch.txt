@@ -1,8 +1,0 @@
-
-  ......................................................................
-
-  Tests:    70 passed (1293 assertions)
-  Duration: 29.95s
-  Random Order Seed: 1789923741
-
-ARCH_EXIT:0

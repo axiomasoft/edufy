@@ -240,5 +240,23 @@ $T -p edufy-review --profile db down -v
 bash tools/tests/ci-negatives.sh                                                                         # 24/24
 ```
 
+### Удалено из дерева (2026-10-10, по просьбе владельца; история не переписывалась)
+
+Рабочий репозиторий теперь `edufier/edufy` (`main`): `git fetch mirror && git checkout main && git pull --ff-only`.
+Удалено `git rm` (последний коммит, где файлы есть, — **cec7b5ea**; полный список путей — `plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10.txt`); удалялось только то,
+на что не ссылается ни один оставшийся файл (путь, каталог или имя файла; git grep) и что не требует README:
+- `plans/2026.10.08-№2-EDUFY-HYBRID/execution/**` кроме 27 файлов — 218 файлов, 1.56 MB (старые LIVE/STOP/leases, промпты cheap-models, черновики A2);
+- `.deptrac.cache` — 2.85 MB (кеш удалённого корневого deptrac); `.phpstan-errors.json`, `.phpstan-report.txt` — 0.13 MB.
+
+Файл 53.9 MB (`artifacts/A2/.../independent-positive-index-decompress/stdout`) удалён из дерева ещё 2026-10-09 (c144021b,
+последний коммит с ним — 1362f225) и остаётся только в истории. Остальные архивы (FOUNDATION `artifacts/**` 38 MB,
+`plans/archive [removed from tree 2026-10-10]/**/artifacts/**` 44 MB, `audits/2026-09-19-execution/evidence [removed from tree 2026-10-10]/**`) на них ссылаются их же документы — оставлены
+до решения владельца. `.gitignore` не даёт им вернуться (`/plans/2026.10.08-№2-EDUFY-HYBRID/execution/**`, `/.deptrac.cache`, `/.phpstan-*`).
+
+```
+git restore --source=cec7b5ea --pathspec-from-file=plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10.txt   # вернуть всё удалённое локально
+git clean -ndX -- 'plans/2026.10.08-№2-EDUFY-HYBRID/execution' 'plans/2026.10.08-№2-EDUFY-HYBRID/artifacts' .deptrac.cache .phpstan-errors.json .phpstan-report.txt   # что осталось игнорируемым; затем -fdX
+```
+
 Плюс: открыть PR или включить триггер ветки, чтобы один раз прогнать `.github/workflows/tests.yml` (A5.2-5); пролистать §7 и ответить на решения;
 просмотреть `grok/review-A.md` (rollback по итерациям). Волна B стартует только после приёмки.

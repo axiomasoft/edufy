@@ -1438,7 +1438,7 @@ AzGuard.
 > **Кадровые атрибуты раздела 3 ОО-1 (P0.7/F-40).** Пять nullable-колонок выше —
 > минимальный носитель граф «образование / категория / стаж / нагрузка», которые
 > форма требует по КАЖДОМУ педагогу (RAG:✅ приказ Росстата № 483 от 16.09.2025,
-> разд. 3, трассировка — `plans/archive/EDUFY-2/findings/P1-gov-reporting-integrations.md`
+> разд. 3, трассировка — `plans/archive/EDUFY-2/findings/P1-gov-reporting-integrations.md [removed from tree 2026-10-10]`
 > стр. 55). До этого item'а таблица несла только `position`/`hired_at`/`is_active`, и
 > раздел 3 заполнялся вручную вне системы. Домены значений — CHECK по §0.5 п. 3,
 > текст собирается из PHP-enum'ов §4:
@@ -5754,7 +5754,7 @@ enforcement, ни ссылки — на этом и стоит F-50. Набор 
 > чужого пакета (host-write в него невозможен), а домен-надстройка — в
 > host-таблицах `msg_moderation_records` / `msg_held_messages` /
 > `msg_channel_meta` (§3.4). Обязательство переформулировки было записано ещё
-> как F-1 волны EDUFY-2 (`plans/archive/EDUFY-2/findings/P7-cross-audit.md`) и
+> как F-1 волны EDUFY-2 (`plans/archive/EDUFY-2/findings/P7-cross-audit.md [removed from tree 2026-10-10]`) и
 > не исполнено транскрипцией P6.2; **здесь оно закрывается, а не
 > переоткрывается.** Семантика правил не ослаблена ни в одном из четырёх
 > номеров — сменился носитель, не норма.

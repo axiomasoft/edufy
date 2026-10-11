@@ -22,7 +22,7 @@ PLAN1 · layout v4 · 🟡 Active. JSON files are the source of truth; the Markd
 - [P2](phases/P2/phase.md) — Воспроизводимая среда и данные · 🟢 Done
 - [P3](phases/P3/phase.md) — Эталон проверок и модульный запуск · 🟢 Done
 - [P4](phases/P4/phase.md) — Независимость модулей · 🟢 Done
-- [P5](phases/P5/phase.md) — Покрытие процессов ТЗ · 🟡 In progress
+- P5 (`phases/P5/phase.md`, removed from tree 2026-10-10) — Покрытие процессов ТЗ · 🟡 In progress
 - [P6](phases/P6/phase.md) — Сбои, конкуренция и восстановление · ⬜ Not started
 - [P7](phases/P7/phase.md) — CI и воспроизводимый выпуск · ⬜ Not started
 

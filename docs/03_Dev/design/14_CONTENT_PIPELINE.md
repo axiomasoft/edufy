@@ -432,4 +432,4 @@ generation_job_id` (§9 таблица) требует явной проверк
   принцип)
 - `05-Projects/01-Products/Edufy/plans/EDUFY-2/root/10_design/02_DATA_MODEL.md` (§0 конвенции, §1 as-is `lsn_media`/
   `ai_tasks`/`ai_agents`/`bil_`, §3.10/§3.11/§3.12)
-- `plans/archive/EDUFY/plan.md` (§2 Execution Rules — D3/D16/D22/D24)
+- `plans/archive/EDUFY/plan.md [removed from tree 2026-10-10]` (§2 Execution Rules — D3/D16/D22/D24)

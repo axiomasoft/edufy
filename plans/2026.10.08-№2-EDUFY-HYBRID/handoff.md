@@ -21,6 +21,13 @@ C5.1 status: **ready_for_review**. Текущий файл итерации — 
 - Mirror CI: 85c42b76 красный (V1, таблица без data-ownership) → fix 8ad83d51 →
   [run 38165535190](https://github.com/edufier/edufy/actions/runs/38165535190) 38/38 success. Gate получил шаг `db`.
 
+## Выравнивание с mirror main (2026-10-11)
+
+Решение владельца: 7 коммитов `mirror/main` разобраны по файлам — [grok/main-alignment.md](grok/main-alignment.md).
+Cleanup main (3423 пути, списки `grok/removed-from-tree-2026-10-10*.txt`) применён заново; перенесены фиксы
+isolation/new-service, шаг CI transport proof, статусы приёмки волны A; B1.1 main заменён линией feat;
+затем `git merge -s ours mirror/main`. Восстановление удалённого: `git restore --source=cec7b5ea|85e63cec ...`.
+
 ## История — оставшиеся CI исправления B5.1
 
 status: **ready_for_review**; review: **needs_changes**. Независимый recheck ещё не выполнялся.

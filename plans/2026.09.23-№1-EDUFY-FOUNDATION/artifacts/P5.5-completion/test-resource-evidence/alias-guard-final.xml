@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Arch\IdentityParentConsentOwnershipTest" file="Identity Parent Consent Ownership (Tests\Arch\IdentityParentConsentOwnership)" tests="1" assertions="2" errors="0" failures="0" skipped="0" time="9.859423">
-    <testcase name="Every user foreign key has an enabled alias write guard" file="Identity Parent Consent Ownership (Tests\Arch\IdentityParentConsentOwnership)::Every user foreign key has an enabled alias write guard" class="Tests\Arch\IdentityParentConsentOwnershipTest" classname="Tests.Arch.IdentityParentConsentOwnershipTest" assertions="2" time="9.859423"/>
-  </testsuite>
-</testsuites>

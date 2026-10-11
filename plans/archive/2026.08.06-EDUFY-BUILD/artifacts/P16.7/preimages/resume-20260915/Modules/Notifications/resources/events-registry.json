@@ -1,7 +1,0 @@
-{
-    "phase": "P5",
-    "events": [],
-    "handlers": {
-        "notify.route_event": "Notifications\\Infrastructure\\Listeners\\RouteDomainEventListener"
-    }
-}

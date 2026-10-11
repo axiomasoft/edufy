@@ -1,9 +1,0 @@
-Chatom df2aab38eb0385cc81277149eacd89814bf36bc8; build exit 1
-#27 0.607 > @php artisan package:discover --ansi
-#27 0.674   Panel [school_messenger] shares storage with [default]; name it as an alias
-#27 0.674    with aliasOf() or give it dedicated tables or a distinct connection.
-#27 0.678 Script @php artisan package:discover --ansi handling the post-autoload-dump event returned with error code 1
-0.607 > @php artisan package:discover --ansi
-0.674   Panel [school_messenger] shares storage with [default]; name it as an alias
-0.674    with aliasOf() or give it dedicated tables or a distinct connection.
-0.678 Script @php artisan package:discover --ansi handling the post-autoload-dump event returned with error code 1

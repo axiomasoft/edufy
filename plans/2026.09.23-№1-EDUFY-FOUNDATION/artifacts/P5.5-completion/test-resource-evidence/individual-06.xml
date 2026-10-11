@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Social\PostMetaGatesTest" file="tests/Feature/Social/PostMetaGatesTest.php" tests="2" assertions="4" errors="0" failures="0" skipped="0" time="11.946992">
-    <testsuite name="`Social post meta gates` → it rejects minor group membership without social_participation consent" tests="2" assertions="4" errors="0" failures="0" skipped="0" time="11.946992">
-      <testcase name="`Social post meta gates` → it rejects minor group membership without social_participation consent with data set &quot;dataset &quot;unknown age&quot;&quot;" file="tests/Feature/Social/PostMetaGatesTest.php::`Social post meta gates` → it rejects minor group membership without social_participation consent with data set &quot;dataset &quot;unknown age&quot;&quot;" class="Tests\Feature\Social\PostMetaGatesTest" classname="Tests.Feature.Social.PostMetaGatesTest" assertions="2" time="11.922622"/>
-      <testcase name="`Social post meta gates` → it rejects minor group membership without social_participation consent with data set &quot;dataset &quot;minor&quot;&quot;" file="tests/Feature/Social/PostMetaGatesTest.php::`Social post meta gates` → it rejects minor group membership without social_participation consent with data set &quot;dataset &quot;minor&quot;&quot;" class="Tests\Feature\Social\PostMetaGatesTest" classname="Tests.Feature.Social.PostMetaGatesTest" assertions="2" time="0.024370"/>
-    </testsuite>
-  </testsuite>
-</testsuites>

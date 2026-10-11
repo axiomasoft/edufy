@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\Billing\Gate\CreditGateTest" file="tests/Feature/Billing/Gate/CreditGateTest.php" tests="1" assertions="4" errors="0" failures="0" skipped="0" time="6.488077">
-    <testcase name="`BillingGate CreditGate` → it reserves old queued and running tasks but excludes only expired confirmation and terminal tasks" file="tests/Feature/Billing/Gate/CreditGateTest.php::`BillingGate CreditGate` → it reserves old queued and running tasks but excludes only expired confirmation and terminal tasks" class="Tests\Feature\Billing\Gate\CreditGateTest" classname="Tests.Feature.Billing.Gate.CreditGateTest" assertions="4" time="6.488077"/>
-  </testsuite>
-</testsuites>

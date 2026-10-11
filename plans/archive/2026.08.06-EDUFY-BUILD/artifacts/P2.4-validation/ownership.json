@@ -1,8 +1,0 @@
-{
-  "own_journal_rows": 9,
-  "foreign_journal_rows_preserved_unstaged": 3,
-  "state_projection": "index uses HEAD journal plus own rows; worktree keeps foreign rows and their corresponding projection offsets",
-  "foreign_shared_status_plan_and_P2_3_state": "preserved unstaged",
-  "product_commit": "d07bfaa",
-  "closure_commit_reason": "config/az-guard.php input/write collision; product byte identity unchanged"
-}

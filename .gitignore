@@ -47,6 +47,13 @@ Thumbs.db
 # Hybrid generated build/scan subjects stay local; keep only curated tracked inputs.
 /storage/hybrid*/
 /plans/2026.10.08-№2-EDUFY-HYBRID/artifacts/**
+# Removed from tree 2026-10-10 (see handoff.md "Removed from tree"): historical A2 execution notes (LIVE/STOP/leases,
+# cheap-model prompts, detail/review drafts). The 27 still-referenced files stay tracked; nothing new is added here.
+/plans/2026.10.08-№2-EDUFY-HYBRID/execution/**
+# Removed from tree 2026-10-10, batch 2 (owner decision; handoff.md "Removed from tree"): retired historical bundles
+/plans/archive/
+/audits/2026-09-19-execution/
+/plans/2026.09.23-№1-EDUFY-FOUNDATION/artifacts/
 
 # Service monorepo workspace (ADR-006, P0): private sources, per-project vendors and caches.
 /.private/
@@ -69,4 +76,8 @@ Thumbs.db
 /bootstrap/
 /scripts/hybrid/
 __pycache__/
+# Generated outputs of the removed legacy root harness (deptrac cache, phpstan reports): never tracked again
+/.deptrac.cache
+/.phpstan-errors.json
+/.phpstan-report.txt
 *.pyc

@@ -184,18 +184,24 @@
       "result": "grok/results/P0.json"
     },
     "A2.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "fd98017f7cff2bd68e7bad20e97a39573cdf3406",
       "head": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
       "commit_subject": "feat(hybrid): A2.1 chassis packages kernel/runtime/testing",
-      "result": "grok/results/A2.1.json"
+      "result": "grok/results/A2.1.json",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A2.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "16d444177e1ecdcf829262bff8ac6f0f1d8ea6f0",
       "head": "02fa766cba3a3181136607ce4ef2d8eb56461883",
       "commit_subject": "feat(hybrid): A2.2 modules as packages in modules/<service>/<Module>",
-      "result": "grok/results/A2.2.json"
+      "result": "grok/results/A2.2.json",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A2.3": {
       "status": "done",
@@ -211,7 +217,7 @@
       "review_note": "Owner personally reviewed and accepted A2.3 (\"A2.3 принимаю, продолжай с A2.4\"); no separate Codex run. Open decisions A2.3-1..8 / A2.1-1..4 stay open (not answered)."
     },
     "A2.4": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "8562b7fc3340deb78ac581aab02242ca1966ea4f",
       "head": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
       "commit_subject": "feat(hybrid): A2.4 isolate platform, identity, files, notifications, moderation, ai, commerce",
@@ -224,10 +230,13 @@
         "A2.4-3",
         "A2.4-4",
         "A2.4-5"
-      ]
+      ],
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A2.5": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "d276c8dd63f8eebd7e8fd14eea7348e3031cfa02",
       "head": "f280a3ed207e387ae4cabca19a732de5d724166d",
       "commit_subject": "feat(hybrid): A2.5 isolate product owners, owner install commands, remove legacy root app",
@@ -235,7 +244,7 @@
       "boot_result": "grok/results/A2.5-boot.json",
       "review_gate": true,
       "review": "accepted",
-      "review_note": "Accepted on code in review r2 (9e183204). Earlier deferral to the wave-A review is historical.",
+      "review_note": "Per owner instruction (Дмитрий, 2026-10-09) the A2.5 gate review is deferred to the owner's wave-A review after A5.2; A3.1+ proceed with A2.5 at ready_for_review.",
       "deviation": "DEVIATION authorised by the owner (2026-10-09) from 01-A.md 'A3.1 depends on A2.5 accepted'.",
       "summary": "15/15 isolation 0 (phpstan+cda, blocking CI gate); 15 images 0 inventory violations; 55/56 roles from images (/up 200 15/15, boot SQL 0; community realtime not startable until C5.2); legacy root app + A2 mechanism removed; edufy:bootstrap split into identity:first-admin + school:onboard + resumable tools/bin/install",
       "blocked": [
@@ -253,67 +262,86 @@
         "A2.5-5",
         "A2.5-6",
         "A2.5-7"
-      ]
+      ],
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A3.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "f280a3ed207e387ae4cabca19a732de5d724166d",
       "head": "6570885d94ba0458800227dc6e692cae1613a75e",
       "commit_subject": "feat(hybrid): A3.1 owner schemas, per-service migrators, cross-service FKs removed, clean install",
       "result": "grok/results/A3.1.json",
       "review_gate": false,
       "dependency_note": "Depends on A2.5 accepted (01-A.md); A2.5 is ready_for_review — proceeding per the owner-authorised DEVIATION (2026-10-09), A2.5 gate deferred to the wave-A review.",
-      "summary": "14 owner schemas installed on a fresh PG16 by each app as <service>_migrator; catalog 310 relations / 215 FKs all local, 0 cross-schema FKs, 0 verify violations; db-clean-install 28/28 (CI job added); one-service re-migrate leaves other schemas unchanged; isolation 15/15, Boot 15/15"
+      "summary": "14 owner schemas installed on a fresh PG16 by each app as <service>_migrator; catalog 310 relations / 215 FKs all local, 0 cross-schema FKs, 0 verify violations; db-clean-install 28/28 (CI job added); one-service re-migrate leaves other schemas unchanged; isolation 15/15, Boot 15/15",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A3.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "6570885d94ba0458800227dc6e692cae1613a75e",
       "head": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
       "commit_subject": "feat(hybrid): A3.2 LOGIN roles, grants, maintenance credential, privilege matrix",
       "result": "grok/results/A3.2.json",
       "review_gate": false,
-      "summary": "per schema owner/migrator/maintenance/runtime roles (57, 42 LOGIN, caps 96<=121); PUBLIC revoked; matrix under real LOGINs 824/0 miss; maintenance-only DDL; worker connection hygiene; journal purge actor fixed; db-clean-install 36/36"
+      "summary": "per schema owner/migrator/maintenance/runtime roles (57, 42 LOGIN, caps 96<=121); PUBLIC revoked; matrix under real LOGINs 824/0 miss; maintenance-only DDL; worker connection hygiene; journal purge actor fixed; db-clean-install 36/36",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A4.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "a9fff49b5c7d2563cf6cc2f989b9385fcb9c4a55",
       "head": "71a1ab0074b346562b5cbf795a53da8a8c373501",
       "commit_subject": "feat(hybrid): A4.1 module/service test contours, tools/bin/test, ledger completion",
       "result": "grok/results/A4.1.json",
       "review_gate": false,
-      "summary": "tools/bin/test module unit/application/integration + service boot/component + ledger; ServiceTestCase/ServiceComponentTestCase; run-owned DB/storage with markers and refusals; component 15/15 + boot 15/15; runner 16/16; ledger 451 files, 0 violations (moved 12, pending 410); CI job test-contours"
+      "summary": "tools/bin/test module unit/application/integration + service boot/component + ledger; ServiceTestCase/ServiceComponentTestCase; run-owned DB/storage with markers and refusals; component 15/15 + boot 15/15; runner 16/16; ledger 451 files, 0 violations (moved 12, pending 410); CI job test-contours",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A4.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "71a1ab0074b346562b5cbf795a53da8a8c373501",
       "head": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
       "review_gate": false,
       "commit_subject": "feat(hybrid): A4.2 independent module runs, run trace, same-service FK migration placement",
       "result": "grok/results/A4.2.json",
-      "summary": "FK migrations moved inside school (A4.1-3) + W9 rule; AssertsRunIsolation + Journal/Government isolation tests; run trace; module-independence 42/42; batch 19 passed/0 failed/44 no-tests; db-clean-install 36/36"
+      "summary": "FK migrations moved inside school (A4.1-3) + W9 rule; AssertsRunIsolation + Journal/Government isolation tests; run trace; module-independence 42/42; batch 19 passed/0 failed/44 no-tests; db-clean-install 36/36",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A5.1": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "e9de995244833d8f0ceeb0d67df0b21ba2a38c6a",
       "head": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
       "review_gate": false,
       "commit_subject": "feat(hybrid): A5.1 contracts, packages/wire, doubles, full link marking",
       "result": "grok/results/A5.1.json",
-      "summary": "contracts 215 ops/43 events over 14 owners; packages/wire (client, kernel, idempotency, validator, doubles); contracts check 0 errors, doubles 215×6 = 1582 calls 0 errors, negatives 11/11, wire phpunit 13/819; ledger a5_1 marks all 5764 links (blocked 122); pilot SchoolOrg→government.territories.read 7/7"
+      "summary": "contracts 215 ops/43 events over 14 owners; packages/wire (client, kernel, idempotency, validator, doubles); contracts check 0 errors, doubles 215×6 = 1582 calls 0 errors, negatives 11/11, wire phpunit 13/819; ledger a5_1 marks all 5764 links (blocked 122); pilot SchoolOrg→government.territories.read 7/7",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A5.2": {
-      "status": "ready_for_review",
+      "status": "done",
       "base": "144bf02e22fb23ef6cf1ccbf1c831461d3ac4979",
-      "head": "this commit (reported with the push; record in the next status update)",
+      "head": "b6c6e715def4ac6eec780d89cb28334552722dcd",
       "review_gate": true,
       "review": "accepted",
       "review_note": "Accepted on code in review r2 (9e183204). A5.2-5 (green Actions on draft PR #14) stays blocked_external (account billing). Owner waived that run as a precondition for wave B on 2026-10-10.",
       "commit_subject": "feat(hybrid): A5.2 impact-scoped blocking CI, contract N/N-1, task envelope, wave A review package",
       "result": "grok/results/A5.2.json",
-      "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package"
+      "summary": "tools/bin/impact + impact-scoped blocking CI (isolation, service-suites, contracts+compat, quality, ci-negatives); contracts compat N/N-1 0 breaking vs 144bf02e; deptrac ratchet 0 new (1673 baseline); static-arch 8 rules; ci-negatives 24/24; service-suites 15/15 (50 passed/37 no-tests/6 skeleton, 0 failed); school image rebuilt (inventory 0, roles 4/4); wave-A summary + review package",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "A-review-fix": {
-      "status": "ready_for_review",
+      "status": "done",
       "round": 3,
       "base": "b6c6e715def4ac6eec780d89cb28334552722dcd",
       "head": "00242dc51b9314f5a4bf108074fe127874d82a43",
@@ -327,7 +355,6 @@
       "summary": "F1-F7 closed: R1 generic tenant/FSM/ancestry SQL guards in packages/runtime for every service with a schema (owner exemptions in modules, negative tests in all 15 component suites + SchoolOrg + runtime tests-pgsql); R2 NamedStateMachine in runtime, sweep 15/15 binding 0, known list empty; pint mass reformat commit; ci-gate + draft PR run.",
       "re_review_scope": "F1-F7 only (review.md: at most 2 cycles)",
       "open": [
-        "A5.2-5: green GitHub Actions Tests run on PR #14 — blocked_external, reason: account billing (\"recent account payments have failed or your spending limit needs to be increased\"); owner action",
         "decision: contracts for platform ports AccountRetentionClock / LifecycleSchoolDirectory (B4.2)"
       ],
       "pr": "https://github.com/axiomasoft/edufy/pull/14 (draft, never merge)",
@@ -356,7 +383,11 @@
         }
       },
       "round3": "R-1/R-2 from review r2 (see results/A-review-fix.json → round3)",
-      "b1_1_gate": "waived 2026-10-10 by owner: wave B may start; A5.2-5 Actions on PR #14 stays blocked_external (account billing) and is not a B blocker"
+      "b1_1_gate": "green Tests run: done (https://github.com/edufier/edufy/actions/runs/38025715493); explicit owner \"go\": pending",
+      "review": "accepted",
+      "review_ref": "grok/review-A-verdict-r2.md (head 9e18320438c35b027c6a3a9b7dc4ce45c7c1dde7) + green CI https://github.com/edufier/edufy/actions/runs/38025715493",
+      "a5_2_5": "green Tests run on mirror main: https://github.com/edufier/edufy/actions/runs/38025715493",
+      "accepted_via": "mirror main b1ea162e (owner wave-A acceptance), ported in the main-alignment commit 2026-10-11"
     },
     "B1.1": {
       "status": "done",
@@ -541,5 +572,31 @@
     "contour_followup": "grok/results/B5.1-ci-contours.json",
     "checked_SHA": "ec12722107f52695be5a9756c4edea4234027cc7",
     "result": "grok/results/B5.1-mirror-ci.json"
+  },
+  "tree_cleanup_2026_10_10": {
+    "removed_files": 221,
+    "bytes": 4540599,
+    "list": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10.txt",
+    "restore_from": "cec7b5ea",
+    "doc": "handoff.md § Removed from tree",
+    "reapplied_on_feat": "2026-10-11 main-alignment commit"
+  },
+  "tree_cleanup_2026_10_10_batch2": {
+    "removed_files": 3202,
+    "bytes": 104278190,
+    "list": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/removed-from-tree-2026-10-10-b.txt",
+    "restore_from": "85e63cec",
+    "doc": "handoff.md § Removed from tree, batch 2",
+    "reapplied_on_feat": "2026-10-11 main-alignment commit"
+  },
+  "owner_decisions_2026_10_10": {
+    "retire_historical_bundles": "approved by owner (Дмитрий, 2026-10-10): plans/archive/**, FOUNDATION artifacts/**, audits/2026-09-19-execution/** together with the documents that link to them; done in the batch-2 cleanup commit",
+    "wave_B_go": "explicit owner GO for wave B (Дмитрий, 2026-10-10) — B1.1 may start"
+  },
+  "main_alignment": {
+    "doc": "grok/main-alignment.md",
+    "approved_by": "owner (Дмитрий), 2026-10-11",
+    "main_head": "b1ea162e",
+    "method": "cleanup re-applied + fixes ported, then git merge -s ours mirror/main (main's own B1.1 9dc18af4/78cf0f19 superseded by c4d7a78d and the wave-B line)"
   }
 }

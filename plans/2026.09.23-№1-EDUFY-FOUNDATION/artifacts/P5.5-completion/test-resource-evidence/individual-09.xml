@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuites>
-  <testsuite name="Tests\Feature\AiCore\Lifecycle\AiTaskFsmTest" file="tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php" tests="1" assertions="3" errors="0" failures="0" skipped="0" time="11.033279">
-    <testcase name="`AiTaskLifecycle FSM legal edges` → it passes task.await_confirmation for homework_check" file="tests/Feature/AiCore/Lifecycle/AiTaskFsmTest.php::`AiTaskLifecycle FSM legal edges` → it passes task.await_confirmation for homework_check" class="Tests\Feature\AiCore\Lifecycle\AiTaskFsmTest" classname="Tests.Feature.AiCore.Lifecycle.AiTaskFsmTest" assertions="3" time="11.033279"/>
-  </testsuite>
-</testsuites>
