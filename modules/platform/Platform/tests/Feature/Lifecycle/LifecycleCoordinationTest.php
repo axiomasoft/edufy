@@ -212,6 +212,8 @@ DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'platform_runtime') THEN CREATE ROLE platform_runtime LOGIN PASSWORD 'b42-plat-secret'; END IF;
 END $$;
 SQL);
+        DB::unprepared("ALTER ROLE platform_runtime PASSWORD 'b42-plat-secret'");
+        DB::unprepared("ALTER ROLE platform_maintenance PASSWORD 'b42-plat-secret'");
         $database = (string) config('database.connections.pgsql.database');
         DB::unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO platform_maintenance, platform_runtime');
         DB::unprepared('GRANT platform_owner TO platform_maintenance WITH INHERIT FALSE, SET TRUE');

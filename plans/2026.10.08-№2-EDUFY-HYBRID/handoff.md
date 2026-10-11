@@ -1,3 +1,16 @@
+# Передача — B5.1 fix cycle 1 (2026-10-11)
+
+B5.1 **ready_for_review**, review **needs_changes** до независимой перепроверки.
+Следующая работа — **независимый recheck B5.1**. Пакет: [grok/fix-B5.1.md](grok/fix-B5.1.md),
+результаты: [grok/results/B5.1-fix-1.json](grok/results/B5.1-fix-1.json).
+F1–F11 исправлены; actual real LOGIN/concurrency/images и scoped suites прошли.
+Девять Notifications deferred не запускались. Actions billing остаётся внешним
+CI-ограничением; accepted/done не выставлены. Исходный независимый вердикт
+сохранён; цикл 1 из максимум 2. Свежий clone `/tmp/edufy-b-fix-20261011`,
+логи `/tmp/edufy-b-fix-evidence`. Dev окружение не использовано.
+
+## История до исправлений
+
 # Передача разработки Grok Code — 2026-10-09, редакция 4
 
 Текущая инструкция: [grok/README.md](grok/README.md). Ветка

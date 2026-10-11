@@ -39,6 +39,7 @@ final class NotificationExternalIntent extends Model
             'visibility_revision' => 'integer',
             'purpose_version' => 'integer',
             'recipient_ids' => 'array',
+            'recipient_results' => 'array',
             'sensitive' => 'boolean',
         ];
     }

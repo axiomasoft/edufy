@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Platform\Tests\Feature\Events;
 
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\Jobs\OutboxPublishedJob;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -20,13 +21,10 @@ use Illuminate\Support\Str;
 use LogicException;
 use Platform\Application\Events\EventRegistryReader;
 use Platform\Contracts\Cancellable;
-use Platform\Contracts\SettingsPort;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Infrastructure\Outbox\DeadLetterStore;
 use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
-use Platform\Infrastructure\Outbox\InboxDeduplicator;
 use Platform\Infrastructure\Outbox\OutboxRelay;
 use RuntimeException;
 use Symfony\Component\Process\Process;
@@ -46,6 +44,8 @@ final class DomainEventsTest extends TestCase
             $table->uuid('event_id');
             $table->string('consumer');
         });
+        OwnerRuntimeFixture::connect();
+        OwnerRuntimeFixture::resetTransport('platform');
         $this->definition = [
             'name' => 'platform.fixture.created', 'schema_version' => 1, 'owner_module' => 'Platform',
             'class' => FixtureEvent::class,
@@ -54,13 +54,14 @@ final class DomainEventsTest extends TestCase
             'cancellable' => false, 'status' => 'active', 'deprecated_since' => null, 'replaced_by' => null,
         ];
         $this->registry([$this->definition]);
-        Queue::fake([DomainEventDeliveryJob::class]);
+        Queue::fake([DomainEventDeliveryJob::class, OutboxPublishedJob::class]);
         $this->freezeTime();
     }
 
     protected function tearDown(): void
     {
         app(TenantContext::class)->clear();
+        OwnerRuntimeFixture::restore();
         Schema::dropIfExists('fixture_event_effects');
         parent::tearDown();
     }
@@ -114,9 +115,7 @@ final class DomainEventsTest extends TestCase
 
     private function work(): void
     {
-        foreach (Queue::pushed(DomainEventDeliveryJob::class) as $item) {
-            $item->handle(app(OutboxRelay::class));
-        }
+        // sweep already applies each consumer under its integration lease.
     }
 
     public function test_rollback_leaves_neither_domain_effect_nor_outbox_and_does_not_dispatch(): void
@@ -142,12 +141,12 @@ final class DomainEventsTest extends TestCase
         $event = $this->publish($this->school());
         Queue::assertNothingPushed();
         self::assertSame('pending', $this->row($event)->status);
-        self::assertSame(1, app(OutboxRelay::class)->sweep());
-        Queue::assertPushed(DomainEventDeliveryJob::class, 2);
+        self::assertSame(2, app(OutboxRelay::class)->sweep());
+        Queue::assertPushed(OutboxPublishedJob::class, 1);
         $this->work();
         self::assertSame(2, DB::table('fixture_event_effects')->count());
-        self::assertSame(2, DomainEventInbox::query()->where('event_id', $event->eventId)->count());
-        self::assertSame('delivered', $this->row($event)->status);
+        self::assertSame(2, DB::table('carrier_inbox')->where('event_id', $event->eventId)->count());
+        self::assertSame(['completed', 'completed'], array_column(OwnerRuntimeFixture::deliveries($event->eventId), 'state'));
         self::assertFalse(app(TenantContext::class)->isPlatform());
     }
 
@@ -159,35 +158,30 @@ final class DomainEventsTest extends TestCase
         $this->work();
         self::assertSame(2, DB::table('fixture_event_effects')->count());
         self::assertSame(0, app(OutboxRelay::class)->sweep());
-        self::assertSame('delivered', $this->row($event)->status);
+        self::assertSame(['completed', 'completed'], array_column(OwnerRuntimeFixture::deliveries($event->eventId), 'state'));
     }
 
-    public function test_handler_failure_rolls_back_claim_and_effect_backoff_then_dead_letter(): void
+    public function test_handler_failure_rolls_back_effect_with_independent_consumer_retries_and_dead_letter(): void
     {
-        $this->seed(SetScopeLevelsSeeder::class);
-        $this->seed(SetDefinitionsSeeder::class);
-        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(SettingsPort::class)->put(key: 'platform.outbox_max_attempts', level: 'platform', scopeId: null, value: 2));
         $this->app->instance(FirstConsumer::class, new FirstConsumer(fail: true));
         $event = $this->publish();
         app(OutboxRelay::class)->sweep();
-        $this->work();
-        $row = $this->row($event);
-        self::assertSame('pending', $row->status);
-        self::assertSame(1, $row->attempts);
-        self::assertSame(0, DomainEventInbox::query()->where('consumer_key', 'platform.first')->count());
+        $delivery = OwnerRuntimeFixture::deliveries($event->eventId);
+        self::assertSame(['pending', 'completed'], array_column($delivery, 'state'));
+        self::assertSame(1, (int) $delivery[0]->attempts);
+        self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', 'platform.first')->count());
         self::assertSame(1, DB::table('fixture_event_effects')->count());
-        self::assertSame(5, $row->next_attempt_at->getTimestamp() - now()->getTimestamp());
         self::assertSame(0, app(OutboxRelay::class)->sweep());
-        $this->travel(5)->seconds();
-        Queue::fake([DomainEventDeliveryJob::class]);
-        app(OutboxRelay::class)->sweep();
-        $this->work();
-        self::assertSame('dead', $this->row($event)->status);
-        self::assertSame(2, $this->row($event)->attempts);
+        for ($attempt = 2; $attempt <= 8; $attempt++) {
+            OwnerRuntimeFixture::due($event->eventId);
+            app(OutboxRelay::class)->sweep();
+        }
+        $delivery = OwnerRuntimeFixture::deliveries($event->eventId);
+        self::assertSame(['dead', 'completed'], array_column($delivery, 'state'));
+        self::assertSame(8, (int) $delivery[0]->attempts);
         self::assertSame(1, DB::table('fixture_event_effects')->count());
-        self::assertStringNotContainsString('private-value', $this->row($event)->last_error);
+        self::assertStringNotContainsString('private-value', (string) $delivery[0]->last_error);
         self::assertSame(0, app(OutboxRelay::class)->sweep());
-        fwrite(STDOUT, "NEGATIVE RELAY: broken first handler → pending attempts=1, claim/effect rollback, second delivered → dead attempts=2; retained payload; no endless retry\n");
     }
 
     public function test_sensitive_field_is_masked_in_serialization_outbox_job_and_listener_log(): void
@@ -209,28 +203,21 @@ final class DomainEventsTest extends TestCase
             && $context['payload']['old_value'] === '••••••' && ! str_contains(json_encode($context), 'private-value'))->twice();
     }
 
-    public function test_crash_after_consumer_commit_before_ack_and_stale_claim_do_not_duplicate_effect(): void
+    public function test_committed_delivery_and_stale_local_claim_do_not_duplicate_effect(): void
     {
         $event = $this->publish();
+        $token = (string) Str::uuid7();
+        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => DomainEventOutbox::query()->whereKey($event->eventId)->update([
+            'status' => 'delivering', 'claimed_by' => $token, 'claimed_at' => now()->subSeconds(1000),
+        ]));
+        app(OutboxRelay::class)->deliver($event->eventId, $token, 'platform.first');
+        self::assertSame(0, DB::table('fixture_event_effects')->count());
         app(OutboxRelay::class)->sweep();
-        $row = $this->row($event);
-        $envelope = new EventEnvelopeData(eventId: $event->eventId, name: $event::name(), schemaVersion: 1,
-            occurredAt: $event->occurredAt, schoolId: null, actor: $event->actor, payload: $row->payload);
-        app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(InboxDeduplicator::class)->process(
-            event: $envelope, consumerKey: 'platform.first', handler: [new FirstConsumer, 'handle'],
-        ));
-        self::assertSame('delivering', $this->row($event)->status);
-        $this->travel(OutboxRelay::CLAIM_TIMEOUT_SECONDS)->seconds();
-        app(OutboxRelay::class)->sweep();
-        self::assertSame('pending', $this->row($event)->status);
-        $this->travel(5)->seconds();
-        Queue::fake([DomainEventDeliveryJob::class]);
-        app(OutboxRelay::class)->sweep();
-        $this->work();
         self::assertSame(2, DB::table('fixture_event_effects')->count());
-        self::assertSame('delivered', $this->row($event)->status);
-        app(OutboxRelay::class)->fail(eventId: $event->eventId, token: $row->claimed_by, error: new RuntimeException);
-        self::assertSame('delivered', $this->row($event)->status);
+        app(OutboxRelay::class)->deliver($event->eventId, $token, 'platform.first');
+        self::assertSame(0, app(OutboxRelay::class)->sweep());
+        self::assertSame(2, DB::table('fixture_event_effects')->count());
+        self::assertSame(['completed', 'completed'], array_column(OwnerRuntimeFixture::deliveries($event->eventId), 'state'));
     }
 
     public function test_dlq_alert_acknowledge_and_replay_are_explicit_and_idempotent(): void
@@ -354,7 +341,7 @@ final class DomainEventsTest extends TestCase
         $this->work();
         self::assertSame('pending', $this->row($event)->status);
         self::assertSame('pending', $this->row($schoolEvent)->status);
-        self::assertSame(0, DomainEventInbox::query()->where('consumer_key', 'platform.first')->count());
+        self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', 'platform.first')->count());
         self::assertSame(2, DB::table('fixture_event_effects')->count());
         self::assertFalse(app(TenantContext::class)->isPlatform());
     }
@@ -362,17 +349,12 @@ final class DomainEventsTest extends TestCase
     public function test_failed_after_commit_wakeup_does_not_reapply_committed_database_effect(): void
     {
         $event = $this->publish();
-        app(OutboxRelay::class)->sweep();
         $this->app->instance(FirstConsumer::class, new FirstConsumer(failWakeup: true));
-        $this->work();
-        self::assertSame('pending', $this->row($event)->status);
-        self::assertSame(2, DB::table('fixture_event_effects')->count());
-        self::assertSame(2, DomainEventInbox::query()->count());
-        $this->travel(5)->seconds();
-        Queue::fake([DomainEventDeliveryJob::class]);
         app(OutboxRelay::class)->sweep();
-        $this->work();
-        self::assertSame('delivered', $this->row($event)->status);
+        self::assertSame(2, DB::table('fixture_event_effects')->count());
+        self::assertSame(2, DB::table('carrier_inbox')->count());
+        self::assertSame(['completed', 'completed'], array_column(OwnerRuntimeFixture::deliveries($event->eventId), 'state'));
+        self::assertSame(0, app(OutboxRelay::class)->sweep());
         self::assertSame(2, DB::table('fixture_event_effects')->count());
     }
 
@@ -393,8 +375,8 @@ final class DomainEventsTest extends TestCase
         $id = (string) Str::uuid7();
         $directory = sys_get_temp_dir().'/edufy-p15-'.Str::random(12);
         mkdir($directory, 0700);
-        $first = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'first', $id, $directory], base_path());
-        $second = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'second', $id, $directory], base_path());
+        $first = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'first', $id, $directory], base_path(), ['DB_USERNAME' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'DB_PASSWORD' => getenv('EDUFY_TEST_OWNER_PASSWORD'), 'EDUFY_TEST_DB_OWNER' => getenv('DB_USERNAME')]);
+        $second = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'second', $id, $directory], base_path(), ['DB_USERNAME' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'DB_PASSWORD' => getenv('EDUFY_TEST_OWNER_PASSWORD'), 'EDUFY_TEST_DB_OWNER' => getenv('DB_USERNAME')]);
         try {
             $first->start();
             $this->await(fn () => is_file($directory.'/ready'), $first);
@@ -422,16 +404,16 @@ final class DomainEventsTest extends TestCase
         $second = $this->publish();
         $directory = sys_get_temp_dir().'/edufy-p15-'.Str::random(12);
         mkdir($directory, 0700);
-        $worker = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'lock', $first->eventId, $directory], base_path());
+        $worker = new Process([PHP_BINARY, __DIR__.'/concurrency-worker.php', 'lock', $first->eventId, $directory], base_path(), ['DB_USERNAME' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'DB_PASSWORD' => getenv('EDUFY_TEST_OWNER_PASSWORD'), 'EDUFY_TEST_DB_OWNER' => getenv('DB_USERNAME')]);
         try {
             $worker->start();
             $this->await(fn () => is_file($directory.'/ready'), $worker);
-            self::assertSame(1, app(OutboxRelay::class)->sweep());
+            self::assertSame(2, app(OutboxRelay::class)->sweep());
             self::assertSame('pending', $this->row($first)->status);
-            self::assertSame('delivering', $this->row($second)->status);
+            self::assertSame(['completed', 'completed'], array_column(OwnerRuntimeFixture::deliveries($second->eventId), 'state'));
             file_put_contents($directory.'/release', '1');
             self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
-            self::assertSame(1, app(OutboxRelay::class)->sweep());
+            self::assertSame(2, app(OutboxRelay::class)->sweep());
         } finally {
             file_put_contents($directory.'/release', '1');
             $worker->stop();

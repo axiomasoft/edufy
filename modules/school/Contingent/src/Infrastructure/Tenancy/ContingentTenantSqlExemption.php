@@ -80,7 +80,7 @@ final class ContingentTenantSqlExemption implements TenantSqlOwnerExemption
     {
         foreach (debug_backtrace() as $frame) {
             if (($frame['class'] ?? '') !== SchoolMembershipEloquentReader::class
-                || $frame['function'] !== 'schoolIds') {
+                || $frame['function'] !== 'schoolIdsForSubjects') {
                 continue;
             }
 
@@ -99,7 +99,7 @@ final class ContingentTenantSqlExemption implements TenantSqlOwnerExemption
             if (array_slice($bindings, -count($tail)) !== $tail) {
                 throw new LogicException('Каталог школ требует активное членство.');
             }
-            $children = $this->stringBindings($connection->table('idt_parent_links')->where(column: 'parent_id', operator: '=', value: $userId)->pluck('student_id')->all());
+            $children = $this->stringBindings($frame['args'][1] ?? []);
             $allowed = $staff ? [$userId] : [$userId, ...$children];
             if ($subjects === [] || array_diff($this->stringBindings($subjects), $allowed) !== []) {
                 throw new LogicException('Каталог школ ограничен аккаунтом и его детьми.');

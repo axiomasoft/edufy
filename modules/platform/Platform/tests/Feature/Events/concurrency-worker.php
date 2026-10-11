@@ -44,6 +44,8 @@ $config->set('filesystems.default', 'testing');
 foreach (['testing' => 'app/testing', 'local' => 'app/private', 'public' => 'app/public'] as $disk => $path) {
     $config->set('filesystems.disks.'.$disk, ['driver' => 'local', 'root' => $storage.'/'.$path, 'throw' => true]);
 }
+config()->set('database.connections.pgsql.search_path', 'platform');
+DB::purge('pgsql');
 $owner = getenv('EDUFY_TEST_DB_OWNER');
 TestResourceGuard::assertSafe($app, [], TestResourceGuard::DEFAULT_DISKS, $withDatabase, is_string($owner) && $owner !== '' ? $owner : null);
 config(['cache.default' => 'array']);

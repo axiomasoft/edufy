@@ -72,6 +72,11 @@
       "owner": "notifications",
       "reason": "B5 durable notification, producer-intent and owner-contract integration pending."
     },
+    "notifications.events.attest": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "B1 local EventRegistry for transport envelope validation; no foreign catalog."
+    },
     "notifications.events.route": {
       "available": false,
       "owner": "notifications",

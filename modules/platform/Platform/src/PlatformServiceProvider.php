@@ -80,18 +80,15 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'platform');
-            foreach ([
-                'platform.settings.snapshot' => 'snapshot',
-                'platform.settings_catalog_sync.synchronize' => 'synchronize',
-                'platform.scope_level_registry.active_levels_for' => 'activeLevels',
-                'platform.audit_read_feed.for_action' => 'auditForAction',
-                'platform.lifecycle.submit' => 'submit',
-                'platform.lifecycle.status' => 'status',
-                'platform.lifecycle.ack' => 'ack',
-                'platform.lifecycle_school_directory.school_ids' => 'schoolIds',
-            ] as $operation => $method) {
-                $handlers->bind($operation, fn ($request) => $this->app->make(PlatformHandlers::class)->{$method}($request));
-            }
+            $handler = $this->app->make(PlatformHandlers::class);
+            $handlers->bind('platform.settings.snapshot', fn ($request) => $handler->snapshot($request));
+            $handlers->bind('platform.settings_catalog_sync.synchronize', fn ($request) => $handler->synchronize($request));
+            $handlers->bind('platform.scope_level_registry.active_levels_for', fn ($request) => $handler->activeLevels($request));
+            $handlers->bind('platform.audit_read_feed.for_action', fn ($request) => $handler->auditForAction($request));
+            $handlers->bind('platform.lifecycle.submit', fn ($request) => $handler->submit($request));
+            $handlers->bind('platform.lifecycle.status', fn ($request) => $handler->status($request));
+            $handlers->bind('platform.lifecycle.ack', fn ($request) => $handler->ack($request));
+            $handlers->bind('platform.lifecycle_school_directory.school_ids', fn ($request) => $handler->schoolIds($request));
 
             return new WireKernel(
                 catalog: $catalog,

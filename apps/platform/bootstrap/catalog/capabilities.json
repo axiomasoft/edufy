@@ -42,11 +42,6 @@
       "owner": "platform",
       "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
     },
-    "notifications.events.attest": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
-    },
     "notifications.lifecycle.contexts": {
       "available": false,
       "owner": "platform",

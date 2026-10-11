@@ -15,13 +15,47 @@ use PhpParser\ParserFactory;
  * B1.1 TableOwnership (A5.2-7). A table in architecture/manifests/data-ownership.json whose owner_service is neither
  * runtime nor null, named from modules/<service>/<Module> PHP by a SQL relation or by DB::table() / query-builder
  * table|from|join, is a finding when that service is not an owner. Ledger rows disposition blocked / blocked:<reason>
- * (a5_1 stores the same mark as kind=blocked + blocked_by=residual_foreign_sql) drop that foreign SQL, they are not
- * findings. The baseline is the exact finding set and is shrink-only: more than 19 entries fails, and so does a
+ * (a5_1 stores the same mark as kind=blocked + blocked_by=residual_foreign_sql) exclude only their pinned literal (file, line, AST offset, table and SHA-256), not other SQL in that file. The baseline is the exact finding set and is shrink-only: more than 19 entries fails, and so does a
  * baseline that is not identical to the current set. A scan that loaded no tables or no PHP is an error, not a pass.
  */
 
 it('flags a foreign owned table in a SQL string or DB::table() unless ledger-blocked and baseline-pinned', function (): void {
     expect((new TableOwnershipGate(base_path()))->problems())->toBe([]);
+});
+
+it('detects new foreign SQL in a blocked file and preserves only the registered place', function (): void {
+    $root = sys_get_temp_dir().'/edufy-ownership-'.bin2hex(random_bytes(6));
+    $path = 'modules/commerce/Billing/src/Blocked.php';
+    mkdir($root.'/modules/commerce/Billing/src', 0700, true);
+    mkdir($root.'/architecture/manifests', 0700, true);
+    mkdir($root.'/architecture/ledger', 0700, true);
+    $source = "<?php\nDB::table('ai_tasks')->get();\n";
+    try {
+        file_put_contents($root.'/'.$path, $source);
+        file_put_contents($root.'/architecture/manifests/data-ownership.json', json_encode(['objects' => [
+            ['kind' => 'table', 'name' => 'ai_tasks', 'owner_service' => 'ai'],
+            ['kind' => 'table', 'name' => 'ai_agents', 'owner_service' => 'ai'],
+        ]]));
+        file_put_contents($root.'/architecture/ledger/table-ownership-baseline.json', json_encode(['entries' => []]));
+        $pin = ['site' => $path.':2', 'table' => 'ai_tasks', 'offset' => strpos($source, "'ai_tasks'"), 'sha256' => hash('sha256', 'ai_tasks')];
+        file_put_contents($root.'/architecture/ledger/hybrid-progress.json', json_encode([
+            'id' => 'registered-history', 'kind' => 'blocked', 'consumer_service' => 'commerce', 'owner_service' => 'ai',
+            'blocked_by' => ['residual_foreign_sql'], 'sites' => [$path.':2'], 'sql_sites' => [$pin],
+        ]));
+        expect((new TableOwnershipGate($root))->problems())->toBe([]);
+        foreach (["DB::table('ai_agents')->get();", "DB::table('ai_tasks')->get();"] as $extra) {
+            file_put_contents($root.'/'.$path, $source.$extra."\n");
+            $table = str_contains($extra, 'ai_agents') ? 'ai_agents' : 'ai_tasks';
+            expect((new TableOwnershipGate($root))->problems())->toBe(['not in baseline: '.$path.':'.$table]);
+        }
+        file_put_contents($root.'/'.$path, rtrim($source)." DB::table('ai_tasks')->get();\n");
+        expect((new TableOwnershipGate($root))->problems())->toBe(['not in baseline: '.$path.':ai_tasks']);
+    } finally {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $file) {
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
+        rmdir($root);
+    }
 });
 
 final class TableOwnershipGate
@@ -79,13 +113,13 @@ final class TableOwnershipGate
             foreach ($finder->findInstanceOf($ast, Node\Expr\StaticCall::class) as $call) {
                 $table = $this->staticTable($call);
                 if ($table !== null) {
-                    $this->consider($hits, $owners, $blocked, $service, $path, $table);
+                    $this->consider($hits, $owners, $blocked, $service, $path, $table, ($this->argument($call->args)?->getStartLine() ?? $call->getStartLine()), $this->argument($call->args) instanceof Node\Scalar\String_ ? $this->argument($call->args)->value : '', $this->argument($call->args)?->getStartFilePos() ?? -1);
                 }
             }
             foreach ($finder->findInstanceOf($ast, Node\Expr\MethodCall::class) as $call) {
                 $table = $this->methodTable($call);
                 if ($table !== null) {
-                    $this->consider($hits, $owners, $blocked, $service, $path, $table);
+                    $this->consider($hits, $owners, $blocked, $service, $path, $table, ($this->argument($call->args)?->getStartLine() ?? $call->getStartLine()), $this->argument($call->args) instanceof Node\Scalar\String_ ? $this->argument($call->args)->value : '', $this->argument($call->args)?->getStartFilePos() ?? -1);
                 }
             }
             foreach ($finder->findInstanceOf($ast, Node\Scalar\String_::class) as $literal) {
@@ -93,7 +127,7 @@ final class TableOwnershipGate
                     continue;
                 }
                 foreach ($this->relations($literal->value) as $table) {
-                    $this->consider($hits, $owners, $blocked, $service, $path, $table);
+                    $this->consider($hits, $owners, $blocked, $service, $path, $table, $literal->getStartLine(), $literal->value, $literal->getStartFilePos());
                 }
             }
         }
@@ -111,18 +145,20 @@ final class TableOwnershipGate
      * @param  array<string, array<string, array<string, true>>>  $blocked
      * @param  array<string, true>  $hits
      */
-    private function consider(array &$hits, array $owners, array $blocked, string $service, string $path, string $table): void
+    private function consider(array &$hits, array $owners, array $blocked, string $service, string $path, string $table, int $line, string $literal, int $offset): void
     {
         $tableOwners = $owners[$table] ?? null;
         if ($tableOwners === null || in_array($service, $tableOwners, true)) {
             return;
         }
-        foreach ($blocked[$path] ?? [] as $consumer => $ownerSet) {
+        foreach ($blocked[$path.':'.$line] ?? [] as $consumer => $ownerSet) {
             if ($consumer !== '*' && $consumer !== $service) {
                 continue;
             }
-            if (array_intersect($tableOwners, array_keys($ownerSet)) !== []) {
-                return;
+            foreach ($tableOwners as $owner) {
+                if (isset($ownerSet[$owner][$table][hash('sha256', $literal)][$offset])) {
+                    return;
+                }
             }
         }
         $hits[$path.':'.$table] = true;
@@ -190,17 +226,13 @@ final class TableOwnershipGate
             || str_contains($via, 'foreign table')
             || str_contains($via, 'foreign SQL');
         if ($isBlocked && $foreign && is_string($node['owner_service'] ?? null)) {
-            $sites = is_array($node['sites'] ?? null) ? $node['sites'] : [];
-            if (is_string($node['path'] ?? null)) {
-                $sites[] = $node['path'];
-            }
             $consumer = is_string($node['consumer_service'] ?? null) ? $node['consumer_service'] : '*';
-            foreach ($sites as $site) {
-                if (! is_string($site)) {
+            foreach ($node['sql_sites'] ?? [] as $pin) {
+                if (! is_array($pin) || preg_match('/:\\d+$/', $pin['site'] ?? '') !== 1
+                    || ! is_string($pin['table'] ?? null) || ! is_string($pin['sha256'] ?? null) || ! is_int($pin['offset'] ?? null)) {
                     continue;
                 }
-                $file = preg_replace('/:\d+$/', '', $site) ?? $site;
-                $blocked[$file][$consumer][$node['owner_service']] = true;
+                $blocked[$pin['site']][$consumer][$node['owner_service']][$pin['table']][$pin['sha256']][$pin['offset']] = true;
             }
         }
         foreach ($node as $child) {

@@ -29,12 +29,17 @@ final readonly class SchoolMembershipEloquentReader implements SchoolMembershipR
     /** @return list<string> */
     public function schoolIds(string $userId): array
     {
+        return $this->schoolIdsForSubjects($userId, $this->childrenOf(parentId: $userId));
+    }
+
+    /** The child IDs have already been resolved through the Identity owner boundary, before any local SQL. */
+    private function schoolIdsForSubjects(string $userId, array $children): array
+    {
         // Поимённое исключение TenantSqlGuard: только каталог школ данного аккаунта,
         // фиксированные SELECT без строк ПДн. Этот список никогда не резолвит контекст.
         $schoolIds = TypedArray::stringList(DB::table('idt_school_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'));
         $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->where(column: 'student_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
         $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_staff')->where(column: 'user_id', operator: '=', value: $userId)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];
-        $children = $this->childrenOf(parentId: $userId);
         if ($children !== []) {
             $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_school_enrollments')->whereIn(column: 'student_id', values: $children)->whereIn(column: 'status', values: ['active', 'academic_leave'])->distinct()->pluck('school_id'))];
             $schoolIds = [...$schoolIds, ...TypedArray::stringList(DB::table('idt_student_enrollments')->whereIn(column: 'student_id', values: $children)->where(column: 'is_active', operator: '=', value: true)->distinct()->pluck('school_id'))];

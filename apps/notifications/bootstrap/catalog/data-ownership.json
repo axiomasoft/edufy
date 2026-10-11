@@ -542,6 +542,38 @@
       "verification": [
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:notification_external_intents",
+      "name": "notification_external_intents",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_11_180000_create_notification_external_intents.php",
+        "target_role": "notifications_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": false
+    },
+    {
+      "id": "table:notification_external_authorizations",
+      "name": "notification_external_authorizations",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_11_180000_create_notification_external_intents.php",
+        "target_role": "notifications_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": false
     }
   ],
   "migrations": [

@@ -4,22 +4,27 @@ declare(strict_types=1);
 
 namespace Notifications\Tests\Feature;
 
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Notifications\Application\Delivery\ExternalDeliveryProvider;
 use Notifications\Application\Delivery\ExternalIntentMachine;
 use Notifications\Application\Ports\Identity\ContactDirectory;
+use Notifications\Contracts\NotificationCategory;
+use Notifications\Contracts\NotificationChannel;
+use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Domain\Models\NotificationExternalIntent;
+use Notifications\Domain\Models\NotificationPreference;
 use Tests\TestCase;
 
 final class ExternalIntentTest extends TestCase
 {
-    use RefreshDatabase;
-
     private const BEARER = 'notifications-intent-bearer-secret';
 
     private ScriptedExternalDelivery $provider;
@@ -29,6 +34,8 @@ final class ExternalIntentTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->artisan('migrate:fresh')->assertSuccessful();
+        OwnerRuntimeFixture::connect();
         config()->set('notifications.wire.credentials', [[
             'caller' => 'school',
             'sha256' => hash('sha256', self::BEARER),
@@ -42,6 +49,40 @@ final class ExternalIntentTest extends TestCase
         $this->app->forgetInstance(WireKernel::class);
         $this->app->forgetInstance(CredentialStore::class);
         $this->app->forgetInstance(ExternalIntentMachine::class);
+    }
+
+    protected function tearDown(): void
+    {
+        OwnerRuntimeFixture::restore();
+        parent::tearDown();
+    }
+
+    public function test_mandatory_crisis_delivers_immediately_with_disabled_preferences_and_daily_digest_policy(): void
+    {
+        DB::table('ntf_categories')->insert([
+            'id' => (string) Str::uuid7(), 'key' => 'crisis', 'owner_module' => 'notify', 'is_crisis_floor' => true,
+            'default_enabled' => true, 'allowed_channels' => json_encode(['inapp', 'push', 'email', 'sms']),
+            'description' => 'Mandatory crisis', 'is_active' => true, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        foreach ([NotificationChannel::Push, NotificationChannel::Email, NotificationChannel::Sms] as $channel) {
+            NotificationPreference::query()->create([
+                'user_id' => $this->recipient(), 'category' => NotificationCategory::Crisis,
+                'channel' => $channel, 'is_enabled' => false,
+            ]);
+        }
+        DB::table('carrier_policy_override')->insert([
+            'scope_type' => 'user', 'scope_id' => $this->recipient(), 'setting_key' => 'notifications.digest_mode',
+            'value' => json_encode('daily_digest'), 'updated_at' => now(),
+        ]);
+        $this->contacts->active($this->recipient());
+        $submitted = $this->submit(deliveryKey: 'mandatory-digest-disabled', category: 'crisis');
+        $this->assertSame(202, $submitted->status());
+        app(ExternalIntentMachine::class)->relay();
+        $this->assertSame('confirmed', $this->state((string) $submitted->json('data.result.intent_id')));
+        $this->assertSame([$this->recipient()], $this->provider->recipients);
+        $this->assertSame(3, NotificationPreference::query()->where('is_enabled', false)->count());
+        $this->assertSame(0, app(TenantContext::class)->runFor(TenantKey::platform(),
+            fn (): int => NotificationDeliveryIntent::query()->where('kind', 'digest')->count()));
     }
 
     public function test_replay_returns_the_stored_intent_and_a_different_input_conflicts(): void
@@ -166,6 +207,7 @@ final class ExternalIntentTest extends TestCase
         $this->assertSame($key, $row->provider_key);
 
         $row->state = 'submitting';
+        $row->recipient_results = [$recipient => ['state' => 'submitting', 'key' => $key]];
         $row->save();
         $this->provider->statusResults = ['unknown'];
         app(ExternalIntentMachine::class)->relay();
@@ -191,6 +233,65 @@ final class ExternalIntentTest extends TestCase
         $this->assertSame('confirmed', $this->state((string) $submitted->json('data.result.intent_id')));
     }
 
+    public function test_all_recipients_are_delivered_and_replay_does_not_send_again(): void
+    {
+        $ids = [$this->recipient(), (string) Str::uuid7()];
+        $this->contacts->answer = ['contacts' => array_map(static fn (string $id): array => [
+            'account_id' => $id, 'canonical_account_id' => $id, 'channel' => 'in_app', 'disposition' => 'active', 'revision' => 1,
+        ], $ids), 'refusals' => []];
+        $submitted = $this->submit(deliveryKey: 'all', recipients: $ids);
+        $this->assertSame(202, $submitted->status());
+        app(ExternalIntentMachine::class)->relay();
+        $this->assertSame($ids, $this->provider->recipients);
+        $this->assertSame('confirmed', $this->state((string) $submitted->json('data.result.intent_id')));
+        app(ExternalIntentMachine::class)->relay();
+        $this->assertSame(2, $this->provider->submits);
+    }
+
+    public function test_rejected_first_recipient_does_not_lose_the_second_mandatory_crisis_delivery(): void
+    {
+        $ids = [$this->recipient(), (string) Str::uuid7()];
+        $this->contacts->answer = ['contacts' => array_map(static fn (string $id): array => [
+            'account_id' => $id, 'canonical_account_id' => $id, 'channel' => 'in_app', 'disposition' => 'active', 'revision' => 1,
+        ], $ids), 'refusals' => []];
+        $this->provider->submitResults = ['rejected', 'accepted'];
+        $submitted = $this->submit(deliveryKey: 'crisis-partial', category: 'crisis', recipients: $ids);
+        app(ExternalIntentMachine::class)->relay();
+        $this->assertSame($ids, $this->provider->recipients);
+        $row = NotificationExternalIntent::findOrFail($submitted->json('data.result.intent_id'));
+        $this->assertSame('failed', $row->state);
+        $this->assertSame(['failed', 'confirmed'], array_column($row->recipient_results, 'state'));
+    }
+
+    public function test_owner_revoke_accepted_during_contact_resolution_prevents_the_effect(): void
+    {
+        $this->contacts->active($this->recipient());
+        $submitted = $this->submit(deliveryKey: 'inflight-revoke', sensitive: true);
+        $this->contacts->callback = function (): void {
+            $this->assertSame(0, DB::connection()->transactionLevel());
+            $response = $this->submit(deliveryKey: 'inflight-revoke-deny', sensitive: true, allowed: false);
+            $this->assertSame(202, $response->status());
+        };
+        app(ExternalIntentMachine::class)->relay();
+        $this->assertSame(0, $this->provider->submits);
+        $this->assertSame('failed', $this->state((string) $submitted->json('data.result.intent_id')));
+    }
+
+    public function test_merged_alias_and_canonical_recipient_share_one_provider_effect(): void
+    {
+        $alias = $this->recipient();
+        $canonical = (string) Str::uuid7();
+        $this->contacts->answer = ['contacts' => [
+            ['account_id' => $alias, 'canonical_account_id' => $canonical, 'channel' => 'in_app', 'disposition' => 'merged', 'revision' => 2],
+            ['account_id' => $canonical, 'canonical_account_id' => $canonical, 'channel' => 'in_app', 'disposition' => 'active', 'revision' => 2],
+        ], 'refusals' => []];
+        $submitted = $this->submit(deliveryKey: 'dedup-merge', recipients: [$alias, $canonical]);
+        app(ExternalIntentMachine::class)->relay();
+        $this->assertSame([$canonical], $this->provider->recipients);
+        $this->assertSame('confirmed', $this->state((string) $submitted->json('data.result.intent_id')));
+        $this->assertSame(0, NotificationExternalIntent::query()->where('successor_of', $submitted->json('data.result.intent_id'))->count());
+    }
+
     private function state(string $id): string
     {
         $status = $this->withToken(self::BEARER)->postJson('/internal/v1/intents/status', $this->envelope([
@@ -209,6 +310,7 @@ final class ExternalIntentTest extends TestCase
         bool $allowed = true,
         ?string $recipient = null,
         string $category = 'grades',
+        ?array $recipients = null,
     ): TestResponse {
         return $this->withToken(self::BEARER)->postJson('/internal/v1/intents/submit', $this->envelope([
             'category' => $category,
@@ -216,7 +318,7 @@ final class ExternalIntentTest extends TestCase
             'visibility_revision' => 1,
             'purpose' => $purpose,
             'purpose_version' => 1,
-            'recipient_ids' => $allowed ? [$recipient ?? $this->recipient()] : [],
+            'recipient_ids' => $allowed ? ($recipients ?? [$recipient ?? $this->recipient()]) : [],
             'delivery_key' => $deliveryKey,
             'sensitive' => $sensitive,
             'authorization_allowed' => $allowed,
@@ -250,6 +352,8 @@ final class ScriptedExternalDelivery implements ExternalDeliveryProvider
 
     public int $statuses = 0;
 
+    public array $recipients = [];
+
     /** @var list<string> */
     public array $submitResults = [];
 
@@ -259,6 +363,7 @@ final class ScriptedExternalDelivery implements ExternalDeliveryProvider
     public function submit(string $idempotencyKey, string $canonicalAccountId): string
     {
         $this->submits++;
+        $this->recipients[] = $canonicalAccountId;
 
         return array_shift($this->submitResults) ?? 'accepted';
     }
@@ -276,6 +381,8 @@ final class ScriptedContactDirectory implements ContactDirectory
     /** @var array{contacts: list<array<string, mixed>>, refusals: list<array<string, mixed>>} */
     public array $answer = ['contacts' => [], 'refusals' => []];
 
+    public ?\Closure $callback = null;
+
     public function active(string $accountId): void
     {
         $this->answer = ['contacts' => [[
@@ -289,6 +396,12 @@ final class ScriptedContactDirectory implements ContactDirectory
 
     public function resolve(array $accountIds, string $purpose): array
     {
+        if ($this->callback !== null) {
+            $callback = $this->callback;
+            $this->callback = null;
+            $callback();
+        }
+
         return $this->answer;
     }
 }

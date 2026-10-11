@@ -685,12 +685,17 @@ function moduleCommand(string $module, string $suite, array $opts): never
             createDatabase($db, $serviceJson['db']['schema'], $service, true);
             $dbCreated = true;
         }
+        $boundaryEnv = [];
+        $boundaryFile = root().'/'.$testsDir.'/owner-boundaries.json';
+        if ($db !== null && is_file($boundaryFile)) {
+            $boundaryEnv = ownerBoundaryFixtures(readJson($boundaryFile), $opts, $db, $storage, $service);
+        }
         $harness = $storage['root'].'/harness';
         $scope = $suite === 'integration' ? array_values(serviceModules($service)) : $closure;
         $providers = $suite === 'integration' ? null : narrowedProviders($service, $closure);
         $summary['providers'] = $providers ?? 'apps/'.$service.'/bootstrap/providers.php';
         writeModuleHarness($harness, $service, $files, $scope, $providers);
-        $env = childEnv([
+        $env = childEnv($boundaryEnv + [
             'TEST_RUN_ID' => runId(),
             'EDUFY_TEST_APP' => $appDir,
             'EDUFY_TEST_DATABASE' => $withDatabase ? 'guarded' : 'none',
@@ -718,6 +723,68 @@ function moduleCommand(string $module, string $suite, array $opts): never
     $summary['runner_exit'] = $exit;
     $summary['status'] = classify($result, $exit);
     finish($summary + ($result ?? ['tests' => 0]), $opts);
+}
+
+/** Selected module tests may require real SQL owner boundaries. They still boot only their own application. */
+function ownerBoundaryFixtures(array $manifest, array $opts, array $db, array $storage, string $service): array
+{
+    $selected = array_values(array_filter($manifest['tests'] ?? [], static fn (array $test): bool => ! isset($opts['filter']) || preg_match('~'.str_replace('~', '\\~', (string) $opts['filter']).'~', $test['class']) === 1));
+    if ($selected === []) {
+        return [];
+    }
+    $server = pdo($db, 'postgres');
+    assertTestOnlyCluster($server);
+    $server->exec('SELECT pg_advisory_lock('.COMPONENT_LOCK.')');
+    try {
+        $passwords = [];
+        foreach (services() as $sid => $json) {
+            $schema = $json['db']['schema'] ?? null;
+            if (is_string($schema) && $schema !== '') {
+                foreach (['migrator', 'maintenance', 'runtime'] as $kind) {
+                    $passwords['EDUFY_DB_PASSWORD_'.strtoupper($schema.'_'.$kind)] = bin2hex(random_bytes(18));
+                }
+            }
+        }
+        $fixtureEnv = childEnv(['TEST_RUN_ID' => runId(), 'LARAVEL_STORAGE_PATH' => $storage['root'],
+            'EDUFY_DB_HOST' => $db['host'], 'EDUFY_DB_PORT' => $db['port'], 'EDUFY_DB_DATABASE' => databaseName(),
+            'EDUFY_DB_ADMIN_USER' => $db['user'], 'EDUFY_DB_ADMIN_PASSWORD' => $db['password']] + $passwords);
+        $owners = [];
+        foreach ($selected as $test) {
+            foreach ($test['owners'] as $owner) {
+                $owners[$owner] = true;
+            }
+        }
+        foreach ([['provision'], ...array_map(static fn (string $owner): array => ['migrate', $owner], array_keys($owners))] as $command) {
+            $code = runProcess([PHP_BINARY, root().'/tools/bin/db', ...$command], root(), $fixtureEnv);
+            if ($code !== 0) {
+                refuse('Owner boundary fixture '.implode(' ', $command).' failed');
+            }
+        }
+        $accounts = $manifest['canonical_accounts'] ?? [];
+        seedCanonicalFixtures($accounts, $db, $passwords);
+        $runtime = services()[$service]['db']['schema'].'_runtime';
+
+        return ['EDUFY_TEST_OWNER_RUNTIME' => $runtime,
+            'EDUFY_TEST_OWNER_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)],
+            'EDUFY_TEST_CANONICAL_ACCOUNTS' => json_encode($accounts, JSON_THROW_ON_ERROR)];
+    } finally {
+        $server->exec('SELECT pg_advisory_unlock('.COMPONENT_LOCK.')');
+    }
+}
+
+/** Identity fixtures are made in an independent owner process; no foreign ORM enters the consumer app. */
+function seedCanonicalFixtures(array $accounts, array $db, array $passwords): void
+{
+    if ($accounts !== []) {
+        $code = runProcess([PHP_BINARY, root().'/modules/identity/Identity/tests/Fixtures/canonical-accounts.php', ...$accounts], root(),
+            childEnv(['TEST_RUN_ID' => runId(), 'DB_HOST' => $db['host'], 'DB_PORT' => $db['port'],
+                'DB_CONNECTION' => 'pgsql', 'DB_DATABASE' => databaseName(), 'DB_USERNAME' => 'identity_runtime', 'DB_SCHEMA' => 'identity',
+                'DB_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_IDENTITY_RUNTIME']]));
+        if ($code !== 0) {
+            refuse('Identity canonical account fixture failed');
+        }
+    }
+
 }
 
 /** Commit of the checkout from .git (no git binary in the image); null outside a work tree. */
@@ -872,6 +939,17 @@ function serviceCommand(string $service, string $suite, array $opts): never
                 if ($code !== 0) {
                     refuse('tools/bin/db '.implode(' ', $dbCommand)." failed (exit {$code}) on the run database");
                 }
+            }
+            $fixtureManifest = $appDir.'/tests/owner-boundaries.json';
+            if (is_file($fixtureManifest)) {
+                $fixture = readJson($fixtureManifest);
+                foreach ($fixture['owners'] ?? [] as $owner) {
+                    if (runProcess([PHP_BINARY, root().'/tools/bin/db', 'migrate', $owner], root(), $dbEnv) !== 0) {
+                        refuse('Component owner fixture migration failed');
+                    }
+                }
+                seedCanonicalFixtures($fixture['canonical_accounts'] ?? [], $db, $passwords);
+                $env['EDUFY_TEST_CANONICAL_ACCOUNTS'] = json_encode($fixture['canonical_accounts'] ?? [], JSON_THROW_ON_ERROR);
             }
             $runtime = $schema.'_runtime';
             // Review A F1 / owner decision R1: a runner-owned school carrier in the run database only, so the component

@@ -85770,7 +85770,15 @@
      "sites": [
       "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:26"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/commerce/Billing/src/Infrastructure/Detectors/OrphanConsumeEntryDetector.php:28",
+       "table": "ai_tasks",
+       "offset": 935,
+       "sha256": "7e54650eb5fd14131b933316e09cb1272785c43aee8877b9092767950b196b33"
+      }
+     ]
     },
     {
      "id": "data-104e0973f14ec469",
@@ -86498,7 +86506,33 @@
      "sites": [
       "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+       "table": "ai_tasks",
+       "offset": 1170,
+       "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+       "table": "ai_tasks",
+       "offset": 1216,
+       "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+       "table": "ai_tasks",
+       "offset": 1283,
+       "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+       "table": "ai_tasks",
+       "offset": 1346,
+       "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+      }
+     ]
     },
     {
      "id": "data-25423b2d0d4821f4",
@@ -86562,7 +86596,15 @@
      "sites": [
       "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:69"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:70",
+       "table": "users",
+       "offset": 2423,
+       "sha256": "2c0c95daba5c730afdc045d603a32a05bf88634cc8b5092510dc210234ac95f9"
+      }
+     ]
     },
     {
      "id": "data-2641d64fd82274a4",
@@ -86709,7 +86751,15 @@
      "sites": [
       "modules/ai/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php:87"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php:86",
+       "table": "bil_credit_entries",
+       "offset": 3525,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      }
+     ]
     },
     {
      "id": "data-2d5850bc51bb4bfd",
@@ -87956,7 +88006,15 @@
      "sites": [
       "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:29"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:30",
+       "table": "org_calendar_days",
+       "offset": 937,
+       "sha256": "d842c49c8f0009ab3fb5967f41a43df7a9d93ecb3b0e0f2f9f10bb23c16e425e"
+      }
+     ]
     },
     {
      "id": "data-5d99681d20ef4358",
@@ -87993,7 +88051,21 @@
       "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:24",
       "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:42"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:26",
+       "table": "bil_credit_entries",
+       "offset": 918,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      },
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:45",
+       "table": "bil_credit_entries",
+       "offset": 1668,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      }
+     ]
     },
     {
      "id": "data-5dcf08eca668ab4e",
@@ -88367,7 +88439,21 @@
       "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:24",
       "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:42"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:26",
+       "table": "bil_credit_entries",
+       "offset": 918,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      },
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:45",
+       "table": "bil_credit_entries",
+       "offset": 1668,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      }
+     ]
     },
     {
      "id": "data-6a9023a6c04889e3",
@@ -88491,7 +88577,21 @@
      "sites": [
       "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:27"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+       "table": "jrn_submissions",
+       "offset": 780,
+       "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+      },
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+       "table": "jrn_submissions",
+       "offset": 977,
+       "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+      }
+     ]
     },
     {
      "id": "data-6dc32df6e9198937",
@@ -89014,7 +89114,33 @@
      "sites": [
       "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+       "table": "ai_tasks",
+       "offset": 1170,
+       "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+       "table": "ai_tasks",
+       "offset": 1216,
+       "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+       "table": "ai_tasks",
+       "offset": 1283,
+       "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+       "table": "ai_tasks",
+       "offset": 1346,
+       "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+      }
+     ]
     },
     {
      "id": "data-7bd9be81acd121a8",
@@ -90091,7 +90217,15 @@
      "sites": [
       "modules/academy/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:23"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/academy/Clubs/src/Domain/Detectors/OrphanSchoolMembershipDetector.php:24",
+       "table": "idt_school_enrollments",
+       "offset": 776,
+       "sha256": "fc55e0d2c6d386d67d819dddd01ffd9c7df8e8252683084868d411923f43a0da"
+      }
+     ]
     },
     {
      "id": "data-9e7a7afd5454c459",
@@ -90270,7 +90404,21 @@
      "sites": [
       "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:27"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+       "table": "jrn_submissions",
+       "offset": 780,
+       "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+      },
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+       "table": "jrn_submissions",
+       "offset": 977,
+       "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+      }
+     ]
     },
     {
      "id": "data-a2216b57025b4701",
@@ -91034,7 +91182,33 @@
      "sites": [
       "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+       "table": "ai_tasks",
+       "offset": 1170,
+       "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+       "table": "ai_tasks",
+       "offset": 1216,
+       "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+       "table": "ai_tasks",
+       "offset": 1283,
+       "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+       "table": "ai_tasks",
+       "offset": 1346,
+       "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+      }
+     ]
     },
     {
      "id": "data-be5067916e2348b8",
@@ -91310,7 +91484,15 @@
      "sites": [
       "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:69"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:70",
+       "table": "users",
+       "offset": 2423,
+       "sha256": "2c0c95daba5c730afdc045d603a32a05bf88634cc8b5092510dc210234ac95f9"
+      }
+     ]
     },
     {
      "id": "data-c6d9204fdfd2bbc0",
@@ -91544,7 +91726,15 @@
      "sites": [
       "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:29"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:30",
+       "table": "org_calendar_days",
+       "offset": 937,
+       "sha256": "d842c49c8f0009ab3fb5967f41a43df7a9d93ecb3b0e0f2f9f10bb23c16e425e"
+      }
+     ]
     },
     {
      "id": "data-cfc2092326fcfe4d",
@@ -91670,7 +91860,21 @@
      "sites": [
       "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:27"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:25",
+       "table": "jrn_submissions",
+       "offset": 780,
+       "sha256": "8d40b54efddd8bcfc2757f4d80e91bc7284e7b09ebb01b49e3d2a7c6eaa8055b"
+      },
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php:29",
+       "table": "jrn_submissions",
+       "offset": 977,
+       "sha256": "e2385863db8d97acaca3952090e8df7467917acd418e98edc2a42b267c80b741"
+      }
+     ]
     },
     {
      "id": "data-d3b3d3558f0b6c9b",
@@ -92293,7 +92497,21 @@
       "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:24",
       "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:42"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:26",
+       "table": "bil_credit_entries",
+       "offset": 918,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      },
+      {
+       "site": "modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php:45",
+       "table": "bil_credit_entries",
+       "offset": 1668,
+       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
+      }
+     ]
     },
     {
      "id": "data-e8eb4b5d47a255ff",
@@ -92322,7 +92540,8 @@
      "sites": [
       "modules/school/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php:102"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": []
     },
     {
      "id": "data-e8fde70ecc3395e5",
@@ -92772,7 +92991,33 @@
      "sites": [
       "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:35",
+       "table": "ai_tasks",
+       "offset": 1170,
+       "sha256": "c6e97d5766be452ae397f2d94bc43bd967e3bd47328b271e4b72fa0a1dfcd86a"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:36",
+       "table": "ai_tasks",
+       "offset": 1216,
+       "sha256": "a38dd70b242b6f40990fb0e758d9248381280a82bfe63430d7d475618b7772b9"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:37",
+       "table": "ai_tasks",
+       "offset": 1283,
+       "sha256": "1f081c2013f18cd65eb5a6b252ab6556cbef4bf17b8fcb3a4bf34801972bcd91"
+      },
+      {
+       "site": "modules/school/Journal/src/Domain/Detectors/AiConfirmedMarkDetector.php:38",
+       "table": "ai_tasks",
+       "offset": 1346,
+       "sha256": "4d181eb1a6fca0203da1c871f6ca54ba1978c21dfc9d3c6597b781a16dcc1ce1"
+      }
+     ]
     },
     {
      "id": "data-f7a2387bc35639c7",
@@ -93012,7 +93257,21 @@
       "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:90",
       "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:94"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration"
+     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
+     "sql_sites": [
+      {
+       "site": "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:94",
+       "table": "crs_courses",
+       "offset": 3520,
+       "sha256": "038a67d819d2e32930e7897abd794ae15cd36ffb1f68b69ec58b6ddb92935cea"
+      },
+      {
+       "site": "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:98",
+       "table": "crs_courses",
+       "offset": 3707,
+       "sha256": "038a67d819d2e32930e7897abd794ae15cd36ffb1f68b69ec58b6ddb92935cea"
+      }
+     ]
     },
     {
      "id": "data-K1-canonical-registration",
@@ -98449,5 +98708,24 @@
     "note": "NamedStateMachine moved to packages/runtime (Edufy\\Runtime\\StateMachine\\NamedStateMachine), bound with scopedIf in RuntimeServiceProvider of every service; tools/tests/container-sweep.known.json closed with 0 classes (any entry fails)"
    }
   ]
- }
+ },
+  "b5_1_review_fix": {
+    "iteration": "B5.1 fix cycle 1",
+    "review": "needs_changes",
+    "note": "Historical dispositions stay unchanged. Blocked SQL exclusions now pin literal file, line, offset, table and hash; a new SQL site in that file is checked independently.",
+    "changes": [
+      {
+        "finding": "F7",
+        "path": "modules/school/Contingent/src/Infrastructure/Tenancy/ContingentTenantSqlExemption.php",
+        "disposition": "local",
+        "note": "Identity children are obtained through the owner port before local membership SQL. No idt_parent_links SQL on school."
+      },
+      {
+        "finding": "F10",
+        "path": "modules/government/Government/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
+        "disposition": "local",
+        "note": "The own-region raw-SQL negative moved to the Government owner fixture; SchoolOrg retains only own-school negatives."
+      }
+    ]
+  }
 }

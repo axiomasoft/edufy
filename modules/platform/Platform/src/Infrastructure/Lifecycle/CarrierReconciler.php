@@ -13,6 +13,9 @@ final class CarrierReconciler
     /** @var list<string> */
     public const REGISTERED = [
         'audit_log',
+        'audit_projection',
+        'audit_projection_cursor',
+        'set_scope_ancestry',
         'domain_event_inbox',
         'domain_event_outbox',
         'carrier_audit',
@@ -70,7 +73,7 @@ final class CarrierReconciler
             $name = $object['name'];
             $owner = $object['owner_service'] ?? null;
             $technical = ($object['technical_carrier'] ?? false) === true;
-            if ($technical || ($owner === 'platform' && in_array($name, self::PLATFORM, true)) || ($owner === 'runtime' && in_array($name, self::FRAMEWORK, true))) {
+            if (($technical && in_array($owner, ['platform', 'runtime'], true)) || ($owner === 'platform' && in_array($name, self::PLATFORM, true)) || ($owner === 'runtime' && in_array($name, self::FRAMEWORK, true))) {
                 $names[] = $name;
             }
         }
@@ -85,7 +88,7 @@ final class CarrierReconciler
 
     private function manifestPath(): string
     {
-        foreach ([base_path('architecture/manifests/data-ownership.json'), dirname(base_path(), 2).'/architecture/manifests/data-ownership.json'] as $path) {
+        foreach ([base_path('bootstrap/catalog/data-ownership.json'), base_path('architecture/manifests/data-ownership.json'), dirname(base_path(), 2).'/architecture/manifests/data-ownership.json'] as $path) {
             if (is_file($path)) {
                 return $path;
             }

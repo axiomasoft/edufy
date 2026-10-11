@@ -3002,6 +3002,54 @@
       "verification": [
         "tools/bin/db verify V1"
       ]
+    },
+    {
+      "id": "table:audit_projection",
+      "name": "audit_projection",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:audit_projection_cursor",
+      "name": "audit_projection_cursor",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:set_scope_ancestry",
+      "name": "set_scope_ancestry",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": true
     }
   ],
   "migrations": [

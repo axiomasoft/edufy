@@ -20,7 +20,7 @@ use LogicException;
 use Throwable;
 
 /**
- * Local claim/delivery plus idempotent append into schema integration.
+ * Per-consumer fenced delivery plus idempotent append into schema integration.
  * A missing integration.appendevt (SQLSTATE 42883) means this database was not provisioned; the local path still runs.
  * 42501 is never swallowed.
  *
@@ -119,25 +119,27 @@ class Relay
 
     private function publishRows(): int
     {
-        $rows = DB::table($this->outboxTable)->whereNull('relayed_at')->whereIn('status', ['pending', 'delivering'])->orderBy('id')->limit(100)->get();
-        $published = 0;
-        foreach ($rows as $row) {
-            try {
-                $recipients = $this->registry->definition(name: $row->name, version: (int) $row->schema_version)['subscribers'];
-            } catch (LogicException) {
-                $recipients = [];
+        return DB::transaction(function (): int {
+            $rows = DB::table($this->outboxTable)->whereNull('relayed_at')->whereIn('status', ['pending', 'delivering'])->orderBy('id')->limit(100)->lock('FOR UPDATE SKIP LOCKED')->get();
+            $published = 0;
+            foreach ($rows as $row) {
+                try {
+                    $recipients = $this->registry->definition(name: $row->name, version: (int) $row->schema_version)['subscribers'];
+                } catch (LogicException) {
+                    $recipients = [];
+                }
+                if (! $this->appendIntegration($row, $recipients)) {
+                    return $published;
+                }
+                DB::table($this->outboxTable)->where('id', $row->id)->whereNull('relayed_at')->update([
+                    'relayed_at' => now(), 'status' => 'pending', 'claimed_at' => null, 'claimed_by' => null, 'updated_at' => now(),
+                ]);
+                Bus::dispatch(new OutboxPublishedJob(eventId: (string) $row->id));
+                $published++;
             }
-            if (! $this->appendIntegration($row, $recipients)) {
-                return $published;
-            }
-            DB::table($this->outboxTable)->where('id', $row->id)->whereNull('relayed_at')->update([
-                'relayed_at' => now(), 'status' => 'pending', 'claimed_at' => null, 'claimed_by' => null, 'updated_at' => now(),
-            ]);
-            Bus::dispatch(new OutboxPublishedJob(eventId: (string) $row->id));
-            $published++;
-        }
 
-        return $published;
+            return $published;
+        });
     }
 
     /** @param object{id: string, name: string, schema_version: int} $row @param list<string> $recipients */
@@ -221,12 +223,12 @@ class Relay
             payload: $payload,
         );
         $callable = $this->registry->subscriber($consumerKey);
-        if (is_array($callable) && ($callable[0] ?? null) instanceof RecordsIntent) {
-            return $callable[0]->intent($event);
-        }
-        $callable($event);
+        $operation = static fn (): mixed => is_array($callable) && ($callable[0] ?? null) instanceof RecordsIntent
+            ? $callable[0]->intent($event) : $callable($event);
+        $result = $this->tenant->runFor($event->schoolId === null ? TenantKey::platform() : new TenantKey('school', $event->schoolId), $operation);
+        Log::info('domain-event.processed', $event->jsonSerialize() + ['consumer_key' => $consumerKey]);
 
-        return null;
+        return $result;
     }
 
     private function fenced(): FencedConsumer
@@ -237,35 +239,16 @@ class Relay
         );
     }
 
+    /** Queue wakeups carry the integration lease; stale legacy local claims cannot authorize an effect. */
     public function deliver(string $eventId, string $token, string $consumerKey): void
     {
-        $row = $this->tenant->runFor(TenantKey::platform(), fn () => DB::table($this->outboxTable)->where('id', $eventId)
-            ->whereIn('status', ['delivering', 'pending', 'dead'])->where('claimed_by', $token)->first());
-        if ($row === null) {
-            return;
-        }
-        $entry = $this->registry->definition(name: $row->name, version: (int) $row->schema_version);
-        if (! in_array($consumerKey, $entry['subscribers'], true)) {
-            throw new LogicException('Job не соответствует подписчикам события.');
-        }
-        /** @var array<string, mixed> $payload */
-        $payload = json_decode((string) $row->payload, true, flags: JSON_THROW_ON_ERROR);
-        $event = new EventEnvelopeData(
-            eventId: $row->id, name: $row->name, schemaVersion: (int) $row->schema_version,
-            occurredAt: new DateTimeImmutable($row->occurred_at), schoolId: $row->school_id,
-            actor: ['type' => $row->actor_type, 'id' => $row->actor_id],
-            payload: $payload,
+        $this->fenced()->apply(
+            eventId: $eventId,
+            token: $token,
+            consumerKey: $consumerKey,
+            known: fn (string $name, int $version): bool => $this->known($name, $version),
+            handler: fn (object $row): mixed => $this->runHandler($consumerKey, $row),
         );
-        $operation = function () use ($event, $consumerKey): void {
-            $this->inbox->process(event: $event, consumerKey: $consumerKey, handler: $this->registry->subscriber($consumerKey));
-            Log::info('domain-event.processed', $event->jsonSerialize() + ['consumer_key' => $consumerKey]);
-        };
-        if ($event->schoolId === null) {
-            $this->tenant->runFor(TenantKey::platform(), $operation);
-        } else {
-            $this->tenant->runFor(new TenantKey('school', $event->schoolId), $operation);
-        }
-        $this->acknowledge(eventId: $eventId, token: $token);
     }
 
     public function acknowledge(string $eventId, string $token): void

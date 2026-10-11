@@ -46,12 +46,13 @@ final class PlatformTenantSqlCarrierRule implements TenantSqlCarrierRule
         if (! $tenant->isPlatform()) {
             return false;
         }
-        $relay = ['sweep', 'deliver', 'acknowledge', 'fail', 'failLocked'];
+        $relay = ['publishRows', 'acknowledge', 'fail', 'failLocked'];
         $dead = ['replay', 'acknowledge', 'alertOverdue'];
         foreach ($frames as $frame) {
             $class = $frame['class'] ?? '';
             $function = $frame['function'] ?? '';
-            if (($class === InboxDeduplicator::class || $class === CarrierInbox::class) && $function === 'process') {
+            if (($class === Relay::class && $function === 'runHandler')
+                || (($class === InboxDeduplicator::class || $class === CarrierInbox::class) && $function === 'process')) {
                 return false;
             }
             if ((($class === OutboxRelay::class || $class === Relay::class) && in_array($function, $relay, true))

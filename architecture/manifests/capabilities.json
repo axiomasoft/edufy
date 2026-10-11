@@ -3572,9 +3572,9 @@
       "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
     },
     "notifications.events.attest": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 settings/catalog/lifecycle or B1 event-registry execution protocol pending."
+      "available": true,
+      "owner": "notifications",
+      "reason": "B1 local EventRegistry for transport envelope validation; no foreign catalog."
     },
     "notifications.lifecycle.contexts": {
       "available": false,

@@ -1,3 +1,19 @@
+# B5.1 — fix cycle 1, независимый recheck ожидается
+
+status: **ready_for_review**; review: **needs_changes**.
+
+Исправлены F1–F11 из сохранённого независимого вердикта. Фактические
+воспроизведения, изменения, проверки и остаток — в [fix-B5.1.md](fix-B5.1.md),
+машинный пакет — [results/B5.1-fix-1.json](results/B5.1-fix-1.json).
+База `094b467960afc07b30fdacb12830e3dc799f5610`; свежий clone
+`/tmp/edufy-b-fix-20261011`. Девять Notifications deferred не считаются PASS.
+
+Следующая работа — **независимый recheck B5.1**, не C5.1.
+Без зелёного Actions, включая ci-gate, accepted запрещён.
+Это первый из максимум двух fix→recheck циклов.
+
+## История до исправлений
+
 # B5.1 — независимые Notifications и uncertain delivery
 Пакет реализации Grok ниже сохранён как исходные факты. Независимый вердикт Codex — в конце документа и в [review-B-verdict.md](review-B-verdict.md).
 

@@ -34,7 +34,10 @@
       "owner_module": null,
       "owner_service": "runtime",
       "schema": "<each service schema>",
-      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"},
+      "creator": {
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"
+      },
       "ownership_basis": "B1.1 owner-local outbox carrier in every service schema",
       "status": "installed_per_service_schema",
       "technical_carrier": true
@@ -46,7 +49,10 @@
       "owner_module": null,
       "owner_service": "runtime",
       "schema": "<each service schema>",
-      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"},
+      "creator": {
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"
+      },
       "ownership_basis": "B1.1 owner-local inbox carrier in every service schema",
       "status": "installed_per_service_schema",
       "technical_carrier": true
@@ -58,7 +64,10 @@
       "owner_module": null,
       "owner_service": "runtime",
       "schema": "<each service schema>",
-      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"},
+      "creator": {
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations/2026_10_10_100000_create_transport_carriers.php"
+      },
       "ownership_basis": "B1.1 owner-local audit carrier in every service schema",
       "status": "installed_per_service_schema",
       "technical_carrier": true
@@ -70,7 +79,10 @@
       "owner_module": null,
       "owner_service": "runtime",
       "schema": "<each service schema>",
-      "creator": {"package": "edufy/outbox", "path": "packages/outbox/database/migrations/2026_10_10_100200_delivery_fence_carriers.php"},
+      "creator": {
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations/2026_10_10_100200_delivery_fence_carriers.php"
+      },
       "ownership_basis": "B1.2 local intent for work that runs outside the delivery lock",
       "status": "installed_per_service_schema",
       "technical_carrier": true
@@ -25605,11 +25617,17 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "creator": {"migration_owner": "Platform", "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php", "target_role": "platform_migrator"},
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
       "ownership_basis": "B4.2: platform stores one durable command per required owner and does not delete foreign tables",
       "status": "installed_B4.2",
       "owning_slice": "B4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:lifecycle_acknowledgements",
@@ -25618,11 +25636,17 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "creator": {"migration_owner": "Platform", "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php", "target_role": "platform_migrator"},
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
       "ownership_basis": "B4.2: owner acknowledgements of the current command version",
       "status": "installed_B4.2",
       "owning_slice": "B4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:lifecycle_operations",
@@ -25631,11 +25655,17 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "creator": {"migration_owner": "Platform", "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php", "target_role": "platform_migrator"},
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
       "ownership_basis": "B4.2: idempotency registry for lifecycle submit and ack",
       "status": "installed_B4.2",
       "owning_slice": "B4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:lifecycle_subject_evidence",
@@ -25644,11 +25674,17 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "creator": {"migration_owner": "Platform", "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php", "target_role": "platform_migrator"},
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
       "ownership_basis": "B4.2: local copy of an identity deletion acknowledgement; platform does not read identity.users",
       "status": "installed_B4.2",
       "owning_slice": "B4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:lifecycle_directory_entries",
@@ -25657,11 +25693,17 @@
       "owner_module": "Platform",
       "owner_service": "platform",
       "schema": "platform",
-      "creator": {"migration_owner": "Platform", "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php", "target_role": "platform_migrator"},
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_160000_lifecycle_coordination.php",
+        "target_role": "platform_migrator"
+      },
       "ownership_basis": "B4.2: local copy of a school directory acknowledgement; platform does not read org_schools",
       "status": "installed_B4.2",
       "owning_slice": "B4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     },
     {
       "id": "table:notification_partition_steps",
@@ -25670,11 +25712,127 @@
       "owner_module": "Notifications",
       "owner_service": "notifications",
       "schema": "notifications",
-      "creator": {"migration_owner": "Notifications", "path": "modules/notifications/Notifications/database/migrations/2026_10_11_160000_create_notification_partition_steps.php", "target_role": "notifications_migrator"},
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_11_160000_create_notification_partition_steps.php",
+        "target_role": "notifications_migrator"
+      },
       "ownership_basis": "B4.2: notifications owns partition detach and drop of its own table",
       "status": "installed_B4.2",
       "owning_slice": "B4",
-      "verification": ["tools/bin/db verify V1"]
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
+      "id": "table:carrier_policy_snapshot",
+      "name": "carrier_policy_snapshot",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "creator": {
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations/2026_10_11_130100_create_policy_snapshot.php"
+      },
+      "ownership_basis": "Owner-local policy carrier in every service schema, B4.1",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:carrier_policy_override",
+      "name": "carrier_policy_override",
+      "kind": "table",
+      "owner_module": null,
+      "owner_service": "runtime",
+      "schema": "<each service schema>",
+      "creator": {
+        "package": "edufy/outbox",
+        "path": "packages/outbox/database/migrations/2026_10_11_130100_create_policy_snapshot.php"
+      },
+      "ownership_basis": "Owner-local policy carrier in every service schema, B4.1",
+      "status": "installed_per_service_schema",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:notification_external_intents",
+      "name": "notification_external_intents",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_11_180000_create_notification_external_intents.php",
+        "target_role": "notifications_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": false
+    },
+    {
+      "id": "table:notification_external_authorizations",
+      "name": "notification_external_authorizations",
+      "kind": "table",
+      "owner_module": "Notifications",
+      "owner_service": "notifications",
+      "schema": "notifications",
+      "creator": {
+        "migration_owner": "Notifications",
+        "path": "modules/notifications/Notifications/database/migrations/2026_10_11_180000_create_notification_external_intents.php",
+        "target_role": "notifications_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": false
+    },
+    {
+      "id": "table:audit_projection",
+      "name": "audit_projection",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:audit_projection_cursor",
+      "name": "audit_projection_cursor",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": true
+    },
+    {
+      "id": "table:set_scope_ancestry",
+      "name": "set_scope_ancestry",
+      "kind": "table",
+      "owner_module": "Platform",
+      "owner_service": "platform",
+      "schema": "platform",
+      "creator": {
+        "migration_owner": "Platform",
+        "path": "modules/platform/Platform/database/migrations/2026_10_11_130000_settings_scopes_and_audit_projection.php",
+        "target_role": "platform_migrator"
+      },
+      "ownership_basis": "Wave B creating migration; local owner relation",
+      "status": "installed_A3.1",
+      "technical_carrier": true
     }
   ],
   "migrations": [

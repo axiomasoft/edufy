@@ -14,11 +14,6 @@
     "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:set_definitions",
     "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_task_payloads",
     "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_tasks",
-    "modules/government/Government/tests/Feature/SchoolJurisdictionTest.php:org_schools",
-    "modules/platform/Platform/tests/Feature/Erasure/ErasureTest.php:notifications",
-    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:att_files",
-    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:notifications",
-    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:org_regions",
-    "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php:org_schools"
+    "modules/government/Government/tests/Feature/SchoolJurisdictionTest.php:org_schools"
   ]
 }

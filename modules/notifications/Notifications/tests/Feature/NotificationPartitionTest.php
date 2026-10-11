@@ -166,6 +166,8 @@ DO $$ BEGIN
     END IF;
 END $$;
 SQL);
+        DB::unprepared("ALTER ROLE notifications_runtime PASSWORD 'b42-ntf-secret'");
+        DB::unprepared("ALTER ROLE notifications_maintenance PASSWORD 'b42-ntf-secret'");
         $database = (string) config('database.connections.pgsql.database');
         DB::unprepared('GRANT CONNECT ON DATABASE "'.$database.'" TO notifications_maintenance, notifications_runtime');
         DB::unprepared('GRANT notifications_owner TO notifications_maintenance WITH INHERIT FALSE, SET TRUE');

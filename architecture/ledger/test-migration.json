@@ -14500,5 +14500,47 @@
         "note": "B5.1 did not rewrite this root digest fixture. It was not executed."
       }
     ]
+  },
+  "b5_1_review_fix": {
+    "iteration": "B5.1 fix cycle 1",
+    "note": "Scoped regression evidence supersedes fixture implementation claims only. Nine deferred Notifications files remain pending and were not executed. Owner fixtures install real K1 and seed Identity through its own app and LOGIN.",
+    "files": [
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/ExternalIntentTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "bfixntfgreen: all required recipients, revoke, canonical merge, uncertain recovery and mandatory crisis through owner intent boundary."
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/Invariants/Inv54CrisisFloorTest.php",
+        "kind": "test",
+        "service": "notifications",
+        "status": "moved",
+        "note": "bfixntfgreen: actual canonical account with K1; no fake foreign model/function."
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "bfixgovgreen: actual identity_runtime seed and government_runtime consumer, within-ministry positive and outside-scope negatives."
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "bfixsorggreen: local school SQL guards. Region negative is preserved under Government ownership."
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "F10: owner-region raw SQL negative moved from SchoolOrg to Government; bfixgovgreen, PHP8.5.8, exit0.",
+        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+      }
+    ]
   }
 }
