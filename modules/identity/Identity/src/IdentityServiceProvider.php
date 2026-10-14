@@ -55,6 +55,7 @@ use Identity\Infrastructure\Erasure\IdentityErasureHandler;
 use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
+use Identity\Presentation\Internal\AccountReaderHandlers;
 use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
@@ -87,6 +88,10 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.parent_relationship_reader.parents_for_students', fn ($request) => app(ParentRelationshipHandlers::class)->parentsForStudents($request));
             $handlers->bind('identity.parent_relationship_reader.student_ids_for_parent', fn ($request) => app(ParentRelationshipHandlers::class)->studentIdsForParent($request));
             $handlers->bind('identity.parent_relationship_reader.links_parent_to_student', fn ($request) => app(ParentRelationshipHandlers::class)->linksParentToStudent($request));
+            $handlers->bind('identity.account_reader.exists', fn ($request) => app(AccountReaderHandlers::class)->exists($request));
+            $handlers->bind('identity.account_reader.is_platform_administrator', fn ($request) => app(AccountReaderHandlers::class)->isPlatformAdministrator($request));
+            $handlers->bind('identity.account_reader.notification_recipient_ids', fn ($request) => app(AccountReaderHandlers::class)->notificationRecipientIds($request));
+            $handlers->bind('identity.platform_administrator_directory.administrator_ids', fn ($request) => app(AccountReaderHandlers::class)->administratorIds($request));
 
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
         });

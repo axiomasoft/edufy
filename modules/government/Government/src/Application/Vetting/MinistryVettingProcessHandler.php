@@ -51,7 +51,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     {
         GovernmentAdmission::require('government.vetting.execute');
 
-        return $this->machines->create(edge: 'gov_vetting.submit', subjectType: 'gov_vetting', payload: $payload, actorId: $actorId);
+        return $this->machines()->create(edge: 'gov_vetting.submit', subjectType: 'gov_vetting', payload: $payload, actorId: $actorId);
     }
 
     /**
@@ -104,14 +104,14 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             $v = MinistryStaffVerification::query()->lockForUpdate()->findOrFail($verificationId);
             // Retried decisions recheck authority and never replay durable effects.
             if ($edge === 'gov_vetting.approve' && $v->status === 'approved') {
-                if (! $this->policy->reviewer(actorId: $actorId, subject: $v->attributesToArray())) {
+                if (! $this->policy()->reviewer(actorId: $actorId, subject: $v->attributesToArray())) {
                     throw new LogicException('Policy rejected repeated approval.');
                 }
 
                 return 'approved';
             }
 
-            return $this->machines->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId,
+            return $this->machines()->fire(edge: $edge, subjectType: 'gov_vetting', subjectId: $verificationId,
                 actorId: $actorId, payload: [...$payload, '_actor_id' => $actorId]);
         });
     }
@@ -120,11 +120,11 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     {
         GovernmentAdmission::require('government.vetting.execute');
         $generation = (string) Str::uuid7();
-        $this->machines->fire(edge: 'gov_vetting.start_prescreen', subjectType: 'gov_vetting', subjectId: $verificationId,
+        $this->machines()->fire(edge: 'gov_vetting.start_prescreen', subjectType: 'gov_vetting', subjectId: $verificationId,
             payload: ['request_id' => $generation]);
         $verification = MinistryStaffVerification::query()->findOrFail($verificationId);
         try {
-            $result = $this->prescreen->start(verification: [...$verification->attributesToArray(),
+            $result = $this->prescreen()->start(verification: [...$verification->attributesToArray(),
                 'content' => ['kind' => 'profile_field', 'text' => $verification->basis_reference],
                 'media' => $verification->basis_file_id === null ? [] : [['file_id' => $verification->basis_file_id]],
                 'actor' => ['age_band' => 'adult']]);
@@ -139,7 +139,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             'allow' => 'prescreen_allow', 'hold' => 'prescreen_hold', 'reject' => 'prescreen_reject', default => 'prescreen_allow'
         };
 
-        return $this->machines->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId,
+        return $this->machines()->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId,
             payload: [...$result, '_incomplete' => ! in_array($verdict, ['allow', 'hold', 'reject'], true), '_expected_request_id' => $generation]);
     }
 
@@ -154,7 +154,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             default => throw new LogicException('Unrecognized moderation resolution.'),
         };
 
-        return $this->machines->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId, payload: $resolution);
+        return $this->machines()->fire(edge: 'gov_vetting.'.$verb, subjectType: 'gov_vetting', subjectId: $verificationId, payload: $resolution);
     }
 
     public function expire(string $membershipId): string
@@ -163,14 +163,14 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
         return DB::transaction(function () use ($membershipId): string {
             $m = MinistryStaff::query()->lockForUpdate()->findOrFail($membershipId);
-            if (! $this->policy->system(actorId: null)) {
+            if (! $this->policy()->system(actorId: null)) {
                 throw new LogicException('Expiry requires the platform system context.');
             }
             if (! $m->is_active) {
                 return 'closed';
             }
 
-            return $this->machines->fire(edge: 'gov_vetting.expire', subjectType: 'gov_membership', subjectId: $membershipId,
+            return $this->machines()->fire(edge: 'gov_vetting.expire', subjectType: 'gov_membership', subjectId: $membershipId,
                 payload: ['_closed_at' => ($m->expires_at ?? throw new LogicException('Membership lacks expiry.'))->toDateString(), '_actor_id' => null]);
         });
     }
@@ -183,7 +183,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     {
         GovernmentAdmission::require('government.vetting.execute');
         $this->lockPair(userId: $this->requiredString($payload, 'user_id'), ministryId: $this->requiredString($payload, 'ministry_id'));
-        if (! $this->guard->creation($payload)) {
+        if (! $this->guard()->creation($payload)) {
             throw new LogicException('A nonterminal verification already exists.');
         }
         $v = MinistryStaffVerification::query()->create([
@@ -232,7 +232,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             if ($v->basis_file_id !== null && (! is_string($payload['prepared_operation_id'] ?? null) || $payload['prepared_operation_id'] === '')) {
                 throw new LogicException('Approval of a documentary file requires a prepared binding.');
             }
-            $expires = $this->guard->expiry(requested: $this->requiredString($subject, 'requested_until'));
+            $expires = $this->guard()->expiry(requested: $this->requiredString($subject, 'requested_until'));
             $previous = MinistryStaff::query()->where('user_id', $v->user_id)->where('ministry_id', $v->ministry_id)->where('is_active', true)->lockForUpdate()->first();
             if ($previous !== null) {
                 if (($previous->expires_at ?? throw new LogicException('Membership lacks expiry.'))->toDateString() < today()->toDateString()) {
@@ -314,7 +314,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     private function close(MinistryStaff $membership, string $actorId): void
     {
-        $this->machines->fire(edge: 'gov_vetting.revoke', subjectType: 'gov_membership', subjectId: $membership->id,
+        $this->machines()->fire(edge: 'gov_vetting.revoke', subjectType: 'gov_membership', subjectId: $membership->id,
             actorId: $actorId, payload: ['_closed_at' => today()->toDateString(), '_actor_id' => $actorId]);
     }
 
@@ -343,7 +343,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     private function replaceBasis(MinistryStaffVerification $verification): void
     {
-        $this->files->replace(attachableType: MinistryStaffVerification::class, attachableId: $verification->id,
+        $this->files()->replace(attachableType: MinistryStaffVerification::class, attachableId: $verification->id,
             fileIds: $verification->basis_file_id === null ? [] : [$verification->basis_file_id]);
     }
 
@@ -353,11 +353,11 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     private function record(array $membership, ?string $actorId, string $kind): void
     {
         $eventId = (string) Str::uuid7();
-        $this->audit->write(new AuditRecord(action: 'gov_staff.'.$kind, actorId: $actorId,
+        $this->audit()->write(new AuditRecord(action: 'gov_staff.'.$kind, actorId: $actorId,
             actorRole: $actorId === null ? 'system' : 'platform_admin', panel: 'platform', accessKind: 'write',
             objectType: 'idt_ministry_staff', objectId: $this->requiredString($membership, 'id'), scopeType: 'ministry', scopeId: $this->requiredString($membership, 'ministry_id'),
             payload: ['verification_id' => $membership['verification_id'], 'event_id' => $eventId, 'expires_at' => $membership['expires_at']]));
-        $this->events->publish(new MinistryStaffChanged(tenant: $this->tenant, registry: $this->registry,
+        $this->events()->publish(new MinistryStaffChanged(tenant: $this->tenant(), registry: $this->registry(),
             payload: ['user_id' => $membership['user_id'], 'ministry_id' => $this->requiredString($membership, 'ministry_id'),
                 'verification_id' => $membership['verification_id'], 'membership_id' => $this->requiredString($membership, 'id'), 'status' => $kind],
             actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId], eventId: $eventId));
@@ -369,7 +369,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     private function emit(array $subject, string $status, ?string $actorId): void
     {
-        $this->events->publish(new MinistryVerificationUpdated(tenant: $this->tenant, registry: $this->registry,
+        $this->events()->publish(new MinistryVerificationUpdated(tenant: $this->tenant(), registry: $this->registry(),
             payload: ['user_id' => $this->requiredString($subject, 'user_id'), 'ministry_id' => $this->requiredString($subject, 'ministry_id'), 'verification_id' => $this->requiredString($subject, 'id'), 'status' => $status],
             actor: ['type' => $actorId === null ? 'system' : 'user', 'id' => $actorId]));
         $this->notify(subject: $subject, status: $status);
@@ -384,7 +384,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         // or stale reviewer grants cross the event boundary.
         $ids = [$this->requiredString($subject, 'user_id')];
         if (in_array($status, ['submitted', 'in_review'], true)) {
-            $ids = array_merge($ids, $this->administrators->administratorIds());
+            $ids = array_merge($ids, $this->administrators()->administratorIds());
         }
         if (in_array($status, ['appointed', 'revoked', 'expired'], true)) {
             foreach (MinistryStaff::query()->where('ministry_id', $this->requiredString($subject, 'ministry_id'))->where('is_active', true)->get() as $membership) {
@@ -394,8 +394,58 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
             }
         }
         foreach (array_unique($ids) as $recipientId) {
-            $this->events->publish(new MinistryVettingNotificationRequested(tenant: $this->tenant, registry: $this->registry,
+            $this->events()->publish(new MinistryVettingNotificationRequested(tenant: $this->tenant(), registry: $this->registry(),
                 payload: ['user_id' => $recipientId, 'ministry_id' => $this->requiredString($subject, 'ministry_id'), 'verification_id' => $this->requiredString($subject, 'id'), 'status' => $status]));
         }
+    }
+
+    private function machines(): StateMachinePort
+    {
+        return GovernmentAdmission::resolve($this->machines, StateMachinePort::class);
+    }
+
+    private function prescreen(): PrescreenPort
+    {
+        return GovernmentAdmission::resolve($this->prescreen, PrescreenPort::class);
+    }
+
+    private function files(): ReplaceAttachments
+    {
+        return GovernmentAdmission::resolve($this->files, ReplaceAttachments::class);
+    }
+
+    private function guard(): MinistryVettingGuard
+    {
+        return GovernmentAdmission::resolve($this->guard, MinistryVettingGuard::class);
+    }
+
+    private function policy(): MinistryVettingPolicy
+    {
+        return GovernmentAdmission::resolve($this->policy, MinistryVettingPolicy::class);
+    }
+
+    private function audit(): AuditPort
+    {
+        return GovernmentAdmission::resolve($this->audit, AuditPort::class);
+    }
+
+    private function events(): EventBus
+    {
+        return GovernmentAdmission::resolve($this->events, EventBus::class);
+    }
+
+    private function registry(): EventRegistry
+    {
+        return GovernmentAdmission::resolve($this->registry, EventRegistry::class);
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+    }
+
+    private function administrators(): PlatformAdministratorDirectory
+    {
+        return GovernmentAdmission::resolve($this->administrators, PlatformAdministratorDirectory::class);
     }
 }

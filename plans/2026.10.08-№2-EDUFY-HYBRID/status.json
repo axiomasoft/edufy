@@ -3,7 +3,7 @@
   "updated_at": "2026-10-14",
   "status": "wave_C_authorized",
   "phase": "C",
-  "step": "C2.1",
+  "step": "C2.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "C2.1",
+  "next_iteration": "C2.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -245,16 +245,31 @@
     "C1.2": {
       "status": "done",
       "result": "grok/results/C1.2.json",
-      "head": "cebcfefe",
+      "head": "510e16ba",
       "pushed": [
         "0dfed407",
-        "cebcfefe"
+        "cebcfefe",
+        "510e16ba"
       ],
       "deferred": {
         "school.intervals.check, school.participants.read": "C3.1 (served with the Clubs consumer; no consumer port now)",
         "Showcase publish/withdraw facts (C1.2 item 4)": "C6.1 (no contract/port yet)",
         "P15 ai isolation phpstan cache flake": "left in wave-C-proposals (not small; not reproduced)",
         "PA1 impact mapping": "implementation pending"
+      }
+    },
+    "C2.1": {
+      "status": "done",
+      "result": "grok/results/C2.1.json",
+      "pushed": [
+        "d3abfa68"
+      ],
+      "deferred": {
+        "moderation prescreen transport": "C5.1",
+        "platform settings for appointment expiry": "B4.1 protocol (platform owner)",
+        "jurisdiction event transport + jurisdictions.change wire": "D2.1",
+        "reporting/dashboard/export legacy tests (7)": "C2.2",
+        "cross-service legacy tests (9)": "D2.1 tests/System"
       }
     }
   },

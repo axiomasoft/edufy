@@ -144,3 +144,9 @@ review.md описывает Codex со свежим clone; A и B фактич�
 - Факты publish/withdraw для Showcase → C6.1 (контракта нет).
 - Межсервисные сценарии notifications/transfer/document download → `tests/System` в D2.1.
 - Тип `education_document` в `school.visibility.check` → D2.1 вместе с DocumentDownloadAuthorizationTest.
+
+### C2.1 deferred (2026-10-14)
+- Транспорт moderation prescreen для vetting → C5.1 (до этого prescreen incomplete, не approval).
+- `government.vetting.guard_expiry` ждёт platform settings (B4.1): approval закрыт до этого.
+- Транспорт события `gov.school.jurisdiction_changed` и wire `government.jurisdictions.change` → D2.1.
+- Legacy тесты отчётности/дашборда/экспорта (7) → C2.2; межсервисные (9) → `tests/System` в D2.1.

@@ -41,21 +41,21 @@ final readonly class ContingentSnapshotExporter
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         /** @var list<array<string, mixed>> $rows */
-        $rows = $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
-            if (! $this->jurisdiction->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
+        $rows = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+            if (! $this->jurisdiction()->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
                 throw new AuthorizationException('School is outside ministry jurisdiction.');
             }
 
             /** @var list<array<string, mixed>> $authorizedRows */
-            $authorizedRows = $this->context->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
-                if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
+            $authorizedRows = $this->context()->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($schoolId, $rolloutDate, $officialUserId, $ministryId): array {
+                if (! $this->permissions()->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
                     throw new AuthorizationException('Ministry export permission required.');
                 }
 
                 /** @var list<array<string, mixed>> $auditedRows */
-                $auditedRows = $this->audit->sensitiveRead(record: new AuditRecord(
+                $auditedRows = $this->audit()->sensitiveRead(record: new AuditRecord(
                     action: 'gov.contingent_snapshot.export', actorId: $officialUserId,
-                    actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
+                    actorRole: $this->permissions()->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
                     panel: 'gov', schoolId: $schoolId, accessKind: 'read',
                     objectType: 'gov_school_contingent_snapshots', objectId: $schoolId,
                     scopeType: 'ministry', scopeId: $ministryId,
@@ -86,11 +86,29 @@ final readonly class ContingentSnapshotExporter
         GovernmentAdmission::require('government.contingent.export');
         $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
         $format = $this->platformString(key: 'gov.contingent_export_format');
-
-        return match ($format) {
+        $document = match ($format) {
             'csv' => $this->toCsv(rows: $rows),
             default => json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
         };
+        // C2.1: a long export is authorized again right before release; a transfer or a revoked grant that happened
+        // while it was being built yields nothing (the authority is Government history, never the school projection).
+        $this->assertStillAuthorized(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
+
+        return $document;
+    }
+
+    private function assertStillAuthorized(string $schoolId, string $officialUserId, string $ministryId): void
+    {
+        $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $officialUserId, $ministryId): void {
+            if (! $this->jurisdiction()->isSchoolUnderMinistry(ministryId: $ministryId, schoolId: $schoolId)) {
+                throw new AuthorizationException('School left the ministry jurisdiction before the export was released.');
+            }
+            $this->context()->runForMinistry(userId: $officialUserId, ministryId: $ministryId, operation: function () use ($officialUserId): void {
+                if (! $this->permissions()->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
+                    throw new AuthorizationException('Ministry export permission was revoked before release.');
+                }
+            });
+        });
     }
 
     private function isExportable(GovSchoolContingentSnapshot $row, string $rolloutDate): bool
@@ -127,7 +145,7 @@ final readonly class ContingentSnapshotExporter
             'certificates_issued_count' => $row->certificates_issued_count,
             'certificates_with_honors_count' => $row->certificates_with_honors_count,
             'staff_by_category' => $row->staff_by_category,
-            'payload' => $this->payloadValidator->assertValid($row->payload ?? []),
+            'payload' => $this->payloadValidator()->assertValid($row->payload ?? []),
             'payload_schema_version' => $row->payload_schema_version,
         ];
     }
@@ -155,13 +173,48 @@ final readonly class ContingentSnapshotExporter
 
     private function platformString(string $key): string
     {
-        $value = $this->tenant->runFor(TenantKey::platform(),
-            fn (): mixed => $this->settings->resolve(key: $key),
+        $value = $this->tenant()->runFor(TenantKey::platform(),
+            fn (): mixed => $this->settings()->resolve(key: $key),
         );
         if (! is_string($value) || $value === '') {
             throw new \LogicException("Setting {$key} must be a non-empty string.");
         }
 
         return $value;
+    }
+
+    private function settings(): SettingsPort
+    {
+        return GovernmentAdmission::resolve($this->settings, SettingsPort::class);
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+    }
+
+    private function jurisdiction(): MinistryJurisdiction
+    {
+        return GovernmentAdmission::resolve($this->jurisdiction, MinistryJurisdiction::class);
+    }
+
+    private function context(): MinistryContextRunner
+    {
+        return GovernmentAdmission::resolve($this->context, MinistryContextRunner::class);
+    }
+
+    private function permissions(): MinistryAuthorization
+    {
+        return GovernmentAdmission::resolve($this->permissions, MinistryAuthorization::class);
+    }
+
+    private function audit(): AuditPort
+    {
+        return GovernmentAdmission::resolve($this->audit, AuditPort::class);
+    }
+
+    private function payloadValidator(): PayloadSchemaValidator
+    {
+        return GovernmentAdmission::resolve($this->payloadValidator, PayloadSchemaValidator::class);
     }
 }

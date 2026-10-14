@@ -243,7 +243,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader",
           "method": "exists",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
         },
         {
           "consumer_service": "notifications",
@@ -323,7 +323,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader",
           "method": "isPlatformAdministrator",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
         },
         {
           "consumer_service": "notifications",
@@ -403,7 +403,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Identity\\AccountReader",
           "method": "notificationRecipientIds",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\IdentityAccountReader"
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
         },
         {
           "consumer_service": "notifications",
@@ -1886,7 +1886,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\Identity\\PlatformAdministratorDirectory",
           "method": "administratorIds",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\IdentityPlatformAdministratorDirectory"
+          "adapter": "Government\\Infrastructure\\Clients\\Identity\\HttpIdentityAccountReader"
         }
       ],
       "examples": {

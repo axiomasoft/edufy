@@ -217,7 +217,7 @@
           "consumer_module": "SchoolOrg",
           "port": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader",
           "method": "activePair",
-          "unavailable_adapter": "SchoolOrg\\Infrastructure\\Unavailable\\GovernmentTerritoryReader"
+          "adapter": "SchoolOrg\\Infrastructure\\Clients\\Government\\HttpTerritoryReader"
         }
       ],
       "examples": {

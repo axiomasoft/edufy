@@ -362,9 +362,9 @@
       "reason": "C1.2: identity serves identity.parent_relationship_reader.* (owner handlers); school/notifications consumers are wire clients that fail closed when the owner does not answer."
     },
     "government.vetting.execute": {
-      "available": false,
+      "available": true,
       "owner": "government",
-      "reason": "B_C_vetting_dependencies_pending"
+      "reason": "C2.1: vetting reads online Identity (identity.account_reader.*), Files prepare/K2, and the current moderation request; prescreen transport is pending:C5.1 and fails closed as incomplete (never an approval)"
     },
     "government.vetting.guard_expiry": {
       "available": false,

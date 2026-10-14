@@ -148,9 +148,9 @@
       "reason": "B1_JSON_dispatcher_pending"
     },
     "government.vetting.execute": {
-      "available": false,
+      "available": true,
       "owner": "government",
-      "reason": "B_C_vetting_dependencies_pending"
+      "reason": "C2.1: vetting reads online Identity (identity.account_reader.*), Files prepare/K2, and the current moderation request; prescreen transport is pending:C5.1 and fails closed as incomplete (never an approval)"
     },
     "government.view.render": {
       "available": false,

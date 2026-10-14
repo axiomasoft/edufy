@@ -6,7 +6,11 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
@@ -52,6 +56,7 @@ use SchoolOrg\Infrastructure\Authorization\MembershipRoleSource;
 use SchoolOrg\Infrastructure\ClassGroupMembershipEloquentWriter;
 use SchoolOrg\Infrastructure\ClassSubjectStudentEloquentReader;
 use SchoolOrg\Infrastructure\ClassTeachingEloquentReader;
+use SchoolOrg\Infrastructure\Clients\Government\HttpTerritoryReader;
 use SchoolOrg\Infrastructure\Erasure\SchoolLifecycleDirectory;
 use SchoolOrg\Infrastructure\Erasure\SchoolOrgRetainHandler;
 use SchoolOrg\Infrastructure\Erasure\TenantLifecycleContexts;
@@ -61,7 +66,6 @@ use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
 use SchoolOrg\Infrastructure\SchoolEloquentReader;
 use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
-use SchoolOrg\Infrastructure\Unavailable\GovernmentTerritoryReader;
 use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
 use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
 use SchoolOrg\Presentation\Internal\SchoolReaderHandlers;
@@ -187,6 +191,23 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         });
     }
 
+    /** C2.1: wire client of the government owner (SCHOOL_GOVERNMENT_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function governmentClient(): WireClient
+    {
+        $secret = getenv('SCHOOL_GOVERNMENT_CREDENTIAL');
+        $url = getenv('SCHOOL_GOVERNMENT_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('school.government', 'government', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('g', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('school', 'government', $url, $secret, $testing));
+    }
+
     private function wireContractsDir(): string
     {
         $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
@@ -202,7 +223,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SchoolCreationAuthorizer::class, IdentitySchoolCreationAuthorizer::class);
-        $this->app->bind(TerritoryReader::class, GovernmentTerritoryReader::class);
+        $this->app->bind(TerritoryReader::class, fn (): TerritoryReader => new HttpTerritoryReader($this->governmentClient(),
+            static fn (): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'government', 'id' => null, 'purpose' => 'school.territory.select'])));
         $this->app->bind(SchoolMembershipReader::class, LocalSchoolMembershipReader::class);
         $this->app->bind(AccountGrants::class, IdentityAccountGrants::class);
     }

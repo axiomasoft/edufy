@@ -14,6 +14,11 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\WireKernel;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Files\ResolveDownload;
@@ -52,19 +57,19 @@ use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Government\Infrastructure\Authorization\LocalMinistryAuthorization;
 use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
+use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
 use Government\Infrastructure\EloquentTerritoryReader;
 use Government\Infrastructure\Files\K2Binding;
-use Government\Infrastructure\Unavailable\IdentityAccountReader;
-use Government\Infrastructure\Unavailable\IdentityPlatformAdministratorDirectory;
 use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Government\Infrastructure\Unavailable\PlatformRetentionDays;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
 use Government\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Government\Infrastructure\Unavailable\SchoolSchoolAttestationCountsReader;
+use Government\Presentation\Internal\ReferenceWireHandlers;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
@@ -77,6 +82,7 @@ final class GovernmentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->registerWire();
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
         $this->registerUnavailableAdapters();
         $pending = GovernmentOperations::pending();
@@ -177,8 +183,8 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(ResolveDownload::class, fn (): ResolveDownload => new HttpFilesResolveDownload($this->filesClient(), $this->filesContext()));
-        $this->app->bind(PlatformAdministratorDirectory::class, IdentityPlatformAdministratorDirectory::class);
-        $this->app->bind(AccountReader::class, IdentityAccountReader::class);
+        $this->app->bind(AccountReader::class, fn (): AccountReader => $this->identityReader());
+        $this->app->bind(PlatformAdministratorDirectory::class, fn (): PlatformAdministratorDirectory => $this->identityReader());
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(SchoolAttestationCountsReader::class, SchoolSchoolAttestationCountsReader::class);
@@ -215,18 +221,48 @@ final class GovernmentServiceProvider extends ServiceProvider
     /** C1.2: wire client of the school owner (GOVERNMENT_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
     private function schoolClient(): WireClient
     {
-        $secret = getenv('GOVERNMENT_SCHOOL_CREDENTIAL');
-        $url = getenv('GOVERNMENT_SCHOOL_URL');
+        return $this->ownerClient('school');
+    }
+
+    /** C2.1: online Identity facts for vetting (GOVERNMENT_IDENTITY_URL/_CREDENTIAL); platform-scoped, ids only. */
+    private function identityReader(): HttpIdentityAccountReader
+    {
+        return new HttpIdentityAccountReader($this->ownerClient('identity'),
+            fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose]));
+    }
+
+    /** Wire client of an owner (GOVERNMENT_<OWNER>_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function ownerClient(string $owner): WireClient
+    {
+        $prefix = 'GOVERNMENT_'.strtoupper($owner);
+        $secret = getenv($prefix.'_CREDENTIAL');
+        $url = getenv($prefix.'_URL');
         $testing = ! $this->app->environment('production');
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             if (! $testing) {
-                throw new CapabilityUnavailable('government.school', 'school', 'wire:unavailable:not_applied');
+                throw new CapabilityUnavailable('government.'.$owner, $owner, 'wire:unavailable:not_applied');
             }
             $url = 'http://127.0.0.1:9';
             $secret = str_repeat('a', 32);
         }
 
-        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('government', 'school', $url, $secret, $testing));
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('government', $owner, $url, $secret, $testing));
+    }
+
+    /** C2.1: government owner wire boundary (reference reads); credentials come from government.wire.credentials. */
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'government.wire');
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = new ContractCatalog($this->contractsDir());
+            $handlers = new HandlerRegistry($catalog, 'government');
+            $handlers->bind('government.territories.read', fn (OperationRequest $r) => $this->app->make(ReferenceWireHandlers::class)->territory($r));
+            $handlers->bind('government.jurisdictions.read', fn (OperationRequest $r) => $this->app->make(ReferenceWireHandlers::class)->jurisdiction($r));
+            $entries = config('government.wire.credentials');
+
+            return new WireKernel($catalog, 'government', new CredentialStore('government', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                $handlers, new InMemoryIdempotencyRegistry);
+        });
     }
 
     private function contractsDir(): string
