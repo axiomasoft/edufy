@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-10-11",
+  "updated_at": "2026-10-14",
   "status": "wave_C_authorized",
   "phase": "C",
-  "step": "C1.1",
+  "step": "C1.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -12,20 +12,20 @@
   "current_instruction": "grok/README.md",
   "slices": {
     "A1": "done",
-    "A2": "ready_for_review",
-    "A3": "ready_for_review",
-    "A4": "ready_for_review",
-    "A5": "ready_for_review",
+    "A2": "done",
+    "A3": "done",
+    "A4": "done",
+    "A5": "done",
     "B1": "done",
     "B2": "done",
     "B3": "done",
     "B4": "done",
-    "B5": "ready_for_review",
-    "C1": "planned",
+    "B5": "done_owner_go",
+    "C1": "in_progress",
     "C2": "planned",
     "C3": "planned",
     "C4": "planned",
-    "C5": "in_progress",
+    "C5": "ready_for_review",
     "C6": "planned",
     "D1": "planned",
     "D2": "planned",
@@ -49,7 +49,7 @@
     "wave_C_continue": {
       "at": "2026-10-11",
       "by": "Дмитрий",
-      "decision": "После C5.1 идти дальше по пунктам волны C, push после каждого пункта, чистка диска; остановка на ревью C6.2."
+      "decision": "Продолжать волну C по iteration_order после C5.1: push после каждого пункта, стоп на review C6.2. Заменяет scope \"C5.1 only\" из wave_C."
     }
   },
   "iteration_count": 40,
@@ -599,7 +599,8 @@
     "jobs_failed": 19,
     "contour_followup": "grok/results/B5.1-ci-contours.json",
     "checked_SHA": "ec12722107f52695be5a9756c4edea4234027cc7",
-    "result": "grok/results/B5.1-mirror-ci.json"
+    "result": "grok/results/B5.1-mirror-ci.json",
+    "note_2026_10_14": "Поля last_run/conclusion описывают B5.1 (история). Актуальный CI — в iterations.<ID> и голове handoff.md; последний зелёный на момент аудита: run 38180606472 (a18402c6, 38/38)."
   },
   "tree_cleanup_2026_10_10": {
     "removed_files": 221,
@@ -626,5 +627,7 @@
     "approved_by": "owner (Дмитрий), 2026-10-11",
     "main_head": "b1ea162e",
     "method": "cleanup re-applied + fixes ported, then git merge -s ours mirror/main (main's own B1.1 9dc18af4/78cf0f19 superseded by c4d7a78d and the wave-B line)"
-  }
+  },
+  "resume_prompt": "grok/CONTINUE.md",
+  "check_matrix": "grok/plan-audit.md"
 }

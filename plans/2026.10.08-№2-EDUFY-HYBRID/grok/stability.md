@@ -20,9 +20,10 @@ preflight в `tools/bin/image build`.
 ## Порядок работы (с C5.1)
 
 1. Перед итерацией: `php tools/bin/doctor disk`; при нехватке — `php tools/bin/doctor prune` (и `--service-images` после image-циклов).
-2. Перед каждым push: `tools/bin/gate` (база — merge-base с upstream); для изменений поведения сервиса — `tools/bin/gate --suites`. Красный шаг исправляется по причине, не обходится.
+2. Перед каждым push: `tools/bin/gate` (база — merge-base с upstream); для изменений поведения сервиса — `tools/bin/gate --suites`; финальный push итерации — один `tools/bin/gate --full`. Docs-only — быстрый путь gate. Красный шаг исправляется по причине, не обходится; timeout шага (exit 124) — разбор зависания, не повтор.
 3. Push: `bash storage/hybrid/mg.sh push mirror HEAD:feat/edufy-hybrid-2026-10-08`; fetch тоже через `mg.sh` (зеркало private, анонимный fetch даёт 403). Сверить удалённый SHA, дождаться зелёного ci-gate.
 4. После image-циклов: `php tools/bin/doctor prune --service-images`.
+| 10 | **Gate висел 3 ч** (C1.2): полный gate по 15 сервисам без лимита, повторялся на каждом куске | C1.2, сообщение владельца о расходе токенов | per-step timeout, `--full` один раз за итерацию, `--only`/`--dry-run`, docs fast path (plan-audit 2026-10-14) |
 | 9 | **Flake larastan boot в isolation**: `testbench-core/laravel/bootstrap/cache/packages.php` отсутствует в `tools/vendor` | C1.1 gate g2206423792966: isolation-ai FAIL (general error, 0 errors), повтор того же шага отдельно — OK | пока повтор шага; если повторится — gate прогревает/пересоздаёт testbench cache перед isolation (предложение P15) |
 
 Gate не заменяет CI: ci-gate остаётся единственным required check; gate лишь не даёт пушить то, что CI гарантированно покрасит.

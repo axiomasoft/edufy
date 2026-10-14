@@ -60,7 +60,10 @@ SQL-исключение, перенос модуля между сервиса�
 остановись на этом шаге, запиши вопрос в `iteration.md` и продолжай другую
 независимую итерацию. Не выбирай архитектуру сам.
 
-## 3. Состояние на входе
+## 3. Состояние на входе редакции 4 (история, 2026-10-09)
+
+Текущее состояние — только `../status.json` (`next_iteration`, `iterations.<ID>.status`) и голова `../handoff.md`.
+
 
 | Есть | Нет / не считается выполненным |
 |---|---|
@@ -84,7 +87,9 @@ SQL-исключение, перенос модуля между сервиса�
 Всего **40 итераций**. Выполняй строго в этом порядке, кроме явно
 разрешённого: пока ждёшь review в точке §6, можно выполнять следующую
 итерацию той же волны, если её зависимости не включают ожидающую.
-Следующая волна начинается только после принятия Codex предыдущей.
+Следующая волна начинается только после принятия предыдущей (Codex) **или явного
+GO владельца**, записанного в `../status.json` → `owner_authorization`
+(так начаты B и C).
 Справочники: [wire.md](wire.md) (с A5), [commands.md](commands.md),
 [review.md](review.md), [unfinished-notes.md](unfinished-notes.md).
 
@@ -100,7 +105,11 @@ SQL-исключение, перенос модуля между сервиса�
    (создаётся в A2.3): `kernel`, `local`, `api`, `event`, `K1`, `K2`, `removed`,
    `pending:<iteration>`, `blocked:<reason>` + путь фактического кода/теста.
    Исторические записи A1 не правь ради PASS; новая найденная связь получает ID.
-4. **Проверки.** Запусти перечисленные scoped проверки. Мутации БД/файлов —
+4. **Проверки.** Запускай только то, что требует изменение, — матрица в
+   [plan-audit.md](plan-audit.md#матрица-проверок); по ходу работы
+   `tools/bin/gate` (impact-scoped, без suites) или прямой `tools/bin/test module
+   <M> --suite <s>` для правимого модуля; `tools/bin/gate --dry-run` показывает, что
+   будет запущено. Плюс специфичные проверки итерации из её раздела. Мутации БД/файлов —
    только через TestResourceGuard и одноразовый `TEST_RUN_ID`. Skip, пустой
    discovery, fake и лабораторный стенд не дают business/integration PASS.
 5. **Ошибки.** Исправь причину, повтори затронутую проверку. После двух
@@ -110,18 +119,34 @@ SQL-исключение, перенос модуля между сервиса�
 6. **Фиксация.** Обнови `iteration.md`, `grok/results/<ID>.json` (≤1 MiB, только
    counts/digests/exit codes/краткие excerpts), `../status.json`, `../handoff.md`.
    До review статус итерации `ready_for_review`, после — `done`.
-7. **Commit/push.** Один commit на итерацию (механические переносы — отдельный
-   commit внутри итерации допустим). Перед push — `tools/bin/gate` (exit 0;
-   `--suites` при изменении поведения сервиса) и `php tools/bin/doctor disk`,
-   см. [stability.md](stability.md). Обычный fast-forward push, сверка
+7. **Commit/push.** Итерация может состоять из нескольких логических commits
+   (правило владельца 2026-10-11: push после каждого готового куска); каждый
+   push — с зелёным `tools/bin/gate` (exit 0; `--suites` при изменении поведения
+   сервиса), **последний push итерации — после одного `tools/bin/gate --full`**.
+   Docs/plan-only commit: gate сам выбирает быстрый путь (только JSON), см.
+   [stability.md](stability.md). Обычный fast-forward push, сверка
    удалённого SHA. Не force-push, не merge в main, не deploy.
 8. **Уборка (правило владельца, 2026-10-11).** После каждой итерации (или группы шагов
    внутри неё): `php tools/bin/doctor disk` (до) → `php tools/bin/doctor prune --projects`
    (Edufy-labelled test containers/images/volumes, старые `edufy/base:<id>`, dangling) →
-   build cache (`docker builder prune -f`) → временные clones (`/tmp/edufy-*`,
+   build cache (`docker builder prune -f` — только build cache, разрешено владельцем 2026-10-11, см. §7) → временные clones (`/tmp/edufy-*`,
    `storage/hybrid/lockcheck-*`) и старые логи gate (`storage/hybrid/gate*/` кроме последнего
    прогона) → `php tools/bin/doctor disk` (после). Свободное место до/после — в отчёте итерации.
    Pinned upstream images, `edufy/base:runtime`, `edufy/tools:local` и чужие объекты не трогать.
+
+9. **Экономия ресурсов агента (правило владельца 2026-10-11).**
+   - Один полный `gate --full` на итерацию; промежуточно — impact-scoped `gate`,
+     `--only=<s>` или прямые `tools/bin/test`. Никогда два gate/suites параллельно
+     на одном box (общий диск и Docker).
+   - Шаг gate ограничен `EDUFY_GATE_STEP_TIMEOUT` (1800 с, suites/db ×2); timeout =
+     FAIL (exit 124) — разбирай причину, а не перезапускай вслепую. Другие долгие
+     команды запускай с `timeout`.
+   - Checkpoint: `storage/hybrid/<ID>/progress.md` (ignored) — сделанные шаги,
+     коммиты, последний gate run, следующий шаг; обновляй после каждого куска,
+     при возобновлении читай его первым, не повторяй зелёное.
+   - Вывод короткий: `tail`/exit/counts, полные логи — в `storage/hybrid/gate/<run>/`.
+   - CI после push опрашивай раз в ~5 минут (`gh run view`/`mg.sh`), не чаще.
+   - Уборка §5.8 и `doctor disk` — после каждой итерации; свободное место в отчёте.
 
 Generated stages, vendor, Docker/OCI, scan output — только в ignored
 `storage/hybrid/<ID>-<run>/` или в каталогах, перечисленных в `.gitignore`.
@@ -147,8 +172,9 @@ Grok не выставляет себе `done` в этих точках. Про�
   blocker: получи пакет, закрепи точный commit/версию и продолжай. `blocked`
   допустим только при фактическом отказе доступа с текстом ошибки.
 - Секреты только из окружения/CI; в Git, логах и образах их нет.
-- Docker: удалять только объекты с labels своей итерации; global prune и смена
-  default builder запрещены. Три остановленных BuildKit-контейнера Codex
+- Docker: удалять только объекты с labels своей итерации; global prune
+  (`docker system|image|container|volume prune`) и смена default builder
+  запрещены; исключение — `docker builder prune -f` в уборке §5.8. Три остановленных BuildKit-контейнера Codex
   (`grok/cleanup.json`) не трогать.
 
 ## 8. Шаблон `iteration.md`

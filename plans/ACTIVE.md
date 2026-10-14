@@ -9,7 +9,7 @@
 [Service_Monorepo_Standard](../docs/03_Dev/Service_Monorepo_Standard.md).
 
 [Начать Grok здесь](2026.10.08-№2-EDUFY-HYBRID/grok/README.md) ·
-[Промпт Grok](2026.10.08-№2-EDUFY-HYBRID/grok/PROMPT.md) ·
+[Промпт продолжения](2026.10.08-№2-EDUFY-HYBRID/grok/CONTINUE.md) ·
 [План](2026.10.08-№2-EDUFY-HYBRID/plan.md) ·
 [Статус](2026.10.08-№2-EDUFY-HYBRID/status.json) ·
 [Handoff](2026.10.08-№2-EDUFY-HYBRID/handoff.md).

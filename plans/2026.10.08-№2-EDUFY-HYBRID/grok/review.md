@@ -39,7 +39,8 @@ ID итерации/волны, base/head SHA, changed paths, изменённы
    finding остаётся спорным — вопрос владельцу, а не новый цикл.
 6. Для точек B5.1, C6.2, D4.1 (review-A-verdict §6.5, принято владельцем 2026-10-09): проверка только на
    **свежем clone** (без остатков рабочей копии) и обязательная ссылка на **зелёный GitHub Actions run**
-   (включая `ci-gate`) на draft PR, а не только локальные прогоны. Нет зелёного run — `needs_changes`.
+   (включая `ci-gate`) на зеркале `edufier/edufy` (ветка `feat/edufy-hybrid-2026-10-08`, PR #1; на `axiomasoft/edufy` Actions
+   не стартуют с 2026-10-03 — PR #14 история), а не только локальные прогоны. Нет зелёного run — `needs_changes`.
 7. Результат: `accepted` / `needs_changes` / `blocked` + предел проверки — в
    `iteration.md`, `status.json`, `handoff.md`. Approval не разрешает deploy.
 
