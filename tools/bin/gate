@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
-# tools/bin/gate [<base>] [--suites] [--keep-going]
+# tools/bin/gate [<base>] [--suites] [--full] [--only=<s1,s2>] [--dry-run] [--keep-going]
+#
+# Modes (grok/README.md §5, check matrix in grok/plan-audit.md):
+#   default      impact-scoped static steps for the change; no suites — use while working
+#   --suites     + service suites of impacted services (behaviour change of a service)
+#   --full       = --suites + negatives + db for the impacted set: ONE run per iteration, right before its final push
+#   --only=a,b   narrow the impacted services to a,b (intermediate runs only; never for the final pre-push run)
+#   --dry-run    print changed paths, impacted services and the steps that would run; no Docker, no checks
+#   docs fast path: when every changed path is docs/**, plans/**, audits/**, root *.md or contracts/*.md (impact
+#                selects no service), only JSON syntax of changed *.json is checked — nothing in Docker
+#   EDUFY_GATE_STEP_TIMEOUT (s, default 1800; suites/db steps 2x): a step over its limit is killed and FAILS (exit 124)
 #
 # Local pre-push gate: the CI jobs that went red after push in waves A/B, run before the push on the change
 # <base>..working tree (default base: merge-base with the upstream branch). Same commands and the same PHP 8.5 tools
@@ -27,12 +37,15 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-base=""; suites=0; keep=0
+base=""; suites=0; keep=0; full=0; only=""; dry=0
 for a in "$@"; do
   case "$a" in
     --suites) suites=1 ;;
+    --full) suites=1; full=1 ;;
+    --only=*) only="${a#--only=}" ;;
+    --dry-run) dry=1 ;;
     --keep-going) keep=1 ;;
-    --help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --help) sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     --*) echo "gate: unknown option $a" >&2; exit 64 ;;
     *) [ -z "$base" ] || { echo "gate: one base only" >&2; exit 64; }; base="$a" ;;
   esac
@@ -50,15 +63,29 @@ PROJECT="edufy-gate-$RUN"
 export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
 DC=(docker compose -f docker/compose.tools.yaml -p "$PROJECT")
 tools() { "${DC[@]}" run --rm --no-deps -T "$@"; }
-cleanup() { "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1 || true; }
+cleanup() { [ "$dry" = 1 ] || "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 failed=(); declare -A took
+STEP_TIMEOUT="${EDUFY_GATE_STEP_TIMEOUT:-1800}"
+killtree() { local c; for c in $(ps -o pid= --ppid "$1" 2>/dev/null); do killtree "$c"; done; kill -TERM "$1" 2>/dev/null || true; }
+# Runs "$@" with a wall-clock limit (a hung step held a gate for 3 h in C1.2). Exit 124 on timeout.
+timed() {
+  local limit=$1; shift
+  "$@" & local pid=$!
+  ( sleep "$limit"; echo "gate: step exceeded ${limit}s — killed" >&2; touch "$OUT/.timeout.$pid"; killtree "$pid" ) & local dog=$!
+  wait "$pid"; local rc=$?
+  killtree "$dog" 2>/dev/null; wait "$dog" 2>/dev/null
+  if [ -e "$OUT/.timeout.$pid" ]; then rm -f "$OUT/.timeout.$pid"; "${DC[@]}" --profile db kill >/dev/null 2>&1; return 124; fi
+  return $rc
+}
 step() { # name, command...
-  local name=$1; shift; local t0=$SECONDS
+  local name=$1; shift; local t0=$SECONDS limit=$STEP_TIMEOUT
+  case "$name" in suites-*|db) limit=$((STEP_TIMEOUT*2)) ;; esac
+  if [ "$dry" = 1 ]; then printf '== %-10s (dry-run, limit %ss)\n' "$name" "$limit"; return 0; fi
   printf '== %-10s %s\n' "$name" "$*"
-  if "$@" >"$OUT/$name.log" 2>&1; then
+  if timed "$limit" "$@" >"$OUT/$name.log" 2>&1; then
     took[$name]=$((SECONDS-t0)); printf '   PASS %ss\n' "${took[$name]}"
   else
     local rc=$?; failed+=("$name"); printf '   FAIL exit=%s (%s)\n' "$rc" "$OUT/$name.log"; tail -n 25 "$OUT/$name.log" | sed 's/^/   | /'
@@ -66,14 +93,29 @@ step() { # name, command...
   fi
 }
 
-php tools/bin/doctor disk || exit 75
-docker image inspect edufy/tools:local >/dev/null 2>&1 || step tools-image "${DC[@]}" build tools
-
-{ git diff --name-only --no-renames "$base" --; git ls-files --others --exclude-standard; } | sort -u >"$OUT/changed.txt"
+{ git -c core.quotepath=off diff --name-only --no-renames "$base" --; git -c core.quotepath=off ls-files --others --exclude-standard; } | sort -u >"$OUT/changed.txt"
 echo "gate: base $(git rev-parse --short "$base"), $(wc -l <"$OUT/changed.txt") changed paths, run $RUN"
 if [ ! -s "$OUT/changed.txt" ]; then echo "gate: nothing changed against the base"; exit 0; fi
-step impact php tools/bin/impact --files="$OUT/changed.txt" --out="$OUT/impact.json"
+php tools/bin/impact --files="$OUT/changed.txt" --out="$OUT/impact.json" >/dev/null || { echo "gate: impact failed (exit $?)"; exit 1; }
 read -r -a services <<<"$(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"] ?? []);' "$OUT/impact.json")"
+
+# Docs/plan fast path: impact selected no service and nothing outside docs/plans/audits/*.md changed.
+if [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|[^/]+\.md$|contracts/[^/]+\.md$)' "$OUT/changed.txt"; then
+  echo "gate: docs/plan-only change — JSON syntax only, no Docker"
+  rc=0
+  while read -r f; do
+    case "$f" in *.json) [ -f "$f" ] && { php -r 'json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);' "$f" 2>/dev/null || { echo "   FAIL invalid JSON: $f"; rc=1; }; } ;; esac
+  done <"$OUT/changed.txt"
+  [ "$rc" = 0 ] && echo "gate: PASS (docs fast path)"; exit $rc
+fi
+if [ -n "$only" ]; then
+  [ "$full" = 0 ] || { echo "gate: --only cannot be combined with --full (the final run covers the whole impact)" >&2; exit 64; }
+  read -r -a services <<<"$(for s in "${services[@]}"; do [[ ",$only," == *",$s,"* ]] && printf '%s ' "$s"; done)"
+  echo "gate: --only narrowed services to [${services[*]:-}] (intermediate run; not valid as the final pre-push gate)"
+fi
+
+[ "$dry" = 1 ] || php tools/bin/doctor disk || exit 75
+[ "$dry" = 1 ] || docker image inspect edufy/tools:local >/dev/null 2>&1 || step tools-image "${DC[@]}" build tools
 mapfile -t php_files < <(grep -E '\.php$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 mapfile -t bin_files < <(grep -E '^tools/bin/[^/]+$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && head -c 64 "$f" | grep -q '<?php' && echo "$f"; done)
 echo "gate: services [${services[*]:-}], PHP files ${#php_files[@]}"
@@ -128,13 +170,13 @@ negatives() {
   install_app school && tools --entrypoint bash tools tools/tests/ci-negatives.sh && tools --entrypoint bash tools tools/tests/workspace-negatives.sh
 }
 # The intentional-breakage suites assert tool diagnostics; a tools/CI change that alters one turned CI red in B5.1.
-if grep -qE '^(tools/|\.github/|docker/)' "$OUT/changed.txt"; then step negatives negatives; fi
+if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/)' "$OUT/changed.txt"; then step negatives negatives; fi
 for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
 
 if [ "$suites" = 1 ] && [ "${#services[@]}" -gt 0 ]; then
   step pgsql "${DC[@]}" --profile db up -d --wait pgsql
   for s in "${services[@]}"; do
-    php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
+    [ "$dry" = 1 ] || php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
     step "suites-$s" suites_one "$s"
   done
 fi
@@ -150,10 +192,11 @@ db_clean_install() {
     -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array \
     -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr --entrypoint bash test tools/tests/db-clean-install.sh
 }
-if grep -qE '(/database/migrations/|^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)' "$OUT/changed.txt"; then
+if [ "$full" = 1 ] || grep -qE '(/database/migrations/|^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)' "$OUT/changed.txt"; then
   step pgsql-db "${DC[@]}" --profile db up -d --wait pgsql
   step db db_clean_install
 fi
 
 if [ "${#failed[@]}" -gt 0 ]; then echo "gate: FAILED [${failed[*]}] — logs in $OUT"; exit 1; fi
+[ "$dry" = 0 ] || { echo "gate: dry-run — nothing executed"; exit 0; }
 echo "gate: PASS (logs in $OUT; CI on push remains the authority)"
