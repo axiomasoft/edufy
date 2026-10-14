@@ -29,7 +29,8 @@ final readonly class ChangeSchoolJurisdiction
         GovernmentAdmission::require('government.jurisdiction.change');
 
         return DB::transaction(function () use ($schoolId, $newMinistryId, $actorId, $effectiveFrom, $reason): SchoolMinistryHistory {
-            $history = $this->jurisdiction->transfer(
+            $jurisdiction = GovernmentAdmission::resolve($this->jurisdiction, SchoolJurisdictionService::class);
+            $history = $jurisdiction->transfer(
                 schoolId: $schoolId,
                 newMinistryId: $newMinistryId,
                 actorId: $actorId,
@@ -37,11 +38,13 @@ final readonly class ChangeSchoolJurisdiction
                 reason: $reason,
             );
 
-            $this->events->schoolJurisdictionChanged(
+            GovernmentAdmission::resolve($this->events, GovernmentEvents::class)->schoolJurisdictionChanged(
                 schoolId: $schoolId,
                 ministryId: $newMinistryId,
                 historyId: $history->id,
                 actorId: $actorId,
+                revision: $jurisdiction->revision($schoolId),
+                validFrom: $history->valid_from->toDateString(),
             );
 
             return $history;

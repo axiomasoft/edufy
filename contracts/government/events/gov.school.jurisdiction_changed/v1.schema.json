@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/government/events/gov.school.jurisdiction_changed/v1.schema.json",
+  "title": "gov.school.jurisdiction_changed",
+  "$comment": "C2.1: Government jurisdiction authority committed (history close/open + outbox in one commit). revision is monotonic per school; consumers (school projection) apply only a higher revision.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "gov.school.jurisdiction_changed"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "government"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "ministry_id",
+        "history_id",
+        "revision",
+        "valid_from"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "ministry_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "history_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "gov.school.jurisdiction_changed",
+      "version": 1,
+      "producer": "government",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "government",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "ministry_id": "01920000-0000-7000-8000-000000000002",
+        "history_id": "01920000-0000-7000-8000-000000000003",
+        "revision": 2,
+        "valid_from": "2026-06-01"
+      }
+    }
+  ]
+}

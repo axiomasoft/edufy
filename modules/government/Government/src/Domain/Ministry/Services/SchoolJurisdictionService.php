@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Services;
 
-use Government\Application\Ports\School\SchoolMinistryDenormWriter;
 use Government\Domain\Models\SchoolMinistryHistory;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Carbon;
 
 final readonly class SchoolJurisdictionService
 {
-    public function __construct(private SchoolMinistryDenormWriter|\Closure|null $schools = null)
+    public function __construct()
     {
         GovernmentAdmission::require('government.jurisdiction.change');
     }
@@ -26,9 +25,11 @@ final readonly class SchoolJurisdictionService
         GovernmentAdmission::require('government.jurisdiction.change');
         $effectiveFrom ??= Carbon::now()->toDateString();
 
+        // C2.1: Government is the only authority; the open row is locked so two transfers serialize.
         $open = SchoolMinistryHistory::query()
             ->where(column: 'school_id', operator: '=', value: $schoolId)
             ->whereNull('valid_to')
+            ->lockForUpdate()
             ->first();
 
         if ($open !== null) {
@@ -44,8 +45,12 @@ final readonly class SchoolJurisdictionService
             'created_by' => $actorId,
         ]);
 
-        $this->schools->updateMinistry(schoolId: $schoolId, ministryId: $newMinistryId);
-
         return $history;
+    }
+
+    /** Monotonic authority revision of a school's jurisdiction: history rows are never deleted. */
+    public function revision(string $schoolId): int
+    {
+        return SchoolMinistryHistory::query()->where(column: 'school_id', operator: '=', value: $schoolId)->count();
     }
 }

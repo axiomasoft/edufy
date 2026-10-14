@@ -422,9 +422,9 @@
       "reason": "C2_authorized_export_protocol_pending"
     },
     "government.jurisdiction.change": {
-      "available": false,
+      "available": true,
       "owner": "government",
-      "reason": "C2_jurisdiction_outbox_protocol_pending"
+      "reason": "C2.1: Government owns history/current/outbox atomically; school keeps a revisioned projection from gov.school.jurisdiction_changed"
     },
     "government.membership.expire": {
       "available": false,

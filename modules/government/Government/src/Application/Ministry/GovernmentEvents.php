@@ -23,6 +23,8 @@ final readonly class GovernmentEvents
         string $ministryId,
         string $historyId,
         string $actorId,
+        int $revision,
+        string $validFrom,
     ): void {
         GovernmentAdmission::require('government.jurisdiction.change');
         GovernmentAdmission::resolve($this->events, EventBus::class)->publish(new SchoolJurisdictionChanged(
@@ -32,6 +34,8 @@ final readonly class GovernmentEvents
                 'school_id' => $schoolId,
                 'ministry_id' => $ministryId,
                 'history_id' => $historyId,
+                'revision' => $revision,
+                'valid_from' => $validFrom,
             ],
             actor: ['type' => 'user', 'id' => $actorId],
         ));

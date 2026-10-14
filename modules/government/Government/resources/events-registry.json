@@ -24,6 +24,16 @@
                     "name": "history_id",
                     "type": "uuid",
                     "required": true
+                },
+                {
+                    "name": "revision",
+                    "type": "integer",
+                    "required": true
+                },
+                {
+                    "name": "valid_from",
+                    "type": "date",
+                    "required": true
                 }
             ],
             "emitters": [

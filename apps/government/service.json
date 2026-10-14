@@ -31,6 +31,7 @@
       "government.territories.read"
     ],
     "events": [
+      "gov.school.jurisdiction_changed",
       "gov.vetting_notification.requested"
     ]
   },

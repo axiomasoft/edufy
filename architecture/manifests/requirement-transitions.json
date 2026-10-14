@@ -23,8 +23,8 @@
         "duplicate/out-of-order projection does not resurrect old jurisdiction",
         "generation rebuild/catch-up and access recheck at export"
       ],
-      "status": "defined_implementation_pending",
-      "evidence": []
+      "status": "implemented_C2.1_partial",
+      "evidence": ["modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php", "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionProjectionTest.php"]
     },
     {
       "id": "EVENT-RETRY",

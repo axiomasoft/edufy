@@ -15,7 +15,6 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
-use Government\Application\Ministry\SchoolJurisdictionWriteGuard;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Files\ResolveDownload;
 use Government\Application\Ports\Identity\AccountReader;
@@ -28,7 +27,6 @@ use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Application\Ports\School\SchoolAttestationCountsReader;
-use Government\Application\Ports\School\SchoolMinistryDenormWriter;
 use Government\Application\Ports\School\SchoolReader;
 use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Authorization\MinistryGrantSource;
@@ -67,13 +65,9 @@ use Government\Infrastructure\Unavailable\PlatformRetentionDays;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
 use Government\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Government\Infrastructure\Unavailable\SchoolSchoolAttestationCountsReader;
-use Government\Infrastructure\Unavailable\SchoolSchoolMinistryDenormWriter;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Opis\JsonSchema\Validator;
 
@@ -81,8 +75,6 @@ use Opis\JsonSchema\Validator;
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
 final class GovernmentServiceProvider extends ServiceProvider
 {
-    private \WeakMap|\Closure|null $guardedConnections = null;
-
     public function register(): void
     {
         $this->app->bind(PreparedFileBinding::class, K2Binding::class);
@@ -100,7 +92,6 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->register(MinistryPanelProvider::class);
         $this->app->bind(abstract: MinistryJurisdiction::class, concrete: MinistryJurisdictionEvaluator::class);
         $this->app->bind(abstract: TerritoryReader::class, concrete: EloquentTerritoryReader::class);
-        $this->app->scoped(SchoolJurisdictionWriteGuard::class);
         $this->app->singleton(GovSourceRegistry::class);
         $this->app->scoped(JurisdictionFilter::class);
         $this->app->scoped(AggregateSuppressor::class);
@@ -164,13 +155,6 @@ final class GovernmentServiceProvider extends ServiceProvider
             return ['country' => $query->findOrFail($id)->country_id];
         });
 
-        Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
-            $this->bindSchoolJurisdictionWriteGuard(connection: $event->connection);
-        });
-        foreach (DB::getConnections() as $connection) {
-            $this->bindSchoolJurisdictionWriteGuard(connection: $connection);
-        }
-
         $modulePath = dirname(__DIR__);
 
         if (is_file($modulePath.'/routes.php')) {
@@ -187,16 +171,6 @@ final class GovernmentServiceProvider extends ServiceProvider
         GovShowcaseLifecycleVerdict::register(registry: $registry);
     }
 
-    private function bindSchoolJurisdictionWriteGuard(Connection $connection): void
-    {
-        $this->guardedConnections ??= new \WeakMap;
-        if (isset($this->guardedConnections[$connection])) {
-            return;
-        }
-        $connection->beforeExecuting(fn (string $sql) => $this->app->make(SchoolJurisdictionWriteGuard::class)->check(sql: $sql));
-        $this->guardedConnections[$connection] = true;
-    }
-
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
@@ -207,7 +181,6 @@ final class GovernmentServiceProvider extends ServiceProvider
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
-        $this->app->bind(SchoolMinistryDenormWriter::class, SchoolSchoolMinistryDenormWriter::class);
         $this->app->bind(SchoolAttestationCountsReader::class, SchoolSchoolAttestationCountsReader::class);
         $this->app->bind(LifecycleSchoolDirectory::class, PlatformLifecycleSchoolDirectory::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);

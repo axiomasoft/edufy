@@ -10274,21 +10274,15 @@
         "file": "modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 1,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 1,
+            "passed": 2,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C2.1",
-        "note": "A4.1: red in apps/government (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; SchoolJurisdictionServiceErrorException: file_get_contents(/app/apps/government/modules/government/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php): Failed to open stream: No suc); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/government (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; SchoolJurisdictionServiceErrorException: file_get_contents(/app/apps/government/modules/government/Government/src/Domain/Ministry/Services/SchoolJurisdictionService.php): Failed to open stream: No suc); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: C2.1: INV-83 rewritten: Government history+outbox atomic, revisioned event, no school write; rollback"
       },
       {
         "file": "modules/government/Government/tests/Feature/Invariants/Inv84JurisdictionFilterTest.php",
@@ -16442,6 +16436,27 @@
         "service": "school",
         "status": "moved",
         "note": "C1.2 provider: school.visibility.check submission visibility (student/parent/teacher; outsider, missing, unknown type denied)",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
+  "c2_1_units": {
+    "iteration": "C2.1",
+    "note": "C2.1: Government jurisdiction authority and ministry vetting; school projection from Government events; pending:C2.1 scenarios moved or re-pointed to a named owner.",
+    "files": [
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Government/JurisdictionProjectionTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C2.1: INV-83 school revisioned projection (stale/duplicate ignored)",
         "result": {
           "application": {
             "passed": 1,

@@ -485,7 +485,6 @@ deptrac:
     Government\Domain\Ministry\Jobs\ExpireMinistryMembershipsJob:
       - Government\Infrastructure\Composition\GovernmentAdmission
     Government\Domain\Ministry\Services\SchoolJurisdictionService:
-      - Government\Application\Ports\School\SchoolMinistryDenormWriter
       - Government\Infrastructure\Composition\GovernmentAdmission
     Government\Domain\Reporting\Jobs\BuildAnnualContingentSnapshotJob:
       - Government\Infrastructure\Composition\GovernmentAdmission

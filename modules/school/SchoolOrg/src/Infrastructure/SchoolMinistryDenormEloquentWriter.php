@@ -9,8 +9,10 @@ use SchoolOrg\Domain\Models\School;
 
 final readonly class SchoolMinistryDenormEloquentWriter implements SchoolMinistryDenormWriter
 {
-    public function updateMinistry(string $schoolId, string $ministryId): void
+    public function applyJurisdiction(string $schoolId, string $ministryId, int $revision): bool
     {
-        School::query()->whereKey($schoolId)->update(['ministry_id' => $ministryId]);
+        // One conditional UPDATE: concurrent or stale deliveries cannot move the projection backwards.
+        return School::query()->whereKey($schoolId)->where('ministry_revision', '<', $revision)
+            ->update(['ministry_id' => $ministryId, 'ministry_revision' => $revision]) === 1;
     }
 }
