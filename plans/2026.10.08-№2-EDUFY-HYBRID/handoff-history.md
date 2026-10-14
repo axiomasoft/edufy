@@ -1,0 +1,606 @@
+# История передач (архив, решение PA3 2026-10-14)
+
+## История — C5.1 Moderation (волна C)
+
+Волна C начата по **owner GO 2026-10-11** (Дмитрий): выполнена только C5.1, C1.1 не начата.
+Строка «следующая работа — независимый recheck B5.1» ниже устарела: recheck не выполнялся и заменён
+решением владельца (`status.json` → `owner_authorization.wave_C`).
+
+C5.1 status: **ready_for_review**. Текущий файл итерации — [grok/iteration.md](grok/iteration.md),
+пакет — [grok/results/C5.1.json](grok/results/C5.1.json), предложения и decisions_needed —
+[grok/wave-C-proposals.md](grok/wave-C-proposals.md).
+
+- Moderation — владелец verdict: `moderation.prescreen.request` синхронно возвращает verdict по
+  owner/object/revision/hash/policy (snapshot или Files ref), product таблицы не читаются. held = неполный
+  verdict; revoke — именованный, идемпотентный, публикует `moderation.verdict.revoked`.
+- Reports/held-message cascades именованы и идемпотентны (`source_key`, `held_message_key`).
+- Crisis работает при выключенных AI/commerce: человек + audit `moderation.crisis.manual_without_ai`.
+- Consumer adapters 7 портов (community/commerce/content/school) — HTTP wire вместо `pending:C5.1`
+  Unavailable; результаты с contract double — component, не интеграция.
+- Готово (a)(b)(c) + reconcile сирот (только отчёт). Интеграция с реальными product owners — в их итерациях.
+- Gate: `g1711093225838` suites ×15 green (110: 85 passed, 19 no-tests, 6 skeleton, 0 failed), единственный красный
+  isolation-community (shadow ext-mbstring из `mb_substr`) исправлен; повторный `tools/bin/gate` `g1759033291818` PASS.
+- Mirror CI: 85c42b76 красный (V1, таблица без data-ownership) → fix 8ad83d51 →
+  [run 38165535190](https://github.com/edufier/edufy/actions/runs/38165535190) 38/38 success. Gate получил шаг `db`.
+
+## Выравнивание с mirror main (2026-10-11)
+
+Решение владельца: 7 коммитов `mirror/main` разобраны по файлам — [grok/main-alignment.md](grok/main-alignment.md).
+Cleanup main (3423 пути, списки `grok/removed-from-tree-2026-10-10*.txt`) применён заново; перенесены фиксы
+isolation/new-service, шаг CI transport proof, статусы приёмки волны A; B1.1 main заменён линией feat;
+затем `git merge -s ours mirror/main`. Восстановление удалённого: `git restore --source=cec7b5ea|85e63cec ...`.
+
+## История — оставшиеся CI исправления B5.1
+
+status: **ready_for_review**; review: **needs_changes**. Независимый recheck ещё не выполнялся.
+
+База `a86b5c88`; исправленный code SHA `5285fc0d5526229269cb9af3948e66538de6be24`. Свежий clone вне dev-workspace.
+Пакет результатов: [results/B5.1-ci-fixes.json](results/B5.1-ci-fixes.json).
+
+- Lock independence разрешает заново только path packages, сохраняя внешний lock; оба приложения и оба режима проходят.
+- Прямые CDA dependencies взяты из CI artifacts; добавлены узкие require и необходимые locks. Foreign modules, исключения и новые baselines не добавлялись.
+- Application использует owning contracts для K2, Files bytes/scan и Platform retention/carriers. Membership API Contingent вынесен в Contracts с aliases старых FQN; Deptrac baseline уменьшен на четыре пары.
+- Marketplace fixture использует отдельный Identity app и реальные `identity_runtime` / `commerce_runtime`, canonical IDs и настоящий K1. Timetable mocks соответствуют TenantKey contract.
+- N9 использует действительно пустой disposable discovery (exit 3); non-skeleton `--allow-empty` отвергается даже при наличии тестов (exit 64). B7 проверяет текущий diagnostic; Pint negative принимает обычный и структурированный fail output.
+
+Scoped PHP8.5.8: Marketplace application/integration по 9/26, Files 16/114,
+Platform 98/550, School component 8/99, Timetable reader 4/12, Government grants 1/9.
+Failed/errors/skipped=0; Marketplace deferred18, Timetable7, Government15 не считаются PASS.
+PHP8.4.26: 12 isolation gates, Deptrac0/1656, static-arch10/0, whole Pint PASS,
+CI negatives47/47. Runner PHP8.5.8:21/21. SQL PHP8.4.26: K1 15/15, K2 19/19.
+
+[Tests run 38147991327](https://github.com/edufier/edufy/actions/runs/38147991327) — **38/38 jobs success** на `62ddd22e196ed8e4fdcbb7cbbb1c0c839fca49b1`;
+[CI gate](https://github.com/edufier/edufy/actions/runs/38147991327/job/114496549721) **success**.
+Workspace/locks, isolation15/15, Deptrac → static-arch → Pint, все suites,
+runner negatives21/21 и CI negatives47/47 реально исполнены.
+CI host PHP8.5.11; tools runtime PHP8.5.8 по тому же immutable base pin, что проверен локально.
+Полные counts/TEST_RUN_ID/commands/job URLs/artifact URLs — в [results/B5.1-ci-fixes.json](results/B5.1-ci-fixes.json).
+Собственные Docker containers3/network1 удалены; собственных ресурсов осталось0.
+Основной run38147990544 не стартовал из-за billing; это не blocker и не результат проверки кода.
+ Неизменённая волна A локально не повторялась.
+Девять Notifications deferred сохраняются; независимой приёмки нет. Следующая работа —
+**независимый recheck B5.1**, лимит циклов не сброшен, волна C не начата.
+
+Полные локальные логи — ignored storage, облачные источники — сохранённые GitHub run/artifact URLs.
+Код, fixtures, scripts, locks и краткие результаты находятся в Git; предыдущий /tmp не нужен.
+
+## Стабилизация перед волной C (2026-10-11)
+
+Волна C (C5.1…C6.2) разрешена владельцем; эта запись — только стабилизация, C5.1 не начата.
+Причины падений A/B и меры — [grok/stability.md](grok/stability.md). Кратко: диск box (Docker vfs)
+заполнялся образами → `tools/bin/doctor disk|prune` и preflight в `image build`; локальные
+`apps/*/vendor` хранили устаревшие зеркала path-пакетов → `tools/bin/gate` переустанавливает их как CI;
+CI-проверки впервые исполнялись после push → `tools/bin/gate` перед каждым push.
+Зеркало private: fetch/push только через `storage/hybrid/mg.sh` (обычный `git fetch mirror` → 403;
+`cannot lock ref` был следствием полного диска).
+
+## Историческая передача
+
+# Передача — B5.1 fix cycle 1 (2026-10-11)
+
+Финальный CI на зеркале: [run 38142682020](https://github.com/edufier/edufy/actions/runs/38142682020), code SHA `ec12722107f52695be5a9756c4edea4234027cc7`, 19 success / 19 failure, CI gate failure. DB clean install и suites Government/Notifications/Platform/Community PASS. Полный пакет для облачного продолжения — [grok/results/B5.1-mirror-ci.json](grok/results/B5.1-mirror-ci.json); зависимости от локального /tmp нет. Следующее действие — независимый recheck B5.1, accepted запрещён.
+
+Government CI contours: все тесты выполняются, строгий owner-only и K1 owner-boundary используют разные TEST_RUN_ID/БД. Полный wrapper 8/8 PASS. Последний полный mirror CI на 72d82c68: 18 success/20 failure; accepted не выставлен. Пакет [grok/results/B5.1-ci-contours.json](grok/results/B5.1-ci-contours.json).
+
+CI follow-up: [results/B5.1-ci-followup.json](grok/results/B5.1-ci-followup.json). Mirror CI обнаружил реальные ошибки; добавлены скачивание pinned Chatom и установка отдельных fixture-owner apps. Повторный run ожидается, статус needs_changes сохранён.
+
+B5.1 **ready_for_review**, review **needs_changes** до независимой перепроверки.
+Следующая работа — **независимый recheck B5.1**. Пакет: [grok/fix-B5.1.md](grok/fix-B5.1.md),
+результаты: [grok/results/B5.1-fix-1.json](grok/results/B5.1-fix-1.json).
+F1–F11 исправлены; actual real LOGIN/concurrency/images и scoped suites прошли.
+Девять Notifications deferred не запускались. Actions billing остаётся внешним
+CI-ограничением; accepted/done не выставлены. Исходный независимый вердикт
+сохранён; цикл 1 из максимум 2. Свежий clone `/tmp/edufy-b-fix-20261011`,
+логи `/tmp/edufy-b-fix-evidence`. Dev окружение не использовано.
+
+## История до исправлений
+
+# Передача разработки Grok Code — 2026-10-09, редакция 4
+
+Текущая инструкция: [grok/README.md](grok/README.md). Ветка
+`feat/edufy-hybrid-2026-10-08`. Реализует Grok, проверяет Codex.
+
+## Сейчас (2026-10-11)
+
+Источник правды — [status.json](status.json). **B1.1–B4.2 done. B5.1 ready_for_review.**
+Независимое ревью Codex конца волны B: **needs_changes**, F1–F11 в
+[grok/review-B-verdict.md](grok/review-B-verdict.md). Проверенный tip
+`60ac46b73dc448d8cb0d4de67bbc9194d80b9e8f`; свежий clone
+`/tmp/edufy-b-review-VC53XXbY/repo`. B1.1–B4.2 отдельно не гейтятся;
+их механизмы проверены на точке B5.1. Следующая работа — исправления B5.1
+и ограниченная перепроверка, максимум два будущих цикла fix→recheck.
+C5.1 следующей работой не назначена, волна B не принята.
+Смена owner `identity.consent_audit` и `government.identity.ministry_context` принята.
+Кластер `edufy-k1b22a` с базой `edufy_clean_k1clean2` не использовать.
+A5.2-5 остаётся внешним блокером биллинга и не запрещает старт B по разрешению
+владельца. Оно не отменяет review.md §6: живой
+[Actions run 38114193779](https://github.com/axiomasoft/edufy/actions/runs/38114193779)
+и ci-gate красные (`runner_id=0`, `steps=[]`, billing), поэтому accepted
+запрещён. Доступ к репозиторию, pinned private packages и disposable БД
+получен; оснований для blocked нет.
+
+Реальные application-прогоны PHP 8.5: Identity 43/246, Files 16/114,
+Platform 98/553, Notifications 15/73 tests/assertions, failed/errors/skipped 0.
+Notifications deferred 9 не исполнялись. SQL fence 20/0, K1 15/0, K2 19/0,
+role matrix 868/868; семь component suites и container-sweep зелёные.
+Семь images собраны и проверены; runtime outbox sweep Notifications/Platform
+падает, остальные пять стартуют. db verify — 33 V1 violations;
+static-arch — 2 failed из 9 rules. Собственные negative probes воспроизвели
+потерю получателя, отправку после отзыва, повтор submit при гонке, эффект
+Platform без integration lease, чужой SQL в school catalog и маскирование
+нового foreign SQL. Команды, grants, counts и пределы — в отчёте.
+
+Codex изменил только документы ревью. Полные Journal/Clubs/Contingent,
+девять чужих notification fixtures и остальные service images не считаются
+пройденными. Миграция PHP — отдельная будущая задача владельца.
+PR #14 не мержился; main, force-push и deploy не выполнялись.
+
+## B5.1 — ready_for_review
+
+Ниже сохранён пакет реализации Grok до независимой проверки. Его PASS и
+перечень not_run не заменяют вердикт и реальные прогоны Codex выше.
+
+- Notifications принимает `POST /internal/v1/intents/submit` и `status`. В намерении есть ссылка владельца (`audience_ref`), ревизия, purpose и версия, список получателей и ключ доставки. Тот же operation id и тот же input возвращают сохранённый intent. Другой input — 409. Тот же ключ доставки и тот же payload тоже возвращают сохранённый intent.
+- Состояния внешней доставки: pending, submitting, confirmed, failed, uncertain, operator_needed. Timeout после принятия остаётся uncertain, повторный relay не вызывает submit. Строка, оставшаяся в submitting, сверяется только через status провайдера: absent снова pending с тем же ключом, unknown становится operator_needed.
+- Чувствительный отзыв (`authorization_allowed` false) переводит ещё не отправленные intent в failed и провайдера не вызывает. Слитый получатель не получает отправку на старый id: пишется один successor в pending на канонический id.
+- Identity `POST /internal/v1/contacts/resolve` отдаёт только канал `in_app`, канонический id и ревизию. Missing, revoked, deleted и цепочка длиннее 8 — отказ. Почта, телефон и имя не возвращаются.
+- `ResolveRecipients` больше не читает Journal, Clubs и School. Аудитория берётся из `recipient_ids` события. У Journal, Contingent и Clubs есть свой `HttpNotificationIntent`.
+- Провайдер в коде не открывает сеть и не подтверждает отправку. Проверки подменяют его песочницей. Crisis intent доходит до confirmed, когда порт AI бросает ошибку.
+- Проверки: Notifications application `b51app6` 15/15, deferred 9; Identity contacts `b51id` 2/2; consent `b51cns` 5/5; адаптеры Journal, Contingent и Clubs по 1/1; boot notifications 3/3; ledger 478 files, violations 0; workspace OK; contracts check 216 ops, errors 0; compat breaking 0, waived 10.
+- Не запускались образы, GitHub Actions, `db verify`, container-sweep и полные сьюты Identity, Journal, Clubs и Contingent. Девять фикстур уведомлений всё ещё строят модели чужого сервиса и не исполнялись. Dev-БД не менялась. `edufy-k1b22a` не использовался.
+- Пакет ревью волны B: `grok/review-B.md`.
+
+## B4.2 — done
+
+- Platform хранит purpose, scope, deadline, закреплённый каталог владельцев и версию. У каждого владельца одна команда. `complete` только когда все ack текущей версии — `deleted` или `retained`. Hold, пустой владелец и ack прошлой версии оставляют заявку pending или blocked. Повтор не пишет вторую audit-строку. Platform не удаляет чужие таблицы.
+- `POST /internal/v1/lifecycle/submit`, `status` и `ack` (`platform.lifecycle.ack`). Тот же operation id и тот же input возвращают сохранённый результат. Другой input — 409.
+- `AccountRetentionClock` читает локальный ack identity. Нет ack — срок удаления неизвестен, партиция аудита не снимается. `LifecycleSchoolDirectory` отдаёт список из ack school. Нет текущего ack или пустой список — отказ, не пустой успех. `identity.users` и `org_schools` platform не читает.
+- Команды `erasure:run`, `relay:sweep` и `retention:purge` открыты. Вторая реплика планировщика без lease печатает `blocked` и ничего не меняет. DDL партиций `audit_log` выполняется только как `platform_maintenance`. `platform_runtime` получает отказ до DDL. Пропавший carrier роняет purge явной ошибкой.
+- Проверки владельцев: territory SQL по `org_schools` в SchoolOrg, tombstone файлов в Files, партиции уведомлений в Notifications (DDL только как `notifications_maintenance`), удаление пользователя в Identity. Skip нет.
+- Проверки: application Platform `b42suite` 98/0; Files `b42files` 2/14; Identity `b42ident` 1/9; SchoolOrg `b42school` 1/4; Notifications `b42ntf` 4/15; ledger 473 files, violations 0; workspace OK; contracts check 216 ops, errors 0; container-sweep platform binding 0.
+- Не запускались образы и GitHub Actions. `db verify` не запускался. Component-сьют platform в этой сверке не повторялся: отказ runtime и purge maintenance уже внутри `b42suite`. Dev-БД не менялась. `edufy-k1b22a` не использовался.
+
+## B4.1 — done
+
+- Platform отдаёт `POST /internal/v1/settings/snapshot` (`platform.settings.snapshot`). Ответ — `version` и действующие значения после обязательного floor. `scope_type` только school, ministry, club, person, platform. Пустой id принимается только у platform и не выбирает platform для остальных типов.
+- Владельцы с `SettingsPort` держат `carrier_policy_snapshot` в своей схеме. Версия и срок свежести видны. Нет снимка, он устарел или версия не та — команда закрывается до бизнес-SQL. Неудачный вызов Platform не удаляет локальную строку и не подставляет значение. Локальное переопределение ниже floor отвергается. ministry и club — непрозрачные ступени platform (`carrier_table` null).
+- Эффект, аудит и outbox владельца пишутся в одной транзакции. Откат снимает все три. Проекция `audit_projection` асинхронная: cursor, revision, одна строка на event id. Пока проектор не запущен, локальный аудит остаётся. Проектор не читает чужую схему.
+- `TenantKey` заменяет классы chassis с именем School. Колонка `school_id` не переименована. Null id не становится platform. В `packages/kernel/src/StateMachine` доменного класса не осталось; `NamedStateMachine` остаётся в `packages/runtime`.
+- Проверки: application `b41apps` 90/0; snapshot `b41verify` 6/32; unit `b41unit2` 4/8; component `b41comp3` 7/51 на одноразовом Postgres; container-sweep platform binding 0; ledger 468 files, violations 0; workspace OK; kernel phpunit 12/32.
+- Не запускались образы и GitHub Actions. `contracts check` не запускался: схемы не менялись. Полные сьюты потребителей не запускались. Component на `edufy-k1b22a` отказался (exit 2): база `edufy_clean_k1clean2` без маркера прогона. Dev-БД не менялась.
+- Утверждения, которым нужны чужие таблицы (`org_schools`, файлы, пользователи, партиции уведомлений), сняты с platform-сьюта. В чужой модуль они не переносились и не помечались skip. Команды erasure, relay sweep и retention purge остаются закрытыми до B4.2.
+
+## B3.2 — done
+
+- `files.commit_binding_v1(prepared_operation_id uuid, expected_revision integer)` возвращает void. Владелец — `files_k2` (`NOLOGIN`). `search_path` только `pg_catalog`, `PUBLIC EXECUTE` снят в том же шаге. `session_user` может быть только `academy_runtime`, `school_runtime` или `government_runtime`. `files_runtime` и `learning_runtime` получают 42501. `SET ROLE` не проходит. Временная функция с тем же именем не перехватывает вызов.
+- Функция сверяет LOGIN с `caller_service` подготовленной строки и транзакционные `edufy.k2_*` с actor, object и scope этой строки. Срок, ожидаемая ревизия, чистый текущий вердикт и полный набор версий проверяются заново. Частичный набор, чужой actor/object/scope, просрочка, устаревшая ревизия и повторная привязка отвергаются. Потребление, `att_bindings`, `files.carrier_audit` и `files.carrier_outbox` пишутся в транзакции вызывающего.
+- Порядок блокировок после K1 и блокировки доменного объекта: id версий файла по возрастанию, затем scan, binding и prepared, всё `FOR UPDATE`. `FOR KEY SHARE` не мешает смене неключевого вердикта. Поздний revoke запрещает новое скачивание и пишет `files.binding.revoked`. Уже зафиксированное доменное решение не откатывается.
+- Approval клуба, contingent и министерства вызывает функцию на открытом соединении, когда в команде есть `prepared_operation_id`. Повтор с тем же request hash возвращает сохранённый результат и не вызывает K2 второй раз. Чужое использование operation id отвергается. Government больше не вызывает HTTP download Files внутри этой транзакции. 55P03, 40P01 и 40001 повторяют всю команду не больше трёх раз.
+- Проверки: `k2-binding.sh` `b32bind5` 19/0; `db-clean-install` `b32clean` 36/0, matrix 868/0, verify violations=[]; Files application и integration `b32files` по 14/100; component 7/44; ledger 463 files, violations 0; workspace OK; contracts check 215 ops, 44 events, errors 0; container-sweep files/academy/school/government binding 0, known.json пуст.
+- Не запускались образы и GitHub Actions. Полные сьюты Clubs, Contingent и Government не запускались. Dev-БД не менялась. `edufy-k1b22a` не использовался: на нём осталась неразмеченная база.
+
+## B3.1 — done
+
+- Files принимает `uploads/create` без байтов. Байты пишет только `POST /internal/v1/uploads/{id}/bytes` на диск files. sha256 и размер должны совпасть, иначе версии нет. Идентификатор версии равен upload id. Повторная запись других байтов отвергается.
+- Job сканера стоит в очереди `files` (`tries=1`). Нет сканера или он бросает исключение — статус остаётся `pending`, `clean` не пишется. Скачивание разрешено только при текущем `clean`.
+- Разрешение владельца объекта — существующие `school.visibility.check`, `academy.visibility.check`, `content.visibility.check`. Files сравнивает возвращённую ревизию с сохранённой. У government такой операции нет, вызов отклоняется. Новая операция не добавлялась.
+- Prepare хранит точный набор (до 100), вызывающий сервис, объект, канонический account id, ожидаемые ревизии файла и скана, operation id и срок. Набор не потребляется. Это не K2.
+- Download заново проверяет разрешение, чистый вердикт и срок. Публичная видимость этот шаг не пропускает. `storage_key` в ответе — непрозрачный receipt. Байты отдаёт маршрут files после тех же проверок. Отозванный receipt и чужая школа отвергаются.
+- Журнал, Contingent, Clubs и Government вызывают Files через WireClient и падают в `CapabilityUnavailable` до SQL, если вызов не успешен. `files.attachments.owner-contract` доступен. В причине указано, что K2 остаётся на B3.2.
+- Проверки: Files application `b31app2` 14/100 и integration `b31int2` 14/100, 0 skipped; component `b31guard` 7/44, включая tenant raw-SQL; Journal 6/9, Contingent 2/3, Clubs 1/1, Government 2/5; ledger 463 files, 0 violations; workspace OK; contracts check 215 ops, 0 errors; container-sweep files binding 0, known.json пуст.
+- Не запускались образы и GitHub Actions. Полные сьюты Journal, Contingent, Clubs и Government, кроме фильтра HttpFiles, не запускались. db-clean-install не запускался. Component шёл на свежем disposable-кластере `edufy-test-b31guard`: на `edufy-k1b22a` осталась неразмеченная база `edufy_clean_k1clean2`. Dev-БД не менялась.
+
+## B2.2 — done
+
+- Identity ставит одну функцию `identity.assert_canonical_reference_v1(uuid)`. Она берёт `FOR SHARE` на строку `identity.users` в транзакции вызывающего. Слитый и отсутствующий аккаунт отвергаются. Функция ничего не возвращает и не делает `UPDATE`. Владелец — `identity_k1` (`NOLOGIN`), `search_path` только `pg_catalog`, `PUBLIC EXECUTE` снят в том же шаге.
+- EXECUTE есть у 13 runtime: academy, ai, commerce, community, content, files, government, identity, moderation, notifications, platform, public_portal, school. `learning_runtime` не в списке и получает 42501. `SET ROLE` не подменяет `session_user`. Чужой `SELECT` по `identity.users` по-прежнему запрещён.
+- Новые и изменённые ссылки зарегистрированы явно: 120 колонок, 81 таблица, 17 модулей. Локальный триггер вызывает функцию владельца. Неизменённая историческая ссылка остаётся. Новая сессия на alias по-прежнему отвергается. Online auth не заменён этим guard. Merge блокирует те же строки users в порядке id и повторяет команду при 55P03, 40P01 и 40001, не больше трёх раз.
+- `assertWritable` у Journal, Contingent и Marketplace вызывает эту функцию. `effectiveId` и `historyIds` остаются `CapabilityUnavailable`: K1 не отдаёт историю.
+- Проверки: `k1b22c` 15/0; Identity CanonicalAccount application и integration по 12/73; identity component 7/49; workspace OK; static-arch 9/0; ledger 458 files, 0 violations; `k1clean2` 36/0, verify violations=[], matrix 845/0; container-sweep identity, school, commerce binding 0.
+- Не запускались образы и GitHub Actions. Черновые HTTP-операции canonical resolver не привязаны. Dev-БД не менялась.
+
+## B2.1 — done
+
+- Identity выдаёт cookie-сессию audience `identity` (cookie `identity_session`, CSRF), exchange opaque actor credential на 60 с (хранится только sha256) и online validate. Входной `actor_id` не становится principal. Merged, blocked, deleted, revoked и просроченная сессия не проходят. Отложенный эффект вызывает validate ещё раз. Недоступный Identity — `CapabilityUnavailable`, не гость.
+- Principal в `packages/runtime` несёт id, audience, scope, expiry и session revision. Это не `Identity\Domain\Models\User`. Потребители не подключают user provider Identity.
+- Школьные membership и permission читаются из таблиц school. Права министерства читает government через AzGuard 0.6 по своим staff-строкам. Админ-панель Identity даёт только `account.merge` и `school.create`. Клубные права academy не переносились в Identity. Chatom `Actor` в Messenger строится из account id; channel IO остаётся закрытым до C5.2.
+- Проверки: identity integration `b21verify1` 33/188, 0 failed, 0 skipped; government `MinistryAzGuardGrantTest` 1/5 (`b21verify2`, deferred 15 — другие файлы); identity component 7/49; Messenger unit 1/8; wire `PrincipalClientTest` 2/9; ledger 458/0 violations; container-sweep identity/school/government/academy/community binding 0; workspace check OK.
+- Не запускались образы и GitHub Actions. Журнал и contingent внутри identity не загружаются; кросс-сервисная функция K1 остаётся на B2.2. Чужие Unavailable-адаптеры school membership не заменялись wire-вызовом. Dev-БД не менялась.
+
+## B1.2 — done
+
+- Delivery в `integration`: `pending → leased → completed`, отдельно `dead`. Lease token и срок 30 с, attempts и `available_at` меняет только протокол. Очередь (`tries=1`) и локальный outbox больше не ведут второй retry.
+- Короткая транзакция: `lockdelivery` проверяет fence до inbox и эффекта; inbox, эффект и ack коммитятся вместе. Откат не меняет retry; `retrydelivery` — отдельный шаг. Reclaim берёт тот же `FOR UPDATE` и не обходит удерживаемый lock.
+- Долгий эффект пишется как `carrier_intents` и выполняется `IntentWorker` вне lock. Global delivered — все pinned recipients в `completed`, не публикация и не внешний вызов.
+- Порядок по `integration.cursors` и aggregate revision. Stale и gap получают явную disposition. Unknown version остаётся в `dead` с payload; `replaydelivery` возвращает её в `pending`.
+- Inbox retention 14 дней покрывает 8 попыток × 3600 с. Инв. 120 и его исторический PASS не переписывались.
+- Проверки: delivery-fence 20/0 (`TEST_RUN_ID=b12fence2`); outbox-transport 8/8 и worker `jobs_left=0` (`b12keep1`); db-clean-install 36/36, verify relations=385 functions=29 fks=215 violations=[], matrix 824/0 (`b12clean1`); workspace 0; static-arch 9/0; ledger 455/0; container-sweep platform/school/notifications binding 0.
+- Не запускались образы сервисов и GitHub Actions. `pending:B1.2` в test ledger не было. Dev-БД не менялась.
+
+## B1.1 — done
+
+- `packages/outbox` (`edufy/outbox`): локальные carrier-таблицы `carrier_outbox` / `carrier_inbox` / `carrier_audit` в каждой owner-схеме, relay с идемпотентным `integration.appendevt`, job `OutboxPublishedJob` (`tries=1`).
+- Platform сохраняет свой outbox/audit (`domain_event_outbox`, `AuditRepository`) и вызывает тот же chassis-relay. `Cancellable` расширяет `Edufy\Kernel\Events\NotDurable` и в outbox не пишется.
+- Schema `integration`: catalog, publications, deliveries, consumers. Таблицам нет DML-грантов. Runtime получает только USAGE и EXECUTE шести функций. Чужой consumer — SQLSTATE 42501.
+- Первая публикация фиксирует получателей; новый подписчик старые события не меняет; retire не удаляет старую delivery.
+- TableOwnership (A5.2-7): baseline 17, shrink-only, cap 19. Ledger-blocked foreign SQL исключён.
+- Проверки: workspace 0; static-arch 9/0; ledger 455/0 violations; outbox-transport 8/8 и worker `jobs_left=0`; db-clean-install 36/36; matrix 824/0; container-sweep platform и school binding 0.
+- Не запускались образы сервисов (диск). `pending:B1.1` в test ledger не было.
+- Текст ниже — история входа в программу; текущее задание он не отменяет.
+
+## Что изменилось в редакции 4
+
+По указанию владельца («микросервисы в одном репозитории без
+переиспользования кода, `apps/` и модули отдельно») механизм изоляции заменён
+[ADR-006](../../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md):
+15 тонких Laravel-приложений `apps/<service>` с собственными Composer-графами и
+образами, модули — пакеты `modules/<service>/<Module>`, chassis — `packages/*`,
+межсервисные схемы — `contracts/`. Переиспользуемый шаблон для других проектов:
+[Service_Monorepo_Standard](../../docs/03_Dev/Service_Monorepo_Standard.md).
+Карта 14 владельцев + admin, одна PostgreSQL со schema/ролями, K1/K2,
+outbox/inbox, протоколы B–D и поправки V1–V7 сохранены.
+
+## Состояние
+
+A1 done (ownership, ledger 5697 code links/5189 межсервисных, budgets,
+FOUNDATION crosswalk). Прежний A2 (один root, компилятор замыкания, launch
+controller, native authority) выведен из эксплуатации: его код удаляется в
+A2.5, числа 0/15 closures, 0/56 pairs, 0/112 boots — история. Новая A2 не
+начата: 0/15 приложений, 0/21 модулей в `modules/`, 0/56 ролей из образов.
+A3–D4 не выполнялись.
+
+## Дальше
+
+1. P0: tooling, legacy baseline, закрепление private пакетов. Private refs в
+   `composer.lock` не проверены как commits, CI клонирует плавающие ветки.
+   У Grok есть доступ ко всем сторонним/private пакетам (AzGuard, Chatom,
+   SocKit): получить их, закрепить точные commits, не выдавать за blocker.
+2. A2.1–A2.3: chassis-пакеты, перенос модулей, 15 приложений → review A2.3.
+3. A2.4–A2.5: изоляция до 0 чужих классов, 56 ролей из образов, удаление
+   legacy → review A2.5.
+4. A3–A5 → review A5.2; B → review B5.1; C (Moderation первой) → review C6.2;
+   D → финальное review D4.1.
+
+## Очистка и история
+
+Тяжёлые артефакты прежнего A2 удалены в `c144021b`
+([cleanup](grok/cleanup.json)); оставшиеся 505 retained inputs читает только
+legacy tooling и удаляются в A2.5. Что из прежних идей переносится, а что
+отменено — [unfinished-notes](grok/unfinished-notes.md). История Git не
+переписывалась; три остановленных BuildKit-контейнера не трогать.
+
+## P0 — done (2026-10-09)
+
+- Private sources pinned: `architecture/manifests/private-packages.json` —
+  `axiomasoft/azguard-private@de09959e` (core+context, 0.3 line), `axiomasoft/chatom@2c453552`.
+  Lock references `bc51b4dd…/541444cc…/73fac310…` are not commits (full fetch); per-app locks are
+  regenerated in A2.3. CI now uses `php tools/bin/fetch-private` (secrets `AZGUARD_TOKEN`,
+  `CHATOM_TOKEN`) instead of the floating `feat/core-morph-type` (absent on the remote).
+- Tooling: `tools/composer.json`+lock (phpstan/larastan, deptrac, pint, rector,
+  composer-dependency-analyser, testbench 11, opis); container `docker/compose.tools.yaml`
+  (`tools`, profile `baseline` = `legacy` + disposable `pgsql`). fetch-private runs on host/CI (needs git).
+- Legacy baseline (`grok/results/P0-legacy-baseline.json`): root at HEAD does not boot
+  («APP_RUNTIME is required and must be explicit.»); pre-hybrid `94bae3c5`: 1826 tests,
+  1785 pass (each with a missing-.env warning) / 11 fail / 30 error; 24 errors are
+  `no partition of relation "notifications"` for the current date. Boot: console 182 ms, http 175 ms, 0 SQL.
+- Legacy marked (`LEGACY.md` in app/Runtime, scripts/hybrid, architecture/{composition,authority};
+  comment in bootstrap/runtime.php); `scripts/hybrid/artifacts.py` still refers to the renamed
+  compose file — legacy, removed in A2.5.
+- Open for later: SocKit repository not reachable with the provided token (C5.2).
+- Next: **A2.1** (chassis packages kernel/runtime/testing).
+
+## A2.1 — ready_for_review (2026-10-09)
+
+- `packages/kernel` (`edufy/kernel`): 40 classes from `Platform\Contracts|Domain\Models|Infrastructure\{Lifecycle,StateMachine,Tenancy}`
+  renamed to `Edufy\Kernel\{Audit,Events,Lifecycle,StateMachine,Settings,Support,Tenancy}` (map in `grok/results/A2.1.json`),
+  no `class_alias`; school tenancy in `Edufy\Kernel\Tenancy` (documented exception). `KernelServiceProvider` is a plain provider
+  (local = autoloadable in the service); the App\Runtime witness/admission is gone, so `scripts/hybrid/test-kernel.php` and
+  `test-registry-provenance.php` (legacy) no longer pass — removed in A2.5.
+- `packages/runtime` (`edufy/runtime`): `Service::configure()`, `/up`, JSON errors, `CapabilityUnavailable` → 503 envelope,
+  `UnavailableAction/Command`, principal guard failing closed until B2, service-prefixed defaults, no event discovery.
+- `packages/testing` (`edufy/testing`): generic `TestResourceGuard`, `ModuleTestProcess`, `ModuleTestCase` (Testbench);
+  `tests/Support/TestResourceGuard.php` is a root adapter (same call sites; `TEST_LEGACY_COMPOSITION` retired).
+  `ModuleTestSelection` stays in root (domain lists) → decisions_needed.
+- Root `composer.json`: path repos + `edufy/kernel|runtime` (require) and `edufy/testing` (dev); kernel classmap removed; lock +7 packages.
+- Ledger: `architecture/ledger/hybrid-progress.json` (kernel 40 symbols / 2755 links; contracts 40 `pending:A5.1`, 2 `pending:A2.2`).
+- Deptrac on Modules identical to base (35 violations, 232 uncovered). Legacy suite not_run (root unbootable as in P0).
+- Owner instructions 2026-10-09 applied:
+  - AzGuard is public: `fetch-private` fetches it anonymously (`"public": true`), `AZGUARD_TOKEN` optional; CHATOM_TOKEN still required.
+  - Latest HEADs pinned (exact SHA): azguard-private `fb89b1b3` (main, 2026-10-09; package now `axiomasoft/azguard`,
+    `azguard-context` removed), chatom `8d6b2ac0` (2026-10-08; package `axiomasoft/chatom`). Re-pin with
+    `php tools/bin/fetch-private --bump [--only=<id>]` (fetch + verify before rewriting the manifest). P0 pins kept in
+    `superseded_pins` (legacy baseline only). The legacy root lock no longer matches the checkouts (root CI lane was already red).
+  - Incompatibilities to adapt in the owning services (not in legacy): Chatom rejects `school_messenger` sharing storage with
+    `default` → community uses `aliasOf('default')` or dedicated space tables; AzGuard `AzGuard\Context\*` (8 edufy files) is gone
+    → identity/school/government/moderation adapt to the new API. When: per-app locks in A2.3, code in the owning B2.x/C iterations.
+  - SocKit: not implemented yet (`not_yet_implemented`, no access blocker); C5.2 records it as decisions_needed.
+  - Proposal (A2.3, not done now): keep Chatom as an exact-SHA checkout + Composer `path` repo per app
+    (`../../.private/chatom/packages/core`, `options.versions` pinned) — Composer `vcs` cannot consume a monorepo subdirectory.
+    Simpler long-term alternatives need the Chatom owner: a split repo / tags per package (then `type: vcs` + exact tag, token via
+    `COMPOSER_AUTH`), or a private Composer registry. fetch-private stays the single auth point.
+- Next: **A2.2** (module packages / in-service contracts).
+
+## A2.2 — ready_for_review (2026-10-09)
+
+- 21 modules moved with `git mv` to `modules/<service>/<Module>` (service map from profiles.json); namespaces unchanged.
+  Module tests from `tests/{Feature,Unit}/<M>` moved into `modules/<s>/<M>/tests/…` (namespaces `<M>\Tests\…`);
+  cross-cutting root tests stay and are classified in `architecture/ledger/test-migration.json` (moved 345 / pending 145).
+- Each module is a Composer path package `edufy/<kebab>` (PSR-4 `src/`, seeders/factories as before, `<M>\Tests\` dev,
+  `extra.edufy.{service,module}`, require: kernel + same-service modules + used third-party). Cross-service usage is NOT in require:
+  backlog in `hybrid-progress.json` → `symbols.modules.*.backlog` (pending:A2.4/A2.5/A5.1).
+- Root composer = legacy harness: module PSR-4 removed, path repos `packages/*` + `modules/*/*` (symlink), require 21 modules;
+  module dev prefixes stay in root autoload-dev (Composer ignores dependency autoload-dev). Lock +21 edufy/*.
+- `Edufy\Kernel\Support\ModulePath` resolves `modules/*/<Module>` for code that built `Modules/<M>` paths dynamically.
+- Contracts AttachmentKind/NotificationCategory moved into owner modules (`local`).
+- Tooling: phpunit/phpstan/deptrac/pint/psr4/accept-item/Pest bindings/agent-entrypoint updated; deptrac result identical to A2.1.
+- Not run: legacy suite (root unbootable), pest --list-tests (no git in image) → structural discovery 396=396 instead.
+- Open: A2.1 decisions 1–4 (ModuleTestSelection stays in root until A2.5); modules.json `path` still `Modules/<M>/src/`
+  (update in A2.3 with profiles/modules manifests); `__DIR__`-relative workspace paths need symlinked path repos (A2.3 image decision).
+- Next: **A2.3** (app template, 15 apps/<service>, workspace checks; review gate).
+
+## A2.3 — done, accepted by owner (2026-10-09) — REVIEW GATE (Codex, review.md point A2.3)
+
+- 15 `apps/<service>` generated by `tools/bin/new-service` (service.json, composer.json with path repos of own service only +
+  pinned `.private` for consumers, `reference: config` + `versions: dev-main`, dont-discover *, explicit providers, Boot tests);
+  15 locks committed (mirror mode). admin = bff without modules. 56 roles.
+- `tools/bin/workspace check` (W1–W8) + `manifest --write|--check` (profiles.json, modules.json, 19_MODULE_MAP view);
+  negatives 14/14 host, 15/15 with real Composer refusal; lock re-resolution identical on another branch and without .git.
+- `tools/bin/isolation` baseline: results/A2.3-isolation-baseline.json (1886 unknown class refs; boot OK only admin, learning).
+- `docker/app.Dockerfile` + `tools/bin/image build|inventory`: platform, government built from staged contexts;
+  inventory 0 violations (packages ⊆ lock, no foreign module classes); package:discover fails (recorded, BOOT_PROBE=record).
+- `tools/bin/new-module`, compose service profiles (generated block, not started), CI jobs workspace (blocking) + isolation (report).
+- Ledger: hybrid-progress.runtime_links (5484: kernel/local/pending A2.4|A2.5|A5.1).
+- Symlink vs mirror: per standard §4 (no symlink key in apps; mirror in CI/Docker/tools). Pins fb89b1b3 / 8d6b2ac0 are HEAD.
+- Open: decisions A2.3-1…8 in results/A2.3.json (AzGuard API break, factories in autoload-dev, public schema, root legacy lock,
+  ownership fields, .private COPY, local base id, BOOT_PROBE) + A2.1-1…4.
+- Next: **A2.4** only after Codex accepts A2.3.
+- **Review: accepted** by Дмитрий (owner), 2026-10-09 ("A2.3 принимаю, продолжай с A2.4"); head `8562b7fc3340deb78ac581aab02242ca1966ea4f`.
+  Status `done`. Limit: owner review, no separate Codex run. Decisions A2.3-1…8 / A2.1-1…4 remain open.
+
+## A2.4 — ready_for_review (2026-10-09)
+
+- 7 services isolated (platform → identity → files → notifications → moderation → ai → commerce): foreign references →
+  consumer ports `<M>\Application\Ports\<Owner>\*` + named `Infrastructure\Unavailable\<Owner><Capability>` adapters
+  (CapabilityUnavailable before SQL/IO, `pending:<B/C>`), providers register own surface only, factories on IDs, migrations without
+  foreign classes; App\Runtime retired for `Edufy\Runtime\ServiceCatalog` (`apps/*/bootstrap/catalog`).
+- Isolation 7/7: phpstan 0 unknown refs, cda exit 0 (self-package shadow artefact ignored in tools/bin/isolation; negative probe detected).
+  Boot 7/7, roles 7/7 (about/route/event/schedule list, /up 200, `queue:work --once`, scheduler, console).
+  Registration compare vs static registrations.json: only `no_routes_file` (legacy no-op) and commerce 2× in-process observer — explained.
+- Images 7/7 `--boot-probe=strict` (package:discover ok), inventory 0 violations. Locks regenerated in mirror mode; workspace check OK.
+- Module tests in app context: tests with other services' fixtures excluded → `blocked` (118 files); the rest fail honestly
+  (`<svc>.migrations.execute` until A3, foreign tables, root paths); per-file statuses in test-migration.json. Nothing counted as passing.
+- Ledger: runtime_links.a2_4 708 dispositions (pending:A2.4 = 0); DI recipes dispositioned (14 framework, 3 removed, 1 explicit).
+- Decisions: A2.4-1…5 (results/A2.4.json) + A2.1-1…4, A2.3-1…8 open. Next: **A2.5**.
+
+## A2.5 — ready_for_review (gate deferred by owner)
+
+- **Gate deferral (owner instruction 2026-10-09):** A2.5 ends at `ready_for_review`; its gate review is deferred to the owner's wave-A
+  review after A5.2, and A3.1+ proceed on that basis — an explicit, owner-authorised **DEVIATION** from "A3.1 depends on A2.5 accepted".
+- A2.4 head recorded: d276c8dd63f8eebd7e8fd14eea7348e3031cfa02 (status.json, results/A2.4.json).
+- Result: isolation 0 for 15/15 apps (phpstan + cda; `tools/tests/isolation-gate.php` is a blocking CI step); 15 images built,
+  0 inventory violations; **55/56 roles start from images** (real nginx+php-fpm `/up` 200 on 15/15, worker/scheduler/console exit 0,
+  boot SQL 0) — community `realtime` is not startable (no realtime server: Chatom pending:C5.2). Boot metrics vs P0: results/A2.5-boot.json.
+- Ports/adapters for the 8 services; school/government AzGuard 0.5 integration → fail-closed (B2.1); Chatom adapter → fail-closed driver,
+  chatom dropped from community (C5.2); packages/contracts removed; demo seeders → tests/System/Fixtures (A5.1).
+- `edufy:bootstrap` split: `identity:first-admin`, `school:onboard`, resumable `tools/bin/install`; fault points → `tools/tests/install-rerun.sh` (18/18).
+- **Legacy removed:** root Laravel app (app, bootstrap, config, routes, public, artisan, root composer.json/lock), scripts/hybrid,
+  architecture/{composition,authority}, 5 legacy manifests, docker legacy builder files, plans/…/artifacts/A2, grok/retained-inputs.json;
+  CI legacy root job removed; `make image` → tools/bin/image. Root `tests/**` kept as source for pending:A4.1 test-migration entries.
+- Fixed on the way: packages/runtime did not load the compiled route cache (cached `/up` 404 in images); tools/bin/image failed for a
+  service without modules (admin).
+- Decisions: A2.5-1…7 in results/A2.5.json. Next: **A3.1**.
+
+## A3.1 — ready_for_review (2026-10-09)
+
+- Base f280a3ed (A2.5 head, now recorded in status.json). Started with A2.5 at ready_for_review per the owner-authorised DEVIATION.
+- **Owner schemas:** 14 schemas (admin has none; public → `public_portal`). Each app migrates only its own schema as `<service>_migrator`
+  (`tools/bin/db migrate <s>`); search_path from `service.json` db.schema (packages/runtime). Framework tables (cache, jobs, failed_jobs,
+  migrations …) are installed per service schema from packages/runtime (moved from root database/migrations).
+- **tools/bin/db** provision / migrate / catalog / verify (V1 classification vs data-ownership, V2 nothing outside service schemas, V3 no
+  cross-schema FK, V4 every schema, V5 every installable object) / digest / reset (disposable only).
+- **Clean install** (`tools/tests/db-clean-install.sh`, new CI job `db-clean-install`): 28/28 twice on a fresh pgvector PG16 — 310 relations,
+  215 FKs all local (school 134, incl. idt_school_enrollments → org_schools), 0 cross-schema FKs, 0 violations; re-migrating school leaves
+  the other 13 schema digests unchanged; school_migrator cannot read/create in identity or public; 4 injected violations fail verify.
+- Cross-service FKs → owner id columns; K1 trigger removed (pending:B2.2); cross-service side effects removed from migrations
+  (settings → B4.1, notification categories → B5.1, lifecycle → own context). Capabilities: 7 `*.migrations.execute` available.
+- Ledger: 139 pending:A3.1 code links → removed 110 / pending:B2.2 29; 460 cross-service migration data links → removed 339 / pending:B2.2 121.
+- Isolation 15/15, Boot 15/15, runtime 10/10, workspace check/negatives OK, lock-branch-independence 6/6, install-rerun 18/18 (host).
+  FirstAdminCommandTest runs 3/3 in apps/identity; OnboardSchoolCommandTest blocked (no mockery in apps/school require-dev → A4.1).
+- Decisions: A3.1-1…8 in results/A3.1.json. Next: **A3.2** (LOGIN/owner/runtime roles, grants, REVOKE).
+
+## A3.2 — ready_for_review (2026-10-09)
+
+- Base 6570885d (A3.1 head, recorded). Role model per schema: `<s>_owner` NOLOGIN owns schema + objects; `<s>_migrator` and
+  `<s>_maintenance` LOGIN (limit 1, member of the owner with SET only, session role = owner); `<s>_runtime` LOGIN (limit = sum of process
+  caps from resource-budgets.json, no memberships, own CRUD only, nothing on `migrations`); `integration_owner` for the empty technical
+  schema. 57 roles / 42 LOGIN, caps 96 ≤ 121. PUBLIC has nothing on the database, public or any service schema; owners' default privileges
+  revoke EXECUTE/USAGE from PUBLIC; `db grants` re-applies grants for existing objects after every migrate.
+- **Matrix under real LOGINs** (`tools/bin/db matrix`): 824 checks, 0 miss — own CRUD allowed; foreign SELECT/JOIN/DML/DDL, PUBLIC/temp
+  spoof, SET ROLE/SESSION AUTHORIZATION, self-BYPASSRLS denied (SQLSTATE 42501 required); cap+1 connection refused; default privileges on
+  new objects; 3 injected grants/memberships fail the matrix.
+- **Maintenance credential**: `db maintenance <s> <command>`; ai partitions created only as ai_maintenance (ai_runtime refused by PG).
+- **Security fix**: finalized journal statements could be deleted by any runtime session by setting `edufy.statement_purge_id` — the trigger
+  now also requires the school_maintenance LOGIN (negative proven). Worker connection hygiene (packages/runtime) resets session state per job.
+- db-clean-install 36/36; Boot 15/15, isolation 15/15, runtime 11/11, workspace OK. Decisions A3.2-1…7 in results/A3.2.json. Next: **A4.1**.
+
+## A4.1 — ready_for_review (2026-10-09)
+
+- Base a9fff49b (A3.2 head, recorded). `tools/bin/test`: module unit/application/integration, service boot/component, ledger. Each run owns
+  `edufy_<id>_test` (marker comment) and `apps/<s>/storage/framework/testing/runs/<id>` (flock'ed marker); refusals exit 2, no-tests exit 3,
+  deferred (ledger pending/blocked) files are reported, never counted as passing. `Edufy\Testing\ServiceTestCase` boots the real app
+  composition root (never reads the app .env); `ServiceComponentTestCase` runs as `<schema>_runtime` after provision + migrate.
+- Runner negatives/positives 16/16; service boot 15/15 and component 15/15; ledger 451 files, 0 violations (moved 12, pending 410,
+  replaced_by 10, obsolete 19). Module suites: only 12 legacy module test files are green in their own service — the rest depend on other
+  services' code/data or the removed root harness and are pending to their owner iterations with assertions kept.
+- CI job `test-contours` (runner, ledger, boot/component ×15; no continue-on-error); module suites join CI in A5.2. Decisions A4.1-1…7
+  in results/A4.1.json. Next: **A4.2**.
+
+## A4.2 — ready_for_review (2026-10-09)
+
+- Base 71a1ab00 (A4.1 head, recorded). A4.1-3 resolved inside school: the FK to Contingent's idt_school_staff now lives in Contingent
+  (020140, name kept; the column stays in SchoolOrg as new 020139), the FK to Journal's jrn_grade_scales in Journal (040109). Every
+  school module closure migrates alone; new workspace rule W9 (+ negative) keeps it that way.
+- `tools/tests/module-independence.sh` 42/42: Journal and Government in parallel and two parallel Journal runs, each on its own
+  database/storage (trace), no government/commerce/ai code in Journal, no school code in Government, Journal integration on the real
+  school schema with local FKs, nothing written outside run storage, negatives N1–N5. `tools/bin/test --out` now carries a run trace.
+- Module batch: 19 passed / 0 failed / 44 no-tests (A4.1: 4 failed). db-clean-install 36/36. Decisions A4.2-1…3. Next: **A5.1**.
+
+## A5.1 — ready_for_review (2026-10-09)
+
+- Base e9de9952 (A4.2 head, recorded). `contracts/`: _shared envelopes/errors + 14 owners http/v1 (215 draft POST ops, 430 schemas
+  with examples) + 43 event schemas. `packages/wire`: WireClient (budgets, outcome mapping), WireKernel (per-pair bearer hash,
+  idempotency (caller, operation_id) + input hash → 409, schema validation, unbound → 501), ContractDouble/DoubleServer.
+- Gate `tools/bin/contracts check` 0 errors (every one of 5764 ledger links marked: removed 3794, api 1641, K1 161, event 43, K2 3,
+  blocked 122) and `doubles` 215 ops × 6 scenarios = 1582 HTTP calls, 0 errors; negatives 11/11; wire phpunit 13/819; CI job `contracts`.
+- service.json provides/consumes for 15 apps. Pilot consumer SchoolOrg → government.territories.read (unbound, 7/7). No owner
+  endpoint bound yet. Decisions A5.1-1…12. Next: **A5.2** (review gate).
+
+Checkpoints (history):
+
+Base e9de9952 (A4.2 head, recorded). Checkpoint 0: started — contracts/_shared + owner http v1 (wire.md minimal catalog) + events,
+packages/wire (client, server middleware, idempotency registry, schema validation, contract double), ledger overlay a5_1 for every
+cross-service link, service.json provides/consumes + workspace rule, pilot consumer/producer pair school→government.
+
+Checkpoint 1 (15:30): contracts/** generated from reflected consumer ports (566 Unavailable methods → 196 owner port methods,
+0 signature conflicts across consumers) + wire.md minimal catalog → 215 ops / 430 request+response schemas over 14 owners;
+43 E1 event schemas from owner events-registry payload_fields; 67 consumer op strings with callables/kernel interfaces
+(registration/iteration callbacks) are not wireable → blocked until their B iteration. packages/wire written (catalog, opis
+2020-12 validator, Guzzle client with outcome mapping, WireKernel, CredentialStore, idempotency registry, ContractDouble +
+php -S DoubleServer); phpunit 13 tests / 819 assertions green. Next: tools/bin/contracts (all ops × 6 scenarios over HTTP),
+ledger overlay a5_1, service.json provides/consumes + W10, pilot SchoolOrg→government territories.read.
+
+Checkpoint 2 (15:50): tools/bin/contracts check = 0 errors (215 ops, 43 events, 5763 ledger links / 5764 marked incl. 1
+synthetic, 557 consumer port ops); doubles = 215 ops × 6 scenarios over php -S, 0 errors; contracts-negatives 11/11.
+hybrid-progress a5_1 written (removed 3794, api 1641, K1 161, event 43, blocked 122, K2 3); service.json provides/consumes
+filled for 15 apps. Pilot HttpTerritoryReader (SchoolOrg Clients/Government, unbound) + unit test 7/7 via tools/bin/test.
+edufy/wire pinned in all 15 apps' packages path repo (W4) → locks: only kernel/runtime/testing references + content-hash;
+school lock adds edufy/wire + opis/{json-schema,string,uri}. Dockerfile/tools/bin/image stage _shared + own + consumed owners.
+Next: CI job, test ledger a5_1, regression checks, docs, commit.
+
+## A5.2 — ready_for_review (2026-10-09) — REVIEW GATE (end of wave A)
+
+- Base 144bf02e (A5.1 head, recorded; P0/A2.1/A2.2 heads filled in status.json). Wave A base e1fe53d9 (replan 2d14039e) → head A5.2.
+- **Impact-scoped blocking CI:** `tools/bin/impact` (paths → services; global/unknown → all; fails closed). Workflow: `impact` job →
+  `isolation` + new `service-suites` per impacted service, `contracts` + `compat` (N−1 = git archive of the impact base), new `quality`
+  (deptrac ratchet, ported static-arch rules, pint on changed PHP), `ci-negatives` 24/24; no continue-on-error. **Never ran on GitHub**
+  (triggers exclude the feature branch — A5.2-5).
+- **Contracts N/N−1:** `tools/bin/contracts compat` — 215/215 ops, 43/43 events vs 144bf02e, 0 breaking; negatives 20/20. Generator not
+  committed (A5.1-12 resolved, provenance in contracts/README.md).
+- **Arch rules:** root tests/Arch had been vacuous (Modules/ removed) → `tools/tests/static-arch` (8 rules); 4 TenantBypass findings pinned
+  (A5.2-6). Deptrac layers ratchet: 1673 baseline, 0 new.
+- service-suites 15/15 services, 93 suites: 50 passed, 37 no-tests, 6 skeleton (not counted), 0 failed. isolation 15/15, runner 16/16,
+  independence 42/42, ledger 0 violations (454 files). School image rebuilt with contracts: inventory 0, roles 4/4.
+- Task envelope: docs/03_Dev/Agent_Task_Envelope.md. Crosswalk/transitions facts updated. structure_ready 0/15 until acceptance.
+- **Wave A summary: `grok/wave-A-summary.md`; review package: `grok/review-A.md`.** Decisions A5.2-1…10 in results/A5.2.json.
+- Next: **B1.1 only after Codex/owner acceptance of wave A** (incl. the deferred A2.5 gate).
+
+## A-review-fix — ready_for_review (2026-10-09, round 2) — fixes for review-A-verdict.md
+
+Owner answers (Дмитрий, 2026-10-09): R1 accepted, R2 accepted, pint = one mass-reformat commit then pint on the whole
+codebase in CI, draft PR to main allowed (never merge, never ready). Facts: `grok/results/A-review-fix.json`, `grok/iteration.md`.
+
+- Round 1 (dd73cd98, 782afb8a): F3, F5, F6, F7, M1/M2/M4, F8; F2 b/c; ci-gate.
+- Round 2: commit A = pint mass reformat (php_unit_method_casing off); commit B = R1 (generic tenant/FSM/ancestry SQL guards
+  in packages/runtime for every service with a schema, owner exemptions in modules, negative tests in 15 component suites +
+  SchoolOrg + runtime tests-pgsql), R2 (NamedStateMachine in runtime, sweep known = 0), `tools/bin/test package`, ledger
+  `a_review_fix`, review §6 rules in 02-B/03-C/04-D/review.md.
+- Pushed 333e7efe (pint) + 609f99e2 (R1/R2) + docs commit; draft PR #14 (never merge). Fresh clone 609f99e2: all checks exit 0.
+- **Blocked (external):** GitHub starts no job of this repository since 2026-10-03 (run 37988884854: all jobs 0 steps, no runner; main fails the same). Owner: restore Actions (billing / spending limit / org policy), then re-run; token lacks actions:read/checks:read to read the annotation.
+- Open: decision_needed on the platform ports AccountRetentionClock / LifecycleSchoolDirectory (contract, B4.2).
+- Next: re-review limited to F1–F7 (review.md, ≤2 cycles). **B1.1 not started** (waits for acceptance of wave A).
+
+### Review r2 (grok/review-A-verdict-r2.md, 9e183204) and round 3 (2026-10-10)
+
+- Verdict: **F1–F7 closed**; A2.5 accepted; A5.2 and wave A accepted on code. needs_changes only for **A5.2-5** (green
+  Actions run) — **open, blocked_external**, reason: account billing ("recent account payments have failed or your spending
+  limit needs to be increased"); owner action. Numbers: review r2 §3 (all matched).
+- **B1.1 must not start** until a green Tests run on PR #14 **and** an explicit owner "go".
+- Round 3 (residual notes): R-1 — tenant/FSM/ancestry guard re-arms after a failed migration (window opened by the Migrator
+  lasts only while a Migrator frame is on the stack; RuntimeTest `test_tenant_guard_comes_back_after_a_failed_migration`);
+  R-2 — limit of `scanned_php_files` documented in tools/tests/isolation-gate.php and tools/bin/isolation (no logic change).
+  R-3/R-4: no action. Facts: `grok/results/A-review-fix.json` → `round3`.
+
+## Wave A notes (collected for the wave-A summary after A5.2)
+
+Owner instruction (2026-10-09): the owner reviews wave A himself after A5.2; A2.5 gate counts as owner-reviewed only if he says so.
+Running list of problems, open decisions and attention points:
+
+- **A2.3 accepted by owner** (2026-10-09); decisions A2.1-1…4, A2.3-1…8 still unanswered.
+- **AzGuard HEAD fb89b1b3 (0.6 rewrite) breaks Identity** (no PermissionResolverInterface/PermissionLayer/Context/HasPermissions/DirectGrant;
+  config key `azguard`, new panels/sources/storage tables). A2.4 keeps Identity bootable with a fail-closed `AuthorizationEngine` seam
+  (CapabilityUnavailable `identity.authorization.*`, pending:B2.1); 0.5 integration files (panel providers, IdentityPermissionLayer,
+  ApiCapabilityCatalogBuilder, config/az-guard.php) removed — B2.1 must rebuild them on 0.6 and migrate grant storage. Security-relevant.
+- **Moderation had an Identity-side implementation** (PlatformModerationReaderAdapter reading users + AzGuard grants) → removed,
+  port bound to Unavailable (pending:B2.1); Contingent `PlatformBanStaffMembership` contract never existed in legacy (dangling) → local port.
+- **Cross-service FKs by table name remain in migrations** (e.g. 28× `constrained(table: 'users')`); A2.4 removed only class references
+  (`(new School)->getTable()` → `'org_schools'`). Conversion to owner IDs is A3.1.
+- **FSM engine placement**: `Platform\…\NamedStateMachine` (generic, kernel-only deps) implements kernel `StateMachinePort` used by
+  ai/commerce/school/content/…; outside platform apps the port is unbound → decision needed (move to packages/runtime vs platform capability).
+- **Root `config/settings.php`** holds cross-service setting definitions; module tests needing `settings.definitions` fail outside root (B4.1).
+- **Module tests can't run migrations** in apps (`<svc>.migrations.execute` capability unavailable until A3; FKs to foreign tables) →
+  most DB tests fail honestly; statuses go to test-migration ledger, not counted as passing.
+- **Legacy morph values** (`SchoolOrg\Domain\Models\School`, `Identity\Domain\Models\User`) are persisted in billing/notifications
+  rows; kept as string constants (`Billing\Domain\LegacyMorphTypes`) — morph-map normalisation is an open data question (A3/B).
+- No runtime legacy registration baseline exists (root unbootable since P0); A2.4 compares against static `architecture/manifests/registrations.json`.
+- **A2.4 additions**: Billing `OrphanConsumeEntryDetector` reads `ai_tasks` by SQL (foreign SQL, A3.1). 16 AI API capability slugs moved
+  from root `config/az-guard.php` to `aicore.api_capabilities`. Migrations calling foreign capabilities via ports (SettingsCatalogSync in
+  ai/commerce seeds, DataLifecycleRegistry in notifications) will throw in A3.1 → decision A2.4-3.
+- **Tests**: 118 of 144 test files in A2.4 services depend on other services' fixtures/classes (e.g. `Identity\Tests\Feature\PrivacyReviewFixtures`)
+  → excluded/blocked; files and notifications have 0 runnable tests. Needs a plan in A4.1 (decision A2.4-5).
+- **Tooling found stale**: `tools/tests/workspace-negatives.sh` did not copy capabilities/data-ownership manifests and app catalogs
+  (all 14 negatives errored) — fixed in A2.4; the A2.3 "14 pass" was likely recorded before those manifests were added. cda self-shadow artefact fixed in tools/bin/isolation.
+- **Identity authorization is fail-closed** until B2.1 (any AzGuard-gated action throws `identity.authorization.*`) — security-relevant, decision A2.4-1.
+- **A2.5 additions:** disk on the shared box was filled by the Docker vfs build cache (each service image ≈6 GB on vfs); freed with
+  owner-allowed `docker builder prune -af` (edufy build cache only) — future image cycles must prune or budget disk (A2.5-7).
+- **Runtime route-cache bug** (packages/runtime) hid every route incl. `/up` when routes were cached — found only by running real
+  images; the A2.4 role runs did not catch it. Image runs are now the reference for roles.
+- **Realtime role** of community has no server until C5.2 (Chatom rewrite / Reverb) → roles 55/56.
+- **Authorization fail-closed** now also in school and government (AzGuard 0.6 port pending B2.1) — security relevant (A2.5-6 = A2.4-1).
+- **Root dev/prod compose and Makefile** still describe the removed root app (A2.5-2); root tests/** not runnable until A4.1 (A2.5-3).
+- Legacy deletion was first blocked by Auto-review (approval card interrupted); executed once the owner was present (2026-10-09).
+- **A3.1 additions:** fresh installs no longer get settings catalog entries, marketplace setting seeds or notification module categories
+  (were cross-service side effects of migrations) until B4.1/B5.1 (A3.1-4). ON DELETE CASCADE/SET NULL of the removed cross-service FKs
+  is gone → orphan owner ids possible until owner events (A3.1-5) — data-integrity relevant.
+- **Existing installations** keep all tables in `public`; moving them into owner schemas needs its own data-migration plan (A3.1-7). Dev DB untouched.
+- **SESSION_DRIVER=database** only works in identity now (sessions table there) — other apps need another driver (A3.1-6).
+- `<service>_migrator` roles currently share one password from env (disposable runs only); real role model/secrets in A3.2 (A3.1-8).
+- **A2.5 defect found by the isolation re-run:** identity used `posix_geteuid` without declaring ext-posix (cda shadow) — A2.5 had run
+  isolation before FirstAdminCommand existed. Fixed in A3.1 (ext-posix declared, identity lock updated).
+- `packages/runtime` had to apply the DB_SCHEMA override explicitly: the framework DB config hard-codes search_path `public`, so schema
+  isolation silently did nothing before. Module vendor copies are mirrors — editing modules/ requires re-sync/re-install of apps/*/vendor.
+- EnrollmentWriteGuard exempts its migration by path suffix (fragile). btree_gist lives in `public` as a database-level extension (A3.1-1);
+  pgvector not installed (no owner object, A3.1-2).
+- **A3.2 additions:** a session setting was being used as an actor — finalized journal statements were deletable by any runtime session
+  (`set_config('edufy.statement_purge_id', …)`); fixed by binding the purge to the school_maintenance LOGIN. Security relevant; review
+  other `current_setting` guards when they appear.
+- **Maintenance work has no process role yet** (A3.2-2): ai partitions, platform partition retention (scheduler lifecycle), journal purge and
+  billing backfill now need `<s>_maintenance`; under the runtime LOGIN they fail closed. Platform's retention also drops ai/notifications
+  partitions — PostgreSQL now denies that (pending:B4.1).
+- `billing:ledger:backfill-seq` can never run from the CLI (requires a platform context nobody sets) — legacy defect, kept unavailable.
+- Roles are cluster-global; production needs 42 LOGIN secrets (`EDUFY_DB_PASSWORD_<ROLE>`) and max_connections 150 (stock default 100).
+- Workers now `RESET ALL` + release advisory locks before every job (A3.2-7).
+- **A4.1 additions:** undeclared same-service migration coupling (SchoolOrg FK → Contingent idt_school_staff, Contingent → Journal
+  jrn_grade_scales) — module application suites of SchoolOrg/Timetable/Contingent cannot migrate alone (A4.1-3, proposed for A4.2).
+  Only 12 of 297 module test files green in their service; 3 files fatal at load (Identity PrivacyReviewFixtures trait used by AiCore,
+  Social, Moderation). Runtime LOGIN caps exhausted by tests that keep PDOs — ServiceTestCase now disconnects after each test.
+  The box resolver answers `*.invalid` with a proxy IP (198.18.0.1): "disabled" hosts hang instead of failing — DB moved to 127.0.0.1:1,
+  REDIS_HOST still `.invalid` (attention). Platform TenantSqlGuard throws on raw SQL without explicit context (component probe uses PDO).
+  Component suites need a test-only cluster (cluster-global roles, A4.1-6).
+- **A4.2 additions:** 020140 split (column 020139 in SchoolOrg, FK 020140 in Contingent) changes the migration history of any
+  installation that already ran 020140 — part of the A3.1-7 data-migration plan (A4.2-1). Pest junit names class-based tests by a
+  display name; the runner now maps them to files (before, results of class-based tests could not be attributed). An empty selection
+  was reported `failed` (PHPUnit failOnEmptyTestSuite) — now `no-tests`. Module suites still prove little business behaviour: 44 of 63
+  suites have every file deferred to B/C owners.
+- **A5.1 additions:** residual foreign SQL left in 12 code sites (19 links, blocked to owners): Clubs detectors; AiCore
+  ReconcileCreditBijection, EloquentAiTaskCreditScan, WithdrawnSubjectActiveRunDetector; Billing OrphanConsumeEntryDetector;
+  Marketplace ListingPublicationGuard (crs_courses); Contingent ContingentTenantSqlExemption (idt_parent_links); Journal
+  AiConfirmedMarkDetector. AzGuard 0.6 keeps 74 identity links blocked (B2.1). 67 consumer port ops pass callables/kernel
+  interfaces (registration/iteration callbacks) and cannot become wire calls — they need events/registries in B4.1/B4.2/C4.1/B2.1.
+  Files inverse visibility callbacks were marked removed; the capability must be designed in B3.1. Contracts are draft and were
+  reflected from consumer ports (loose arrays); no endpoint is bound, so every cross-service runtime call is still fail-closed.
+  edufy/wire pin caused lock churn in all 15 apps (A5.1-10).
+- **A5.2 additions:** the ported root arch rules had silently checked nothing since A2.2 (Modules/ path) — 4 TenantBypass findings surfaced
+  (3 pre-wave, 1 from A3.2). 3 stale pending:A5.1 ledger entries → D2.1 (ledger now refuses pending on a past iteration). git C-quotes
+  non-ASCII plan paths → impact would select everything; fixed. pint (870 files) and deptrac (1673) legacy debt handled as gates on changed
+  files / ratchet. Image base rebuild failed once on apt mirrors (external) and re-tagged edufy/base:runtime — restored. commands.md
+  documented a non-existent `tools/bin/image run` — fixed. GitHub Actions still never ran on this branch.
