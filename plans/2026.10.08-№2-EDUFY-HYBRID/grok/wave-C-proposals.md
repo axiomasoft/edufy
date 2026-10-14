@@ -123,3 +123,19 @@ C1.1: isolation-ai упал на boot larastan (нет `bootstrap/cache/packages
    Рекомендация: да, вместе с P4.
 2. **Lifecycle школы локальный** (решено исполнителем): platform больше не держит registry школьных данных; Platform
    получает только агрегированные события. Если нужен центральный реестр erasure — отдельная операция владельца Platform.
+
+## Plan audit (2026-10-14, grok/plan-audit.md)
+
+### PA1. Impact `architecture/**` → все 15 сервисов
+Каждая новая таблица (`data-ownership.json`) или правка ledger тянет isolation ×15 локально и в CI.
+- A: оставить (fail-safe).
+- B: в `tools/bin/impact` атрибутировать `data-ownership.json`/`architecture/ledger/*` по полю owner записи, остальное — все.
+**→ B**, но это меняет выбор CI — нужно решение владельца.
+
+### PA2. Кто проводит review C6.2 и D4.1
+review.md описывает Codex со свежим clone; A и B фактически принял владелец (GO). **→** подтвердить: Codex по review.md
+или owner review по сводке волны (как A/B).
+
+### PA3. Размер входного контекста агента
+`handoff.md` 615 строк, `status.json` с полной историей итераций читаются при каждом старте.
+**→** вынести историю A/B в `handoff-history.md`/`status-history.json`, в рабочих файлах оставить голову и текущую волну.
