@@ -22,20 +22,10 @@
       "owner": "platform",
       "reason": "B4 settings and school directory pending"
     },
-    "government.aggregate.settings": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4_settings_protocol_pending"
-    },
     "government.lifecycle.staff_retention": {
       "available": false,
       "owner": "platform",
       "reason": "B4_retention_protocol_pending"
-    },
-    "government.vetting.guard_expiry": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4_settings_protocol_pending"
     },
     "notifications.categories.producer_identity": {
       "available": false,

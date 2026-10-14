@@ -3,7 +3,7 @@
   "title": "Government jurisdiction authority и ministry vetting",
   "status": "done",
   "base": "510e16ba",
-  "head": "(C2.1 closing commit, see status.json)",
+  "head": "960df63e (+ C2.1 follow-up fix commit)",
   "commits": [
     "d3abfa68 U1: jurisdiction authority-only (history+revision+gov.school.jurisdiction_changed in one Government commit); J1 writer/seam removed; school revisioned projection; INV-83",
     "U2/U3: identity.account_reader.* + platform_administrator_directory served; Government Http identity client; vetting lazy deps; government wire server (territories.read, jurisdictions.read); school TerritoryReader bound to government; contingent export re-authorized before release"
@@ -18,21 +18,23 @@
     "Government VettingOwnerTest": 3,
     "Government ReferenceWireTest": 2,
     "Government HttpIdentityAccountReaderTest": 5,
-    "Identity AccountReaderWireTest": 2
+    "Identity AccountReaderWireTest": 2,
+    "Government HttpPrescreenPortTest": 6
   },
   "decisions_taken": [
     "Government history is the only jurisdiction authority; school keeps a revisioned projection (ministry_revision) applied only when newer; event transport → D2.1",
-    "Vetting identity facts online via identity.account_reader.* (fail closed); moderation prescreen transport is C5.1 — until then prescreen is incomplete and never an approval; a verdict for an older request_id is rejected",
-    "government.vetting.execute available; government.vetting.guard_expiry (owner platform, B4.1 settings) stays unavailable, so approval fails closed until platform settings are served",
     "government.jurisdictions.change transport deferred (no consumer; needs actor credential validation) → D2.1; read/territories served",
-    "Contingent export re-authorizes jurisdiction + permission right before release; capability government.contingent.export stays unavailable until the C2.2 report pipeline"
+    "Contingent export re-authorizes jurisdiction + permission right before release; capability government.contingent.export stays unavailable until the C2.2 report pipeline",
+    "Vetting: Identity facts online (identity.account_reader.*); prescreen via moderation.prescreen.request (served since C5.1) — only a complete, current, active verdict counts, anything else fails closed as incomplete; a verdict for an older request is rejected",
+    "Settings: Government already reads Platform settings from its local policy snapshot (B4.1, platform.settings.snapshot pull, fail closed); capability flags government.vetting.guard_expiry/aggregate.settings were stale (owner mis-set to platform) — corrected to owner government, available"
   ],
   "deferred": {
-    "moderation prescreen transport": "C5.1",
-    "platform settings for appointment expiry": "B4.1 protocol (platform owner)",
     "jurisdiction event transport + jurisdictions.change wire": "D2.1",
     "reporting/dashboard/export legacy tests (7)": "C2.2",
     "cross-service legacy tests (9)": "D2.1 tests/System"
   },
-  "remaining": []
+  "remaining": [],
+  "corrections": [
+    "Initial record wrongly deferred prescreen transport to C5.1 and settings to B4.1 (both already done); fixed in the follow-up commit by wiring them"
+  ]
 }

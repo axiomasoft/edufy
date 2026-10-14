@@ -1700,13 +1700,6 @@
           "port": "ContentStudio\\Application\\Ports\\School\\PrescreenPort",
           "method": "start",
           "unavailable_adapter": "ContentStudio\\Infrastructure\\Unavailable\\SchoolPrescreenPort"
-        },
-        {
-          "consumer_service": "government",
-          "consumer_module": "Government",
-          "port": "Government\\Application\\Ports\\School\\PrescreenPort",
-          "method": "start",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\SchoolPrescreenPort"
         }
       ],
       "examples": {

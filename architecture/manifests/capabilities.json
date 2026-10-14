@@ -367,14 +367,14 @@
       "reason": "C2.1: vetting reads online Identity (identity.account_reader.*), Files prepare/K2, and the current moderation request; prescreen transport is pending:C5.1 and fails closed as incomplete (never an approval)"
     },
     "government.vetting.guard_expiry": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4_settings_protocol_pending"
+      "available": true,
+      "owner": "government",
+      "reason": "B4.1: Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed); flag corrected in C2.1"
     },
     "government.aggregate.settings": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4_settings_protocol_pending"
+      "available": true,
+      "owner": "government",
+      "reason": "B4.1: Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed); flag corrected in C2.1"
     },
     "government.settings.school_reference": {
       "available": false,

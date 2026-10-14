@@ -58,6 +58,7 @@ use Government\Infrastructure\Authorization\LocalMinistryAuthorization;
 use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
+use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
 use Government\Infrastructure\Composition\GovernmentAdmission;
 use Government\Infrastructure\Composition\GovernmentOperations;
@@ -67,7 +68,6 @@ use Government\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Government\Infrastructure\Unavailable\PlatformRetentionDays;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
-use Government\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Government\Infrastructure\Unavailable\SchoolSchoolAttestationCountsReader;
 use Government\Presentation\Internal\ReferenceWireHandlers;
 use Illuminate\Console\Scheduling\Schedule;
@@ -180,7 +180,8 @@ final class GovernmentServiceProvider extends ServiceProvider
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
+        $this->app->bind(PrescreenPort::class, fn (): PrescreenPort => new HttpPrescreenPort($this->ownerClient('moderation'),
+            fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(ResolveDownload::class, fn (): ResolveDownload => new HttpFilesResolveDownload($this->filesClient(), $this->filesContext()));
         $this->app->bind(AccountReader::class, fn (): AccountReader => $this->identityReader());

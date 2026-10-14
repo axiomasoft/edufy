@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Infrastructure\Clients\Moderation;
+
+use Closure;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\WireClient;
+use Government\Application\Ports\School\PrescreenPort;
+
+/**
+ * C2.1: the ministry-vetting prescreen is requested from the moderation owner (moderation.prescreen.request, served
+ * since C5.1) with the verification snapshot and its hash. Only a complete verdict for the current object revision
+ * counts; anything else (failed call, malformed, incomplete, stale) fails closed and the vetting machine records an
+ * incomplete prescreen, which is never an approval.
+ */
+final readonly class HttpPrescreenPort implements PrescreenPort
+{
+    public const string OPERATION = 'moderation.prescreen.request';
+
+    private const array VERDICTS = ['allowed' => 'allow', 'held' => 'hold', 'rejected' => 'reject'];
+
+    /** @param Closure(string): CallContext $context */
+    public function __construct(private WireClient $client, private Closure $context) {}
+
+    public function start(array $verification): array
+    {
+        $id = $verification['id'] ?? null;
+        if (! is_string($id)) {
+            throw $this->unavailable('contract_violation:missing_subject');
+        }
+        $body = json_encode(['content' => $verification['content'] ?? null, 'media' => $verification['media'] ?? []], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        $result = $this->client->call(self::OPERATION, [
+            'owner' => 'government',
+            'object_type' => 'ministry_staff_verification',
+            'object_id' => $id,
+            'object_revision' => 0,
+            'content_hash' => hash('sha256', $body),
+            'snapshot' => ['body' => $body],
+            'age_band' => 'adult',
+            'surface' => 'tenant_default',
+            'minor_surface' => false,
+            'school_id' => null,
+        ], ($this->context)('prescreen.request'));
+        $data = $result->ok() ? ($result->data['result'] ?? null) : null;
+        if (! is_array($data)) {
+            throw $this->unavailable(($result->error->value ?? 'contract_violation').':'.$result->outcome->value);
+        }
+        $verdict = self::VERDICTS[$data['verdict'] ?? ''] ?? null;
+        if ($verdict === null || ! is_string($data['prescreen_id'] ?? null) || ($data['complete'] ?? false) !== true
+            || ($data['current'] ?? false) !== true || ($data['status'] ?? null) !== 'active') {
+            throw $this->unavailable('incomplete_or_stale_verdict');
+        }
+        $out = ['verdict' => $verdict, 'request_id' => $data['prescreen_id'], 'reasons' => array_values(array_filter((array) ($data['reasons'] ?? []), 'is_string'))];
+        if (is_string($data['held_id'] ?? null)) {
+            $out['case_id'] = $data['held_id'];
+        }
+
+        return $out;
+    }
+
+    private function unavailable(string $reason): CapabilityUnavailable
+    {
+        return new CapabilityUnavailable('government.moderation.prescreen.request', 'moderation', 'wire:'.$reason);
+    }
+}

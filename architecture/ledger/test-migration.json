@@ -16525,6 +16525,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/government/Government/tests/Unit/Clients/Moderation/HttpPrescreenPortTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "C2.1: moderation prescreen consumer adapter (complete/current only, fail closed)",
+        "result": {
+          "unit": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

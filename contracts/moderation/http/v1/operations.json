@@ -308,6 +308,13 @@
           "port": "Contingent\\Contracts\\PrescreenPort",
           "method": "start",
           "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpPrescreenPort"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\School\\PrescreenPort",
+          "method": "start",
+          "adapter": "Government\\Infrastructure\\Clients\\Moderation\\HttpPrescreenPort"
         }
       ],
       "examples": {

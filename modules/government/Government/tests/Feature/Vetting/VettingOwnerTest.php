@@ -76,16 +76,9 @@ final class VettingOwnerTest extends ServiceTestCase
             $current = MinistryStaffVerification::query()->findOrFail($id)->request_id;
             $this->assertNotSame($old, $current);
             $this->assertSame('in_review', $this->process()->applyModerationResolution(verificationId: $id, resolution: ['verdict' => 'allow', 'case_id' => 'case-1', 'request_id' => $current]));
-            // The appointment bound comes from platform settings (pending:B4.1): until served, approval fails closed.
-            try {
-                $this->process()->fire(edge: 'gov_vetting.approve', verificationId: $id,
-                    payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $reviewer);
-                $this->fail('approval must fail closed while platform settings are unavailable');
-            } catch (CapabilityUnavailable $e) {
-                $this->assertStringContainsString('government.vetting.guard_expiry', $e->getMessage());
-            }
-            $this->assertSame('in_review', MinistryStaffVerification::query()->findOrFail($id)->status);
-            $this->assertSame(0, MinistryStaff::query()->count());
+            $this->assertSame('approved', $this->process()->fire(edge: 'gov_vetting.approve', verificationId: $id,
+                payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $reviewer));
+            $this->assertSame(1, MinistryStaff::query()->where('user_id', $candidate)->where('is_active', true)->count());
         });
     }
 

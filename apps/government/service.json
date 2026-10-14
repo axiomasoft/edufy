@@ -45,6 +45,7 @@
       "identity.ministry_authorization.grants",
       "identity.ministry_authorization.is_platform_admin",
       "identity.platform_administrator_directory.administrator_ids",
+      "moderation.prescreen.request",
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register",

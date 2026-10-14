@@ -262,15 +262,15 @@
       "status": "done",
       "result": "grok/results/C2.1.json",
       "pushed": [
-        "d3abfa68"
+        "d3abfa68",
+        "960df63e"
       ],
       "deferred": {
-        "moderation prescreen transport": "C5.1",
-        "platform settings for appointment expiry": "B4.1 protocol (platform owner)",
         "jurisdiction event transport + jurisdictions.change wire": "D2.1",
         "reporting/dashboard/export legacy tests (7)": "C2.2",
         "cross-service legacy tests (9)": "D2.1 tests/System"
-      }
+      },
+      "head": "960df63e"
     }
   },
   "next_work": "C1.1 ready_for_review (C5.1 ready_for_review). Next: C1.2 per owner instruction (push after each item, stop at C6.2).",
