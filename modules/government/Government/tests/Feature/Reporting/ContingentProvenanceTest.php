@@ -12,6 +12,7 @@ use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
+use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Illuminate\Support\Facades\DB;
@@ -115,7 +116,7 @@ final class ContingentProvenanceTest extends ServiceTestCase
         return [$school, $ministry];
     }
 
-    private function build(string $school, string $date): \Government\Domain\Models\GovSchoolContingentSnapshot
+    private function build(string $school, string $date): GovSchoolContingentSnapshot
     {
         return app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ContingentSnapshotBuilder::class)->buildAnnual(schoolId: $school, snapshotDate: $date));
     }
