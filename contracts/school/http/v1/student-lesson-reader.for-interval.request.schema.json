@@ -18,11 +18,17 @@
       ],
       "properties": {
         "school_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "student_ids": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 200
         },
         "starts_at": {
           "type": "string",

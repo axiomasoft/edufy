@@ -15526,6 +15526,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/StudentLessonWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C1.2 provider: school.student_lesson_reader.for_interval states/reasons, school scope",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php",
+        "kind": "test",
+        "service": "academy",
+        "status": "moved",
+        "note": "C1.2 consumer: for_interval against the double; unanswered student → unavailable; no answer fails closed",
+        "result": {
+          "unit": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

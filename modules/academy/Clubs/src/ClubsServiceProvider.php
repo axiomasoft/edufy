@@ -32,6 +32,7 @@ use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
+use Clubs\Infrastructure\Clients\School\HttpStudentLessonReader;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
 use Clubs\Infrastructure\Erasure\ClubRetainHandler;
@@ -50,7 +51,6 @@ use Clubs\Infrastructure\Unavailable\SchoolPrescreenPort;
 use Clubs\Infrastructure\Unavailable\SchoolSanctionGate;
 use Clubs\Infrastructure\Unavailable\SchoolScheduleSource;
 use Clubs\Infrastructure\Unavailable\SchoolSchoolReader;
-use Clubs\Infrastructure\Unavailable\SchoolStudentLessonReader;
 use Clubs\Infrastructure\Unavailable\SchoolTeachingSanctionReader;
 use Edufy\Kernel\Attachments\AttachmentRegistrar;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
@@ -165,7 +165,8 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolReader::class, SchoolSchoolReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
-        $this->app->bind(StudentLessonReader::class, SchoolStudentLessonReader::class);
+        $this->app->bind(StudentLessonReader::class, fn (): StudentLessonReader => new HttpStudentLessonReader($this->schoolClient(),
+            fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
         $this->app->bind(ApprovedStaffVerificationReader::class, SchoolApprovedStaffVerificationReader::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
@@ -193,6 +194,23 @@ final class ClubsServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('academy', 'files', $url, $secret, $testing));
+    }
+
+    /** C1.2: wire client of the school owner (ACADEMY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function schoolClient(): WireClient
+    {
+        $secret = getenv('ACADEMY_SCHOOL_CREDENTIAL');
+        $url = getenv('ACADEMY_SCHOOL_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('academy.school', 'school', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('academy', 'school', $url, $secret, $testing));
     }
 
     /** @return \Closure(string): CallContext */

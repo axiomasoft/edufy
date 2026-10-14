@@ -2771,7 +2771,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\StudentLessonReader",
           "method": "forInterval",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolStudentLessonReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpStudentLessonReader"
         }
       ],
       "examples": {
@@ -2789,9 +2789,11 @@
           "reason": null,
           "payload": {
             "school_id": "01920000-0000-7000-8000-000000000001",
-            "student_ids": [],
-            "starts_at": "2026-10-09T00:00:00Z",
-            "ends_at": "2026-10-09T00:00:00Z"
+            "student_ids": [
+              "01920000-0000-7000-8000-000000000001"
+            ],
+            "starts_at": "2026-10-12T12:00:00+00:00",
+            "ends_at": "2026-10-12T13:00:00+00:00"
           }
         },
         "response": {
@@ -2799,7 +2801,14 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": [
+              {
+                "student_id": "01920000-0000-7000-8000-000000000001",
+                "state": "complete",
+                "reason": null,
+                "lessons": []
+              }
+            ]
           }
         }
       }
@@ -2980,6 +2989,11 @@
       "operation": "school.government_school_facts.report_counts",
       "iteration": "C1.2",
       "reason": "C1.2 binds the Analytics handler (draft, unbound before). Typed uuid/date payload; the answer is {facts, meta} with provenance (school/period/form, source_version, as_of, computed_at, completeness, revision, generation) and school-side suppression. School scope of the school the facts are about. Kind command → query: it is a read without effects."
+    },
+    {
+      "operation": "school.student_lesson_reader.for_interval",
+      "iteration": "C1.2",
+      "reason": "C1.2 binds the Journal handler (draft, unbound before). Uuid school/students (1..200); the answer is a typed list of {student_id, state complete|unavailable|not_applicable, reason, lessons}. School scope of the payload school."
     }
   ]
 }
