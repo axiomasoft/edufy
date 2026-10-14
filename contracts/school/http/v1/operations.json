@@ -2069,7 +2069,7 @@
           "consumer_module": "Government",
           "port": "Government\\Application\\Ports\\School\\SchoolAttestationCountsReader",
           "method": "counts",
-          "unavailable_adapter": "Government\\Infrastructure\\Unavailable\\SchoolSchoolAttestationCountsReader"
+          "adapter": "Government\\Infrastructure\\Clients\\School\\HttpSchoolAttestationCounts"
         }
       ],
       "examples": {
@@ -2081,15 +2081,15 @@
           "scope": {
             "type": "school",
             "owner": "school",
-            "id": "01920000-0000-7000-8000-000000000001",
+            "id": "01920000-0000-7000-8000-000000000101",
             "purpose": "school_attestation_counts_reader.counts"
           },
           "reason": null,
           "payload": {
-            "school_id": "01920000-0000-7000-8000-000000000001",
-            "academic_year_id": "01920000-0000-7000-8000-000000000001",
-            "year_start": "example",
-            "snapshot_date": "example"
+            "school_id": "01920000-0000-7000-8000-000000000101",
+            "academic_year_id": "01920000-0000-7000-8000-000000000201",
+            "year_start": "2026-09-01",
+            "snapshot_date": "2026-10-11"
           }
         },
         "response": {
@@ -2097,7 +2097,10 @@
           "status": "done",
           "revision": null,
           "data": {
-            "result": []
+            "result": {
+              "gia_participants_count": 12,
+              "gia_passed_count": 11
+            }
           }
         }
       }
@@ -2993,6 +2996,11 @@
       "operation": "school.visibility.check",
       "iteration": "C1.2",
       "reason": "C1.2: Files resolves the account itself and sends account_id (uuid, required); the owner scope id carries the object's tenant (school: the file's school). No credential is forwarded to the owner (the files-audience token is not valid for the owner)."
+    },
+    {
+      "operation": "school.school_attestation_counts_reader.counts",
+      "iteration": "C2.2",
+      "reason": "C2.2 binds the school handler (draft, unbound before). Ids are uuid, dates are dates; the result is a typed object of two counts, not an untyped array."
     }
   ]
 }

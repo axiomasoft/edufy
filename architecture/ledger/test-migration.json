@@ -16542,5 +16542,41 @@
         }
       }
     ]
+  },
+  "c2_2_units": {
+    "iteration": "C2.2",
+    "note": "C2.2: Government projections, durable reports and exports; pending:C2.2 scenarios moved or re-pointed to a named owner.",
+    "files": [
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/AttestationCountsWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C2.2: school.school_attestation_counts_reader.counts served (aggregates only)",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Unit/Clients/School/HttpSchoolAttestationCountsTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "C2.2: attestation counts consumer adapter",
+        "result": {
+          "unit": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

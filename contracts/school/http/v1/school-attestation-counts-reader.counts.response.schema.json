@@ -15,8 +15,22 @@
       ],
       "properties": {
         "result": {
-          "type": "array",
-          "items": {}
+          "type": "object",
+          "required": [
+            "gia_participants_count",
+            "gia_passed_count"
+          ],
+          "properties": {
+            "gia_participants_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gia_passed_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
