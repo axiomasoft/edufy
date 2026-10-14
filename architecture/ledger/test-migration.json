@@ -16591,6 +16591,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "added",
+        "note": "C2.2 U3: durable daily generation, resume, atomic switch",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

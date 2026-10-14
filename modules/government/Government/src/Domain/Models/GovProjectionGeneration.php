@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Government\Domain\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * C2.2: one run of a Government projection (the persisted intent). `building` resumes from its checkpoint after a kill
+ * and is invisible to readers; marking it `complete` is the atomic switch. At most one generation per kind is building.
+ *
+ * @property string $id
+ * @property string $kind
+ * @property string $status building|complete|abandoned
+ * @property CarbonImmutable $window_from
+ * @property CarbonImmutable $window_to
+ * @property CarbonImmutable $high_water_mark
+ * @property array<string, mixed>|null $checkpoint
+ * @property int $attempts
+ * @property string|null $last_error
+ * @property CarbonImmutable|null $completed_at
+ */
+#[Table(name: 'gov_projection_generations')]
+final class GovProjectionGeneration extends Model
+{
+    use HasUuids;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'window_from' => 'immutable_date:Y-m-d',
+            'window_to' => 'immutable_date:Y-m-d',
+            'high_water_mark' => 'immutable_datetime',
+            'checkpoint' => 'array',
+            'attempts' => 'integer',
+            'completed_at' => 'immutable_datetime',
+        ];
+    }
+}

@@ -47,11 +47,6 @@
       "owner": "school",
       "reason": "C1 sanctions and teacher verification boundary pending"
     },
-    "government.school.daily_projection": {
-      "available": false,
-      "owner": "school",
-      "reason": "C2_school_aggregate_projection_pending"
-    },
     "government.settings.school_reference": {
       "available": false,
       "owner": "school",

@@ -157,6 +157,11 @@
       "owner": "government",
       "reason": "C2.2: snapshot builder reads school aggregates (school.government_school_facts.*, school.school_attestation_counts_reader.counts) with provenance; incomplete periods stay marked incomplete"
     },
+    "government.school.daily_projection": {
+      "available": true,
+      "owner": "government",
+      "reason": "C2.2: daily stats rebuilt from school.government_school_facts.daily_facts into durable generations (checkpointed, resumable; visible only when complete)"
+    },
     "government.vetting.execute": {
       "available": true,
       "owner": "government",

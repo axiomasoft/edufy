@@ -397,9 +397,9 @@
       "reason": "B4_owner_erasure_protocol_pending"
     },
     "government.school.daily_projection": {
-      "available": false,
-      "owner": "school",
-      "reason": "C2_school_aggregate_projection_pending"
+      "available": true,
+      "owner": "government",
+      "reason": "C2.2: daily stats rebuilt from school.government_school_facts.daily_facts into durable generations (checkpointed, resumable; visible only when complete)"
     },
     "government.school.contingent_projection": {
       "available": true,

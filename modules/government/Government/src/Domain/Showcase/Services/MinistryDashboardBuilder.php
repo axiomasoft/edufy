@@ -31,13 +31,13 @@ final readonly class MinistryDashboardBuilder
     {
         GovernmentAdmission::require('government.school.daily_projection');
         $day = $date->format('Y-m-d');
-        if (! $this->jurisdiction->schoolInMinistryOn(ministryId: $ministryId, schoolId: $schoolId, date: $day)) {
+        if (! $this->jurisdiction()->schoolInMinistryOn(ministryId: $ministryId, schoolId: $schoolId, date: $day)) {
             return null;
         }
 
         $build = function () use ($ministryId, $schoolId, $day): array {
             foreach (GovSourceRegistry::DAILY_SOURCES as $source) {
-                $this->registry->assertRegisterable(modelClass: $source);
+                $this->registry()->assertRegisterable(modelClass: $source);
             }
 
             $facts = GovernmentAdmission::resolve($this->schoolFacts, GovernmentSchoolFacts::class)->dailyFacts(schoolId: $schoolId, day: $day);
@@ -47,7 +47,7 @@ final readonly class MinistryDashboardBuilder
             $classesCount = $facts['classes_count'];
             $staffActive = $facts['staff_active_count'];
 
-            $suppressed = $this->suppressor->suppressRow(
+            $suppressed = $this->suppressor()->suppressRow(
                 studentsActiveCount: $studentsActive,
                 byClass: $byClass,
                 attendanceRate: $facts['attendance_rate'],
@@ -70,12 +70,32 @@ final readonly class MinistryDashboardBuilder
         };
 
         try {
-            if ($this->tenant->key()->storedId() === $schoolId) {
+            if ($this->tenant()->key()->storedId() === $schoolId) {
                 return $build();
             }
         } catch (\LogicException) {
         }
 
-        return $this->tenant->runFor(new TenantKey('school', $schoolId), $build);
+        return $this->tenant()->runFor(new TenantKey('school', $schoolId), $build);
+    }
+
+    private function registry(): GovSourceRegistry
+    {
+        return GovernmentAdmission::resolve($this->registry, GovSourceRegistry::class);
+    }
+
+    private function jurisdiction(): JurisdictionFilter
+    {
+        return GovernmentAdmission::resolve($this->jurisdiction, JurisdictionFilter::class);
+    }
+
+    private function suppressor(): AggregateSuppressor
+    {
+        return GovernmentAdmission::resolve($this->suppressor, AggregateSuppressor::class);
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
     }
 }

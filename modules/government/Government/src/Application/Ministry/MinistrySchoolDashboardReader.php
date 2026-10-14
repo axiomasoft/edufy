@@ -71,12 +71,7 @@ final readonly class MinistrySchoolDashboardReader
                             scopeId: $ministryId,
                         ),
                         read: function () use ($ministryId, $schoolId): ?array {
-                            $stats = new GovMinistrySchoolStatsDaily;
-                            $row = GovMinistrySchoolStatsDaily::query()
-                                ->where(column: $stats->qualifyColumn('ministry_id'), operator: '=', value: $ministryId)
-                                ->where(column: $stats->qualifyColumn('school_id'), operator: '=', value: $schoolId)
-                                ->orderByDesc(column: 'date')
-                                ->first();
+                            $row = GovMinistrySchoolStatsDaily::latestVisible($ministryId, $schoolId);
 
                             if ($row === null) {
                                 return null;
