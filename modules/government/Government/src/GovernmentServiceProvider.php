@@ -22,6 +22,7 @@ use Edufy\Wire\Server\WireKernel;
 use Government\Application\Ministry\MinistryJurisdictionEvaluator;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Files\ResolveDownload;
+use Government\Application\Ports\Files\StoreGeneratedFile;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
@@ -57,6 +58,7 @@ use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Government\Infrastructure\Authorization\LocalMinistryAuthorization;
 use Government\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
 use Government\Infrastructure\Clients\Files\HttpFilesResolveDownload;
+use Government\Infrastructure\Clients\Files\HttpFilesStoreGeneratedFile;
 use Government\Infrastructure\Clients\Identity\HttpIdentityAccountReader;
 use Government\Infrastructure\Clients\Moderation\HttpPrescreenPort;
 use Government\Infrastructure\Clients\School\HttpGovernmentSchoolFacts;
@@ -70,6 +72,7 @@ use Government\Infrastructure\Unavailable\PlatformLifecycleSchoolDirectory;
 use Government\Infrastructure\Unavailable\PlatformRetentionDays;
 use Government\Infrastructure\Unavailable\PlatformSettingsPort;
 use Government\Presentation\Internal\ReferenceWireHandlers;
+use Government\Presentation\Internal\VisibilityWireHandlers;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
@@ -184,6 +187,8 @@ final class GovernmentServiceProvider extends ServiceProvider
             fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'moderation', 'id' => null, 'purpose' => $purpose])));
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));
         $this->app->bind(ResolveDownload::class, fn (): ResolveDownload => new HttpFilesResolveDownload($this->filesClient(), $this->filesContext()));
+        $this->app->bind(StoreGeneratedFile::class, fn (): StoreGeneratedFile => new HttpFilesStoreGeneratedFile($this->filesClient(),
+            fn (string $schoolId, string $purpose, ?string $actor): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'files', 'id' => $schoolId, 'purpose' => $purpose], $actor)));
         $this->app->bind(AccountReader::class, fn (): AccountReader => $this->identityReader());
         $this->app->bind(PlatformAdministratorDirectory::class, fn (): PlatformAdministratorDirectory => $this->identityReader());
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
@@ -260,6 +265,7 @@ final class GovernmentServiceProvider extends ServiceProvider
             $handlers = new HandlerRegistry($catalog, 'government');
             $handlers->bind('government.territories.read', fn (OperationRequest $r) => $this->app->make(ReferenceWireHandlers::class)->territory($r));
             $handlers->bind('government.jurisdictions.read', fn (OperationRequest $r) => $this->app->make(ReferenceWireHandlers::class)->jurisdiction($r));
+            $handlers->bind('government.visibility.check', fn (OperationRequest $r) => $this->app->make(VisibilityWireHandlers::class)->check($r));
             $entries = config('government.wire.credentials');
 
             return new WireKernel($catalog, 'government', new CredentialStore('government', is_array($entries) ? $entries : [], $this->app->environment('production')),

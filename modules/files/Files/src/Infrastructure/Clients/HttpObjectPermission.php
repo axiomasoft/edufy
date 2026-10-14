@@ -10,7 +10,7 @@ use Throwable;
 
 /**
  * Object permission is an existing visibility.check. C1.2: Files resolves the account itself (CanonicalActor) and sends
- * account_id plus the owner scope id (school: the file's school); no credential is forwarded to the owner. visible=false, a revision mismatch, an unbound owner,
+ * account_id plus the owner scope id (school, and since C2.2 government: the file's school); no credential is forwarded to the owner. visible=false, a revision mismatch, an unbound owner,
  * or any wire error denies. visibility.check is a query, so the expected revision is compared to the returned revision.
  */
 final readonly class HttpObjectPermission implements ObjectPermission
@@ -20,6 +20,7 @@ final readonly class HttpObjectPermission implements ObjectPermission
         'school' => 'school.visibility.check',
         'academy' => 'academy.visibility.check',
         'content' => 'content.visibility.check',
+        'government' => 'government.visibility.check',
     ];
 
     public function __construct(private WireCaller $wire) {}
@@ -31,7 +32,7 @@ final readonly class HttpObjectPermission implements ObjectPermission
             return false;
         }
         $client = $this->wire->client($ownerService);
-        if ($client === null || $accountId === null || $accountId === '' || ($ownerService === 'school' && ($scopeId === null || $scopeId === ''))) {
+        if ($client === null || $accountId === null || $accountId === '' || (in_array($ownerService, ['school', 'government'], true) && ($scopeId === null || $scopeId === ''))) {
             return false;
         }
         try {

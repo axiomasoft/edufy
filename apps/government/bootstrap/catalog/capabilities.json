@@ -113,9 +113,9 @@
       "reason": "Owner business protocols and integration acceptance pending."
     },
     "government.contingent.export": {
-      "available": false,
+      "available": true,
       "owner": "government",
-      "reason": "C2_authorized_export_protocol_pending"
+      "reason": "C2.2: export bytes go to Files bound to gov_contingent_exports; every download re-checks jurisdiction and ministry permission via government.visibility.check. Closed while any period is incomplete."
     },
     "government.dashboard.read": {
       "available": false,

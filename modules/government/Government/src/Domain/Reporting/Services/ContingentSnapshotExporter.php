@@ -91,7 +91,7 @@ final readonly class ContingentSnapshotExporter
                 throw new \LogicException('Contingent export is closed: a snapshot period is incomplete.');
             }
         }
-        $format = $this->platformString(key: 'gov.contingent_export_format');
+        $format = $this->format();
         $document = match ($format) {
             'csv' => $this->toCsv(rows: $rows),
             default => json_encode($rows, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
@@ -101,6 +101,27 @@ final readonly class ContingentSnapshotExporter
         $this->assertStillAuthorized(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
 
         return $document;
+    }
+
+    /** C2.2: the export format setting ('csv' or 'json'). */
+    public function format(): string
+    {
+        return $this->platformString(key: 'gov.contingent_export_format') === 'csv' ? 'csv' : 'json';
+    }
+
+    /**
+     * C2.2: whether the account may receive this school's export now (jurisdiction now, ministry permission now).
+     * Used by Files on every download through government.visibility.check.
+     */
+    public function isAuthorized(string $schoolId, string $officialUserId, string $ministryId): bool
+    {
+        try {
+            $this->assertStillAuthorized(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
+
+            return true;
+        } catch (AuthorizationException) {
+            return false;
+        }
     }
 
     private function assertStillAuthorized(string $schoolId, string $officialUserId, string $ministryId): void

@@ -27,19 +27,24 @@ final readonly class MinistryContextRunner
                 ->withinContext(userId: $userId, panelId: 'gov', type: 'ministry', id: $ministryId, operation: $operation);
         };
 
-        if ($this->tenant->isPlatform() || $this->hasSchoolTenant()) {
+        if ($this->tenant()->isPlatform() || $this->hasSchoolTenant()) {
             return $execute();
         }
 
-        return $this->tenant->runFor(TenantKey::platform(), $execute);
+        return $this->tenant()->runFor(TenantKey::platform(), $execute);
     }
 
     private function hasSchoolTenant(): bool
     {
         try {
-            return $this->tenant->key()->storedId() !== null;
+            return $this->tenant()->key()->storedId() !== null;
         } catch (LogicException) {
             return false;
         }
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
     }
 }

@@ -35,6 +35,29 @@ final class WireClient
         $this->http = $http ?? new Client(['http_errors' => false, 'allow_redirects' => false]);
     }
 
+    /**
+     * C2.2: raw byte intake of an owner (files: /internal/v1/uploads/{id}/bytes) under the same service bearer.
+     * Only /internal/ paths; returns the HTTP status, 0 when the owner is unreachable or the transfer timed out.
+     */
+    public function postBytes(string $path, string $bytes): int
+    {
+        if (preg_match('#^/internal/v1/[A-Za-z0-9/_.-]+$#', $path) !== 1 || str_contains($path, '..')) {
+            throw new InvalidArgumentException('owner byte path must be an /internal/v1/ path');
+        }
+        $budget = $this->budgets + self::BUDGETS;
+        try {
+            return $this->http->request('POST', rtrim($this->endpoint->baseUrl, '/').$path, [
+                'headers' => ['Authorization' => $this->endpoint->authorization(), 'Content-Type' => 'application/octet-stream'],
+                'body' => $bytes,
+                'connect_timeout' => $budget['connect'],
+                'timeout' => $budget['sensitive'],
+                'http_errors' => false, 'allow_redirects' => false,
+            ])->getStatusCode();
+        } catch (GuzzleException) {
+            return 0;
+        }
+    }
+
     /** @param array<string, mixed> $payload */
     public function call(string $operationId, array $payload, CallContext $context): WireResult
     {

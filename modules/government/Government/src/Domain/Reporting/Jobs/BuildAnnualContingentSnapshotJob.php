@@ -31,12 +31,12 @@ final readonly class BuildAnnualContingentSnapshotJob
             if (! is_string($schoolId) || $schoolId === '') {
                 continue;
             }
-            $pairs = $this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $snapshotDate);
+            $pairs = $this->jurisdiction()->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $snapshotDate);
             if ($pairs === []) {
                 continue;
             }
 
-            $this->builder->buildAnnual(
+            $this->builder()->buildAnnual(
                 schoolId: $schoolId,
                 snapshotDate: $snapshotDate,
                 ministryId: $pairs[0]['ministry_id'],
@@ -45,5 +45,15 @@ final readonly class BuildAnnualContingentSnapshotJob
         }
 
         return $built;
+    }
+
+    private function builder(): ContingentSnapshotBuilder
+    {
+        return GovernmentAdmission::resolve($this->builder, ContingentSnapshotBuilder::class);
+    }
+
+    private function jurisdiction(): JurisdictionFilter
+    {
+        return GovernmentAdmission::resolve($this->jurisdiction, JurisdictionFilter::class);
     }
 }

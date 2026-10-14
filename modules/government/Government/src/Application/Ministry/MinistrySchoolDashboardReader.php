@@ -35,12 +35,12 @@ final readonly class MinistrySchoolDashboardReader
     {
         GovernmentAdmission::require('government.dashboard.read');
         /** @var array<string, mixed>|null $dashboard */
-        $dashboard = $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($officialUserId, $ministryId, $schoolId): ?array {
-            $inJurisdiction = $this->jurisdiction->isSchoolUnderMinistry(
+        $dashboard = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($officialUserId, $ministryId, $schoolId): ?array {
+            $inJurisdiction = $this->jurisdiction()->isSchoolUnderMinistry(
                 ministryId: $ministryId,
                 schoolId: $schoolId,
             );
-            if ($this->jurisdiction->seeLevel(
+            if ($this->jurisdiction()->seeLevel(
                 target: MinistryVisibilityTarget::SchoolOrganization,
                 schoolInJurisdiction: $inJurisdiction,
             ) !== MinistrySeeLevel::Dashboard) {
@@ -48,20 +48,20 @@ final readonly class MinistrySchoolDashboardReader
             }
 
             /** @var array<string, mixed>|null $ministryDashboard */
-            $ministryDashboard = $this->context->runForMinistry(
+            $ministryDashboard = $this->context()->runForMinistry(
                 userId: $officialUserId,
                 ministryId: $ministryId,
                 operation: function () use ($officialUserId, $ministryId, $schoolId): ?array {
-                    if (! $this->permissions->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
+                    if (! $this->permissions()->grants(userId: $officialUserId, panelId: 'gov', permission: 'gov.'.GovPermission::SchoolsDashboardView->value)) {
                         return null;
                     }
 
                     /** @var array<string, mixed>|null $result */
-                    $result = $this->audit->sensitiveRead(
+                    $result = $this->audit()->sensitiveRead(
                         record: new AuditRecord(
                             action: 'gov.school_dashboard.read',
                             actorId: $officialUserId,
-                            actorRole: $this->permissions->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
+                            actorRole: $this->permissions()->isPlatformAdmin($officialUserId) ? 'platform_admin' : 'ministry_official',
                             panel: 'gov',
                             schoolId: $schoolId,
                             accessKind: 'read',
@@ -94,5 +94,30 @@ final readonly class MinistrySchoolDashboardReader
         });
 
         return $dashboard;
+    }
+
+    private function jurisdiction(): MinistryJurisdiction
+    {
+        return GovernmentAdmission::resolve($this->jurisdiction, MinistryJurisdiction::class);
+    }
+
+    private function context(): MinistryContextRunner
+    {
+        return GovernmentAdmission::resolve($this->context, MinistryContextRunner::class);
+    }
+
+    private function permissions(): MinistryAuthorization
+    {
+        return GovernmentAdmission::resolve($this->permissions, MinistryAuthorization::class);
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+    }
+
+    private function audit(): AuditPort
+    {
+        return GovernmentAdmission::resolve($this->audit, AuditPort::class);
     }
 }

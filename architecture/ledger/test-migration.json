@@ -16606,6 +16606,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Reporting/ContingentExportFilesTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "C2.2 U4: export bytes via Files, visibility at download",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

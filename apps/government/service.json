@@ -28,7 +28,8 @@
       "government.jurisdictions.read",
       "government.reports.request",
       "government.reports.status",
-      "government.territories.read"
+      "government.territories.read",
+      "government.visibility.check"
     ],
     "events": [
       "gov.school.jurisdiction_changed",
@@ -37,8 +38,10 @@
   },
   "consumes": {
     "http": [
+      "files.attach_file.attach",
       "files.downloads.authorize",
       "files.replace_attachments.replace",
+      "files.uploads.create",
       "identity.account_reader.exists",
       "identity.account_reader.is_platform_administrator",
       "identity.account_reader.notification_recipient_ids",

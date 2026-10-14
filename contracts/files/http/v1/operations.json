@@ -194,6 +194,13 @@
           "port": "Journal\\Application\\Ports\\Files\\AttachFile",
           "method": "attach",
           "unavailable_adapter": "Journal\\Infrastructure\\Unavailable\\FilesAttachFile"
+        },
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
+          "method": "store",
+          "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
         }
       ],
       "examples": {
@@ -544,10 +551,18 @@
         "200": "uploads.create.response.schema.json",
         "error": "../../../_shared/error.schema.json"
       },
-      "source": "catalog",
+      "source": "catalog+consumer_port",
       "status": "draft",
       "implemented_in": "B3.1",
-      "ports": [],
+      "ports": [
+        {
+          "consumer_service": "government",
+          "consumer_module": "Government",
+          "port": "Government\\Application\\Ports\\Files\\StoreGeneratedFile",
+          "method": "store",
+          "adapter": "Government\\Infrastructure\\Clients\\Files\\HttpFilesStoreGeneratedFile"
+        }
+      ],
       "examples": {
         "request": {
           "operation_id": "01920000-0000-7000-8000-00000000a001",

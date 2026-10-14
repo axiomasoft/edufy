@@ -25687,6 +25687,32 @@
       ]
     },
     {
+      "id": "table:gov_projection_generations",
+      "name": "gov_projection_generations",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {"migration_owner": "Government", "path": "modules/government/Government/database/migrations/2026_10_14_231000_create_gov_projection_generations.php", "target_role": "government_migrator"},
+      "ownership_basis": "C2.2: government owns the durable rebuild intent (generation, checkpoint, switch) of its own projections",
+      "status": "installed_C2.2",
+      "owning_slice": "C2",
+      "verification": ["tools/bin/db verify V1"]
+    },
+    {
+      "id": "table:gov_contingent_exports",
+      "name": "gov_contingent_exports",
+      "kind": "table",
+      "owner_module": "Government",
+      "owner_service": "government",
+      "schema": "government",
+      "creator": {"migration_owner": "Government", "path": "modules/government/Government/database/migrations/2026_10_14_232000_create_gov_contingent_exports.php", "target_role": "government_migrator"},
+      "ownership_basis": "C2.2: government owns the released-export object that Files asks about on download; the bytes live in files",
+      "status": "installed_C2.2",
+      "owning_slice": "C2",
+      "verification": ["tools/bin/db verify V1"]
+    },
+    {
       "id": "table:mod_prescreen_verdicts",
       "name": "mod_prescreen_verdicts",
       "kind": "table",
