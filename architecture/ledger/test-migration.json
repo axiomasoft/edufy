@@ -10127,8 +10127,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "replaced_by:modules/government/Government/tests/Feature/Reporting/AggregateSuppressorTest.php",
+        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: rewritten as an owner test with the k setting as a platform port double; negative ritual kept"
       },
       {
         "file": "modules/government/Government/tests/Feature/ContingentSnapshotCountsTest.php",
@@ -10147,8 +10147,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: the counting SQL is school-owned (GovernmentSchoolFactsReader) and needs Contingent/Journal/Identity fixtures; cross-service scenario for D2.1"
       },
       {
         "file": "modules/government/Government/tests/Feature/ContingentSnapshotTest.php",
@@ -10167,8 +10167,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; ErrorException: file_get_contents(/app/apps/government/modules/government/Government/src/Domain/Reporting/Schema/contingent_payload.schema.json): Failed to open stream: No such file or directory); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "replaced_by:modules/government/Government/tests/Feature/Reporting/ContingentProvenanceTest.php",
+        "note": "A4.1: red in apps/government (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; ErrorException: file_get_contents(/app/apps/government/modules/government/Government/src/Domain/Reporting/Schema/contingent_payload.schema.json): Failed to open stream: No such file or directory); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: a/f idempotent build and snapshot date, b/c payload schema with negative ritual, d backfill excluded and export closed while incomplete; e is the model fill (covered by build)"
       },
       {
         "file": "modules/government/Government/tests/Feature/GovernmentAcceptanceTest.php",
@@ -10267,8 +10267,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: columns and suppression moved to ContingentProvenanceTest/AggregateSuppressorTest; the retain verdict lives in the platform lifecycle registry (cross-service), stays for D2.1"
       },
       {
         "file": "modules/government/Government/tests/Feature/Invariants/Inv83JurisdictionHistoryTest.php",
@@ -10301,8 +10301,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "replaced_by:modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+        "note": "A4.1: red in apps/government (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: strict active-history window asserted through MinistryDashboardBuilder on both sides of a transfer"
       },
       {
         "file": "modules/government/Government/tests/Feature/MinistryAccessTest.php",
@@ -10341,8 +10341,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "replaced_by:modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php",
+        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: history absence, subordination period, idempotent rerun through generations, inv.80 perimeter"
       },
       {
         "file": "modules/government/Government/tests/Feature/MinistryVettingConcurrencyTest.php",
@@ -10401,8 +10401,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C2.2",
-        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today)"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/government (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C2.1; assertions kept → C2.1: reporting/dashboard/export scenario; owner rewrite with C2.2 projections (reads foreign School/Identity/Platform models today) → C2.2: KB region→school→class cascade spans platform and school; cross-service scenario for D2.1"
       },
       {
         "file": "modules/government/Government/tests/Feature/SchoolJurisdictionTest.php",
@@ -16543,7 +16543,7 @@
       }
     ]
   },
-  "c2_2_units": {
+  "c2_2": {
     "iteration": "C2.2",
     "note": "C2.2: Government projections, durable reports and exports; pending:C2.2 scenarios moved or re-pointed to a named owner.",
     "files": [
@@ -16616,6 +16616,21 @@
         "result": {
           "integration": {
             "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/Reporting/AggregateSuppressorTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "C2.2: replaces legacy AggregateSuppressionTest",
+        "result": {
+          "application": {
+            "passed": 2,
             "failed": 0,
             "errors": 0,
             "skipped": 0

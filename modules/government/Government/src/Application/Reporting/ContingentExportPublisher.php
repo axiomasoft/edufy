@@ -9,7 +9,6 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Application\Ports\Files\StoreGeneratedFile;
 use Government\Domain\Models\GovContingentExport;
 use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 /**
  * C2.2 item 5: the export document is built (authorized, audited, closed while incomplete), handed to Files and bound to
@@ -18,23 +17,21 @@ use Government\Infrastructure\Composition\GovernmentAdmission;
 final readonly class ContingentExportPublisher
 {
     public function __construct(
-        private ContingentSnapshotExporter|\Closure|null $exporter = null,
-        private StoreGeneratedFile|\Closure|null $files = null,
-        private TenantContext|\Closure|null $tenant = null,
-    ) {
-        GovernmentAdmission::require('government.contingent.export');
-    }
+        private ContingentSnapshotExporter $exporter,
+        private StoreGeneratedFile $files,
+        private TenantContext $tenant,
+    ) {}
 
     public function publish(string $schoolId, string $officialUserId, string $ministryId, string $actorCredential): GovContingentExport
     {
-        $exporter = GovernmentAdmission::resolve($this->exporter, ContingentSnapshotExporter::class);
+        $exporter = $this->exporter;
         $document = $exporter->exportDocument(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
         $format = $exporter->format();
         $export = $this->inSchool($schoolId, fn (): GovContingentExport => GovContingentExport::query()->create([
             'school_id' => $schoolId, 'ministry_id' => $ministryId, 'requested_by' => $officialUserId,
             'format' => $format, 'sha256' => hash('sha256', $document), 'size_bytes' => strlen($document),
         ]));
-        $fileId = GovernmentAdmission::resolve($this->files, StoreGeneratedFile::class)->store(
+        $fileId = $this->files->store(
             schoolId: $schoolId, purpose: 'government.contingent_export',
             contentType: $format === 'csv' ? 'text/csv' : 'application/json', bytes: $document,
             attachableType: GovContingentExport::OBJECT_TYPE, attachableId: $export->id, actorCredential: $actorCredential,
@@ -55,12 +52,11 @@ final readonly class ContingentExportPublisher
             return false;
         }
 
-        return GovernmentAdmission::resolve($this->exporter, ContingentSnapshotExporter::class)
-            ->isAuthorized(schoolId: $schoolId, officialUserId: $accountId, ministryId: $export->ministry_id);
+        return $this->exporter->isAuthorized(schoolId: $schoolId, officialUserId: $accountId, ministryId: $export->ministry_id);
     }
 
     private function inSchool(string $schoolId, \Closure $run): mixed
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $run);
+        return $this->tenant->runFor(new TenantKey('school', $schoolId), $run);
     }
 }

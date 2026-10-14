@@ -17,8 +17,10 @@ use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovProjectionGeneration;
 use Government\Domain\Models\Ministry;
+use Government\Domain\Showcase\GovSourceRegistry;
 use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Jobs\RebuildMinistryStatsDailyJob;
+use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
 use Illuminate\Support\Str;
 
 /**
@@ -75,6 +77,31 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->failFor = null;
         $this->job()->run($runAt, $window);
         $this->assertSame([$a => 9, $b => 9], $this->visible($ministry));
+    }
+
+    /** Replaces legacy MinistryDashboardTest: rows only for the subordination period; a rerun changes nothing visible. */
+    public function test_rows_follow_jurisdiction_periods_and_a_rerun_is_idempotent(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $other = Ministry::factory()->create()->id;
+        $actor = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        app(TenantContext::class)->runFor(new TenantKey('school', $b), fn () => app(ChangeSchoolJurisdiction::class)
+            ->execute(schoolId: $b, newMinistryId: $other, actorId: $actor, effectiveFrom: '2026-06-01'));
+        $builder = app(MinistryDashboardBuilder::class);
+        $this->assertNull($builder->buildRow(ministryId: $ministry, schoolId: (string) Str::uuid7(), date: new DateTimeImmutable('2026-03-01')), 'no history, no row');
+        $this->assertNotNull($builder->buildRow(ministryId: $ministry, schoolId: $b, date: new DateTimeImmutable('2026-03-15')));
+        $this->assertNull($builder->buildRow(ministryId: $ministry, schoolId: $b, date: new DateTimeImmutable('2026-07-01')));
+        $this->assertNotNull($builder->buildRow(ministryId: $other, schoolId: $b, date: new DateTimeImmutable('2026-07-01')));
+
+        $window = IncrementalWindow::backfill(new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10'));
+        $this->job()->run(new DateTimeImmutable('2026-10-12 03:00:00 UTC'), $window);
+        $first = [$this->visible($ministry), $this->visible($other)];
+        $this->job()->run(new DateTimeImmutable('2026-10-12 03:00:00 UTC'), $window);
+        $this->assertSame([[$a => 4], [$b => 4]], $first);
+        $this->assertSame($first, [$this->visible($ministry), $this->visible($other)]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        app(GovSourceRegistry::class)->assertRegisterable('AiCore\\Domain\\Models\\KnowledgeMapEntry');
     }
 
     /** @return array<string, int> staff count per school among visible rows (newest complete generation per school/date) */

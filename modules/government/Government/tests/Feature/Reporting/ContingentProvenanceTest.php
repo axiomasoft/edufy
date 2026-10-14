@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Government\Tests\Feature\Reporting;
 
+use DateTimeImmutable;
+use Government\Application\Ports\Identity\MinistryAuthorization;
+use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
+use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
+use InvalidArgumentException;
+use Opis\JsonSchema\Validator;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\OwnerRuntimeFixture;
@@ -12,10 +18,14 @@ use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
+use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
+use Government\Domain\Showcase\GovColumnAllowlist;
+use Government\Domain\Showcase\GovContingentColumnAllowlist;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -52,6 +62,95 @@ final class ContingentProvenanceTest extends ServiceTestCase
         }
     }
 
+    /** Replaces legacy ContingentSnapshotTest a/f: one snapshot per school and date; the first submission time is kept. */
+    public function test_build_is_idempotent_and_keeps_snapshot_date_apart_from_submission(): void
+    {
+        [$school, $ministry] = $this->world();
+        $build = fn (string $at): GovSchoolContingentSnapshot => app(TenantContext::class)->runFor(new TenantKey('school', $school),
+            fn () => app(ContingentSnapshotBuilder::class)->buildAnnual(schoolId: $school, snapshotDate: '2026-06-30', submittedAt: new DateTimeImmutable($at), ministryId: $ministry));
+        $first = $build('2026-07-01T12:00:00Z');
+        $second = $build('2026-07-10T12:00:00Z');
+
+        $this->assertSame($first->id, $second->id);
+        $this->assertSame('2026-06-30', $second->snapshot_date->toDateString());
+        $this->assertSame('2026-07-01', $second->submitted_at?->format('Y-m-d'));
+        $this->assertSame(1, app(TenantContext::class)->runFor(new TenantKey('school', $school), fn (): int => GovSchoolContingentSnapshot::query()
+            ->where((new GovSchoolContingentSnapshot)->qualifyColumn('school_id'), $school)->count()));
+    }
+
+    /** Replaces legacy ContingentSnapshotTest b/c and its negative ritual: the payload schema is closed and has no PII. */
+    public function test_payload_schema_rejects_extra_properties_and_pii(): void
+    {
+        $strict = app(PayloadSchemaValidator::class);
+        foreach ([['unexpected_field' => 1], ['student_full_name' => 'Иванов Иван']] as $payload) {
+            try {
+                $strict->assertValid($payload);
+                $this->fail('payload must be rejected: '.json_encode($payload, JSON_UNESCAPED_UNICODE));
+            } catch (InvalidArgumentException) {
+            }
+        }
+        $schema = (string) file_get_contents(dirname((string) (new \ReflectionClass(PayloadSchemaValidator::class))->getFileName()).'/contingent_payload.schema.json');
+        $this->assertStringContainsString('"additionalProperties": false', $schema);
+        $loose = PayloadSchemaValidator::fromSchemaJson(schemaJson: str_replace('"additionalProperties": false', '"additionalProperties": true', $schema), validator: new Validator);
+        $loose->assertValid(['unexpected_field' => 1]);
+        $this->expectException(InvalidArgumentException::class);
+        $loose->assertValid(['student_full_name' => 'Иванов']);
+    }
+
+    /** Replaces legacy ContingentSnapshotTest d: backfill rows never leave; an incomplete period closes the document. */
+    public function test_export_skips_backfill_and_is_closed_while_a_period_is_incomplete(): void
+    {
+        [$school, $ministry] = $this->world();
+        $official = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        $this->app->instance(MinistryAuthorization::class, new class implements MinistryAuthorization
+        {
+            public function grants(string $userId, string $panelId, string $permission): bool
+            {
+                return true;
+            }
+
+            public function isPlatformAdmin(string $userId): bool
+            {
+                return false;
+            }
+
+            public function withinContext(string $userId, string $panelId, string $type, string $id, callable $operation): mixed
+            {
+                return $operation();
+            }
+        });
+        $complete = $this->build($school, '2026-06-30');
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => $complete->replicate()
+            ->fill(['snapshot_date' => '2026-05-31', 'is_backfill' => true])->save());
+        $exporter = app(ContingentSnapshotExporter::class);
+
+        $rows = $exporter->exportRows(schoolId: $school, officialUserId: $official, ministryId: $ministry);
+        $this->assertCount(1, $rows);
+        $this->assertSame('complete', $rows[0]['completeness']);
+        $this->assertNotSame('', $exporter->exportDocument(schoolId: $school, officialUserId: $official, ministryId: $ministry));
+
+        $this->reportCompleteness = 'partial';
+        $this->build($school, '2026-07-31');
+        $this->expectException(\LogicException::class);
+        $exporter->exportDocument(schoolId: $school, officialUserId: $official, ministryId: $ministry);
+    }
+
+    /** Replaces legacy Inv82NoPiiTest (columns): every column of both vitrine tables, C2.2 columns included, is allowlisted. */
+    public function test_vitrine_tables_expose_only_allowlisted_columns(): void
+    {
+        $this->world();
+        $stats = Schema::getColumnListing((new GovMinistrySchoolStatsDaily)->getTable());
+        $contingent = Schema::getColumnListing((new GovSchoolContingentSnapshot)->getTable());
+        $this->assertContains('generation_id', $stats);
+        $this->assertContains('source_provenance', $contingent);
+        foreach ($stats as $column) {
+            GovColumnAllowlist::assertAllowed(column: $column);
+        }
+        foreach ($contingent as $column) {
+            GovContingentColumnAllowlist::assertAllowed(column: $column);
+        }
+    }
+
     /** @return array{string, string} */
     private function world(): array
     {
@@ -63,7 +162,11 @@ final class ContingentProvenanceTest extends ServiceTestCase
         app(TenantContext::class)->runFor(new TenantKey('school', $school), fn () => app(ChangeSchoolJurisdiction::class)
             ->execute(schoolId: $school, newMinistryId: $ministry, actorId: $actor, effectiveFrom: '2025-01-01'));
         $settings = $this->createMock(SettingsPort::class);
-        $settings->method('resolve')->willReturnCallback(fn (string $key): ?string => $key === 'gov.contingent_wave_rollout_date' ? '2025-09-01' : null);
+        $settings->method('resolve')->willReturnCallback(fn (string $key): ?string => match ($key) {
+            'gov.contingent_wave_rollout_date' => '2025-09-01',
+            'gov.contingent_export_format' => 'json',
+            default => null,
+        });
         $this->app->instance(SettingsPort::class, $settings);
         $attestation = $this->createMock(SchoolAttestationCountsReader::class);
         $attestation->method('counts')->willReturn(['gia_participants_count' => 3, 'gia_passed_count' => 3]);
