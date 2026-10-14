@@ -48,7 +48,8 @@ final readonly class PrepareAttachments
             ownerService: $callerService,
             objectType: $objectType,
             objectId: $objectId,
-            principal: $principal,
+            accountId: $actorAccountId,
+            scopeId: $scopeId,
             purpose: $purpose,
             expectedRevision: $expectedObjectRevision,
         )) {

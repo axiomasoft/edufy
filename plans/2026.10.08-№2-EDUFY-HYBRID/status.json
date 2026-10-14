@@ -3,7 +3,7 @@
   "updated_at": "2026-10-14",
   "status": "wave_C_authorized",
   "phase": "C",
-  "step": "C1.2",
+  "step": "C2.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "C1.2",
+  "next_iteration": "C2.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -243,13 +243,19 @@
       }
     },
     "C1.2": {
-      "status": "in_progress",
+      "status": "done",
       "result": "grok/results/C1.2.json",
       "head": "cebcfefe",
       "pushed": [
         "0dfed407",
         "cebcfefe"
-      ]
+      ],
+      "deferred": {
+        "school.intervals.check, school.participants.read": "C3.1 (served with the Clubs consumer; no consumer port now)",
+        "Showcase publish/withdraw facts (C1.2 item 4)": "C6.1 (no contract/port yet)",
+        "P15 ai isolation phpstan cache flake": "left in wave-C-proposals (not small; not reproduced)",
+        "PA1 impact mapping": "implementation pending"
+      }
     }
   },
   "next_work": "C1.1 ready_for_review (C5.1 ready_for_review). Next: C1.2 per owner instruction (push after each item, stop at C6.2).",

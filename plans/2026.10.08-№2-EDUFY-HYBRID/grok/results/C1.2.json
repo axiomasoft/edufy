@@ -1,7 +1,7 @@
 {
   "iteration": "C1.2",
   "title": "school producer для Government/Academy/Notifications",
-  "status": "in_progress",
+  "status": "done",
   "base": "a18402c6",
   "head": "cebcfefe",
   "commits": [
@@ -9,7 +9,8 @@
     "1c34ec5f school.school_audience.* served; community Social client",
     "c1c84fdf school.parent_visibility.* served; notifications client; dead NotificationAudienceReader removed",
     "0dfed407 school.government_school_facts.* with school-side suppression+provenance; government client",
-    "54d39879 school.student_lesson_reader.for_interval served; academy Clubs client"
+    "54d39879 school.student_lesson_reader.for_interval served; academy Clubs client",
+    "visibility: school.visibility.check served by Journal (submission policy); Files sends account_id + scope.id; account_id in school/academy/content visibility.check"
   ],
   "runs": {
     "gate_u4": "PASS full impact (15 isolation + db 832s) @0dfed407",
@@ -26,7 +27,8 @@
     "Analytics GovernmentSchoolFactsWireTest": 4,
     "Government HttpGovernmentSchoolFactsTest": 7,
     "Journal StudentLessonWireTest": 2,
-    "Clubs HttpStudentLessonReaderTest": 3
+    "Clubs HttpStudentLessonReaderTest": 3,
+    "Journal SchoolVisibilityWireTest": 1
   },
   "decisions_taken": [
     "Identity parent_relationship_reader closed in C1.2 (owner handler of a contract school consumes)",
@@ -35,12 +37,12 @@
     "completeness: daily complete/partial/missing by projection write time; contingent/report partial while period open",
     "Government capabilities daily/contingent_projection stay unavailable until C2.x"
   ],
-  "remaining": [
-    "school.visibility.check: Files resolves account itself, passes account_id in payload and school id in scope.id; ObjectPermission::allows gets scopeId; add account_id to visibility.check of school/academy/content; school policy for 'submission'",
-    "school.intervals.check / participants.read: declared, no consumer port → serve with C3.1 Clubs consumer",
-    "Showcase publish/withdraw facts (item 4): no contract/port → C6.1",
-    "14 pending:C1.2 ledger rows (notifications 8, Contingent DocumentDownloadAuthorization, root Clubs/Transfer/StaffVerification, b5_1 TransferConsumerContract); ledger section stays c1_2_units until closed",
-    "P15 not investigated",
-    "tools/bin/impact PA1 mapping implementation"
-  ]
+  "remaining": [],
+  "pending_rows": "14 pending:C1.2 re-pointed: 12 cross-service (notifications/transfer/digest/document download; build foreign School/Identity/Platform models) → pending:D2.1 tests/System; tests/Arch/ClubJournalContractsTest → pending:C3.1. Ledger section c1_2 (pending:C1.2 = 0).",
+  "deferred": {
+    "school.intervals.check, school.participants.read": "C3.1 (served with the Clubs consumer; no consumer port now)",
+    "Showcase publish/withdraw facts (C1.2 item 4)": "C6.1 (no contract/port yet)",
+    "P15 ai isolation phpstan cache flake": "left in wave-C-proposals (not small; not reproduced)",
+    "PA1 impact mapping": "implementation pending"
+  }
 }

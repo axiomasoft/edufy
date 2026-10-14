@@ -138,3 +138,9 @@ review.md описывает Codex со свежим clone; A и B фактич�
 ### PA3. Размер входного контекста агента
 `handoff.md` 615 строк, `status.json` с полной историей итераций читаются при каждом старте.
 **Решено и сделано (2026-10-14):** история вынесена в `handoff-history.md`/`status-history.json`.
+
+### C1.2 deferred (2026-10-14)
+- `school.intervals.check`/`school.participants.read` → C3.1 вместе с потребителем Clubs.
+- Факты publish/withdraw для Showcase → C6.1 (контракта нет).
+- Межсервисные сценарии notifications/transfer/document download → `tests/System` в D2.1.
+- Тип `education_document` в `school.visibility.check` → D2.1 вместе с DocumentDownloadAuthorizationTest.

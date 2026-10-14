@@ -268,7 +268,7 @@ it('prepares an exact set without binding it and denies an owner with no visibil
     });
 
     $permission = app(HttpObjectPermission::class);
-    expect($permission->allows('government', 'note', $object, FixedActor::SECRET, 'downloads.authorize', 1))->toBeFalse();
+    expect($permission->allows('government', 'note', $object, FixedActor::ACCOUNT, null, 'downloads.authorize', 1))->toBeFalse();
 });
 
 function uploadBytes(object $test, string $bytes): string

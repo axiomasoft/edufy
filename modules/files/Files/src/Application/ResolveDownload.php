@@ -31,7 +31,7 @@ final readonly class ResolveDownload implements ResolveDownloadContract
             $this->authorization->assertAllowed(
                 file: $file,
                 callerService: (string) ($file->owner_service ?? ''),
-                principal: $actorId,
+                accountId: $actorId,
                 purpose: 'downloads.authorize',
                 expectedRevision: null,
             );

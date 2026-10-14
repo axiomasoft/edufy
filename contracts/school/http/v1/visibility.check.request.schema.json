@@ -12,7 +12,8 @@
       "type": "object",
       "required": [
         "object_type",
-        "object_id"
+        "object_id",
+        "account_id"
       ],
       "properties": {
         "object_type": {
@@ -20,6 +21,10 @@
           "maxLength": 255
         },
         "object_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "account_id": {
           "type": "string",
           "format": "uuid"
         }

@@ -26,7 +26,7 @@ final readonly class DownloadAuthorization
 
     public function authorize(File $file, string $callerService, string $actorAccountId, ?string $principal, string $purpose, ?int $expectedRevision, string $scopeType, ?string $scopeId): DownloadReceipt
     {
-        $owner = $this->assertAllowed($file, $callerService, $principal, $purpose, $expectedRevision);
+        $owner = $this->assertAllowed($file, $callerService, $actorAccountId, $purpose, $expectedRevision, $scopeId);
         $receipt = new DownloadReceipt;
         $receipt->forceFill([
             'id' => (string) Str::uuid7(),
@@ -51,7 +51,7 @@ final readonly class DownloadAuthorization
     /**
      * @return array{service: string, type: string, id: string, expected_object_revision: int|null, expected_scan_revision: int|null}
      */
-    public function assertAllowed(File $file, string $callerService, ?string $principal, string $purpose, ?int $expectedRevision): array
+    public function assertAllowed(File $file, string $callerService, ?string $accountId, string $purpose, ?int $expectedRevision, ?string $scopeId = null): array
     {
         $owner = $this->owner($file, $callerService);
         if ($expectedRevision !== null && $expectedRevision !== (int) $file->scan_revision) {
@@ -71,7 +71,8 @@ final readonly class DownloadAuthorization
             ownerService: $owner['service'],
             objectType: $owner['type'],
             objectId: $owner['id'],
-            principal: $principal,
+            accountId: $accountId,
+            scopeId: $scopeId ?? $file->school_id,
             purpose: $purpose,
             expectedRevision: $owner['expected_object_revision'],
         )) {
@@ -100,7 +101,8 @@ final readonly class DownloadAuthorization
             ownerService: $receipt->owner_service,
             objectType: $receipt->object_type,
             objectId: $receipt->object_id,
-            principal: $principal,
+            accountId: $receipt->actor_account_id,
+            scopeId: $receipt->scope_id ?? $file->school_id,
             purpose: $receipt->purpose,
             expectedRevision: $receipt->expected_object_revision,
         )) {

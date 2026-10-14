@@ -109,6 +109,7 @@ use Journal\Infrastructure\Unavailable\PlatformSettingsPort;
 use Journal\Policies\AuthorOrHomeroomDisputeResolver;
 use Journal\Presentation\Internal\ParentVisibilityWireHandlers;
 use Journal\Presentation\Internal\StudentLessonWireHandlers;
+use Journal\Presentation\Internal\VisibilityWireHandlers;
 use SchoolOrg\SchoolOrgServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -123,6 +124,7 @@ final class JournalServiceProvider extends ServiceProvider
             $handlers->bind('school.parent_visibility.marks', fn (OperationRequest $r): HandlerResult => $visibility()->marks($r));
             $handlers->bind('school.parent_visibility.behavior', fn (OperationRequest $r): HandlerResult => $visibility()->behavior($r));
             $handlers->bind('school.student_lesson_reader.for_interval', fn (OperationRequest $r): HandlerResult => $this->app->make(StudentLessonWireHandlers::class)->forInterval($r));
+            $handlers->bind('school.visibility.check', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityWireHandlers::class)->check($r));
         });
         $this->registerUnavailableAdapters();
         $this->app->bind(SchoolAttestationCountsReader::class, Infrastructure\Government\SchoolAttestationCountsReader::class);

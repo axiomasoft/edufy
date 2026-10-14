@@ -344,7 +344,8 @@
           "reason": null,
           "payload": {
             "object_type": "example",
-            "object_id": "01920000-0000-7000-8000-000000000001"
+            "object_id": "01920000-0000-7000-8000-000000000001",
+            "account_id": "01920000-0000-7000-8000-000000000001"
           }
         },
         "response": {
@@ -359,6 +360,13 @@
           }
         }
       }
+    }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "academy.visibility.check",
+      "iteration": "C1.2",
+      "reason": "C1.2: Files resolves the account itself and sends account_id (uuid, required); the owner scope id carries the object's tenant (school: the file's school). No credential is forwarded to the owner (the files-audience token is not valid for the owner)."
     }
   ]
 }

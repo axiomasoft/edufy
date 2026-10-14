@@ -9,7 +9,8 @@ use Files\Application\Permissions\ObjectPermission;
 use Throwable;
 
 /**
- * Object permission is an existing visibility.check. visible=false, a revision mismatch, an unbound owner,
+ * Object permission is an existing visibility.check. C1.2: Files resolves the account itself (CanonicalActor) and sends
+ * account_id plus the owner scope id (school: the file's school); no credential is forwarded to the owner. visible=false, a revision mismatch, an unbound owner,
  * or any wire error denies. visibility.check is a query, so the expected revision is compared to the returned revision.
  */
 final readonly class HttpObjectPermission implements ObjectPermission
@@ -23,25 +24,25 @@ final readonly class HttpObjectPermission implements ObjectPermission
 
     public function __construct(private WireCaller $wire) {}
 
-    public function allows(string $ownerService, string $objectType, string $objectId, ?string $principal, string $purpose, ?int $expectedRevision): bool
+    public function allows(string $ownerService, string $objectType, string $objectId, ?string $accountId, ?string $scopeId, string $purpose, ?int $expectedRevision): bool
     {
         $operation = self::OPERATIONS[$ownerService] ?? null;
         if ($operation === null) {
             return false;
         }
         $client = $this->wire->client($ownerService);
-        if ($client === null || $principal === null || $principal === '') {
+        if ($client === null || $accountId === null || $accountId === '' || ($ownerService === 'school' && ($scopeId === null || $scopeId === ''))) {
             return false;
         }
         try {
             $result = $client->call($operation, [
                 'object_type' => $objectType,
                 'object_id' => $objectId,
+                'account_id' => $accountId,
             ], new CallContext(
                 operationId: CallContext::uuid(),
                 correlationId: CallContext::uuid(),
-                scope: ['type' => $ownerService, 'owner' => $ownerService, 'id' => null, 'purpose' => $purpose],
-                actorCredential: $principal,
+                scope: ['type' => $ownerService, 'owner' => $ownerService, 'id' => $scopeId, 'purpose' => $purpose],
             ));
         } catch (Throwable) {
             return false;

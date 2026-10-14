@@ -10,8 +10,8 @@ final class AllowPermission implements ObjectPermission
 {
     public bool $allow = true;
 
-    public function allows(string $ownerService, string $objectType, string $objectId, ?string $principal, string $purpose, ?int $expectedRevision): bool
+    public function allows(string $ownerService, string $objectType, string $objectId, ?string $accountId, ?string $scopeId, string $purpose, ?int $expectedRevision): bool
     {
-        return $this->allow && $principal !== null && $principal !== '';
+        return $this->allow && $accountId !== null && $accountId !== '';
     }
 }

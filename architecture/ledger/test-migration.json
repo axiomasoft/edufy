@@ -10827,8 +10827,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Error: Class \"Identity\\Domain\\Models\\User\" not found; Illuminate\\Database\\Eloquent\\ModelNotFoundException: No query results for model [Notifications\\Domain\\Models\\NotificationCategoryRecord].; PHPUnit\\Framework\\ExpectationFailedException: it rejects a producer without an owned class and a registration from unowned codeFailed asserting that an instance of class Edufy\\Runtime\\CapabilityUnavailable is an instance); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Error: Class \"Identity\\Domain\\Models\\User\" not found; Illuminate\\Database\\Eloquent\\ModelNotFoundException: No query results for model [Notifications\\Domain\\Models\\NotificationCategoryRecord].; PHPUnit\\Framework\\ExpectationFailedException: it rejects a producer without an owned class and a registration from unowned codeFailed asserting that an instance of class Edufy\\Runtime\\CapabilityUnavailable is an instance); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/ClubVettingRoutingTest.php",
@@ -10867,8 +10867,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/DigestConcurrencyTest.php",
@@ -10887,8 +10887,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/DurableDeliveryTest.php",
@@ -10907,8 +10907,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/EnrollmentAcceptanceTest.php",
@@ -10927,8 +10927,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/GovernmentVettingRoutingTest.php",
@@ -10987,8 +10987,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; PostgreSQLError: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; PostgreSQLError: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/Routing/EventRoutingRegistryTest.php",
@@ -11027,8 +11027,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/platform/Platform/tests/Feature/CreationTransitionTest.php",
@@ -12687,8 +12687,8 @@
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
         "kind": "test",
-        "status": "pending:C1.1",
-        "note": "A4.1: school-only contract test; target apps/school/tests/Component or module tests in C1.1"
+        "status": "pending:C3.1",
+        "note": "A4.1: school-only contract test; target apps/school/tests/Component or module tests in C1.1 → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1)"
       },
       {
         "file": "tests/Arch/ClubMembershipContractsTest.php",
@@ -13017,8 +13017,8 @@
       {
         "file": "tests/Feature/Invariants/Communications/Inv58_DigestBatchWriterTest.php",
         "kind": "test",
-        "status": "pending:B5.1",
-        "note": "A4.1: single-owner test (target modules/notifications/Notifications/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/notifications in the owner iteration; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: single-owner test (target modules/notifications/Notifications/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/notifications in the owner iteration; assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Feature/Invariants/Communications/Inv80_PerimeterTest.php",
@@ -13041,8 +13041,8 @@
       {
         "file": "tests/Feature/Invariants/Communications/NoAutoEscalationTest.php",
         "kind": "test",
-        "status": "pending:C1.1",
-        "note": "A4.1: cross-service chain (moderation, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C1.1); business assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: cross-service chain (moderation, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C1.1); business assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Feature/Invariants/Communications/RetroactiveCascadeForbiddenTest.php",
@@ -13245,8 +13245,8 @@
       {
         "file": "tests/Integration/Contingent/TransferBoundaryTest.php",
         "kind": "test",
-        "status": "pending:C1.1",
-        "note": "A4.1: cross-service chain (identity, notifications, platform, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C1.1); business assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: cross-service chain (identity, notifications, platform, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C1.1); business assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Integration/Contingent/TransferRaceTest.php",
@@ -13287,8 +13287,8 @@
       {
         "file": "tests/Support/NotificationFixtures.php",
         "kind": "support",
-        "status": "pending:C1.1",
-        "note": "A4.1: cross-service chain (identity, notifications, platform, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C1.1); business assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: cross-service chain (identity, notifications, platform, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C1.1); business assertions kept → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Support/ReadOnlySettings.php",
@@ -14380,7 +14380,14 @@
         "service": "notifications",
         "status": "moved",
         "note": "B5.1 application run b51app.",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/Routing/EventRoutingRegistryTest.php",
@@ -14388,7 +14395,14 @@
         "service": "notifications",
         "status": "moved",
         "note": "B5.1: owner recipient ids, no Journal/Clubs/School readers.",
-        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/Invariants/Inv54CrisisFloorTest.php",
@@ -14396,7 +14410,14 @@
         "service": "notifications",
         "status": "moved",
         "note": "B5.1: crisis floor check without an Identity user model.",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
@@ -14404,7 +14425,14 @@
         "service": "school",
         "status": "moved",
         "note": "B5.1 unit run b51jrn.",
-        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
@@ -14412,7 +14440,14 @@
         "service": "school",
         "status": "moved",
         "note": "B5.1 unit run b51ctg.",
-        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/academy/Clubs/tests/Unit/Clients/Notifications/HttpNotificationIntentTest.php",
@@ -14420,7 +14455,14 @@
         "service": "academy",
         "status": "moved",
         "note": "B5.1 unit run b51clb.",
-        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/identity/Identity/tests/Feature/ContactResolveTest.php",
@@ -14428,7 +14470,14 @@
         "service": "identity",
         "status": "moved",
         "note": "B5.1 application run b51id.",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/ClubVettingRoutingTest.php",
@@ -14441,15 +14490,15 @@
         "file": "modules/notifications/Notifications/tests/Feature/DurableDeliveryTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.1",
-        "note": "B5.1 removed the Journal reader. The fixture still constructs Journal and School models and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1 removed the Journal reader. The fixture still constructs Journal and School models and was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/EnrollmentAcceptanceTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.1",
-        "note": "B5.1: enrollment audience is now recipient ids on the intent. The fixture still constructs School and Journal models and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1: enrollment audience is now recipient ids on the intent. The fixture still constructs School and Journal models and was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/GovernmentVettingRoutingTest.php",
@@ -14462,42 +14511,42 @@
         "file": "modules/notifications/Notifications/tests/Feature/Routing/TransferConsumerContractTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.2",
-        "note": "B5.1: transfer consumer contract still constructs School and Identity models and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1: transfer consumer contract still constructs School and Identity models and was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/CategoryRegistryTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.1",
-        "note": "B5.1 did not rewrite this file. It still constructs an Identity user and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1 did not rewrite this file. It still constructs an Identity user and was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/Digest/DigestWindowTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.1",
-        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/DigestConcurrencyTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.1",
-        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/NotificationsTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C1.1",
-        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed. Crisis delivery is covered by ExternalIntentTest."
+        "status": "pending:D2.1",
+        "note": "B5.1 did not rewrite this file. It still constructs Identity and School models and was not executed. Crisis delivery is covered by ExternalIntentTest. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Feature/Invariants/Communications/Inv58_DigestBatchWriterTest.php",
         "kind": "test",
-        "status": "pending:C1.1",
-        "note": "B5.1 did not rewrite this root digest fixture. It was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1 did not rewrite this root digest fixture. It was not executed. → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       }
     ]
   },
@@ -14707,43 +14756,43 @@
         "file": "modules/notifications/Notifications/tests/Feature/CategoryRegistryTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/Digest/DigestWindowTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/DigestConcurrencyTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/DurableDeliveryTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/EnrollmentAcceptanceTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/NotificationsTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "modules/school/Analytics/tests/Feature/ParentDigestTest.php",
@@ -14751,7 +14800,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Analytics/tests/Feature/SchoolAnalyticsIncrementalTest.php",
@@ -14759,7 +14821,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Analytics/tests/Feature/SourceContractsTest.php",
@@ -14767,7 +14842,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolWireBoundaryTest.php",
@@ -14775,7 +14863,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 new: school producer boundary over the real HTTP kernel (school_reader.get, platform_ban_staff_membership.*): tenant mismatch, missing bearer, wrong caller, platform-only all-schools calls. Component result.",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/ContingentSchemaTest.php",
@@ -14783,7 +14884,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Enrollment/ActivateEnrollmentTest.php",
@@ -14791,7 +14905,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 24, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 24, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 24,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 24,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Enrollment/ConcurrentEnrollmentTest.php",
@@ -14799,7 +14926,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/EnrollmentOrderContractTest.php",
@@ -14807,7 +14947,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Foundation/ContingentFoundationTest.php",
@@ -14815,7 +14968,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 13, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 13, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Installation/TransferWorldTest.php",
@@ -14823,7 +14989,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1: moved from the root harness",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Invariants/CompletedTransferDetectorQueryTest.php",
@@ -14831,7 +15010,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1: moved from the root harness",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Invariants/Inv07TenancyAllowlistTest.php",
@@ -14839,7 +15031,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Invariants/Inv94FutureOnlyTest.php",
@@ -14847,7 +15052,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Invariants/Inv95CoordinatorIsNotMembershipTest.php",
@@ -14855,7 +15073,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1: moved from the root harness",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Invariants/TransitionDetectorsTest.php",
@@ -14863,7 +15094,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Invariants/WritePathContractTest.php",
@@ -14871,7 +15115,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Relocation/RelocationTransferTest.php",
@@ -14879,7 +15136,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/TenantIsolationTest.php",
@@ -14887,7 +15157,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php",
@@ -14895,7 +15178,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1: moved from the root harness",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transfer/TransferProcessTest.php",
@@ -14903,7 +15199,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 18, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 18, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 18,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 18,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transfer/TransferRaceTest.php",
@@ -14911,7 +15220,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1: moved from the root harness",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transitions/ClassTransferTransitionTest.php",
@@ -14919,7 +15241,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transitions/EducationFormTransitionTest.php",
@@ -14927,7 +15262,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transitions/ExpulsionTransitionTest.php",
@@ -14935,7 +15283,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transitions/LeaveFormRegressionTest.php",
@@ -14943,7 +15304,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Transitions/LeaveTransitionTest.php",
@@ -14951,7 +15325,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Vetting/VettingProcessTest.php",
@@ -14959,7 +15346,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 12, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 12, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 12,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 12,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Integration/Documents/DocumentAuthorizationTest.php",
@@ -14967,14 +15367,21 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Integration/Documents/DocumentDownloadAuthorizationTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.1: split from DocumentAuthorizationTest; files-owned download/publication decisions over the school visibility endpoint (C1.2 item 3) and identity consents (B2)"
+        "status": "pending:D2.1",
+        "note": "C1.1: split from DocumentAuthorizationTest; files-owned download/publication decisions over the school visibility endpoint (C1.2 item 3) and identity consents (B2) → C1.2: school.visibility.check served in C1.2 (submission); files↔school document download is a cross-service integration (Files + Identity consents) → tests/System in D2.1; education_document object type to be added to visibility.check there"
       },
       {
         "file": "modules/school/Contingent/tests/Integration/Documents/StudentDocumentsTest.php",
@@ -14982,7 +15389,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Integration/Transfer/TransferMatrixTest.php",
@@ -14990,7 +15404,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Integration/Transitions/PromotionRegressionTest.php",
@@ -14998,7 +15419,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 46, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 46,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Integration/Transitions/PromotionTransitionTest.php",
@@ -15006,7 +15434,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv09CloseOpenTest.php",
@@ -15014,7 +15449,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv74MultiSchoolTest.php",
@@ -15022,7 +15470,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv75ActiveClassEnrollmentTest.php",
@@ -15030,7 +15491,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv91GrainConsistencyTest.php",
@@ -15038,7 +15512,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv92ActiveSchoolEpisodeTest.php",
@@ -15046,7 +15533,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv93AcademicLeaveStructureTest.php",
@@ -15054,7 +15554,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Invariants/Inv95SingleWritePathTest.php",
@@ -15062,7 +15575,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Contingent/tests/Unit/Clients/OwnerClientsTest.php",
@@ -15070,7 +15596,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 new: Http prescreen/teaching-sanction/notification-intent clients against the moderation and notifications contract doubles (success, reject, unavailable, timeout, missing subject).",
-        "result": {"unit": {"passed": 7, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Attendance/AttendanceTest.php",
@@ -15078,7 +15611,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 14, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 14, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 14,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 14,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php",
@@ -15086,7 +15632,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/FinalizedStatementTest.php",
@@ -15094,7 +15653,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php",
@@ -15109,7 +15681,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 16, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 16, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 16,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 16,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Homework/SubmissionBoundaryTest.php",
@@ -15117,7 +15702,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 28, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 28, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 28,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 28,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Identity/AccountHistoryOwnerGapTest.php",
@@ -15125,7 +15723,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 new: production identity canonical_account_resolver effective_id/history_ids fails closed naming identity (B2 owner gap).",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Invariants/JournalDetectorsTest.php",
@@ -15133,7 +15744,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Invariants/WriteFacadeContractTest.php",
@@ -15141,7 +15765,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Marks/JournalWorkflowTest.php",
@@ -15149,7 +15786,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 11, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 11, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 11,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 11,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Read/StudentLessonReaderTest.php",
@@ -15157,7 +15807,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Schema/JournalSchemaTest.php",
@@ -15165,7 +15828,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 13, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 13, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/Schema/MarkCorrectionConstraintsTest.php",
@@ -15173,7 +15849,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/TermMark/ActiveTeachingsQueryTest.php",
@@ -15181,7 +15870,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
@@ -15189,7 +15891,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/TermMark/FinalizeTermTest.php",
@@ -15197,7 +15912,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Journal/tests/Feature/TransferLearningFactsTest.php",
@@ -15205,7 +15933,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/ClassGroupMembershipConcurrencyTest.php",
@@ -15213,7 +15954,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Installation/OnboardSchoolCommandTest.php",
@@ -15221,7 +15975,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Models/SchoolOrgSchemaTest.php",
@@ -15229,7 +15996,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Reconcile/OrphanReferencesTest.php",
@@ -15237,7 +16017,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 new: school:reconcile-orphans reports and audits K1 orphans (incl. child carrier) without deleting rows (A3.1-5, no CASCADE).",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/SchoolEventsTest.php",
@@ -15245,7 +16038,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Feature/Invariants/Inv13TeacherOverlapTest.php",
@@ -15253,7 +16059,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Feature/Invariants/Inv14StudentOverlapTest.php",
@@ -15261,7 +16080,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Feature/Invariants/LessonChangeOverlapTest.php",
@@ -15269,7 +16101,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Feature/Invariants/RoomOverlapModeTest.php",
@@ -15277,7 +16122,20 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Integration/Materialization/MaterializationTest.php",
@@ -15285,7 +16143,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 25, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 25,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Integration/Prerequisites/ClassSubjectPrerequisitesTest.php",
@@ -15293,7 +16158,14 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Timetable/tests/Integration/TimetableWriterTest.php",
@@ -15301,14 +16173,21 @@
         "service": "school",
         "status": "moved",
         "note": "C1.1 draft; runs in the school integration suite (uses another school module)",
-        "result": {"integration": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: academy Clubs)"
+        "status": "pending:C3.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: academy Clubs) → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1)"
       },
       {
         "file": "tests/Arch/CompletedTransferDetectorQueryTest.php",
@@ -15335,22 +16214,22 @@
         "file": "tests/Feature/Invariants/Communications/Inv58_DigestBatchWriterTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Feature/Invariants/Communications/NoAutoEscalationTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Feature/Notifications/StaffVerificationRecipientsTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "needs the notifications audience/recipient endpoint (C1.2); split out of ContingentFoundationTest"
+        "status": "pending:D2.1",
+        "note": "needs the notifications audience/recipient endpoint (C1.2); split out of ContingentFoundationTest → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Feature/Showcase/ShowcaseEnrollmentActivationTest.php",
@@ -15363,8 +16242,8 @@
         "file": "tests/Integration/Contingent/TransferBoundaryTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.1: commit-visibility and rollback cases moved to modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php; the remaining database-queue delivery case needs the notifications/clubs consumers (C1.2)"
+        "status": "pending:D2.1",
+        "note": "C1.1: commit-visibility and rollback cases moved to modules/school/Contingent/tests/Feature/Transfer/TransferBoundaryTest.php; the remaining database-queue delivery case needs the notifications/clubs consumers (C1.2) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       },
       {
         "file": "tests/Integration/Contingent/TransferRaceTest.php",
@@ -15398,12 +16277,12 @@
         "file": "tests/Support/NotificationFixtures.php",
         "kind": "support",
         "service": "school",
-        "status": "pending:C1.2",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications)"
+        "status": "pending:D2.1",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: notifications) → C1.2: C1.2 producers are served (parent_visibility, school_audience, government facts, for_interval, visibility.check); this scenario builds foreign School/Identity/Platform models, i.e. a cross-service integration → tests/System in D2.1 (real integrations)"
       }
     ]
   },
-  "c1_2_units": {
+  "c1_2": {
     "iteration": "C1.2",
     "note": "C1.2: school producer for Government/Academy/Notifications; identity parent links served by the owner. New provider/consumer tests; pending:C1.2 scenarios moved or re-pointed to a named owner.",
     "files": [
@@ -15551,6 +16430,21 @@
         "result": {
           "unit": {
             "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/SchoolVisibilityWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C1.2 provider: school.visibility.check submission visibility (student/parent/teacher; outsider, missing, unknown type denied)",
+        "result": {
+          "application": {
+            "passed": 1,
             "failed": 0,
             "errors": 0,
             "skipped": 0

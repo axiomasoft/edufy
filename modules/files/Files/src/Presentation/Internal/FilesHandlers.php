@@ -238,7 +238,8 @@ final readonly class FilesHandlers
             ownerService: $request->caller->service,
             objectType: $type,
             objectId: $id,
-            principal: $request->actorCredential,
+            accountId: $this->actors->accountId($request->actorCredential),
+            scopeId: is_string($request->scope['id'] ?? null) ? $request->scope['id'] : null,
             purpose: $request->scope['purpose'],
             expectedRevision: $request->expectedRevision,
         )) {
@@ -258,7 +259,8 @@ final readonly class FilesHandlers
             ownerService: $request->caller->service,
             objectType: $type,
             objectId: $id,
-            principal: $request->actorCredential,
+            accountId: $this->actors->accountId($request->actorCredential),
+            scopeId: is_string($request->scope['id'] ?? null) ? $request->scope['id'] : null,
             purpose: $request->scope['purpose'],
             expectedRevision: $request->expectedRevision,
         )) {
