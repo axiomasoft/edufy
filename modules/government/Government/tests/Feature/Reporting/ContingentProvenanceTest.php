@@ -5,28 +5,28 @@ declare(strict_types=1);
 namespace Government\Tests\Feature\Reporting;
 
 use DateTimeImmutable;
-use Government\Application\Ports\Identity\MinistryAuthorization;
-use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
-use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
-use InvalidArgumentException;
-use Opis\JsonSchema\Validator;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Application\Ports\School\SchoolAttestationCountsReader;
 use Government\Domain\Ministry\Actions\ChangeSchoolJurisdiction;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
+use Government\Domain\Models\Ministry;
+use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
+use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
+use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
 use Government\Domain\Showcase\GovColumnAllowlist;
 use Government\Domain\Showcase\GovContingentColumnAllowlist;
-use Government\Domain\Models\Ministry;
-use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
+use Opis\JsonSchema\Validator;
 
 /**
  * C2.2 items 1 and 3: the annual snapshot is built from school aggregates only and keeps the school provenance; its

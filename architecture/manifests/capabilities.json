@@ -412,9 +412,9 @@
       "reason": "B2.1: ministry grants are read from government tables through AzGuard 0.6. Identity is not asked."
     },
     "government.dashboard.read": {
-      "available": false,
+      "available": true,
       "owner": "government",
-      "reason": "C2_authorized_dashboard_protocol_pending"
+      "reason": "C2.2: the reader checks jurisdiction and the ministry permission at read time, audits the read and shows only complete daily generations."
     },
     "government.contingent.export": {
       "available": true,

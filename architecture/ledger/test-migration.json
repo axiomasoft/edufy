@@ -16597,10 +16597,10 @@
         "kind": "test",
         "service": "government",
         "status": "moved",
-        "note": "C2.2 U3: durable daily generation, resume, atomic switch",
+        "note": "C2.2 U3/U6: durable generation, resume, switch; dashboard reader; replaces MinistryDashboardTest/Inv84",
         "result": {
           "integration": {
-            "passed": 1,
+            "passed": 3,
             "failed": 0,
             "errors": 0,
             "skipped": 0

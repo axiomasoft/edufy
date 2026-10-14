@@ -10,6 +10,8 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Government\Application\Ministry\MinistrySchoolDashboardReader;
+use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
@@ -36,6 +38,8 @@ final class DailyGenerationTest extends ServiceTestCase
     public ?string $failFor = null;
 
     public int $staff = 4;
+
+    public bool $allow = true;
 
     protected function tearDown(): void
     {
@@ -77,6 +81,28 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->failFor = null;
         $this->job()->run($runAt, $window);
         $this->assertSame([$a => 9, $b => 9], $this->visible($ministry));
+    }
+
+    /** C2.2: government.dashboard.read — the ministry reader sees only complete generations and asks authorization now. */
+    public function test_dashboard_reader_shows_complete_generations_to_an_authorized_official_only(): void
+    {
+        [$a, $b, $ministry] = $this->world();
+        $official = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
+        $window = IncrementalWindow::backfill(new DateTimeImmutable('2026-10-10'), new DateTimeImmutable('2026-10-10'));
+        $this->job()->run(new DateTimeImmutable('2026-10-12 03:00:00 UTC'), $window);
+        $reader = fn () => app(MinistrySchoolDashboardReader::class)->read($official, $ministry, $b);
+        $this->assertSame(8, $reader()['students_active_count'] ?? null);
+
+        $this->staff = 9;
+        $this->failFor = $b;
+        try {
+            $this->job()->run(new DateTimeImmutable('2026-10-12 03:00:00 UTC'), $window);
+        } catch (CapabilityUnavailable) {
+        }
+        $this->assertSame(8, $reader()['students_active_count'] ?? null, 'a building generation is invisible to the reader');
+
+        $this->allow = false;
+        $this->assertNull($reader());
     }
 
     /** Replaces legacy MinistryDashboardTest: rows only for the subordination period; a rerun changes nothing visible. */
@@ -137,6 +163,25 @@ final class DailyGenerationTest extends ServiceTestCase
         $settings = $this->createMock(SettingsPort::class);
         $settings->method('resolve')->willReturnCallback(fn (string $key): mixed => $key === 'gov.aggregate_suppression_k' ? 5 : null);
         $this->app->instance(SettingsPort::class, $settings);
+        $this->app->instance(MinistryAuthorization::class, new class($this) implements MinistryAuthorization
+        {
+            public function __construct(private DailyGenerationTest $test) {}
+
+            public function grants(string $userId, string $panelId, string $permission): bool
+            {
+                return $this->test->allow;
+            }
+
+            public function isPlatformAdmin(string $userId): bool
+            {
+                return false;
+            }
+
+            public function withinContext(string $userId, string $panelId, string $type, string $id, callable $operation): mixed
+            {
+                return $operation();
+            }
+        });
         $directory = $this->createMock(LifecycleSchoolDirectory::class);
         $directory->method('schoolIds')->willReturn(array_reverse($this->schools));
         $this->app->instance(LifecycleSchoolDirectory::class, $directory);
@@ -152,7 +197,7 @@ final class DailyGenerationTest extends ServiceTestCase
                 }
                 $this->test->fetches[$schoolId] = ($this->test->fetches[$schoolId] ?? 0) + 1;
 
-                return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => 0, 'students_active_by_class' => [],
+                return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => $this->test->staff * 2, 'students_active_by_class' => [],
                     'classes_count' => 1, 'staff_active_count' => $this->test->staff];
             }
 
