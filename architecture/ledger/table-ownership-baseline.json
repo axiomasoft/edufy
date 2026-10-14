@@ -13,7 +13,6 @@
     "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:ai_tasks",
     "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php:set_definitions",
     "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_task_payloads",
-    "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_tasks",
-    "modules/government/Government/tests/Feature/SchoolJurisdictionTest.php:org_schools"
+    "modules/content/ContentStudio/tests/Feature/ProductionManifestTest.php:ai_tasks"
   ]
 }
