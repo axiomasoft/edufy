@@ -39,23 +39,47 @@ final readonly class HttpGovernmentSchoolFacts implements GovernmentSchoolFacts
 
     public function contingentCounts(string $schoolId, string $snapshotDate, string $yearStart): array
     {
-        $facts = $this->read('contingent_counts', $schoolId, ['school_id' => $schoolId, 'snapshot_date' => $snapshotDate, 'year_start' => $yearStart], [$yearStart, $snapshotDate], 'contingent_counts');
-
-        return is_array($facts) ? $facts : throw $this->violation('contingent_counts');
+        return $this->contingentCountsWithMeta($schoolId, $snapshotDate, $yearStart)['facts'];
     }
 
     public function reportCounts(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
     {
-        $facts = $this->read('report_counts', $schoolId, ['school_id' => $schoolId, 'academic_year_id' => $academicYearId, 'snapshot_date' => $snapshotDate, 'year_start' => $yearStart], [$yearStart, $snapshotDate], 'report_counts');
+        return $this->reportCountsWithMeta($schoolId, $academicYearId, $snapshotDate, $yearStart)['facts'];
+    }
 
-        return is_array($facts) ? $facts : throw $this->violation('report_counts');
+    public function contingentCountsWithMeta(string $schoolId, string $snapshotDate, string $yearStart): array
+    {
+        return $this->withMeta('contingent_counts', $schoolId, ['school_id' => $schoolId, 'snapshot_date' => $snapshotDate, 'year_start' => $yearStart], [$yearStart, $snapshotDate]);
+    }
+
+    public function reportCountsWithMeta(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
+    {
+        return $this->withMeta('report_counts', $schoolId, ['school_id' => $schoolId, 'academic_year_id' => $academicYearId, 'snapshot_date' => $snapshotDate, 'year_start' => $yearStart], [$yearStart, $snapshotDate]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @param  array{string, string}  $period
+     * @return array{facts: array<string, mixed>, meta: array{completeness: string, revision: string, as_of: string, computed_at: string, generation: int}}
+     */
+    private function withMeta(string $operation, string $schoolId, array $payload, array $period): array
+    {
+        $meta = null;
+        $facts = $this->read($operation, $schoolId, $payload, $period, $operation, $meta);
+        if (! is_array($facts) || ! is_array($meta) || ! in_array($meta['completeness'] ?? null, ['complete', 'partial', 'missing'], true)
+            || ! is_string($meta['revision'] ?? null) || ! is_string($meta['as_of'] ?? null) || ! is_string($meta['computed_at'] ?? null) || ! is_int($meta['generation'] ?? null)) {
+            throw $this->violation($operation);
+        }
+
+        return ['facts' => $facts, 'meta' => ['completeness' => $meta['completeness'], 'revision' => $meta['revision'], 'as_of' => $meta['as_of'],
+            'computed_at' => $meta['computed_at'], 'generation' => $meta['generation']]];
     }
 
     /**
      * @param  array<string, mixed>  $payload
      * @param  array{string, string}  $period
      */
-    private function read(string $operation, string $schoolId, array $payload, array $period, string $form): mixed
+    private function read(string $operation, string $schoolId, array $payload, array $period, string $form, ?array &$metaOut = null): mixed
     {
         $result = $this->client->call('school.government_school_facts.'.$operation, $payload, ($this->context)($schoolId, 'government_school_facts.'.$operation));
         $answer = $result->ok() && is_array($result->data) ? ($result->data['result'] ?? null) : null;
@@ -68,6 +92,7 @@ final readonly class HttpGovernmentSchoolFacts implements GovernmentSchoolFacts
             || ($meta['period'] ?? null) !== ['from' => $period[0], 'to' => $period[1]]) {
             throw $this->violation($operation);
         }
+        $metaOut = $meta;
 
         return $answer['facts'] ?? null;
     }

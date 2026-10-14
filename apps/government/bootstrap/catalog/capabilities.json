@@ -152,6 +152,11 @@
       "owner": "government",
       "reason": "B1_JSON_dispatcher_pending"
     },
+    "government.school.contingent_projection": {
+      "available": true,
+      "owner": "government",
+      "reason": "C2.2: snapshot builder reads school aggregates (school.government_school_facts.*, school.school_attestation_counts_reader.counts) with provenance; incomplete periods stay marked incomplete"
+    },
     "government.vetting.execute": {
       "available": true,
       "owner": "government",

@@ -37,6 +37,8 @@ final class GovContingentColumnAllowlist
         'payload_schema_version',
         'submitted_at',
         'is_backfill',
+        'completeness',
+        'source_provenance',
         'created_at',
         'updated_at',
     ];

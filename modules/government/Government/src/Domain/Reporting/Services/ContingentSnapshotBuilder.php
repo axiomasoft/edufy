@@ -40,7 +40,7 @@ final readonly class ContingentSnapshotBuilder
     ): GovSchoolContingentSnapshot {
         GovernmentAdmission::require('government.school.contingent_projection');
 
-        return $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
+        return $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
             $snapshotModel = new GovSchoolContingentSnapshot;
             $existing = GovSchoolContingentSnapshot::query()
                 ->where(column: $snapshotModel->qualifyColumn('school_id'), operator: '=', value: $schoolId)
@@ -66,9 +66,16 @@ final readonly class ContingentSnapshotBuilder
             }
 
             $yearStart = $academicYear['starts_on'];
-            $counts = $this->facts()->contingentCounts(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
-            $reportCounts = $this->reportCounts(schoolId: $schoolId, academicYearId: $academicYear['id'], snapshotDate: $snapshotDate, yearStart: $yearStart);
-            $validatedPayload = $this->payloadValidator->assertValid(payload: $payload);
+            $contingent = $this->facts()->contingentCountsWithMeta(schoolId: $schoolId, snapshotDate: $snapshotDate, yearStart: $yearStart);
+            $report = $this->facts()->reportCountsWithMeta(schoolId: $schoolId, academicYearId: $academicYear['id'], snapshotDate: $snapshotDate, yearStart: $yearStart);
+            $counts = $contingent['facts'];
+            $reportCounts = [...$this->attestation()->counts(schoolId: $schoolId, academicYearId: $academicYear['id'], yearStart: $yearStart, snapshotDate: $snapshotDate),
+                ...$report['facts']];
+            // C2.2: the snapshot is only as complete as its weakest school source; nothing is reconstructed by assumption.
+            $rank = ['complete' => 2, 'partial' => 1, 'missing' => 0];
+            $completeness = $rank[$contingent['meta']['completeness']] <= $rank[$report['meta']['completeness']]
+                ? $contingent['meta']['completeness'] : $report['meta']['completeness'];
+            $validatedPayload = $this->payloadValidator()->assertValid(payload: $payload);
             $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
             $isBackfill = $snapshotDate < $rolloutDate;
 
@@ -88,38 +95,57 @@ final readonly class ContingentSnapshotBuilder
                 'graduates_count' => $counts['graduates_count'],
                 'staff_total' => $counts['staff_total'],
                 'payload' => $validatedPayload,
-                'payload_schema_version' => $this->payloadValidator->schemaVersion(),
+                'payload_schema_version' => $this->payloadValidator()->schemaVersion(),
                 'submitted_at' => $submittedAt,
                 'is_backfill' => $isBackfill,
+                'completeness' => $completeness,
+                'source_provenance' => ['contingent_counts' => $contingent['meta'], 'report_counts' => $report['meta']],
             ]);
         });
     }
 
-    /** @return array{gia_participants_count: int, gia_passed_count: int, certificates_issued_count: int, certificates_with_honors_count: int, staff_by_category: array<string, array<string, int>>} */
-    private function reportCounts(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
-    {
-        return [...$this->attestation->counts(schoolId: $schoolId, academicYearId: $academicYearId, yearStart: $yearStart, snapshotDate: $snapshotDate),
-            ...$this->facts()->reportCounts(schoolId: $schoolId, academicYearId: $academicYearId, snapshotDate: $snapshotDate, yearStart: $yearStart),
-        ];
-    }
-
     private function resolveMinistryId(string $schoolId, string $date): ?string
     {
-        $pairs = $this->jurisdiction->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $date);
+        $pairs = $this->jurisdiction()->jurisdictionPairsForSchoolOn(schoolId: $schoolId, date: $date);
 
         return $pairs[0]['ministry_id'] ?? null;
     }
 
     private function platformString(string $key): string
     {
-        $value = $this->tenant->runFor(TenantKey::platform(),
-            fn (): mixed => $this->settings->resolve(key: $key),
+        $value = $this->tenant()->runFor(TenantKey::platform(),
+            fn (): mixed => $this->settings()->resolve(key: $key),
         );
         if (! is_string($value) || $value === '') {
             throw new \LogicException("Setting {$key} must be a non-empty string.");
         }
 
         return $value;
+    }
+
+    private function attestation(): SchoolAttestationCountsReader
+    {
+        return GovernmentAdmission::resolve($this->attestation, SchoolAttestationCountsReader::class);
+    }
+
+    private function tenant(): TenantContext
+    {
+        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+    }
+
+    private function payloadValidator(): PayloadSchemaValidator
+    {
+        return GovernmentAdmission::resolve($this->payloadValidator, PayloadSchemaValidator::class);
+    }
+
+    private function jurisdiction(): JurisdictionFilter
+    {
+        return GovernmentAdmission::resolve($this->jurisdiction, JurisdictionFilter::class);
+    }
+
+    private function settings(): SettingsPort
+    {
+        return GovernmentAdmission::resolve($this->settings, SettingsPort::class);
     }
 
     private function facts(): GovernmentSchoolFacts

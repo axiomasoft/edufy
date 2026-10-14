@@ -402,9 +402,9 @@
       "reason": "C2_school_aggregate_projection_pending"
     },
     "government.school.contingent_projection": {
-      "available": false,
-      "owner": "school",
-      "reason": "C2_contingent_projection_pending"
+      "available": true,
+      "owner": "government",
+      "reason": "C2.2: snapshot builder reads school aggregates (school.government_school_facts.*, school.school_attestation_counts_reader.counts) with provenance; incomplete periods stay marked incomplete"
     },
     "government.identity.ministry_context": {
       "available": true,

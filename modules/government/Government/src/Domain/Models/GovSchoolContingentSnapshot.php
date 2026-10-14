@@ -25,6 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $admissions_count
  * @property int $withdrawals_count
  * @property int $graduates_count
+ * @property string|null $completeness complete|partial|missing; null = unknown (legacy), treated as incomplete
+ * @property array<string, mixed>|null $source_provenance
  * @property int|null $gia_participants_count
  * @property int|null $gia_passed_count
  * @property int|null $certificates_issued_count
@@ -52,6 +54,7 @@ final class GovSchoolContingentSnapshot extends Model
             'students_by_grade' => 'array',
             'staff_by_category' => 'array',
             'payload' => 'array',
+            'source_provenance' => 'array',
             'payload_schema_version' => 'string',
             'is_backfill' => 'boolean',
             'snapshot_date' => 'immutable_date:Y-m-d',

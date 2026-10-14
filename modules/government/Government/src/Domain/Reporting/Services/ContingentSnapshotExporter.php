@@ -85,6 +85,12 @@ final readonly class ContingentSnapshotExporter
     {
         GovernmentAdmission::require('government.contingent.export');
         $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId);
+        // C2.2: the statutory form is closed while any period is incomplete or of unknown completeness.
+        foreach ($rows as $row) {
+            if (($row['completeness'] ?? null) !== 'complete') {
+                throw new \LogicException('Contingent export is closed: a snapshot period is incomplete.');
+            }
+        }
         $format = $this->platformString(key: 'gov.contingent_export_format');
         $document = match ($format) {
             'csv' => $this->toCsv(rows: $rows),
@@ -126,6 +132,7 @@ final readonly class ContingentSnapshotExporter
     private function serializeRow(GovSchoolContingentSnapshot $row): array
     {
         return [
+            'completeness' => $row->completeness,
             'school_id' => $row->school_id,
             'ministry_id' => $row->ministry_id,
             'academic_year_id' => $row->academic_year_id,
