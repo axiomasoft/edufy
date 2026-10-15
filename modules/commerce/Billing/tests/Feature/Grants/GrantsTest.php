@@ -198,6 +198,8 @@ describe('BillingGrants EntitlementPort', function (): void {
         ));
 
         $schoolDefaultFalse = SchoolRef::create();
+        // C4.1: AiCore's catalog default for recommendations is off (was AiAgentsSeeder); the owner double models it.
+        app(AgentCatalog::class)->disable('recommendations');
         grantsSchoolAccount(school: $schoolDefaultFalse);
         $defaultFalse = app(TenantContext::class)->runFor(new TenantKey('school', $schoolDefaultFalse->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $schoolDefaultFalse->id,
@@ -232,7 +234,7 @@ describe('BillingGrants events', function (): void {
 
 describe('BillingGrants architecture', function (): void {
     it('keeps plan_grant writes inside the grants application layer', function (): void {
-        $billingRoot = base_path('modules/commerce/Billing/src');
+        $billingRoot = dirname(__DIR__, 3).'/src';
         $allowed = [
             'Application/Grants/ResetGrants.php',
             'Application/Grants/ApplyPlanChangeGrant.php',

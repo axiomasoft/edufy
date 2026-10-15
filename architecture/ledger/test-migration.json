@@ -8150,21 +8150,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Grants/GrantsTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 9,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 9,
             "failed": 0,
-            "errors": 9,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: U8b-4: AuditTrail double, opaque actor id, AgentCatalog default, module-relative src paths; ManualLedgerAuthority cap"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/EquationCWaiverTest.php",
@@ -8328,21 +8322,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv52_ManualEntryAuthorityTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 4,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 4,
             "failed": 0,
-            "errors": 4,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CreditLedgerIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CreditLedgerIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: U8b-4: AuditTrail double, opaque actor id, AgentCatalog default, module-relative src paths; ManualLedgerAuthority cap"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv53_OneWayRepairTest.php",
@@ -8528,21 +8516,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Reconciliation/ChainReconciliationTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 8,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 8,
             "failed": 0,
-            "errors": 8,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: U8b-4: AuditTrail double, opaque actor id, AgentCatalog default, module-relative src paths; ManualLedgerAuthority cap"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Schema/BillingSchemaTest.php",

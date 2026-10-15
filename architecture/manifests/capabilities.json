@@ -1717,9 +1717,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8b-4 manual ledger authority"
     },
     "commerce.application.ledger.appendentry.execute": {
       "available": true,

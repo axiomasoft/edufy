@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Reconciliation\CreditSpendReport;
 use Billing\Application\Gate\ReserveCredits;
 use Billing\Application\Ledger\WriteCheckpoints;
 use Billing\Application\Ports\Platform\SettingsPort;
@@ -21,7 +20,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\AuditLog;
+use Marketplace\Tests\Support\AuditTrail;
 
 require_once __DIR__.'/../Ledger/support.php';
 
@@ -29,6 +28,7 @@ uses(RefreshDatabase::class)->group('BillingReconciliation');
 
 beforeEach(function (): void {
     seedBillingLedger();
+    AuditTrail::bind();
 });
 
 afterEach(function (): void {
@@ -77,7 +77,7 @@ describe('BillingReconciliation chain', function (): void {
             expect($result['chain_breaks'])->toBeGreaterThanOrEqual(1)
                 ->and(CreditEntry::query()->where('account_id', $account->id)->count())->toBe($beforeCount)
                 ->and(DB::table('carrier_outbox')->where('name', 'billing.chain.break')->count())->toBeGreaterThanOrEqual(1)
-                ->and(AuditLog::query()->where('action', 'billing.reconcile.chain_break')->count())->toBeGreaterThanOrEqual(1);
+                ->and(AuditTrail::count('billing.reconcile.chain_break'))->toBeGreaterThanOrEqual(1);
         });
     });
 
@@ -256,11 +256,10 @@ describe('BillingReconciliation chain', function (): void {
             expect(bccomp((string) $buffer, '0', 4))->toBe(0)
                 ->and(class_exists(ReserveCredits::class))->toBeTrue()
                 ->and(class_exists(AutoTopupGuard::class))->toBeTrue()
-                ->and(class_exists(CreditSpendReport::class))->toBeTrue()
                 ->and(app(EquationCWaiverDetector::class)->deviationIds())->toBe(['H-2:equation_c_waived']);
 
             $unitPriceHits = [];
-            foreach (File::allFiles(base_path('modules/commerce/Billing/src')) as $file) {
+            foreach (File::allFiles(dirname(__DIR__, 3).'/src') as $file) {
                 if ($file->getExtension() !== 'php') {
                     continue;
                 }

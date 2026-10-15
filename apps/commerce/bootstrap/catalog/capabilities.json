@@ -143,9 +143,9 @@
       "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8b-4 manual ledger authority"
     },
     "commerce.application.ledger.writecheckpoints.execute": {
       "available": true,

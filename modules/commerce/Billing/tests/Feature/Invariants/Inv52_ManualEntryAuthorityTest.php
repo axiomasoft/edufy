@@ -6,11 +6,10 @@ use Billing\Application\Ledger\ManualLedgerAuthority;
 use Billing\Contracts\CreditLedger;
 use Billing\Infrastructure\Detectors\ManualEntryViolationDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\AuditLog;
+use Marketplace\Tests\Support\AuditTrail;
 
 require_once __DIR__.'/support.php';
 
@@ -18,6 +17,7 @@ uses(RefreshDatabase::class)->group('BillingInvariants');
 
 beforeEach(function (): void {
     seedBillingLedger();
+    AuditTrail::bind();
 });
 
 afterEach(function (): void {
@@ -64,7 +64,8 @@ describe('BillingInvariants inv 52', function (): void {
     });
 
     it('denies school-role actors and writes an audit record', function (): void {
-        $actorId = User::factory()->create()->id;
+        // C4.1: the actor is an opaque Identity user id; Billing never reads the users table.
+        $actorId = (string) Str::uuid7();
 
         expect(fn () => billingRunDetector(fn () => app(ManualLedgerAuthority::class)->assertPlatformActor(
             isPlatformAdmin: false,
@@ -73,7 +74,7 @@ describe('BillingInvariants inv 52', function (): void {
         )))->toThrow(LogicException::class, 'Manual ledger writes require a platform role.');
 
         expect(billingRunDetector(
-            fn (): int => AuditLog::query()->where('action', 'billing.ledger.manual_write.denied')->count(),
+            fn (): int => AuditTrail::count('billing.ledger.manual_write.denied'),
         ))->toBe(1);
     });
 });
