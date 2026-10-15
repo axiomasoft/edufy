@@ -67,22 +67,14 @@ it('creates the seven AiCore wave tables with their database constraints', funct
 });
 
 it('rolls back and reapplies the AiCore migration path', function (): void {
-    $foreignFkRollbackPaths = [
-        'modules/school/Analytics/database/migrations/2026_09_18_100400_create_jrn_parent_digest_table.php',
-        'modules/school/Journal/database/migrations/2026_09_18_080700_add_ai_task_fk_to_journal_tables.php',
-    ];
-    $path = 'modules/ai/AiCore/database/migrations';
+    // C4.2-X1: module-relative path (the app under test is apps/ai). The former school jrn_* FK migrations are gone:
+    // services own separate schemas (0 cross-schema foreign keys), so nothing outside AiCore references ai_tasks here.
+    $path = dirname(__DIR__, 3).'/database/migrations';
 
-    foreach ($foreignFkRollbackPaths as $foreignPath) {
-        expect(Artisan::call('migrate:rollback', ['--path' => $foreignPath, '--force' => true]))->toBe(0);
-    }
-    expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
+    expect(Artisan::call('migrate:rollback', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('ai_tasks'))->toBeFalse();
 
-    expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
-    foreach (array_reverse($foreignFkRollbackPaths) as $foreignPath) {
-        expect(Artisan::call('migrate', ['--path' => $foreignPath, '--force' => true]))->toBe(0);
-    }
+    expect(Artisan::call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
     expect(Schema::hasTable('ai_tasks'))->toBeTrue();
 });
 

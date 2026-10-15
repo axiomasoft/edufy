@@ -19,24 +19,20 @@ use AiCore\Domain\Models\TchReport;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Voice\VoiceDriverNotConfigured;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
+use AiCore\Tests\Support\AiPolicy;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Journal\Domain\Models\BehaviorNote;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
     $this->seed(AiAgentsSeeder::class);
     app(EnsureTaskPartitions::class)->execute();
     config(['aicore.llm.driver' => 'fake', 'aicore.voice.driver' => 'fake']);

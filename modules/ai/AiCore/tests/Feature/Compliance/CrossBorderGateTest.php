@@ -12,24 +12,20 @@ use AiCore\Domain\Compliance\Enums\CrossBorderDenyReason;
 use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
-use Database\Seeders\SetDefinitionsSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/support.php';
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
     config()->set('aicore.interactive_adapters', [
         'fake_interactive_ru' => ['residency' => 'ru', 'kinds' => ['llm', 'stt', 'tts', 'avatar']],
         'fake_interactive_foreign' => ['residency' => 'foreign', 'kinds' => ['llm', 'stt', 'tts', 'avatar']],

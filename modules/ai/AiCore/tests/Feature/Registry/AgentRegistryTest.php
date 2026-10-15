@@ -11,22 +11,18 @@ use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
-use Database\Seeders\SetDefinitionsSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
 });
 
 it('registers fourteen canonical agents at bootstrap', function (): void {

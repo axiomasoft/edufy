@@ -19,6 +19,7 @@ use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Exceptions\AvatarModeUnavailable;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
+use AiCore\Tests\Support\AiPolicy;
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\VidAssetType;
@@ -29,7 +30,6 @@ use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Contingent\Domain\Models\SchoolEnrollment;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -37,17 +37,13 @@ use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Models\AuditLog;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
     $this->seed(AiAgentsSeeder::class);
     app(EnsureTaskPartitions::class)->execute();
     config(['aicore.llm.driver' => 'fake']);

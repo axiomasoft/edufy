@@ -7,25 +7,21 @@ use AiCore\Contracts\InteractiveTransferPort;
 use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Models\AiPrimaryCollection;
-use Database\Seeders\SetDefinitionsSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use RuntimeException;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/support.php';
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
     config()->set('aicore.interactive_adapters', [
         'fake_interactive_foreign' => ['residency' => 'foreign', 'kinds' => ['llm', 'stt', 'tts', 'avatar']],
     ]);

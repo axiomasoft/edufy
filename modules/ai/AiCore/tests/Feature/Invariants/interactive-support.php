@@ -107,7 +107,7 @@ function interactiveCountedInSchools(callable $count): int
 /** @return list<string> */
 function interactiveVideoGenerationHits(): array
 {
-    return interactiveVideoGenerationHitsInSource(sources: collect(File::allFiles(base_path('modules/ai/AiCore/src/Application/Interactive')))
+    return interactiveVideoGenerationHitsInSource(sources: collect(File::allFiles(dirname(__DIR__, 3).'/src/Application/Interactive'))
         ->map(fn ($file): string => is_string($source = file_get_contents($file->getPathname())) ? $file->getRelativePathname()."\n".$source : '')
         ->implode("\n"));
 }

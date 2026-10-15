@@ -7,8 +7,8 @@ use AiCore\Application\Run\RejectAgentRun;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\AiPolicy;
 use Carbon\CarbonImmutable;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Journal\Application\Homework\CancelAiCheckForSubmission;
 use Journal\Application\Homework\ConfirmAiCheck;
@@ -28,15 +28,13 @@ use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Tests\Feature\Marks\JournalFixture;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\AcademicTerm;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-    $this->seed([SetScopeLevelsSeeder::class, SchoolOrgScopeLevelsSeeder::class, SetDefinitionsSeeder::class]);
+    AiPolicy::forPlatform();
     seedAiTaskLifecycle();
     app(HomeworkAiCheckObserver::class)->reset();
 });

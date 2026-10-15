@@ -10,20 +10,16 @@ use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
-use Database\Seeders\SetDefinitionsSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 function seedAiTaskLifecycle(): void
 {
-    test()->seed(SetScopeLevelsSeeder::class);
-    test()->seed(SetDefinitionsSeeder::class);
-    test()->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
     test()->seed(AiAgentsSeeder::class);
     app(EnsureTaskPartitions::class)->execute();
     config(['aicore.llm.driver' => 'fake']);

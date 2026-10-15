@@ -4,21 +4,17 @@ declare(strict_types=1);
 
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\SettingsPort;
-use Database\Seeders\SetDefinitionsSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(SetScopeLevelsSeeder::class);
-    $this->seed(SetDefinitionsSeeder::class);
-    $this->seed(SchoolOrgScopeLevelsSeeder::class);
+    AiPolicy::forPlatform();
 });
 
 describe('AiCoreInteractiveSchema settings', function (): void {

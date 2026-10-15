@@ -25,14 +25,14 @@ uses(RefreshDatabase::class);
 describe('AiCoreInteractiveSchema', function (): void {
     it('rolls back interactive migrations without orphan foreign keys', function (): void {
         $paths = [
-            'modules/ai/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php',
-            'modules/ai/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php',
-            'modules/ai/AiCore/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php',
-            'modules/ai/AiCore/database/migrations/2026_09_21_170010_create_ai_sessions_table.php',
+            dirname(__DIR__, 3).'/database/migrations/2026_09_21_170040_seed_interactive_settings.php',
+            dirname(__DIR__, 3).'/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php',
+            dirname(__DIR__, 3).'/database/migrations/2026_09_21_170020_create_ai_vlm_results_table.php',
+            dirname(__DIR__, 3).'/database/migrations/2026_09_21_170010_create_ai_sessions_table.php',
         ];
 
         foreach ($paths as $path) {
-            expect(Artisan::call('migrate:rollback', ['--path' => $path, '--force' => true]))->toBe(0);
+            expect(Artisan::call('migrate:rollback', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
         }
 
         expect(Schema::hasTable('ai_sessions'))->toBeFalse()
@@ -40,7 +40,7 @@ describe('AiCoreInteractiveSchema', function (): void {
             ->and(Schema::hasColumn('ai_crisis_events', 'ai_session_id'))->toBeFalse();
 
         foreach (array_reverse($paths) as $path) {
-            expect(Artisan::call('migrate', ['--path' => $path, '--force' => true]))->toBe(0);
+            expect(Artisan::call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
         }
 
         expect(Artisan::call('migrate:fresh', ['--force' => true]))->toBe(0);

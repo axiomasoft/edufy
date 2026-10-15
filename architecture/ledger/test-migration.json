@@ -7750,21 +7750,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv73Test.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 1,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 1,
+            "passed": 2,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/ai/modules/ai/AiCore/src/Application/Interactive\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/ai/modules/ai/AiCore/src/Application/Interactive\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X1-ai: AiPolicy snapshot instead of platform seeders; module-relative migration paths"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv77_78_PayingContextAndAggregateTest.php",

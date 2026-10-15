@@ -17,10 +17,10 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
 use AiCore\Policies\CrisisEventPolicy;
+use AiCore\Tests\Support\AiPolicy;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
-use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
@@ -49,7 +49,7 @@ use Tests\Support\EnrollmentFixture;
 use Tests\Support\ReadOnlySettings;
 
 beforeEach(function (): void {
-    $this->seed(DatabaseSeeder::class);
+    AiPolicy::forPlatform();
     $this->freezeTime();
     crisisBindTestNotificationBus();
 });

@@ -26,7 +26,7 @@ use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
-use Database\Seeders\SetDefinitionsSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -36,11 +36,9 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Platform\Application\Erasure\SubmitErasureRequest;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Settings\SettingsCatalog;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 use Tests\TestCase;
 
 final class AiPersonalDataLifecycleTest extends TestCase
@@ -56,8 +54,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(SetScopeLevelsSeeder::class);
-        $this->seed(SetDefinitionsSeeder::class);
+        AiPolicy::forPlatform();
         $country = Country::query()->create(['code' => 'AI', 'name' => 'Ai personal data']);
         $this->schoolA = School::factory()->create(['country_id' => $country->id]);
         $this->student = User::factory()->create();
@@ -91,7 +88,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
         ]);
         AiCrisisEvent::factory()->create(['student_id' => $this->student->id]);
 
-        $this->seed([SchoolOrgScopeLevelsSeeder::class, AiAgentsSeeder::class]);
+        $this->seed(AiAgentsSeeder::class);
         app(EnsureTaskPartitions::class)->execute();
 
         $taskId = $tenant->runFor(new TenantKey('school', $this->schoolA->id), function (): string {

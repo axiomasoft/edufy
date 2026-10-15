@@ -8,7 +8,7 @@ use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
-use Database\Seeders\DatabaseSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
@@ -21,7 +21,7 @@ use SchoolOrg\Domain\Models\School;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(DatabaseSeeder::class);
+    AiPolicy::forPlatform();
 });
 
 afterEach(fn () => app(TenantContext::class)->clear());

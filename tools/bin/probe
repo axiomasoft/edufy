@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /*
- * tools/bin/probe <ID> <service> [--apply --note=<text>] [--keep-log=<file>]
+ * tools/bin/probe <ID> <service> [--apply --note=<text>] [--keep-log=<file>] [--only=<substring>]
  *
  * C4.1 Step 0 / closing helper: trial run of every `pending:<ID>` ledger row of <service>. Flips those rows to moved
  * in a scratch copy of architecture/ledger/test-migration.json, runs `php tools/bin/test <service>`, restores the
@@ -24,7 +24,7 @@ foreach (array_slice($argv, 1) as $a) {
     }
 }
 if (count($args) !== 2) {
-    fwrite(STDERR, "Usage: tools/bin/probe <ID> <service> [--apply --note=<text>] [--keep-log=<file>]\n");
+    fwrite(STDERR, "Usage: tools/bin/probe <ID> <service> [--apply --note=<text>] [--keep-log=<file>] [--only=<substring>]\n");
     exit(64);
 }
 [$id, $service] = $args;
@@ -47,6 +47,10 @@ foreach ($ledger as $section => $value) {
 // list them so the pre-flight count never misses them.
 foreach ($elsewhere as $file) {
     echo "probe: NOTE pending:{$id} outside modules/{$service} (relocate or probe elsewhere): {$file}\n";
+}
+// --only=<substring>: flip and run only the matching pending files (single-file diagnosis, C4.2-X1).
+if (is_string($opts['only'] ?? null) && $opts['only'] !== '') {
+    $pending = array_filter($pending, fn (string $f): bool => str_contains($f, (string) $opts['only']), ARRAY_FILTER_USE_KEY);
 }
 if ($pending === []) {
     echo "probe: no pending:{$id} rows for {$service}\n";
@@ -82,16 +86,29 @@ $serialize = function (array $data, array $sections, string $text): string {
     return $text;
 };
 
-$flipped = $ledger;
-foreach ($pending as [$section, $i]) {
-    $flipped[$section]['files'][$i]['status'] = 'moved';
-}
 $log = is_string($opts['keep-log'] ?? null) ? $opts['keep-log'] : sys_get_temp_dir()."/probe-{$id}-{$service}-".getmypid().'.log';
-file_put_contents($ledgerPath, $serialize($flipped, array_column($pending, 0), $original));
-try {
-    passthru('php '.escapeshellarg("{$root}/tools/bin/test").' '.escapeshellarg($service).' > '.escapeshellarg($log).' 2>&1');
-} finally {
-    file_put_contents($ledgerPath, $original);
+// C4.2-X1: a file that dies while loading (missing trait/class) aborts the whole Pest run; it is marked red with its
+// cause and the run is repeated without it (at most 15 times), so one fatal file never hides the others.
+$fatal = [];
+for ($attempt = 0; $attempt < 15; $attempt++) {
+    $flipped = $ledger;
+    foreach (array_diff_key($pending, $fatal) as [$section, $i]) {
+        $flipped[$section]['files'][$i]['status'] = 'moved';
+    }
+    file_put_contents($ledgerPath, $serialize($flipped, array_column($pending, 0), $original));
+    try {
+        passthru('php '.escapeshellarg("{$root}/tools/bin/test").' '.escapeshellarg($service).' > '.escapeshellarg($log).' 2>&1');
+    } finally {
+        file_put_contents($ledgerPath, $original);
+    }
+    $raw = (string) preg_replace('/\e\[[0-9;]*m/', '', (string) file_get_contents($log));
+    if (preg_match('/^\s+(PASS|FAIL|WARN)\s+\S+\s*$/m', $raw) === 1
+        || preg_match('/^\s+(?:Error|\S*Exception)\s*\n\s*(.+)\n\s*at \/app\/(modules\/\S+?\.php):\d+/m', $raw, $fm) !== 1
+        || ! isset($pending[$fm[2]]) || isset($fatal[$fm[2]])) {
+        break;
+    }
+    $fatal[$fm[2]] = trim($fm[1]);
+    echo "probe: fatal while loading {$fm[2]}: {$fatal[$fm[2]]} — rerun without it\n";
 }
 
 // PASS/FAIL headers name the test case: Pest files as App\modules\<svc>\<Module>\tests\<path without _>, classes by namespace.
@@ -114,12 +131,18 @@ if ($hm === []) {
     fwrite(STDERR, "probe: no test ran; tail of {$log}:\n".implode("\n", array_slice(explode("\n", trim($out)), -6))."\n");
     exit(1);
 }
+foreach ($fatal as $file => $cause) {
+    $result[$file] = 'FAIL';
+}
 $green = array_keys(array_filter($result, fn (string $s): bool => $s === 'PASS'));
 foreach (array_keys($pending) as $file) {
     printf("  %-7s %s\n", $result[$file] ?? 'not-run', $file);
 }
 preg_match_all('/FAILED .*\n\s*(.+)/', $out, $em);
 $causes = array_count_values(array_map(fn (string $l): string => substr((string) preg_replace('/[0-9a-f-]{36}/', '<id>', trim($l)), 0, 120), $em[1]));
+foreach ($fatal as $cause) {
+    $causes['fatal: '.$cause] = ($causes['fatal: '.$cause] ?? 0) + 1;
+}
 arsort($causes);
 echo 'probe: '.count($pending)." pending:{$id}, ".count($green).' green, '.count(array_filter($result, fn ($s) => $s === 'FAIL')).' red, '
     .(count($pending) - count($result))." not run; log {$log}\n";

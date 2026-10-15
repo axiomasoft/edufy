@@ -14,7 +14,7 @@ use AiCore\Contracts\CrisisReporter;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
-use Database\Seeders\DatabaseSeeder;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
@@ -26,7 +26,7 @@ use SchoolOrg\Domain\Models\School;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    $this->seed(DatabaseSeeder::class);
+    AiPolicy::forPlatform();
 });
 
 afterEach(fn () => app(TenantContext::class)->clear());

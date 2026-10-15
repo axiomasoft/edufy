@@ -23,9 +23,9 @@ use AiCore\Infrastructure\Lifecycle\AiSessionRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrossBorderEvidenceRetentionPolicy;
+use AiCore\Tests\Support\AiPolicy;
 use Billing\Domain\Models\CreditAccount;
 use Carbon\CarbonImmutable;
-use Database\Seeders\SetDefinitionsSeeder;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -33,9 +33,7 @@ use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use PHPUnit\Framework\Attributes\Test;
 use Platform\Application\Lifecycle\RunRetentionPurge;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Isolation\PerimeterModelList;
-use Tests\System\Fixtures\SchoolOrgScopeLevelsSeeder;
 use Tests\TestCase;
 
 require_once __DIR__.'/support.php';
@@ -51,9 +49,7 @@ final class InteractiveRetentionTest extends TestCase
     {
         parent::setUp();
         $this->tenant = app(TenantContext::class);
-        $this->seed(SetScopeLevelsSeeder::class);
-        $this->seed(SetDefinitionsSeeder::class);
-        $this->seed(SchoolOrgScopeLevelsSeeder::class);
+        AiPolicy::forPlatform();
         $this->seed(AiAgentsSeeder::class);
         app(EnsureTaskPartitions::class)->execute();
         config(['aicore.llm.driver' => 'fake']);
