@@ -55,3 +55,11 @@ Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that
 `PersonalArtifactLock` is an AI-local Contract implemented by `SerializePersonalArtifacts`. Models use the Contract; the Application implementation owns the local transaction and subject lock. No PHP callback, common transaction or lock crosses into Identity. Current consent is rechecked for each protected operation; local artifact mutation/rollback stay atomic. This does not promise instantaneous cross-service revocation or atomic co-commit with Identity.
 
 `identity.biometric_consent.revoked` replaces the old in-process ceiling relay (B2b2). Its AI consumer records a carrier intent with the inbox transaction; `ai:consents:apply` runs after commit and rechecks the current ceiling before degrading active sessions. Degradation works when the avatar adapter is down; delayed revocation never overrides a newer current grant. One automatic carrier attempt is allowed; failed/interrupted claims remain operator work and make the command fail. The scheduler invokes the command each minute. Live transport/membership wiring is separate acceptance; this is not evidence of running external services.
+
+## B-wave delivery disposition (C4.2 B3)
+
+The 19 legacy lifecycle/retention and notification-category consumer methods
+remain explicitly unavailable until D2.1 under the owner decision of
+2026-10-15. Their current ledger links are blocked, not delivered APIs.
+The existing required local settings policy snapshot is separate and remains
+its current mechanism. These dispositions confer no production or business PASS.

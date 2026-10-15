@@ -31598,14 +31598,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-e5a86251dc46c471c84f",
@@ -31621,42 +31623,48 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-a61532d3808860650da1",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-d8ee3cba7ca4c7d12f29",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-41b83883a63ac80f3bdb",
@@ -31827,14 +31835,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-bf23a36caaa954d14cad",
@@ -32135,28 +32145,32 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-b1bf7abe779d0bc52dde",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-cd1e3a80f182c22b026d",
@@ -33425,42 +33439,48 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-64e4cfc6011ff6e1dd14",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-3b8198c6618483784b00",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-62e0cbc0e6f82543e07d",
@@ -33494,28 +33514,32 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-379a49366306abbab0e8",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-9c2a576adaceb107480a",
@@ -33531,14 +33555,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-78252d256724c0da22ae",
@@ -33554,28 +33580,32 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-01fb479c82ff34cdd12a",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-02081a59e030866faa24",
@@ -33622,36 +33652,42 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-8862dd462e024af9e84b",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-9552691cf1cd30dab69f",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_hold_facts.skip_reason"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-23af6bbe0acced81f83a",
@@ -33722,36 +33758,42 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-bfc09314c4e7f700682a",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-09d021a42a0b2b0de7ee",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_hold_facts.skip_reason"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-25ebb4aee89bf7e3637e",
@@ -33820,14 +33862,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-72bb8568f4a8410f3ac8",
@@ -33845,14 +33889,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-c22a91b172f3456ac27b",
@@ -33890,11 +33936,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_hold_facts.skip_reason"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-12d273c513cb62879519",
@@ -33954,11 +34002,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-34803a9f4c7492c841aa",
@@ -33976,11 +34026,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-414e1b82b54d3c60f9a6",
@@ -34337,11 +34389,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-87f3cbb68ef6f3ddffbb",
@@ -34436,11 +34490,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-0e74bb17055760ff3649",
@@ -34456,11 +34512,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-7be769e3ee68ec0f8f2b",
@@ -36728,14 +36786,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-f37bd78f228c47143b80",
@@ -36760,11 +36820,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-e6075163f04e8555a2b0",
@@ -36798,14 +36860,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-a943cb2f7bc0fee9124c",
@@ -36821,14 +36885,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-3288f88f4b25b409d37f",
@@ -36862,33 +36928,39 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-cf29177b86e4fdeb583a",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-fca5d8b6fef0a0880691",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-2a90ca2c831fdafe03b0",
@@ -36913,33 +36985,39 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-a29f3b97e587e38ab0f2",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-bbb34e0f374d356f4154",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-b50c72fa7597962b2085",
@@ -36973,14 +37051,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-52ddd520219bbb482c61",
@@ -37271,14 +37351,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-3960bed5abd77be88314",
@@ -37342,14 +37424,16 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-f347569555ed46bbe74f",
@@ -37374,37 +37458,43 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.data_lifecycle_registry.erasure_handlers",
       "platform.data_lifecycle_registry.policies",
       "platform.data_lifecycle_registry.register",
       "platform.data_lifecycle_registry.register_erasure"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-31eeeb2f0278b36391fd",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-ef6420af7c4f5b7660b8",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-8734e415bdfe433a9d01",
@@ -37438,23 +37528,27 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-f22fb1ee7e594a20a66a",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-08105b9ca600b666bb2b",
@@ -37470,34 +37564,40 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-aab8d9254b12a99bbe05",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-4ac321358dbd8dde4a90",
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.partition_retention_port.account_groups",
       "platform.partition_retention_port.groups"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-f953af0bac9ee844a28d",
@@ -37653,11 +37753,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-b36c646df88b5adc476d",
@@ -37682,11 +37784,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-e5a7496a6a9924ae4a1b",
@@ -37715,11 +37819,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-3f3a07cc07889b922898",
@@ -37761,11 +37867,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:B4.2",
-     "kind": "api",
-     "iteration": "B4.2",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.erasure_review_source.requests"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-592b942636d1e94f5e0e",
@@ -37798,11 +37906,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-72923ecfb5b6ddfec9c7",
@@ -37854,11 +37964,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-9b68e2ebe1024d5488f5",
@@ -37874,11 +37986,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-5952c5af97a043866312",
@@ -38002,11 +38116,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-21ebe9cdde8a754ba8f3",
@@ -38058,11 +38174,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-c48b590dab9c5f6736e7",
@@ -38114,11 +38232,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-588629a3bf28c947dcc5",
@@ -38170,11 +38290,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.retention_days.days"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-56212554684e465bdfaf",
@@ -38235,208 +38357,240 @@
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-49cbfe181a85da72c4a3",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-85a28355b2d1bd482bac",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-91f7f0a4a08899adb9eb",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-83231a3e91cbb957342f",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-d68a68806cc8366d7eda",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-fcfd73107c3f67e782e0",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-3dfeaeba3917b828b882",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-81c771ea85670cee2e76",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-dd6dacb34a08793d3591",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-4ddf2440735203f1d962",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-a1f4fa91d0da3e1e580c",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-cce59a0b4b4ed3eee710",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-1fe32da01e1d96b72db7",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-726f1985b5f0e9b7d6d1",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-edc2cc097f2eb112853d",
      "consumer_service": "ai",
      "owner_service": "notifications",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B5.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "notifications.category_registry.assert_emitter",
       "notifications.category_registry.definition",
       "notifications.category_registry.register"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-3f3d30c2178beb5e3c08",
@@ -38785,11 +38939,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-2c2f7ef88eed02e92941",
@@ -38805,11 +38961,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-d18fb8cd96bfdade58c1",
@@ -38825,11 +38983,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-7afef4a681adacb31ef1",
@@ -38854,11 +39014,13 @@
      "consumer_service": "ai",
      "owner_service": "platform",
      "previous": "pending:A5.1",
-     "kind": "api",
-     "iteration": "B4.1",
+     "kind": "blocked",
+     "iteration": "D2.1",
      "contract": [
       "platform.lifecycle_school_directory.school_ids"
-     ]
+     ],
+     "evidence": "Owner decision B3 (2026-10-15): consumer item C4.2, provider delivered in B; cross-service delivery stays blocked until D2.1. No implemented API or business PASS claim.",
+     "forward_iteration": "D2.1"
     },
     {
      "id": "code-31eeddd9e822abe1e346",
@@ -93238,85 +93400,130 @@
      },
      "ai.notifications.category_registry.assertEmitter": {
       "contract": "notifications.category_registry.assert_emitter",
-      "iteration": "B5.1"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.notifications.category_registry.definition": {
       "contract": "notifications.category_registry.definition",
-      "iteration": "B5.1"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.notifications.category_registry.register": {
       "contract": "notifications.category_registry.register",
-      "iteration": "B5.1"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.erasureFor": {
       "kind": "blocked",
-      "iteration": "B4.2",
-      "reason": "in-process callback/registration (non-wire type _interface=Edufy\\Kernel\\Lifecycle\\ErasureHandler); wire shape (manifest/event/stream) decided in B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.erasureHandlers": {
       "contract": "platform.data_lifecycle_registry.erasure_handlers",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.forEachContext": {
       "kind": "blocked",
-      "iteration": "B4.2",
-      "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.policies": {
       "contract": "platform.data_lifecycle_registry.policies",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.policyFor": {
       "kind": "blocked",
-      "iteration": "B4.2",
-      "reason": "in-process callback/registration (non-wire type _interface=Edufy\\Kernel\\Lifecycle\\RetentionPolicy); wire shape (manifest/event/stream) decided in B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.register": {
       "contract": "platform.data_lifecycle_registry.register",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.data_lifecycle_registry.registerErasure": {
       "contract": "platform.data_lifecycle_registry.register_erasure",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.erasure_review_source.requests": {
       "contract": "platform.erasure_review_source.requests",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.lifecycle_school_directory.schoolIds": {
       "contract": "platform.lifecycle_school_directory.school_ids",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.partition_retention_port.accountGroups": {
       "contract": "platform.partition_retention_port.account_groups",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.partition_retention_port.groups": {
       "contract": "platform.partition_retention_port.groups",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.partition_retention_port.purge": {
       "kind": "blocked",
-      "iteration": "B4.2",
-      "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.retention_days.days": {
       "contract": "platform.retention_days.days",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.retention_days.during": {
       "kind": "blocked",
-      "iteration": "B4.2",
-      "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.retention_hold_facts.register": {
       "kind": "blocked",
-      "iteration": "B4.2",
-      "reason": "in-process callback/registration (non-wire type _interface=Edufy\\Kernel\\Lifecycle\\RetentionHoldReader); wire shape (manifest/event/stream) decided in B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.retention_hold_facts.skipReason": {
       "contract": "platform.retention_hold_facts.skip_reason",
-      "iteration": "B4.2"
+      "iteration": "D2.1",
+      "reason": "Owner decision 2026-10-15 B3: B-wave provider; cross-service delivery at D2.1. Not implemented or business-accepted by this disposition.",
+      "kind": "blocked",
+      "forward_iteration": "D2.1"
      },
      "ai.platform.settings_catalog_sync.synchronize": {
       "contract": "platform.settings_catalog_sync.synchronize",
@@ -99405,6 +99612,42 @@
    "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpCrisisStakeholderReader.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/CrisisStakeholderClientTest.php",
    "note": "AI current crisis recipients use the existing Identity facade backed by School-owned facts; no recipient policy or parent/membership truth is copied. Empty answer differs from unavailable. Last frozen ai.identity entry retired; original pending57 remain."
+  },
+  "B3": {
+   "disposition": "blocked",
+   "forward_iteration": "D2.1",
+   "reason": "Explicit owner decision 2026-10-15 B3: consumer C4.2, B-wave providers; cross-service delivery at D2.1. No delivery implementation or business PASS.",
+   "operations": [
+    "ai.notifications.category_registry.assertEmitter",
+    "ai.notifications.category_registry.definition",
+    "ai.notifications.category_registry.register",
+    "ai.platform.data_lifecycle_registry.erasureFor",
+    "ai.platform.data_lifecycle_registry.erasureHandlers",
+    "ai.platform.data_lifecycle_registry.forEachContext",
+    "ai.platform.data_lifecycle_registry.policies",
+    "ai.platform.data_lifecycle_registry.policyFor",
+    "ai.platform.data_lifecycle_registry.register",
+    "ai.platform.data_lifecycle_registry.registerErasure",
+    "ai.platform.erasure_review_source.requests",
+    "ai.platform.lifecycle_school_directory.schoolIds",
+    "ai.platform.partition_retention_port.accountGroups",
+    "ai.platform.partition_retention_port.groups",
+    "ai.platform.partition_retention_port.purge",
+    "ai.platform.retention_days.days",
+    "ai.platform.retention_days.during",
+    "ai.platform.retention_hold_facts.register",
+    "ai.platform.retention_hold_facts.skipReason"
+   ],
+   "source": "modules/ai/AiCore/src/Infrastructure/Unavailable/",
+   "current_link_counts_after": {
+    "removed": 3842,
+    "api": 1517,
+    "K1": 161,
+    "blocked": 198,
+    "event": 43,
+    "K2": 3
+   },
+   "note": "19 exact frozen entries retired; their 81 current api mappings are blocked with retained contract IDs, not marked as implemented in D. Existing local settings policy snapshot and its mappings preserved. No test-migration row promoted."
   }
  }
 }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Platform;
 
-/** Local consumer copy of Platform/Contracts/RetentionDays (owner: platform); disposition pending:B4.2 (A2.4). */
+/** Local consumer copy of Platform/Contracts/RetentionDays (owner: platform); disposition pending:D2.1 (A2.4). */
 interface RetentionDays
 {
     public function days(string $key): int;

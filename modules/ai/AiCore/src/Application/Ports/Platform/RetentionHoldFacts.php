@@ -7,7 +7,7 @@ namespace AiCore\Application\Ports\Platform;
 use Edufy\Kernel\Lifecycle\RetentionHoldReader;
 use Illuminate\Database\Eloquent\Model;
 
-/** Local consumer copy of Platform/Contracts/RetentionHoldFacts (owner: platform); disposition pending:B4.2 (A2.4). */
+/** Local consumer copy of Platform/Contracts/RetentionHoldFacts (owner: platform); disposition pending:D2.1 (A2.4). */
 interface RetentionHoldFacts
 {
     public function register(RetentionHoldReader $reader): void;

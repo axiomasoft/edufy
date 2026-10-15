@@ -10,21 +10,21 @@ use AiCore\Application\Ports\Notifications\CategoryRegistry;
 use AiCore\Application\Ports\Notifications\NotificationCategory;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.4: notifications capability is not available in the ai service until pending:B5.1; every call throws before any SQL/IO. */
+/** A2.4: notifications capability is not available in the ai service until pending:D2.1; every call throws before any SQL/IO. */
 final class NotificationsCategoryRegistry implements CategoryRegistry
 {
     public function register(CategoryDefinition $definition): void
     {
-        throw new CapabilityUnavailable('ai.notifications.category_registry.register', 'notifications', 'pending:B5.1');
+        throw new CapabilityUnavailable('ai.notifications.category_registry.register', 'notifications', 'pending:D2.1');
     }
 
     public function definition(NotificationCategory|CategoryKey $category): CategoryDefinition
     {
-        throw new CapabilityUnavailable('ai.notifications.category_registry.definition', 'notifications', 'pending:B5.1');
+        throw new CapabilityUnavailable('ai.notifications.category_registry.definition', 'notifications', 'pending:D2.1');
     }
 
     public function assertEmitter(NotificationCategory|CategoryKey $category, string $moduleShort): void
     {
-        throw new CapabilityUnavailable('ai.notifications.category_registry.assertEmitter', 'notifications', 'pending:B5.1');
+        throw new CapabilityUnavailable('ai.notifications.category_registry.assertEmitter', 'notifications', 'pending:D2.1');
     }
 }

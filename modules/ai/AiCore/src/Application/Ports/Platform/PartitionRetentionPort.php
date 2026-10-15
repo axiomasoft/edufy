@@ -7,7 +7,7 @@ namespace AiCore\Application\Ports\Platform;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 
-/** Local consumer copy of Platform/Contracts/PartitionRetentionPort (owner: platform); disposition pending:B4.2 (A2.4). */
+/** Local consumer copy of Platform/Contracts/PartitionRetentionPort (owner: platform); disposition pending:D2.1 (A2.4). */
 interface PartitionRetentionPort
 {
     /** @param callable(string,CarbonImmutable,CarbonImmutable):?string $guard */
