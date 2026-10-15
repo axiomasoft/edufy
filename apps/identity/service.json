@@ -80,6 +80,7 @@
       "platform.settings_port.put",
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
+      "school.crisis_stakeholder_reader.recipient_user_ids",
       "school.school_membership_reader.active_staff_user_ids",
       "school.school_membership_reader.admin_director_staff_user_ids",
       "school.school_membership_reader.in_school",

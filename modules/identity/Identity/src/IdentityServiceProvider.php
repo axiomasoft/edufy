@@ -116,6 +116,8 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.school_permission_reader.actor_ids_for', fn ($request) => app(Presentation\Internal\SchoolPermissionHandlers::class)->actorIdsFor($request));
             $handlers->bind('identity.privacy_review_authority.authorize', fn ($request) => app(Presentation\Internal\PrivacyReviewHandlers::class)->authorize($request));
 
+            $handlers->bind('identity.crisis_stakeholder_reader.recipient_user_ids', fn ($request) => app(Presentation\Internal\CrisisStakeholderHandlers::class)->recipientUserIds($request));
+
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
         });
         $this->app->bind(Contracts\CanonicalAccountResolver::class, Infrastructure\CanonicalAccountReader::class);
@@ -279,5 +281,10 @@ final class IdentityServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
+        $this->app->bind(Application\Ports\School\CrisisStakeholderReader::class, function (): Application\Ports\School\CrisisStakeholderReader {
+            $client = $this->schoolClient();
+
+            return $client === null ? new Infrastructure\Unavailable\SchoolCrisisStakeholderReader : new Infrastructure\Clients\School\HttpCrisisStakeholderReader($client, $this->app->make(TenantContext::class));
+        });
     }
 }

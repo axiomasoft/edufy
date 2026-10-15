@@ -1212,8 +1212,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "B2.1",
+      "status": "active",
+      "implemented_in": "C4.2",
       "ports": [
         {
           "consumer_service": "ai",
@@ -3062,6 +3062,11 @@
       "operation": "identity.parent_relationship_reader.student_ids_for_parent",
       "iteration": "C1.2",
       "reason": "C1.2 binds the owner handler (unbound since B2.1). Ids are uuid strings; parents_for_students returns a list of {student_id, parent_ids} instead of an untyped array."
+    },
+    {
+      "operation": "identity.crisis_stakeholder_reader.recipient_user_ids",
+      "iteration": "C4.2",
+      "reason": "First implementation of the previously unserved draft. Subject is a UUID and roles are a list of strings; School checks current subject enrollment. Response is a typed UUID list, not an untyped draft array."
     }
   ]
 }

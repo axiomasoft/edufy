@@ -16760,6 +16760,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "C4.2 B2c-crisis-identity: configured School adapter and compatibility facade, current ids/empty/error, typed payload/references and scope/caller denial",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

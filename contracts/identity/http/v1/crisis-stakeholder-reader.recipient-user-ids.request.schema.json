@@ -16,11 +16,14 @@
       ],
       "properties": {
         "student_id": {
-          "type": "string"
+          "type": "string",
+          "format": "uuid"
         },
         "roles": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "string"
+          }
         }
       },
       "additionalProperties": false

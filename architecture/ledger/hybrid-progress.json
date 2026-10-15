@@ -94829,6 +94829,10 @@
      "school.notifications.transfer_notifier.notify_recipients": {
       "contract": "notifications.intents.submit",
       "iteration": "B5.1"
+     },
+     "identity.school.crisis_stakeholder_reader.recipientUserIds": {
+      "contract": "school.crisis_stakeholder_reader.recipient_user_ids",
+      "iteration": "C4.2"
      }
     }
    }
@@ -99379,6 +99383,22 @@
    "test": "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php",
    "contract": "school.crisis_stakeholder_reader.recipient_user_ids",
    "note": "Existing native School recipient reader is now its own Contracts surface. Wire boundary verifies current school enrollment before parent/staff facts. Parent transport fails closed; obsolete foreign ServiceCatalog guard and unused declaration retired. Identity facade/AI consumer remain separate; last AI B2 debt unchanged."
+  },
+  "B2c_crisis_identity": {
+   "disposition": "api",
+   "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php",
+   "test": "modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php",
+   "note": "Identity facade delegates crisis facts to School through a consumer-owned local port; no reconstructed parents/membership or AI dependency. Missing configuration and unanswered reads are named unavailable. AI last frozen B2 debt remains until its consumer is wired.",
+   "links": [
+    {
+     "id": "C4.2-identity-school-crisis-recipients",
+     "consumer_service": "identity",
+     "owner_service": "school",
+     "kind": "api",
+     "contract": "school.crisis_stakeholder_reader.recipient_user_ids",
+     "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php"
+    }
+   ]
   }
  }
 }

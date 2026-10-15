@@ -34,3 +34,4 @@ Route::post('/internal/v1/school-membership-reader/{operation}', IdentityWireCon
 Route::post('/internal/v1/school-permission-reader/{operation}', IdentityWireController::class)
     ->whereIn('operation', ['role-for', 'actor-ids-for']);
 Route::post('/internal/v1/privacy-review-authority/authorize', IdentityWireController::class);
+Route::post('/internal/v1/crisis-stakeholder-reader/recipient-user-ids', IdentityWireController::class);

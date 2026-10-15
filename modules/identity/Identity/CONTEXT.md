@@ -77,3 +77,9 @@ unanswered read. The actual positive PlatformModerationReader is absent, so
 its binding is explicitly unavailable; no new platform role is invented.
 These service-to-service fact reads do not authenticate an end user: the
 acting owner still validates its principal before a protected effect.
+
+The crisis recipient wire facade delegates to the School owner through
+`Application/Ports/School/CrisisStakeholderReader`. It forwards only current
+UUID recipient facts for an explicit school. School verifies the subject
+against its current enrollment; Identity reconstructs neither memberships nor
+legal relationships locally. Missing/unanswered School reads stay unavailable.
