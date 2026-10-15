@@ -124,3 +124,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2-B2b1 (2026-10-16): local8/8; gate g003729679776 PASS (suites17s;no negatives since contracts unchanged). Configured binding test caught missing import despite seven green consumer cases; keep a production-binding assertion per new adapter. External source/provider probes exposed missing inputs before their acceptance step.
 
 - C4.2-B2b2 (2026-10-16): g004815714827 PASS (negatives53s,AI20s,Identity50s); local2+6 green. Real-commit fixtures need per-case reset; audit outbox facts require name-scoped assertions. Downgrade guard uncovered a privacy failure under avatar outage and now has a regression case.
+
+- C4.2-B2c-age (2026-10-16): local6/6 first run;g005724752614 PASS(suites21s). Full-gate path preflight found missing /workspace; preparation was hook-rejected, owner input requested(rule39). A shell documentation edit containing the flag was also rejected; use apply_patch as rule27 requires. No hook bypass.
