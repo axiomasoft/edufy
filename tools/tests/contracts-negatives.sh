@@ -11,7 +11,8 @@ pass=0; fail=0
 BASE="$TMP/base"; mkdir -p "$BASE/tools" "$BASE/architecture/ledger"
 (cd "$ROOT" && cp -r --parents contracts packages/wire/src tools/bin "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
-  && cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json "$BASE/architecture/ledger/" \
+  && cp architecture/ledger/code-links.json architecture/ledger/data-links.json architecture/ledger/hybrid-progress.json architecture/ledger/closed-iteration-debt.json "$BASE/architecture/ledger/" \
+  && cp --parents plans/2026.10.08-№2-EDUFY-HYBRID/status.json "$BASE"/ \
   && find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && { find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -print0 | xargs -0 -r -I{} cp --parents {} "$BASE"/; true; })
 ln -s "$ROOT/tools/vendor" "$BASE/tools/vendor"
@@ -58,6 +59,13 @@ d=$(copy); mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable"
 printf "<?php\nthrow new CapabilityUnavailable('school.government.secret_port.read', 'government', 'pending:C2.1');\n" > "$d/modules/school/SchoolOrg/src/Infrastructure/Unavailable/Rogue.php"
 expect "consumer port without ledger marking" 1 "unmarked consumer port school.government.secret_port.read" "$d"
 
+d=$(copy); f="$d/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"
+sed -i "s/'ai.commerce.entitlement_port.isAgentEnabled', 'commerce', 'pending:C4.2'/'ai.commerce.entitlement_port.isAgentEnabled', 'commerce', 'pending:C4.1'/" "$f"
+expect "consumer port unavailable on a closed iteration" 1 "closed-refs: ai.commerce.entitlement_port.isAgentEnabled is unavailable as pending:C4.1, but C4.1 is closed" "$d"
+
+d=$(copy); jq_edit "$d/architecture/ledger/closed-iteration-debt.json" '$j["ops"]["ai.ghost.port.read"]="B2.1";'
+expect "closed-iteration debt entry without code" 1 "debt entry ai.ghost.port.read => B2.1 no longer matches" "$d"
+
 d=$(copy); mkdir -p "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government"
 printf "<?php\n\$client->call('government.jurisdictions.change', [], \$ctx);\n" > "$d/modules/school/SchoolOrg/src/Infrastructure/Clients/Government/Rogue.php"
 expect "client calls an op not declared in consumes" 1 "calls government.jurisdictions.change which apps/school does not declare" "$d"
@@ -85,9 +93,9 @@ d=$(copy); jq_edit "$d/$GV/territories.read.request.schema.json" '$j["properties
 compat "request gains a required field" 1 "territories.read request .*property district_code became required" "$d"
 d=$(copy); jq_edit "$d/$GV/territories.read.request.schema.json" '$j["properties"]["payload"]["required"]=["country_code"];'
 compat "request widening (field becomes optional) is compatible" 0 '"breaking":0' "$d"
-d=$(copy); jq_edit "$d/$GV/operations.json" 'array_pop($j["operations"]);'
+d=$(copy); jq_edit "$d/$GV/operations.json" '$j["operations"]=array_values(array_filter($j["operations"], fn($o)=>$o["id"]!=="government.territories.read"));'
 compat "operation removed" 1 "government.territories.read: operation removed" "$d"
-d=$(copy); jq_edit "$d/$GV/operations.json" 'array_pop($j["operations"]); $j["breaking_changes"]=[["operation"=>"government.territories.read","reason"=>"negative probe","iteration"=>"C2.1"]];'
+d=$(copy); jq_edit "$d/$GV/operations.json" '$j["operations"]=array_values(array_filter($j["operations"], fn($o)=>$o["id"]!=="government.territories.read")); $j["breaking_changes"]=[["operation"=>"government.territories.read","reason"=>"negative probe","iteration"=>"C2.1"]];'
 compat "draft operation removed with an owner waiver" 0 '"waived":1' "$d"
 d=$(copy); jq_edit "$d/contracts/school/events/contingent.class_enrollment.reassigned/v1.schema.json" '$j["properties"]["payload"]["properties"]["student_id"]["format"]="date";'
 compat "event payload format changed" 1 "event school/events/contingent.class_enrollment.reassigned/v1.schema.json .*format changed" "$d"

@@ -129,3 +129,4 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 
 ### C6.2 — 0 pending rows; features only (per existing plan).
 23. A unit that changes module tests/Support or cross-module test imports gates with `--only=<svcs> --suites`: plain --only skips the narrowed application suites (C4.1 --full #3). static-arch ModuleTestDependencyTest enforces the require closure for test namespaces.
+24. No consumer port may stay CapabilityUnavailable on a closed iteration: `contracts check` (and the gate docs fast path when status.json changes) compares against architecture/ledger/closed-iteration-debt.json, which may only shrink. Gate negatives also run contracts-negatives (CI does) when tools/ or contracts/ change.

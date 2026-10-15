@@ -93263,7 +93263,7 @@
      },
      "ai.commerce.entitlement_port.isAgentEnabled": {
       "contract": "commerce.entitlements.check",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.identity.consent_history.revocations": {
       "contract": "identity.consent_history.revocations",

@@ -226,6 +226,11 @@ if ($cmd === 'check') {
             }
         }
     }
+    // 5b. no consumer port may stay unavailable on a closed iteration beyond the frozen debt (tools/bin/lib/closed-refs.php)
+    require_once __DIR__.'/lib/closed-refs.php';
+    foreach (closedIterationRefErrors($root) as $e) {
+        $err($e);
+    }
     $clientCalls = 0;
     foreach (glob($root.'/modules/*/*/src/Infrastructure/Clients/*/*.php') ?: [] as $file) {
         $rel = substr($file, strlen($root) + 1);

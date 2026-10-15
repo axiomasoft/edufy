@@ -125,6 +125,8 @@ if [ "${#services[@]}" -eq 0 ] && ! grep -qvE '^(docs/|plans/|audits/|[^/]+\.md$
   while read -r f; do
     case "$f" in *.json) [ -f "$f" ] && { php -r 'json_decode(file_get_contents($argv[1]), flags: JSON_THROW_ON_ERROR);' "$f" 2>/dev/null || { echo "   FAIL invalid JSON: $f"; rc=1; }; } ;; esac
   done <"$OUT/changed.txt"
+  # Closing an iteration is a plans-only change: ports still unavailable on it must fail here, not at the next code unit.
+  if grep -q 'status\.json$' "$OUT/changed.txt"; then php tools/bin/lib/closed-refs.php || rc=1; fi
   [ "$rc" = 0 ] && echo "gate: PASS (docs fast path)"; exit $rc
 fi
 if [ -n "$only" ]; then
@@ -229,16 +231,17 @@ suites_one() {
   "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_$1" -e SUITES_OUT="$OUT/suites" --entrypoint bash test tools/tests/service-suites.sh "$1"
 }
 negatives() {
-  install_app school && tools --entrypoint bash tools tools/tests/ci-negatives.sh && tools --entrypoint bash tools tools/tests/workspace-negatives.sh
+  install_app school && tools --entrypoint bash tools tools/tests/ci-negatives.sh && tools --entrypoint bash tools tools/tests/workspace-negatives.sh && tools --entrypoint bash tools tools/tests/contracts-negatives.sh
 }
 # The intentional-breakage suites assert tool diagnostics; a tools/CI change that alters one turned CI red in B5.1.
+# contracts-negatives too (CI runs it): a contracts/ change (C2.2 U4 appended an op) broke its compat cases unseen.
 # --only: tools/CI changes since the pushed ref (earlier ones were proven by the gate run before that push).
 neg_since="$OUT/changed.txt"
 if [ -n "$only" ]; then
   neg_since="$OUT/neg-changed.txt"
   { git -c core.quotepath=off diff --name-only --no-renames "$(git rev-parse -q --verify '@{push}' 2>/dev/null || echo "$base")" --; git -c core.quotepath=off ls-files --others --exclude-standard; } >"$neg_since"
 fi
-if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/)' "$neg_since"; then step negatives negatives; fi
+if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/|contracts/)' "$neg_since"; then step negatives negatives; fi
 for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
 
 if [ "$suites" = 1 ] && [ "${#services[@]}" -gt 0 ]; then
