@@ -234,12 +234,6 @@ deptrac:
     Clubs\Application\Vetting\ClubVettingProcessHandler:
       - Clubs\Infrastructure\Composition\AcademyAdmission
       - Clubs\Infrastructure\Vetting\ApprovedClubVerificationReader
-    Clubs\Domain\Detectors\MinorWithoutParentApprovalDetector:
-      - Clubs\Application\Ports\Platform\SettingsPort
-      - Clubs\Infrastructure\Composition\AcademyAdmission
-    Clubs\Domain\Detectors\SessionOnExcludedDayDetector:
-      - Clubs\Application\Ports\Platform\SettingsPort
-      - Clubs\Infrastructure\Composition\AcademyAdmission
     Clubs\Domain\Fsm\ClubMembershipMachine:
       - Clubs\Application\Membership\ClubMembershipWriter
     Clubs\Domain\Fsm\ClubVettingMachine:

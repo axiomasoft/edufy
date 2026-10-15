@@ -25,11 +25,10 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
 
 function clubMaterializationJob(
     TenantContext $tenant,
@@ -64,6 +63,7 @@ function clubMaterializationJob(
 }
 
 afterEach(function (): void {
+    clubsOwnerRestore();
     Mockery::close();
 });
 
@@ -71,7 +71,7 @@ it('is idempotent for an external club and never applies a school calendar to it
     $tenant = app(TenantContext::class);
     $today = now()->toDateString();
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
+    $student = clubsAccount();
     $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => null, 'status' => 'active', 'joined_at' => now()->subDay(), 'created_by' => $student->id]));
     $tenant->runFor(TenantKey::platform(), fn (): ClubSchedule => ClubSchedule::factory()->create(['club_id' => $club->id, 'school_id' => null, 'weekday' => (int) now()->isoWeekday(), 'valid_from' => $today, 'valid_to' => null, 'starts_at' => '15:00:00', 'ends_at' => '16:00:00']));
     $settings = Mockery::mock(SettingsPort::class);
@@ -92,7 +92,7 @@ it('cancels obsolete planned sessions after schedule close and reopen at a new t
     $day = now()->toDateString();
     $weekday = (int) now()->isoWeekday();
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
+    $student = clubsAccount();
     $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id, 'student_id' => $student->id, 'school_id' => null, 'status' => 'active',
         'joined_at' => now()->subDay(), 'created_by' => $student->id,
@@ -126,9 +126,9 @@ it('cancels planned schedule sessions on a school holiday without touching ad-ho
     $tenant = app(TenantContext::class);
     $day = now()->toDateString();
     $weekday = (int) now()->isoWeekday();
-    $school = School::factory()->create();
+    $school = clubsSchool();
     $club = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
-    $student = User::factory()->create();
+    $student = clubsAccount();
     $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active',
         'joined_at' => now()->subDay(), 'created_by' => $student->id,

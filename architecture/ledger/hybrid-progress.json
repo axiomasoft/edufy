@@ -86355,8 +86355,8 @@
      "consumer_service": "academy",
      "owner_service": "identity",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "B2.1",
+     "kind": "api",
+     "iteration": "C3.1",
      "contract": [
       "identity.parent_relationship_reader.children_among",
       "identity.parent_relationship_reader.links_parent_to_student",
@@ -86374,21 +86374,7 @@
       "identity.student_age_reader.age_years",
       "identity.student_age_reader.is_minor"
      ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:69"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:70",
-       "table": "users",
-       "offset": 2423,
-       "sha256": "2c0c95daba5c730afdc045d603a32a05bf88634cc8b5092510dc210234ac95f9"
-      }
-     ]
+     "evidence": "C3.1: MinorWithoutParentApprovalDetector reads the minor flag via identity.student_age_reader.is_minor; users SQL removed"
     },
     {
      "id": "data-2641d64fd82274a4",
@@ -87769,8 +87755,8 @@
      "consumer_service": "academy",
      "owner_service": "school",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "C1.1",
+     "kind": "api",
+     "iteration": "C3.1",
      "contract": [
       "school.approved_staff_verification_reader.for_user_in_school",
       "school.prescreen_port.start",
@@ -87784,21 +87770,7 @@
       "school.student_lesson_reader.for_interval",
       "school.teaching_sanction_reader.has_no_active_teaching_sanction"
      ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:29"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:30",
-       "table": "org_calendar_days",
-       "offset": 937,
-       "sha256": "d842c49c8f0009ab3fb5967f41a43df7a9d93ecb3b0e0f2f9f10bb23c16e425e"
-      }
-     ]
+     "evidence": "C3.1: SessionOnExcludedDayDetector reads calendar days via school.schedule_source.calendar per school scope; org_calendar_days SQL removed"
     },
     {
      "id": "data-5d99681d20ef4358",
@@ -91243,8 +91215,8 @@
      "consumer_service": "academy",
      "owner_service": "identity",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "B2.1",
+     "kind": "api",
+     "iteration": "C3.1",
      "contract": [
       "identity.parent_relationship_reader.children_among",
       "identity.parent_relationship_reader.links_parent_to_student",
@@ -91262,21 +91234,7 @@
       "identity.student_age_reader.age_years",
       "identity.student_age_reader.is_minor"
      ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:69"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/academy/Clubs/src/Domain/Detectors/MinorWithoutParentApprovalDetector.php:70",
-       "table": "users",
-       "offset": 2423,
-       "sha256": "2c0c95daba5c730afdc045d603a32a05bf88634cc8b5092510dc210234ac95f9"
-      }
-     ]
+     "evidence": "C3.1: MinorWithoutParentApprovalDetector reads the minor flag via identity.student_age_reader.is_minor; users SQL removed"
     },
     {
      "id": "data-c6d9204fdfd2bbc0",
@@ -91489,8 +91447,8 @@
      "consumer_service": "academy",
      "owner_service": "school",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "C1.1",
+     "kind": "api",
+     "iteration": "C3.1",
      "contract": [
       "school.approved_staff_verification_reader.for_user_in_school",
       "school.prescreen_port.start",
@@ -91504,21 +91462,7 @@
       "school.student_lesson_reader.for_interval",
       "school.teaching_sanction_reader.has_no_active_teaching_sanction"
      ],
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:29"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/academy/Clubs/src/Domain/Detectors/SessionOnExcludedDayDetector.php:30",
-       "table": "org_calendar_days",
-       "offset": 937,
-       "sha256": "d842c49c8f0009ab3fb5967f41a43df7a9d93ecb3b0e0f2f9f10bb23c16e425e"
-      }
-     ]
+     "evidence": "C3.1: SessionOnExcludedDayDetector reads calendar days via school.schedule_source.calendar per school scope; org_calendar_days SQL removed"
     },
     {
      "id": "data-cfc2092326fcfe4d",

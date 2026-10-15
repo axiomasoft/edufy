@@ -8,9 +8,9 @@
       "reason": "Owner business protocols and integration acceptance pending"
     },
     "academy.detectors.parent_age": {
-      "available": false,
+      "available": true,
       "owner": "academy",
-      "reason": "C3.1: owner corrected (identity -> academy, the admission caller); pending owner identity.student_age_reader.* handlers (wave-C-proposals)"
+      "reason": "C3.1: minor flag via identity.student_age_reader.is_minor (served); an unavailable identity fails the run"
     },
     "academy.detectors.run": {
       "available": false,
@@ -18,9 +18,9 @@
       "reason": "B2/C1 aggregate detector boundary pending"
     },
     "academy.detectors.school_calendar": {
-      "available": false,
+      "available": true,
       "owner": "academy",
-      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner school.schedule_source.calendar handler (wave-C-proposals)"
+      "reason": "C3.1: school calendar days via school.schedule_source.calendar per school scope (no foreign SQL); an unavailable school fails the run"
     },
     "academy.detectors.school_enrollment": {
       "available": true,
@@ -73,9 +73,9 @@
       "reason": "C3.1: rooms via school.schedule_source.assert_rooms, school facts via school.school_reader.get, lesson details via school.student_lesson_reader.for_interval"
     },
     "academy.sessions.attendance": {
-      "available": false,
+      "available": true,
       "owner": "academy",
-      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner identity.school_membership_reader.* handlers (wave-C-proposals)"
+      "reason": "C3.1: leaders mark via ClubLeadership (academy) with school timezone from school.school_reader.get; the school-admin fallback reads identity.school_membership_reader and fails closed while that owner handler is pending"
     },
     "academy.sessions.calendar": {
       "available": true,

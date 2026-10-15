@@ -7,6 +7,9 @@ namespace Clubs\Infrastructure\Detectors;
 use Clubs\Application\Ports\School\SchoolParticipants;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Active school-club memberships whose student is no longer a participant of that school. C3.1: the participant set
@@ -15,22 +18,30 @@ use Clubs\Infrastructure\Composition\AcademyAdmission;
  */
 final readonly class OrphanSchoolMembershipDetector
 {
-    public function __construct(private SchoolParticipants|\Closure|null $participants = null) {}
+    public function __construct(
+        private SchoolParticipants|\Closure|null $participants = null,
+        private TenantContext|\Closure|null $tenant = null,
+    ) {}
 
     /** @return list<string> */
     public function memberIds(): array
     {
         AcademyAdmission::require('academy.detectors.school_enrollment');
-        $member = new ClubMember;
         $orphans = [];
-        $schools = ClubMember::query()->where($member->qualifyColumn('status'), 'active')->whereNotNull($member->qualifyColumn('school_id'))
-            ->distinct()->orderBy($member->qualifyColumn('school_id'))->pluck($member->qualifyColumn('school_id'))->all();
+        // Read-only detector frame (ClubsTenantSqlExemption): the school list spans tenants; members are read per school.
+        $schools = DB::table('org_club_members')->where('org_club_members.status', 'active')->whereNotNull('org_club_members.school_id')
+            ->distinct()->orderBy('org_club_members.school_id')->pluck('org_club_members.school_id')->all();
+        $tenant = AcademyAdmission::resolve($this->tenant, TenantContext::class);
         foreach ($schools as $schoolId) {
-            $enrolled = $this->participantsOf((string) $schoolId);
-            foreach (ClubMember::query()->where($member->qualifyColumn('status'), 'active')->where($member->qualifyColumn('school_id'), $schoolId)
-                ->get([$member->qualifyColumn('id'), $member->qualifyColumn('student_id')]) as $row) {
-                if (! isset($enrolled[(string) $row->student_id])) {
-                    $orphans[] = (string) $row->getKey();
+            $schoolId = (string) $schoolId;
+            $enrolled = $this->participantsOf($schoolId);
+            $rows = $tenant->runFor(new TenantKey('school', $schoolId), fn (): array => ClubMember::query()
+                ->where((new ClubMember)->qualifyColumn('status'), 'active')
+                ->where((new ClubMember)->qualifyColumn('school_id'), $schoolId)
+                ->pluck((new ClubMember)->qualifyColumn('student_id'), (new ClubMember)->qualifyColumn('id'))->all());
+            foreach ($rows as $id => $studentId) {
+                if (! isset($enrolled[(string) $studentId])) {
+                    $orphans[] = (string) $id;
                 }
             }
         }

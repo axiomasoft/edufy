@@ -6,13 +6,13 @@ namespace Clubs\Presentation\Console;
 
 use Clubs\Domain\Detectors\DoubleActiveMembershipDetector;
 use Clubs\Domain\Detectors\DuplicateSessionDetector;
-use Clubs\Domain\Detectors\MinorWithoutParentApprovalDetector;
 use Clubs\Domain\Detectors\OverlappingScheduleDetector;
-use Clubs\Domain\Detectors\SessionOnExcludedDayDetector;
 use Clubs\Domain\Detectors\StatusFlagMismatchDetector;
 use Clubs\Domain\Detectors\WrongVerificationPointerDetector;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
+use Clubs\Infrastructure\Detectors\MinorWithoutParentApprovalDetector;
 use Clubs\Infrastructure\Detectors\OrphanSchoolMembershipDetector;
+use Clubs\Infrastructure\Detectors\SessionOnExcludedDayDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Console\Command;

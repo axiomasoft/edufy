@@ -7,18 +7,18 @@ use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
+afterEach(fn () => clubsOwnerRestore());
 
 it('never exposes another school sessions or attendance through tenant scopes', function (): void {
-    $schoolA = School::factory()->create();
-    $schoolB = School::factory()->create();
+    $schoolA = clubsSchool();
+    $schoolB = clubsSchool();
     $tenant = app(TenantContext::class);
-    $student = User::factory()->create();
-    $marker = User::factory()->create();
+    $student = clubsAccount();
+    $marker = clubsAccount();
 
     $clubA = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): Club => Club::factory()->create(['school_id' => $schoolA->id]));
     $clubB = $tenant->runFor(new TenantKey('school', $schoolB->id), fn (): Club => Club::factory()->create(['school_id' => $schoolB->id]));

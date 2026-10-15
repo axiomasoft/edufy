@@ -20,6 +20,8 @@ Route::post('/internal/v1/principals/validate', IdentityWireController::class);
 Route::post('/internal/v1/contacts/resolve', IdentityWireController::class);
 Route::post('/internal/v1/parent-relationship-reader/{operation}', IdentityWireController::class)
     ->whereIn('operation', ['children-among', 'parents-for-students', 'student-ids-for-parent', 'links-parent-to-student']);
+Route::post('/internal/v1/student-age-reader/{operation}', IdentityWireController::class)
+    ->whereIn('operation', ['is-minor', 'age-band', 'age-years']);
 Route::post('/internal/v1/account-reader/{operation}', IdentityWireController::class)
     ->whereIn('operation', ['exists', 'is-platform-administrator', 'notification-recipient-ids']);
 Route::post('/internal/v1/platform-administrator-directory/administrator-ids', IdentityWireController::class);

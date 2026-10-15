@@ -8,13 +8,14 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
+afterEach(fn () => clubsOwnerRestore());
 
 it('never overwrites held or cancelled club sessions during materialization', function (): void {
-    $school = School::factory()->create();
+    $school = clubsSchool();
     $tenant = app(TenantContext::class);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
@@ -44,7 +45,7 @@ it('never overwrites held or cancelled club sessions during materialization', fu
 });
 
 it('does not reconcile sessions without a schedule row through SessionUpsert alone', function (): void {
-    $school = School::factory()->create();
+    $school = clubsSchool();
     $tenant = app(TenantContext::class);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {

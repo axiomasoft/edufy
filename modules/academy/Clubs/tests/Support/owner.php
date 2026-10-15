@@ -13,14 +13,19 @@ namespace Clubs\Tests\Support;
 use Clubs\Application\Ports\Identity\ParentRelationshipReader;
 use Clubs\Application\Ports\Identity\SchoolMembershipData;
 use Clubs\Application\Ports\Identity\SchoolMembershipReader;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\ScheduleAudience;
+use Clubs\Application\Ports\School\ScheduleCalendarDay;
+use Clubs\Application\Ports\School\ScheduleSource;
 use Clubs\Application\Ports\School\SchoolData;
+use Clubs\Application\Ports\School\SchoolIntervals;
 use Clubs\Application\Ports\School\SchoolReader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Str;
 
 final class OwnerRef
 {
-    public function __construct(public readonly string $id) {}
+    public function __construct(public readonly string $id, public readonly ?string $timezone = null) {}
 
     public function getKey(): string
     {
@@ -28,8 +33,17 @@ final class OwnerRef
     }
 }
 
-final class OwnerDoubles implements ParentRelationshipReader, SchoolMembershipReader, SchoolReader
+final class OwnerDoubles implements ParentRelationshipReader, ScheduleSource, SchoolIntervals, SchoolMembershipReader, SchoolReader, SettingsPort
 {
+    /** @var array<string, mixed> platform policy snapshot values (absent key = null) */
+    public array $settings = [];
+
+    /** @var array<string, list<ScheduleCalendarDay>> date => school calendar days */
+    public array $calendar = [];
+
+    /** @var array<string, true> student ids with a school lesson in every checked interval */
+    public array $busy = [];
+
     private int $accounts = 0;
 
     /** @var array<string, SchoolData> */
@@ -44,7 +58,7 @@ final class OwnerDoubles implements ParentRelationshipReader, SchoolMembershipRe
     public static function bind(): self
     {
         $doubles = new self;
-        foreach ([self::class, ParentRelationshipReader::class, SchoolMembershipReader::class, SchoolReader::class] as $abstract) {
+        foreach ([self::class, ParentRelationshipReader::class, ScheduleSource::class, SchoolIntervals::class, SchoolMembershipReader::class, SchoolReader::class, SettingsPort::class] as $abstract) {
             app()->instance($abstract, $doubles);
         }
 
@@ -61,7 +75,7 @@ final class OwnerDoubles implements ParentRelationshipReader, SchoolMembershipRe
         $id = (string) Str::uuid();
         $this->schools[$id] = new SchoolData($id, $timezone, $active);
 
-        return new OwnerRef($id);
+        return new OwnerRef($id, $timezone);
     }
 
     /** Next canonical account seeded by the identity owner (tests/owner-boundaries.json); K1 rejects any other uuid. */
@@ -138,6 +152,65 @@ final class OwnerDoubles implements ParentRelationshipReader, SchoolMembershipRe
     public function adminDirectorStaffUserIds(): array
     {
         return $this->usersWith(fn (SchoolMembershipData $m): bool => array_intersect($m->positions, ['admin', 'director']) !== []);
+    }
+
+    public function resolve(string $key, array $scopeIds = []): mixed
+    {
+        return $this->settings[$key] ?? null;
+    }
+
+    public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void
+    {
+        $this->settings[$key] = $value;
+    }
+
+    public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void
+    {
+        unset($this->settings[$key]);
+    }
+
+    public function resolveMany(array $keys, array $scopeIds = []): array
+    {
+        return array_combine($keys, array_map(fn (string $key): mixed => $this->resolve($key), $keys));
+    }
+
+    public function explain(string $key, array $scopeIds = [], bool $authoritative = false): array
+    {
+        return [];
+    }
+
+    public function registerScope(string $level, callable $authorize): void {}
+
+    public function registerParents(string $level, callable $parents): void {}
+
+    public function activeSchoolIds(?string $afterId = null, int $limit = 100): array
+    {
+        $ids = array_keys(array_filter($this->schools, fn (SchoolData $s): bool => $s->isActive));
+        sort($ids);
+
+        return array_slice(array_values(array_filter($ids, fn (string $id): bool => $afterId === null || $id > $afterId)), 0, $limit);
+    }
+
+    public function audiences(array $subjectIds): array
+    {
+        return [];
+    }
+
+    public function calendar(string $date): array
+    {
+        return $this->calendar[$date] ?? [];
+    }
+
+    public function assertRooms(array $roomIds): void {}
+
+    public function termStartsOn(ScheduleAudience $audience, string $date): string
+    {
+        throw new \LogicException('No school term in the owner double.');
+    }
+
+    public function overlaps(string $schoolId, array $intervals): array
+    {
+        return array_values(array_map(fn (array $i): bool => isset($this->busy[$i['student_id']]), $intervals));
     }
 
     /** @return list<string> */

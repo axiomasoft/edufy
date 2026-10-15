@@ -13,12 +13,11 @@ use Clubs\Domain\Models\ClubSession;
 use Clubs\Policies\ClubAttendancePolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
 
 function clubAttendancePolicy(TenantContext $tenant, ClubLeadership $leadership, ?SchoolMembershipReader $memberships = null): ClubAttendancePolicy
 {
@@ -31,14 +30,15 @@ function clubAttendancePolicy(TenantContext $tenant, ClubLeadership $leadership,
 }
 
 afterEach(function (): void {
+    clubsOwnerRestore();
     Mockery::close();
 });
 
 it('permits a club leader to mark only an active member on the session date', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $student = clubsAccount();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => null, 'date' => '2026-09-08']));
     $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => null, 'status' => 'active', 'joined_at' => '2026-09-01T00:00:00+03:00', 'left_at' => null, 'created_by' => $actor->id]));
     $leadership = Mockery::mock(ClubLeadership::class);
@@ -54,22 +54,22 @@ it('rejects attendance for a student who was not an active member', function ():
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => null, 'date' => '2026-09-08']));
-    $actor = User::factory()->create();
+    $actor = clubsAccount();
     $leadership = Mockery::mock(ClubLeadership::class);
     $leadership->shouldNotReceive('canLead');
 
-    expect(fn (): null => $tenant->runFor(TenantKey::platform(), fn (): null => clubAttendancePolicy($tenant, $leadership)->authorize($actor->id, $session, User::factory()->create()->id)))
+    expect(fn (): null => $tenant->runFor(TenantKey::platform(), fn (): null => clubAttendancePolicy($tenant, $leadership)->authorize($actor->id, $session, clubsAccount()->id)))
         ->toThrow(LogicException::class, 'интервал занятия');
 });
 
 it('rejects a platform context for a school session before leader authorization', function (): void {
     $actualTenant = app(TenantContext::class);
-    $school = School::factory()->create();
+    $school = clubsSchool();
 
     $actualTenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $actor = User::factory()->create();
+        $student = clubsAccount();
+        $actor = clubsAccount();
         $session = ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => $school->id, 'date' => '2026-09-08']);
         ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active', 'joined_at' => '2026-09-01T00:00:00+03:00', 'left_at' => null, 'created_by' => $actor->id]);
         $context = Mockery::mock(TenantContext::class);
@@ -85,8 +85,8 @@ it('rejects a platform context for a school session before leader authorization'
 it('enforces one attendance fact per club session and student in the database', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $student = clubsAccount();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => null]));
     $attributes = ['session_id' => $session->id, 'school_id' => null, 'student_id' => $student->id, 'marked_by' => $actor->id, 'status' => 'present'];
 
@@ -97,12 +97,12 @@ it('enforces one attendance fact per club session and student in the database', 
 
 it('permits a school admin of the same school without club leadership', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create();
+    $school = clubsSchool();
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $admin = User::factory()->create();
+        $student = clubsAccount();
+        $admin = clubsAccount();
         $session = ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => $school->id, 'date' => '2026-09-08']);
         ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active', 'joined_at' => '2026-09-01T00:00:00+03:00', 'left_at' => null, 'created_by' => $admin->id]);
         $leadership = Mockery::mock(ClubLeadership::class);
@@ -118,12 +118,12 @@ it('permits a school admin of the same school without club leadership', function
 
 it('permits a school director of the same school without club leadership', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create();
+    $school = clubsSchool();
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $director = User::factory()->create();
+        $student = clubsAccount();
+        $director = clubsAccount();
         $session = ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => $school->id, 'date' => '2026-09-08']);
         ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active', 'joined_at' => '2026-09-01T00:00:00+03:00', 'left_at' => null, 'created_by' => $director->id]);
         $leadership = Mockery::mock(ClubLeadership::class);
@@ -139,12 +139,12 @@ it('permits a school director of the same school without club leadership', funct
 
 it('rejects a school admin from another school', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create();
+    $school = clubsSchool();
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $foreignAdmin = User::factory()->create();
+        $student = clubsAccount();
+        $foreignAdmin = clubsAccount();
         $session = ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => $school->id, 'date' => '2026-09-08']);
         ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active', 'joined_at' => '2026-09-01T00:00:00+03:00', 'left_at' => null, 'created_by' => $foreignAdmin->id]);
         $leadership = Mockery::mock(ClubLeadership::class);
@@ -159,12 +159,12 @@ it('rejects a school admin from another school', function (): void {
 
 it('rejects a teacher who is not a club leader for a school session', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create();
+    $school = clubsSchool();
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $teacher = User::factory()->create();
+        $student = clubsAccount();
+        $teacher = clubsAccount();
         $session = ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => $school->id, 'date' => '2026-09-08']);
         ClubMember::factory()->create(['club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id, 'status' => 'active', 'joined_at' => '2026-09-01T00:00:00+03:00', 'left_at' => null, 'created_by' => $teacher->id]);
         $leadership = Mockery::mock(ClubLeadership::class);
@@ -180,8 +180,8 @@ it('rejects a teacher who is not a club leader for a school session', function (
 it('permits attendance when the student joined earlier on the session calendar day', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $student = clubsAccount();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -209,8 +209,8 @@ it('permits attendance when the student joined earlier on the session calendar d
 it('permits attendance for a student who left the club after the session interval', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $student = clubsAccount();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -238,8 +238,8 @@ it('permits attendance for a student who left the club after the session interva
 it('rejects attendance when the student joined after the session interval ended', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $student = clubsAccount();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -267,8 +267,8 @@ it('rejects attendance for a student who belongs to another club only', function
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $otherClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $student = clubsAccount();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -294,12 +294,12 @@ it('rejects attendance for a student who belongs to another club only', function
 
 it('rejects school attendance when membership starts after the session interval in the school timezone', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create(['timezone' => 'Europe/Moscow']);
+    $school = clubsSchool(['timezone' => 'Europe/Moscow']);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $actor = User::factory()->create();
+        $student = clubsAccount();
+        $actor = clubsAccount();
         $session = ClubSession::factory()->create([
             'club_id' => $club->id,
             'school_id' => $school->id,
@@ -326,12 +326,12 @@ it('rejects school attendance when membership starts after the session interval 
 
 it('permits school attendance when membership begins at session start in the school timezone', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create(['timezone' => 'Europe/Moscow']);
+    $school = clubsSchool(['timezone' => 'Europe/Moscow']);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $actor = User::factory()->create();
+        $student = clubsAccount();
+        $actor = clubsAccount();
         $session = ClubSession::factory()->create([
             'club_id' => $club->id,
             'school_id' => $school->id,
@@ -361,7 +361,7 @@ it('never permits an attendance fact without a human marker', function (): void 
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create(['club_id' => $club->id, 'school_id' => null]));
-    $student = User::factory()->create();
+    $student = clubsAccount();
 
     expect(fn (): ClubAttendance => $tenant->runFor(TenantKey::platform(), fn (): ClubAttendance => ClubAttendance::factory()->create(['session_id' => $session->id, 'school_id' => null, 'student_id' => $student->id, 'marked_by' => null, 'status' => 'present'])))->toThrow(QueryException::class);
 });

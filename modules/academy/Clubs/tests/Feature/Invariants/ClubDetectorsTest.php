@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Ports\Identity\StudentAgeReader;
+use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\ScheduleCalendarDay;
+use Clubs\Application\Ports\School\ScheduleSource;
+use Clubs\Application\Ports\School\SchoolParticipants;
 use Clubs\Domain\Detectors\DoubleActiveMembershipDetector;
 use Clubs\Domain\Detectors\DuplicateSessionDetector;
-use Clubs\Domain\Detectors\MinorWithoutParentApprovalDetector;
 use Clubs\Domain\Detectors\OverlappingScheduleDetector;
-use Clubs\Domain\Detectors\SessionOnExcludedDayDetector;
 use Clubs\Domain\Detectors\StatusFlagMismatchDetector;
 use Clubs\Domain\Detectors\WrongVerificationPointerDetector;
 use Clubs\Domain\Models\Club;
@@ -15,33 +18,64 @@ use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Domain\Models\ClubStaffVerification;
+use Clubs\Infrastructure\Detectors\MinorWithoutParentApprovalDetector;
 use Clubs\Infrastructure\Detectors\OrphanSchoolMembershipDetector;
-use Database\Seeders\SetDefinitionsSeeder;
+use Clubs\Infrastructure\Detectors\SessionOnExcludedDayDetector;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\CalendarDay;
-use SchoolOrg\Domain\Models\School;
 
-require_once dirname(__DIR__, 6).'/modules/academy/Clubs/tests/Invariants/bootstrap.php';
+require_once dirname(__DIR__, 2).'/Invariants/bootstrap.php';
 
-beforeEach(function (): void {
-    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->seed([SetScopeLevelsSeeder::class, SetDefinitionsSeeder::class]));
-});
+beforeEach(fn () => clubsOwnerWorld($this));
+afterEach(fn () => clubsOwnerRestore());
+
+/** C3.1 owner doubles: settings (policy snapshot), age (identity), calendar (school schedule source), participants (school). */
+function clubDetectorDoubles(string $student): void
+{
+    app()->instance(SettingsPort::class, new class implements SettingsPort
+    {
+        public function resolve(string $key, array $scopeIds = []): mixed
+        {
+            return in_array($key, ['clubs.follow_school_calendar', 'clubs.enrollment_parent_approval'], true) ? true : null;
+        }
+
+        public function put(string $key, string $level, ?string $scopeId, mixed $value, ?string $updatedBy = null, ?int $expectedRevision = null): void {}
+
+        public function forget(string $key, string $level, ?string $scopeId, ?string $updatedBy = null, ?int $expectedRevision = null): void {}
+
+        public function resolveMany(array $keys, array $scopeIds = []): array
+        {
+            return array_combine($keys, array_map(fn (string $key): mixed => $this->resolve($key, $scopeIds), $keys));
+        }
+
+        public function explain(string $key, array $scopeIds = [], bool $authoritative = false): array
+        {
+            return [];
+        }
+
+        public function registerScope(string $level, callable $authorize): void {}
+
+        public function registerParents(string $level, callable $parents): void {}
+    });
+    $age = Mockery::mock(StudentAgeReader::class);
+    $age->shouldReceive('isMinor')->andReturnUsing(fn (string $id): bool => $id === $student);
+    app()->instance(StudentAgeReader::class, $age);
+    $schedule = Mockery::mock(ScheduleSource::class);
+    $schedule->shouldReceive('calendar')->andReturnUsing(fn (string $date): array => $date === '2026-09-14' ? [new ScheduleCalendarDay('holiday', null, null, null)] : []);
+    app()->instance(ScheduleSource::class, $schedule);
+    $participants = Mockery::mock(SchoolParticipants::class);
+    $participants->shouldReceive('page')->andReturn(['ids' => [$student], 'next' => null]);
+    app()->instance(SchoolParticipants::class, $participants);
+}
 
 it('runs all eight club detectors and returns deliberately corrupted rows', function (): void {
-    $school = School::factory()->create();
-    $student = User::factory()->create(['birth_date' => now()->subYears(15)->toDateString()]);
-    $creator = User::factory()->create();
-    $leader = User::factory()->create();
+    $school = clubsSchool();
+    $student = clubsAccount();
+    clubDetectorDoubles($student->id);
+    $creator = clubsAccount();
+    $leader = clubsAccount();
     $tenant = app(TenantContext::class);
-    $year = $tenant->runFor(new TenantKey('school', $school->id), fn (): AcademicYear => AcademicYear::factory()->create([
-        'school_id' => $school->id,
-        'name' => '2026/2027',
-    ]));
 
     $club = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
     $platformClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
@@ -96,12 +130,6 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         'starts_at' => '15:00:00',
         'ends_at' => '16:00:00',
     ]));
-    $tenant->runFor(new TenantKey('school', $school->id), fn (): CalendarDay => CalendarDay::factory()->createQuietly([
-        'school_id' => $school->id,
-        'academic_year_id' => $year->id,
-        'date' => '2026-09-14',
-        'day_type' => 'holiday',
-    ]));
 
     [$leftSchedule, $rightSchedule] = $tenant->runFor(TenantKey::platform(), fn (): array => [
         ClubSchedule::factory()->create([
@@ -125,7 +153,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
     ]);
 
     $duplicateMember = $tenant->runFor(new TenantKey('school', $school->id), function () use ($activeMember, $club, $creator): ClubMember {
-        DB::statement('DROP INDEX IF EXISTS org_club_members_open_uniq');
+        DB::connection('fixture_admin')->statement('DROP INDEX IF EXISTS org_club_members_open_uniq');
 
         return ClubMember::factory()->create([
             'club_id' => $club->id,
@@ -137,7 +165,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         ]);
     });
     $duplicateSession = $tenant->runFor(new TenantKey('school', $school->id), function () use ($session): ClubSession {
-        DB::statement('ALTER TABLE org_club_sessions DROP CONSTRAINT IF EXISTS org_club_sessions_club_id_date_starts_at_unique');
+        DB::connection('fixture_admin')->statement('ALTER TABLE org_club_sessions DROP CONSTRAINT IF EXISTS org_club_sessions_club_id_date_starts_at_unique');
 
         return ClubSession::factory()->create([
             'club_id' => $session->club_id,
@@ -149,8 +177,8 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
     });
     $mismatchedStaffId = $staff->id;
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($staff, $verification): void {
-        DB::statement('ALTER TABLE org_club_staff DROP CONSTRAINT IF EXISTS org_club_staff_state_sync');
-        DB::statement('ALTER TABLE org_club_staff DROP CONSTRAINT IF EXISTS org_club_staff_own_verification_fk');
+        DB::connection('fixture_admin')->statement('ALTER TABLE org_club_staff DROP CONSTRAINT IF EXISTS org_club_staff_state_sync');
+        DB::connection('fixture_admin')->statement('ALTER TABLE org_club_staff DROP CONSTRAINT IF EXISTS org_club_staff_own_verification_fk');
         ClubStaff::query()->whereKey($staff->id)->update([
             'is_active' => true,
             'ended_at' => '2026-09-01',
@@ -158,7 +186,7 @@ it('runs all eight club detectors and returns deliberately corrupted rows', func
         ]);
     });
     $tenant->runFor(TenantKey::platform(), function () use ($leftSchedule, $rightSchedule): void {
-        DB::statement('ALTER TABLE org_club_schedules DROP CONSTRAINT IF EXISTS org_club_schedules_no_overlap');
+        DB::connection('fixture_admin')->statement('ALTER TABLE org_club_schedules DROP CONSTRAINT IF EXISTS org_club_schedules_no_overlap');
         ClubSchedule::query()->whereKey($rightSchedule->id)->update([
             'club_id' => $leftSchedule->club_id,
             'weekday' => $leftSchedule->weekday,

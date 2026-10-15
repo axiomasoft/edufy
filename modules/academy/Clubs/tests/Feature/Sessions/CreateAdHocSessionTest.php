@@ -19,21 +19,21 @@ use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
 
 afterEach(function (): void {
+    clubsOwnerRestore();
     Mockery::close();
 });
 
 it('creates a leader-authorized ad hoc session outside the schedule with its overlap warning', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $actor = User::factory()->create();
-    $student = User::factory()->create();
+    $actor = clubsAccount();
+    $student = clubsAccount();
     $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => $club->id,
         'student_id' => $student->id,
@@ -68,12 +68,12 @@ it('creates a leader-authorized ad hoc session outside the schedule with its ove
 
 it('does not insert an ad hoc session when enforce finds a lesson overlap', function (): void {
     $tenant = app(TenantContext::class);
-    $school = School::factory()->create(['timezone' => 'Europe/Volgograd']);
+    $school = clubsSchool(['timezone' => 'Europe/Volgograd']);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $tenant): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $actor = User::factory()->create();
-        $student = User::factory()->create();
+        $actor = clubsAccount();
+        $student = clubsAccount();
         ClubMember::factory()->create([
             'club_id' => $club->id,
             'student_id' => $student->id,

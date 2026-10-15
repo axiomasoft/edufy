@@ -9,14 +9,13 @@ use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
+afterEach(fn () => clubsOwnerRestore());
 
 it('creates the six club domain tables with their database constraints', function (): void {
     foreach (['org_clubs', 'org_club_staff', 'org_club_members', 'org_club_schedules', 'org_club_sessions', 'org_club_attendance'] as $table) {
@@ -41,8 +40,8 @@ it('creates the six club domain tables with their database constraints', functio
 });
 
 it('shows school clubs together with platform clubs, but never another school\'s clubs', function (): void {
-    $schoolA = School::factory()->create();
-    $schoolB = School::factory()->create();
+    $schoolA = clubsSchool();
+    $schoolB = clubsSchool();
     $tenant = app(TenantContext::class);
 
     $platformClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
@@ -63,9 +62,9 @@ it('marks all six club roots for the explicit platform visibility exception', fu
 it('persists club requests through the single service path and keeps later transitions closed', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
-    $student = User::factory()->create();
-    $creator = User::factory()->create();
-    ParentLink::query()->create(['parent_id' => $creator->id, 'student_id' => $student->id]);
+    $student = clubsAccount();
+    $creator = clubsAccount();
+    clubsLinkParent($creator->id, $student->id);
 
     $membership = $tenant->runFor(TenantKey::platform(), function () use ($club, $student, $creator): ClubMember {
         $service = app(ClubMembershipService::class);

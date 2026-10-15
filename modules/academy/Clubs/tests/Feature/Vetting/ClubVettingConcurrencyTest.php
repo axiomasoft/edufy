@@ -18,7 +18,6 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
 use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -32,7 +31,6 @@ use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
 use Platform\Infrastructure\Outbox\DomainEventDeliveryJob;
 use Platform\Infrastructure\Outbox\OutboxRelay;
-use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -148,9 +146,9 @@ final class ClubVettingConcurrencyTest extends TestCase
 
     private function fixture(bool $withSource = false): array
     {
-        $schoolId = School::factory()->create()->id;
-        $userId = User::factory()->create()->id;
-        $reviewerId = User::factory()->create()->id;
+        $schoolId = clubsSchool()->id;
+        $userId = clubsAccount()->id;
+        $reviewerId = clubsAccount()->id;
 
         return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $userId, $reviewerId, $withSource): array {
             SchoolStaff::factory()->create(['school_id' => $schoolId, 'user_id' => $reviewerId, 'position' => 'admin', 'is_active' => true]);

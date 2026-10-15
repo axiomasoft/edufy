@@ -9,19 +9,20 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this));
 
 afterEach(function (): void {
+    clubsOwnerRestore();
     Mockery::close();
 });
 
 it('holds a planned session for an approved leader and preserves it on repeat', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $actor = User::factory()->create();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -44,7 +45,7 @@ it('holds a planned session for an approved leader and preserves it on repeat', 
 it('cancels a planned session for an approved leader', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $actor = User::factory()->create();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -61,7 +62,7 @@ it('cancels a planned session for an approved leader', function (): void {
 it('rejects hold and cancel for a leader who is not approved for the club', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $actor = User::factory()->create();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -79,7 +80,7 @@ it('rejects hold and cancel for a leader who is not approved for the club', func
 it('rejects holding a cancelled session', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $actor = User::factory()->create();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,
@@ -95,7 +96,7 @@ it('rejects holding a cancelled session', function (): void {
 it('rejects cancelling a held session', function (): void {
     $tenant = app(TenantContext::class);
     $club = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create(['school_id' => null]));
-    $actor = User::factory()->create();
+    $actor = clubsAccount();
     $session = $tenant->runFor(TenantKey::platform(), fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => $club->id,
         'school_id' => null,

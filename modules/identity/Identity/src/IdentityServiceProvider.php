@@ -59,6 +59,7 @@ use Identity\Presentation\Internal\AccountReaderHandlers;
 use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
+use Identity\Presentation\Internal\StudentAgeHandlers;
 use Illuminate\Support\ServiceProvider;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -88,6 +89,9 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.parent_relationship_reader.parents_for_students', fn ($request) => app(ParentRelationshipHandlers::class)->parentsForStudents($request));
             $handlers->bind('identity.parent_relationship_reader.student_ids_for_parent', fn ($request) => app(ParentRelationshipHandlers::class)->studentIdsForParent($request));
             $handlers->bind('identity.parent_relationship_reader.links_parent_to_student', fn ($request) => app(ParentRelationshipHandlers::class)->linksParentToStudent($request));
+            $handlers->bind('identity.student_age_reader.is_minor', fn ($request) => app(StudentAgeHandlers::class)->isMinor($request));
+            $handlers->bind('identity.student_age_reader.age_band', fn ($request) => app(StudentAgeHandlers::class)->ageBand($request));
+            $handlers->bind('identity.student_age_reader.age_years', fn ($request) => app(StudentAgeHandlers::class)->ageYears($request));
             $handlers->bind('identity.account_reader.exists', fn ($request) => app(AccountReaderHandlers::class)->exists($request));
             $handlers->bind('identity.account_reader.is_platform_administrator', fn ($request) => app(AccountReaderHandlers::class)->isPlatformAdministrator($request));
             $handlers->bind('identity.account_reader.notification_recipient_ids', fn ($request) => app(AccountReaderHandlers::class)->notificationRecipientIds($request));

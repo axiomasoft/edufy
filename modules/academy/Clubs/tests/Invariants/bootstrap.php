@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
-require_once __DIR__.'/../Support/owner.php';
+require_once __DIR__.'/../Support/functions.php';
 
 // Owner boundary (tests/owner-boundaries.json): fresh academy schema, academy runtime LOGIN, canonical accounts by identity.
 uses()->beforeEach(function (): void {
@@ -27,16 +27,6 @@ uses()->beforeEach(function (): void {
 function invariantClubSchool(): OwnerRef
 {
     return OwnerDoubles::current()->school();
-}
-
-function clubsAccount(): OwnerRef
-{
-    return OwnerDoubles::current()->account();
-}
-
-function clubsLinkParent(string $parentId, string $studentId): void
-{
-    OwnerDoubles::current()->linkParent($parentId, $studentId);
 }
 
 /**

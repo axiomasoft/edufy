@@ -15,6 +15,7 @@ final class ClubsTenantSqlExemption extends OwnerFrameSqlExemption
     {
         return [
             'Clubs\\Domain\\Detectors\\',
+            'Clubs\\Infrastructure\\Detectors\\',
         ];
     }
 

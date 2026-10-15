@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Clubs\Application\Ports\School\ScheduleAudience;
 use Clubs\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
+use Clubs\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use Clubs\Infrastructure\Clients\Platform\HttpLifecycleSchoolDirectory;
 use Clubs\Infrastructure\Clients\School\HttpScheduleSource;
 use Clubs\Infrastructure\Clients\School\HttpSchoolReader;
@@ -82,6 +83,12 @@ it('reads school facts, parent links and the lifecycle school list; owner outage
     expect($links->linksParentToStudent(OWNERS_A, OWNERS_B))->toBeTrue();
     $identity->plan(['identity.parent_relationship_reader.links_parent_to_student' => ['scenario' => 'unavailable']]);
     expect(fn () => $links->linksParentToStudent(OWNERS_A, OWNERS_B))->toThrow(CapabilityUnavailable::class);
+
+    $identity->plan(['identity.student_age_reader.is_minor' => ['scenario' => 'success', 'data' => ['result' => null]]]);
+    $ages = new HttpStudentAgeReader($identityClient, $platformCtx('identity'));
+    expect($ages->isMinor(OWNERS_B))->toBeNull();
+    $identity->plan(['identity.student_age_reader.is_minor' => ['scenario' => 'success', 'data' => ['result' => 'yes']]]);
+    expect(fn () => $ages->isMinor(OWNERS_B))->toThrow(CapabilityUnavailable::class);
 
     $platform->plan(['platform.lifecycle_school_directory.school_ids' => ['scenario' => 'success', 'data' => ['result' => [OWNERS_SCHOOL]]]]);
     $directory = new HttpLifecycleSchoolDirectory($platformClient, $platformCtx('platform'));

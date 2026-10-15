@@ -13,7 +13,6 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
 final class TemporalScheduleMigrationTest extends TestCase
@@ -36,7 +35,7 @@ final class TemporalScheduleMigrationTest extends TestCase
 
     public function test_rejects_overlapping_schedule_rows_at_the_database_layer(): void
     {
-        $school = School::factory()->create();
+        $school = clubsSchool();
         $tenant = app(TenantContext::class);
 
         $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {

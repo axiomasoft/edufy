@@ -19,16 +19,13 @@ use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\SchoolContextResolver;
-use Identity\Domain\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
 final class ClubVettingProcessTest extends TestCase
@@ -46,9 +43,9 @@ final class ClubVettingProcessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->school = School::factory()->create()->id;
-        $this->applicant = User::factory()->create()->id;
-        $this->reviewer = User::factory()->create()->id;
+        $this->school = clubsSchool()->id;
+        $this->applicant = clubsAccount()->id;
+        $this->reviewer = clubsAccount()->id;
         $this->club = $this->inSchool(function (): string {
             SchoolStaff::factory()->create(['school_id' => $this->school, 'user_id' => $this->reviewer, 'position' => 'admin', 'is_active' => true]);
 
@@ -92,8 +89,8 @@ final class ClubVettingProcessTest extends TestCase
     public function test_self_approval_and_foreign_school_reviewer_are_denied(): void
     {
         $this->allowTeaching();
-        $otherSchool = School::factory()->create()->id;
-        $foreign = User::factory()->create()->id;
+        $otherSchool = clubsSchool()->id;
+        $foreign = clubsAccount()->id;
         app(TenantContext::class)->runFor(new TenantKey('school', $otherSchool), fn () => SchoolStaff::factory()->create(['school_id' => $otherSchool, 'user_id' => $foreign, 'position' => 'admin', 'is_active' => true]));
         $this->inSchool(function () use ($foreign): void {
             $id = $this->inReview();
@@ -258,7 +255,7 @@ final class ClubVettingProcessTest extends TestCase
     {
         $this->allowTeaching();
         $this->allowFastTrack();
-        $other = School::factory()->create()->id;
+        $other = clubsSchool()->id;
         app(TenantContext::class)->runFor(new TenantKey('school', $other), function () use ($other): void {
             $staff = SchoolStaff::factory()->create(['school_id' => $other, 'user_id' => $this->applicant, 'is_active' => true]);
             StaffVerification::factory()->create(['school_id' => $other, 'school_staff_id' => $staff->id, 'status' => 'approved']);

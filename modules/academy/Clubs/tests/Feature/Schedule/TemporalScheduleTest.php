@@ -9,14 +9,14 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+beforeEach(fn () => clubsOwnerWorld($this, ['sch.materialization_horizon_days' => 14]));
+afterEach(fn () => clubsOwnerRestore());
 
 it('rejects overlapping effective rows for one club weekday', function (): void {
-    $school = School::factory()->create();
+    $school = clubsSchool();
     $tenant = app(TenantContext::class);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
@@ -33,7 +33,7 @@ it('rejects overlapping effective rows for one club weekday', function (): void 
 });
 
 it('permits close then open at the temporal boundary and never reopens a closed row', function (): void {
-    $school = School::factory()->create();
+    $school = clubsSchool();
     $tenant = app(TenantContext::class);
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): void {
@@ -60,14 +60,14 @@ it('permits close then open at the temporal boundary and never reopens a closed 
 });
 
 it('leaves close schedule semantics unchanged while materialization reconciles stale planned slots', function (): void {
-    $school = School::factory()->create();
+    $school = clubsSchool();
     $tenant = app(TenantContext::class);
     $day = now()->toDateString();
     $weekday = (int) now()->isoWeekday();
 
     $tenant->runFor(new TenantKey('school', $school->id), function () use ($school, $day, $weekday): void {
         $club = Club::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
+        $student = clubsAccount();
         ClubMember::factory()->create([
             'club_id' => $club->id, 'student_id' => $student->id, 'school_id' => $school->id,
             'status' => 'active', 'joined_at' => now()->subDay(), 'created_by' => $student->id,

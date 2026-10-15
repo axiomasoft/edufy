@@ -14,7 +14,6 @@ use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Notifications\Domain\Models\NotificationPreference;
 use Platform\Domain\Models\DomainEventInbox;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -23,14 +22,16 @@ use Tests\Support\EnrollmentOrderFixture;
 use Tests\Support\Scenarios\TransferWorld;
 use Tests\TestCase;
 
-uses(RefreshDatabase::class);
+require_once dirname(__DIR__, 2).'/Support/functions.php';
 
 beforeEach(function (): void {
+    clubsOwnerWorld($this);
     /** @var TestCase $this */
     $this->seed(DatabaseSeeder::class);
 });
 
 afterEach(function (): void {
+    clubsOwnerRestore();
     Carbon::setTestNow();
     CarbonImmutable::setTestNow();
 });
@@ -154,3 +155,27 @@ function p52CompleteClubTransfer(TransferWorld $world): void
         $process->fire('transfer.complete', $transferId, [], $world->actorIds['B']);
     });
 }
+
+// C3.1: moved from ClubMembershipProcessTest; runs with the school->academy enrollment-closed event delivery.
+it('closes only school memberships when a school enrollment is closed', function (): void {
+    $tenant = app(TenantContext::class);
+    $school = clubsSchool();
+    $otherSchool = clubsSchool();
+    $student = clubsAccount();
+    $schoolClub = $tenant->runFor(new TenantKey('school', $school->id), fn (): Club => Club::factory()->create(['school_id' => $school->id]));
+    $otherSchoolClub = $tenant->runFor(new TenantKey('school', $otherSchool->id), fn (): Club => Club::factory()->create(['school_id' => $otherSchool->id]));
+    $externalClub = $tenant->runFor(TenantKey::platform(), fn (): Club => Club::factory()->create());
+    $schoolMember = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $schoolClub->id, 'student_id' => $student->id, 'school_id' => $school->id, 'created_by' => $student->id, 'status' => 'active']));
+    $otherSchoolMember = $tenant->runFor(new TenantKey('school', $otherSchool->id), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $otherSchoolClub->id, 'student_id' => $student->id, 'school_id' => $otherSchool->id, 'created_by' => $student->id, 'status' => 'active']));
+    $externalMember = $tenant->runFor(TenantKey::platform(), fn (): ClubMember => ClubMember::factory()->create(['club_id' => $externalClub->id, 'student_id' => $student->id, 'school_id' => null, 'created_by' => $student->id, 'status' => 'active']));
+    $event = new EventEnvelopeData(eventId: (string) Str::uuid7(), name: 'contingent.school_enrollment.closed', schemaVersion: 1, occurredAt: new DateTimeImmutable, schoolId: $school->id, actor: ['type' => 'system', 'id' => null], payload: ['student_id' => $student->id]);
+
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(SchoolEnrollmentClosedListener::class)->handle($event));
+    $tenant->runFor(new TenantKey('school', $school->id), fn () => app(SchoolEnrollmentClosedListener::class)->handle($event));
+
+    $closed = $tenant->runFor(new TenantKey('school', $school->id), fn (): ClubMember => ClubMember::query()->findOrFail($schoolMember->id));
+    expect($closed->status->value)->toBe('left');
+    expect($closed->reason)->toBe('закрыто процессом contingent.school_enrollment.closed');
+    expect($tenant->runFor(new TenantKey('school', $otherSchool->id), fn () => ClubMember::query()->findOrFail($otherSchoolMember->id)->status->value))->toBe('active');
+    expect($tenant->runFor(TenantKey::platform(), fn () => ClubMember::query()->findOrFail($externalMember->id)->status->value))->toBe('active');
+});

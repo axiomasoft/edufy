@@ -2846,7 +2846,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "ageBand",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
         },
         {
           "consumer_service": "ai",
@@ -2926,7 +2926,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "ageYears",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
         },
         {
           "consumer_service": "ai",
@@ -3006,7 +3006,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\StudentAgeReader",
           "method": "isMinor",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityStudentAgeReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpStudentAgeReader"
         },
         {
           "consumer_service": "ai",
