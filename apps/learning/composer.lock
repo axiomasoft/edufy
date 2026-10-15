@@ -561,10 +561,9 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/learning/Tutoring",
-                "reference": "9ad4902cc5ed8d3b95f1a442a51b385833793d8d"
+                "reference": "c8de98ff0788a8776a80905332dcb3765f98f296"
             },
             "require": {
-                "edufy/runtime": "dev-main",
                 "edufy/wire": "dev-main",
                 "laravel/framework": "^13.8",
                 "php": "^8.4"
