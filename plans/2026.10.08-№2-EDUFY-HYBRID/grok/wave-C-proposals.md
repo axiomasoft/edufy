@@ -169,3 +169,5 @@ review.md описывает Codex со свежим clone; A и B фактич�
 - Tutor eval fixtures belong to AiCore (C4.2).
 
 - C4.1-U6c (2026-10-15): SC-MARKET-002 cross-service walk (real school/Contingent TransferProcess, then commerce reads the paid purchase) has no home in module tests; commerce now proves only its side (no school-owned contract reaches mkt_*). Proposal: add it to the D-wave cross-service scenario suite.
+
+- C4.1-U8 probe (2026-10-15): closing records postponed — 33 commerce tests still red (foreign SchoolOrg/AiCore seeders in Billing test support dominate). Split into U8a–U8d in units.md; C4.1 stays in_progress until they are moved or explicitly re-pointed with owner decision.

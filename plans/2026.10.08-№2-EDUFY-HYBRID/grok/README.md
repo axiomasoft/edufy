@@ -164,7 +164,7 @@ Generated stages, vendor, Docker/OCI, scan output — только в ignored
 
 One unit per session ≤25 min; `--full` runs detached (`nohup`, log to `storage/hybrid/gate/`), never awaited in-session;
 next session reads its result. Список единиц — [units.md](units.md).
-Full gate runs in a separate worktree at the target commit (`git worktree add --detach /workspace/fullgate <sha>`); main tree stays free; remove worktree after reading result.
+Full gate runs in a separate worktree at the fixed path `/workspace/fullgate` (the watchdog expects it, no other path): `git worktree add --detach /workspace/fullgate <sha> && ln -s /workspace/edufy/.private /workspace/fullgate/.private` (the ignored private packages are needed by workspace W6/W10), then `nohup bash tools/bin/gate <base> --full > /tmp/c41_full.log 2>&1 &` from it; main tree stays free; `git worktree remove --force /workspace/fullgate` after reading the result.
 
 ## 6. Независимое review (Codex)
 

@@ -34,7 +34,11 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U6b done: LiveSessionGuard (IdentityWorld consent+sanctions, recording file id as opaque Files reference) + Inv98/Inv101/Inv102; refundpurchase.recorded flipped (reached via machine closure, not seen by `capabilities path`).
 - U6c done: LiveRecordingRetention (opaque Files id; purge caps via `capabilities path`; F-93 → platform SettingsHierarchyTest, the settings owner) + TransferAccessRetention (commerce side of SC-MARKET-002).
 - U7 done: AuthorPayout/AuthorPayoutConcurrency/AuthorLedger on the commerce owner runtime (IdentityWorld canonical resolver, AuditTrail double for the platform audit log, worker boots apps/commerce); recordConfirmed + commission caps enabled via `capabilities path`.
-- U8 owner-only SQL check, ledger, records, detached --full.
+- U8 probe (2026-10-15): all 35 pending:C4.1 commerce files flipped and run; only EquationCWaiver + Inv99AppendOnlyMoney green (moved). 33 red → C4.1 cannot close yet:
+  - U8a Billing test support without foreign models: Ledger/Payments support.php use SchoolOrg School (52 errors) and AiCore AiAgentsSeeder (45) → opaque school id + agent catalog double; then Billing Ledger/Invariants batch.
+  - U8b Billing webhooks/payments/reconciliation (processwebhookscommand console cap, platform data_lifecycle_registry port double, SetScopeLevelsSeeder → BillingPolicy) + concurrency workers (boot apps/commerce like AuthorPayoutConcurrency).
+  - U8c Marketplace Acceptance/PlatformEconomyCompliance/Inv97/LifecycleRegistryCoverage (Identity User, Files File, ai_tasks FK reference, module paths relative to apps/commerce).
+  - U8d records: results/C4.1.json, status → C4.2, ledger c4_1_units → c4_1, proposals, detached --full in /workspace/fullgate.
 
 ## C4.2 — AiCore durable paid execution
 (Consumer tests use `Edufy\Wire\Testing\ContractDouble` for commerce; same for C4.3/C6.2 skeleton clients.)
