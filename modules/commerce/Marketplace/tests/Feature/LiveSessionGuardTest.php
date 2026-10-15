@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Files\Domain\Models\File;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Application\Ports\Identity\ConsentService;
@@ -191,14 +190,7 @@ it('completes twice with the same recording without a second transition', functi
     [, , , $listing] = marketLiveListingFixture();
     $session = marketScheduleLiveSession(listing: $listing);
     app(StartLiveSession::class)->handle(sessionId: $session->id);
-    $fileId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
-        $uploader = marketUser();
-
-        return File::factory()->create([
-            'school_id' => null,
-            'uploaded_by' => $uploader->id,
-        ])->id;
-    });
+    $fileId = (string) \Illuminate\Support\Str::uuid(); // Files-owned id: opaque reference only
 
     app(CompleteLiveSession::class)->handle(sessionId: $session->id, recordingFileId: $fileId);
     app(CompleteLiveSession::class)->handle(sessionId: $session->id, recordingFileId: $fileId);

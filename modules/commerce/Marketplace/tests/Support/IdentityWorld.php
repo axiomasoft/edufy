@@ -7,6 +7,10 @@ namespace Marketplace\Tests\Support;
 use Carbon\CarbonImmutable;
 use Marketplace\Application\Ports\Identity\AccountReader;
 use Marketplace\Application\Ports\Identity\AgeBand;
+use Marketplace\Application\Ports\Identity\ConsentRecord;
+use Marketplace\Application\Ports\Identity\ConsentRequest;
+use Marketplace\Application\Ports\Identity\ConsentScope;
+use Marketplace\Application\Ports\Identity\ConsentService;
 use Marketplace\Application\Ports\Identity\ParentRelationshipReader;
 use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
@@ -15,7 +19,7 @@ use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
  * C4.1: identity and moderation are other services. Marketplace tests keep one in-memory owner double of the facts
  * they read through ports (accounts with birth dates, parent links, teaching sanctions) instead of Identity models.
  */
-final class IdentityWorld implements AccountReader, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup
+final class IdentityWorld implements AccountReader, ConsentService, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup
 {
     /** @var array<string, ?string> user id → birth date (Y-m-d) */
     public array $users = [];
@@ -29,6 +33,9 @@ final class IdentityWorld implements AccountReader, ParentRelationshipReader, St
     /** @var array<string, true> */
     public array $administrators = [];
 
+    /** @var array<string, ConsentRecord> key: student|type|scopeType|scopeId */
+    public array $consents = [];
+
     public static function bind(): self
     {
         $app = app();
@@ -37,7 +44,7 @@ final class IdentityWorld implements AccountReader, ParentRelationshipReader, St
         }
         $world = new self;
         $app->instance(self::class, $world);
-        foreach ([AccountReader::class, StudentAgeReader::class, ParentRelationshipReader::class, TeachingSanctionLookup::class] as $port) {
+        foreach ([AccountReader::class, ConsentService::class, StudentAgeReader::class, ParentRelationshipReader::class, TeachingSanctionLookup::class] as $port) {
             $app->instance($port, $world);
         }
 
@@ -119,5 +126,59 @@ final class IdentityWorld implements AccountReader, ParentRelationshipReader, St
     public function hasBlockingSanction(string $userId): bool
     {
         return isset($this->sanctioned[$userId]);
+    }
+
+    public function grant(ConsentRequest $request): ConsentRecord
+    {
+        return $this->record($request, true);
+    }
+
+    public function revoke(ConsentRequest $request): ConsentRecord
+    {
+        return $this->record($request, false);
+    }
+
+    public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
+    {
+        return $this->consents[$this->key($studentId, $type, $scope->value, $schoolId)] ?? null;
+    }
+
+    public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
+    {
+        return $this->consents[$this->key($studentId, $type, $scopeType, $scopeId)] ?? null;
+    }
+
+    public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
+    {
+        foreach ($this->consents as $record) {
+            if ($record->studentId === $studentId && $record->type === $type && $record->granted && ($schoolId === null || $record->schoolId === $schoolId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function record(ConsentRequest $request, bool $granted): ConsentRecord
+    {
+        $scopeType = $request->scopeType ?? $request->scope->value;
+        $scopeId = $request->scopeId ?? $request->schoolId;
+        $record = new ConsentRecord(
+            id: (string) \Illuminate\Support\Str::uuid7(),
+            actorId: $request->actorId,
+            studentId: $request->studentId,
+            type: $request->type,
+            schoolId: $request->schoolId,
+            policyVersion: $request->policyVersion,
+            granted: $granted,
+            grantedAt: CarbonImmutable::now('UTC')->toIso8601ZuluString(),
+        );
+
+        return $this->consents[$this->key($request->studentId, $request->type, $scopeType, $scopeId)] = $record;
+    }
+
+    private function key(string $studentId, string $type, string $scopeType, ?string $scopeId): string
+    {
+        return implode('|', [$studentId, $type, $scopeType, $scopeId ?? '']);
     }
 }

@@ -2027,9 +2027,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.market.actions.refundpurchase.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U6b: marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.removelisting.edge": {
       "available": true,
@@ -2577,9 +2577,9 @@
       "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.refundpurchase.recorded": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U6b: marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.verifyauthor.recorded": {
       "available": true,
@@ -2622,9 +2622,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.live.actions.cancellivesession.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U6b: marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.live.actions.startlivesession.handle": {
       "available": true,
@@ -2637,9 +2637,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.live.actions.completelivesession.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U6b: marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.billing.receive_webhook": {
       "available": true,

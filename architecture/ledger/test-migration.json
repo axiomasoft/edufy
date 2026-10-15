@@ -8804,41 +8804,29 @@
         "file": "modules/commerce/Marketplace/tests/Feature/Invariants/Inv101LiveSafetyTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: A4.1: red in apps/commerce; C4.1-U6b live/transfer (consent, files, TransferWorld doubles)"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U6b"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/Invariants/Inv102AccessSurvivesTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: A4.1: red in apps/commerce; C4.1-U6b owner-runtime boundary fixtures + identity doubles"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U6b"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/Invariants/Inv97NoSchoolScopeTest.php",
@@ -8864,21 +8852,15 @@
         "file": "modules/commerce/Marketplace/tests/Feature/Invariants/Inv98AdultBuyerTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: A4.1: red in apps/commerce; C4.1-U6b owner-runtime boundary fixtures + identity doubles"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U6b"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/Invariants/Inv99AppendOnlyMoneyTest.php",
@@ -8952,27 +8934,21 @@
           }
         },
         "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: A4.1: red in apps/commerce; C4.1-U6b live/transfer (consent, files, TransferWorld doubles)"
+        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U6c files ports (recording destruction) / TransferWorld scenario double"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/LiveSessionGuardTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 12,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 12,
             "failed": 0,
-            "errors": 12,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: A4.1: red in apps/commerce; C4.1-U6b live/transfer (consent, files, TransferWorld doubles)"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U6b"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/MarketplaceAcceptanceTest.php",
@@ -9066,7 +9042,7 @@
           }
         },
         "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: A4.1: red in apps/commerce; C4.1-U6b live/transfer (consent, files, TransferWorld doubles)"
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U6c files ports (recording destruction) / TransferWorld scenario double"
       },
       {
         "file": "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php",
