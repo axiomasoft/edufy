@@ -118,3 +118,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 | 2026-10-15 | 12:03–~12:50 | U3, PORTS (staged) | cut ~47 min | ~1 (ledger: missing row) | ~36 | 3 blind 13-min waits |
 | 2026-10-15 | 12:53–~13:25 | PORTS | none (voluntary end) | ~1 (ledger: bad status) | ~26 | 2 blind waits |
 | 2026-10-15 | 13:07–13:10 | T (partial) | stopped by owner | 0 | 0 | handed to local agent |
+
+- C4.2-B2a (2026-10-16): local consent reads 5/5; gate g002804630893 PASS (negatives 50s, suites 49s). Missing routes caught by real HTTP; active-operation router coverage now guards future bindings. JSON registries edited by section to avoid unrelated formatting churn; remaining B2 work stays explicit.

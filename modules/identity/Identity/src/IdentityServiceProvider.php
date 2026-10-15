@@ -56,6 +56,7 @@ use Identity\Infrastructure\Principals\LocalPrincipalDirectory;
 use Identity\Infrastructure\StudentAgeReader as EloquentStudentAgeReader;
 use Identity\Infrastructure\Unavailable\PlatformSettingsPort;
 use Identity\Presentation\Internal\AccountReaderHandlers;
+use Identity\Presentation\Internal\ConsentReadHandlers;
 use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
@@ -85,6 +86,10 @@ final class IdentityServiceProvider extends ServiceProvider
             });
             $handlers->bind('identity.principals.validate', fn ($request) => app(PrincipalHandlers::class)->validate($request));
             $handlers->bind('identity.contacts.resolve', fn ($request) => app(ContactHandlers::class)->resolve($request));
+            $handlers->bind('identity.consent_service.current', fn ($request) => app(ConsentReadHandlers::class)->current($request));
+            $handlers->bind('identity.consent_service.current_scoped', fn ($request) => app(ConsentReadHandlers::class)->currentScoped($request));
+            $handlers->bind('identity.consent_service.is_granted', fn ($request) => app(ConsentReadHandlers::class)->isGranted($request));
+            $handlers->bind('identity.consent_history.revocations', fn ($request) => app(ConsentReadHandlers::class)->revocations($request));
             $handlers->bind('identity.parent_relationship_reader.children_among', fn ($request) => app(ParentRelationshipHandlers::class)->childrenAmong($request));
             $handlers->bind('identity.parent_relationship_reader.parents_for_students', fn ($request) => app(ParentRelationshipHandlers::class)->parentsForStudents($request));
             $handlers->bind('identity.parent_relationship_reader.student_ids_for_parent', fn ($request) => app(ParentRelationshipHandlers::class)->studentIdsForParent($request));

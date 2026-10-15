@@ -77,6 +77,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U5 (d6bcd893): status-first settlement recovery, orphan/cancel compensation, durable retry budgets/backoff and claim fencing; ambiguous outcomes and exhausted local finalization go to operator_needed.
 - [x] U6 (6917eeb4): AI-only proposal confirmation and current consent/capture attestation for owner commands; foreign dictation routes closed, tutor fixtures + Inv60/SocraticGate restored.
 - [x] U7a (8735a3d0): 11 persistence-boundary cases prove safe replay and retire terminal retry markers; remaining debt/migration and closing stay separate.
+- [ ] DEBT-ai B2a: Identity consent read handlers (current/current_scoped/is_granted/revocations); B2b AI client + revocation event, B2c other Identity ports remain separate.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
@@ -161,3 +162,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 34. Cleanup (doctor prune --projects, builder cache, old logs) starts only after gate/test processes terminate. doctor refuses prune while an Edufy gate/test/probe/db argv is live; never prune concurrently with foreground suites.
 
 35. Durable-run fault tests distinguish SQL rollback from a lost acknowledgment after commit. Fault hooks are one-shot, assert they fired and restore the connection dispatcher in finally. A terminal published/released inbox retires local retry markers without spending attempts or repeating Commerce/LLM; reconcile also clears markers left by older workers. Closing is a separate final unit after pending-row migration/debt, never implied by completing the crash-test batch.
+
+36. A newly active HTTP operation needs both its WireKernel handler and an application route. Owner tests match every active operation against the router (non-empty set). `implemented_in` names the iteration (e.g. C4.2), not a unit suffix. Test credential changes must precede the first request in that test: a route may retain its controller/kernel instance across requests.

@@ -16550,6 +16550,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/ConsentReadWireTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "C4.2 DEBT-ai B2a: actual owner consent reads, tenant mismatch/absence/allowlist and active HTTP route coverage",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

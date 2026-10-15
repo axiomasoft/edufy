@@ -51,3 +51,7 @@ onboarding services and account/consent readers.
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Identity`; architecture ownership
 adds the append-only consent and parent-consent gates once.
+
+## Consent read boundary (C4.2 B2a)
+
+`consent_service.current/current_scoped/is_granted` and `consent_history.revocations` are owner HTTP reads. Credential allowlists admit the caller; the payload cannot select a different school from the envelope. Responses omit IP/user-agent/evidence fields. Consent writes and cross-service revocation delivery remain separate work.

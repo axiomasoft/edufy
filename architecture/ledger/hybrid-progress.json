@@ -99366,6 +99366,12 @@
    "path": "modules/ai/AiCore/src/Application/Run/SettleRunExecution.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
    "note": "Post-commit acknowledgment failure must not leave published/released work in local retry; reconciliation retires markers persisted by older workers. Persistence faults distinguish rollback and committed effects; no new foreign dependency."
+  },
+  "B2a": {
+   "disposition": "api",
+   "path": "modules/identity/Identity/src/Presentation/Internal/ConsentReadHandlers.php",
+   "test": "modules/identity/Identity/tests/Feature/ConsentReadWireTest.php",
+   "note": "Identity now serves current/current_scoped/is_granted/revocations with exact envelope tenant; AI client and revocation event remain B2b. No closed debt removed before the consumer is wired."
   }
  }
 }

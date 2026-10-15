@@ -18,6 +18,9 @@ Route::middleware(['web', IdentityLoginCsrf::class])->post('/internal/v1/princip
 
 Route::post('/internal/v1/principals/validate', IdentityWireController::class);
 Route::post('/internal/v1/contacts/resolve', IdentityWireController::class);
+Route::post('/internal/v1/consent-service/{operation}', IdentityWireController::class)
+    ->whereIn('operation', ['current', 'current-scoped', 'is-granted']);
+Route::post('/internal/v1/consent-history/revocations', IdentityWireController::class);
 Route::post('/internal/v1/parent-relationship-reader/{operation}', IdentityWireController::class)
     ->whereIn('operation', ['children-among', 'parents-for-students', 'student-ids-for-parent', 'links-parent-to-student']);
 Route::post('/internal/v1/student-age-reader/{operation}', IdentityWireController::class)
