@@ -11,6 +11,7 @@
 8. Gate cost (perf-plan.md): `--only` ≈ 30 s code-only, +~30 s with schema, +~150 s when tools/ changed since the pushed ref; do not merge units to amortize the gate.
 9. Before the first test run of a use-case: `php tools/bin/capabilities path <svc> <Class::method|operation-id>` lists every capability it reaches (owner/adapter, availability, tables); enable the owner set once with `--enable --reason=...` (refused if a foreign table is reached), then `workspace manifest --write`; adapter ids (foreign ports) need an owner double in tests.
 10. K1 `identity.assert_canonical_reference_v1` in tests: never write a local stub. the module harness of `tools/bin/test` registers the shared accept-all double `tools/testing/CanonicalReferenceDouble` as a `ServiceTestCase` setUp hook for every database test (all services but identity; packages/* may not name it); for a denial use `CanonicalReferenceDouble::absent($id)` or `::reject([...])`; a test asserting the real owner function goes in group `k1-real`.
+11. Before slicing an item: count its `pending:<ID>` ledger rows and group them by shared failure cause (ledger note cause, or one probe run with the rows flipped locally); slice units by cause (one shared fixture/double fixes a whole group), not by file list. Pre-slice counts: see "Pre-slice by cause" below.
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
@@ -78,3 +79,13 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U3 commands via commerce/content owner APIs + owner-down handling (no direct SQL).
 - U4 image inventory (no foreign routes/models/providers), CapabilityUnavailable disposition sweep.
 - U5 records, detached --full, Codex review package.
+
+## Pre-slice by cause (ledger counts 2026-10-15, no fixes yet)
+Cross-cutting first: `Platform\Database\Seeders\SetScopeLevelsSeeder`/`DatabaseSeeder` (platform settings seeding) blocks 52 rows (C4.2 36, C4.3 13, C5.1 3) → one shared platform-policy snapshot fixture per service (as BillingPolicy in C4.1); `SchoolOrg School` / `Identity User` models block ~25 rows (C4.2 2, C4.3 ≥5, C5.1 4, C5.2 7, C6.1 3) → opaque ids + owner doubles (IdentityWorld pattern).
+- C4.2 (66): 36 platform seeders; 7 relocation-only (target AiCore tests / tutor fixtures EvalTutor/Inv60/SocraticGate); 2 ai.platform caps + School; ~21 cross-service notes (ai+moderation+notifications, identity fixture).
+- C4.3 (46): 13 platform seeders; 6 relocation-only (ContentStudio tests); 5 Identity User; ~21 cross-service (content+identity[+school], content+platform); 1 PipelineSupport path.
+- C5.1 (9): 3 platform seeders; 3 School; 1 Identity User; 1 identity fixture; 1 moderation.application caps.
+- C5.2 (33): 7 Identity User/School models; 14 community+identity[+school]; 2 community+school; 1 community caps; rest identity fixture/A2 owner schema.
+- C6.1 (8): 3 School/User models; 4 cross-service public/community/moderation/platform scenarios (D-wave candidates); 1 enrollment requests.
+- C6.2: 0 rows.
+
