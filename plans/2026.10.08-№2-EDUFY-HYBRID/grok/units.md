@@ -7,8 +7,8 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 ## C3.2 — Learning/Tutoring (honest skeleton)
 - [x] C3.2-U1 Marketplace CourseReader port (Domain CourseCompleteness), crs_* SQL removed, course listing blocked; pending:C3.2 rows re-pointed.
 - [x] C3.2-U2+U3 (merged) edufy/wire in Tutoring + apps/learning lock, learning.capabilities.discover served (WireKernel, LearningWireController, routes, LearningCapabilities) + CapabilityDiscoveryWireTest (cold/cached, fake production denial). Draft: storage/hybrid/C3.2/draft-u2.
-- [ ] C3.2-U4 edufy/runtime into Tutoring (+lock) with Tutoring ports Identity/Commerce/Content/Ai + Unavailable adapters (skeleton_not_implemented), by_operation blocked marks, test refuses-before-IO.
-- [ ] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
+- [x] C3.2-U4 edufy/runtime into Tutoring (+lock) with Tutoring ports Identity/Commerce/Content/Ai + Unavailable adapters (skeleton_not_implemented), by_operation blocked marks, test refuses-before-IO.
+- [x] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
 
 ## C4.1 — Commerce Billing/Marketplace
 - U1 reserve: unique caller+operation_id+request_hash, same id/different body conflict (contract + test).

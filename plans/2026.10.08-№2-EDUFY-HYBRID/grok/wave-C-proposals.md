@@ -161,3 +161,9 @@ review.md описывает Codex со свежим clone; A и B фактич�
 - G4 events: contingent.school_enrollment.closed delivery to academy (TransferClosureConsumerTest pending:D2.1); root tests/Arch ClubMembership/ClubVettingContracts + TableOwnershipRuleTest are cross-service (clubs+notifications+docs) → pending:D2.1.
 - G5 files: K2 approval attachments, replacement and verification visibility for Clubs (academy.files.* unavailable).
 - G6 deploy: COMMUNITY_ACADEMY_URL/_CREDENTIAL and academy.wire.credentials entry for caller community (production fails closed until set).
+
+## C3.2 deferred (2026-10-15)
+- Learning product (courses, tutoring sessions) is not built: behavior_status=skeleton_not_implemented. Course/session operations need contracts/learning ops before Marketplace course listings can publish (CourseReader port blocked).
+- Tutoring consumer ports (identity.account_reader, commerce.entitlements, content library, ai tutor sessions) stay blocked until a learning use case exists.
+- TutorSessionEconomyTest → tests/System in D2.1 (AiCore + Billing + Identity/Contingent chain).
+- Tutor eval fixtures belong to AiCore (C4.2).

@@ -17,6 +17,10 @@ knowledge state remain owned by AiCore.
 
 Owns `tut_*`, `crs_*` and `lsn_*` except `lsn_assignments`; does not own AiCore session/map tables.
 
+## Статус (C3.2)
+
+`structure_ready`; `behavior_status=skeleton_not_implemented`. Served: `learning.capabilities.discover` only (product operations not_implemented). Foreign ports (Identity/Commerce/Content/Ai) bound to unavailable adapters.
+
 ## Публичные порты
 
 `modules/learning/Tutoring/src/Contracts/` currently contains no stable public port beyond its placeholder.
