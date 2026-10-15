@@ -138,3 +138,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-member-ai: b4b019fd, gate g015245956968 PASS; Narrow the consumer to its two actual reads instead of carrying unused staff-directory APIs. Existing owner double exercises the current provider without foreign fixtures.
 
 - C4.2 TOOLS native capability preflight: 97f8f3d2, gate g015728984416 PASS; Detect the native admission syntax before use-case tests; do not discover a disabled owner chain one failed runtime invocation at a time.
+
+- C4.2 DEBT-ai B2c-privacy-school: ce1b4ea4, gate g0206071038446 PASS; Publish existing School role/permission semantics; avoid reconstructing grants in Identity or AI and keep actor authentication separate from read-only role facts.

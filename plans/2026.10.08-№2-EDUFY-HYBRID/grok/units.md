@@ -87,6 +87,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-ai B2c-member-identity (e4be34b4): Identity membership facade reads School over HTTP; response lists are typed, scopes and availability stay explicit. AI consumer remains separate.
 - [x] DEBT-ai B2c-member-ai (b4b019fd): AI reads current schoolIds/inSchool via Identity; unused staff ports retired. Two B2 privacy/crisis entries remain.
 - [x] TOOLS native capability preflight (97f8f3d2): Capability preflight now detects native ServiceCatalog guards; actual-entry regression prevents a false empty admission chain.
+- [x] DEBT-ai B2c-privacy-school (ce1b4ea4): School publishes existing roleFor/actorIdsFor facts under the explicit school scope; Identity privacy integration follows.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
@@ -189,3 +190,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 43. Before relying on a legacy draft-derived request schema, inspect opaque ID constraints. If a consumed reference is only type:string, validate its UUID in the adapter before IO; a scripted owner success cannot establish valid identity. Test invalid references and fresh withdrawal separately from owner outage.
 
 44. Capability preflight traces both OwnerAdmission::require and native ServiceCatalog::requireCapability. A zero list is not proof against an untraced admission syntax; inspect the entry/provider chain. CI jobs that never started (e.g. account billing refusal, steps=[]) are external blockers, never failed business assertions or a reason to weaken workflow checks. A new static-arch rule also declares its file/tool/manifest inputs in ci-negatives positive-control copy; missing inputs must fail visibly.
+
+45. Default fixture fields constrained UNIQUE within an owner/tenant use UUIDs or a guaranteed sequence, never a small random label pool. Fix the owning factory for every caller; repeat the failed scenario after the fix, not until randomness happens to pass.
