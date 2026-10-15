@@ -52,6 +52,7 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Models\MktSubmission;
+use Marketplace\Domain\Market\Services\CourseCompleteness;
 use Marketplace\Infrastructure\Clients\Moderation\HttpListingReportStatus;
 use Marketplace\Infrastructure\Clients\Moderation\HttpTeachingSanctionLookup;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
@@ -156,6 +157,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
         $this->app->bind(CourseReader::class, LearningCourseReader::class);
+        $this->app->bind(CourseCompleteness::class, fn ($app): CourseCompleteness => $app->make(CourseReader::class));
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Services;
 
 use Edufy\Runtime\CapabilityUnavailable;
-use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
@@ -97,7 +96,7 @@ final readonly class ListingPublicationGuard
         try {
             OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
 
-            return app(CourseReader::class)->hasPublishableCourse($courseId);
+            return app(CourseCompleteness::class)->hasPublishableCourse($courseId);
         } catch (CapabilityUnavailable) {
             // C3.2: no learning course capability -> the course listing is blocked, never complete.
             return false;
