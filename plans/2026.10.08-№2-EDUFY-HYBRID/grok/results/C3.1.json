@@ -3,7 +3,7 @@
   "title": "Academy/Clubs owner boundary",
   "status": "done",
   "base": "92fe0639",
-  "head": "(final commit, see status.json)",
+  "head": "96bd6f74",
   "commits": [
     "c2a7f680 C3.1 U1: school.intervals.check + participants.read served; Clubs consumers (bulk overlap outcome, orphan membership detector without foreign SQL)",
     "ce75fcea C3.1 U2: pint for U1; Clubs source-scan invariants run in academy owner",
@@ -22,7 +22,7 @@
       "g014538525610 U4",
       "g021642561775 U5"
     ],
-    "gate_full": "see progress.md"
+    "gate_full": "g022349577155 PASS"
   },
   "plan_checks": {
     "1_membership_fsm_academy_only": "Membership/parent/FSM in academy; identity parent links + student age, school reader/schedule source/intervals/participants over contracts; K2 approval attachments pending owner (wave-C-proposals C3.1 G5).",
