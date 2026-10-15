@@ -85,3 +85,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - tools unit (ServiceWorker::boot): 6 copied boots → one packages/testing class; commerce/platform/identity/school local tests green (195 s); packages/ change widens the gate to all impacted services.
 - C4.1-U8c: capabilities tool skipped classes declared as the 2nd+ class in one file (LiveSessionErasureHandler) → tool now indexes every declaration; enable-from-log needed 2 passes again (erase→tombstone port) → next: probe --enable-loop.
 - C4.1-U8c-2: pre-flight missed 3 root tests/ rows pending:C4.1 (probe filtered modules/<svc>) — found only at closing → probe now lists pending:<ID> rows outside modules/<svc>; also BillingPerimeterModelList src used base_path(modules/…) (fixed, package-relative).
+- C4.1-U8d: closing records + recount by script (rule 20) in one unit; detached --full started.

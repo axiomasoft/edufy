@@ -3,7 +3,7 @@
   "updated_at": "2026-10-15",
   "status": "wave_C_authorized",
   "phase": "C",
-  "step": "C4.1",
+  "step": "C4.2",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "C3.1",
+  "next_iteration": "C4.2",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -291,9 +291,22 @@
         "Inv82 lifecycle part, ContingentSnapshotCounts, RegionResolutionLevel legacy tests": "D2.1"
       },
       "gate": "--full g230533291707: all green except negatives (B2 expectation updated: files now consumes government.visibility.check) and isolation-community (phpstan parallel worker crash, infra); scoped rerun --only=community g002249383036 PASS"
+    },
+    "C4.1": {
+      "status": "done",
+      "base": "92fe0639",
+      "result": "grok/results/C4.1.json",
+      "scope": "Commerce Billing/Marketplace owner protocols (reservations wire, entitlements, Marketplace ports, owner doubles)",
+      "pending_C4_1": 0,
+      "re_pointed": {
+        "pending:C4.2": 7
+      },
+      "gate": {
+        "full": "pending (detached in /workspace/fullgate)"
+      }
     }
   },
-  "next_work": "C1.1 ready_for_review (C5.1 ready_for_review). Next: C1.2 per owner instruction (push after each item, stop at C6.2).",
+  "next_work": "C4.1 done (full gate detached). Next: C4.2 per units.md pre-flight (73 rows: ai 50, root 15, commerce 7, school 1); push after each unit, stop at C6.2.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,

@@ -57,9 +57,11 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U7 done: AuthorPayout/AuthorPayoutConcurrency/AuthorLedger on the commerce owner runtime (IdentityWorld canonical resolver, AuditTrail double for the platform audit log, worker boots apps/commerce); recordConfirmed + commission caps enabled via `capabilities path`.
 - U8 probe (2026-10-15): all 35 pending:C4.1 commerce files flipped and run; only EquationCWaiver + Inv99AppendOnlyMoney green (moved). 33 red → C4.1 cannot close yet:
   - U8a done: SchoolRef (+BillingPolicy::forSchool), AgentCatalog double, Billing owner caps via `capabilities path`; 10 files moved (Inv02/45/47/49/51/53, WebhookIdempotency, LedgerCheckpoint, LedgerSeqBackfill, Webhooks); 5 ai_tasks-coupled re-pointed → C4.2. Remaining Billing red: Grants, Inv48/50/52, LifecycleRegistryCoverage, RefundEntryRule, LedgerAppend/Concurrency, Payments, BurnRate/ChainReconciliation, BillingSchema, WebhookConcurrency (platform DomainEventOutbox/SetScopeLevels/SetDefinitions seeders, data_lifecycle_registry, refundpayment cap, workers) → U8b.
+  - [x] U8b-1..4 done (a15726dc, a7923676, 8ce92a47, 3399a691): Billing 0 pending; BillingSchema, Inv48 → C4.2 (owner-approved).
   - U8b Billing webhooks/payments/reconciliation (processwebhookscommand console cap, platform data_lifecycle_registry port double, SetScopeLevelsSeeder → BillingPolicy) + concurrency workers (boot apps/commerce like AuthorPayoutConcurrency).
   - U8c Marketplace Acceptance/PlatformEconomyCompliance/Inv97/LifecycleRegistryCoverage (Identity User, Files File, ai_tasks FK reference, module paths relative to apps/commerce).
-  - U8d records: results/C4.1.json, status → C4.2, ledger c4_1_units → c4_1, proposals, detached --full in /workspace/fullgate.
+  - [x] U8c done (c3eda8d4) + U8c-2 (16f74596): Marketplace 0 pending; 3 root tests/ rows relocated into commerce modules.
+  - [x] U8d records: results/C4.1.json, status → C4.2, ledger c4_1_units → c4_1, proposals, detached --full in /workspace/fullgate.
 
 ## C4.2 — AiCore durable paid execution
 (Consumer tests use `Edufy\Wire\Testing\ContractDouble` for commerce; same for C4.3/C6.2 skeleton clients.)
@@ -103,24 +105,24 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 ## Pre-flight plans (Step 0 applied 2026-10-15; counts from the ledger, probe pending per item)
 Cross-cutting first (one unit each, reused by every item): **X1** platform policy snapshot fixture per service (`<Svc>Policy::forPlatform/forSchool`, as BillingPolicy) replaces SetScopeLevelsSeeder/DatabaseSeeder — unblocks 52 rows (C4.2 36, C4.3 13, C5.1 3), est. 1 unit per service. **X2** opaque ids + IdentityWorld-style owner double per service for School/User models (~25 rows), est. 1 unit per service.
 
-### C4.1 rest (U8a in progress)
-- U8a (now): Billing helpers SchoolRef/BillingPolicy::forSchool/AgentCatalog + capability chains via `capabilities path` → move green rows; ai_tasks/ai_agents-coupled files (CreditGate, Gate support, Inv06_46, Inv41, Inv78, LedgerConsumeAtomicity) re-point → C4.2 (AI paid execution owns ai_tasks). Est. 1–2 units.
-- U8b: platform doubles (DomainEventOutbox → carrier_outbox via DB::table, data_lifecycle_registry port double), webhook/ledger concurrency workers. Est. 1–2 units.
-- U8c: Marketplace Acceptance/PlatformEconomyCompliance/Inv97/LifecycleRegistryCoverage. Est. 1 unit. U8d closing. Est. 1 unit.
+### C4.1 — closed 2026-10-15 (0 pending:C4.1; results/C4.1.json)
 
-### C4.2 — AiCore (66 rows + ~6 from C4.1)
-Causes: 36 platform seeders (X1-ai); 7 relocation-only (AiCore tests, EvalTutor/Inv60/SocraticGate); 2 ai.platform caps + School; ~21 cross-service (ai+moderation+notifications, identity fixture). Doubles/contracts: AiPolicy snapshot, IdentityWorld-ai, commerce `ContractDouble` (reserve/capture/release/status), moderation verdict double, notifications port double. Units: X1-ai (1) → X2-ai (1) → relocation batch (1) → U1–U6 features (6) → C4.1 re-pointed ai_tasks tests (1) → U7 closing (1). Est. 11.
+### Recount 2026-10-15 after C4.1 (ledger, incl. root tests/ and other services — rule 20)
+C4.2 73 (ai 50, root 15, commerce 7 re-pointed from C4.1, school 1) · C4.3 46 (content 25, root 21) · C5.1 9 (moderation 9) · C5.2 33 (community 14, root 19) · C6.1 8 (public 3, root 5) · C6.2 0. Root rows need a relocation unit per item (replaced_by + moved target row). Ready tooling: probe (WARN=red, NOTE for out-of-service rows), capabilities enable-from-log (multi-class files), ServiceWorker::boot, LocalLifecycle, gate overload guard.
 
-### C4.3 — ContentStudio/Library (46 rows)
+### C4.2 — AiCore (73 rows: ai 50, root 15, commerce 7, school 1)
+Causes: 36 platform seeders (X1-ai); 7 relocation-only (AiCore tests, EvalTutor/Inv60/SocraticGate); 2 ai.platform caps + School; ~21 cross-service (ai+moderation+notifications, identity fixture). Doubles/contracts: AiPolicy snapshot, IdentityWorld-ai, commerce `ContractDouble` (reserve/capture/release/status), moderation verdict double, notifications port double. Units: X1-ai (1) → X2-ai (1) → relocation batch (1) → U1–U6 features (6) → root relocation (15 rows, 1–2) → C4.1 re-pointed commerce tests (7: CreditGate, Inv06_46, Inv41, Inv78, LedgerConsumeAtomicity, BillingSchema, Inv48; 1) → U7 closing (1). Est. 12–13.
+
+### C4.3 — ContentStudio/Library (46 rows: content 25, root 21)
 Causes: 13 platform seeders; 6 relocation-only; 5 Identity User; ~21 cross-service (content+identity[+school], content+platform); 1 PipelineSupport path. Doubles/contracts: ContentPolicy snapshot, IdentityWorld-content, Files/AI/commerce ContractDoubles, moderation request double. Units: X1-content (1) → X2-content (1) → relocation+path (1) → U1–U5 (5) → U6 closing (1). Est. 9.
 
 ### C5.1 — (9 rows)
 Causes: 3 platform seeders; 3 School; 1 Identity User; 1 identity fixture; 1 moderation.application caps. Units: X1+X2 combined (1) → caps + rest (1) → closing (1). Est. 3.
 
-### C5.2 — Community Social/Messenger (33 rows)
+### C5.2 — Community Social/Messenger (33 rows: community 14, root 19)
 Causes: 7 Identity User/School models; 14 community+identity[+school]; 2 community+school; 1 community caps; rest identity fixture/A2 owner schema. Doubles/contracts: IdentityWorld-community (membership/consent), school membership reader double, sockit/chatom adapters (U1–U2). Units: X2-community (1) → U1–U3 features (3) → caps/rest (1) → closing (1). Est. 6.
 
-### C6.1 — (8 rows)
+### C6.1 — (8 rows: public 3, root 5)
 Causes: 3 School/User models; 4 cross-service public/community/moderation/platform scenarios (→ D-wave scenario suite, re-point with reason); 1 enrollment requests. Units: X2 (1) → re-point + rest (1) → closing (1). Est. 3.
 
 ### C6.2 — 0 pending rows; features only (per existing plan).
