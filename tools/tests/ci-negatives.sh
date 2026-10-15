@@ -100,7 +100,7 @@ check "B1 deptrac baseline copy passes" 0 $rc 'Violations +0' "$out"
 
 # ---- B2 response schema break ------------------------------------------------------------------------------------
 sel=$(impact contracts/government/http/v1/territories.read.response.schema.json | services_of)
-check "B2 impact selects owner government and its consumers" 0 0 '^government,notifications,school$' "$sel"
+check "B2 impact selects owner government and its consumers" 0 0 '^files,government,notifications,school$' "$sel"
 cp -r contracts "$TMP/c-new"
 php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); unset($j["properties"]["data"]["properties"]["result"]["properties"]["region_code"]); $j["properties"]["data"]["properties"]["result"]["required"]=["country_id","region_id","country_code"]; file_put_contents($f, json_encode($j, JSON_PRETTY_PRINT|JSON_UNESCAPED_SLASHES)."\n");' "$TMP/c-new/government/http/v1/territories.read.response.schema.json"
 out=$(php tools/bin/contracts compat --base-dir=contracts --dir="$TMP/c-new" 2>&1); rc=$?
