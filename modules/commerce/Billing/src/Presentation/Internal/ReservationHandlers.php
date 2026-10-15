@@ -52,8 +52,18 @@ final readonly class ReservationHandlers
         return $this->settled($request, fn (): mixed => $this->settle->release($request->caller->service, (string) $request->payload['reservation_id']));
     }
 
+    public function renew(OperationRequest $request): HandlerResult
+    {
+        return $this->settled($request, fn (): mixed => $this->settle->renew($request->caller->service, (string) $request->payload['reservation_id'], (int) $request->payload['lease_seconds']), state: false, lease: true);
+    }
+
+    public function status(OperationRequest $request): HandlerResult
+    {
+        return $this->settled($request, fn (): mixed => $this->settle->status($request->caller->service, (string) $request->payload['reservation_id']), state: true, lease: true);
+    }
+
     /** @param callable(): Reservation $transition */
-    private function settled(OperationRequest $request, callable $transition): HandlerResult
+    private function settled(OperationRequest $request, callable $transition, bool $state = true, bool $lease = false): HandlerResult
     {
         if ($request->scope['type'] !== 'platform') {
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'commerce.platform_scope_required']]);
@@ -65,6 +75,14 @@ final readonly class ReservationHandlers
             throw new WireException($code, [['reason' => $e->reason]]);
         }
 
-        return new HandlerResult(['result' => ['reservation_id' => $row->id, 'state' => $row->state]]);
+        $result = ['reservation_id' => $row->id];
+        if ($state) {
+            $result['state'] = $row->state;
+        }
+        if ($lease) {
+            $result['lease_expires_at'] = $row->lease_until->toIso8601ZuluString();
+        }
+
+        return new HandlerResult(['result' => $result]);
     }
 }

@@ -16690,10 +16690,10 @@
         "kind": "test",
         "service": "commerce",
         "status": "moved",
-        "note": "C4.1 U1b-U3 reservations reserve/capture/release producer boundary (XCR credits, single winner)",
+        "note": "C4.1 U1b-U3b reservations reserve/capture/release/renew/status producer boundary (XCR credits)",
         "result": {
           "integration": {
-            "passed": 5,
+            "passed": 7,
             "failed": 0,
             "errors": 0,
             "skipped": 0

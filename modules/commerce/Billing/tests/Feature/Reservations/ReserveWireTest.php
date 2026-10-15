@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Billing\Application\Reservations\SettleReservation;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Reservation;
 use Billing\Tests\Support\BillingPolicy;
@@ -20,7 +21,8 @@ const RESERVE_BEARER = 'commerce-reserve-bearer-00000000001';
 
 beforeEach(function (): void {
     config()->set('commerce.wire.credentials', [['caller' => 'ai', 'sha256' => hash('sha256', RESERVE_BEARER), 'testing' => true,
-        'operations' => ['commerce.reservations.reserve', 'commerce.reservations.capture', 'commerce.reservations.release']]]);
+        'operations' => ['commerce.reservations.reserve', 'commerce.reservations.capture', 'commerce.reservations.release',
+            'commerce.reservations.renew', 'commerce.reservations.status']]]);
     app()->forgetInstance(WireKernel::class);
     app()->forgetInstance(CredentialStore::class);
     BillingPolicy::forPlatform();
@@ -89,4 +91,38 @@ it('releases once and refuses capture after release', function (): void {
     expect(settleWire('release', ['reservation_id' => $id])->json('data.result.state'))->toBe('released')
         ->and(settleWire('release', ['reservation_id' => $id])->json('data.result.state'))->toBe('released')
         ->and(settleWire('capture', ['reservation_id' => $id, 'amount' => ['minor_units' => 100, 'unit' => 'XCR']])->status())->toBe(409);
+});
+
+function statusWire(string $id): TestResponse
+{
+    return test()->withToken(RESERVE_BEARER)->postJson('/internal/v1/reservations/status', [
+        'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
+        'scope' => ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => 'reservations.status'],
+        'reason' => null, 'payload' => ['reservation_id' => $id],
+    ]);
+}
+
+it('renews a live lease (never shortens) and reports status with the lease', function (): void {
+    $id = reserveWire((string) Str::uuid7(), $this->account->id, 10000)->json('data.result.reservation_id');
+    $before = Reservation::query()->findOrFail($id)->lease_until;
+    $renew = settleWire('renew', ['reservation_id' => $id, 'lease_seconds' => 900]);
+    expect($renew->status())->toBe(200, (string) $renew->getContent())
+        ->and(Reservation::query()->findOrFail($id)->lease_until->greaterThan($before))->toBeTrue()
+        ->and(settleWire('renew', ['reservation_id' => $id, 'lease_seconds' => 0])->json('data.result.lease_expires_at'))->toBe($renew->json('data.result.lease_expires_at'));
+    $status = statusWire($id);
+    expect($status->status())->toBe(200, (string) $status->getContent())
+        ->and($status->json('data.result.state'))->toBe('reserved')
+        ->and($status->json('data.result.lease_expires_at'))->toBe($renew->json('data.result.lease_expires_at'));
+});
+
+it('reports an expired lease as expired without releasing it and refuses to renew or capture it', function (): void {
+    $id = reserveWire((string) Str::uuid7(), $this->account->id, 10000)->json('data.result.reservation_id');
+    $this->travel(301)->seconds();
+    $direct = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): Reservation => app(SettleReservation::class)->status('ai', $id));
+    expect($direct->state)->toBe('expired')
+        ->and(statusWire($id)->json('data.result.state'))->toBe('expired')
+        ->and(settleWire('renew', ['reservation_id' => $id, 'lease_seconds' => 900])->status())->toBe(409)
+        ->and(settleWire('capture', ['reservation_id' => $id, 'amount' => ['minor_units' => 1, 'unit' => 'XCR']])->status())->toBe(409)
+        ->and(Reservation::query()->findOrFail($id)->state)->toBe('reserved')
+        ->and(statusWire((string) Str::uuid7())->status())->toBe(404);
 });

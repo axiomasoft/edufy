@@ -63,6 +63,44 @@ final readonly class SettleReservation
         });
     }
 
+    /**
+     * Renew: a live reservation's lease becomes now + leaseSeconds (never shortened; 0 keeps it). An expired or settled
+     * reservation cannot be renewed: an expired busy operation goes to reconcile (status), never a silent revival.
+     */
+    public function renew(string $caller, string $reservationId, int $leaseSeconds): Reservation
+    {
+        return DB::transaction(function () use ($caller, $reservationId, $leaseSeconds): Reservation {
+            $row = $this->locked($caller, $reservationId);
+            if ($row->state !== 'reserved') {
+                throw new ReservationRejected('commerce.reservation_already_'.$row->state);
+            }
+            $now = CarbonImmutable::now();
+            if ($row->lease_until <= $now) {
+                throw new ReservationRejected('commerce.lease_expired');
+            }
+            $until = $now->addSeconds($leaseSeconds);
+            if ($until > $row->lease_until) {
+                $row->forceFill(['lease_until' => $until, 'revision' => $row->revision + 1])->save();
+            }
+
+            return $row;
+        });
+    }
+
+    /** Status: a reserved row whose lease has passed reads as "expired" (derived; no write, nothing released). */
+    public function status(string $caller, string $reservationId): Reservation
+    {
+        $row = Reservation::query()->whereKey($reservationId)->where('caller', $caller)->first();
+        if ($row === null) {
+            throw new ReservationRejected('commerce.reservation_not_found', notFound: true);
+        }
+        if ($row->state === 'reserved' && $row->lease_until <= CarbonImmutable::now()) {
+            $row->state = 'expired';
+        }
+
+        return $row;
+    }
+
     private function locked(string $caller, string $reservationId): Reservation
     {
         $row = Reservation::query()->whereKey($reservationId)->where('caller', $caller)->lockForUpdate()->first();
