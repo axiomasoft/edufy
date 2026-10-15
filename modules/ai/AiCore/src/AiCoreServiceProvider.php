@@ -99,6 +99,7 @@ use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
+use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
@@ -180,6 +181,7 @@ use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -381,20 +383,22 @@ final class AiCoreServiceProvider extends ServiceProvider
     private function registerUnavailableAdapters(): void
     {
         $this->app->bind(ConsentService::class, function (Application $app): ConsentService {
-            $url = getenv('AI_IDENTITY_URL');
-            $secret = getenv('AI_IDENTITY_CREDENTIAL');
-            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            $client = $this->identityClient($app);
+            if ($client === null) {
                 return new IdentityConsentService;
             }
 
-            return new HttpConsentService(
-                new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'identity', $url, $secret, ! $app->environment('production'))),
-                $app->make(TenantContext::class),
-            );
+            return new HttpConsentService($client, $app->make(TenantContext::class));
         });
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
-        $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(StudentAgeReader::class, function (Application $app): StudentAgeReader {
+            $client = $this->identityClient($app);
+
+            return $client === null ? new IdentityStudentAgeReader : new HttpStudentAgeReader($client, static fn (string $purpose): CallContext => new CallContext(
+                CallContext::uuid(), CallContext::uuid(), ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose],
+            ));
+        });
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(ConsentHistory::class, IdentityConsentHistory::class);
         $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
@@ -438,6 +442,17 @@ final class AiCoreServiceProvider extends ServiceProvider
         $secret = getenv('AI_COMMERCE_CREDENTIAL');
 
         return is_string($url) && $url !== '' && is_string($secret) && strlen($secret) >= 32 ? [$url, $secret] : [null, null];
+    }
+
+    private function identityClient(Application $app): ?WireClient
+    {
+        $url = getenv('AI_IDENTITY_URL');
+        $secret = getenv('AI_IDENTITY_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'identity', $url, $secret, ! $app->environment('production')));
     }
 
     /** Contracts directory of the deployed image (EDUFY_WIRE_CONTRACTS) or of the workspace checkout. */
