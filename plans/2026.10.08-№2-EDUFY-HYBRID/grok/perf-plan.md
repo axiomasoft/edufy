@@ -107,6 +107,8 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 
 - 2026-10-15 C4.2-U5: focused cases stay <3 s despite retry/backoff scenarios (virtual clock); manual work was keeping claim fencing and execution/task/intent lock order consistent. First gate failed at the stricter TenantBypassTest (whereRaw); non-null due timestamps + a retry-enabled flag remove nullable raw predicates (rule 32). Rule 31 records the retry invariant. Final gate db 17 s, suites 14 s; 72 service tests in 4.3 s. Next automate a guard for retry counters written after remote IO and cover stale-claim interleavings in a reusable harness.
 
+- 2026-10-15 C4.2-U6: shared helper imported a pending test and lacked the Content library double; extracted support-only fixtures and traversed the creation callback (rule 33). Scratch ledger JSON validation and runner-count preflight prevented bad records. Premature doctor --projects killed foreground suites (137); added a live-process refusal, verified exit 75 against the rerun, and rule 34. Final gate negatives 52 s / suites 12 s, DB skipped; automate shared cleanup/run locking next.
+
 ## Downtime log (sessions, interruptions, wasted gate minutes)
 | date | session (UTC) | units | interruption | failed-gate min | idle-wait min | note |
 |---|---|---|---|---|---|---|

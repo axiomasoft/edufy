@@ -75,7 +75,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U3 durable dispatch (148c365b): task + intent link + worker inbox commit atomically; LLM runs after commit, uncertain is durable without replay, response/metering stay private until U4.
 - [x] U4 (32c61415): capture/release decision and operation key persist before IO; paid output requires confirmed capture; worker resumes local finalization without repeated LLM/Commerce calls.
 - [x] U5 (d6bcd893): status-first settlement recovery, orphan/cancel compensation, durable retry budgets/backoff and claim fencing; ambiguous outcomes and exhausted local finalization go to operator_needed.
-- U6 AI proposals accepted by owners via commands (no Journal/Content writes); tutor fixtures + Inv60/SocraticGate tests.
+- [x] U6 (6917eeb4): AI-only proposal confirmation and current consent/capture attestation for owner commands; foreign dictation routes closed, tutor fixtures + Inv60/SocraticGate restored.
 - U7 crash/lost-reply tests, ledger, records, detached --full.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).

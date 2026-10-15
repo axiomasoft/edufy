@@ -1,6 +1,6 @@
 # C4.2 — U6 AI proposals and tutor regression
 
-base: 7164721e9fd20f10aaf5ee59570c25a1eb8e0aa3; status: in_progress (item), U6 validation.
+base: 7164721e9fd20f10aaf5ee59570c25a1eb8e0aa3; status: in_progress (item), U6 complete at 6917eeb4; next U7 (not started).
 paths: modules/ai/AiCore, ai capability catalogs, test-migration/hybrid-progress ledgers, root tutor fixture relocation.
 ledger: c4_2_units; Inv60 and SocraticGate moved only through probe --apply; three fixture source rows replaced_by their module-owned resources.
 
@@ -13,4 +13,6 @@ not_run: real owner-command transport/authorization and live consent owner/event
 decisions_needed: none; existing named owner adapters remain fail-closed until their delivery units.
 rollback: preserve active payment intents; revert proposal/tutor code and its catalogs together. No schema changes.
 
-cleanup: doctor prune --projects after gate -> exit 0; docker builder prune -f -> exit 0 (932.9 MB build cache); old gate logs removed except the latest. Disk 27.0 GiB before / 28.4 GiB after. No temporary clone created; unrelated containers untouched.
+cleanup: doctor prune --projects after gate -> exit 0; docker builder prune -f -> exit 0 (932.9 MB build cache); old gate logs removed except the latest. Disk 27.0 GiB before / 28.2 GiB after final docs gate/cleanup. No temporary clone created; unrelated containers untouched.
+
+Records gate g1948091700136 -> exit 0, PASS (all 15 isolation checks; no suites repeated, no schema changes). Preserved unrelated .composer-opt deletion prevented the docs fast path; it stays unstaged. Implementation push verified at 6917eeb4302052471912b04f146ca031918387ff.
