@@ -1,37 +1,22 @@
-# C4.2 — DEBT-ai B2c-crisis-school
+# C4.2 — DEBT-ai B2c-crisis-identity
 
-base: 9010c7222355238f2cbb6a827059826ef241c8bd; implementation: 448f40ac97f9d13c57aa9395839a8bf10a0bdaaa; status: in_progress (item).
-paths: apps/identity/bootstrap/catalog/capabilities.json, apps/school/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json, contracts/school/http/v1/crisis-stakeholder-reader.recipient-user-ids.request.schema.json, contracts/school/http/v1/crisis-stakeholder-reader.recipient-user-ids.response.schema.json, contracts/school/http/v1/operations.json, modules/school/Contingent/CONTEXT.md, modules/school/Contingent/src/Application/Ports/Identity/CrisisStakeholderReader.php, modules/school/Contingent/src/ContingentServiceProvider.php, modules/school/Contingent/src/Contracts/CrisisStakeholderReader.php, modules/school/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php, modules/school/Contingent/src/Presentation/Internal/CrisisStakeholderWireHandler.php, modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php, modules/school/SchoolOrg/routes.php
-ledger: New producer test row:7actual passes. Native Contingent reader moved from misleading Identity-port namespace to owning Contracts; no AI frozen debt retired and pending:C4.2 remains57.
+base: 6ff4ee2dc0b2898d4f4509c0d17fba0d580615ab; implementation: 9500cb4eb27d5da0dd572d33598d74a072e6a8a8; status: in_progress (item).
+paths: apps/identity/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/identity/http/v1/crisis-stakeholder-reader.recipient-user-ids.request.schema.json, contracts/identity/http/v1/crisis-stakeholder-reader.recipient-user-ids.response.schema.json, contracts/identity/http/v1/operations.json, contracts/school/http/v1/operations.json, modules/identity/Identity/CONTEXT.md, modules/identity/Identity/routes.php, modules/identity/Identity/src/Application/Ports/School/CrisisStakeholderReader.php, modules/identity/Identity/src/IdentityServiceProvider.php, modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php, modules/identity/Identity/src/Infrastructure/Unavailable/SchoolCrisisStakeholderReader.php, modules/identity/Identity/src/Presentation/Internal/CrisisStakeholderHandlers.php, modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php
+ledger: Eight factual facade/client tests; new consumer-owned School port and current api link/by_operation. Source A1 unchanged; pending57 and last AI frozen B2 debt remain.
 
-School serves native crisis recipients only for a currently enrolled subject; parent outage stays unavailable. Identity facade/AI consumer remain.
+Identity crisis facade reads authoritative School facts over HTTP with typed UUID/roles and explicit scope. AI consumer follows.
 
-local: php tools/bin/test school CrisisStakeholderWireTest ->exit0,7passed,21assertions,0skipped; Contingent reports1unchanged deferred. Direct native use-case before HTTP, foreign/unknown subject parent privacy, current staff/duplicate/unknown roles, invalid scope/payload/caller and explicit parent-owner outage.
+local: php tools/bin/test identity CrisisStakeholderWireTest ->exit0,8passed,20assertions,0skipped. Native configured adapter before HTTP; current recipients/empty, dependency outage, malformed references, invalid scope/payload/caller and missing configuration tested.
 checks:
-- `tools/vendor/bin/pint modules/school/Contingent/src/ContingentServiceProvider.php modules/school/Contingent/src/Contracts/CrisisStakeholderReader.php modules/school/Contingent/src/Infrastructure/CrisisStakeholderEloquentReader.php modules/school/Contingent/src/Presentation/Internal/CrisisStakeholderWireHandler.php modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php modules/school/SchoolOrg/routes.php`: exit0, 0.39s.
-- `php tools/bin/contracts check`: exit0, 0.18s.
-- `php tools/bin/contracts compat --base-dir=storage/hybrid/C4.2/b2c-crisis-school-base-contracts`: exit0, 0.11s.
+- `tools/vendor/bin/pint modules/identity/Identity/routes.php modules/identity/Identity/src/Application/Ports/School/CrisisStakeholderReader.php modules/identity/Identity/src/IdentityServiceProvider.php modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php modules/identity/Identity/src/Infrastructure/Unavailable/SchoolCrisisStakeholderReader.php modules/identity/Identity/src/Presentation/Internal/CrisisStakeholderHandlers.php modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php`: exit0, 0.27s.
+- `php tools/bin/contracts check`: exit0, 0.19s.
+- `php tools/bin/contracts compat --base-dir=storage/hybrid/C4.2/b2c-crisis-identity-base-contracts`: exit0, 0.11s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.11s.
-- `bash tools/bin/gate --only=school,identity --suites`: exit0, 201.87s.
-service-suites school: 18 suites, passed 17, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-school/SchoolOrg/unit: tests=7, passed=7, failed=0, errors=0, skipped=0, deferred=0
-school/Contingent/unit: tests=11, passed=11, failed=0, errors=0, skipped=0, deferred=0
-school/Journal/unit: tests=10, passed=10, failed=0, errors=0, skipped=0, deferred=0
-school/Analytics/unit: tests=6, passed=6, failed=0, errors=0, skipped=0, deferred=0
-school/SchoolOrg/application: tests=31, passed=31, failed=0, errors=0, skipped=0, deferred=0
-school/Contingent/application: tests=141, passed=141, failed=0, errors=0, skipped=0, deferred=0
-school/Timetable/application: tests=15, passed=15, failed=0, errors=0, skipped=0, deferred=0
-school/Journal/application: tests=144, passed=144, failed=0, errors=0, skipped=0, deferred=1
-school/Analytics/application: tests=23, passed=23, failed=0, errors=0, skipped=0, deferred=0
-school/SchoolOrg/integration: tests=31, passed=31, failed=0, errors=0, skipped=0, deferred=0
-school/Contingent/integration: tests=212, passed=212, failed=0, errors=0, skipped=0, deferred=1
-school/Timetable/integration: tests=52, passed=52, failed=0, errors=0, skipped=0, deferred=0
-school/Journal/integration: tests=144, passed=144, failed=0, errors=0, skipped=0, deferred=1
-school/Analytics/integration: tests=23, passed=23, failed=0, errors=0, skipped=0, deferred=0
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.15s.
+- `bash tools/bin/gate --only=identity --suites`: exit0, 122.67s.
 service-suites identity: 6 suites, passed 5, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-identity/Identity/application: tests=75, passed=75, failed=0, errors=0, skipped=0, deferred=0
-identity/Identity/integration: tests=75, passed=75, failed=0, errors=0, skipped=0, deferred=0
-failures: First local run:5passed/1error. Legacy ServiceCatalog::requireCapability(school.identity.parent_relationships) checked an Identity-owned flag absent from School catalog, despite the already configured parent wire adapter. Removed this obsolete guard and its only unused declaration, regenerated Identity catalog; did not enable a foreign capability or broaden catalog projection. Added parent-owner-outage regression and rule46; seven affected cases passed.
+identity/Identity/application: tests=83, passed=83, failed=0, errors=0, skipped=0, deferred=0
+identity/Identity/integration: tests=83, passed=83, failed=0, errors=0, skipped=0, deferred=0
+failures: No local test failures. Ledger diff preflight detected3934 changed lines for one new by_operation entry: raw value column was mistaken for property indentation. Verified intended semantics against HEAD, restored original bytes and inserted only4lines; added a validated append-only object helper and rule47. No business checks rerun for the formatting-only correction.
 not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
 rollback: revert this unit; keep durable pending work and compatible decoders.

@@ -91,6 +91,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-ai B2c-privacy-identity (0cb68212): Identity reads current School permissions and serves its native privacy authorizer; absent platform authority remains explicitly unavailable. AI consumer follows.
 - [x] DEBT-ai B2c-privacy-ai (81c13a64): AI privacy authority reads Identity over HTTP and distinguishes refusal from unavailability. Crisis is the last frozen B2 debt.
 - [x] DEBT-ai B2c-crisis-school (448f40ac): School serves native crisis recipients only for a currently enrolled subject; parent outage stays unavailable. Identity facade/AI consumer remain.
+- [x] DEBT-ai B2c-crisis-identity (9500cb4e): Identity crisis facade reads authoritative School facts over HTTP with typed UUID/roles and explicit scope. AI consumer follows.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
@@ -197,3 +198,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 45. Default fixture fields constrained UNIQUE within an owner/tenant use UUIDs or a guaranteed sequence, never a small random label pool. Fix the owning factory for every caller; repeat the failed scenario after the fix, not until randomness happens to pass.
 
 46. A global manifest entry is not proof a capability is readable in a caller service catalog. Do not enable/distribute a foreign availability flag to repair a migrated consumer: its adapter must obtain current owner facts and fail closed on outage. Remove obsolete guards/declarations once the actual owner protocol replaces them, and test a missing owner separately from answered absence.
+
+47. A single ledger insertion also gets a changed-line-count preflight. Preserve untouched JSON bytes: a raw value column includes the property name and is not indentation. Append a validated property at the original object closing line rather than reserializing a large index; assert the complete expected semantic document before writing.

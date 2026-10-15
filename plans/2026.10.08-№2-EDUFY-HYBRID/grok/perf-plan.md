@@ -146,3 +146,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-privacy-ai: 81c13a64, gate g0217021097954 PASS; Reuse configured Identity client and expose only current role facts. Keep denial, absent provider and malformed output distinct without importing Identity ORM or implementing new authorization policy.
 
 - C4.2 DEBT-ai B2c-crisis-school: 448f40ac, gate g0230291137374 PASS; Use the existing School reader and existing Identity parent adapter; verify subject enrollment at the owner boundary before exposing cross-owner relationship facts. No LLM dependency or duplicated recipient policy.
+
+- C4.2 DEBT-ai B2c-crisis-identity: 9500cb4e, gate g0237531173773 PASS; Preserve the existing Identity API through the actual School owner instead of moving School ORM or recipient rules into Identity. New local port is indexed with its exact owner schema and named fallback.
