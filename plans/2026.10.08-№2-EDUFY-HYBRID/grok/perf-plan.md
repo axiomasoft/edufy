@@ -67,3 +67,10 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - Disk: /var/lib/docker/vfs (30 GB) removed after the new driver worked: 58 % → 33 % used (81 GB free); the new
   driver holds 2.7 GB. vaulter-mysql-local (disposable per owner) was recreated by its owner on the new driver.
 - Rollback: daemon.json `{"storage-driver":"vfs","group":"box"}`, restart dockerd, rebuild images.
+
+## Optimization review log (one line per unit)
+- C4.1-U6b: pint failure found only at gate → automated: `tools/bin/test` pint fail-fast (done 89aa86d8).
+- C4.1-U6c: capability chain discovered per test run → `capabilities path` follows state-machine closures (done 89aa86d8).
+- C4.1-U7: K1 stub copied per service; 3 iterations to get transaction-safe → shared tools/testing double + `k1-real` group (done 88ba309c); next: worker bootstrap helper shared (copied 2×).
+- C4.1-U8 probe: closing attempted before counting pending rows → Step 0 pre-flight made mandatory; next: `tools/bin/ledger probe <ID>` to flip/run/restore automatically (manual tm.py loop today).
+- C4.1-U8a: capability ids → Class::method mapping scripted ad hoc (/tmp) → next: `capabilities enable-from-log <file>` subcommand.

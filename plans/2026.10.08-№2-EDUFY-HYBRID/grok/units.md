@@ -1,6 +1,17 @@
 # Units (≤25 min each: one operation/contract + tests + `--only` gate + push)
 
-## Pre-gate checklist (every unit)
+## Step 0 — pre-flight of every item (mandatory, before its first unit)
+a. Count `pending:<ID>` ledger rows and group them by root cause: foreign models in shared helpers (School/User/AiTask/seeders), missing owner doubles (identity/platform/files/audit/AI), disabled capability chains (`capabilities path`), missing contracts/ops. One probe run with the rows flipped locally (`tm.py … moved probe`, restore the ledger after) is the source of truth; ledger notes are a first guess.
+b. Order units: shared-cause fixes first (helpers/doubles/caps that unblock a whole group), then features (new ops/contracts), then closing (records, `--full` in /workspace/fullgate).
+c. List the doubles/contracts the item needs up front (in this file, under the item), reusing existing ones (IdentityWorld, AuditTrail, BillingPolicy, SchoolRef, AgentCatalog, CanonicalReferenceDouble, ContractDouble).
+d. Honest estimates per unit (≤25 min; a group that cannot fit is split by cause, never hidden); an item is closable only when its pending rows are 0 or re-pointed forward with a recorded reason.
+
+## Standing duties (every session)
+- Observe continuously: disk (`df -h /`), stale processes/compose projects (`ps`, `docker compose ls`; kill only own), gate durations, failure log.
+- After each unit: one line in perf-plan.md § "Optimization review log" — what slowed us, what to automate next.
+- Every failure → reported immediately with cause + systemic fix (tool/rule/helper), not a one-off patch.
+
+## Wave C lessons checklist (every unit)
 1. Tables changed → `php tools/bin/workspace manifest --write` (data-ownership/capabilities catalogs in apps/*/bootstrap/catalog).
 2. New ledger entries go to section `<id>_units` (e.g. `c4_1_units`) until the iteration closes; rename to `<id>` at close.
 3. A dependency is added in the same unit as its first usage.
@@ -11,7 +22,12 @@
 8. Gate cost (perf-plan.md): `--only` ≈ 30 s code-only, +~30 s with schema, +~150 s when tools/ changed since the pushed ref; do not merge units to amortize the gate.
 9. Before the first test run of a use-case: `php tools/bin/capabilities path <svc> <Class::method|operation-id>` lists every capability it reaches (owner/adapter, availability, tables); enable the owner set once with `--enable --reason=...` (refused if a foreign table is reached), then `workspace manifest --write`; adapter ids (foreign ports) need an owner double in tests.
 10. K1 `identity.assert_canonical_reference_v1` in tests: never write a local stub. the module harness of `tools/bin/test` registers the shared accept-all double `tools/testing/CanonicalReferenceDouble` as a `ServiceTestCase` setUp hook for every database test (all services but identity; packages/* may not name it); for a denial use `CanonicalReferenceDouble::absent($id)` or `::reject([...])`; a test asserting the real owner function goes in group `k1-real`.
-11. Before slicing an item: count its `pending:<ID>` ledger rows and group them by shared failure cause (ledger note cause, or one probe run with the rows flipped locally); slice units by cause (one shared fixture/double fixes a whole group), not by file list. Pre-slice counts: see "Pre-slice by cause" below.
+11. Before slicing an item (Step 0): count its `pending:<ID>` ledger rows and group them by shared failure cause (ledger note cause, or one probe run with the rows flipped locally); slice units by cause (one shared fixture/double fixes a whole group), not by file list. Pre-slice counts: see "Pre-flight plans" below.
+12. Shared test helpers never touch foreign models/seeders: opaque ids + owner doubles (SchoolRef + BillingPolicy::forSchool, IdentityWorld, AgentCatalog, AuditTrail); a test that needs another service's table belongs to that service's iteration (re-point forward with reason).
+13. Worker processes in concurrency tests boot the service app like ServiceTestCase (EDUFY_TEST_* env, run-storage disks) and share doubles via run storage.
+14. `tools/bin/test` fails fast on pint of changed files; a probe run (all pending rows flipped) costs ~30 s per service — run it before slicing, not after.
+15. Never `pkill` by pattern (it matched our own shell); long loops via nohup scripts; `--full` only in /workspace/fullgate with the .private symlink.
+16. Probe logs and backups live in /tmp/c41_* (own files only); remove them at unit end.
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
@@ -80,12 +96,27 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U4 image inventory (no foreign routes/models/providers), CapabilityUnavailable disposition sweep.
 - U5 records, detached --full, Codex review package.
 
-## Pre-slice by cause (ledger counts 2026-10-15, no fixes yet)
-Cross-cutting first: `Platform\Database\Seeders\SetScopeLevelsSeeder`/`DatabaseSeeder` (platform settings seeding) blocks 52 rows (C4.2 36, C4.3 13, C5.1 3) → one shared platform-policy snapshot fixture per service (as BillingPolicy in C4.1); `SchoolOrg School` / `Identity User` models block ~25 rows (C4.2 2, C4.3 ≥5, C5.1 4, C5.2 7, C6.1 3) → opaque ids + owner doubles (IdentityWorld pattern).
-- C4.2 (66): 36 platform seeders; 7 relocation-only (target AiCore tests / tutor fixtures EvalTutor/Inv60/SocraticGate); 2 ai.platform caps + School; ~21 cross-service notes (ai+moderation+notifications, identity fixture).
-- C4.3 (46): 13 platform seeders; 6 relocation-only (ContentStudio tests); 5 Identity User; ~21 cross-service (content+identity[+school], content+platform); 1 PipelineSupport path.
-- C5.1 (9): 3 platform seeders; 3 School; 1 Identity User; 1 identity fixture; 1 moderation.application caps.
-- C5.2 (33): 7 Identity User/School models; 14 community+identity[+school]; 2 community+school; 1 community caps; rest identity fixture/A2 owner schema.
-- C6.1 (8): 3 School/User models; 4 cross-service public/community/moderation/platform scenarios (D-wave candidates); 1 enrollment requests.
-- C6.2: 0 rows.
+## Pre-flight plans (Step 0 applied 2026-10-15; counts from the ledger, probe pending per item)
+Cross-cutting first (one unit each, reused by every item): **X1** platform policy snapshot fixture per service (`<Svc>Policy::forPlatform/forSchool`, as BillingPolicy) replaces SetScopeLevelsSeeder/DatabaseSeeder — unblocks 52 rows (C4.2 36, C4.3 13, C5.1 3), est. 1 unit per service. **X2** opaque ids + IdentityWorld-style owner double per service for School/User models (~25 rows), est. 1 unit per service.
 
+### C4.1 rest (U8a in progress)
+- U8a (now): Billing helpers SchoolRef/BillingPolicy::forSchool/AgentCatalog + capability chains via `capabilities path` → move green rows; ai_tasks/ai_agents-coupled files (CreditGate, Gate support, Inv06_46, Inv41, Inv78, LedgerConsumeAtomicity) re-point → C4.2 (AI paid execution owns ai_tasks). Est. 1–2 units.
+- U8b: platform doubles (DomainEventOutbox → carrier_outbox via DB::table, data_lifecycle_registry port double), webhook/ledger concurrency workers. Est. 1–2 units.
+- U8c: Marketplace Acceptance/PlatformEconomyCompliance/Inv97/LifecycleRegistryCoverage. Est. 1 unit. U8d closing. Est. 1 unit.
+
+### C4.2 — AiCore (66 rows + ~6 from C4.1)
+Causes: 36 platform seeders (X1-ai); 7 relocation-only (AiCore tests, EvalTutor/Inv60/SocraticGate); 2 ai.platform caps + School; ~21 cross-service (ai+moderation+notifications, identity fixture). Doubles/contracts: AiPolicy snapshot, IdentityWorld-ai, commerce `ContractDouble` (reserve/capture/release/status), moderation verdict double, notifications port double. Units: X1-ai (1) → X2-ai (1) → relocation batch (1) → U1–U6 features (6) → C4.1 re-pointed ai_tasks tests (1) → U7 closing (1). Est. 11.
+
+### C4.3 — ContentStudio/Library (46 rows)
+Causes: 13 platform seeders; 6 relocation-only; 5 Identity User; ~21 cross-service (content+identity[+school], content+platform); 1 PipelineSupport path. Doubles/contracts: ContentPolicy snapshot, IdentityWorld-content, Files/AI/commerce ContractDoubles, moderation request double. Units: X1-content (1) → X2-content (1) → relocation+path (1) → U1–U5 (5) → U6 closing (1). Est. 9.
+
+### C5.1 — (9 rows)
+Causes: 3 platform seeders; 3 School; 1 Identity User; 1 identity fixture; 1 moderation.application caps. Units: X1+X2 combined (1) → caps + rest (1) → closing (1). Est. 3.
+
+### C5.2 — Community Social/Messenger (33 rows)
+Causes: 7 Identity User/School models; 14 community+identity[+school]; 2 community+school; 1 community caps; rest identity fixture/A2 owner schema. Doubles/contracts: IdentityWorld-community (membership/consent), school membership reader double, sockit/chatom adapters (U1–U2). Units: X2-community (1) → U1–U3 features (3) → caps/rest (1) → closing (1). Est. 6.
+
+### C6.1 — (8 rows)
+Causes: 3 School/User models; 4 cross-service public/community/moderation/platform scenarios (→ D-wave scenario suite, re-point with reason); 1 enrollment requests. Units: X2 (1) → re-point + rest (1) → closing (1). Est. 3.
+
+### C6.2 — 0 pending rows; features only (per existing plan).
