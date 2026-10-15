@@ -202,7 +202,13 @@ negatives() {
   install_app school && tools --entrypoint bash tools tools/tests/ci-negatives.sh && tools --entrypoint bash tools tools/tests/workspace-negatives.sh
 }
 # The intentional-breakage suites assert tool diagnostics; a tools/CI change that alters one turned CI red in B5.1.
-if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/)' "$OUT/changed.txt"; then step negatives negatives; fi
+# --only: tools/CI changes since the pushed ref (earlier ones were proven by the gate run before that push).
+neg_since="$OUT/changed.txt"
+if [ -n "$only" ]; then
+  neg_since="$OUT/neg-changed.txt"
+  { git -c core.quotepath=off diff --name-only --no-renames "$(git rev-parse -q --verify '@{push}' 2>/dev/null || echo "$base")" --; git -c core.quotepath=off ls-files --others --exclude-standard; } >"$neg_since"
+fi
+if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/)' "$neg_since"; then step negatives negatives; fi
 for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
 
 if [ "$suites" = 1 ] && [ "${#services[@]}" -gt 0 ]; then
