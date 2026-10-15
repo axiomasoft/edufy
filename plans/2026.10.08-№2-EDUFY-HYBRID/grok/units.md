@@ -25,7 +25,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U2 reserve concurrency test + amount schema {minor_units, unit XCR} (waivers).
 - [x] U3 capture/release single winner (durable states, ledger consume ref bil_reservation) + concurrent test.
 - [x] U3b status + renew lease; expiry of busy op → reconcile, not silent release.
-- U4 entitlement check current (no stale grant) — commerce.entitlements.check served.
+- [x] U4 entitlement check current (no stale grant) — commerce.entitlements.check served.
 - U5 Marketplace publication via Content/Moderation/Files/learning ports (no foreign tables); Marketplace feature tests off pending:C4.1 (batch 1).
 - U6 Marketplace tests batch 2 (purchase/live/transfer).
 - U7 payout external intent: idempotency/status/uncertain outcome.

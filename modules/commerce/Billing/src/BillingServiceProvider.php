@@ -26,6 +26,7 @@ use Billing\Application\Payments\ConfirmPayment;
 use Billing\Application\Payments\PaymentTransitionWriter;
 use Billing\Application\Payments\RefundPayment;
 use Billing\Application\Payments\RegisterPayment;
+use Billing\Application\Ports\EntitlementGrants;
 use Billing\Application\Ports\Notifications\CategoryRegistry;
 use Billing\Application\Ports\Platform\DataLifecycleRegistry;
 use Billing\Application\Ports\Platform\SettingsPort;
@@ -75,6 +76,7 @@ use Billing\Presentation\Console\ResetGrantsCommand;
 use Billing\Presentation\Console\RunBillingDetectorsCommand;
 use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
+use Billing\Presentation\Internal\EntitlementHandlers;
 use Billing\Presentation\Internal\ReservationHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
@@ -118,6 +120,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(BurnRateAlerts::class, BurnRateAlerts::class);
         $this->app->scoped(CreditGate::class, CreditGateService::class);
         $this->app->scoped(EntitlementRepository::class, EntitlementRepository::class);
+        $this->app->scoped(EntitlementGrants::class, fn ($app) => $app->make(EntitlementRepository::class));
         $this->app->scoped(EntitlementPort::class, ResolveEntitlement::class);
         $this->app->scoped(ResolveEntitlement::class, ResolveEntitlement::class);
         $this->app->scoped(AssignEntitlement::class, AssignEntitlement::class);
@@ -238,6 +241,7 @@ final class BillingServiceProvider extends ServiceProvider
             $handlers->bind('commerce.reservations.release', fn ($r) => $this->app->make(ReservationHandlers::class)->release($r));
             $handlers->bind('commerce.reservations.renew', fn ($r) => $this->app->make(ReservationHandlers::class)->renew($r));
             $handlers->bind('commerce.reservations.status', fn ($r) => $this->app->make(ReservationHandlers::class)->status($r));
+            $handlers->bind('commerce.entitlements.check', fn ($r) => $this->app->make(EntitlementHandlers::class)->check($r));
             $entries = config('commerce.wire.credentials');
 
             return new WireKernel(

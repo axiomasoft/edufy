@@ -16729,6 +16729,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/EntitlementCheckWireTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U4 commerce.entitlements.check producer boundary (current grant, unset → not_found)",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

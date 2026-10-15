@@ -798,9 +798,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1: commerce-owned entitlement read served by commerce.entitlements.check (tested)"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement": {
       "available": false,
@@ -813,9 +813,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.entitlements.entitlementrepository.findForAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1: commerce-owned entitlement read served by commerce.entitlements.check (tested)"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.upsert": {
       "available": false,

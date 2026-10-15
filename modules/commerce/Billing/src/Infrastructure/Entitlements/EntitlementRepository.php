@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Entitlements;
 
+use Billing\Application\Ports\EntitlementGrants;
 use Billing\Domain\Enums\EntitlementFeature;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Entitlement;
@@ -13,8 +14,15 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
-final readonly class EntitlementRepository
+final readonly class EntitlementRepository implements EntitlementGrants
 {
+    public function grantFor(string $schoolId, string $featureCode): ?bool
+    {
+        $accountId = $this->accountIdForSchool(schoolId: $schoolId);
+
+        return $accountId === null ? null : $this->findForAccount(accountId: $accountId, featureCode: $featureCode)?->enabled;
+    }
+
     /** @var list<string> */
     private const SCHOOL_HOLDER_TYPES = ['org_schools', 'SchoolOrg\\Domain\\Models\\School'];
 

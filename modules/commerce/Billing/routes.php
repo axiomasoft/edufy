@@ -13,3 +13,4 @@ Route::post('/billing/webhooks/{provider}', PaymentWebhookController::class)
 foreach (['reserve', 'capture', 'release', 'renew', 'status'] as $op) {
     Route::post('/internal/v1/reservations/'.$op, CommerceWireController::class);
 }
+Route::post('/internal/v1/entitlements/check', CommerceWireController::class);
