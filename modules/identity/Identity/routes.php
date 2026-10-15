@@ -30,3 +30,7 @@ Route::post('/internal/v1/account-reader/{operation}', IdentityWireController::c
 Route::post('/internal/v1/platform-administrator-directory/administrator-ids', IdentityWireController::class);
 Route::post('/internal/v1/school-membership-reader/{operation}', IdentityWireController::class)
     ->whereIn('operation', ['school-ids', 'in-school', 'active-staff-user-ids', 'admin-director-staff-user-ids']);
+
+Route::post('/internal/v1/school-permission-reader/{operation}', IdentityWireController::class)
+    ->whereIn('operation', ['role-for', 'actor-ids-for']);
+Route::post('/internal/v1/privacy-review-authority/authorize', IdentityWireController::class);

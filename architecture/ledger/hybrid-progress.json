@@ -99342,6 +99342,30 @@
     "school.school_permission_reader.actor_ids_for"
    ],
    "note": "Existing School MembershipPermissionReader supplies current role/recipient facts; no new role/permission, no actor authentication claim from a service credential. Identity privacy facade/client is the next unit; AI debt unchanged."
+  },
+  "B2c_privacy_identity": {
+   "disposition": "api",
+   "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolPermissionReader.php",
+   "test": "modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php",
+   "note": "School permission adapter and existing native privacy-authority facade; only identity.privacy_review admitted. Platform moderation source remains a named unavailable, not an invented role or empty answered facts. No AI debt retired before its consumer is wired.",
+   "links": [
+    {
+     "id": "C4.2-identity-school-permission-role_for",
+     "consumer_service": "identity",
+     "owner_service": "school",
+     "kind": "api",
+     "contract": "school.school_permission_reader.role_for",
+     "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolPermissionReader.php"
+    },
+    {
+     "id": "C4.2-identity-school-permission-actor_ids_for",
+     "consumer_service": "identity",
+     "owner_service": "school",
+     "kind": "api",
+     "contract": "school.school_permission_reader.actor_ids_for",
+     "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolPermissionReader.php"
+    }
+   ]
   }
  }
 }

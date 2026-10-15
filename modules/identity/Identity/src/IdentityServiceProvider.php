@@ -52,6 +52,8 @@ use Identity\Infrastructure\AccountRetentionClockReader;
 use Identity\Infrastructure\Authorization\AzGuardAuthorizationEngine;
 use Identity\Infrastructure\Authorization\IdentityAdminPanelProvider;
 use Identity\Infrastructure\Clients\School\HttpSchoolMembershipReader;
+use Identity\Infrastructure\Clients\School\HttpSchoolPermissionReader;
+use Identity\Infrastructure\Composition\UnavailablePlatformModerationReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolMembershipReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
@@ -110,6 +112,10 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.school_membership_reader.active_staff_user_ids', fn ($request) => app(SchoolMembershipHandlers::class)->activeStaffUserIds($request));
             $handlers->bind('identity.school_membership_reader.admin_director_staff_user_ids', fn ($request) => app(SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));
 
+            $handlers->bind('identity.school_permission_reader.role_for', fn ($request) => app(Presentation\Internal\SchoolPermissionHandlers::class)->roleFor($request));
+            $handlers->bind('identity.school_permission_reader.actor_ids_for', fn ($request) => app(Presentation\Internal\SchoolPermissionHandlers::class)->actorIdsFor($request));
+            $handlers->bind('identity.privacy_review_authority.authorize', fn ($request) => app(Presentation\Internal\PrivacyReviewHandlers::class)->authorize($request));
+
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
         });
         $this->app->bind(Contracts\CanonicalAccountResolver::class, Infrastructure\CanonicalAccountReader::class);
@@ -150,17 +156,16 @@ final class IdentityServiceProvider extends ServiceProvider
 
             return $this->app->build(SettingsSchoolOnboardingService::class);
         });
-        $this->app->scoped(abstract: SchoolPermissionReader::class, concrete: UnavailableSchoolPermissionReader::class);
-        $this->app->scoped(SchoolMembershipReader::class, function (): SchoolMembershipReader {
-            $url = getenv('IDENTITY_SCHOOL_URL');
-            $secret = getenv('IDENTITY_SCHOOL_CREDENTIAL');
-            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
-                return new UnavailableSchoolMembershipReader;
-            }
+        $this->app->scoped(Contracts\PlatformModerationReader::class, UnavailablePlatformModerationReader::class);
+        $this->app->scoped(SchoolPermissionReader::class, function (): SchoolPermissionReader {
+            $client = $this->schoolClient();
 
-            return new HttpSchoolMembershipReader(new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(
-                'identity', 'school', $url, $secret, ! $this->app->environment('production'),
-            )), $this->app->make(TenantContext::class));
+            return $client === null ? new UnavailableSchoolPermissionReader : new HttpSchoolPermissionReader($client, $this->app->make(TenantContext::class));
+        });
+        $this->app->scoped(SchoolMembershipReader::class, function (): SchoolMembershipReader {
+            $client = $this->schoolClient();
+
+            return $client === null ? new UnavailableSchoolMembershipReader : new HttpSchoolMembershipReader($client, $this->app->make(TenantContext::class));
         });
 
         // Exact concrete admission also covers direct and nested container resolution.
@@ -241,6 +246,19 @@ final class IdentityServiceProvider extends ServiceProvider
                 && ($platform || ($schoolId !== null && in_array($schoolId, $this->app->make(SchoolMembershipReader::class)->schoolIds(userId: $id), true)));
         });
         $this->loadMigrationsFrom(dirname(__DIR__).'/database/migrations');
+    }
+
+    private function schoolClient(): ?WireClient
+    {
+        $url = getenv('IDENTITY_SCHOOL_URL');
+        $secret = getenv('IDENTITY_SCHOOL_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(
+            'identity', 'school', $url, $secret, ! $this->app->environment('production'),
+        ));
     }
 
     private function contractsDir(): string

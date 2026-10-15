@@ -66,3 +66,14 @@ IDENTITY_SCHOOL_URL/IDENTITY_SCHOOL_CREDENTIAL. No configuration or unanswered
 owner read raises CapabilityUnavailable. A directory is only a selector; fact
 and staff reads require an explicit school context. Parent links stay Identity
 facts and are never inferred from profile fields.
+
+## Permission and privacy facts (C4.2)
+
+The configured School connection also supplies current roleFor/actorIdsFor
+permission facts. Identity serves these and its existing native
+PrivacyReviewAuthorizer as read-only queries. Role withdrawal takes effect on
+the next read; no positive cache. A denied School role is distinct from an
+unanswered read. The actual positive PlatformModerationReader is absent, so
+its binding is explicitly unavailable; no new platform role is invented.
+These service-to-service fact reads do not authenticate an end user: the
+acting owner still validates its principal before a protected effect.

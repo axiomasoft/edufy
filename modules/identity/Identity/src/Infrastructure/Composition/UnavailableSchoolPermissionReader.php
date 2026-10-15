@@ -7,16 +7,16 @@ namespace Identity\Infrastructure\Composition;
 use Edufy\Runtime\CapabilityUnavailable;
 use Identity\Contracts\SchoolPermissionReader;
 
-/** Admission for the school-owned protocol; B2/C1 implementation is pending. */
+/** An unconfigured School connection supplies no permission facts. */
 final readonly class UnavailableSchoolPermissionReader implements SchoolPermissionReader
 {
     public function roleFor(string $actorId, string $permission): ?string
     {
-        throw new CapabilityUnavailable('identity.school_permissions', 'school', 'B2_C1_permission_protocol_pending');
+        throw new CapabilityUnavailable('identity.school_permissions', 'school', 'school_wire_not_configured');
     }
 
     public function actorIdsFor(string $permission): array
     {
-        throw new CapabilityUnavailable('identity.school_permissions', 'school', 'B2_C1_permission_protocol_pending');
+        throw new CapabilityUnavailable('identity.school_permissions', 'school', 'school_wire_not_configured');
     }
 }

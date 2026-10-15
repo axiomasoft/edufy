@@ -122,10 +122,15 @@
       "owner": "identity",
       "reason": "B2.1: consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection stays B4."
     },
-    "identity.privacy_review": {
+    "identity.platform_moderation": {
       "available": false,
       "owner": "identity",
-      "reason": "B2_owner_protocol_pending"
+      "reason": "No implemented positive platform moderation provider; explicit unavailable, not a fabricated denial/grant."
+    },
+    "identity.privacy_review": {
+      "available": true,
+      "owner": "identity",
+      "reason": "C4.2: native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable."
     },
     "identity.queue.delivery": {
       "available": false,
