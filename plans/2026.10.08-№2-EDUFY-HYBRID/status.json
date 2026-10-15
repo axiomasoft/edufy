@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "537992d7",
+  "implementation_checkpoint": "e4be34b4",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: connect Identity membership facade to School, then AI membership client; remaining privacy/crisis and school-commerce debt plus 57 pending migrations.",
+  "next_work": "C4.2: AI membership consumer (retire unused staff calls), remaining privacy/crisis, school-commerce and 57 pending migrations.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
