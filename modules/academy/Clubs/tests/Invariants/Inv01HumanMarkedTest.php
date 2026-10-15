@@ -10,7 +10,6 @@ use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Policies\ClubAttendancePolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Database\Factories\UserRecords;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
@@ -30,7 +29,7 @@ it('Inv01 requires marked_by on club attendance and keeps AI columns out of the 
     expect($nullable)->toBe('NO');
 
     $club = invariantExternalClub();
-    $student = UserRecords::create();
+    $student = clubsAccount();
     $session = clubsInvariantRunAsPlatform(fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => clubsInvariantModelKey($club),
         'school_id' => null,
@@ -43,7 +42,7 @@ it('Inv01 requires marked_by on club attendance and keeps AI columns out of the 
         'marked_by' => null,
     ])));
 
-    $actor = UserRecords::create();
+    $actor = clubsAccount();
     $sessionWithInterval = clubsInvariantRunAsPlatform(fn (): ClubSession => ClubSession::factory()->create([
         'club_id' => clubsInvariantModelKey($club),
         'school_id' => null,

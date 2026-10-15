@@ -680,7 +680,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
           "method": "schoolIds",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\PlatformLifecycleSchoolDirectory"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Platform\\HttpLifecycleSchoolDirectory"
         },
         {
           "consumer_service": "ai",

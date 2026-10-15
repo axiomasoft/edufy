@@ -30,6 +30,11 @@ foreach ([
     '/internal/v1/school-attestation-counts-reader/counts',
     '/internal/v1/intervals/check',
     '/internal/v1/participants/read',
+    '/internal/v1/schedule-source/active-school-ids',
+    '/internal/v1/schedule-source/audiences',
+    '/internal/v1/schedule-source/calendar',
+    '/internal/v1/schedule-source/assert-rooms',
+    '/internal/v1/schedule-source/term-starts-on',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

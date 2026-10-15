@@ -1820,7 +1820,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\ScheduleSource",
           "method": "activeSchoolIds",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolScheduleSource"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpScheduleSource"
         }
       ],
       "examples": {
@@ -1870,7 +1870,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\ScheduleSource",
           "method": "assertRooms",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolScheduleSource"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpScheduleSource"
         }
       ],
       "examples": {
@@ -1920,7 +1920,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\ScheduleSource",
           "method": "audiences",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolScheduleSource"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpScheduleSource"
         }
       ],
       "examples": {
@@ -1972,7 +1972,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\ScheduleSource",
           "method": "calendar",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolScheduleSource"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpScheduleSource"
         }
       ],
       "examples": {
@@ -2024,7 +2024,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\ScheduleSource",
           "method": "termStartsOn",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolScheduleSource"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpScheduleSource"
         }
       ],
       "examples": {
@@ -2675,7 +2675,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\School\\SchoolReader",
           "method": "get",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\SchoolSchoolReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\School\\HttpSchoolReader"
         }
       ],
       "examples": {

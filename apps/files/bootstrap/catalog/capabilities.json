@@ -2,16 +2,6 @@
   "schema_version": 1,
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service files)",
   "capabilities": {
-    "academy.files.replacement": {
-      "available": false,
-      "owner": "files",
-      "reason": "B3 Files replacement execution pending"
-    },
-    "academy.files.verification_visibility": {
-      "available": false,
-      "owner": "files",
-      "reason": "B3 Files visibility execution pending"
-    },
     "files.attachments.owner-contract": {
       "available": true,
       "owner": "files",

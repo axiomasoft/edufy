@@ -2,21 +2,6 @@
   "schema_version": 1,
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service identity)",
   "capabilities": {
-    "academy.detectors.parent_age": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2 age facts pending"
-    },
-    "academy.membership.parent_relationship": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2 parent relationship and age boundary pending"
-    },
-    "academy.vetting.review_authority": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2 scoped review authority boundary pending"
-    },
     "identity.account_merge": {
       "available": true,
       "owner": "identity",

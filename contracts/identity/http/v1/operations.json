@@ -1452,7 +1452,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "childrenAmong",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "commerce",
@@ -1561,7 +1561,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "linksParentToStudent",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "commerce",
@@ -1670,7 +1670,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "parentsForStudents",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "commerce",
@@ -1778,7 +1778,7 @@
           "consumer_module": "Clubs",
           "port": "Clubs\\Application\\Ports\\Identity\\ParentRelationshipReader",
           "method": "studentIdsForParent",
-          "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentityParentRelationshipReader"
+          "adapter": "Clubs\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader"
         },
         {
           "consumer_service": "commerce",

@@ -23,7 +23,6 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Database\Factories\UserRecords;
 use Mockery\MockInterface;
 
 require_once __DIR__.'/bootstrap.php';
@@ -36,7 +35,7 @@ it('Inv88 keeps materialization idempotent and protects held sessions', function
     $tenant = app(TenantContext::class);
     $today = now()->toDateString();
     $club = clubsInvariantRunAsPlatform(fn (): Club => Club::factory()->create(['school_id' => null]));
-    $student = UserRecords::create();
+    $student = clubsAccount();
     clubsInvariantRunAsPlatform(fn (): ClubMember => ClubMember::factory()->create([
         'club_id' => clubsInvariantModelKey($club),
         'student_id' => clubsInvariantModelKey($student),

@@ -2,11 +2,6 @@
   "schema_version": 1,
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service notifications)",
   "capabilities": {
-    "academy.events.notifications_category": {
-      "available": false,
-      "owner": "notifications",
-      "reason": "B5 category execution pending"
-    },
     "government.notifications.category": {
       "available": false,
       "owner": "notifications",

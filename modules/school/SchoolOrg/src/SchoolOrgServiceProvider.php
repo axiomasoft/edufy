@@ -68,6 +68,7 @@ use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Infrastructure\Unavailable\IdentityAccountGrants;
 use SchoolOrg\Infrastructure\Unavailable\IdentitySchoolCreationAuthorizer;
+use SchoolOrg\Presentation\Internal\ScheduleSourceHandlers;
 use SchoolOrg\Presentation\Internal\SchoolReaderHandlers;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
@@ -175,6 +176,11 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
             $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
             $handlers->bind('school.school_reader.get', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolReaderHandlers::class)->get($r));
+            $handlers->bind('school.schedule_source.active_school_ids', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->activeSchoolIds($r));
+            $handlers->bind('school.schedule_source.audiences', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->audiences($r));
+            $handlers->bind('school.schedule_source.calendar', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->calendar($r));
+            $handlers->bind('school.schedule_source.assert_rooms', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->assertRooms($r));
+            $handlers->bind('school.schedule_source.term_starts_on', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->termStartsOn($r));
 
             return $handlers;
         });

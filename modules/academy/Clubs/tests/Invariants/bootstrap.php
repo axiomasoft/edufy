@@ -5,22 +5,38 @@ declare(strict_types=1);
 use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
+use Clubs\Tests\Support\OwnerDoubles;
+use Clubs\Tests\Support\OwnerRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use SchoolOrg\Database\Factories\OrgRecords;
-use SchoolOrg\Domain\Models\School;
-use Tests\TestCase;
 
-uses(TestCase::class, RefreshDatabase::class)->in(__DIR__);
+require_once __DIR__.'/../Support/owner.php';
 
-function invariantClubSchool(): School
+// Owner boundary (tests/owner-boundaries.json): fresh academy schema, academy runtime LOGIN, canonical accounts by identity.
+uses()->beforeEach(function (): void {
+    $this->artisan('migrate:fresh')->assertSuccessful();
+    OwnerRuntimeFixture::connect();
+    OwnerDoubles::bind();
+})->afterEach(fn () => OwnerRuntimeFixture::restore())->in(__DIR__);
+
+function invariantClubSchool(): OwnerRef
 {
-    return OrgRecords::school();
+    return OwnerDoubles::current()->school();
+}
+
+function clubsAccount(): OwnerRef
+{
+    return OwnerDoubles::current()->account();
+}
+
+function clubsLinkParent(string $parentId, string $studentId): void
+{
+    OwnerDoubles::current()->linkParent($parentId, $studentId);
 }
 
 /**
@@ -40,7 +56,7 @@ function clubsInvariantRunAsPlatform(callable $operation): mixed
  * @param  callable(): T  $operation
  * @return T
  */
-function clubsInvariantRunForSchool(School $school, callable $operation): mixed
+function clubsInvariantRunForSchool(OwnerRef $school, callable $operation): mixed
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', clubsInvariantModelKey($school)), $operation);
 }
@@ -50,7 +66,7 @@ function clubsInvariantExpectQueryException(callable $operation): void
     expect(fn () => DB::transaction(fn (): mixed => $operation()))->toThrow(QueryException::class);
 }
 
-function clubsInvariantModelKey(Model $model): string
+function clubsInvariantModelKey(Model|OwnerRef $model): string
 {
     $key = $model->getKey();
 
@@ -61,7 +77,7 @@ function clubsInvariantModelKey(Model $model): string
     return $key;
 }
 
-function invariantClubInSchool(School $school): Club
+function invariantClubInSchool(OwnerRef $school): Club
 {
     return clubsInvariantRunForSchool($school, fn (): Club => Club::factory()->create([
         'school_id' => clubsInvariantModelKey($school),

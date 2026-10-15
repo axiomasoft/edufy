@@ -2,26 +2,6 @@
   "schema_version": 1,
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/capabilities.json for service platform)",
   "capabilities": {
-    "academy.membership.execute": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 FSM/event/audit protocol pending"
-    },
-    "academy.membership.settings": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 settings protocol pending"
-    },
-    "academy.vetting.execute": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 FSM/event protocol pending"
-    },
-    "academy.vetting.expire_holds": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 settings and school directory pending"
-    },
     "government.lifecycle.staff_retention": {
       "available": false,
       "owner": "platform",

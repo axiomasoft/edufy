@@ -547,79 +547,79 @@
       "reason": "B2_owner_grant_scope_pending"
     },
     "academy.membership.execute": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 FSM/event/audit protocol pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: membership FSM, events and audit are academy-local (kernel state machine); parent relationship and settings stay separate capabilities"
     },
     "academy.membership.parent_relationship": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2 parent relationship and age boundary pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: parent links via identity.parent_relationship_reader.* (served); age via the student age port, unavailable fails closed"
     },
     "academy.membership.settings": {
-      "available": false,
-      "owner": "platform",
-      "reason": "B4 settings protocol pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: Clubs settings from the local Platform policy snapshot (B4.1 platform.settings.snapshot pull, fail closed)"
     },
     "academy.vetting.execute": {
       "available": false,
-      "owner": "platform",
-      "reason": "B4 FSM/event protocol pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (platform -> academy, the admission caller); pending owner school/identity vetting readers (approved staff, sanctions, review authority) (wave-C-proposals)"
     },
     "academy.vetting.school_sanctions": {
       "available": false,
-      "owner": "school",
-      "reason": "C1 sanctions and teacher verification boundary pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner school.sanction_gate / teaching_sanction_reader / approved_staff_verification_reader handlers (wave-C-proposals)"
     },
     "academy.vetting.review_authority": {
       "available": false,
-      "owner": "identity",
-      "reason": "B2 scoped review authority boundary pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (identity -> academy, the admission caller); pending owner identity.platform_moderation_reader.* / school_permission_reader.* handlers (wave-C-proposals)"
     },
     "academy.vetting.prescreen": {
       "available": false,
-      "owner": "school",
-      "reason": "C1 prescreen boundary pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner school.prescreen_port.start handler (wave-C-proposals)"
     },
     "academy.files.verification_visibility": {
       "available": false,
-      "owner": "files",
-      "reason": "B3 Files visibility execution pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (files -> academy, the admission caller); pending owner Files visibility check for Clubs verifications (wave-C-proposals)"
     },
     "academy.files.replacement": {
       "available": false,
-      "owner": "files",
-      "reason": "B3 Files replacement execution pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (files -> academy, the admission caller); pending owner Clubs approval-attachment K2 flow (wave-C-proposals)"
     },
     "academy.sessions.materialize": {
-      "available": false,
-      "owner": "school",
-      "reason": "C1 materialization boundary pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: schedule facts via school.schedule_source.* (school-scoped wire, fail closed); overlap via school.intervals.check"
     },
     "academy.sessions.ad_hoc": {
-      "available": false,
-      "owner": "school",
-      "reason": "C1 ad hoc session boundary pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: rooms via school.schedule_source.assert_rooms, school facts via school.school_reader.get, lesson details via school.student_lesson_reader.for_interval"
     },
     "academy.sessions.attendance": {
       "available": false,
-      "owner": "school",
-      "reason": "C1 school attendance facts and timezone pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner identity.school_membership_reader.* handlers (wave-C-proposals)"
     },
     "academy.sessions.lesson_overlap": {
-      "available": false,
-      "owner": "school",
-      "reason": "C1 Journal interval and audit boundary pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: overlap outcome via school.intervals.check; an unavailable school yields 'unavailable', never 'clear'"
     },
     "academy.sessions.calendar": {
-      "available": false,
-      "owner": "school",
-      "reason": "C1 calendar boundary pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: school calendar days via school.schedule_source.calendar (fail closed)"
     },
     "academy.vetting.expire_holds": {
       "available": false,
-      "owner": "platform",
-      "reason": "B4 settings and school directory pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (platform -> academy, the admission caller); pending owner school.prescreen_port.start handler (wave-C-proposals)"
     },
     "academy.detectors.run": {
       "available": false,
@@ -628,13 +628,13 @@
     },
     "academy.detectors.parent_age": {
       "available": false,
-      "owner": "identity",
-      "reason": "B2 age facts pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (identity -> academy, the admission caller); pending owner identity.student_age_reader.* handlers (wave-C-proposals)"
     },
     "academy.detectors.school_calendar": {
       "available": false,
-      "owner": "school",
-      "reason": "C1 school calendar facts pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner school.schedule_source.calendar handler (wave-C-proposals)"
     },
     "academy.detectors.school_enrollment": {
       "available": true,
@@ -643,13 +643,13 @@
     },
     "academy.events.school_enrollment_closed": {
       "available": false,
-      "owner": "school",
-      "reason": "B1 school enrollment event delivery pending; local registration API HELD"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (school -> academy, the admission caller); pending owner school enrollment-closed event delivery (wave-C-proposals)"
     },
     "academy.events.notifications_category": {
       "available": false,
-      "owner": "notifications",
-      "reason": "B5 category execution pending"
+      "owner": "academy",
+      "reason": "C3.1: owner corrected (notifications -> academy, the admission caller); pending owner notifications.category_registry.* handlers (wave-C-proposals)"
     },
     "academy.commerce.entitlement": {
       "available": false,
