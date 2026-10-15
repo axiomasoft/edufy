@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use AiCore\Application\Run\CompleteAgentRun;
-use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\CreditLedger;
@@ -62,7 +61,7 @@ describe('BillingLedger consume atomicity', function (): void {
 
         $task = aiCreateTask(schoolId: $school->id, attributes: [
             'status' => AiTaskStatus::Confirmed->value,
-            'agent_code' => AgentCode::HomeworkCheck->value,
+            'agent_code' => 'homework_check',
             'credit_account_id' => $account->id,
             'credits_cost' => '3.0000',
             'subject_type' => 'jrn_submissions',

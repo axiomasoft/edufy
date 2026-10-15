@@ -7,12 +7,12 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once dirname(__DIR__, 6).'/modules/ai/AiCore/tests/Feature/Lifecycle/support.php';
 require_once __DIR__.'/support.php';
@@ -34,7 +34,7 @@ describe('BillingInvariants inv 78', function (): void {
     });
 
     it('detector returns rows that violate the paying-context CHECK', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $agent = aiAgent(code: AgentCode::HomeworkCheck->value);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($school, $agent): void {

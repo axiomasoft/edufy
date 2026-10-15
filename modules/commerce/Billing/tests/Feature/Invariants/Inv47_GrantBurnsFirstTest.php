@@ -6,11 +6,11 @@ use Billing\Application\Grants\ResetGrants;
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\GrantExpiryOverburnDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Grants/support.php';
 require_once __DIR__.'/support.php';
@@ -31,7 +31,7 @@ describe('BillingInvariants inv 47', function (): void {
     });
 
     it('detector returns expiry rows that burned more than the grant remainder', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '340.0000');
         grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
         grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
@@ -59,7 +59,7 @@ describe('BillingInvariants inv 47', function (): void {
     });
 
     it('does not burn purchased credits when rollover is none', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '0.0000');
         grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
         grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');

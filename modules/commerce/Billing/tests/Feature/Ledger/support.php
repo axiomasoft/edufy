@@ -6,9 +6,9 @@ use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Tests\Support\BillingPolicy;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use SchoolOrg\Domain\Models\School;
 
 function seedBillingLedger(): void
 {
@@ -19,7 +19,7 @@ function seedBillingLedger(): void
 function ledgerAccount(string $balance = '100.0000'): CreditAccount
 {
     return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($balance): CreditAccount {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
 
         return CreditAccount::factory()->create([
             'holder_type' => $school->getMorphClass(),

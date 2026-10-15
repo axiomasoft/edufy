@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Database\Seeders\AiAgentsSeeder;
 use Billing\Application\Invoices\CancelInvoice;
 use Billing\Application\Invoices\IssueInvoice;
 use Billing\Application\Invoices\MarkInvoicePaid;
@@ -25,12 +24,13 @@ use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
+use Billing\Tests\Support\AgentCatalog;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 
@@ -38,7 +38,7 @@ uses(RefreshDatabase::class)->group('BillingPayments');
 
 beforeEach(function (): void {
     seedBillingLedger();
-    test()->seed(AiAgentsSeeder::class);
+    AgentCatalog::bind();
     paymentsSetPaymentDriver(driver: 'manual');
 });
 
@@ -50,7 +50,7 @@ afterEach(function (): void {
 
 describe('BillingPayments invoice FSM', function (): void {
     it('creates purchase on issued when postpaid invoicing is enabled', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: true);
 
@@ -65,7 +65,7 @@ describe('BillingPayments invoice FSM', function (): void {
     });
 
     it('creates purchase on paid when postpaid invoicing is disabled', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -83,7 +83,7 @@ describe('BillingPayments invoice FSM', function (): void {
     });
 
     it('creates a compensating adjustment when cancelling a postpaid issued invoice', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: true);
 
@@ -105,7 +105,7 @@ describe('BillingPayments invoice FSM', function (): void {
     });
 
     it('marks overdue invoices via sweep job without revoking credits', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school, balance: '0.0000');
         paymentsSetPostpaidInvoicing(school: $school, enabled: true);
 
@@ -124,7 +124,7 @@ describe('BillingPayments invoice FSM', function (): void {
     });
 
     it('assigns unique invoice numbers for many concurrent issues', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
 
         $numbers = app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school): array {
@@ -148,7 +148,7 @@ describe('BillingPayments invoice FSM', function (): void {
 
 describe('BillingPayments manual path', function (): void {
     it('completes manual purchase end-to-end', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -175,7 +175,7 @@ describe('BillingPayments manual path', function (): void {
 
     it('completes a prepaid purchase when webhook replays a succeeded payment with an issued invoice', function (): void {
         paymentsSetPaymentDriver(driver: 'fake');
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -216,7 +216,7 @@ describe('BillingPayments manual path', function (): void {
 
 describe('BillingPayments refund atomicity', function (): void {
     it('rolls back payment refund transition when ledger write fails', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -249,7 +249,7 @@ describe('BillingPayments refund atomicity', function (): void {
 
 describe('BillingPayments auto-topup', function (): void {
     it('does not run when platform auto_topup_allowed is disabled', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school, balance: '5.0000', autoTopup: [
             'enabled' => true,
             'threshold' => '10.0000',
@@ -264,7 +264,7 @@ describe('BillingPayments auto-topup', function (): void {
     });
 
     it('creates only one payment when a pending auto-topup is already in flight', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school, balance: '5.0000', autoTopup: [
             'enabled' => true,
             'threshold' => '10.0000',
@@ -294,7 +294,7 @@ describe('BillingPayments auto-topup', function (): void {
 
 describe('BillingPayments overdue gate', function (): void {
     it('blocks new ai runs when overdue policy is block_new_ai', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school, balance: '100.0000');
         paymentsSetOverduePolicy(policy: 'block_new_ai');
 

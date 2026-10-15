@@ -13,13 +13,13 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Tests\Support\SchoolRef;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
-use SchoolOrg\Domain\Models\School;
 use Symfony\Component\Process\Process;
 use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
@@ -50,7 +50,7 @@ final class WebhookConcurrencyTest extends TestCase
 
     public function test_two_workers_process_one_purchase_for_the_same_webhook(): void
     {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 

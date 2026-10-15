@@ -8143,8 +8143,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; BillingIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "pending:C4.2",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; BillingIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U8a re-point: needs AiCore-owned ai_tasks/ai_agents/CompleteAgentRun (AI paid execution, C4.2)"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Grants/GrantsTest.php",
@@ -8184,21 +8184,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv02_AppendOnlyChainTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php",
@@ -8217,8 +8211,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; AppendEntryIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "pending:C4.2",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; AppendEntryIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U8a re-point: needs AiCore-owned ai_tasks/ai_agents/CompleteAgentRun (AI paid execution, C4.2)"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv41_ConsumeInCompletionTransactionTest.php",
@@ -8237,48 +8231,36 @@
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "pending:C4.2",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U8a re-point: needs AiCore-owned ai_tasks/ai_agents/CompleteAgentRun (AI paid execution, C4.2)"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv45_EntitlementRecheckPortTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv47_GrantBurnsFirstTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv48_BalanceGateTest.php",
@@ -8304,21 +8286,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv49_ResetIdempotencyTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv50_NoAutoOverageTest.php",
@@ -8344,21 +8320,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv51_PostpaidRulesTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 4,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 4,
             "failed": 0,
-            "errors": 4,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv52_ManualEntryAuthorityTest.php",
@@ -8384,21 +8354,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv53_OneWayRepairTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/Inv78_PayingContextTest.php",
@@ -8417,8 +8381,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CHECKIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "pending:C4.2",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; CHECKIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U8a re-point: needs AiCore-owned ai_tasks/ai_agents/CompleteAgentRun (AI paid execution, C4.2)"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Invariants/LifecycleRegistryCoverageTest.php",
@@ -8464,21 +8428,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Invariants/WebhookIdempotencyTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Ledger/LedgerAppendTest.php",
@@ -8504,21 +8462,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Ledger/LedgerCheckpointTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; OFFSETIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; OFFSETIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Ledger/LedgerConcurrencyTest.php",
@@ -8557,28 +8509,22 @@
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "pending:C4.2",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U8a re-point: needs AiCore-owned ai_tasks/ai_agents/CompleteAgentRun (AI paid execution, C4.2)"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Ledger/LedgerSeqBackfillTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Billing/tests/Feature/Payments/PaymentsTest.php",
@@ -8684,21 +8630,15 @@
         "file": "modules/commerce/Billing/tests/Feature/Webhooks/WebhooksTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 11,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 9,
             "failed": 0,
-            "errors": 11,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U8a: SchoolRef/BillingPolicy::forSchool/AgentCatalog doubles + owner caps via capabilities path"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/AuthorLedgerTest.php",

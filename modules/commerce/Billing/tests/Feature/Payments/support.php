@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Mockery\MockInterface;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Ledger/support.php';
 
-function paymentsSchoolAccount(School $school, string $balance = '0.0000', ?array $autoTopup = null): CreditAccount
+function paymentsSchoolAccount(SchoolRef $school, string $balance = '0.0000', ?array $autoTopup = null): CreditAccount
 {
     return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school, $balance, $autoTopup): CreditAccount {
         return CreditAccount::factory()->create([
@@ -50,7 +50,7 @@ function paymentsBindSettings(callable $resolver): void
     app()->instance(SettingsPort::class, $settings);
 }
 
-function paymentsSetPostpaidInvoicing(School $school, bool $enabled): void
+function paymentsSetPostpaidInvoicing(SchoolRef $school, bool $enabled): void
 {
     paymentsBindSettings(function (string $key, array $scopeIds, SettingsPort $real) use ($school, $enabled): mixed {
         if ($key === 'billing.postpaid_invoicing' && ($scopeIds['school'] ?? null) === $school->id) {
@@ -61,7 +61,7 @@ function paymentsSetPostpaidInvoicing(School $school, bool $enabled): void
     });
 }
 
-function paymentsSetAutoTopupAllowed(School $school, bool $allowed): void
+function paymentsSetAutoTopupAllowed(SchoolRef $school, bool $allowed): void
 {
     paymentsBindSettings(function (string $key, array $scopeIds, SettingsPort $real) use ($school, $allowed): mixed {
         if ($key === 'billing.auto_topup_allowed' && ($scopeIds['school'] ?? null) === $school->id) {

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Platform\Domain\Models\DomainEventOutbox;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Ledger/support.php';
 
@@ -73,7 +73,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
 
     it('fires low-balance alerts only once until balance recovers', function (): void {
         $account = app(TenantContext::class)->runFor(TenantKey::platform(), function (): CreditAccount {
-            $school = School::factory()->create();
+            $school = SchoolRef::create();
 
             return CreditAccount::factory()->create([
                 'holder_type' => $school->getMorphClass(),

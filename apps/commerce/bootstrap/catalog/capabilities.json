@@ -23,14 +23,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.entitlements.resolveentitlement.isAgentEnabled": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.gate.computeavailablecredits.available": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.gate.escalateexpiredreservations.execute": {
       "available": false,
@@ -43,14 +43,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.gate.reservecredits.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.grants.applyplanchangegrant.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.grants.computegrantremainder.execute": {
       "available": true,
@@ -58,14 +58,14 @@
       "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.grants.resetgrants.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.cancelinvoice.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.invoicetransitionwriter.onCancel": {
       "available": false,
@@ -73,44 +73,44 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.invoices.invoicetransitionwriter.onIssue": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.invoicetransitionwriter.onPaid": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.invoicetransitionwriter.resolveAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.issueinvoice.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.markinvoicepaid.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.sweepoverdueinvoices.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.ledger.appendentry.execute": {
       "available": true,
@@ -148,14 +148,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.ledger.writecheckpoints.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.ledger.writecheckpoints.writeForAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.payments.confirmpayment.execute": {
       "available": true,
@@ -183,9 +183,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.payments.registerpayment.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.payments.registerpayment.executeForBuyer": {
       "available": true,
@@ -198,24 +198,24 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.reconciliation.chainbreakincident.record": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.reconciliation.reconcilechain.anchor": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.reconciliation.reconcilechain.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.reconciliation.reconcilechain.reconcileAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.run.composecoursetransition.publish": {
       "available": true,
@@ -228,14 +228,14 @@
       "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.application.topup.autotopupguard.allows": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.topup.autotopupguard.blocksTopup": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.topup.autotopupguard.disableAfterFailures": {
       "available": false,
@@ -243,14 +243,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.topup.autotopupguard.hasInflightAutoTopup": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.topup.runautotopup.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.webhooks.processwebhookevent.dispatch": {
       "available": true,
@@ -268,9 +268,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.application.webhooks.processwebhookevent.settleInvoice": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.webhooks.receiveproviderwebhook.execute": {
       "available": true,
@@ -293,9 +293,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "commerce.console.backfillledgerseqcommand": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.console.escalatereservationscommand": {
       "available": false,
@@ -303,19 +303,19 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "commerce.console.processwebhookscommand": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.console.reconcilechaincommand": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.console.resetgrantscommand": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.console.runbillingdetectorscommand": {
       "available": false,
@@ -328,9 +328,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "commerce.console.writebalancecheckpointscommand": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.domain.lifecycle.authorprofileerasurehandler.erase": {
       "available": false,
@@ -718,9 +718,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.b2cbillingholderexposuredetector.accountIds": {
       "available": false,
@@ -728,14 +728,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.detectors.chainbreakdetector.accountIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.consumewithoutreferencedetector.entryIds": {
       "available": false,
@@ -743,29 +743,29 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.manualentryviolationdetector.entryIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
       "available": true,
@@ -793,9 +793,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool": {
       "available": true,
@@ -803,14 +803,14 @@
       "reason": "C4.1: commerce-owned entitlement read served by commerce.entitlements.check (tested)"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.enabledAiCreditsEntitlements": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.findForAccount": {
       "available": true,
@@ -823,14 +823,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.gate.creditaccountresolverimpl.accountId": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.isolation.billingperimetermodellist.models": {
       "available": false,
@@ -843,9 +843,9 @@
       "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.balanceAt": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.chunkConsumeEntriesByReferenceType": {
       "available": false,
@@ -858,19 +858,19 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesAfterCheckpoint": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.lastCheckpoint": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.schoolHolderId": {
       "available": false,
@@ -878,9 +878,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.tailEntryCount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.ledger.ledgertailquery.tail": {
       "available": true,
@@ -948,9 +948,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.payments.invoicenumbergenerator.assertAssigned": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.migrations.execute": {
       "available": true,

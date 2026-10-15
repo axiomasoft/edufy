@@ -10,9 +10,9 @@ use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Infrastructure\Detectors\IssuedPurchaseWhenPrepaidDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Payments/support.php';
 require_once __DIR__.'/support.php';
@@ -33,7 +33,7 @@ describe('BillingInvariants inv 51', function (): void {
     });
 
     it('detector returns issued invoices that already have a purchase entry', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -56,7 +56,7 @@ describe('BillingInvariants inv 51', function (): void {
     });
 
     it('does not create purchase on issued when postpaid invoicing is disabled', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -70,7 +70,7 @@ describe('BillingInvariants inv 51', function (): void {
     });
 
     it('does not add negative debt adjustments when an invoice becomes overdue', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: true);
 

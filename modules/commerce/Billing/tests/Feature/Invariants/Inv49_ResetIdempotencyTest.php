@@ -6,12 +6,12 @@ use Billing\Application\Grants\ResetGrants;
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\DuplicatePlanGrantDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Grants/support.php';
 require_once __DIR__.'/support.php';
@@ -32,7 +32,7 @@ describe('BillingInvariants inv 49', function (): void {
     });
 
     it('detector returns duplicate plan_grant rows for the same account period key', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '100.0000');
         grantsAiCreditsEntitlement(account: $account, value: '500.0000');
 
@@ -68,7 +68,7 @@ describe('BillingInvariants inv 49', function (): void {
     });
 
     it('rejects a duplicate reset run via the plan_grant partial unique index', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '100.0000');
         grantsAiCreditsEntitlement(account: $account, value: '500.0000');
 

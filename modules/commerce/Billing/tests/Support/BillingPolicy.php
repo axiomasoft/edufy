@@ -40,4 +40,17 @@ final class BillingPolicy
         $values = array_diff_key(self::DEFAULTS, array_flip($without));
         app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, $values, [], self::FRESH_SECONDS));
     }
+
+    /**
+     * Effective platform policy as seen from one school (the platform owner resolves inheritance; with no school
+     * override the school snapshot carries the platform values). $overrides models a school-level override.
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    public static function forSchool(string $schoolId, array $overrides = []): void
+    {
+        $key = new TenantKey('school', $schoolId);
+        $values = array_replace(self::DEFAULTS, $overrides);
+        app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, $values, [], self::FRESH_SECONDS));
+    }
 }

@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Database\Seeders\AiAgentsSeeder;
-use AiCore\Domain\Enums\AgentCode;
 use Billing\Application\Grants\ApplyPlanChangeGrant;
 use Billing\Application\Grants\ComputeGrantRemainder;
 use Billing\Application\Grants\GrantsEscalationException;
@@ -15,6 +13,8 @@ use Billing\Contracts\EntitlementPort;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
+use Billing\Tests\Support\AgentCatalog;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -23,7 +23,6 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Platform\Domain\Models\DomainEventOutbox;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 
@@ -31,7 +30,7 @@ uses(RefreshDatabase::class)->group('BillingGrants');
 
 beforeEach(function (): void {
     seedBillingLedger();
-    test()->seed(AiAgentsSeeder::class);
+    AgentCatalog::bind();
 });
 
 afterEach(function (): void {
@@ -41,7 +40,7 @@ afterEach(function (): void {
 
 describe('BillingGrants reset job', function (): void {
     it('reproduces canon variant B: grant 1000, consumed 700, balance 340 expires exactly 300', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '0.0000');
         grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
         grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
@@ -63,7 +62,7 @@ describe('BillingGrants reset job', function (): void {
     });
 
     it('rejects a duplicate reset run via the plan_grant partial unique index', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '100.0000');
         grantsAiCreditsEntitlement(account: $account, value: '500.0000');
 
@@ -79,7 +78,7 @@ describe('BillingGrants reset job', function (): void {
     });
 
     it('skips expiry when grant rollover is full', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '0.0000');
         grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
         grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');
@@ -132,8 +131,8 @@ describe('BillingGrants reset job', function (): void {
     });
 
     it('detects accounts without an ai_credits entitlement row', function (): void {
-        $schoolWithGrant = School::factory()->create();
-        $schoolWithoutGrant = School::factory()->create();
+        $schoolWithGrant = SchoolRef::create();
+        $schoolWithoutGrant = SchoolRef::create();
         $withGrant = grantsSchoolAccount(school: $schoolWithGrant);
         $withoutGrant = grantsSchoolAccount(school: $schoolWithoutGrant);
         grantsAiCreditsEntitlement(account: $withGrant);
@@ -147,7 +146,7 @@ describe('BillingGrants reset job', function (): void {
 
 describe('BillingGrants plan-change', function (): void {
     it('creates a plan-change grant with a distinct period key', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '100.0000');
         grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
 
@@ -175,34 +174,34 @@ describe('BillingGrants plan-change', function (): void {
 
 describe('BillingGrants EntitlementPort', function (): void {
     it('resolves agent entitlement from rows and defaults in four cases', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school);
         $port = app(EntitlementPort::class);
 
-        grantsAgentEntitlement(account: $account, agentCode: AgentCode::HomeworkCheck->value, enabled: true);
+        grantsAgentEntitlement(account: $account, agentCode: 'homework_check', enabled: true);
         $enabledRow = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $school->id,
-            agentCode: AgentCode::HomeworkCheck->value,
+            agentCode: 'homework_check',
         ));
 
-        grantsAgentEntitlement(account: $account, agentCode: AgentCode::Recommendations->value, enabled: false);
+        grantsAgentEntitlement(account: $account, agentCode: 'recommendations', enabled: false);
         $disabledRow = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $school->id,
-            agentCode: AgentCode::Recommendations->value,
+            agentCode: 'recommendations',
         ));
 
-        $schoolDefaultTrue = School::factory()->create();
+        $schoolDefaultTrue = SchoolRef::create();
         grantsSchoolAccount(school: $schoolDefaultTrue);
         $defaultTrue = app(TenantContext::class)->runFor(new TenantKey('school', $schoolDefaultTrue->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $schoolDefaultTrue->id,
-            agentCode: AgentCode::HomeworkCheck->value,
+            agentCode: 'homework_check',
         ));
 
-        $schoolDefaultFalse = School::factory()->create();
+        $schoolDefaultFalse = SchoolRef::create();
         grantsSchoolAccount(school: $schoolDefaultFalse);
         $defaultFalse = app(TenantContext::class)->runFor(new TenantKey('school', $schoolDefaultFalse->id), fn (): bool => $port->isAgentEnabled(
             schoolId: $schoolDefaultFalse->id,
-            agentCode: AgentCode::Recommendations->value,
+            agentCode: 'recommendations',
         ));
 
         expect($enabledRow)->toBeTrue()
@@ -214,7 +213,7 @@ describe('BillingGrants EntitlementPort', function (): void {
 
 describe('BillingGrants events', function (): void {
     it('publishes grant applied and expired events through the outbox', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = grantsSchoolAccount(school: $school, balance: '0.0000');
         grantsAiCreditsEntitlement(account: $account, value: '1000.0000');
         grantsSeedCanonVariantB(account: $account, periodKey: '2026-08');

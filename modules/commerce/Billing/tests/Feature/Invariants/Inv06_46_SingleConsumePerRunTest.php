@@ -8,13 +8,13 @@ use AiCore\Domain\Models\AiTask;
 use Billing\Contracts\CreditLedger;
 use Billing\Infrastructure\Detectors\ConsumeWithoutReferenceDetector;
 use Billing\Infrastructure\Detectors\UnconsumedCompletedTaskDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 require_once dirname(__DIR__, 6).'/modules/ai/AiCore/tests/Feature/Lifecycle/support.php';
@@ -37,7 +37,7 @@ describe('BillingInvariants inv 6/46', function (): void {
     });
 
     it('detector returns completed priced tasks missing a canonical consume after the grace window', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = ledgerAccount(balance: '100.0000');
         $taskId = (string) Str::uuid7();
 

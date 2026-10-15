@@ -6,15 +6,15 @@ use Billing\Application\Invoices\IssueInvoice;
 use Billing\Application\Payments\RegisterPayment;
 use Billing\Application\Webhooks\ReceiveProviderWebhook;
 use Billing\Domain\Enums\PaymentProvider;
+use Billing\Tests\Support\SchoolRef;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Payments/support.php';
 
-/** @return array{school: School, invoice_id: string, payment_id: string, external_id: string} */
+/** @return array{school: SchoolRef, invoice_id: string, payment_id: string, external_id: string} */
 function webhooksPrepaidPurchase(): array
 {
-    $school = School::factory()->create();
+    $school = SchoolRef::create();
     paymentsSchoolAccount(school: $school);
     paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 

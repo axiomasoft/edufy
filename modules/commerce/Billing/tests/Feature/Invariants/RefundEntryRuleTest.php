@@ -17,11 +17,11 @@ use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Detectors\RefundedPaymentWithoutLedgerDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Payments/support.php';
 require_once __DIR__.'/support.php';
@@ -45,7 +45,7 @@ describe('BillingInvariants refund rule D111', function (): void {
     });
 
     it('detector returns refunded payments without a refund ledger entry', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = paymentsSchoolAccount(school: $school);
         $paymentId = (string) Str::uuid7();
 
@@ -68,7 +68,7 @@ describe('BillingInvariants refund rule D111', function (): void {
     });
 
     it('rolls back payment refund transition when ledger write fails', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 
@@ -101,7 +101,7 @@ describe('BillingInvariants refund rule D111', function (): void {
     it('refunds once through the webhook unit and ignores a second delivery', function (): void {
         paymentsSetPaymentDriver(driver: 'fake');
 
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 

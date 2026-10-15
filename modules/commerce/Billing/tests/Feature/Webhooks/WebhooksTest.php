@@ -23,11 +23,11 @@ use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
 use Billing\Presentation\Console\ProcessWebhooksCommand;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 
@@ -49,7 +49,7 @@ afterEach(function (): void {
 
 describe('BillingWebhooks inbox', function (): void {
     it('accepts duplicate webhook delivery once in inbox and once in purchase', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         paymentsSchoolAccount(school: $school);
         paymentsSetPostpaidInvoicing(school: $school, enabled: false);
 

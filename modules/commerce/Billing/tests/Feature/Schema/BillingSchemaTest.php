@@ -13,6 +13,7 @@ use Billing\Domain\Models\Entitlement;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Tests\Support\SchoolRef;
 use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -25,7 +26,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Infrastructure\Tenancy\Inv07TenancyAllowlist;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -83,8 +83,8 @@ it('rejects duplicate consume references through the partial unique index', func
 
     $tenant->runFor(TenantKey::platform(), function () use ($referenceId): void {
         $account = CreditAccount::factory()->create([
-            'holder_type' => (new School)->getMorphClass(),
-            'holder_id' => School::factory()->create()->id,
+            'holder_type' => SchoolRef::MORPH,
+            'holder_id' => SchoolRef::create()->id,
         ]);
 
         CreditEntry::factory()->forAccount($account)->consume('ai_tasks', $referenceId)->create();
@@ -99,8 +99,8 @@ it('rejects duplicate plan_grant rows for the same account period key', function
 
     $tenant->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create([
-            'holder_type' => (new School)->getMorphClass(),
-            'holder_id' => School::factory()->create()->id,
+            'holder_type' => SchoolRef::MORPH,
+            'holder_id' => SchoolRef::create()->id,
         ]);
 
         CreditEntry::factory()->forAccount($account)->planGrant('2026-09')->create();
@@ -115,8 +115,8 @@ it('rejects ledger rows with invalid entry types through the CHECK domain', func
 
     $tenant->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create([
-            'holder_type' => (new School)->getMorphClass(),
-            'holder_id' => School::factory()->create()->id,
+            'holder_type' => SchoolRef::MORPH,
+            'holder_id' => SchoolRef::create()->id,
         ]);
 
         expect(fn () => DB::table('bil_credit_entries')->insert([
@@ -137,8 +137,8 @@ it('rejects non-RUB invoice currency through the CHECK domain', function (): voi
     $tenant->runFor(TenantKey::platform(), function (): void {
         expect(fn () => DB::table('bil_invoices')->insert([
             'id' => (string) Str::uuid7(),
-            'customer_type' => (new School)->getMorphClass(),
-            'customer_id' => School::factory()->create()->id,
+            'customer_type' => SchoolRef::MORPH,
+            'customer_id' => SchoolRef::create()->id,
             'number' => '2026-000001',
             'status' => 'draft',
             'currency' => 'USD',
@@ -154,13 +154,13 @@ it('generates invoice numbers from the PostgreSQL sequence', function (): void {
     $tenant = app(TenantContext::class);
 
     $tenant->runFor(TenantKey::platform(), function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $first = Invoice::factory()->create([
-            'customer_type' => (new School)->getMorphClass(),
+            'customer_type' => SchoolRef::MORPH,
             'customer_id' => $school->id,
         ]);
         $second = Invoice::factory()->create([
-            'customer_type' => (new School)->getMorphClass(),
+            'customer_type' => SchoolRef::MORPH,
             'customer_id' => $school->id,
         ]);
 
@@ -226,8 +226,8 @@ it('rejects a second entitlement for the same account feature code', function ()
 
     $tenant->runFor(TenantKey::platform(), function (): void {
         $account = CreditAccount::factory()->create([
-            'holder_type' => (new School)->getMorphClass(),
-            'holder_id' => School::factory()->create()->id,
+            'holder_type' => SchoolRef::MORPH,
+            'holder_id' => SchoolRef::create()->id,
         ]);
 
         Entitlement::factory()->create([

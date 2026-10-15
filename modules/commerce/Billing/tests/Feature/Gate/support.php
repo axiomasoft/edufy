@@ -9,10 +9,10 @@ use Billing\Application\Ports\Notifications\NotificationCategory;
 use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Ledger/support.php';
 
@@ -34,7 +34,7 @@ function seedBillingGate(): void
     );
 }
 
-function gateSchoolAccount(School $school, string $balance = '75.0000'): CreditAccount
+function gateSchoolAccount(SchoolRef $school, string $balance = '75.0000'): CreditAccount
 {
     return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($school, $balance): CreditAccount {
         return CreditAccount::factory()->create([
@@ -45,7 +45,7 @@ function gateSchoolAccount(School $school, string $balance = '75.0000'): CreditA
     });
 }
 
-function gateSubjectForSchool(School $school): CreditGateSubject
+function gateSubjectForSchool(SchoolRef $school): CreditGateSubject
 {
     return new CreditGateSubject(schoolId: $school->id);
 }
@@ -71,7 +71,7 @@ function gateSetReservationTtlMinutes(int $minutes): void
     );
 }
 
-function gateSetOverdraftBuffer(string $amount, School $school): void
+function gateSetOverdraftBuffer(string $amount, SchoolRef $school): void
 {
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => app(SettingsPort::class)->put(
         key: 'billing.overdraft_buffer_credits',

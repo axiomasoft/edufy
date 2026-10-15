@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Billing\Infrastructure\Gate\SlotReservationRepository;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/../Gate/support.php';
 require_once __DIR__.'/support.php';
@@ -24,7 +24,7 @@ afterEach(function (): void {
 
 describe('BillingInvariants inv 48', function (): void {
     it('detector contract: aggregate explain plan uses the canonical ai_tasks carrier', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
 
         $plan = billingRunDetector(
@@ -39,7 +39,7 @@ describe('BillingInvariants inv 48', function (): void {
     });
 
     it('serializes parallel reserves so balance 10 and estimate 8 allow only one slot', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
         $subject = gateSubjectForSchool(school: $school);
         $created = 0;

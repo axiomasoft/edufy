@@ -10,12 +10,12 @@ use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\OrphanConsumeEntryDetector;
 use Billing\Infrastructure\Detectors\TerminalFailureWithConsumeDetector;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 require_once dirname(__DIR__, 6).'/modules/ai/AiCore/tests/Feature/Lifecycle/support.php';
@@ -39,7 +39,7 @@ describe('BillingInvariants inv 41', function (): void {
 
     it('detector returns orphan consume rows and terminal failures that still carry consume', function (): void {
         $account = ledgerAccount(balance: '50.0000');
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $orphanTaskId = (string) Str::uuid7();
         $failedTaskId = (string) Str::uuid7();
         $taskMorph = (new AiTask)->getMorphClass();

@@ -15,6 +15,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Gate\CreditGateService;
 use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
+use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -28,7 +29,6 @@ use Notifications\Contracts\NotificationData;
 use Notifications\Domain\Models\Notification;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Platform\Domain\Models\DomainEventOutbox;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 
@@ -44,7 +44,7 @@ afterEach(function (): void {
 
 describe('BillingGate CreditGate', function (): void {
     it('reproduces canon A.7: 75 balance and price 1.0 allow 75 of 120 reserves', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '75.0000');
         $subject = gateSubjectForSchool(school: $school);
 
@@ -81,7 +81,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('serializes concurrent reserves so balance 10 and estimate 8 allow only one slot', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
         $subject = gateSubjectForSchool(school: $school);
         $created = 0;
@@ -112,7 +112,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('excludes awaiting_confirmation tasks older than 24 hours while preserving task and slot', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '5.0000');
         gateSetReservationTtlMinutes(minutes: 60);
 
@@ -159,7 +159,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('escalates expired reservations only once through billing:reservations:escalate', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
         gateSetReservationTtlMinutes(minutes: 30);
 
@@ -251,7 +251,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('reserves old queued and running tasks but excludes only expired confirmation and terminal tasks', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '20.0000');
         app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $account): void {
             foreach ([['queued', 30, '3.0000'], ['running', 30, '4.0000'], ['awaiting_confirmation', 25, '5.0000'], ['awaiting_confirmation', 2, '2.0000'], ['completed', 1, '7.0000']] as [$status, $hours, $estimate]) {
@@ -268,7 +268,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('aggregate explain plan uses the canonical ai_tasks carrier', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '10.0000');
         gateSetReservationTtlMinutes(minutes: 60);
 
@@ -287,7 +287,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('denies reserve when no paying account exists for the subject', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $decision = gateReserveInTransaction(
             subject: gateSubjectForSchool(school: $school),
             agentCode: 'recommendations',
@@ -299,7 +299,7 @@ describe('BillingGate CreditGate', function (): void {
     });
 
     it('blocks new runs when overdue policy is block_new_ai', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = gateSchoolAccount(school: $school, balance: '100.0000');
 
         app(TenantContext::class)->runFor(TenantKey::platform(),
