@@ -30,7 +30,7 @@ function reserveWire(string $operationId, string $account, int $amount, string $
     return test()->withToken(RESERVE_BEARER)->postJson('/internal/v1/reservations/reserve', [
         'operation_id' => $operationId, 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
         'scope' => ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => 'reservations.reserve'],
-        'reason' => null, 'payload' => ['account_ref' => $account, 'amount' => ['amount' => $amount, 'currency' => 'XCR'], 'purpose' => $purpose, 'lease_seconds' => 300],
+        'reason' => null, 'payload' => ['account_ref' => $account, 'amount' => ['minor_units' => $amount, 'unit' => 'XCR'], 'purpose' => $purpose, 'lease_seconds' => 300],
         'expected_revision' => null,
     ]);
 }
@@ -57,7 +57,7 @@ it('refuses non-platform scope, foreign currency and unknown accounts', function
     $bad = test()->withToken(RESERVE_BEARER)->postJson('/internal/v1/reservations/reserve', [
         'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'causation_id' => null, 'actor_credential' => null,
         'scope' => ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => 'reservations.reserve'],
-        'reason' => null, 'payload' => ['account_ref' => $this->account->id, 'amount' => ['amount' => 100, 'currency' => 'RUB'], 'purpose' => 'x', 'lease_seconds' => 60],
+        'reason' => null, 'payload' => ['account_ref' => $this->account->id, 'amount' => ['minor_units' => 100, 'unit' => 'RUB'], 'purpose' => 'x', 'lease_seconds' => 60],
         'expected_revision' => null,
     ]);
     expect($bad->status())->toBe(422);

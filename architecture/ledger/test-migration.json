@@ -16690,10 +16690,25 @@
         "kind": "test",
         "service": "commerce",
         "status": "moved",
-        "note": "C4.1 U1b commerce.reservations.reserve producer boundary",
+        "note": "C4.1 U1b/U2 reservations.reserve producer boundary (XCR credits)",
         "result": {
           "integration": {
             "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/ReserveConcurrencyTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U2 forked concurrent reserves: no over-reserve, one row per caller op",
+        "result": {
+          "integration": {
+            "passed": 2,
             "failed": 0,
             "errors": 0,
             "skipped": 0

@@ -1249,8 +1249,8 @@
           "payload": {
             "reservation_id": "01920000-0000-7000-8000-000000000001",
             "amount": {
-              "amount": 1000,
-              "currency": "RUB"
+              "minor_units": 10000,
+              "unit": "XCR"
             }
           },
           "expected_revision": null
@@ -1398,8 +1398,8 @@
           "payload": {
             "account_ref": "example",
             "amount": {
-              "amount": 1000,
-              "currency": "RUB"
+              "minor_units": 10000,
+              "unit": "XCR"
             },
             "purpose": "example",
             "lease_seconds": 1

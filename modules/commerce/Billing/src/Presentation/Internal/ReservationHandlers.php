@@ -24,13 +24,10 @@ final readonly class ReservationHandlers
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'commerce.platform_scope_required']]);
         }
         $p = $request->payload;
-        if (($p['amount']['currency'] ?? null) !== ReserveCredits::CURRENCY || ($p['amount']['amount'] ?? 0) <= 0) {
-            throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/amount', 'reason' => 'commerce.positive_xcr_amount_required']]);
-        }
         $hash = hash('sha256', json_encode([$p['account_ref'], $p['amount'], $p['purpose'], $p['lease_seconds']], JSON_THROW_ON_ERROR));
         try {
             $out = $this->tenant->runFor(TenantKey::platform(), fn (): array => $this->reserve->reserve(
-                $request->caller->service, $request->operationId, $hash, (string) $p['account_ref'], (int) $p['amount']['amount'], (string) $p['purpose'], (int) $p['lease_seconds'],
+                $request->caller->service, $request->operationId, $hash, (string) $p['account_ref'], (int) $p['amount']['minor_units'], (string) $p['purpose'], (int) $p['lease_seconds'],
             ));
         } catch (ReservationRejected $e) {
             $code = $e->notFound ? ErrorCode::NotFound : ($e->idempotency ? ErrorCode::IdempotencyConflict : ErrorCode::Conflict);

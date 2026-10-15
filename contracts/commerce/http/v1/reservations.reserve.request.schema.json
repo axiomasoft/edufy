@@ -22,7 +22,22 @@
           "maxLength": 255
         },
         "amount": {
-          "$ref": "https://contracts.edufy.internal/_shared/money.schema.json"
+          "description": "Commerce credits (owner commerce): integer minor units of the credit unit XCR, 1 credit = 10000 minor units",
+          "type": "object",
+          "required": [
+            "minor_units",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "minor_units": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "const": "XCR"
+            }
+          }
         },
         "purpose": {
           "type": "string",
