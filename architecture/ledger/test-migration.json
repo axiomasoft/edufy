@@ -7170,21 +7170,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Compliance/LocalizationOrderTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 1,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X3-ai: InteractiveWorld/CommerceEntitlements owner doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php",
@@ -7270,21 +7264,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/CrisisReadAuditTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 1,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X3-ai: InteractiveWorld/CommerceEntitlements owner doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/MediaLadderTest.php",

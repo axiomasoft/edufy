@@ -11,6 +11,7 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\CommerceEntitlements;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -20,6 +21,7 @@ use Illuminate\Support\Str;
 function seedAiTaskLifecycle(): void
 {
     AiPolicy::forPlatform();
+    CommerceEntitlements::bind();
     test()->seed(AiAgentsSeeder::class);
     app(EnsureTaskPartitions::class)->execute();
     config(['aicore.llm.driver' => 'fake']);

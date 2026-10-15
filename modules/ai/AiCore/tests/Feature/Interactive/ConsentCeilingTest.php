@@ -11,6 +11,7 @@ use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AvatarAdapterCatalog;
+use AiCore\Contracts\TopicRef;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
@@ -18,6 +19,7 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Content\Enums\AgeRating;
@@ -28,11 +30,8 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -56,7 +55,7 @@ it('refuses to start an interactive session without base consent', function (): 
         expect(fn () => app(StartSession::class)->execute(
             studentId: $fixture['student']->id,
             schoolId: $fixture['school']->id,
-            topicKey: $fixture['topic']->topic_key,
+            topicKey: $fixture['topic']->topicKey,
             actorId: $fixture['actor']->id,
         ))->toThrow(ValidationException::class, 'базовое согласие');
         expect(AiSession::query()->count())->toBe(0);
@@ -130,13 +129,7 @@ it('drops the active session to library_assist as soon as biometric consent is r
 it('does not raise the ceiling for a self-written biometric consent while the age threshold is unset', function (): void {
     $fixture = consentCeilingFixture(withBaseConsent: true);
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
-        Consent::factory()->create([
-            'parent_id' => $fixture['student']->id,
-            'student_id' => $fixture['student']->id,
-            'school_id' => null,
-            'type' => ResolveConsentCeiling::BIOMETRIC_TYPE,
-            'granted' => true,
-        ]);
+        InteractiveWorld::world()->consent(actorId: $fixture['student']->id, studentId: $fixture['student']->id, schoolId: null, type: ResolveConsentCeiling::BIOMETRIC_TYPE, granted: true);
     });
 
     $ceiling = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): RealtimeMediaMode => app(InteractiveConsentGate::class)->maximumMode(
@@ -171,13 +164,7 @@ it('requires voice_processing before a voice session and keeps the interactive c
     });
 
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
-        Consent::factory()->create([
-            'parent_id' => $fixture['actor']->id,
-            'student_id' => $fixture['student']->id,
-            'school_id' => null,
-            'type' => ResolveConsentCeiling::VOICE_TYPE,
-            'granted' => true,
-        ]);
+        InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id, schoolId: null, type: ResolveConsentCeiling::VOICE_TYPE, granted: true);
     });
 
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
@@ -195,37 +182,31 @@ it('stores no voice or face embedding columns', function (): void {
     expect($columns)->toBeEmpty();
 });
 
-/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} */
+/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} */
 function consentCeilingFixture(bool $withBaseConsent = false): array
 {
     $school = SchoolRef::create();
     $student = UserRef::create();
     $actor = UserRef::create();
-    $topic = KbTopic::factory()->create();
+    $topic = InteractiveWorld::world()->topic();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor, $withBaseConsent): void {
-        SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
+        InteractiveWorld::world()->enroll($school->id, $student->id);
         if ($withBaseConsent) {
-            Consent::factory()->create([
-                'parent_id' => $actor->id,
-                'student_id' => $student->id,
-                'school_id' => $school->id,
-                'type' => InteractiveConsentGate::BASE_TYPE,
-                'granted' => true,
-            ]);
+            InteractiveWorld::world()->consent(actorId: $actor->id, studentId: $student->id, schoolId: $school->id, type: InteractiveConsentGate::BASE_TYPE, granted: true);
         }
     });
 
     return compact('school', 'student', 'actor', 'topic');
 }
 
-/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
 function consentCeilingStart(array $fixture): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
         studentId: $fixture['student']->id,
         schoolId: $fixture['school']->id,
-        topicKey: $fixture['topic']->topic_key,
+        topicKey: $fixture['topic']->topicKey,
         actorId: $fixture['actor']->id,
     ));
 }
@@ -241,7 +222,7 @@ function consentCeilingAllowAvatar(): void
     });
 }
 
-function consentCeilingPublishClip(KbTopic $topic, UserRef $author): void
+function consentCeilingPublishClip(TopicRef $topic, UserRef $author): void
 {
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author): void {
         $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);

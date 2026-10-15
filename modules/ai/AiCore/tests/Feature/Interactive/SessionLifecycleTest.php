@@ -7,22 +7,21 @@ use AiCore\Application\Interactive\CloseSession;
 use AiCore\Application\Interactive\StartSession;
 use AiCore\Application\Jobs\SweepIdleSessionsJob;
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
+use AiCore\Contracts\TopicRef;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\Consent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -40,37 +39,31 @@ beforeEach(function (): void {
 
 afterEach(fn () => app(TenantContext::class)->clear());
 
-/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} */
+/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} */
 function interactiveFixture(bool $withConsent = true): array
 {
     $school = SchoolRef::create();
     $student = UserRef::create();
     $actor = UserRef::create();
-    $topic = KbTopic::factory()->create();
+    $topic = InteractiveWorld::world()->topic();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor, $withConsent): void {
-        SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
+        InteractiveWorld::world()->enroll($school->id, $student->id);
         if ($withConsent) {
-            Consent::factory()->create([
-                'parent_id' => $actor->id,
-                'student_id' => $student->id,
-                'school_id' => $school->id,
-                'type' => 'personal_data',
-                'granted' => true,
-            ]);
+            InteractiveWorld::world()->consent(actorId: $actor->id, studentId: $student->id, schoolId: $school->id, type: 'personal_data', granted: true);
         }
     });
 
     return compact('school', 'student', 'actor', 'topic');
 }
 
-/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
 function startInteractiveSession(array $fixture): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
         studentId: $fixture['student']->id,
         schoolId: $fixture['school']->id,
-        topicKey: $fixture['topic']->topic_key,
+        topicKey: $fixture['topic']->topicKey,
         actorId: $fixture['actor']->id,
     ));
 }
@@ -128,7 +121,7 @@ describe('AiSessionLifecycle', function (): void {
             expect(fn () => app(StartSession::class)->execute(
                 studentId: $withoutConsent['student']->id,
                 schoolId: $withoutConsent['school']->id,
-                topicKey: $withoutConsent['topic']->topic_key,
+                topicKey: $withoutConsent['topic']->topicKey,
             ))->toThrow(ValidationException::class);
             expect(AiSession::query()->count())->toBe(0);
         });

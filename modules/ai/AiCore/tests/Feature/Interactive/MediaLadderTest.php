@@ -10,6 +10,7 @@ use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\LibrarySegmentPort;
+use AiCore\Contracts\TopicRef;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
@@ -20,6 +21,7 @@ use AiCore\Domain\Sessions\Exceptions\AvatarModeUnavailable;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Content\Enums\AgeRating;
@@ -30,12 +32,9 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidAsset;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\Consent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
 use Platform\Domain\Models\AuditLog;
@@ -51,40 +50,34 @@ beforeEach(function (): void {
 
 afterEach(fn () => app(TenantContext::class)->clear());
 
-/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} */
+/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} */
 function mediaLadderFixture(): array
 {
     $school = SchoolRef::create();
     $student = UserRef::create();
     $actor = UserRef::create();
-    $topic = KbTopic::factory()->create();
+    $topic = InteractiveWorld::world()->topic();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
-        SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
-        Consent::factory()->create([
-            'parent_id' => $actor->id,
-            'student_id' => $student->id,
-            'school_id' => $school->id,
-            'type' => 'personal_data',
-            'granted' => true,
-        ]);
+        InteractiveWorld::world()->enroll($school->id, $student->id);
+        InteractiveWorld::world()->consent(actorId: $actor->id, studentId: $student->id, schoolId: $school->id, type: 'personal_data', granted: true);
     });
 
     return compact('school', 'student', 'actor', 'topic');
 }
 
-/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
 function mediaLadderStart(array $fixture): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
         studentId: $fixture['student']->id,
         schoolId: $fixture['school']->id,
-        topicKey: $fixture['topic']->topic_key,
+        topicKey: $fixture['topic']->topicKey,
         actorId: $fixture['actor']->id,
     ));
 }
 
-function mediaLadderPublishClip(KbTopic $topic, UserRef $author, int $sequence = 1): VidAsset
+function mediaLadderPublishClip(TopicRef $topic, UserRef $author, int $sequence = 1): VidAsset
 {
     return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author, $sequence): VidAsset {
         $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);
@@ -116,17 +109,11 @@ function mediaLadderPublishClip(KbTopic $topic, UserRef $author, int $sequence =
     });
 }
 
-/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
 function mediaLadderPreferHybrid(array $fixture): void
 {
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
-        Consent::factory()->create([
-            'parent_id' => $fixture['actor']->id,
-            'student_id' => $fixture['student']->id,
-            'school_id' => null,
-            'type' => 'ai_video_biometric',
-            'granted' => true,
-        ]);
+        InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id, schoolId: null, type: 'ai_video_biometric', granted: true);
     });
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
         app(SettingsPort::class)->put(
@@ -289,13 +276,7 @@ describe('media ladder', function (): void {
         $fixture = mediaLadderFixture();
         mediaLadderPublishClip($fixture['topic'], $fixture['actor']);
         app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {
-            Consent::factory()->create([
-                'parent_id' => $fixture['actor']->id,
-                'student_id' => $fixture['student']->id,
-                'school_id' => null,
-                'type' => 'ai_video_biometric',
-                'granted' => true,
-            ]);
+            InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id, schoolId: null, type: 'ai_video_biometric', granted: true);
         });
         $sessionId = mediaLadderStart($fixture);
 
@@ -310,7 +291,7 @@ describe('media ladder', function (): void {
 
     it('degrades to audio_only when the topic has no published clip and ignores other topics', function (): void {
         $fixture = mediaLadderFixture();
-        $other = KbTopic::factory()->create();
+        $other = InteractiveWorld::world()->topic();
         $foreign = mediaLadderPublishClip($other, $fixture['actor']);
 
         $sessionId = mediaLadderStart($fixture);

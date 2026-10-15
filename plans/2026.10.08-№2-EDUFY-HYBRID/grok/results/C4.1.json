@@ -51,7 +51,7 @@
       "g1022543794959 U8c",
       "g1028493817996 U8c-2"
     ],
-    "gate_full": "#3 g1047423905532 (c6de0867) FAIL at suites-commerce: Billing application suite could not load Marketplace\\Tests\\Support\\AuditTrail (outside Billing require closure; --only gates ran without --suites). Fixed in C4.2-X2b (AuditTrail\u2192Billing, static-arch ModuleTestDependency, rule 23). #4 restarted detached."
+    "gate_full": "#3 g1047423905532 (c6de0867) FAIL at suites-commerce: Billing application suite could not load Marketplace\\Tests\\Support\\AuditTrail (outside Billing require closure; --only gates ran without --suites). Fixed in C4.2-X2b (AuditTrail\u2192Billing, static-arch ModuleTestDependency, rule 23). #4 restarted detached. #4 g1111314000592 (6d73edca, base 92fe0639) PASS 2026-10-15 11:25 UTC (~14 min): C4.1 full gate green."
   },
   "ledger": {
     "c4_1_section_rows": 8,

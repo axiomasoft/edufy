@@ -10,12 +10,12 @@ use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\Consent;
 
 /** @return array{school: SchoolRef, student: UserRef, actor: UserRef} */
 function crossBorderFixture(): array
@@ -82,13 +82,7 @@ function crossBorderNotification(UserRef $author, AiCrossBorderRecipient $recipi
 function crossBorderConsent(array $fixture): void
 {
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture): void {
-        Consent::factory()->create([
-            'parent_id' => $fixture['actor']->id,
-            'student_id' => $fixture['student']->id,
-            'school_id' => $fixture['school']->id,
-            'type' => CrossBorderInteractiveGate::CONSENT_TYPE,
-            'granted' => true,
-        ]);
+        InteractiveWorld::world()->consent(actorId: $fixture['actor']->id, studentId: $fixture['student']->id, schoolId: $fixture['school']->id, type: CrossBorderInteractiveGate::CONSENT_TYPE, granted: true);
     });
 }
 

@@ -15,15 +15,13 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Gate\CreditGateService;
-use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\Consent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -43,17 +41,11 @@ it('bills one tutor_realtime_media run with the session aggregate', function ():
     $school = SchoolRef::create();
     $student = UserRef::create();
     $actor = UserRef::create();
-    $topic = KbTopic::factory()->create();
+    $topic = InteractiveWorld::world()->topic();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
-        SchoolEnrollment::factory()->create(['school_id' => $school->id, 'student_id' => $student->id]);
-        Consent::factory()->create([
-            'parent_id' => $actor->id,
-            'student_id' => $student->id,
-            'school_id' => $school->id,
-            'type' => 'personal_data',
-            'granted' => true,
-        ]);
+        InteractiveWorld::world()->enroll($school->id, $student->id);
+        InteractiveWorld::world()->consent(actorId: $actor->id, studentId: $student->id, schoolId: $school->id, type: 'personal_data', granted: true);
     });
     app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create([
         'holder_id' => $school->id,
@@ -63,7 +55,7 @@ it('bills one tutor_realtime_media run with the session aggregate', function ():
     $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => app(StartSession::class)->execute(
         studentId: $student->id,
         schoolId: $school->id,
-        topicKey: $topic->topic_key,
+        topicKey: $topic->topicKey,
         actorId: $actor->id,
     ));
 

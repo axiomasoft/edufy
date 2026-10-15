@@ -8,6 +8,7 @@ use AiCore\Application\Dictation\ConfirmDictation;
 use AiCore\Application\Dictation\RouteDictationDraft;
 use AiCore\Application\Dictation\StartDictation;
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
+use AiCore\Contracts\TopicRef;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Database\Seeders\AiAgentsSeeder;
@@ -22,7 +23,6 @@ use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
-use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -172,7 +172,7 @@ it('refuses soc_posts while that table is absent', function (): void {
     });
 });
 
-/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
 function dictate(array $fixture, string $sessionId, string $transcript): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $transcript): string {
