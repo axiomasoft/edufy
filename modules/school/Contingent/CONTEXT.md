@@ -43,3 +43,12 @@ application services, detectors and event publication.
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Contingent`. For contract impact use
 `INCLUDE_CONSUMERS=1`; it includes the documented Notifications transfer contract once.
+
+## C4.2 crisis fact boundary
+
+The existing native recipient reader is `Contracts/CrisisStakeholderReader`.
+`school.crisis_stakeholder_reader.recipient_user_ids` confines its subject to
+current enrollment in the explicit school before resolving parents or staff.
+It returns opaque IDs only. Legal relationships use the existing Identity
+parent client; an unanswered lookup stays unavailable. No peer availability
+flag substitutes for that read, and optional AI is not a dependency.

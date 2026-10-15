@@ -99372,6 +99372,13 @@
    "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpPrivacyReviewAuthority.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/PrivacyAuthorityClientTest.php",
    "note": "Configured Identity query returns the current granting role; no positive cache. Forbidden/unauthenticated becomes AuthorizationException, unanswered/invalid role remains unavailable. This role fact does not authenticate the end user. Frozen privacy debt retired; crisis is the last AI B2 debt."
+  },
+  "B2c_crisis_school": {
+   "disposition": "api",
+   "path": "modules/school/Contingent/src/Presentation/Internal/CrisisStakeholderWireHandler.php",
+   "test": "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php",
+   "contract": "school.crisis_stakeholder_reader.recipient_user_ids",
+   "note": "Existing native School recipient reader is now its own Contracts surface. Wire boundary verifies current school enrollment before parent/staff facts. Parent transport fails closed; obsolete foreign ServiceCatalog guard and unused declaration retired. Identity facade/AI consumer remain separate; last AI B2 debt unchanged."
   }
  }
 }

@@ -218,6 +218,55 @@
       }
     },
     {
+      "id": "school.crisis_stakeholder_reader.recipient_user_ids",
+      "method": "POST",
+      "path": "/internal/v1/crisis-stakeholder-reader/recipient-user-ids",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "crisis-stakeholder-reader.recipient-user-ids.request.schema.json",
+      "responses": {
+        "200": "crisis-stakeholder-reader.recipient-user-ids.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "crisis_stakeholder_reader.recipient_user_ids"
+          },
+          "reason": null,
+          "payload": {
+            "student_id": "01920000-0000-7000-8000-000000000001",
+            "roles": [
+              "legal_representative",
+              "homeroom_teacher",
+              "director"
+            ]
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
       "id": "school.enrollment_service.activate",
       "method": "POST",
       "path": "/internal/v1/enrollment-service/activate",

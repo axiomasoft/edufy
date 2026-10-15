@@ -356,11 +356,6 @@
       "owner": "school",
       "reason": "C1.1: fast-track asks the moderation owner (moderation.teaching_sanction_lookup.has_blocking_sanction, wire client) and the school's own approved verification; an unanswered lookup fails closed."
     },
-    "school.identity.parent_relationships": {
-      "available": true,
-      "owner": "identity",
-      "reason": "C1.2: identity serves identity.parent_relationship_reader.* (owner handlers); school/notifications consumers are wire clients that fail closed when the owner does not answer."
-    },
     "government.vetting.execute": {
       "available": true,
       "owner": "government",

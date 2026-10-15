@@ -161,11 +161,6 @@
       "available": false,
       "owner": "identity",
       "reason": "B2 canonical contacts, recipients and parent/crisis facts pending."
-    },
-    "school.identity.parent_relationships": {
-      "available": true,
-      "owner": "identity",
-      "reason": "C1.2: identity serves identity.parent_relationship_reader.* (owner handlers); school/notifications consumers are wire clients that fail closed when the owner does not answer."
     }
   }
 }

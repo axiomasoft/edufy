@@ -33,6 +33,7 @@
       "school.approved_staff_verification_reader.for_user_in_school",
       "school.class_directory.school_id_of_class",
       "school.class_teaching_reader.teaches",
+      "school.crisis_stakeholder_reader.recipient_user_ids",
       "school.enrollment_service.activate",
       "school.enrollment_service.change_education_form",
       "school.enrollment_service.close_class_enrollment",

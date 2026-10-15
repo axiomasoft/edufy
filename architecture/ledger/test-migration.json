@@ -16745,6 +16745,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/CrisisStakeholderWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 B2c-crisis-school: native enrolled-subject recipient facts; foreign-parent disclosure regression, staff state, caller/scope and parent-owner outage",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

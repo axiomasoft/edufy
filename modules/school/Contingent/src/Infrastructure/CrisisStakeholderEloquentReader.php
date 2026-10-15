@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Contingent\Infrastructure;
 
 use Closure;
-use Contingent\Application\Ports\Identity\CrisisStakeholderReader;
 use Contingent\Application\Ports\Identity\ParentRelationshipReader;
 use Contingent\Application\Support\TypedArray;
+use Contingent\Contracts\CrisisStakeholderReader;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use SchoolOrg\Domain\Models\SchoolClass;
 
@@ -25,10 +24,6 @@ final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholde
     /** @param list<string> $roles */
     public function recipientUserIds(string $studentId, array $roles): array
     {
-        if (in_array('legal_representative', $roles, true)) {
-            ServiceCatalog::requireCapability('school.identity.parent_relationships');
-        }
-
         $schoolId = $this->resolveTenant()->key()->storedId() ?? throw new \LogicException('Кризисные получатели требуют школьного контекста.');
         $recipientIds = [];
 
