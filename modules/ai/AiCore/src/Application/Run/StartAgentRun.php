@@ -53,6 +53,7 @@ final readonly class StartAgentRun implements AgentRunner
         private CrisisAgent|false|null $crisis = null,
         private AiTaskRunWriter|false|null $writer = null,
         private TenantContext|false|null $tenant = null,
+        private RunIntentGate|false|null $intents = null,
     ) {}
 
     public function run(AgentRunRequest $request): AgentRunHandle
@@ -92,9 +93,14 @@ final readonly class StartAgentRun implements AgentRunner
             userId: $request->studentId,
         );
 
+        $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
+        // C4.2 U3: with commerce bound, the reservation is taken before the task transaction (never inside it).
+        $intent = $intentGate->enabled() ? $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate) : null;
+        $viaIntent = $intentGate->enabled();
+
         try {
-            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject): string {
-                $gate = $request->estimate === null
+            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject, $viaIntent): string {
+                $gate = $viaIntent ? null : ($request->estimate === null
                     ? OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
                         subject: $subject,
                         agentCode: $definition->code,
@@ -104,16 +110,16 @@ final readonly class StartAgentRun implements AgentRunner
                         subject: $subject,
                         agentCode: $definition->code,
                         estimate: $estimate,
-                    );
+                    ));
 
-                if ($gate->isDenied()) {
+                if ($gate !== null && $gate->isDenied()) {
                     throw ValidationException::withMessages([
                         'credits' => [$this->denialMessage(reason: $gate->reason ?? 'insufficient_credits')],
                     ]);
                 }
 
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
-                $creditAccountId = $gate->accountId;
+                $creditAccountId = $gate?->accountId;
 
                 return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
                     edge: 'task.create',
@@ -139,6 +145,10 @@ final readonly class StartAgentRun implements AgentRunner
             });
         } catch (ValidationException $exception) {
             throw $exception;
+        }
+
+        if ($intent !== null) {
+            $intentGate->link(intent: $intent, taskId: $taskId);
         }
 
         try {

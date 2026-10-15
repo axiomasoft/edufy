@@ -55,8 +55,11 @@ use AiCore\Application\Registry\ResolveEffectiveAutonomy;
 use AiCore\Application\Run\CancelAgentRun;
 use AiCore\Application\Run\CompleteAgentRun;
 use AiCore\Application\Run\ConfirmAgentRun;
+use AiCore\Application\Run\RecordRunIntent;
 use AiCore\Application\Run\RejectAgentRun;
+use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Application\Run\ResolveSubjectScope;
+use AiCore\Application\Run\RunIntentGate;
 use AiCore\Application\Run\StartAgentRun;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunCancellation;
@@ -391,16 +394,27 @@ final class AiCoreServiceProvider extends ServiceProvider
         // C4.2 U2: commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
         // Unavailable adapter (fails closed before any IO).
         $this->app->bind(CommerceReservations::class, function (Application $app): CommerceReservations {
-            $url = getenv('AI_COMMERCE_URL');
-            $secret = getenv('AI_COMMERCE_CREDENTIAL');
-            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            [$url, $secret] = $this->commerceWire();
+            if ($url === null || $secret === null) {
                 return new CommerceReservationsUnavailable;
             }
 
             return new HttpCommerceReservations(new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))));
         });
+        // C4.2 U3: StartAgentRun admits paid runs through intents only when the commerce wire client is bound.
+        $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
+            $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class), $this->commerceWire() !== [null, null]));
         $this->app->bind(BillingMetrics::class, CommerceBillingMetrics::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
+    }
+
+    /** @return array{0: ?string, 1: ?string} commerce wire URL and credential, or [null, null] when not configured */
+    private function commerceWire(): array
+    {
+        $url = getenv('AI_COMMERCE_URL');
+        $secret = getenv('AI_COMMERCE_CREDENTIAL');
+
+        return is_string($url) && $url !== '' && is_string($secret) && strlen($secret) >= 32 ? [$url, $secret] : [null, null];
     }
 
     /** Contracts directory of the deployed image (EDUFY_WIRE_CONTRACTS) or of the workspace checkout. */
