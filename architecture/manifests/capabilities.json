@@ -2402,9 +2402,9 @@
       "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b-2 payments credits resolution"
     },
     "commerce.infrastructure.market.mktpurchasereadrepository.idForPayment": {
       "available": true,
@@ -2437,9 +2437,9 @@
       "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b-2 payments credits resolution"
     },
     "commerce.infrastructure.market.mktcommissionschedulestorerepository.insert": {
       "available": true,

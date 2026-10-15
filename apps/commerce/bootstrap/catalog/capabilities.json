@@ -168,9 +168,9 @@
       "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b-2 payments credits resolution"
     },
     "commerce.application.payments.paymenttransitionwriter.transitionAction": {
       "available": true,
@@ -913,9 +913,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b-2 payments credits resolution"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.insert": {
       "available": true,
