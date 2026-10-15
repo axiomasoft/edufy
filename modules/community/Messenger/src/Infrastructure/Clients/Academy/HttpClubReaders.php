@@ -58,7 +58,7 @@ final readonly class HttpClubReaders implements ClubLeadership, ClubMembershipRe
             $school = null;
         }
         if (! is_string($school) || $school === '') {
-            throw new CapabilityUnavailable('community.academy.club_reader', 'academy', 'school_scope_required');
+            throw new CapabilityUnavailable('community.academy.club_reader.school_scope', 'academy', 'school_scope_required');
         }
 
         return $school;
