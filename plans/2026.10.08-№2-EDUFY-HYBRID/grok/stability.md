@@ -47,3 +47,9 @@ Gate не заменяет CI: ci-gate остаётся единственным
 vfs → fuse-overlayfs (overlay2 impossible on the overlay root). Container start 4 s → 0.5 s, 30 GB vfs data removed.
 dockerd runs as `sudo dockerd` with `/etc/docker/daemon.json` `{"storage-driver":"fuse-overlayfs","group":"box"}`;
 after a dockerd restart rebuild `edufy/tools:local` (`docker compose -f docker/compose.tools.yaml build tools`).
+
+## Unavailable capability chains (2026-10-15)
+U3/U5/U6 each needed 5–40 test runs to discover capabilities one by one. `tools/bin/capabilities path <svc> <start>`
+walks the static call graph (OwnerAdmission::require ids, resolve/app/property/static edges, interface → impls,
+Unavailable adapter ids, DB::table owners) and `--enable` flips the owner set once. Check: for
+commerce.reservations.capture it lists exactly the 8 capabilities U3/U3c discovered over 8 runs.
