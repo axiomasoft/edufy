@@ -1,0 +1,61 @@
+# Units (≤25 min each: one operation/contract + tests + `--only` gate + push)
+
+One unit per session. `--full` runs detached (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
+the next session reads its result first and reruns only failed services scoped.
+
+## C3.2 — Learning/Tutoring (honest skeleton)
+- [x] C3.2-U1 Marketplace CourseReader port (Domain CourseCompleteness), crs_* SQL removed, course listing blocked; pending:C3.2 rows re-pointed.
+- [ ] C3.2-U2 edufy/wire into Tutoring + apps/learning lock (composer update edufy/tutoring edufy/wire); boot test green. Gate --only=learning.
+- [ ] C3.2-U3 learning.capabilities.discover served (WireKernel, LearningWireController, routes, LearningCapabilities) + CapabilityDiscoveryWireTest (cold/cached, fake production denial). Draft: /tmp/c32u2 (re-create if lost).
+- [ ] C3.2-U4 Tutoring ports Identity/Commerce/Content/Ai + Unavailable adapters (skeleton_not_implemented), by_operation blocked marks, test refuses-before-IO.
+- [ ] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
+
+## C4.1 — Commerce Billing/Marketplace
+- U1 reserve: unique caller+operation_id+request_hash, same id/different body conflict (contract + test).
+- U2 capture/release single winner (durable states) + concurrent test.
+- U3 status + renew lease; expiry of busy op → reconcile, not silent release.
+- U4 entitlement check current (no stale grant) — commerce.entitlements.check served.
+- U5 Marketplace publication via Content/Moderation/Files/learning ports (no foreign tables); Marketplace feature tests off pending:C4.1 (batch 1).
+- U6 Marketplace tests batch 2 (purchase/live/transfer).
+- U7 payout external intent: idempotency/status/uncertain outcome.
+- U8 owner-only SQL check, ledger, records, detached --full.
+
+## C4.2 — AiCore durable paid execution
+- U1 remove Billing Application/Eloquent imports; intent table with operation_id + consent/data refs.
+- U2 reserve via commerce client after local commit; timeout → status/reconcile.
+- U3 durable dispatch; LLM outside HTTP/SQL locks; uncertain result persisted.
+- U4 capture/release persisted transitions; result hidden until capture.
+- U5 compensation/reconcile with retry + operator-needed.
+- U6 AI proposals accepted by owners via commands (no Journal/Content writes); tutor fixtures + Inv60/SocraticGate tests.
+- U7 crash/lost-reply tests, ledger, records, detached --full.
+
+## C4.3 — ContentStudio/Library publish gates
+- U1 Files/AI/commerce owner clients in content (remove foreign modules).
+- U2 moderation request bound to hash/revision/policy; revision change invalidates approval.
+- U3 publication local tx + audit/outbox; publish/withdraw facts versioned.
+- U4 paid delivery after current entitlement.
+- U5 Library honest skeleton status; embeddings owner schema.
+- U6 AI→commerce→content case (uncertain capture ≠ publication), KB invariants 61/62, records, detached --full.
+
+## C5.2 — Community Social/Messenger + real packages
+- U1 fetch axioma-studio/sockit, pin in private-packages.json + apps/community lock.
+- U2 SockitSocialDriver on actual API; production forbids fake driver.
+- U3 Chatom adapters; mandatory verdict before publish (revision-bound).
+- U4 identity/membership/consent/files over contracts; realtime per profiles.
+- U5 report/cascade/crisis through packages; AI outage keeps crisis routing.
+- U6 image inventory/boot, records, detached --full.
+
+## C6.1 — Showcase/public projection
+- U1 publish-fact intake schema (minimum public fields, private field rejection).
+- U2 revisions/tombstones; late older publish doesn't undo newer withdraw.
+- U3 rebuild generation/checkpoints/catch-up, freshness/expiry.
+- U4 authoritative owner validation for critical output; outage closes it.
+- U5 independent public HTTP/storage/grants, records, detached --full.
+
+## C6.2 — Admin BFF
+- U1 modules/admin/Backoffice skeleton: audience/session/CSRF, zero business DB.
+- U2 capability navigation from owner discover/catalog.
+- U3 commands via owner APIs (actor/reason/idempotency) — batch 1.
+- U4 commands batch 2 + owner-down handling (no direct SQL).
+- U5 image inventory (no foreign routes/models/providers), CapabilityUnavailable disposition sweep.
+- U6 records, detached --full, Codex review package.

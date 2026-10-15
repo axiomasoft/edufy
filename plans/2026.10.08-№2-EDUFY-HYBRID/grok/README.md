@@ -153,6 +153,11 @@ Generated stages, vendor, Docker/OCI, scan output — только в ignored
 Каталог `../artifacts/` игнорируется целиком: **новые результаты туда не
 писать** — они не попадут в Git и review. Не использовать `git add -f`.
 
+### Правило сессии (2026-10-15)
+
+One unit per session ≤25 min; `--full` runs detached (`nohup`, log to `storage/hybrid/gate/`), never awaited in-session;
+next session reads its result. Список единиц — [units.md](units.md).
+
 ## 6. Независимое review (Codex)
 
 Решение владельца 2026-10-14 (PA2): review C6.2 и D4.1 проводит Codex на локальном компьютере владельца по review.md; на этих гейтах агент готовит пакет review и промпт Codex и останавливается. Входные документы короткие: история — `handoff-history.md`, `status-history.json` (PA3); impact мапит `architecture/**` на сервис-владельца, полный набор — если владелец не определён (PA1).
