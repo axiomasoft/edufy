@@ -38543,7 +38543,7 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.crisis_stakeholder_reader.recipient_user_ids"
      ]
@@ -38620,7 +38620,7 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.crisis_stakeholder_reader.recipient_user_ids"
      ]
@@ -38694,7 +38694,7 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.crisis_stakeholder_reader.recipient_user_ids"
      ]
@@ -93200,7 +93200,7 @@
      },
      "ai.identity.crisis_stakeholder_reader.recipientUserIds": {
       "contract": "identity.crisis_stakeholder_reader.recipient_user_ids",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.privacy_review_authority.authorize": {
       "contract": "identity.privacy_review_authority.authorize",
@@ -99399,6 +99399,12 @@
      "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php"
     }
    ]
+  },
+  "B2c_crisis_ai": {
+   "disposition": "api",
+   "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpCrisisStakeholderReader.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/CrisisStakeholderClientTest.php",
+   "note": "AI current crisis recipients use the existing Identity facade backed by School-owned facts; no recipient policy or parent/membership truth is copied. Empty answer differs from unavailable. Last frozen ai.identity entry retired; original pending57 remain."
   }
  }
 }

@@ -102,6 +102,7 @@ use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
+use AiCore\Infrastructure\Clients\Identity\HttpCrisisStakeholderReader;
 use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use AiCore\Infrastructure\Clients\Identity\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
@@ -430,7 +431,11 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(PartitionRetentionPort::class, PlatformPartitionRetentionPort::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
-        $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
+        $this->app->bind(CrisisStakeholderReader::class, function (Application $app): CrisisStakeholderReader {
+            $client = $this->identityClient($app);
+
+            return $client === null ? new IdentityCrisisStakeholderReader : new HttpCrisisStakeholderReader($client, $app->make(TenantContext::class));
+        });
         $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
         // C4.2 U2: commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
         // Unavailable adapter (fails closed before any IO).

@@ -16775,6 +16775,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/CrisisStakeholderClientTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 B2c-crisis-ai: typed current recipients through Identity, fresh empty/withdrawal, failed owner, invalid scope/subject/roles and configured binding",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
