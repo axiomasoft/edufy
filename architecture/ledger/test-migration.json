@@ -16714,6 +16714,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Alerts/ConsumeAlertsOutboxTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U3c consume alerts (low balance, burn rate) published via local EventBus/outbox",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

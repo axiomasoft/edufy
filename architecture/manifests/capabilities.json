@@ -2332,9 +2332,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.grants.computegrantremainder.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.topup.autotopupguard.hasInflightAutoTopup": {
       "available": false,

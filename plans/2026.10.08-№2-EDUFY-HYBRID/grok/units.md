@@ -6,6 +6,7 @@
 3. A dependency is added in the same unit as its first usage.
 4. Fast local checks before the gate: `php tools/bin/contracts check`, ledger, deptrac, pint on changed files.
 5. Contract shape change → run `php tools/bin/contracts compat --base-dir=<base contracts>` locally before the gate; draft op with no bound consumer → `breaking_changes` waiver, otherwise a new contract version.
+6. New served path → call the use-case directly in a test (no wire) once before the gate: the wire maps any throwable to 503 `unavailable` and hides the cause (e.g. CapabilityUnavailable chains).
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
