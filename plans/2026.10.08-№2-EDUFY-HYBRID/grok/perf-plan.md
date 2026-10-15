@@ -105,6 +105,8 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 
 - 2026-10-15 C4.2-U4: extending the Unavailable port without its lookup index caused an early contracts failure; rule 29 makes port/index/consumes one edit. Lost-reply tests stay local; ContractDouble timeouts use 0.4 s. Final gate db 16 s, suites 11 s; repeated once after a review found the post-confirmation cancellation race (rule 30). Next automate generation of contract index entries when a consumer method is added.
 
+- 2026-10-15 C4.2-U5: focused cases stay <3 s despite retry/backoff scenarios (virtual clock); manual work was keeping claim fencing and execution/task/intent lock order consistent. First gate failed at the stricter TenantBypassTest (whereRaw); non-null due timestamps + a retry-enabled flag remove nullable raw predicates (rule 32). Rule 31 records the retry invariant. Final gate db 17 s, suites 14 s; 72 service tests in 4.3 s. Next automate a guard for retry counters written after remote IO and cover stale-claim interleavings in a reusable harness.
+
 ## Downtime log (sessions, interruptions, wasted gate minutes)
 | date | session (UTC) | units | interruption | failed-gate min | idle-wait min | note |
 |---|---|---|---|---|---|---|
