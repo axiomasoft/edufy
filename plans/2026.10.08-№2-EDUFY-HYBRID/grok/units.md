@@ -10,6 +10,7 @@
 7. Local service tests only via `php tools/bin/test <service> [filter]` (syncs path packages into apps/<svc>/vendor first); never a bare module run on a possibly stale vendor copy.
 8. Gate cost (perf-plan.md): `--only` ≈ 30 s code-only, +~30 s with schema, +~150 s when tools/ changed since the pushed ref; do not merge units to amortize the gate.
 9. Before the first test run of a use-case: `php tools/bin/capabilities path <svc> <Class::method|operation-id>` lists every capability it reaches (owner/adapter, availability, tables); enable the owner set once with `--enable --reason=...` (refused if a foreign table is reached), then `workspace manifest --write`; adapter ids (foreign ports) need an owner double in tests.
+10. K1 `identity.assert_canonical_reference_v1` in tests: never write a local stub. `Edufy\Testing\ServiceTestCase` installs the shared accept-all double before every database test (all services but identity); for a denial use `CanonicalReferenceDouble::absent($id)` or `::reject([...])`.
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.

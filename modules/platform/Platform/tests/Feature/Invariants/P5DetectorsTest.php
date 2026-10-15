@@ -13,13 +13,10 @@ use Platform\Domain\Detectors\OverdueErasureDetector;
 use Platform\Domain\Detectors\UncoveredPersonalDataDetector;
 use Platform\Domain\Detectors\UnhandledRetentionDetector;
 use Platform\Domain\Models\ErasureRequest;
-use Platform\Tests\Support\CanonicalReferenceStub;
 
 uses(RefreshDatabase::class);
 
-beforeEach(function (): void {
-    CanonicalReferenceStub::install();
-});
+beforeEach(function (): void {});
 
 it('returns overdue erasure requests and missing personal-data registrations', function (): void {
     $now = CarbonImmutable::parse('2026-09-14 12:00:00 UTC');

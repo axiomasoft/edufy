@@ -23,7 +23,6 @@ final class CrisisWithoutAiTest extends TestCase
 
     public function test_danger_report_stays_on_the_human_path_with_audit_when_ai_and_commerce_are_off(): void
     {
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
         $school = $this->uuid();
         $teacher = $this->uuid();

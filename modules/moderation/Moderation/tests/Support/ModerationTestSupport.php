@@ -7,6 +7,7 @@ namespace Moderation\Tests\Support;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
+use Edufy\Testing\CanonicalReferenceDouble;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
@@ -23,24 +24,10 @@ trait ModerationTestSupport
 {
     protected ScriptedSchool $school;
 
-    /** Accepting K1 stub, as Platform\Tests\Support\CanonicalReferenceStub: the moderation triggers call it. */
-    protected function installCanonicalReferenceStub(): void
-    {
-        DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
-        DB::unprepared(<<<'SQL'
-CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
-LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
-SQL);
-    }
-
     /** K1 stub that rejects the given accounts (not canonical any more). */
     protected function rejectCanonicalReferences(string ...$accounts): void
     {
-        $list = implode(',', array_map(static fn (string $id): string => "'".$id."'::uuid", $accounts));
-        DB::unprepared(<<<SQL
-CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
-LANGUAGE plpgsql AS \$\$ BEGIN IF account_id IN ({$list}) THEN RAISE EXCEPTION 'not canonical'; END IF; END \$\$;
-SQL);
+        CanonicalReferenceDouble::reject(array_values($accounts));
     }
 
     protected function scriptOwners(): ScriptedSchool

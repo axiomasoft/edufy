@@ -40,7 +40,6 @@ final class PendingSnapshotAccessTest extends TestCase
 
     private function privacyFixtures(): void
     {
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
         $this->schoolA = $this->uuid();
         $this->platformReviewer = $this->uuid();

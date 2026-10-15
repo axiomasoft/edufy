@@ -20,7 +20,6 @@ final class OrphanReferencesTest extends TestCase
 
     public function test_orphan_accounts_are_reported_and_audited_without_deleting_evidence(): void
     {
-        $this->installCanonicalReferenceStub();
         $school = $this->uuid();
         $kept = $this->uuid();
         $gone = $this->uuid();

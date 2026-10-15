@@ -32,7 +32,6 @@ final class Fsm21AppealTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
         $this->schoolId = $this->uuid();
         $this->teacher = $this->uuid();

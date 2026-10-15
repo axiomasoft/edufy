@@ -22,7 +22,6 @@ final class ClubVettingDriversTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
     }
 

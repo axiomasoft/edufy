@@ -21,7 +21,6 @@ use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\ErasureRequest;
 use Platform\Domain\Models\LifecycleAcknowledgement;
 use Platform\Domain\Models\LifecycleCommand;
-use Platform\Tests\Support\CanonicalReferenceStub;
 use Tests\TestCase;
 
 final class ErasureTest extends TestCase
@@ -43,7 +42,6 @@ final class ErasureTest extends TestCase
         $this->subject = (string) Str::uuid();
         $this->actor = (string) Str::uuid();
         $this->school = (string) Str::uuid();
-        CanonicalReferenceStub::install();
     }
 
     private function submit(): ErasureRequest

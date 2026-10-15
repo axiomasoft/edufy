@@ -8,6 +8,9 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
 use RuntimeException;
@@ -73,6 +76,7 @@ abstract class ServiceTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->installCanonicalReferenceDouble();
         // Registered after the traits' own callbacks (RefreshDatabase rolls back first): close every PDO the test
         // opened, so a run never holds more sessions than one test needs (service LOGINs have connection caps).
         $this->beforeApplicationDestroyed(function (): void {
@@ -80,6 +84,22 @@ abstract class ServiceTestCase extends TestCase
                 $connection->disconnect();
             }
         });
+    }
+
+    /**
+     * K1 triggers call identity.assert_canonical_reference_v1, which is identity-owned: a module suite of another
+     * service gets the one shared accept-all double (CanonicalReferenceDouble), replacing whatever the run database
+     * holds (the real owner function denies a module test LOGIN). Not for identity itself or database-less suites.
+     */
+    private function installCanonicalReferenceDouble(): void
+    {
+        $uses = class_uses_recursive($this);
+        $database = array_intersect([RefreshDatabase::class, DatabaseTransactions::class, DatabaseMigrations::class, DatabaseTruncation::class], $uses);
+        if ($database === [] || (getenv('EDUFY_TEST_DATABASE') ?: 'guarded') === 'none'
+            || basename(self::requiredEnv('EDUFY_TEST_APP')) === 'identity') {
+            return;
+        }
+        CanonicalReferenceDouble::accept();
     }
 
     protected function tearDown(): void

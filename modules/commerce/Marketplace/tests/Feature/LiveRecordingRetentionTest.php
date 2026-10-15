@@ -15,7 +15,6 @@ require_once __DIR__.'/live-helpers.php';
 
 beforeEach(function (): void {
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
-        marketCanonicalReferenceDouble();
         marketEnsureAdultThreshold();
     });
 });

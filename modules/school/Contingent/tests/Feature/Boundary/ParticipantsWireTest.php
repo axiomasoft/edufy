@@ -11,7 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use SchoolOrg\Domain\Models\School;
-use SchoolOrg\Tests\Support\CanonicalAccount;
 
 uses(RefreshDatabase::class);
 
@@ -19,7 +18,6 @@ uses(RefreshDatabase::class);
 const PARTICIPANTS_BEARER = 'school-participants-read-bearer-0001';
 
 beforeEach(function (): void {
-    CanonicalAccount::acceptCanonicalReferences();
     config()->set('school.wire.credentials', [['caller' => 'academy', 'sha256' => hash('sha256', PARTICIPANTS_BEARER), 'testing' => true,
         'operations' => ['school.participants.read']]]);
     app()->forgetInstance(WireKernel::class);

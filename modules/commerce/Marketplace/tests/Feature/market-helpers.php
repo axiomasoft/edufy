@@ -8,7 +8,6 @@ use Billing\Tests\Support\BillingPolicy;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use Marketplace\Application\Ports\Identity\PlatformModerationReader;
@@ -64,21 +63,10 @@ function marketActors(): array
  */
 function marketUser(array $attributes = []): object
 {
-    marketCanonicalReferenceDouble();
     $id = (string) Str::uuid7();
     IdentityWorld::bind()->users[$id] = $attributes['birth_date'] ?? null;
 
     return (object) ['id' => $id, 'birth_date' => $attributes['birth_date'] ?? null];
-}
-
-/** identity.assert_canonical_reference_v1 is identity-owned (tools/bin/db); module tests install an accept-all double. */
-function marketCanonicalReferenceDouble(): void
-{
-    DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
-    DB::unprepared(<<<'SQL'
-CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
-LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
-SQL);
 }
 
 function bindMarketModerator(string $moderatorId): void

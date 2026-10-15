@@ -11,7 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use SchoolOrg\Domain\Models\School;
-use SchoolOrg\Tests\Support\CanonicalAccount;
 
 uses(RefreshDatabase::class);
 
@@ -23,7 +22,6 @@ uses(RefreshDatabase::class);
 const SCHOOL_WIRE_BEARER = 'school-wire-test-bearer-secret-0001';
 
 beforeEach(function (): void {
-    CanonicalAccount::acceptCanonicalReferences();
     config()->set('school.wire.credentials', [
         ['caller' => 'academy', 'sha256' => hash('sha256', SCHOOL_WIRE_BEARER), 'operations' => ['school.school_reader.get'], 'testing' => true],
         ['caller' => 'moderation', 'sha256' => hash('sha256', SCHOOL_WIRE_BEARER.'-moderation'), 'testing' => true, 'operations' => [

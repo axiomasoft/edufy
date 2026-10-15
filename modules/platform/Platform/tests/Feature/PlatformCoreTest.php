@@ -29,7 +29,6 @@ use Platform\Domain\Models\SetValue;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Infrastructure\Settings\SettingsCacheKey;
 use Platform\Tests\Feature\Fixtures\SchoolRecord;
-use Platform\Tests\Support\CanonicalReferenceStub;
 use Tests\TestCase;
 
 final class PlatformCoreTest extends TestCase
@@ -49,7 +48,6 @@ final class PlatformCoreTest extends TestCase
         $this->schoolA = (string) Str::uuid();
         $this->schoolB = (string) Str::uuid();
         $this->actor = (string) Str::uuid();
-        CanonicalReferenceStub::install();
         $this->seed(SetScopeLevelsSeeder::class);
         Schema::create('fixture_school_records', function (Blueprint $table): void {
             $table->uuid('id')->primary();

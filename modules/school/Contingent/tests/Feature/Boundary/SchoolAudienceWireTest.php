@@ -17,7 +17,6 @@ use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
-use SchoolOrg\Tests\Support\CanonicalAccount;
 
 uses(RefreshDatabase::class);
 
@@ -28,7 +27,6 @@ uses(RefreshDatabase::class);
 const SCHOOL_AUDIENCE_BEARER = 'school-audience-test-bearer-secret-01';
 
 beforeEach(function (): void {
-    CanonicalAccount::acceptCanonicalReferences();
     config()->set('school.wire.credentials', [['caller' => 'community', 'sha256' => hash('sha256', SCHOOL_AUDIENCE_BEARER), 'testing' => true, 'operations' => [
         'school.school_audience.is_student_enrolled', 'school.school_audience.class_student_ids', 'school.school_audience.class_teacher_user_ids',
         'school.school_audience.school_student_ids', 'school.school_audience.school_staff_user_ids', 'school.school_audience.class_archive_facts']]]);

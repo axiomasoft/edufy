@@ -27,25 +27,14 @@ use Files\Tests\Support\FixedActor;
 use Files\Tests\Support\FixedScanner;
 use Files\Tests\Support\ThrowingScanner;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
 const FILES_SCHOOL = '01920000-0000-7000-8000-0000000000a1';
 const FILES_BEARER = 'files-school-bearer-secret-32b!!';
 
-function filesCanonicalStub(): void
-{
-    DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
-    DB::unprepared(<<<'SQL'
-CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
-LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
-SQL);
-}
-
 function filesBoot(): AllowPermission
 {
-    filesCanonicalStub();
     config()->set('files.wire.credentials', [[
         'caller' => 'school',
         'sha256' => hash('sha256', FILES_BEARER),

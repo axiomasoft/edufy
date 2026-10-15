@@ -30,7 +30,6 @@ final class HeldQueueTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
         $this->schoolId = $this->uuid();
     }

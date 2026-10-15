@@ -41,7 +41,6 @@ final class ModerationWireBoundaryTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
         $this->schoolA = $this->uuid();
         $this->schoolB = $this->uuid();

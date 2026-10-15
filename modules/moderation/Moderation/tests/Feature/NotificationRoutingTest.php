@@ -24,7 +24,6 @@ final class NotificationRoutingTest extends TestCase
 
     public function test_complaint_sanction_and_appeal_route_once_to_their_authorized_audiences(): void
     {
-        $this->installCanonicalReferenceStub();
         $this->scriptOwners();
         $schoolA = $this->uuid();
         $schoolB = $this->uuid();

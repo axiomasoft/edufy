@@ -24,7 +24,6 @@ use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Platform\Domain\Erasure\ErasureStatus;
 use Platform\Domain\Models\ErasureRequest;
 use Platform\Domain\Models\LifecycleCommand;
-use Platform\Tests\Support\CanonicalReferenceStub;
 use Tests\TestCase;
 
 final class LifecycleCoordinationTest extends TestCase
@@ -41,7 +40,6 @@ final class LifecycleCoordinationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        CanonicalReferenceStub::install();
         config()->set('platform.wire.credentials', [[
             'caller' => 'school',
             'sha256' => hash('sha256', self::BEARER),
