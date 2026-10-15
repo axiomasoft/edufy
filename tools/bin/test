@@ -10,6 +10,7 @@ declare(strict_types=1);
  *   tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]
  *   tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]
  *   tools/bin/test ledger [--out=<file>]
+ *   tools/bin/test <service> [filter]   host only: sync path packages into apps/<service>/vendor, run its module tests
  *
  * module: the service is the directory modules/<service>/<Module>; the code comes only from apps/<service>/vendor, so
  * modules of other services are physically absent (a module that requires one is refused). Suites:
@@ -71,7 +72,8 @@ function usage(): never
     fwrite(STDERR, "Usage: tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]\n"
         ."       tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]\n"
         ."       tools/bin/test package runtime|testing --suite pgsql [--keep] [--out=<file>]\n"
-        ."       tools/bin/test ledger [--out=<file>]\n");
+        ."       tools/bin/test ledger [--out=<file>]\n"
+        ."       tools/bin/test <service> [filter]  (host: sync vendor path packages, then module integration tests)\n");
     exit(64);
 }
 
@@ -1030,6 +1032,10 @@ function packageCommand(string $package, string $suite, array $opts): never
 $runStarted = microtime(true);
 [$args, $opts] = args($argv);
 $command = $args[0] ?? usage();
+if (! isset(SUITES[$command]) && $command !== 'ledger' && preg_match('/^[a-z][a-z0-9-]*$/', $command) === 1 && is_dir(dirname(__DIR__, 2)."/apps/{$command}")) {
+    require __DIR__.'/lib/test-local.php';
+    exit(localServiceTests(dirname(__DIR__, 2), $command, $args[1] ?? (is_string($opts['filter'] ?? null) ? $opts['filter'] : null)));
+}
 if ($command === 'ledger') {
     require __DIR__.'/lib/test-ledger.php';
     exit(ledgerCheck($opts));
