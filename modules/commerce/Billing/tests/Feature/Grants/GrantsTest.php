@@ -22,7 +22,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use Platform\Domain\Models\DomainEventOutbox;
+use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/support.php';
 
@@ -220,7 +220,7 @@ describe('BillingGrants events', function (): void {
 
         app(ResetGrants::class)->execute(periodKey: '2026-09');
 
-        $outbox = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => DomainEventOutbox::query()
+        $outbox = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn () => DB::table('carrier_outbox')
             ->whereIn('name', ['billing.grant.expired', 'billing.grant.applied'])
             ->pluck('name')
             ->all());

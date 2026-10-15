@@ -17,7 +17,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\DomainEventOutbox;
 
 require_once __DIR__.'/support.php';
 
@@ -60,7 +59,7 @@ describe('BillingLedger append path', function (): void {
 
         app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
             app(CreditLedger::class)->grant(accountId: $account->id, amount: '10.0000', periodKey: '2026-09');
-            expect(DomainEventOutbox::query()->where('name', 'billing.entry.appended')->count())->toBe(1);
+            expect(DB::table('carrier_outbox')->where('name', 'billing.entry.appended')->count())->toBe(1);
         });
     });
 

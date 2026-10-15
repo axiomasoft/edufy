@@ -9,8 +9,8 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\DomainEventOutbox;
 
 require_once __DIR__.'/../Ledger/support.php';
 
@@ -52,7 +52,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
                 referenceId: (string) Str::uuid7(),
             );
 
-            $events = DomainEventOutbox::query()->where('name', 'billing.burn.threshold')->get();
+            $events = DB::table('carrier_outbox')->where('name', 'billing.burn.threshold')->get()->map(fn ($row) => (object) ['payload' => json_decode((string) $row->payload, true)]);
             $thresholds = $events->map(fn ($row) => $row->payload['threshold_percent'] ?? null)->all();
 
             expect($thresholds)->toContain(75, 90, 100)
@@ -67,7 +67,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
                 referenceId: (string) Str::uuid7(),
             );
 
-            expect(DomainEventOutbox::query()->where('name', 'billing.burn.threshold')->count())->toBe(3);
+            expect(DB::table('carrier_outbox')->where('name', 'billing.burn.threshold')->count())->toBe(3);
         });
     });
 
@@ -99,7 +99,7 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
                 referenceId: (string) Str::uuid7(),
             );
 
-            expect(DomainEventOutbox::query()->where('name', 'billing.balance.low')->count())->toBe(1);
+            expect(DB::table('carrier_outbox')->where('name', 'billing.balance.low')->count())->toBe(1);
         });
     });
 });

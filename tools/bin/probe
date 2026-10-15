@@ -100,6 +100,11 @@ foreach ($hm as [, $state, $name]) {
         }
     }
 }
+if ($hm === []) {
+    // The run stopped before any test (pint fail-fast, vendor sync, pgsql): never report that as "not run" silently.
+    fwrite(STDERR, "probe: no test ran; tail of {$log}:\n".implode("\n", array_slice(explode("\n", trim($out)), -6))."\n");
+    exit(1);
+}
 $green = array_keys(array_filter($result, fn (string $s): bool => $s === 'PASS'));
 foreach (array_keys($pending) as $file) {
     printf("  %-7s %s\n", $result[$file] ?? 'not-run', $file);

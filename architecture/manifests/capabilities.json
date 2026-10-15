@@ -1827,9 +1827,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.payments.refundpayment.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.application.payments.confirmpayment.execute": {
       "available": true,
@@ -2312,9 +2312,9 @@
       "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.application.invoices.invoicetransitionwriter.onCancel": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.application.invoices.invoicetransitionwriter.resolveAccount": {
       "available": true,
@@ -2397,9 +2397,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.application.payments.paymenttransitionwriter.resolveAccount": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
       "available": false,
@@ -2427,14 +2427,14 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.insert": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8b: Billing owner operation on bil_* tables (capabilities enable-from-log)"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
       "available": false,

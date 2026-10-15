@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Platform\Domain\Models\AuditLog;
-use Platform\Domain\Models\DomainEventOutbox;
 
 require_once __DIR__.'/../Ledger/support.php';
 
@@ -77,7 +76,7 @@ describe('BillingReconciliation chain', function (): void {
 
             expect($result['chain_breaks'])->toBeGreaterThanOrEqual(1)
                 ->and(CreditEntry::query()->where('account_id', $account->id)->count())->toBe($beforeCount)
-                ->and(DomainEventOutbox::query()->where('name', 'billing.chain.break')->count())->toBeGreaterThanOrEqual(1)
+                ->and(DB::table('carrier_outbox')->where('name', 'billing.chain.break')->count())->toBeGreaterThanOrEqual(1)
                 ->and(AuditLog::query()->where('action', 'billing.reconcile.chain_break')->count())->toBeGreaterThanOrEqual(1);
         });
     });
