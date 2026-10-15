@@ -10491,8 +10491,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C3.2",
-        "note": "A4.1: red in apps/learning (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.2; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/learning (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.2; assertions kept → C3.2: AiCore session + Billing consume + Identity/Contingent chain, not Tutoring behavior (skeleton_not_implemented); tests/System"
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/ClubVettingDriversTest.php",
@@ -12981,8 +12981,8 @@
       {
         "file": "tests/Feature/Invariants/KnowledgeBase/Inv60_OutOfWaveScopeTest.php",
         "kind": "test",
-        "status": "pending:C3.2",
-        "note": "A4.1: placeholder for invariant 60 (tutor subject mode), explicitly deferred; Learning/Tutoring C3.2"
+        "status": "replaced_by:modules/ai/AiCore/tests/Feature/Invariants/Inv60Test.php",
+        "note": "A4.1: placeholder for invariant 60 (tutor subject mode), explicitly deferred; Learning/Tutoring C3.2 → C3.2: placeholder; inv 60 is AiCore-owned and has a real test"
       },
       {
         "file": "tests/Feature/Invariants/KnowledgeBase/Inv61_ModerationBeforePublishTest.php",
@@ -13071,20 +13071,20 @@
       {
         "file": "tests/Fixtures/Eval/tutor/code_complete.json",
         "kind": "fixture",
-        "status": "pending:C3.2",
-        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2"
+        "status": "pending:C4.2",
+        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2 → C3.2: AiCore tutor eval fixture (EvalTutorCommand, Inv60Test, SocraticGateTest — all C4.2), not learning"
       },
       {
         "file": "tests/Fixtures/Eval/tutor/essay_complete.json",
         "kind": "fixture",
-        "status": "pending:C3.2",
-        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2"
+        "status": "pending:C4.2",
+        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2 → C3.2: AiCore tutor eval fixture (EvalTutorCommand, Inv60Test, SocraticGateTest — all C4.2), not learning"
       },
       {
         "file": "tests/Fixtures/Eval/tutor/math_complete.json",
         "kind": "fixture",
-        "status": "pending:C3.2",
-        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2"
+        "status": "pending:C4.2",
+        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2 → C3.2: AiCore tutor eval fixture (EvalTutorCommand, Inv60Test, SocraticGateTest — all C4.2), not learning"
       },
       {
         "file": "tests/Integration/Contingent/TransferBoundaryTest.php",

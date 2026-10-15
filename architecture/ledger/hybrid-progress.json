@@ -7210,7 +7210,7 @@
    "pending:C3.1": 0,
    "pending:C4.3": 5,
    "pending:B5.1": 2,
-   "pending:C3.2": 2
+   "pending:C3.2": 0
   },
   "counts_by_consumer_service": {
    "academy": {
@@ -11625,7 +11625,7 @@
    "code-c6ff9c789f6926c4318c": "pending:B2.1",
    "code-c708ebc8faedcf9d9a11": "pending:C1.1",
    "code-c72ed8982d36b80e503b": "pending:A2.4",
-   "code-c73351716b5404d99572": "pending:C3.2",
+   "code-c73351716b5404d99572": "removed",
    "code-c739d88223956682b6ab": "pending:A2.4",
    "code-c73f2fd5c22bff30a5cc": "kernel",
    "code-c74eac3a8decb356294d": "kernel",
@@ -12268,7 +12268,7 @@
    "code-e6e7916b01ffa4f39813": "kernel",
    "code-e6e83837dd9d36ef8fcb": "pending:A2.4",
    "code-e716ebed4d25977b51ca": "pending:A2.4",
-   "code-e7312303ad5e6d8ee6a0": "pending:C3.2",
+   "code-e7312303ad5e6d8ee6a0": "removed",
    "code-e751138df97a4d9a1e8b": "pending:A5.1",
    "code-e768af8e01d5497d79e5": "kernel",
    "code-e76da400c3a2bcea2e5c": "kernel",
@@ -99196,6 +99196,36 @@
      "path": "apps/academy/bootstrap/providers.php",
      "test": "apps/academy/tests/Boot/BootTest.php",
      "via": "C3.1: the root composition is gone (A2.5). Only apps/academy boots ClubsServiceProvider."
+    }
+   ]
+  },
+  "c3_2": {
+   "iteration": "C3.2",
+   "rule": "Overlay only. Historical by_link and earlier sections stay.",
+   "counts": {
+    "pending:C3.2": -2,
+    "removed": 2
+   },
+   "links": [
+    {
+     "id": "code-c73351716b5404d99572",
+     "consumer_service": "composition",
+     "owner_service": "learning",
+     "previous": "pending:C3.2",
+     "disposition": "removed",
+     "path": "apps/learning/bootstrap/providers.php",
+     "test": "apps/learning/tests/Boot/BootTest.php",
+     "via": "C3.2: the root composition is gone (A2.5). Only apps/learning boots TutoringServiceProvider."
+    },
+    {
+     "id": "code-e7312303ad5e6d8ee6a0",
+     "consumer_service": "composition",
+     "owner_service": "learning",
+     "previous": "pending:C3.2",
+     "disposition": "removed",
+     "path": "apps/learning/bootstrap/providers.php",
+     "test": "apps/learning/tests/Boot/BootTest.php",
+     "via": "C3.2: the root composition is gone (A2.5). Only apps/learning boots TutoringServiceProvider."
     }
    ]
   }
