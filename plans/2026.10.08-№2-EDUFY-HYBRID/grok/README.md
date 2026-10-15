@@ -147,6 +147,10 @@ GO владельца**, записанного в `../status.json` → `owner_a
    - Вывод короткий: `tail`/exit/counts, полные логи — в `storage/hybrid/gate/<run>/`.
    - CI после push опрашивай раз в ~5 минут (`gh run view`/`mg.sh`), не чаще.
    - Уборка §5.8 и `doctor disk` — после каждой итерации; свободное место в отчёте.
+   - DB clean install (2026-10-15): в `gate --only` шаг `db` идёт, только если diff против
+     запушенного ref (`@{push}`) задевает миграции, `database/`, каталоги `apps/<svc>/bootstrap/catalog/`,
+     `apps/<svc>/composer.lock` выбранных сервисов или глобальные входы схемы (`packages/`, `tools/bin/db`,
+     data-ownership.json); иначе лог `db: skipped, no schema changes`. `--full` (финальный pre-push) — всегда.
 
 Generated stages, vendor, Docker/OCI, scan output — только в ignored
 `storage/hybrid/<ID>-<run>/` или в каталогах, перечисленных в `.gitignore`.

@@ -32,3 +32,12 @@ Gate не заменяет CI: ci-gate остаётся единственным
 ## PHPStan parallel worker crash (2026-10-15)
 - Symptom: isolation/isolation-gate fails with general error "Child process error (exit code 1): while running parallel worker" and no file findings (seen in ai, community, school; e.g. negatives control g042830891130).
 - Fix: `tools/bin/isolation` retries PHPStan once single-process (`parallel.maximumNumberOfProcesses: 1`) only when every reported problem is a crashed worker and there are zero file findings (`isolationWorkerCrash`). Real findings or other general errors are never retried. The retry is printed on stderr and stored as `phpstan.retry` in the isolation report.
+
+## Gate DB step on --only (2026-10-15)
+
+Симптом: каждый `gate --only` гонял `db_clean_install` (~11 мин из ~17), т.к. diff против базы итерации всегда содержит
+миграции ветки. Фикс в `tools/bin/gate` (`db_needed`): для `--only` schema-входы считаются против запушенного ref
+(`@{push}`, CI его уже проверил) и только для выбранных сервисов (через `tools/bin/impact`); глобальные входы
+(packages/, tools/bin/db, clean-install script, data-ownership.json) запускают шаг всегда. `--full` — всегда.
+Проверка `--dry-run`: tools-only diff → `db: skipped`; временная миграция commerce при `--only=commerce` → db,
+при `--only=academy` → skipped; `--full` → db.

@@ -192,9 +192,32 @@ db_clean_install() {
     -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array \
     -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr --entrypoint bash test tools/tests/db-clean-install.sh
 }
-if [ "$full" = 1 ] || grep -qE '(/database/migrations/|^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)' "$OUT/changed.txt"; then
+# DB step selection (C4.1 stability): --full (the iteration's final pre-push run) always runs it. --only runs it only when the
+# diff against the PUSHED ref (what CI has already proven; default @{push}, fallback <base>) touches schema inputs: global ones
+# (packages/, tools/bin/db, the clean-install script, data-ownership.json) or, for the selected services, migrations,
+# database/, apps/<svc>/bootstrap/catalog/ or apps/<svc>/composer.lock.
+db_needed() {
+  [ "$full" = 1 ] && return 0
+  [ -n "$only" ] || { grep -qE "$DB_GLOBAL|$DB_LOCAL" "$OUT/changed.txt"; return; }
+  local pushed; pushed=$(git rev-parse -q --verify '@{push}' 2>/dev/null || echo "$base")
+  { git -c core.quotepath=off diff --name-only --no-renames "$pushed" --; git -c core.quotepath=off ls-files --others --exclude-standard; } | sort -u >"$OUT/db-changed.txt"
+  echo "gate: db check vs pushed $(git rev-parse --short "$pushed")"
+  grep -qE "$DB_GLOBAL" "$OUT/db-changed.txt" && return 0
+  grep -E "$DB_LOCAL" "$OUT/db-changed.txt" >"$OUT/db-local.txt" || return 1
+  php tools/bin/impact --files="$OUT/db-local.txt" --out="$OUT/db-impact.json" >/dev/null || return 0
+  local s
+  for s in $(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"] ?? []);' "$OUT/db-impact.json"); do
+    [[ " ${services[*]:-} " == *" $s "* ]] && return 0
+  done
+  return 1
+}
+DB_GLOBAL='(^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)'
+DB_LOCAL='(/database/|/migrations/|^apps/[^/]+/bootstrap/catalog/|^apps/[^/]+/composer\.lock$|/schema/)'
+if db_needed; then
   step pgsql-db "${DC[@]}" --profile db up -d --wait pgsql
   step db db_clean_install
+else
+  echo "db: skipped, no schema changes"
 fi
 
 if [ "${#failed[@]}" -gt 0 ]; then echo "gate: FAILED [${failed[*]}] — logs in $OUT"; exit 1; fi
