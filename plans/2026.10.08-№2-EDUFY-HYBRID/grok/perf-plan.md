@@ -98,3 +98,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - 2026-10-15 C4.2-DB: C10 adds ~40 s to the db step for all 14 services (reset + re-migrate + digest), only when schema inputs change; replaces per-test DatabaseMigrations workarounds.
 - 2026-10-15 C4.2-U2b: reconcile filters operator_needed rows in PHP (≤100 ids per school) because TenantSqlGuard rejects OR/literal SQL; one extra column, no extra query.
 - 2026-10-15 C4.2-U3: reserve happens before the task transaction (one wire call, no DB lock held across IO); static-arch +1 AST rule (~1 s of the 25 s run).
+- 2026-10-15 C4.2-PORTS: no runtime cost (adapters throw before IO); +4 tests <0.1 s.

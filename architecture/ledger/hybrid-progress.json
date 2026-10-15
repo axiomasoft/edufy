@@ -93261,6 +93261,26 @@
       "contract": "commerce.entitlement_port.credit_grant",
       "iteration": "C4.2"
      },
+     "ai.content.topic_resolution.resolve_by_key": {
+      "kind": "blocked",
+      "iteration": "C4.3",
+      "reason": "ownership boundary: content owns topics/knowledge/library; the ai app binds a named Unavailable adapter (no binding before) until the content wire client lands in C4.3"
+     },
+     "ai.content.topic_resolution.resolve_by_id": {
+      "kind": "blocked",
+      "iteration": "C4.3",
+      "reason": "ownership boundary: content owns topics/knowledge/library; the ai app binds a named Unavailable adapter (no binding before) until the content wire client lands in C4.3"
+     },
+     "ai.content.session_knowledge.for_topic": {
+      "kind": "blocked",
+      "iteration": "C4.3",
+      "reason": "ownership boundary: content owns topics/knowledge/library; the ai app binds a named Unavailable adapter (no binding before) until the content wire client lands in C4.3"
+     },
+     "ai.content.library_segment.resolve_for_topic": {
+      "kind": "blocked",
+      "iteration": "C4.3",
+      "reason": "ownership boundary: content owns topics/knowledge/library; the ai app binds a named Unavailable adapter (no binding before) until the content wire client lands in C4.3"
+     },
      "ai.commerce.reservations.reserve": {
        "contract": "commerce.reservations.reserve",
        "iteration": "C4.2"

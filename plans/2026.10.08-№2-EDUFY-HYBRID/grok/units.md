@@ -71,6 +71,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U2 (C4.2-U2): HttpCommerceReservations (commerce.reservations.reserve, intent operation_id = wire idempotency key; refusal → rejected, timeout/unavailable → unknown, retried with the same id), bound when AI_COMMERCE_URL/_CREDENTIAL set; ContractDouble tests. Next: status-based reconcile of reserve_unknown + wiring StartAgentRun onto intents (U3).
 - [x] U2b (C4.2-U2b): ReconcileRunIntents (stale reserve_unknown retried with same operation_id, cap 5 → operator_needed) + DEBT-ai B1: 18 ai.commerce.* ports re-pointed C4.1 → C4.2, removed from closed-iteration-debt.json.
 - [x] U3 (C4.2-U3): RunIntentGate in StartAgentRun — with commerce bound, intent → reserve outside the task transaction → task → intent.task_id; refusal/unknown create no task (intent kept for reconcile); legacy in-process credit gate when commerce unbound (until U4). End-to-end success path waits for the lifecycle capabilities (AiTaskFsmTest, pending:C4.2).
+- [x] PORTS (C4.2-PORTS): ai binds named Unavailable adapters for TopicResolution/SessionKnowledge/LibrarySegment (a5_1 blocked → C4.3); C4.3 replaces them with the content wire client.
 - U3 durable dispatch; LLM outside HTTP/SQL locks; uncertain result persisted.
 - U4 capture/release persisted transitions; result hidden until capture.
 - U5 compensation/reconcile with retry + operator-needed.

@@ -71,10 +71,13 @@ use AiCore\Contracts\CrisisDetectionParser;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Contracts\InteractiveTransferPort;
 use AiCore\Contracts\KnowledgeProfile;
+use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\MeteringPort;
 use AiCore\Contracts\ParentDigestArtifactReader;
+use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Contracts\TaskConfirmation;
+use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Domain\Fsm\AiTaskMachine;
@@ -138,6 +141,9 @@ use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Infrastructure\Unavailable\CommerceCreditReservations;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
 use AiCore\Infrastructure\Unavailable\CommerceReservationsUnavailable;
+use AiCore\Infrastructure\Unavailable\ContentLibrarySegmentUnavailable;
+use AiCore\Infrastructure\Unavailable\ContentSessionKnowledgeUnavailable;
+use AiCore\Infrastructure\Unavailable\ContentTopicResolutionUnavailable;
 use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
@@ -404,6 +410,10 @@ final class AiCoreServiceProvider extends ServiceProvider
         // C4.2 U3: StartAgentRun admits paid runs through intents only when the commerce wire client is bound.
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
             $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class), $this->commerceWire() !== [null, null]));
+        // Content-owned reads: the content app binds its own adapters first; the ai app refuses by name until C4.3.
+        $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
+        $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
+        $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
         $this->app->bind(BillingMetrics::class, CommerceBillingMetrics::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
