@@ -41,3 +41,4 @@ Gate не заменяет CI: ci-gate остаётся единственным
 (packages/, tools/bin/db, clean-install script, data-ownership.json) запускают шаг всегда. `--full` — всегда.
 Проверка `--dry-run`: tools-only diff → `db: skipped`; временная миграция commerce при `--only=commerce` → db,
 при `--only=academy` → skipped; `--full` → db.
+Уточнение (2026-10-15): из каталогов `apps/<svc>/bootstrap/catalog/` триггер — только `data-ownership.json`; `capabilities.json`/`modules.json` db не запускают.

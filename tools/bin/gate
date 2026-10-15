@@ -212,7 +212,7 @@ db_needed() {
   return 1
 }
 DB_GLOBAL='(^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)'
-DB_LOCAL='(/database/|/migrations/|^apps/[^/]+/bootstrap/catalog/|^apps/[^/]+/composer\.lock$|/schema/)'
+DB_LOCAL='(/database/|/migrations/|^apps/[^/]+/bootstrap/catalog/data-ownership\.json$|^apps/[^/]+/composer\.lock$|/schema/)'
 if db_needed; then
   step pgsql-db "${DC[@]}" --profile db up -d --wait pgsql
   step db db_clean_install

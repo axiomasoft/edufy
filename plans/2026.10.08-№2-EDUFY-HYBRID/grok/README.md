@@ -148,7 +148,7 @@ GO владельца**, записанного в `../status.json` → `owner_a
    - CI после push опрашивай раз в ~5 минут (`gh run view`/`mg.sh`), не чаще.
    - Уборка §5.8 и `doctor disk` — после каждой итерации; свободное место в отчёте.
    - DB clean install (2026-10-15): в `gate --only` шаг `db` идёт, только если diff против
-     запушенного ref (`@{push}`) задевает миграции, `database/`, каталоги `apps/<svc>/bootstrap/catalog/`,
+     запушенного ref (`@{push}`) задевает миграции, `database/`, каталоги `apps/<svc>/bootstrap/catalog/data-ownership.json` (не capabilities/modules),
      `apps/<svc>/composer.lock` выбранных сервисов или глобальные входы схемы (`packages/`, `tools/bin/db`,
      data-ownership.json); иначе лог `db: skipped, no schema changes`. `--full` (финальный pre-push) — всегда.
    - Локальные тесты сервиса (2026-10-15) — только `php tools/bin/test <service> [filter]` с хоста: синхронизирует
