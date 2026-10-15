@@ -62,8 +62,22 @@ OUT="storage/hybrid/gate/$RUN"; mkdir -p "$OUT"
 PROJECT="edufy-gate-$RUN"
 export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
 DC=(docker compose -f docker/compose.tools.yaml -p "$PROJECT")
-tools() { "${DC[@]}" run --rm --no-deps -T "$@"; }
-cleanup() { [ "$dry" = 1 ] || "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1 || true; }
+# tools --entrypoint <e> tools <args...>: one long-lived tools container per gate run, commands via `docker exec`
+# (same image, user, env, mounts as `compose run`; ~5 s container start on the vfs storage driver saved per call).
+# EDUFY_GATE_REUSE_TOOLS=0 falls back to a fresh `compose run` per call.
+TOOLS_KEEP="${PROJECT}-tools-keep"
+tools() {
+  if [ "${EDUFY_GATE_REUSE_TOOLS:-1}" = 1 ] && [ "$1" = --entrypoint ] && [ "$3" = tools ]; then
+    if ! docker inspect -f '{{.State.Running}}' "$TOOLS_KEEP" 2>/dev/null | grep -q true; then
+      "${DC[@]}" run -d --no-deps --name "$TOOLS_KEEP" --entrypoint sleep tools infinity >/dev/null || return 1
+    fi
+    local e="$2"; shift 3
+    docker exec -i -w /app "$TOOLS_KEEP" "$e" "$@" </dev/null
+    return
+  fi
+  "${DC[@]}" run --rm --no-deps -T "$@"
+}
+cleanup() { [ "$dry" = 1 ] || { docker rm -f "$TOOLS_KEEP" >/dev/null 2>&1; "${DC[@]}" --profile db down -v --remove-orphans >/dev/null 2>&1; } || true; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
@@ -127,7 +141,15 @@ lockcheck() {
   for s in "${services[@]}"; do
     tools --entrypoint composer tools -d "apps/$s" validate --no-check-publish --no-check-all --strict || rc=1
   done
-  if grep -qE '(^|/)composer\.(json|lock)$' "$OUT/changed.txt"; then
+  # --only: the branch-independence probe (composer resolves, ~50 s) only for composer files changed since the pushed
+  # ref (already proven there); --full and runs without --only keep the iteration base.
+  local since="$OUT/changed.txt"
+  if [ -n "$only" ]; then
+    since="$OUT/locks-changed.txt"
+    git -c core.quotepath=off diff --name-only --no-renames "$(git rev-parse -q --verify '@{push}' 2>/dev/null || echo "$base")" -- >"$since"
+    git -c core.quotepath=off ls-files --others --exclude-standard >>"$since"
+  fi
+  if grep -qE '(^|/)composer\.(json|lock)$' "$since"; then
     for s in "${services[@]}"; do
       COMPOSER_CMD="${DC[*]} run --rm --no-deps -T --entrypoint composer tools" bash tools/tests/lock-branch-independence.sh "$s" || rc=1
     done
