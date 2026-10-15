@@ -103,6 +103,8 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 
 - 2026-10-15 C4.2-U3-dispatch: first sync required composer install; the paid success path exposed the legacy payment CHECK. Transaction-free RefreshDatabase on the run-owned DB reduces 15 cases from ~3 s to 0.6 s; rules 27–28 cover portability, scoped reloads and paid success regression. Gate ~167 s (db 130 s, suites 9 s). Next automate capabilities path traversal for assigned state-machine create (writer::create currently needs its own path call).
 
+- 2026-10-15 C4.2-U4: extending the Unavailable port without its lookup index caused an early contracts failure; rule 29 makes port/index/consumes one edit. Lost-reply tests stay local; ContractDouble timeouts use 0.4 s. Final gate db 16 s, suites 11 s; repeated once after a review found the post-confirmation cancellation race (rule 30). Next automate generation of contract index entries when a consumer method is added.
+
 ## Downtime log (sessions, interruptions, wasted gate minutes)
 | date | session (UTC) | units | interruption | failed-gate min | idle-wait min | note |
 |---|---|---|---|---|---|---|
