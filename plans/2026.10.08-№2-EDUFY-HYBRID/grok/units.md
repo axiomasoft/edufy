@@ -93,7 +93,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-ai B2c-crisis-school (448f40ac): School serves native crisis recipients only for a currently enrolled subject; parent outage stays unavailable. Identity facade/AI consumer remain.
 - [x] DEBT-ai B2c-crisis-identity (9500cb4e): Identity crisis facade reads authoritative School facts over HTTP with typed UUID/roles and explicit scope. AI consumer follows.
 - [x] DEBT-ai B2c-crisis-ai (62504f16): AI crisis recipient query is wired; all16 frozen AI B2 entries are retired by actual queries or explicit unused/local dispositions.
-- DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
+- [x] DEBT-ai B3 (20364df8): Frozen AI debt bookkeeping cleared: B1 re-pointed within C4.2, B2 queries/local retirements done, B3 exact19 blocked to D2.1 by owner decision; no delivery PASS.
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
@@ -201,3 +201,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 46. A global manifest entry is not proof a capability is readable in a caller service catalog. Do not enable/distribute a foreign availability flag to repair a migrated consumer: its adapter must obtain current owner facts and fail closed on outage. Remove obsolete guards/declarations once the actual owner protocol replaces them, and test a missing owner separately from answered absence.
 
 47. A single ledger insertion also gets a changed-line-count preflight. Preserve untouched JSON bytes: a raw value column includes the property name and is not indentation. Append a validated property at the original object closing line rather than reserializing a large index; assert the complete expected semantic document before writing.
+
+48. An authorized D-wave forward disposition is blocked work with its exact owner decision and target; it is not an api implementation in a D iteration. Keep the B/C implementation validator. Select the exact approved operation IDs and preserve already working local snapshot/adapters outside that set.

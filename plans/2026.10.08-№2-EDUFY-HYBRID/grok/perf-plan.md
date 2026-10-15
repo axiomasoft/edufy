@@ -150,3 +150,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-crisis-identity: 9500cb4e, gate g0237531173773 PASS; Preserve the existing Identity API through the actual School owner instead of moving School ORM or recipient rules into Identity. New local port is indexed with its exact owner schema and named fallback.
 
 - C4.2 DEBT-ai B2c-crisis-ai: 62504f16, gate g0244481205258 PASS; Complete the consumer boundary using current owner facts and existing doubles, without foreign ORM, duplicated recipient policy or an LLM dependency.
+
+- C4.2 DEBT-ai B3: 20364df8, gate g0250491224320 PASS; Use the owner's explicit B3 disposition and keep missing delivery visible. Exact-operation selection avoids changing the implemented local settings snapshot or declaring D work delivered.
