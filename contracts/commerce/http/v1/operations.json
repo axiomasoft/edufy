@@ -1467,5 +1467,17 @@
         }
       }
     }
+  ],
+  "breaking_changes": [
+    {
+      "operation": "commerce.reservations.reserve",
+      "iteration": "C4.1",
+      "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
+    },
+    {
+      "operation": "commerce.reservations.capture",
+      "iteration": "C4.1",
+      "reason": "C4.1: commerce reserves credits, not money: amount is {minor_units, unit: XCR} (1 credit = 10000 minor units), owner commerce. Draft op, no bound consumer (ai/content adapters are unavailable)."
+    }
   ]
 }
