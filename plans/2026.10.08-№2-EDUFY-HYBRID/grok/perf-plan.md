@@ -120,3 +120,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 | 2026-10-15 | 13:07–13:10 | T (partial) | stopped by owner | 0 | 0 | handed to local agent |
 
 - C4.2-B2a (2026-10-16): local consent reads 5/5; gate g002804630893 PASS (negatives 50s, suites 49s). Missing routes caught by real HTTP; active-operation router coverage now guards future bindings. JSON registries edited by section to avoid unrelated formatting churn; remaining B2 work stays explicit.
+
+- C4.2-B2b1 (2026-10-16): local8/8; gate g003729679776 PASS (suites17s;no negatives since contracts unchanged). Configured binding test caught missing import despite seven green consumer cases; keep a production-binding assertion per new adapter. External source/provider probes exposed missing inputs before their acceptance step.

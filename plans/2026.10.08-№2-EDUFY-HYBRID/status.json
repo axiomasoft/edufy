@@ -337,5 +337,11 @@
     "PA1": "yes: tools/bin/impact maps architecture/** manifest/ledger changes to the owning service; full set only when ownership cannot be determined; CI stays the authority (implementation pending)",
     "PA2": "reviews at C6.2 and D4.1 are done by Codex on the owner's local computer per review.md: prepare the review package and the Codex prompt at those gates, then stop",
     "PA3": "history moved to status-history.json and handoff-history.md; startup docs keep the head only"
+  },
+  "owner_decisions_2026_10_16": {
+    "migration_scope": {
+      "decision": "Полностью перейти на новую архитектуру, а не дорабатывать отсутствующие продукты. Владелец подтвердил: SocKit пока нет; реального LLM provider/sandbox тоже нет. Их создание не входит в эту программу; сохранять явный unavailable/skeleton, не выдавать doubles за live acceptance. Волна C до C6.2 и подготовка review остаются текущей задачей.",
+      "source": "Owner replies in continuation session 2026-10-16"
+    }
   }
 }
