@@ -1,6 +1,6 @@
 {
     "phase": "P8",
-    "handlers": {},
+    "handlers": {"ai.biometric_consent": "AiCore\\Application\\Interactive\\Consent\\RecordBiometricConsentRevocation"},
     "events": [
         {
             "name": "aicore.session.started",
@@ -184,6 +184,34 @@
             "status": "active",
             "deprecated_since": null,
             "replaced_by": null
+        },
+        {
+          "name": "identity.biometric_consent.revoked",
+          "schema_version": 1,
+          "owner_module": "AiCore",
+          "class": "AiCore\\Domain\\Events\\IdentityBiometricConsentRevoked",
+          "payload_fields": [
+            {
+              "name": "consent_id",
+              "type": "uuid",
+              "required": true
+            },
+            {
+              "name": "student_id",
+              "type": "uuid",
+              "required": true
+            }
+          ],
+          "emitters": [
+            "Identity"
+          ],
+          "subscribers": [
+            "ai.biometric_consent"
+          ],
+          "cancellable": false,
+          "status": "active",
+          "deprecated_since": null,
+          "replaced_by": null
         }
     ]
 }

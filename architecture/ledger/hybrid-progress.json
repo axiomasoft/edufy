@@ -99378,6 +99378,13 @@
    "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentService.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/ConsentClientTest.php",
    "note": "Configured AI Identity reads fail closed on wire errors or mismatched subject/type/school; no cached grant. Removed broken consent-ceiling container extension. Consent event delivery remains the next B2b2 unit; no revocation transport claim."
+  },
+  "B2b2": {
+   "disposition": "event",
+   "contract": "identity.biometric_consent.revoked",
+   "path": "modules/ai/AiCore/src/Application/Interactive/Consent/RecordBiometricConsentRevocation.php",
+   "test": "modules/ai/AiCore/tests/Feature/Interactive/BiometricConsentEventTest.php",
+   "note": "Identity commits platform biometric revoke with local audit/outbox. AI carrier intent is processed after receipt commit; current consent is re-read and local mode only degrades. Failed/interrupted work stays visible to operator; actual cross-service transport remains unverified."
   }
  }
 }

@@ -55,3 +55,5 @@ adds the append-only consent and parent-consent gates once.
 ## Consent read boundary (C4.2 B2a)
 
 `consent_service.current/current_scoped/is_granted` and `consent_history.revocations` are owner HTTP reads. Credential allowlists admit the caller; the payload cannot select a different school from the envelope. Responses omit IP/user-agent/evidence fields. Consent writes and cross-service revocation delivery remain separate work.
+
+A platform `ai_video_biometric` revoke writes `identity.biometric_consent.revoked` to the local outbox in the consent/audit transaction (C4.2 B2b2). Its payload is only the consent and student IDs. AI owns the consumer and the session mode changes; Identity loads no AI code. Other consent types do not produce this purpose-specific event.

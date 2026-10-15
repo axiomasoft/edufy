@@ -46,8 +46,9 @@ final readonly class MediaModeMachine
                 name: $edge['name'],
                 from: [$edge['from']],
                 to: $edge['to'],
-                guard: function () use ($target): bool {
-                    if ($target->needsAvatarAdapter() && ! app(AvatarAdapterCatalog::class)->available()) {
+                guard: function () use ($edge, $target): bool {
+                    $raising = $target->rank() > RealtimeMediaMode::from($edge['from'])->rank();
+                    if ($raising && $target->needsAvatarAdapter() && ! app(AvatarAdapterCatalog::class)->available()) {
                         throw AvatarModeUnavailable::missingAdapter(mode: $target->value);
                     }
 

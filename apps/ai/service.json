@@ -106,6 +106,8 @@
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many"
     ],
-    "events": []
+    "events": [
+      "identity.biometric_consent.revoked"
+    ]
   }
 }

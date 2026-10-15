@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/events/identity.biometric_consent.revoked/v1.schema.json",
+  "title": "identity.biometric_consent.revoked",
+  "$comment": "C4.2: platform biometric revocation fact committed with Identity consent/audit; AI rechecks current ceiling before degrading local sessions.",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "identity.biometric_consent.revoked"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "identity"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "consent_id",
+        "student_id"
+      ],
+      "properties": {
+        "consent_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "student_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "identity.biometric_consent.revoked",
+      "version": 1,
+      "producer": "identity",
+      "occurred_at": "2026-10-16T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "platform",
+        "owner": "identity",
+        "id": null,
+        "purpose": "biometric_consent.revoked"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "consent_id": "01920000-0000-7000-8000-000000000001",
+        "student_id": "01920000-0000-7000-8000-000000000002"
+      }
+    }
+  ]
+}

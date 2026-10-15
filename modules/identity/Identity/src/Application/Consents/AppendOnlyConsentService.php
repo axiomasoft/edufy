@@ -7,6 +7,8 @@ namespace Identity\Application\Consents;
 use Closure;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Kernel\Events\EventBus;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\ServiceCatalog;
@@ -17,6 +19,8 @@ use Identity\Contracts\ConsentRequest;
 use Identity\Contracts\ConsentScope;
 use Identity\Contracts\ConsentService;
 use Identity\Contracts\ConsentWriteAuthorizer;
+use Identity\Domain\Enums\ConsentType;
+use Identity\Domain\Events\BiometricConsentRevoked;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\User;
 use InvalidArgumentException;
@@ -143,6 +147,14 @@ final readonly class AppendOnlyConsentService implements ConsentService
                 payload: ['student_id' => $request->studentId, 'type' => $request->type, 'policy_version' => $request->policyVersion],
                 ip: $request->ip,
             ));
+
+            if (! $granted && $request->type === ConsentType::AiVideoBiometric->value && $request->scope === ConsentScope::Platform) {
+                app(EventBus::class)->publish(new BiometricConsentRevoked(
+                    tenant: $this->tenant(), registry: app(EventRegistry::class),
+                    payload: ['consent_id' => $consent->id, 'student_id' => $request->studentId],
+                    actor: ['type' => 'user', 'id' => $request->actorId],
+                ));
+            }
 
             return $this->recordFrom(model: $consent);
         });

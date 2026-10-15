@@ -69,7 +69,9 @@
       "identity.student_age_reader.age_years",
       "identity.student_age_reader.is_minor"
     ],
-    "events": []
+    "events": [
+      "identity.biometric_consent.revoked"
+    ]
   },
   "consumes": {
     "http": [

@@ -161,6 +161,7 @@ use AiCore\Infrastructure\Unavailable\PlatformSettingsPort;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Policies\CrisisEventPolicy;
+use AiCore\Presentation\Console\ApplyConsentRevocationsCommand;
 use AiCore\Presentation\Console\CreditSpendReportCommand;
 use AiCore\Presentation\Console\CrossBorderReportCommand;
 use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
@@ -325,6 +326,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 RunAiDetectorsCommand::class,
                 SweepAiTasksCommand::class,
                 ExecuteAiRunsCommand::class,
+                ApplyConsentRevocationsCommand::class,
                 ReconcileAiRunsCommand::class,
                 SweepAiSessionsCommand::class,
                 EvalTutorCommand::class,
@@ -337,6 +339,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             $schedule->command('ai:ensure-partitions')->daily();
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->command('ai:consents:apply')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
         });
 

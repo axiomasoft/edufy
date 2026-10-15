@@ -88,14 +88,14 @@
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
     "ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-B2b2"
     },
     "ai.application.interactive.consent.interactiveconsentgate.enforceActive": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-B2b2"
     },
     "ai.application.interactive.consent.resolveconsentceiling.maximum": {
       "available": true,
@@ -513,31 +513,6 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.erasure.aierasurehandler.erase": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.infrastructure.interactive.consentceilingrelay.current": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
-    },
-    "ai.infrastructure.interactive.consentceilingrelay.currentScoped": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.infrastructure.interactive.consentceilingrelay.grant": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.infrastructure.interactive.consentceilingrelay.isGranted": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2-U6"
-    },
-    "ai.infrastructure.interactive.consentceilingrelay.revoke": {
       "available": false,
       "owner": "ai",
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."

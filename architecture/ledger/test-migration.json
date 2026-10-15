@@ -16580,6 +16580,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/BiometricConsentEventTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "C4.2 B2b2: owner atomic event/rollback",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Interactive/BiometricConsentEventTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 B2b2: committed carrier work, current ceiling/regrant, adapter outage and unresolved operator work",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
