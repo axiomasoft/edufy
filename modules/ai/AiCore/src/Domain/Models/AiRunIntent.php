@@ -28,6 +28,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $settlement_action
  * @property string|null $settlement_operation_id
  * @property string|null $settlement_outcome
+ * @property bool $reconcile_enabled
+ * @property int $reconcile_attempts
+ * @property CarbonImmutable|null $reconcile_after
+ * @property string|null $reconcile_token
+ * @property string|null $reconcile_error
  * @property int $attempts
  */
 #[Table(name: 'ai_run_intents')]
@@ -48,6 +53,9 @@ final class AiRunIntent extends Model
     protected function casts(): array
     {
         return [
+            'reconcile_enabled' => 'boolean',
+            'reconcile_after' => 'immutable_datetime',
+            'reconcile_attempts' => 'integer',
             'amount_minor' => 'integer',
             'attempts' => 'integer',
             'lease_expires_at' => 'immutable_datetime',

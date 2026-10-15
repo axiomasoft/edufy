@@ -31,6 +31,16 @@ final readonly class ExecuteRunExecution
         $scoped = static fn () => AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId);
         [$execution, $settlementAction] = DB::transaction(function () use ($scoped, $schoolId): array {
             $row = $scoped()->lockForUpdate()->firstOrFail();
+            $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $row->task_id)->first();
+            if ($intent?->reason === 'operator_needed') {
+                return [null, null];
+            }
+            if ($row->state === AiRunExecution::QUEUED && $intent?->settlement_action === null && $intent?->lease_expires_at?->isPast()) {
+                AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($intent->id)->whereNull('settlement_action')
+                    ->update(['reason' => 'operator_needed', 'reconcile_enabled' => false, 'reconcile_error' => 'lease_expired_before_dispatch', 'updated_at' => now()]);
+
+                return [null, null];
+            }
             if (in_array($row->state, [AiRunExecution::QUEUED, AiRunExecution::READY], true)
                 && AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $row->task_id)->where('settlement_action', 'release')->exists()) {
                 return [$row, 'release'];

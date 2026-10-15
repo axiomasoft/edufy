@@ -35,4 +35,9 @@ final readonly class ReservationAnswer
     {
         return new self('unknown', reason: $reason);
     }
+
+    public static function expired(string $reservationId): self
+    {
+        return new self('expired', $reservationId);
+    }
 }

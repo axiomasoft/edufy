@@ -15,4 +15,6 @@ interface CommerceReservations
     public function capture(string $operationId, string $reservationId, int $amountMinor): ReservationAnswer;
 
     public function release(string $operationId, string $reservationId): ReservationAnswer;
+
+    public function status(string $reservationId): ReservationAnswer;
 }

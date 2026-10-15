@@ -85,3 +85,21 @@ it('keeps a schema-valid but wrong settlement state unknown and distinguishes re
     $this->double->plan(['commerce.reservations.capture' => ['scenario' => 'timeout']]);
     expect($impatient->capture('01920000-0000-7000-8000-0000000000b4', $id, 15000)->outcome)->toBe('unknown');
 });
+
+it('maps status only for the requested reservation and known owner states', function (string $state): void {
+    $id = '01920000-0000-7000-8000-000000000001';
+    $this->double->plan(['commerce.reservations.status' => ['scenario' => 'success', 'data' => ['result' => [
+        'reservation_id' => $id, 'state' => $state, 'lease_expires_at' => '2026-10-15T18:00:00Z',
+    ]]]]);
+    expect($this->reservations->status($id)->outcome)->toBe($state === 'other' ? 'unknown' : $state);
+})->with(['reserved', 'captured', 'released', 'expired', 'other']);
+
+it('keeps unavailable or mismatched reservation status unknown', function (): void {
+    $id = '01920000-0000-7000-8000-000000000001';
+    $this->double->plan(['commerce.reservations.status' => ['scenario' => 'unavailable']]);
+    expect($this->reservations->status($id)->outcome)->toBe('unknown');
+    $this->double->plan(['commerce.reservations.status' => ['scenario' => 'success', 'data' => ['result' => [
+        'reservation_id' => '01920000-0000-7000-8000-000000000002', 'state' => 'captured', 'lease_expires_at' => '2026-10-15T18:00:00Z',
+    ]]]]);
+    expect($this->reservations->status($id)->outcome)->toBe('unknown');
+});

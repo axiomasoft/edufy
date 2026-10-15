@@ -28,6 +28,16 @@ final readonly class SettleRunExecution
         DB::transactionLevel() === 0 || throw new LogicException('Settlement must run outside a transaction.');
         TenantKey::assertColumn(app(TenantContext::class), $schoolId);
         in_array($action, ['capture', 'release'], true) || throw new LogicException('Invalid settlement action.');
+        try {
+            $this->attempt($schoolId, $executionId, $action);
+        } catch (Throwable $exception) {
+            $this->recordLocalFailure($schoolId, $executionId);
+            throw $exception;
+        }
+    }
+
+    private function attempt(string $schoolId, string $executionId, string $action): void
+    {
         [$intent, $send] = DB::transaction(function () use ($schoolId, $executionId, $action): array {
             [$execution, $task, $intent] = $this->locked($schoolId, $executionId);
             if ($intent === null) {
@@ -35,6 +45,9 @@ final readonly class SettleRunExecution
                 $this->finish($execution, $task, $action);
 
                 return [null, false];
+            }
+            if ($intent->reason === 'operator_needed' || ($intent->reconcile_error === 'local_finalization_failed' && $intent->reconcile_after?->isFuture())) {
+                return [$intent, false];
             }
             if ($intent->settlement_action !== null) {
                 $intent->settlement_action === $action || throw new LogicException('Settlement action already selected; reconcile before changing it.');
@@ -90,7 +103,23 @@ final readonly class SettleRunExecution
             ]);
         });
         // Capture confirmation is durable even if local finalization crashes. A replay only redoes local work.
-        $this->execute($schoolId, $executionId, $action);
+        $this->attempt($schoolId, $executionId, $action);
+    }
+
+    private function recordLocalFailure(string $schoolId, string $executionId): void
+    {
+        DB::transaction(function () use ($schoolId, $executionId): void {
+            [$execution, $task, $intent] = $this->locked($schoolId, $executionId);
+            if ($intent?->settlement_outcome !== 'confirmed' || $intent->reason === 'operator_needed') {
+                return;
+            }
+            $attempt = min(ReconcileRunPayments::MAX_ATTEMPTS, $intent->reconcile_attempts + 1);
+            AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($intent->id)->update([
+                'reconcile_attempts' => $attempt, 'reconcile_enabled' => $attempt < ReconcileRunPayments::MAX_ATTEMPTS, 'reconcile_error' => 'local_finalization_failed',
+                'reason' => $attempt >= ReconcileRunPayments::MAX_ATTEMPTS ? 'operator_needed' : null,
+                'reconcile_after' => now()->addSeconds(min(900, 60 * (2 ** ($attempt - 1)))), 'updated_at' => now(),
+            ]);
+        });
     }
 
     /** @return array{AiRunExecution, AiTask, ?AiRunIntent} */
@@ -111,6 +140,7 @@ final readonly class SettleRunExecution
             }
             AiRunExecution::query()->where('ai_run_executions.school_id', $task->school_id)->whereKey($execution->id)
                 ->update(['state' => AiRunExecution::RELEASED, 'updated_at' => now()]);
+            $this->clearLocalFailure($task);
 
             return;
         }
@@ -130,5 +160,12 @@ final readonly class SettleRunExecution
         }
         AiRunExecution::query()->where('ai_run_executions.school_id', $task->school_id)->whereKey($execution->id)
             ->update(['state' => AiRunExecution::PUBLISHED, 'updated_at' => now()]);
+        $this->clearLocalFailure($task);
+    }
+
+    private function clearLocalFailure(AiTask $task): void
+    {
+        AiRunIntent::query()->where('ai_run_intents.school_id', $task->school_id)->where('task_id', $task->id)
+            ->where('settlement_outcome', 'confirmed')->update(['reconcile_enabled' => false, 'reconcile_error' => null, 'reconcile_after' => now(), 'updated_at' => now()]);
     }
 }

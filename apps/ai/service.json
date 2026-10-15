@@ -70,6 +70,7 @@
       "commerce.reservations.reserve",
       "commerce.reservations.capture",
       "commerce.reservations.release",
+      "commerce.reservations.status",
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",

@@ -38,7 +38,9 @@ final readonly class RunIntentGate
 
     public function link(AiRunIntent $intent, string $taskId): void
     {
-        AiRunIntent::query()->where('ai_run_intents.school_id', $intent->school_id)->whereKey($intent->id)
+        $updated = AiRunIntent::query()->where('ai_run_intents.school_id', $intent->school_id)->whereKey($intent->id)
+            ->where('state', AiRunIntent::RESERVED)->whereNull('settlement_action')->whereNull('task_id')
             ->update(['task_id' => $taskId, 'updated_at' => now()]);
+        $updated === 1 || throw new \LogicException('Intent already linked or selected for compensation.');
     }
 }

@@ -8,6 +8,7 @@ use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\CancelAgentRun;
 use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Application\Run\ReconcileRunIntents;
+use AiCore\Application\Run\ReconcileRunPayments;
 use AiCore\Application\Run\RecordRunIntent;
 use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Application\Run\RunIntentGate;
@@ -58,6 +59,28 @@ function runIntentCommerce(ReservationAnswer ...$answers): object
 
         public array $settlementAnswers = [];
 
+        public array $statusAnswers = [];
+
+        public array $statuses = [];
+
+        public ?Closure $onStatus = null;
+
+        public ?Closure $onReserve = null;
+
+        public function status(string $reservationId): ReservationAnswer
+        {
+            $this->statuses[] = [$reservationId, DB::transactionLevel()];
+
+            $answer = array_shift($this->statusAnswers) ?? ReservationAnswer::unknown('status_unavailable');
+            if ($this->onStatus !== null) {
+                $hook = $this->onStatus;
+                $this->onStatus = null;
+                $hook();
+            }
+
+            return $answer;
+        }
+
         public function capture(string $operationId, string $reservationId, int $amountMinor): ReservationAnswer
         {
             $this->settlements[] = ['capture', $operationId, $reservationId, $amountMinor, DB::transactionLevel()];
@@ -78,6 +101,9 @@ function runIntentCommerce(ReservationAnswer ...$answers): object
         public function reserve(string $operationId, string $accountRef, int $amountMinor, string $purpose, int $leaseSeconds): ReservationAnswer
         {
             $this->calls[] = $operationId;
+            if ($this->onReserve !== null) {
+                ($this->onReserve)();
+            }
 
             return array_shift($this->answers) ?? ReservationAnswer::unknown('no_answer');
         }
@@ -459,6 +485,7 @@ it('recovers a crash after confirmed capture without repeating Commerce IO or th
         $llm = Mockery::mock(LlmPort::class);
         $llm->shouldNotReceive('complete');
         app()->instance(LlmPort::class, $llm);
+        $this->travel(61)->seconds();
         $this->artisan('ai:runs:work', ['schoolId' => $school->id])->assertExitCode(0);
         expect($commerce->settlements)->toHaveCount(1)
             ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->state)->toBe('published')
@@ -482,9 +509,216 @@ it('recovers confirmed release after a local crash without contacting Commerce o
         $llm = Mockery::mock(LlmPort::class);
         $llm->shouldNotReceive('complete');
         app()->instance(LlmPort::class, $llm);
+        $this->travel(61)->seconds();
         $this->artisan('ai:runs:work', ['schoolId' => $school->id])->assertExitCode(0);
         expect($commerce->settlements)->toHaveCount(1)
             ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->state)->toBe('released')
             ->and(AiTask::query()->where('ai_tasks.school_id', $school->id)->findOrFail($handle->taskId)->status->value)->toBe('cancelled');
     });
 });
+
+it('reconciles a lost settlement reply by status or retries exactly the saved command outside SQL locks', function (string $action, bool $alreadyApplied): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $handle, $commerce, $id, $action, $alreadyApplied): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        if ($action === 'capture') {
+            app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        } else {
+            app(SettleRunExecution::class)->execute($school->id, $execution->id, 'release');
+        }
+        $original = $commerce->settlements[0];
+        $terminal = $action === 'capture' ? 'captured' : 'released';
+        $commerce->statusAnswers = [$alreadyApplied ? ReservationAnswer::settled($terminal, $id) : ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String())];
+        $commerce->settlementAnswers = [ReservationAnswer::settled($terminal, $id)];
+        $this->travel(61)->seconds();
+        $report = app(ReconcileRunPayments::class)->execute($school->id);
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        expect($report['confirmed'])->toBe(1)->and($report['retried'])->toBe($alreadyApplied ? 0 : 1)
+            ->and($intent->state)->toBe($terminal)->and($intent->reconcile_attempts)->toBe(1)
+            ->and($commerce->statuses)->toBe([[$id, 0]])
+            ->and($commerce->settlements)->toBe($alreadyApplied ? [$original] : [$original, $original])
+            ->and(AiTask::query()->where('ai_tasks.school_id', $school->id)->findOrFail($handle->taskId)->status->value)->toBe($action === 'capture' ? 'completed' : 'cancelled');
+        if ($action === 'capture') {
+            expect(app(AgentTaskReader::class)->output($handle->taskId))->toBeArray();
+        }
+    });
+})->with([['capture', true], ['capture', false], ['release', true], ['release', false]]);
+
+it('compensates an orphan reservation and fences a late task link without a provider call', function (): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentCommerce(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $commerce->statusAnswers = [ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String())];
+    $commerce->settlementAnswers = [ReservationAnswer::settled('released', $id)];
+    $school = SchoolRef::create();
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $intent = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'acct-1', 10000);
+        $reserved = app(ReserveRunIntent::class)->execute($school->id, $intent->id);
+        $this->travel(61)->seconds();
+        $commerce->onStatus = function () use ($school, $reserved): void {
+            expect(fn () => app(RunIntentGate::class)->link($reserved, (string) Str::uuid7()))->toThrow(LogicException::class);
+            expect(app(ReconcileRunPayments::class)->execute($school->id)['checked'])->toBe(0);
+        };
+        $report = app(ReconcileRunPayments::class)->execute($school->id);
+        expect($report['compensated'])->toBe(1)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->state)->toBe('released')
+            ->and($commerce->settlements)->toHaveCount(1);
+    });
+});
+
+it('backs off and stops unknown settlement retries at the durable attempt cap', function (): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        $reconcile = app(ReconcileRunPayments::class);
+        for ($i = 1; $i <= $reconcile::MAX_ATTEMPTS; $i++) {
+            $this->travel(901)->seconds();
+            $report = $reconcile->execute($school->id);
+            expect($report['checked'])->toBe(1)->and($reconcile->execute($school->id)['checked'])->toBe(0);
+        }
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        $this->travel(901)->seconds();
+        expect($reconcile->execute($school->id)['checked'])->toBe(0)
+            ->and($intent->reason)->toBe('operator_needed')->and($intent->reconcile_error)->toBe('status_unavailable')
+            ->and($intent->reconcile_attempts)->toBe(5)->and($commerce->statuses)->toHaveCount(5)
+            ->and($commerce->settlements)->toHaveCount(1)->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeNull();
+    });
+});
+
+it('hands a mismatched or expired owner outcome to an operator without another payment command', function (string $state): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $commerce, $id, $state): void {
+        app(ExecuteRunExecution::class)->execute($school->id, AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->id);
+        $commerce->statusAnswers = [$state === 'expired' ? ReservationAnswer::expired($id) : ReservationAnswer::settled('released', $id)];
+        $this->travel(61)->seconds();
+        $this->artisan('ai:runs:reconcile', ['schoolId' => $school->id])->assertExitCode(0);
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->reason)->toBe('operator_needed')
+            ->and($commerce->settlements)->toHaveCount(1);
+    });
+})->with(['released', 'expired']);
+
+it('does not release an uncertain provider outcome or start a provider on an expired lease', function (bool $uncertain): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $commerce, $uncertain): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        if ($uncertain) {
+            $llm = Mockery::mock(LlmPort::class);
+            $llm->shouldReceive('complete')->once()->andThrow(new RuntimeException('provider reply lost'));
+            app()->instance(LlmPort::class, $llm);
+            app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+            $this->travel(61)->seconds();
+            app(ReconcileRunPayments::class)->execute($school->id);
+        } else {
+            $llm = Mockery::mock(LlmPort::class);
+            $llm->shouldNotReceive('complete');
+            app()->instance(LlmPort::class, $llm);
+            $this->travel(901)->seconds();
+            app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        }
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->reason)->toBe('operator_needed')
+            ->and($commerce->statuses)->toBe([])->and($commerce->settlements)->toBe([]);
+    });
+})->with([true, false]);
+
+it('persists reserve attempts before IO and bounds direct retries even when the provider throws', function (): void {
+    $school = SchoolRef::create();
+    $commerce = runIntentCommerce();
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $intent = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'acct-1', 10000);
+        $commerce->onReserve = function () use ($school, $commerce): void {
+            expect(DB::transactionLevel())->toBe(0)
+                ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->attempts)->toBe(count($commerce->calls));
+            throw new RuntimeException('lost reserve reply');
+        };
+        for ($i = 0; $i < 7; $i++) {
+            app(ReserveRunIntent::class)->execute($school->id, $intent->id);
+        }
+        expect($commerce->calls)->toBe(array_fill(0, 5, $intent->operation_id))
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->reason)->toBe('operator_needed');
+    });
+});
+
+it('fences an old status reply when another reconciler owns a newer attempt', function (): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $handle, $commerce, $id): void {
+        app(ExecuteRunExecution::class)->execute($school->id, AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->id);
+        $commerce->statusAnswers = [ReservationAnswer::settled('captured', $id), ReservationAnswer::unknown('status_unavailable')];
+        $reconcile = app(ReconcileRunPayments::class);
+        $this->travel(61)->seconds();
+        $commerce->onStatus = function () use ($reconcile, $school): void {
+            $this->travel(901)->seconds();
+            expect($reconcile->execute($school->id)['checked'])->toBe(1);
+        };
+        expect($reconcile->execute($school->id)['confirmed'])->toBe(0)
+            ->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeNull();
+        $this->travel(901)->seconds();
+        $commerce->statusAnswers = [ReservationAnswer::settled('captured', $id)];
+        expect($reconcile->execute($school->id)['confirmed'])->toBe(1)
+            ->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeArray()
+            ->and($commerce->settlements)->toHaveCount(1);
+    });
+});
+
+it('bounds local finalization failures after confirmed capture without sending another payment command', function (): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $commerce->settlementAnswers = [ReservationAnswer::settled('captured', $id)];
+    $school = aiLifecycleSchool();
+    $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        $machines = Mockery::mock(StateMachinePort::class);
+        $machines->shouldReceive('fire')->times(5)->andThrow(new RuntimeException('local projection unavailable'));
+        $settle = new SettleRunExecution($commerce, $machines, app(AiTaskRunWriter::class));
+        $worker = new ExecuteRunExecution(app(LlmPort::class), app(StateMachinePort::class), $settle);
+        expect(fn () => $worker->execute($school->id, $execution->id))->toThrow(RuntimeException::class);
+        $reconcile = new ReconcileRunPayments($commerce, $settle);
+        for ($i = 1; $i < 5; $i++) {
+            $this->travel(901)->seconds();
+            $reconcile->execute($school->id);
+        }
+        $this->travel(901)->seconds();
+        $reconcile->execute($school->id);
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->reason)->toBe('operator_needed')
+            ->and($commerce->settlements)->toHaveCount(1)->and($commerce->statuses)->toBe([])
+            ->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeNull();
+    });
+});
+
+it('compensates a task cancelled before provider dispatch even if a worker has already examined it', function (bool $workerExamined): void {
+    $id = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String()));
+    $commerce->statusAnswers = [ReservationAnswer::reserved($id, now()->addMinutes(15)->toIso8601String())];
+    $commerce->settlementAnswers = [ReservationAnswer::settled('released', $id)];
+    $school = aiLifecycleSchool();
+    $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+    $llm = Mockery::mock(LlmPort::class);
+    $llm->shouldNotReceive('complete');
+    app()->instance(LlmPort::class, $llm);
+    runIntentIn($school->id, function () use ($school, $handle, $workerExamined): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        app(CancelAgentRun::class)->execute($handle->taskId);
+        if ($workerExamined) {
+            app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+        }
+        $this->travel(61)->seconds();
+        expect(app(ReconcileRunPayments::class)->execute($school->id)['confirmed'])->toBe(1)
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole()->state)->toBe('released')
+            ->and(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->state)->toBe('released');
+    });
+})->with([true, false]);

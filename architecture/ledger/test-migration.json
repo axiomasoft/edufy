@@ -16483,10 +16483,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U4: durable dispatch and capture/release; paid output hidden until confirmed capture, lost replies and post-confirmation crash recovery",
+        "note": "C4.2 U5: bounded reserve/settlement/local retries, status-first lost-reply recovery, orphan/cancel compensation, claim fencing and operator holds",
         "result": {
           "integration": {
-            "passed": 23,
+            "passed": 38,
             "failed": 0,
             "errors": 0,
             "skipped": 0
@@ -16498,10 +16498,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U4: reserve/capture/release over owner ContractDouble; matching terminal id/state only, refusal/timeout/invalid state",
+        "note": "C4.2 U5: reserve/capture/release/status over owner ContractDouble, strict reservation identity and known states",
         "result": {
           "unit": {
-            "passed": 6,
+            "passed": 12,
             "failed": 0,
             "errors": 0,
             "skipped": 0

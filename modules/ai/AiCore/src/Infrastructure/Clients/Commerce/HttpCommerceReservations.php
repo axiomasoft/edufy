@@ -70,6 +70,25 @@ final readonly class HttpCommerceReservations implements CommerceReservations
         return new CallContext($operationId, (string) Str::uuid7(), ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => $purpose]);
     }
 
+    public function status(string $reservationId): ReservationAnswer
+    {
+        $result = $this->client->call('commerce.reservations.status', ['reservation_id' => $reservationId], $this->context((string) Str::uuid7(), 'reservations.status'));
+        if (! $result->ok() || $result->pending()) {
+            return ReservationAnswer::unknown('status_unavailable');
+        }
+        $row = is_array($result->data) ? ($result->data['result'] ?? null) : null;
+        if (! is_array($row) || ($row['reservation_id'] ?? null) !== $reservationId) {
+            return ReservationAnswer::unknown('contract_violation');
+        }
+
+        return match ($row['state'] ?? null) {
+            'reserved' => ReservationAnswer::reserved($reservationId, $row['lease_expires_at']),
+            'captured', 'released' => ReservationAnswer::settled($row['state'], $reservationId),
+            'expired' => ReservationAnswer::expired($reservationId),
+            default => ReservationAnswer::unknown('contract_violation'),
+        };
+    }
+
     private function settlementAnswer(WireResult $result, string $reservationId, string $expected): ReservationAnswer
     {
         if ($result->ok() && ! $result->pending()) {

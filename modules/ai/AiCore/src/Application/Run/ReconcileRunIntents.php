@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class ReconcileRunIntents
 {
-    public const MAX_ATTEMPTS = 5;
+    public const MAX_ATTEMPTS = ReserveRunIntent::MAX_ATTEMPTS;
 
     public const STALE_SECONDS = 60;
 
