@@ -28,3 +28,7 @@ preflight в `tools/bin/image build`.
 
 Gate не заменяет CI: ci-gate остаётся единственным required check; gate лишь не даёт пушить то, что CI гарантированно покрасит.
 Не автоматизировано: build cache (README §7 запрещает global prune; на 2026-10-11 он 0.3 GiB).
+
+## PHPStan parallel worker crash (2026-10-15)
+- Symptom: isolation/isolation-gate fails with general error "Child process error (exit code 1): while running parallel worker" and no file findings (seen in ai, community, school; e.g. negatives control g042830891130).
+- Fix: `tools/bin/isolation` retries PHPStan once single-process (`parallel.maximumNumberOfProcesses: 1`) only when every reported problem is a crashed worker and there are zero file findings (`isolationWorkerCrash`). Real findings or other general errors are never retried. The retry is printed on stderr and stored as `phpstan.retry` in the isolation report.

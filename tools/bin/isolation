@@ -110,6 +110,17 @@ if ($paths !== []) {
     $cmd = 'cd '.escapeshellarg($work).' && php -d memory_limit=3G '.escapeshellarg($root.'/tools/vendor/bin/phpstan')
         .' analyse --no-progress --error-format=json -c '.escapeshellarg($work.'/phpstan.neon').' 2>'.escapeshellarg($work.'/phpstan.stderr');
     exec($cmd, $lines, $code);
+    // Stability (2026-10-15): a crashed PHPStan parallel worker ("Child process error ... while running parallel
+    // worker") is an infrastructure failure, not a finding. Retry once single-process; never retry when PHPStan
+    // reported file findings or any other general error. The retry is recorded in the report and on stderr.
+    $retry = null;
+    if ($code !== 0 && isolationWorkerCrash(implode("\n", $lines), (string) @file_get_contents($work.'/phpstan.stderr'))) {
+        $retry = 'phpstan parallel worker crashed; retried once with maximumNumberOfProcesses: 1';
+        fwrite(STDERR, "isolation {$id}: {$retry}\n");
+        file_put_contents($work.'/phpstan-serial.neon', "includes:\n    - {$work}/phpstan.neon\nparameters:\n    parallel:\n        maximumNumberOfProcesses: 1\n");
+        $lines = [];
+        exec(str_replace(escapeshellarg($work.'/phpstan.neon'), escapeshellarg($work.'/phpstan-serial.neon'), $cmd), $lines, $code);
+    }
     // Larastan boots Orchestra Testbench in the work directory, which may link <work>/vendor to the working path's own
     // vendor (a self-referencing link). The report directory carries reports only: drop that link so a CI artifact
     // upload never fails with ELOOP (ported from mirror main 78cf0f19, B1.1 run 38041230521).
@@ -129,7 +140,7 @@ if ($paths !== []) {
     // `files` below counts files WITH findings; `scanned_php_files` is the analysed input, so a gate can tell "clean" from "nothing analysed".
     // Limit (review r2 R-2): it counts the *.php files under PHPStan's input paths, not the files PHPStan actually
     // parsed (PHPStan reports no such list); input files dropped by excludePaths/ignores are still counted.
-    $phpstan = ['exit' => $code, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
+    $phpstan = ['exit' => $code, 'retry' => $retry, 'larastan_application' => $mode, 'app_boot_error' => $bootError, 'scanned_php_files' => $scanned, 'files' => 0, 'errors' => 0, 'unknown_class_refs' => 0, 'unknown_classes_by_owner' => [], 'other_errors' => 0, 'other_by_identifier' => [], 'general_errors' => []];
     if (! is_array($json)) {
         $phpstan['general_errors'][] = 'phpstan produced no JSON (see phpstan.stderr): '.substr(trim((string) @file_get_contents($work.'/phpstan.stderr')), 0, 600);
     } else {
@@ -240,3 +251,19 @@ fwrite(STDOUT, sprintf(
     implode(' ', array_map(static fn (string $mod, array $c): string => $mod.'='.json_encode(array_diff_key($c, ['unknown_classes_by_owner' => 1])), array_keys($result['dependency_analyser']), $result['dependency_analyser'])),
 ));
 exit($result['phpstan'] === null || ($result['phpstan']['general_errors'] === [] || $result['phpstan']['files'] > 0) ? 0 : 1);
+
+/** True only when every reported problem is a crashed parallel worker and PHPStan reported no file findings. */
+function isolationWorkerCrash(string $stdout, string $stderr): bool
+{
+    $crash = '/Child process error|while running parallel worker|parallel worker.*(crash|died|terminated)/i';
+    $json = json_decode($stdout, true);
+    if (! is_array($json)) {
+        return (bool) preg_match($crash, $stderr);
+    }
+    if ((int) ($json['totals']['file_errors'] ?? 0) > 0 || ($json['files'] ?? []) !== []) {
+        return false;
+    }
+    $errors = $json['errors'] ?? [];
+
+    return $errors !== [] && array_filter($errors, static fn ($e): bool => ! preg_match($crash, (string) $e)) === [];
+}
