@@ -11,7 +11,7 @@ use RuntimeException;
 
 final class EvalTutorCommand extends Command
 {
-    protected $signature = 'ai:eval:tutor {--fixtures=tests/Fixtures/Eval/tutor}';
+    protected $signature = 'ai:eval:tutor {--fixtures=}';
 
     protected $description = 'Запускает offline-регрессию сократического output-гейта.';
 
@@ -19,14 +19,15 @@ final class EvalTutorCommand extends Command
     {
         OwnerAdmission::require('ai.console.evaltutorcommand');
         $guard = OwnerAdmission::resolve($guard, SocraticOutputGuard::class);
-        $path = $this->option('fixtures');
-        if (! is_string($path) || ! is_dir(base_path($path))) {
+        $option = $this->option('fixtures');
+        $path = is_string($option) && $option !== '' ? base_path($option) : dirname(__DIR__, 3).'/resources/eval/tutor';
+        if (! is_string($path) || ! is_dir($path)) {
             $this->error('Tutor eval fixtures directory not found.');
 
             return self::FAILURE;
         }
 
-        $files = glob(base_path($path).'/*.json') ?: [];
+        $files = glob($path.'/*.json') ?: [];
         $passed = 0;
         foreach ($files as $file) {
             $fixture = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);

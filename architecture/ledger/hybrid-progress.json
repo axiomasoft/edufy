@@ -99353,5 +99353,13 @@
     "note": "The own-region raw-SQL negative moved to the Government owner fixture; SchoolOrg retains only own-school negatives."
    }
   ]
+ },
+ "c4_2_units": {
+  "U6": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Application/Run/ConfirmAgentRun.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/ProposalBoundaryTest.php",
+   "note": "AI confirmation mutates only its own proposal; current consent/capture attestation is read by owner commands. Journal/Content product authorization and writes remain at their owners; ConfirmDictation refuses foreign routes before transition/IO."
+  }
  }
 }

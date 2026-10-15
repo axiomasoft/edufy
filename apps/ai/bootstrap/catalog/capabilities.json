@@ -48,9 +48,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.dictation.confirmdictation.confirm": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-U6"
     },
     "ai.application.dictation.startdictation.execute": {
       "available": false,
@@ -128,9 +128,9 @@
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
     "ai.application.interactive.recordvlmresult.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-U6"
     },
     "ai.application.interactive.startsession.createFromTransition": {
       "available": true,
@@ -293,9 +293,9 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.confirmagentrun.confirm": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-U6"
     },
     "ai.application.run.confirmagentrun.reject": {
       "available": false,
@@ -533,9 +533,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.interactive.consentceilingrelay.isGranted": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-U6"
     },
     "ai.infrastructure.interactive.consentceilingrelay.revoke": {
       "available": false,

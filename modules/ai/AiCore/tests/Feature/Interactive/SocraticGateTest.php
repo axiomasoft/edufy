@@ -6,11 +6,18 @@ use AiCore\Application\Interactive\RecordVlmResult;
 use AiCore\Domain\Sessions\Enums\VlmTriggerType;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
+use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 
-require_once __DIR__.'/SessionLifecycleTest.php';
+require_once __DIR__.'/fixtures.php';
+
+uses(RefreshDatabase::class);
+
+beforeEach(fn () => AiPolicy::forPlatform());
+afterEach(fn () => app(TenantContext::class)->clear());
 
 describe('SocraticGate', function (): void {
     it('requires the directive in the assembled prompt', function (): void {
@@ -25,7 +32,9 @@ describe('SocraticGate', function (): void {
 
     it('blocks complete math, code, and essay outputs without leaking original fields', function (): void {
         $guard = app(SocraticOutputGuard::class);
-        foreach (glob(base_path('tests/Fixtures/Eval/tutor/*.json')) ?: [] as $path) {
+        $files = glob(dirname(__DIR__, 3).'/resources/eval/tutor/*.json') ?: [];
+        expect($files)->toHaveCount(3);
+        foreach ($files as $path) {
             $fixture = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
             $result = $guard->guard(output: $fixture['output']);
 
@@ -55,7 +64,7 @@ describe('SocraticGate', function (): void {
     });
 
     it('runs the offline tutor eval with a non-empty report', function (): void {
-        $exit = Artisan::call('ai:eval:tutor', ['--fixtures' => 'tests/Fixtures/Eval/tutor']);
+        $exit = Artisan::call('ai:eval:tutor', []);
 
         expect($exit)->toBe(0)
             ->and(Artisan::output())->toContain('"fixtures":3', '"passed":3');

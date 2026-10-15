@@ -153,3 +153,7 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 31. Retry budgets and claim tokens commit before IO; status-first settlement retries preserve operation/action/amount and back off. Ignore old replies after another attempt owns the row. Compensation fences a late task link and locks execution -> task -> intent; uncertain provider work is operator-needed, never automatically released/replayed. Bound local post-capture finalization failures too.
 
 32. TenantBypassTest forbids module whereRaw even when runtime TenantSqlGuard accepts the SQL. Retry queues use non-null due timestamps and an explicit retry-enabled flag so selection stays conjunctive with regular builder predicates; do not add allowlist exceptions.
+
+33. Test files share helpers through dedicated support files, never require another *Test.php. Before testing a state-machine entry, inspect both the entry and its creation/transition capability paths; InteractiveWorld supplies Content library facts without foreign models. Ledger scripts decode/validate the complete JSON before writing and update the latest row while preserving historical records; new moved test rows include actual runner counts before the ledger preflight.
+
+34. Cleanup (doctor prune --projects, builder cache, old logs) starts only after gate/test processes terminate. doctor refuses prune while an Edufy gate/test/probe/db argv is live; never prune concurrently with foreground suites.

@@ -40,5 +40,10 @@ voice/tutoring services and crisis handlers.
 
 ## Тесты
 
-Run `TEST_RUN_ID=<id> make test-module MODULE=AiCore`; its manifest owns the
-AiCore architecture and crisis-contour cross-cutting tests.
+Run `php tools/bin/test ai [filter]` from the host; it syncs owning path packages and uses a run-owned disposable database.
+
+## Proposal boundary (C4.2 U6)
+
+`ConfirmAgentRun` confirms an AI proposal only: initiating actor, current personal-data consent for a named student and confirmed capture are required. `AgentTaskReader::isAttested` rechecks consent at the owner command read; it is not domain authorization. Journal `CurrentMarkWriter::recordAiConfirmed` and Content publication commands own product authorization and writes. AI never invokes them from task confirmation. `ConfirmDictation` accepts only local `tch_reports`; Journal/Social routes refuse before a transition or remote command. Owner wire acceptance and consent-event delivery are not certified here (C4.3 / DEBT-ai B2 / D2.1).
+
+Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that package-relative path and refuses empty discovery. Inv60 and SocraticGate exercise all three fixtures.

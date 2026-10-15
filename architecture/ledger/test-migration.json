@@ -7406,21 +7406,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/SocraticGateTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 2,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 2,
+            "passed": 4,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: ai.console.evaltutorcommand (A2 console operation unavailable until owner schema and business protocol integration.).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: ai.console.evaltutorcommand (A2 console operation unavailable until owner schema and business protocol integration.).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-U6-owner-fixtures-and-nonempty-eval"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php",
@@ -7588,21 +7582,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv60Test.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (ErrorException: file_get_contents(/app/apps/ai/tests/Fixtures/Eval/tutor/math_complete.json): Failed to open stream: No such file or directory; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (ErrorException: file_get_contents(/app/apps/ai/tests/Fixtures/Eval/tutor/math_complete.json): Failed to open stream: No such file or directory; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-U6-module-owned-tutor-fixtures"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv68Test.php",
@@ -12759,20 +12747,20 @@
       {
         "file": "tests/Fixtures/Eval/tutor/code_complete.json",
         "kind": "fixture",
-        "status": "pending:C4.2",
-        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2 → C3.2: AiCore tutor eval fixture (EvalTutorCommand, Inv60Test, SocraticGateTest — all C4.2), not learning"
+        "status": "replaced_by:modules/ai/AiCore/resources/eval/tutor/code_complete.json",
+        "note": "C4.2 U6: module-owned fixture exercised by Inv60 and SocraticGate"
       },
       {
         "file": "tests/Fixtures/Eval/tutor/essay_complete.json",
         "kind": "fixture",
-        "status": "pending:C4.2",
-        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2 → C3.2: AiCore tutor eval fixture (EvalTutorCommand, Inv60Test, SocraticGateTest — all C4.2), not learning"
+        "status": "replaced_by:modules/ai/AiCore/resources/eval/tutor/essay_complete.json",
+        "note": "C4.2 U6: module-owned fixture exercised by Inv60 and SocraticGate"
       },
       {
         "file": "tests/Fixtures/Eval/tutor/math_complete.json",
         "kind": "fixture",
-        "status": "pending:C4.2",
-        "note": "A4.1: tutor eval fixture; Learning/Tutoring is skeleton until C3.2 → C3.2: AiCore tutor eval fixture (EvalTutorCommand, Inv60Test, SocraticGateTest — all C4.2), not learning"
+        "status": "replaced_by:modules/ai/AiCore/resources/eval/tutor/math_complete.json",
+        "note": "C4.2 U6: module-owned fixture exercised by Inv60 and SocraticGate"
       },
       {
         "file": "tests/Integration/Contingent/TransferBoundaryTest.php",
@@ -16517,6 +16505,46 @@
         "result": {
           "integration": {
             "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
+  "c4_2_units": {
+    "files": [
+      {
+        "file": "modules/ai/AiCore/resources/eval/tutor/code_complete.json",
+        "kind": "fixture",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U6: module-owned offline fixture; exercised by Inv60 and SocraticGate"
+      },
+      {
+        "file": "modules/ai/AiCore/resources/eval/tutor/essay_complete.json",
+        "kind": "fixture",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U6: module-owned offline fixture; exercised by Inv60 and SocraticGate"
+      },
+      {
+        "file": "modules/ai/AiCore/resources/eval/tutor/math_complete.json",
+        "kind": "fixture",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U6: module-owned offline fixture; exercised by Inv60 and SocraticGate"
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/ProposalBoundaryTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U6: AI-only confirmation, current consent/initiator/capture; foreign product routes refused",
+        "result": {
+          "integration": {
+            "passed": 5,
             "failed": 0,
             "errors": 0,
             "skipped": 0

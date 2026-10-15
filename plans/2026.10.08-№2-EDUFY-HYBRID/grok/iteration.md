@@ -1,20 +1,16 @@
-# C4.2 — U5 compensation/reconcile
+# C4.2 — U6 AI proposals and tutor regression
 
-base: fdd17803395a454c66120c4b3d8e6531b4618289; status: in_progress (item); U5 complete at d6bcd893; next: U6 owner proposals.
-paths: modules/ai/AiCore, apps/ai/service.json, hybrid-progress ports index and test-migration ledger.
+base: 7164721e9fd20f10aaf5ee59570c25a1eb8e0aa3; status: in_progress (item), U6 validation.
+paths: modules/ai/AiCore, ai capability catalogs, test-migration/hybrid-progress ledgers, root tutor fixture relocation.
+ledger: c4_2_units; Inv60 and SocraticGate moved only through probe --apply; three fixture source rows replaced_by their module-owned resources.
 
-- ai:runs:reconcile <schoolId>: reserve recovery + status-first payment reconciliation, no LLM IO.
-- Reserve attempts persist before IO, capped at 5 even after exceptions/crashes; late responses cannot overwrite a newer attempt.
-- Settlement retries keep operation/action/amount; 5 durable attempts with 60/120/240/480/900 s backoff and claim-token fencing.
-- Owner terminal evidence finalizes locally without another debit. Unavailable status backs off; mismatched/expired capture or uncertain LLM -> operator_needed.
-- Orphan reservations and tasks cancelled before provider dispatch are released; compensation fences late task links and uses execution -> task -> intent lock order.
-- Local post-capture finalization failures also back off and reach operator_needed without further Commerce/LLM IO. Worker respects operator holds; an expired queued lease cannot start a provider.
+AI confirmation changes only its proposal: initiating actor, current student personal-data consent and confirmed payment required. Attestation rechecks current consent for owner-command readers. ConfirmDictation refuses Journal/Social routes before lifecycle mutation or foreign command; local reports use the same acceptance guard. Domain authorization and Journal marks/Content publication remain in owner commands, never in AI confirmation. No new cross-service endpoint/link is introduced.
+Tutor fixtures ship with AiCore resources; offline eval defaults to the package path and rejects empty discovery. Shared interactive fixture lives outside *Test.php; InteractiveWorld supplies library facts without Content models.
 
-checks: focused RunIntent before cancellation cases -> exit 0, 36 passed / 209 assertions / 0 skipped / 39 deferred. Final php tools/bin/test ai -> exit 0, 72 passed / 310 assertions / 0 skipped / 39 deferred. Foreground bash tools/bin/gate --only=ai --suites -> exit 0, PASS g1802101426059: 6/6 suites, unit 12/12, application/integration 72/72 each, static-arch 13/13, deptrac 0 violations, DB 38/38 including C10 ai reset/re-migrate (left 0 tables). Final db 17 s, suites 14 s.
-contracts check -> exit 0, 213 ops / 43 client calls / 0 errors; test ledger -> exit 0, 528 legacy files / 0 violations.
-Capabilities path ReconcileRunPayments::execute and ReconcileRunIntents::execute -> exit 0, no owner capability changes; workspace manifest --write -> no changes (columns only).
-Registries staged before gate. Gates ran serially in the foreground. Disk 27.0 GiB before/after doctor prune --projects (exit 0); no build cache produced.
-ledger: existing tests extended; no pending file moved. ports.by_operation + ai consumes add commerce.reservations.status. No contract shape changes.
-failure: gate g1759091417249 stopped at TenantBypassTest (2 whereRaw calls for nullable due-time and reason filtering). Runtime TenantSqlGuard had accepted them, but repository policy is stricter. Replaced with a non-null due timestamp and an explicit retry-enabled flag, no allowlist expansion; rule 32. Rule 31 pins budgets-before-IO, claim fencing, lock order and bounded local retries.
-not_run: live Commerce/LLM sandbox, full crash matrix (U7), full gate (closing only). Ambiguous or expired busy runs remain operator-needed; no automatic provider replay/refund.
-rollback: reconcile/archive active operations before reverting worker metadata; preserve undecided settlement keys.
+checks: php tools/bin/test ai -> exit 0, 83 passed / 373 assertions / 0 skipped / 37 deferred. Probe --apply Inv60 -> 1 green / 0 red; SocraticGate -> 1 green / 0 red after library double. Contracts check -> exit 0, 213 operations / 43 client calls / 0 errors. Test ledger -> exit 0, 526 legacy files / 0 violations. Deptrac -> exit 0, 0 violations / 0 errors (1692 existing baseline skipped violations). Capabilities path inspected and owner caps enabled; workspace manifest --write updated ai catalog. First gate g1944211677321 failed suites with exit 137: premature doctor --projects cleanup removed its live containers (operator error plus missing tool guard). doctor now refuses all prune while a gate/test/probe/db argv is live; rule 34 prohibits concurrent cleanup. Foreground gate g1945441682461 -> exit 0, PASS: suites 6/6; unit 12/12; application and integration 83/83 each; static-arch 13/13; negatives CI 47/47, workspace 18/18, contracts 22/22. DB skipped (no schema changes). doctor dry-run during the live gate -> expected exit 75, named the active gate PID and touched no containers; all registries staged before it.
+failure: first SocraticGate probe refused missing ai.content.library_segment.resolve_for_topic (Content is intentionally unavailable until C4.3); added LibrarySegmentPort to shared InteractiveWorld. Scratch ledger edit failed JSON validation before write; corrected decoder-based targeted edit, preserving historical rows. Ledger preflight rejected a new moved test without runner result; added actual 5/5 counts. Rule 33 pins support-only includes, machine callback capability inspection, JSON validation/latest-row edits and runner counts.
+not_run: real owner-command transport/authorization and live consent owner/event delivery (DEBT-ai B2/D2.1), Commerce/LLM sandboxes, full crash matrix (U7). Owner acceptance end-to-end is not certified by an AI-only test. No --full in this unit.
+decisions_needed: none; existing named owner adapters remain fail-closed until their delivery units.
+rollback: preserve active payment intents; revert proposal/tutor code and its catalogs together. No schema changes.
+
+cleanup: doctor prune --projects after gate -> exit 0; docker builder prune -f -> exit 0 (932.9 MB build cache); old gate logs removed except the latest. Disk 27.0 GiB before / 28.4 GiB after. No temporary clone created; unrelated containers untouched.

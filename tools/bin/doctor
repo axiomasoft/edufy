@@ -40,6 +40,16 @@ if ($args[0] === 'disk') {
 }
 
 $dry = isset($opts['dry-run']);
+// Cleanup must never remove a live gate's tools/DB/test containers (including another worktree's run).
+// Match argv tokens, not shell source text: a caller's `bash -c '... doctor ...'` is not an active test.
+foreach (glob('/proc/[0-9]*/cmdline') ?: [] as $process) {
+    $argv = explode("\0", (string) @file_get_contents($process));
+    foreach ($argv as $argument) {
+        if (preg_match('#^(?:.*/)?tools/bin/(gate|test|service-suites|probe|db)$#D', $argument) === 1) {
+            fail('doctor: refusing prune while an Edufy gate/test/database run is active (PID '.basename(dirname($process)).'); wait for completion.', 75);
+        }
+    }
+}
 $before = freeDiskGiB(root());
 $failed = false;
 

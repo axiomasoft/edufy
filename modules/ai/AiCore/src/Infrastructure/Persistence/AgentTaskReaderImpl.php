@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Persistence;
 
+use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Run\RunPaymentGuard;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AiTaskStatus;
@@ -78,7 +79,14 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
             return false;
         }
 
-        return app(RunPaymentGuard::class)->captured($task) && in_array($task->status, [AiTaskStatus::Confirmed, AiTaskStatus::Completed], true);
+        if (! app(RunPaymentGuard::class)->captured($task) || ! in_array($task->status, [AiTaskStatus::Confirmed, AiTaskStatus::Completed], true)) {
+            return false;
+        }
+
+        // Attestation is read by owner commands at acceptance time; a historical consent is insufficient.
+        return $task->student_id === null || app(ConsentService::class)->isGranted(
+            studentId: $task->student_id, type: 'personal_data', schoolId: $task->school_id,
+        );
     }
 
     public function isCancellable(string $taskId): bool

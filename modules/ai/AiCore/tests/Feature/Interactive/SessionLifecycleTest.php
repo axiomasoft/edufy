@@ -7,16 +7,12 @@ use AiCore\Application\Interactive\CloseSession;
 use AiCore\Application\Interactive\StartSession;
 use AiCore\Application\Jobs\SweepIdleSessionsJob;
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
-use AiCore\Contracts\TopicRef;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
-use AiCore\Tests\Support\InteractiveWorld;
-use AiCore\Tests\Support\SchoolRef;
-use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
 use Edufy\Kernel\StateMachine\StateMachinePort;
@@ -39,34 +35,7 @@ beforeEach(function (): void {
 
 afterEach(fn () => app(TenantContext::class)->clear());
 
-/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} */
-function interactiveFixture(bool $withConsent = true): array
-{
-    $school = SchoolRef::create();
-    $student = UserRef::create();
-    $actor = UserRef::create();
-    $topic = InteractiveWorld::world()->topic();
-
-    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor, $withConsent): void {
-        InteractiveWorld::world()->enroll($school->id, $student->id);
-        if ($withConsent) {
-            InteractiveWorld::world()->consent(actorId: $actor->id, studentId: $student->id, schoolId: $school->id, type: 'personal_data', granted: true);
-        }
-    });
-
-    return compact('school', 'student', 'actor', 'topic');
-}
-
-/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
-function startInteractiveSession(array $fixture): string
-{
-    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
-        studentId: $fixture['student']->id,
-        schoolId: $fixture['school']->id,
-        topicKey: $fixture['topic']->topicKey,
-        actorId: $fixture['actor']->id,
-    ));
-}
+require_once __DIR__.'/fixtures.php';
 
 describe('AiSessionLifecycle', function (): void {
     it('allows exactly active to ended, aborted, or expired and rejects four terminal edges', function (): void {

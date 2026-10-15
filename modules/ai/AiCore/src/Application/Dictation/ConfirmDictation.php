@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace AiCore\Application\Dictation;
 
 use AiCore\Application\Run\CompleteAgentRun;
-use AiCore\Contracts\DictatedBehaviorNotePort;
+use AiCore\Application\Run\ConfirmAgentRun;
+use AiCore\Application\Run\RunPaymentGuard;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Domain\Dictation\DictationRouteUnavailable;
 use AiCore\Domain\Enums\TchReportStatus;
@@ -25,7 +26,6 @@ final readonly class ConfirmDictation
         private StateMachinePort|false|null $machines = null,
         private CompleteAgentRun|false|null $complete = null,
         private TaskConfirmation|false|null $confirmation = null,
-        private DictatedBehaviorNotePort|false|null $behaviorNotes = null,
         private TenantContext|false|null $tenant = null,
     ) {}
 
@@ -38,9 +38,14 @@ final readonly class ConfirmDictation
         ?string $studentId = null,
     ): void {
         OwnerAdmission::require('ai.application.dictation.confirmdictation.confirm');
-        DB::transaction(function () use ($taskId, $actorId, $routeTo, $text, $kind, $studentId): void {
+        DB::transaction(function () use ($taskId, $actorId, $routeTo, $text, $kind): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
             TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $task->school_id);
+            if ($routeTo !== null && $routeTo !== 'tch_reports') {
+                throw new DictationRouteUnavailable(route: $routeTo);
+            }
+            app(ConfirmAgentRun::class)->assertAcceptanceAllowed($task, $actorId);
+            app(RunPaymentGuard::class)->assertCaptured($task);
             $payload = AiTaskPayload::query()->where('ai_task_id', $taskId)->firstOrFail();
             $output = is_array($payload->output) ? $payload->output : [];
             $input = $payload->input;
@@ -48,7 +53,6 @@ final readonly class ConfirmDictation
             $route = $routeTo ?? (is_string($output['route_to'] ?? null) ? $output['route_to'] : '');
             $body = $text ?? (is_string($draft['text'] ?? null) ? $draft['text'] : '');
             $resolvedKind = $kind ?? (is_string($draft['kind'] ?? null) ? $draft['kind'] : null);
-            $resolvedStudent = $studentId ?? (is_string($input['student_id'] ?? null) ? $input['student_id'] : null);
 
             if (! in_array($route, ['tch_reports', 'jrn_behavior_notes', 'soc_posts'], true)) {
                 throw ValidationException::withMessages(['route_to' => ['Неизвестный маршрут диктовки.']]);
@@ -56,8 +60,9 @@ final readonly class ConfirmDictation
             if (trim($body) === '') {
                 throw ValidationException::withMessages(['text' => ['Текст диктовки пуст.']]);
             }
-            if ($route === 'soc_posts') {
-                throw new DictationRouteUnavailable(route: 'soc_posts');
+            if ($route !== 'tch_reports') {
+                // Foreign product truth is accepted by an owner command, outside the AI transaction.
+                throw new DictationRouteUnavailable(route: $route);
             }
 
             OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
@@ -80,18 +85,6 @@ final readonly class ConfirmDictation
                     'status' => TchReportStatus::Final->value,
                     'ai_task_id' => $taskId,
                 ]);
-            } else {
-                if ($resolvedStudent === null) {
-                    throw ValidationException::withMessages(['student_id' => ['Для заметки о поведении нужен ученик.']]);
-                }
-                OwnerAdmission::resolve($this->behaviorNotes, DictatedBehaviorNotePort::class)->insert(
-                    schoolId: (string) $task->school_id,
-                    studentId: $resolvedStudent,
-                    authorId: $actorId,
-                    kind: $resolvedKind ?? 'observation',
-                    text: $body,
-                    aiTaskId: $taskId,
-                );
             }
 
             OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);

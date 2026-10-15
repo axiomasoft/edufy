@@ -31,7 +31,7 @@ describe('AiCoreInvariants inv 60', function (): void {
 
         $guard = new SocraticOutputGuard;
         foreach (['math_complete.json', 'code_complete.json', 'essay_complete.json'] as $fixture) {
-            $payload = json_decode((string) file_get_contents(base_path('tests/Fixtures/Eval/tutor/'.$fixture)), true, flags: JSON_THROW_ON_ERROR);
+            $payload = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/resources/eval/tutor/'.$fixture), true, flags: JSON_THROW_ON_ERROR);
             expect($guard->guard(output: $payload['output'])['hit'])->toBeTrue();
         }
 

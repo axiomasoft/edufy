@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
@@ -29,6 +30,9 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 throw ValidationException::withMessages(['task_id' => ['Подтверждение доступно только из awaiting_confirmation.']]);
             }
 
+            $this->assertAcceptanceAllowed($task, $actorId);
+            app(RunPaymentGuard::class)->assertCaptured($task);
+
             OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
@@ -39,6 +43,19 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
 
             OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
         });
+    }
+
+    /** Confirms only the AI proposal. Domain authorization and application belong to the owner command. */
+    public function assertAcceptanceAllowed(AiTask $task, string $actorId): void
+    {
+        if ($actorId === '' || $task->initiated_by !== $actorId) {
+            throw ValidationException::withMessages(['actor_id' => ['Подтвердить предложение может только инициатор.']]);
+        }
+        if ($task->student_id !== null && ! app(ConsentService::class)->isGranted(
+            studentId: $task->student_id, type: 'personal_data', schoolId: $task->school_id,
+        )) {
+            throw ValidationException::withMessages(['consent' => ['Для принятия предложения требуется действующее согласие.']]);
+        }
     }
 
     public function reject(string $taskId, string $actorId, string $reason): void

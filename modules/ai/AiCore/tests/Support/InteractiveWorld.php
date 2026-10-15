@@ -10,6 +10,8 @@ use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Identity\SchoolMembershipData;
 use AiCore\Application\Ports\Identity\SchoolMembershipReader;
+use AiCore\Contracts\LibrarySegment;
+use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Contracts\TopicRef;
 use AiCore\Contracts\TopicResolutionPort;
 use Illuminate\Support\Str;
@@ -19,7 +21,7 @@ use Illuminate\Support\Str;
  * consent (identity) and knowledge topics (content). AiCore binds Unavailable adapters for them until their wiring
  * iterations; tests bind this world instead of creating identity/contingent/content rows. No foreign model, no table.
  */
-final class InteractiveWorld implements ConsentService, SchoolMembershipReader, TopicResolutionPort
+final class InteractiveWorld implements ConsentService, LibrarySegmentPort, SchoolMembershipReader, TopicResolutionPort
 {
     /** @var array<string, array<string, true>> schoolId => studentId set */
     private array $students = [];
@@ -39,6 +41,7 @@ final class InteractiveWorld implements ConsentService, SchoolMembershipReader, 
         // revocation must reach ai as an identity event). Relay-dependent cases stay red until then.
         app()->instance(ConsentService::class, $world);
         app()->bind(TopicResolutionPort::class, fn (): self => $world);
+        app()->instance(LibrarySegmentPort::class, $world);
         app()->instance(self::class, $world);
 
         return $world;
@@ -112,6 +115,11 @@ final class InteractiveWorld implements ConsentService, SchoolMembershipReader, 
     public function adminDirectorStaffUserIds(): array
     {
         return [];
+    }
+
+    public function resolveForTopic(string $topicId): ?LibrarySegment
+    {
+        return null; // Content reports no published library segment for these topics.
     }
 
     public function resolveByKey(string $topicKey): ?TopicRef
