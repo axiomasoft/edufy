@@ -102,6 +102,7 @@ use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
+use AiCore\Infrastructure\Clients\Identity\HttpPrivacyReviewAuthority;
 use AiCore\Infrastructure\Clients\Identity\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
@@ -414,7 +415,11 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return $client === null ? new IdentityConsentHistory : new HttpConsentHistory($client);
         });
-        $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
+        $this->app->bind(PrivacyReviewAuthority::class, function (Application $app): PrivacyReviewAuthority {
+            $client = $this->identityClient($app);
+
+            return $client === null ? new IdentityPrivacyReviewAuthority : new HttpPrivacyReviewAuthority($client, $app->make(TenantContext::class));
+        });
         $this->app->bind(ErasureReviewSource::class, PlatformErasureReviewSource::class);
         $this->app->bind(RetentionHoldFacts::class, PlatformRetentionHoldFacts::class);
         $this->app->bind(CreditLedgerQuery::class, CommerceCreditLedgerQuery::class);

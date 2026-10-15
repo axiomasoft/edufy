@@ -14,7 +14,6 @@
     "academy.notifications.category_registry.definition": "B5.1",
     "academy.notifications.category_registry.register": "B5.1",
     "ai.identity.crisis_stakeholder_reader.recipientUserIds": "B2.1",
-    "ai.identity.privacy_review_authority.authorize": "B2.1",
     "ai.notifications.category_registry.assertEmitter": "B5.1",
     "ai.notifications.category_registry.definition": "B5.1",
     "ai.notifications.category_registry.register": "B5.1",

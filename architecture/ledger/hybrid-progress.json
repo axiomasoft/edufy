@@ -33594,7 +33594,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.privacy_review_authority.authorize"
      ]
@@ -33692,7 +33692,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.privacy_review_authority.authorize"
      ]
@@ -33783,7 +33783,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.privacy_review_authority.authorize"
      ]
@@ -33835,7 +33835,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.privacy_review_authority.authorize"
      ]
@@ -33860,7 +33860,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.privacy_review_authority.authorize"
      ]
@@ -93204,7 +93204,7 @@
      },
      "ai.identity.privacy_review_authority.authorize": {
       "contract": "identity.privacy_review_authority.authorize",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.school_membership_reader.activeStaffUserIds": {
       "kind": "removed",
@@ -99366,6 +99366,12 @@
      "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolPermissionReader.php"
     }
    ]
+  },
+  "B2c_privacy_ai": {
+   "disposition": "api",
+   "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpPrivacyReviewAuthority.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/PrivacyAuthorityClientTest.php",
+   "note": "Configured Identity query returns the current granting role; no positive cache. Forbidden/unauthenticated becomes AuthorizationException, unanswered/invalid role remains unavailable. This role fact does not authenticate the end user. Frozen privacy debt retired; crisis is the last AI B2 debt."
   }
  }
 }
