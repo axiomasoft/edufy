@@ -11,9 +11,9 @@ use Clubs\Application\Ports\School\StudentLessonReadState;
 use Clubs\Contracts\ClubOverlapResult;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\CapabilityUnavailable;
 
 final readonly class LessonOverlapCheck
 {

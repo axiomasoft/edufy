@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\File;
 it('Inv87 resolves club leadership only through ClubLeadership', function (): void {
     $violations = [];
 
-    foreach (File::allFiles(base_path('modules/academy/Clubs/src')) as $file) {
-        $path = str_replace(base_path().'/', '', $file->getPathname());
+    foreach (File::allFiles((dirname(__DIR__, 3).'/src')) as $file) {
+        $path = str_replace(dirname(__DIR__, 6).'/', '', $file->getPathname());
         if (in_array($path, [
             'modules/academy/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php',
             'modules/academy/Clubs/src/Infrastructure/Vetting/ApprovedClubVerificationReader.php',
@@ -27,7 +27,7 @@ it('Inv87 resolves club leadership only through ClubLeadership', function (): vo
 });
 
 it('keeps leadership predicates on the approved verification pointer contract', function (): void {
-    $source = File::get(base_path('modules/academy/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php'));
+    $source = File::get((dirname(__DIR__, 3).'/src/Infrastructure/Vetting/ClubLeadershipReader.php'));
 
     expect($source)->toContain('ClubLeadership')
         ->and($source)->toContain("where('status', 'approved')")

@@ -11,17 +11,17 @@ require_once __DIR__.'/bootstrap.php';
 it('Inv89 keeps modules/academy/Clubs outside SocKit carriers and Social implementations', function (): void {
     $matches = [];
 
-    foreach (File::allFiles(base_path('modules/academy/Clubs/src')) as $file) {
+    foreach (File::allFiles((dirname(__DIR__, 2).'/src')) as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
 
         $source = File::get($file->getPathname());
         if (preg_match('/\b(?:soc_[a-z_]+|SocKit\\\\)\b/', $source) === 1) {
-            $matches[] = str_replace(base_path().'/', '', $file->getPathname());
+            $matches[] = str_replace(dirname(__DIR__, 5).'/', '', $file->getPathname());
         }
         if (preg_match('/\bSocial\\\\(?!Contracts\\\\)/', $source) === 1) {
-            $matches[] = str_replace(base_path().'/', '', $file->getPathname());
+            $matches[] = str_replace(dirname(__DIR__, 5).'/', '', $file->getPathname());
         }
     }
 

@@ -6740,81 +6740,57 @@
         "file": "modules/academy/Clubs/tests/Feature/Invariants/JournalPerimeterContractTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/academy/Clubs/tests/Feature/Invariants/LeadershipResolverContractTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (ClubLeadershipSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (ClubLeadershipSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/academy/Clubs/tests/Feature/Invariants/MembershipWritePathContractTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (ClubMembershipWriterSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (ClubMembershipWriterSymfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/academy/Clubs/tests/Feature/Invariants/ModerationPerimeterContractTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 1,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/academy/Clubs/tests/Feature/Materialization/CalendarFilterTest.php",
@@ -7214,7 +7190,7 @@
           }
         },
         "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Database\\Factories\\OrgRecords\" not found; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/config/az-guard.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Database\\Factories\\OrgRecords\" not found; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/config/az-guard.php.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: needs owner fixtures (bootstrap)"
       },
       {
         "file": "modules/academy/Clubs/tests/Invariants/Inv88IdempotentMaterializationTest.php",
@@ -7240,41 +7216,29 @@
         "file": "modules/academy/Clubs/tests/Invariants/Inv89SocialPerimeterTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 1,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 1,
+            "passed": 2,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/academy/Clubs/tests/Invariants/Inv90NamingAndMappingTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/docs/03_Dev/Database_Schema (Edufy).md.; Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/docs/03_Dev/Database_Schema (Edufy).md.; Symfony\\Component\\Finder\\Exception\\DirectoryNotFoundException: The \"/app/apps/academy/modules/academy/Clubs/src\" directory does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: source scan resolved from module dir in academy owner"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Acceptance/InteractiveEndToEndTest.php",

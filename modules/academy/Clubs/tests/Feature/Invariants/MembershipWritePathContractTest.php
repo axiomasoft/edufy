@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\File;
 it('Inv85 exposes club membership writes only through ClubMembershipWriter', function (): void {
     $violations = [];
 
-    foreach (File::allFiles(base_path('modules/academy/Clubs/src')) as $file) {
-        $path = str_replace(base_path().'/', '', $file->getPathname());
+    foreach (File::allFiles((dirname(__DIR__, 3).'/src')) as $file) {
+        $path = str_replace(dirname(__DIR__, 6).'/', '', $file->getPathname());
         if (str_contains($path, '/Application/Membership/')) {
             continue;
         }
@@ -26,7 +26,7 @@ it('Inv85 exposes club membership writes only through ClubMembershipWriter', fun
 });
 
 it('keeps direct membership status updates in the state-machine write owner', function (): void {
-    $source = File::get(base_path('modules/academy/Clubs/src/Application/Membership/ClubMembershipWriter.php'));
+    $source = File::get((dirname(__DIR__, 3).'/src/Application/Membership/ClubMembershipWriter.php'));
 
     expect($source)->toContain('transitionAction')
         ->and($source)->toContain('ClubMember::query()->whereKey($this->stringField(data: $subject, key: \'id\'))->update($updates)');
