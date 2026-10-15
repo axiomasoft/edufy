@@ -67,6 +67,11 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
+use Clubs\Presentation\Internal\ClubReaderHandlers;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -82,6 +87,7 @@ final class ClubsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerWire();
         // C3.1: the policy snapshot pull identifies this service as the platform caller.
         if (config('wire.platform.caller') === null) {
             config()->set('wire.platform.caller', 'academy');
@@ -274,5 +280,27 @@ final class ClubsServiceProvider extends ServiceProvider
         $candidate = dirname(base_path(), 2).'/contracts';
 
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
+    }
+
+    /** C3.1: the academy owner boundary (contracts/academy/http/v1); one handler per served operation. */
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'academy.wire');
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = new ContractCatalog($this->contractsDir());
+            $handlers = new HandlerRegistry($catalog, 'academy');
+            $handlers->bind('academy.club_leadership.can_lead', fn ($r) => $this->app->make(ClubReaderHandlers::class)->canLead($r));
+            $handlers->bind('academy.club_membership_reader.is_active_member', fn ($r) => $this->app->make(ClubReaderHandlers::class)->isActiveMember($r));
+            $handlers->bind('academy.club_membership_reader.belongs_to_school', fn ($r) => $this->app->make(ClubReaderHandlers::class)->belongsToSchool($r));
+            $entries = config('academy.wire.credentials');
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'academy',
+                credentials: new CredentialStore('academy', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: $handlers,
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
     }
 }

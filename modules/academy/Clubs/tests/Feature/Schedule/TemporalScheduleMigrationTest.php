@@ -13,23 +13,25 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\TestCase;
+use Edufy\Testing\ServiceTestCase;
 
-final class TemporalScheduleMigrationTest extends TestCase
+require_once dirname(__DIR__, 2).'/Support/functions.php';
+
+final class TemporalScheduleMigrationTest extends ServiceTestCase
 {
     use DatabaseMigrations;
 
     public function test_apply_rollback_and_reapply_the_temporal_exclusion_constraint(): void
     {
-        $migration = 'modules/academy/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php';
+        $migration = dirname(__DIR__, 3).'/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php';
 
         self::assertTrue(Schema::hasTable('org_club_schedules'));
         self::assertTrue(DB::table('pg_constraint')->where('conname', 'org_club_schedules_no_overlap')->exists());
 
-        self::assertSame(0, Artisan::call('migrate:rollback', ['--path' => $migration, '--force' => true]));
+        self::assertSame(0, Artisan::call('migrate:rollback', ['--path' => $migration, '--realpath' => true, '--force' => true]));
         self::assertFalse(DB::table('pg_constraint')->where('conname', 'org_club_schedules_no_overlap')->exists());
 
-        self::assertSame(0, Artisan::call('migrate', ['--path' => $migration, '--force' => true]));
+        self::assertSame(0, Artisan::call('migrate', ['--path' => $migration, '--realpath' => true, '--force' => true]));
         self::assertTrue(DB::table('pg_constraint')->where('conname', 'org_club_schedules_no_overlap')->exists());
     }
 

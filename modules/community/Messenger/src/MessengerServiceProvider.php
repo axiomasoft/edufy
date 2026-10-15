@@ -36,6 +36,7 @@ use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
 use Messenger\Domain\Models\ModerationRecord;
+use Messenger\Infrastructure\Clients\Academy\HttpClubReaders;
 use Messenger\Infrastructure\Clients\Moderation\HttpActiveComplaintReader;
 use Messenger\Infrastructure\Clients\Moderation\HttpHeldMessageReports;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
@@ -47,8 +48,6 @@ use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
-use Messenger\Infrastructure\Unavailable\AcademyClubLeadership;
-use Messenger\Infrastructure\Unavailable\AcademyClubMembershipReader;
 use Messenger\Infrastructure\Unavailable\IdentityAccountFacts;
 use Messenger\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Messenger\Infrastructure\Unavailable\IdentitySchoolMembershipReader;
@@ -110,8 +109,8 @@ final class MessengerServiceProvider extends ServiceProvider
     /** A2.5: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(ClubLeadership::class, AcademyClubLeadership::class);
-        $this->app->bind(ClubMembershipReader::class, AcademyClubMembershipReader::class);
+        $this->app->bind(ClubLeadership::class, fn (): ClubLeadership => $this->academyReaders());
+        $this->app->bind(ClubMembershipReader::class, fn (): ClubMembershipReader => $this->academyReaders());
         $this->app->bind(JournalStudentReader::class, SchoolJournalStudentReader::class);
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
@@ -129,6 +128,29 @@ final class MessengerServiceProvider extends ServiceProvider
     }
 
     /** C5.1: wire client of the moderation owner (COMMUNITY_MODERATION_URL/_CREDENTIAL); an unset endpoint fails closed. */
+    /** C3.1: academy club readers (COMMUNITY_ACADEMY_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
+    private function academyReaders(): HttpClubReaders
+    {
+        $secret = getenv('COMMUNITY_ACADEMY_CREDENTIAL');
+        $url = getenv('COMMUNITY_ACADEMY_URL');
+        $testing = ! $this->app->environment('production');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            if (! $testing) {
+                throw new CapabilityUnavailable('community.academy', 'academy', 'wire:unavailable:not_applied');
+            }
+            $url = 'http://127.0.0.1:9';
+            $secret = str_repeat('a', 32);
+        }
+        $client = new WireClient(new ContractCatalog($this->moderationContractsDir()), new OwnerEndpoint('community', 'academy', $url, $secret, $testing));
+        $context = static fn (string $purpose, ?string $schoolId): CallContext => new CallContext(
+            operationId: CallContext::uuid(),
+            correlationId: CallContext::uuid(),
+            scope: ['type' => 'school', 'owner' => 'academy', 'id' => $schoolId, 'purpose' => $purpose],
+        );
+
+        return new HttpClubReaders($client, $context, $this->app->make(TenantContext::class));
+    }
+
     private function moderationClient(): WireClient
     {
         $secret = getenv('COMMUNITY_MODERATION_CREDENTIAL');

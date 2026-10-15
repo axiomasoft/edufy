@@ -6887,8 +6887,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php.; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/academy (Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/academy/modules/academy/Clubs/database/migrations/2026_09_15_030000_add_temporal_key_to_org_club_schedules.php.; Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: ServiceTestCase; module-relative migration path (C3.1)"
       },
       {
         "file": "modules/academy/Clubs/tests/Feature/Schedule/TemporalScheduleTest.php",
@@ -6977,8 +6977,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: vetting owner handlers unserved (wave-C-proposals C3.1-G2)"
       },
       {
         "file": "modules/academy/Clubs/tests/Feature/Vetting/ClubVettingProcessTest.php",
@@ -6997,8 +6997,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:C3.1",
-        "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/academy (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C3.1; assertions kept → C3.1: vetting owner handlers unserved (wave-C-proposals C3.1-G2)"
       },
       {
         "file": "modules/academy/Clubs/tests/Invariants/Inv01HumanMarkedTest.php",
@@ -10691,8 +10691,8 @@
             "skipped": 0
           }
         },
-        "status": "pending:B5.1",
-        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: red in apps/notifications (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B5.1; assertions kept → C3.1: category_registry unserved (C3.1-G3)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/Digest/DigestWindowTest.php",
@@ -12537,14 +12537,14 @@
       {
         "file": "tests/Arch/ClubMembershipContractsTest.php",
         "kind": "test",
-        "status": "pending:C3.1",
-        "note": "A4.1: single-owner test (target modules/academy/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: single-owner test (target modules/academy/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
       },
       {
         "file": "tests/Arch/ClubVettingContractsTest.php",
         "kind": "test",
-        "status": "pending:C3.1",
-        "note": "A4.1: single-owner test (target modules/academy/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: single-owner test (target modules/academy/Clubs/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/academy in the owner iteration; assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
       },
       {
         "file": "tests/Arch/CompletedTransferDetectorQueryTest.php",
@@ -13215,8 +13215,8 @@
       {
         "file": "tests/Unit/Arch/TableOwnershipRuleTest.php",
         "kind": "test",
-        "status": "pending:C3.1",
-        "note": "A4.1: cross-service chain (academy, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C3.1); business assertions kept"
+        "status": "pending:D2.1",
+        "note": "A4.1: cross-service chain (academy, school); target tests/System against actual owners; runs in the iteration of the last-ready owner (C3.1); business assertions kept → C3.1: cross-service arch (clubs+notifications+docs) (C3.1-G4)"
       },
       {
         "file": "tests/Unit/Testing/ModuleTestSelectionTest.php",
@@ -14327,8 +14327,8 @@
         "file": "modules/notifications/Notifications/tests/Feature/ClubVettingRoutingTest.php",
         "kind": "test",
         "service": "notifications",
-        "status": "pending:C3.1",
-        "note": "B5.1 removed the Clubs reader. The fixture still constructs Clubs models and was not executed."
+        "status": "pending:D2.1",
+        "note": "B5.1 removed the Clubs reader. The fixture still constructs Clubs models and was not executed. → C3.1: category_registry unserved (C3.1-G3)"
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/DurableDeliveryTest.php",
@@ -16489,7 +16489,7 @@
       }
     ]
   },
-  "c3_1_units": {
+  "c3_1": {
     "iteration": "C3.1",
     "note": "C3.1: Academy/Clubs owner boundary; pending:C3.1 scenarios moved or re-pointed to a named owner.",
     "files": [

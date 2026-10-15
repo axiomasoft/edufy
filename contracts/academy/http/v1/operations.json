@@ -25,7 +25,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Academy\\ClubLeadership",
           "method": "canLead",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\AcademyClubLeadership"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Academy\\HttpClubReaders"
         }
       ],
       "examples": {
@@ -78,7 +78,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader",
           "method": "belongsToSchool",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\AcademyClubMembershipReader"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Academy\\HttpClubReaders"
         }
       ],
       "examples": {
@@ -131,7 +131,7 @@
           "consumer_module": "Messenger",
           "port": "Messenger\\Application\\Ports\\Academy\\ClubMembershipReader",
           "method": "isActiveMember",
-          "unavailable_adapter": "Messenger\\Infrastructure\\Unavailable\\AcademyClubMembershipReader"
+          "adapter": "Messenger\\Infrastructure\\Clients\\Academy\\HttpClubReaders"
         }
       ],
       "examples": {

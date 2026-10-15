@@ -13,9 +13,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "community.application.gate.messengergate.actorLinkedToStudentClub": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C3.1: academy.club_leadership.can_lead + academy.club_membership_reader.* over the wire (school scope)."
     },
     "community.application.gate.messengergate.authorizeConnection": {
       "available": false,

@@ -7207,7 +7207,7 @@
    "pending:C5.2": 22,
    "pending:B1.1": 2,
    "pending:C6.1": 6,
-   "pending:C3.1": 7,
+   "pending:C3.1": 0,
    "pending:C4.3": 5,
    "pending:B5.1": 2,
    "pending:C3.2": 2
@@ -8347,7 +8347,7 @@
    "code-32dc87987c8301f0797a": "pending:A3.1",
    "code-32e3bae1d2a4688adc4e": "kernel",
    "code-32ecc91e64ce22183eec": "kernel",
-   "code-330b35062ae939a4f31e": "pending:C3.1",
+   "code-330b35062ae939a4f31e": "api",
    "code-330d2ff71df73aae23c3": "pending:A5.1",
    "code-331737c2f48108d54bbe": "kernel",
    "code-332929f2d321ce6e9753": "kernel",
@@ -8517,7 +8517,7 @@
    "code-3b361b4c717aa8473e03": "pending:B4.1",
    "code-3b3b38995694aed382c7": "local",
    "code-3b3edc5b2fcadbea50b2": "kernel",
-   "code-3b46497567cb1669a662": "pending:C3.1",
+   "code-3b46497567cb1669a662": "api",
    "code-3b469a4d178428544bb9": "pending:A3.1",
    "code-3b58c24c3ace89ccef4f": "pending:A5.1",
    "code-3b59def69bc9dc5f32eb": "pending:A5.1",
@@ -8652,7 +8652,7 @@
    "code-4100a231b50056074db4": "pending:A2.4",
    "code-41099d3b8aa6dedbd44e": "kernel",
    "code-4120244278f2f391d6bf": "pending:A2.4",
-   "code-4120dd8c21852dff438c": "pending:C3.1",
+   "code-4120dd8c21852dff438c": "api",
    "code-412cb0bc791933666c09": "pending:A2.4",
    "code-41464dd267af51741beb": "kernel",
    "code-414d1f1a0d746023494e": "kernel",
@@ -9507,7 +9507,7 @@
    "code-66759694fd9f2f8ecef8": "kernel",
    "code-667c1b3b0fa5331d8df5": "local",
    "code-6690cfa7add455a459a7": "pending:A2.4",
-   "code-669d53a58f82ca489368": "pending:C3.1",
+   "code-669d53a58f82ca489368": "removed",
    "code-669ef2b0187eaddf30b2": "pending:A2.4",
    "code-66aacf8737de86cd184b": "kernel",
    "code-66b2af6e108cdca65a94": "kernel",
@@ -10851,7 +10851,7 @@
    "code-a4189a8c4046ec88bde8": "pending:A5.1",
    "code-a4457c5885e3b414d42f": "pending:A5.1",
    "code-a450c8b12c1e23cb1d2e": "kernel",
-   "code-a45c63b2f1fd0a248a04": "pending:C3.1",
+   "code-a45c63b2f1fd0a248a04": "removed",
    "code-a46065ba0eccae7a625e": "kernel",
    "code-a4635a28badbc3331251": "kernel",
    "code-a467bd21e612e6478e84": "pending:A2.4",
@@ -12162,7 +12162,7 @@
    "code-e273b4ac047a1ef0a286": "kernel",
    "code-e274e8b634113a70a925": "local",
    "code-e27eaae10bf048e46300": "kernel",
-   "code-e283d28c168ed6396204": "pending:C3.1",
+   "code-e283d28c168ed6396204": "api",
    "code-e28b6813d3c511f10db4": "pending:A2.4",
    "code-e2afa9f02d1d8ae043e8": "kernel",
    "code-e2b6083ba891f618a516": "kernel",
@@ -12386,7 +12386,7 @@
    "code-ec84186b69f170512315": "pending:B2.2",
    "code-ecaf33765237243a8f94": "local",
    "code-ecb43abdb6431740e20f": "kernel",
-   "code-ecbd09c3be9baf9f17be": "pending:C3.1",
+   "code-ecbd09c3be9baf9f17be": "api",
    "code-ecd698e84ba7f28856c9": "kernel",
    "code-ece5dab516958429df35": "pending:A5.1",
    "code-ecefcb85b1ff21ef5f33": "local",
@@ -99111,6 +99111,105 @@
      ],
      "via": "C1.1: Journal/Analytics SchoolDataLifecycleRegistry over LocalLifecycleRegistry + SchoolOrg TenantLifecycleContexts; Analytics SchoolOrgLifecycleDirectory",
      "test": "modules/school/Journal/tests/Feature/Attestation/AttestationTest.php"
+    }
+   ]
+  },
+  "c3_1": {
+   "iteration": "C3.1",
+   "rule": "Overlay only. Historical by_link and earlier sections stay.",
+   "counts": {
+    "pending:C3.1": -7,
+    "api": 5,
+    "removed": 2
+   },
+   "links": [
+    {
+     "id": "code-330b35062ae939a4f31e",
+     "consumer_service": "community",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "api",
+     "contract": [
+      "academy.club_leadership.can_lead"
+     ],
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Academy/HttpClubReaders.php",
+     "test": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+     "via": "C3.1: messenger gate asks academy over the wire in the school scope; no school or any wire failure is CapabilityUnavailable (deny)."
+    },
+    {
+     "id": "code-4120dd8c21852dff438c",
+     "consumer_service": "community",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "api",
+     "contract": [
+      "academy.club_leadership.can_lead"
+     ],
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Academy/HttpClubReaders.php",
+     "test": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+     "via": "C3.1: messenger gate asks academy over the wire in the school scope; no school or any wire failure is CapabilityUnavailable (deny)."
+    },
+    {
+     "id": "code-3b46497567cb1669a662",
+     "consumer_service": "community",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "api",
+     "contract": [
+      "academy.club_membership_reader.is_active_member",
+      "academy.club_membership_reader.belongs_to_school"
+     ],
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Academy/HttpClubReaders.php",
+     "test": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+     "via": "C3.1: messenger gate asks academy over the wire in the school scope; no school or any wire failure is CapabilityUnavailable (deny)."
+    },
+    {
+     "id": "code-e283d28c168ed6396204",
+     "consumer_service": "community",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "api",
+     "contract": [
+      "academy.club_membership_reader.is_active_member",
+      "academy.club_membership_reader.belongs_to_school"
+     ],
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Academy/HttpClubReaders.php",
+     "test": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+     "via": "C3.1: messenger gate asks academy over the wire in the school scope; no school or any wire failure is CapabilityUnavailable (deny)."
+    },
+    {
+     "id": "code-ecbd09c3be9baf9f17be",
+     "consumer_service": "community",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "api",
+     "contract": [
+      "academy.club_membership_reader.is_active_member",
+      "academy.club_membership_reader.belongs_to_school"
+     ],
+     "path": "modules/community/Messenger/src/Infrastructure/Clients/Academy/HttpClubReaders.php",
+     "test": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+     "via": "C3.1: messenger gate asks academy over the wire in the school scope; no school or any wire failure is CapabilityUnavailable (deny)."
+    },
+    {
+     "id": "code-669d53a58f82ca489368",
+     "consumer_service": "composition",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "removed",
+     "path": "apps/academy/bootstrap/providers.php",
+     "test": "apps/academy/tests/Boot/BootTest.php",
+     "via": "C3.1: the root composition is gone (A2.5). Only apps/academy boots ClubsServiceProvider."
+    },
+    {
+     "id": "code-a45c63b2f1fd0a248a04",
+     "consumer_service": "composition",
+     "owner_service": "academy",
+     "previous": "pending:C3.1",
+     "disposition": "removed",
+     "path": "apps/academy/bootstrap/providers.php",
+     "test": "apps/academy/tests/Boot/BootTest.php",
+     "via": "C3.1: the root composition is gone (A2.5). Only apps/academy boots ClubsServiceProvider."
     }
    ]
   }
