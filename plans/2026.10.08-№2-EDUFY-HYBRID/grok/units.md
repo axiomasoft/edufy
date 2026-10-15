@@ -6,7 +6,7 @@ the next session reads its result first and reruns only failed services scoped.
 ## C3.2 — Learning/Tutoring (honest skeleton)
 - [x] C3.2-U1 Marketplace CourseReader port (Domain CourseCompleteness), crs_* SQL removed, course listing blocked; pending:C3.2 rows re-pointed.
 - [ ] C3.2-U2 edufy/wire into Tutoring + apps/learning lock (composer update edufy/tutoring edufy/wire); boot test green. Gate --only=learning.
-- [ ] C3.2-U3 learning.capabilities.discover served (WireKernel, LearningWireController, routes, LearningCapabilities) + CapabilityDiscoveryWireTest (cold/cached, fake production denial). Draft: /tmp/c32u2 (re-create if lost).
+- [ ] C3.2-U3 learning.capabilities.discover served (WireKernel, LearningWireController, routes, LearningCapabilities) + CapabilityDiscoveryWireTest (cold/cached, fake production denial). Draft: storage/hybrid/C3.2/draft-u2.
 - [ ] C3.2-U4 Tutoring ports Identity/Commerce/Content/Ai + Unavailable adapters (skeleton_not_implemented), by_operation blocked marks, test refuses-before-IO.
 - [ ] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
 
