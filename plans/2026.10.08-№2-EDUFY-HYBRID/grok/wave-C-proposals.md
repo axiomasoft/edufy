@@ -174,3 +174,4 @@ review.md описывает Codex со свежим clone; A и B фактич�
 
 - C4.1-U8b-3: worker bootstrap is now copied 4× (SchoolOrg, Platform, Marketplace author-payout, Billing) — move one generic `ServiceWorker::boot()` into packages/testing (no owned names, W3-safe) and drop the copies; `base_path()` in module tests resolves to apps/<svc>, use `__DIR__`.
 - C4.1-U8b-4: ChainReconciliation asserted class_exists(AiCore CreditSpendReport) — cross-service assertion dropped from Billing; the class is covered by its owner test modules/ai/AiCore/tests/Feature/Reconciliation/CreditSpendReportTest.php (verify at C4.2). Billing tests reuse Marketplace\Tests\Support\AuditTrail — move it to a commerce-shared tests/Support when a third module needs it.
+- DONE (C4.1 tools unit): Edufy\Testing\ServiceWorker::boot() in packages/testing replaces the worker boot copies (Platform ×2, Identity, Marketplace, SchoolOrg/Billing worker-bootstrap).

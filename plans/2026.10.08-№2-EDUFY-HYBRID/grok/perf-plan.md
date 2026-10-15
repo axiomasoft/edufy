@@ -82,3 +82,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.1-U8b-4: a module-relative path off by one level made GrantsTest pass vacuously (risky, 0 assertions) — probe reported it "not-run", caught → next: probe/test treat risky tests as red with the test name.
 - tools unit (no vacuous pass): verified with a deliberate zero-assertion test → Billing "failed 1, exit=1"; risk: other services may have latent risky tests — surfaced by the U8d --full.
 - tools unit (02acf5b0 + guard): gate negatives killed at 1800 s under load ~190/8 cores (foreign runs) and an old explicit base 92fe0639 pulled 249 paths into the diff → overload guard (wait ≤5 min, exit 75), per-case 120 s watchdog in negatives, routine uses the default base (last pushed head).
+- tools unit (ServiceWorker::boot): 6 copied boots → one packages/testing class; commerce/platform/identity/school local tests green (195 s); packages/ change widens the gate to all impacted services.
