@@ -16670,6 +16670,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolMembershipWireTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "C4.2 B2c-member-identity: configured School HTTP client and Identity facade, native DTO mapping, scoped denial/unavailability",
+        "result": {
+          "integration": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

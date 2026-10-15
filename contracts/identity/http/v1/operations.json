@@ -2257,8 +2257,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "B2.1",
+      "status": "active",
+      "implemented_in": "C4.2",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2363,8 +2363,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "B2.1",
+      "status": "active",
+      "implemented_in": "C4.2",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2469,8 +2469,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "B2.1",
+      "status": "active",
+      "implemented_in": "C4.2",
       "ports": [
         {
           "consumer_service": "academy",
@@ -2560,8 +2560,8 @@
           "revision": null,
           "data": {
             "result": {
-              "student": true,
-              "parent": true,
+              "student": false,
+              "parent": false,
               "positions": [],
               "homeroom_class_ids": []
             }
@@ -2583,8 +2583,8 @@
         "error": "../../../_shared/error.schema.json"
       },
       "source": "consumer_port",
-      "status": "draft",
-      "implemented_in": "B2.1",
+      "status": "active",
+      "implemented_in": "C4.2",
       "ports": [
         {
           "consumer_service": "academy",

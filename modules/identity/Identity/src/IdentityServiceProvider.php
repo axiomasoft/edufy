@@ -9,6 +9,8 @@ use Edufy\Kernel\Settings\SettingsScopeRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\ServiceCatalog;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
@@ -49,6 +51,7 @@ use Identity\Infrastructure\AccountEloquentReader;
 use Identity\Infrastructure\AccountRetentionClockReader;
 use Identity\Infrastructure\Authorization\AzGuardAuthorizationEngine;
 use Identity\Infrastructure\Authorization\IdentityAdminPanelProvider;
+use Identity\Infrastructure\Clients\School\HttpSchoolMembershipReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolMembershipReader;
 use Identity\Infrastructure\Composition\UnavailableSchoolPermissionReader;
 use Identity\Infrastructure\Erasure\IdentityErasureHandler;
@@ -60,6 +63,7 @@ use Identity\Presentation\Internal\ConsentReadHandlers;
 use Identity\Presentation\Internal\ContactHandlers;
 use Identity\Presentation\Internal\ParentRelationshipHandlers;
 use Identity\Presentation\Internal\PrincipalHandlers;
+use Identity\Presentation\Internal\SchoolMembershipHandlers;
 use Identity\Presentation\Internal\StudentAgeHandlers;
 use Illuminate\Support\ServiceProvider;
 
@@ -101,6 +105,10 @@ final class IdentityServiceProvider extends ServiceProvider
             $handlers->bind('identity.account_reader.is_platform_administrator', fn ($request) => app(AccountReaderHandlers::class)->isPlatformAdministrator($request));
             $handlers->bind('identity.account_reader.notification_recipient_ids', fn ($request) => app(AccountReaderHandlers::class)->notificationRecipientIds($request));
             $handlers->bind('identity.platform_administrator_directory.administrator_ids', fn ($request) => app(AccountReaderHandlers::class)->administratorIds($request));
+            $handlers->bind('identity.school_membership_reader.school_ids', fn ($request) => app(SchoolMembershipHandlers::class)->schoolIds($request));
+            $handlers->bind('identity.school_membership_reader.in_school', fn ($request) => app(SchoolMembershipHandlers::class)->inSchool($request));
+            $handlers->bind('identity.school_membership_reader.active_staff_user_ids', fn ($request) => app(SchoolMembershipHandlers::class)->activeStaffUserIds($request));
+            $handlers->bind('identity.school_membership_reader.admin_director_staff_user_ids', fn ($request) => app(SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));
 
             return new WireKernel($catalog, 'identity', $store, $handlers, new InMemoryIdempotencyRegistry);
         });
@@ -143,7 +151,17 @@ final class IdentityServiceProvider extends ServiceProvider
             return $this->app->build(SettingsSchoolOnboardingService::class);
         });
         $this->app->scoped(abstract: SchoolPermissionReader::class, concrete: UnavailableSchoolPermissionReader::class);
-        $this->app->scoped(SchoolMembershipReader::class, UnavailableSchoolMembershipReader::class);
+        $this->app->scoped(SchoolMembershipReader::class, function (): SchoolMembershipReader {
+            $url = getenv('IDENTITY_SCHOOL_URL');
+            $secret = getenv('IDENTITY_SCHOOL_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new UnavailableSchoolMembershipReader;
+            }
+
+            return new HttpSchoolMembershipReader(new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint(
+                'identity', 'school', $url, $secret, ! $this->app->environment('production'),
+            )), $this->app->make(TenantContext::class));
+        });
 
         // Exact concrete admission also covers direct and nested container resolution.
         $this->app->bind(ExplicitSchoolContextResolver::class, function (): ExplicitSchoolContextResolver {

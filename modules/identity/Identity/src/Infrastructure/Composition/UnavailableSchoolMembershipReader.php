@@ -8,26 +8,26 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Identity\Contracts\SchoolMembershipData;
 use Identity\Contracts\SchoolMembershipReader;
 
-/** Admission for the school-owned protocol; B2/C1 implementation is pending. */
+/** School owns membership truth; an unconfigured connection never supplies a grant. */
 final readonly class UnavailableSchoolMembershipReader implements SchoolMembershipReader
 {
     public function schoolIds(string $userId): array
     {
-        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'B2_C1_membership_protocol_pending');
+        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'school_wire_not_configured');
     }
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'B2_C1_membership_protocol_pending');
+        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'school_wire_not_configured');
     }
 
     public function activeStaffUserIds(): array
     {
-        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'B2_C1_membership_protocol_pending');
+        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'school_wire_not_configured');
     }
 
     public function adminDirectorStaffUserIds(): array
     {
-        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'B2_C1_membership_protocol_pending');
+        throw new CapabilityUnavailable('identity.school_memberships', 'school', 'school_wire_not_configured');
     }
 }

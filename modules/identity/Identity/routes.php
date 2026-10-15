@@ -28,3 +28,5 @@ Route::post('/internal/v1/student-age-reader/{operation}', IdentityWireControlle
 Route::post('/internal/v1/account-reader/{operation}', IdentityWireController::class)
     ->whereIn('operation', ['exists', 'is-platform-administrator', 'notification-recipient-ids']);
 Route::post('/internal/v1/platform-administrator-directory/administrator-ids', IdentityWireController::class);
+Route::post('/internal/v1/school-membership-reader/{operation}', IdentityWireController::class)
+    ->whereIn('operation', ['school-ids', 'in-school', 'active-staff-user-ids', 'admin-director-staff-user-ids']);

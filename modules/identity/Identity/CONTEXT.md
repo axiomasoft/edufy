@@ -57,3 +57,12 @@ adds the append-only consent and parent-consent gates once.
 `consent_service.current/current_scoped/is_granted` and `consent_history.revocations` are owner HTTP reads. Credential allowlists admit the caller; the payload cannot select a different school from the envelope. Responses omit IP/user-agent/evidence fields. Consent writes and cross-service revocation delivery remain separate work.
 
 A platform `ai_video_biometric` revoke writes `identity.biometric_consent.revoked` to the local outbox in the consent/audit transaction (C4.2 B2b2). Its payload is only the consent and student IDs. AI owns the consumer and the session mode changes; Identity loads no AI code. Other consent types do not produce this purpose-specific event.
+
+## Membership read boundary (C4.2)
+
+`identity.school_membership_reader.*` preserves the existing reader as a facade.
+Its consumer adapter reads authoritative `school.school_membership_reader.*` via
+IDENTITY_SCHOOL_URL/IDENTITY_SCHOOL_CREDENTIAL. No configuration or unanswered
+owner read raises CapabilityUnavailable. A directory is only a selector; fact
+and staff reads require an explicit school context. Parent links stay Identity
+facts and are never inferred from profile fields.

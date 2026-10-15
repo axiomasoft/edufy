@@ -26,11 +26,16 @@
             },
             "positions": {
               "type": "array",
-              "items": {}
+              "items": {
+                "type": "string"
+              }
             },
             "homeroom_class_ids": {
               "type": "array",
-              "items": {}
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           "required": [

@@ -79,7 +79,11 @@
       "platform.settings_port.forget",
       "platform.settings_port.put",
       "platform.settings_port.resolve",
-      "platform.settings_port.resolve_many"
+      "platform.settings_port.resolve_many",
+      "school.school_membership_reader.active_staff_user_ids",
+      "school.school_membership_reader.admin_director_staff_user_ids",
+      "school.school_membership_reader.in_school",
+      "school.school_membership_reader.school_ids"
     ],
     "events": []
   }

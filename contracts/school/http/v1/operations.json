@@ -2726,8 +2726,8 @@
           "revision": null,
           "data": {
             "result": {
-              "student": true,
-              "parent": true,
+              "student": false,
+              "parent": false,
               "positions": [],
               "homeroom_class_ids": []
             }

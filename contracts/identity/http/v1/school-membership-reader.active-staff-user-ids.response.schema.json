@@ -16,7 +16,10 @@
       "properties": {
         "result": {
           "type": "array",
-          "items": {}
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
         }
       },
       "additionalProperties": false
