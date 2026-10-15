@@ -7,6 +7,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Marketplace\Application\Ports\Identity\ConsentService;
 use Marketplace\Application\Ports\Identity\ConsentType;
 use Marketplace\Domain\Live\Actions\CompleteLiveSession;
@@ -190,7 +191,7 @@ it('completes twice with the same recording without a second transition', functi
     [, , , $listing] = marketLiveListingFixture();
     $session = marketScheduleLiveSession(listing: $listing);
     app(StartLiveSession::class)->handle(sessionId: $session->id);
-    $fileId = (string) \Illuminate\Support\Str::uuid(); // Files-owned id: opaque reference only
+    $fileId = (string) Str::uuid(); // Files-owned id: opaque reference only
 
     app(CompleteLiveSession::class)->handle(sessionId: $session->id, recordingFileId: $fileId);
     app(CompleteLiveSession::class)->handle(sessionId: $session->id, recordingFileId: $fileId);

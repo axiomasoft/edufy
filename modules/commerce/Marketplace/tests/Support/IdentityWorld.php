@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Tests\Support;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Str;
 use Marketplace\Application\Ports\Identity\AccountReader;
 use Marketplace\Application\Ports\Identity\AgeBand;
 use Marketplace\Application\Ports\Identity\ConsentRecord;
@@ -164,7 +165,7 @@ final class IdentityWorld implements AccountReader, ConsentService, ParentRelati
         $scopeType = $request->scopeType ?? $request->scope->value;
         $scopeId = $request->scopeId ?? $request->schoolId;
         $record = new ConsentRecord(
-            id: (string) \Illuminate\Support\Str::uuid7(),
+            id: (string) Str::uuid7(),
             actorId: $request->actorId,
             studentId: $request->studentId,
             type: $request->type,
