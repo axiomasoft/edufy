@@ -8,6 +8,7 @@
 5. Contract shape change → run `php tools/bin/contracts compat --base-dir=<base contracts>` locally before the gate; draft op with no bound consumer → `breaking_changes` waiver, otherwise a new contract version.
 6. New served path → call the use-case directly in a test (no wire) once before the gate: the wire maps any throwable to 503 `unavailable` and hides the cause (e.g. CapabilityUnavailable chains).
 7. Local service tests only via `php tools/bin/test <service> [filter]` (syncs path packages into apps/<svc>/vendor first); never a bare module run on a possibly stale vendor copy.
+8. Gate cost (perf-plan.md): `--only` ≈ 30 s code-only, +~30 s with schema, +~150 s when tools/ changed since the pushed ref; do not merge units to amortize the gate.
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
@@ -32,6 +33,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U8 owner-only SQL check, ledger, records, detached --full.
 
 ## C4.2 — AiCore durable paid execution
+(Consumer tests use `Edufy\Wire\Testing\ContractDouble` for commerce; same for C4.3/C6.2 skeleton clients.)
 - U1 remove Billing Application/Eloquent imports; intent table with operation_id + consent/data refs.
 - U2 reserve via commerce client after local commit; timeout → status/reconcile.
 - U3 durable dispatch; LLM outside HTTP/SQL locks; uncertain result persisted.
@@ -45,8 +47,8 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U2 moderation request bound to hash/revision/policy; revision change invalidates approval.
 - U3 publication local tx + audit/outbox; publish/withdraw facts versioned.
 - U4 paid delivery after current entitlement.
-- U5 Library honest skeleton status; embeddings owner schema.
-- U6 AI→commerce→content case (uncertain capture ≠ publication), KB invariants 61/62, records, detached --full.
+- U5 embeddings owner schema (Library honest skeleton status moved to U6 records).
+- U6 Library skeleton status + AI→commerce→content case (uncertain capture ≠ publication), KB invariants 61/62, records, detached --full.
 
 ## C5.2 — Community Social/Messenger + real packages
 - U1 fetch axioma-studio/sockit, pin in private-packages.json + apps/community lock, together with SockitSocialDriver on its actual API (first usage); production forbids fake driver.
@@ -64,7 +66,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 
 ## C6.2 — Admin BFF
 - U1 modules/admin/Backoffice skeleton: audience/session/CSRF, zero business DB, with the first owner discover client (navigation) so its wire dependency has a usage.
-- U2 commands via owner APIs (actor/reason/idempotency) — batch 1.
-- U3 commands batch 2 + owner-down handling (no direct SQL).
+- U2 commands via identity/school owner APIs (actor/reason/idempotency).
+- U3 commands via commerce/content owner APIs + owner-down handling (no direct SQL).
 - U4 image inventory (no foreign routes/models/providers), CapabilityUnavailable disposition sweep.
 - U5 records, detached --full, Codex review package.

@@ -1,0 +1,49 @@
+# Gate/test performance plan (2026-10-15, C4.1)
+
+## Measurements (storage/hybrid/*/gate-*.log, 38 runs; box: 8 CPU, 15 GiB, Docker 26.1 **vfs** on overlay root)
+
+| Step | before (--only, avg) | cause | after |
+|---|---|---|---|
+| db (clean install) | 697 s (n=11) | 15× `composer install` ≈ 45 s each (rm vendor/edufy + mirror + optimized autoload on vfs); migrations+catalog only ~16 s | rsync sync ≈ 0.4 s/app → est. ~30 s (to confirm on the next schema unit); skipped without schema change vs pushed |
+| negatives | 207 s (n=20) | ran on every --only because tools/ changed anywhere in the iteration | only for tools/CI changes since pushed ref (154 s when it runs) |
+| isolation-<svc> | 55 s | install_app 44 s + phpstan ~8 s | 5 s |
+| locks | 50 s | lock-branch-independence probe because a composer.lock changed in the iteration | 4 s (probe only for changes since pushed) |
+| container start | 4–5 s per `compose run` (vfs copies the 641 MB image) | ~10 calls/run | one tools container per run (`docker exec`) |
+| static-arch/contracts/pint/deptrac/ledger | 13/8/6/5/3 s | — | 10/1/4/1/0 s |
+
+Unit gate `--only=commerce`: 1024–1040 s (C4.1 U1a–U4) → **177 s** with tools changes (negatives) and an
+estimated **~30 s** for a code-only unit, **~60 s** with a schema change (db). Composer cold install measured 44.5 s,
+no-op install 23 s, dump-autoload 5.7 s, container start 5.5 s.
+
+## Ranked plan (saving / effort / risk / weakens checks?)
+
+1. **DONE bf551895** vendor rsync instead of composer reinstall for --only/local (export-ignore + archive.exclude aware;
+   lock sha marker; package composer.json change → real install). ~600 s/schema unit, ~40 s per install_app. Low risk:
+   byte-identity verified against fresh mirrors of all 15 apps (0 diffs). No weakening: --full keeps fresh installs.
+2. **DONE 36cb8060** one tools container per gate run (`EDUFY_GATE_REUSE_TOOLS=0` to disable): ~5 s × ~10 calls. Low.
+   Lock probe vs pushed ref for --only: ~45 s. No weakening (--full/base runs unchanged).
+3. **DONE 8978fd9c** negatives on --only only for tools/CI changes since pushed ref: ~200 s on most units. --full always.
+4. **DONE 23f0c8b6** db trigger: catalog changes only via data-ownership.json (capabilities.json no longer triggers).
+5. Postgres template/snapshot for --only — **not worth it**: migrations are ~16 s of the db step; PG already on tmpfs
+   (fsync is a no-op on tmpfs; `fsync=off` would save <2 s). Not implemented.
+6. Pest `--dirty`/coverage selection — **not applicable**: --only runs no suites (isolation only); local runs are
+   already filtered by `tools/bin/test <service> [filter]`. Pest 5.3.1 + paratest installed: `--parallel` for --full
+   suites (suites-school 250 s, content 445 s) needs per-process DB (TEST_TOKEN databases) — est. −40 % of --full suites,
+   medium effort/risk (shared-schema tests, pcntl concurrency tests). Proposed for C5 tooling, not done.
+7. Negatives internal parallelism (two phpstan school runs, deptrac copies) — ~70 s when tools change; medium effort,
+   touches the test-of-tests; deferred.
+8. Docker storage driver vfs → fuse-overlayfs (package available 1.14, /dev/fuse present; /var/lib/docker is on an
+   overlay root so overlay2 is not possible): faster container start and less disk. **Not safe here**: restarting the
+   shared dockerd kills other agents' containers and requires re-pulling/rebuilding all images. Needs owner window.
+9. Parallel per-service gate steps (--full isolation/suites): ~2× on 8 CPU, but "never two gate/suites in parallel"
+   rule and 15 GiB RAM; only after (6). Not done.
+
+## Unit lookahead (C4.1–C6.2)
+- With a code-only unit gate ≈ 30 s and schema unit ≈ 60 s, units no longer need to be merged to amortize the gate;
+  keep one concern per unit. Records + detached --full stay a separate last unit.
+- Skeleton/consumer services (C4.2 AiCore, C4.3 content, C6.2 admin): use `Edufy\Wire\Testing\ContractDouble`
+  (success/reject/unavailable/timeout/stale/duplicate) as the shared test double for commerce/owner clients instead of
+  per-module fakes; first unit of each iteration adds the double fixture together with the first client usage.
+- C4.3 U5 (Library honest skeleton status) is records-only → merge into U6.
+- C6.2 U2/U3 split by owner (identity/school vs commerce/content) rather than "batch 1/2", so a unit touches one
+  owner contract set.
