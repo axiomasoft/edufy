@@ -8,26 +8,16 @@ use AiCore\Application\Ports\Identity\SchoolMembershipData;
 use AiCore\Application\Ports\Identity\SchoolMembershipReader;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.4: identity capability is not available in the ai service until pending:B2.1; every call throws before any SQL/IO. */
+/** An unconfigured Identity connection supplies neither membership nor an empty selector. */
 final class IdentitySchoolMembershipReader implements SchoolMembershipReader
 {
     public function schoolIds(string $userId): array
     {
-        throw new CapabilityUnavailable('ai.identity.school_membership_reader.schoolIds', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('ai.identity.school_membership_reader.schoolIds', 'identity', 'identity_wire_not_configured');
     }
 
     public function inSchool(string $userId, string $schoolId): SchoolMembershipData
     {
-        throw new CapabilityUnavailable('ai.identity.school_membership_reader.inSchool', 'identity', 'pending:B2.1');
-    }
-
-    public function activeStaffUserIds(): array
-    {
-        throw new CapabilityUnavailable('ai.identity.school_membership_reader.activeStaffUserIds', 'identity', 'pending:B2.1');
-    }
-
-    public function adminDirectorStaffUserIds(): array
-    {
-        throw new CapabilityUnavailable('ai.identity.school_membership_reader.adminDirectorStaffUserIds', 'identity', 'pending:B2.1');
+        throw new CapabilityUnavailable('ai.identity.school_membership_reader.inSchool', 'identity', 'identity_wire_not_configured');
     }
 }

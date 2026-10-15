@@ -106,16 +106,6 @@ final class InteractiveWorld implements ConsentService, LibrarySegmentPort, Scho
         return new SchoolMembershipData(student: isset($this->students[$schoolId][$userId]), parent: false, positions: [], homeroomClassIds: []);
     }
 
-    public function activeStaffUserIds(): array
-    {
-        return [];
-    }
-
-    public function adminDirectorStaffUserIds(): array
-    {
-        return [];
-    }
-
     public function resolveForTopic(string $topicId): ?LibrarySegment
     {
         return null; // Content reports no published library segment for these topics.

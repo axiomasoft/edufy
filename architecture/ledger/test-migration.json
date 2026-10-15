@@ -16685,6 +16685,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/MembershipClientTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 B2c-member-ai: real Identity wire owner double; fresh scoped membership facts, typed authority, denial/outage and invalid opaque references",
+        "result": {
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

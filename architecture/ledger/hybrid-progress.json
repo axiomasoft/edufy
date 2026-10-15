@@ -32699,10 +32699,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -32744,10 +32742,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -32820,10 +32816,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -33111,10 +33105,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -33161,10 +33153,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -38564,10 +38554,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -38620,10 +38608,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -38669,10 +38655,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -38683,10 +38667,8 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
-      "identity.school_membership_reader.active_staff_user_ids",
-      "identity.school_membership_reader.admin_director_staff_user_ids",
       "identity.school_membership_reader.in_school",
       "identity.school_membership_reader.school_ids"
      ]
@@ -93225,20 +93207,22 @@
       "iteration": "B2.1"
      },
      "ai.identity.school_membership_reader.activeStaffUserIds": {
-      "contract": "identity.school_membership_reader.active_staff_user_ids",
-      "iteration": "B2.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No AI production or test callsite; staff-directory ops remain available for actual consumers at Identity."
      },
      "ai.identity.school_membership_reader.adminDirectorStaffUserIds": {
-      "contract": "identity.school_membership_reader.admin_director_staff_user_ids",
-      "iteration": "B2.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No AI production or test callsite; staff-directory ops remain available for actual consumers at Identity."
      },
      "ai.identity.school_membership_reader.inSchool": {
       "contract": "identity.school_membership_reader.in_school",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.school_membership_reader.schoolIds": {
       "contract": "identity.school_membership_reader.school_ids",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.student_age_reader.ageBand": {
       "contract": "identity.student_age_reader.age_band",
@@ -99336,6 +99320,12 @@
      "path": "modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolMembershipReader.php"
     }
    ]
+  },
+  "B2c_member_ai": {
+   "disposition": "api",
+   "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpSchoolMembershipReader.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/MembershipClientTest.php",
+   "note": "AI consumes only schoolIds/inSchool via existing Identity facade. Retired unused staff-directory methods and all four frozen membership debt rows; current per-link contract sets narrowed, A1 source unchanged. Two other B2 entries remain."
   }
  }
 }

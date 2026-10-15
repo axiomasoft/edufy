@@ -102,6 +102,7 @@ use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
+use AiCore\Infrastructure\Clients\Identity\HttpSchoolMembershipReader;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
@@ -395,7 +396,11 @@ final class AiCoreServiceProvider extends ServiceProvider
             return new HttpConsentService($client, $app->make(TenantContext::class));
         });
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
-        $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
+        $this->app->bind(SchoolMembershipReader::class, function (Application $app): SchoolMembershipReader {
+            $client = $this->identityClient($app);
+
+            return $client === null ? new IdentitySchoolMembershipReader : new HttpSchoolMembershipReader($client, $app->make(TenantContext::class));
+        });
         $this->app->bind(StudentAgeReader::class, function (Application $app): StudentAgeReader {
             $client = $this->identityClient($app);
 

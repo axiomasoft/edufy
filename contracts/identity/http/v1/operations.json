@@ -2268,13 +2268,6 @@
           "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
         },
         {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\SchoolMembershipReader",
-          "method": "activeStaffUserIds",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
-        },
-        {
           "consumer_service": "community",
           "consumer_module": "Social",
           "port": "Social\\Application\\Ports\\Identity\\SchoolMembershipReader",
@@ -2372,13 +2365,6 @@
           "port": "Clubs\\Application\\Ports\\Identity\\SchoolMembershipReader",
           "method": "adminDirectorStaffUserIds",
           "unavailable_adapter": "Clubs\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
-        },
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\SchoolMembershipReader",
-          "method": "adminDirectorStaffUserIds",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentitySchoolMembershipReader"
         },
         {
           "consumer_service": "community",
