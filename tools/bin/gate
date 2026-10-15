@@ -153,6 +153,8 @@ if [ "$dry" != 1 ] && box_busy; then
   if box_busy; then echo "gate: box overloaded ($busy_reason), retry later"; exit 75; fi
 fi
 [ "$dry" = 1 ] || docker image inspect edufy/tools:local >/dev/null 2>&1 || step tools-image "${DC[@]}" build tools
+# tools/vendor (gitignored) before the first step that loads it (contracts); a fresh --full worktree has none (C4.1 --full g1032303831647).
+[ -f tools/vendor/autoload.php ] || step tools-install tools --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress
 mapfile -t php_files < <(grep -E '\.php$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 mapfile -t bin_files < <(grep -E '^tools/bin/[^/]+$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && head -c 64 "$f" | grep -q '<?php' && echo "$f"; done)
 echo "gate: services [${services[*]:-}], PHP files ${#php_files[@]}"
