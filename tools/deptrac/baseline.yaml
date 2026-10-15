@@ -237,8 +237,6 @@ deptrac:
     Clubs\Domain\Detectors\MinorWithoutParentApprovalDetector:
       - Clubs\Application\Ports\Platform\SettingsPort
       - Clubs\Infrastructure\Composition\AcademyAdmission
-    Clubs\Domain\Detectors\OrphanSchoolMembershipDetector:
-      - Clubs\Infrastructure\Composition\AcademyAdmission
     Clubs\Domain\Detectors\SessionOnExcludedDayDetector:
       - Clubs\Application\Ports\Platform\SettingsPort
       - Clubs\Infrastructure\Composition\AcademyAdmission
