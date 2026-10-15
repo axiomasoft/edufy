@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Run\ReconcileRunIntents;
 use AiCore\Application\Run\RecordRunIntent;
 use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Domain\Models\AiRunIntent;
@@ -125,5 +126,31 @@ it('enforces the state domain and a reservation id on reserved rows in the schem
         $intent = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'acct-1', 10_000);
         expect(fn () => DB::transaction(fn () => AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->whereKey($intent->id)->update(['state' => 'reserved'])))->toThrow(QueryException::class)
             ->and(fn () => DB::transaction(fn () => AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->whereKey($intent->id)->update(['state' => 'spent'])))->toThrow(QueryException::class);
+    });
+});
+
+it('reconciles stale unknown intents with the same operation id and hands over to an operator after the attempt cap', function (): void {
+    $school = SchoolRef::create();
+    $commerce = runIntentCommerce(
+        ReservationAnswer::unknown('wire:timeout'),
+        ReservationAnswer::reserved('01920000-0000-7000-8000-000000000003', '2026-10-15T12:15:00Z'),
+    );
+
+    runIntentIn($school->id, function () use ($school, $commerce): void {
+        $healed = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'acct-1', 10_000);
+        app(ReserveRunIntent::class)->execute($school->id, $healed->id);
+        $stuck = app(RecordRunIntent::class)->execute($school->id, 'tutor', 'acct-2', 10_000);
+        AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->whereKey($stuck->id)->update(['state' => AiRunIntent::UNKNOWN, 'attempts' => ReconcileRunIntents::MAX_ATTEMPTS]);
+
+        $this->travel(ReconcileRunIntents::STALE_SECONDS + 1)->seconds();
+        $report = app(ReconcileRunIntents::class)->execute($school->id);
+
+        $healed = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->whereKey($healed->id)->firstOrFail();
+        $stuck = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->whereKey($stuck->id)->firstOrFail();
+        expect($report)->toBe(['retried' => 1, 'operator_needed' => 1])
+            ->and($healed->state)->toBe(AiRunIntent::RESERVED)
+            ->and($commerce->calls)->toBe([$healed->operation_id, $healed->operation_id])
+            ->and($stuck->reason)->toBe('operator_needed')
+            ->and(app(ReconcileRunIntents::class)->execute($school->id))->toBe(['retried' => 0, 'operator_needed' => 0]);
     });
 });

@@ -17,6 +17,6 @@ final class CommerceEntitlementPort implements EntitlementPort
 
     public function creditGrant(string $schoolId): ?string
     {
-        throw new CapabilityUnavailable('ai.commerce.entitlement_port.creditGrant', 'commerce', 'pending:C4.1');
+        throw new CapabilityUnavailable('ai.commerce.entitlement_port.creditGrant', 'commerce', 'pending:C4.2');
     }
 }

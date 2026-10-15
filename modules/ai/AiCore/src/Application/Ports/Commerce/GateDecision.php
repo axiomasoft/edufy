@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\Commerce;
 
-/** Local consumer copy of Billing/Contracts/GateDecision (owner: commerce); disposition pending:C4.1 (A2.4). */
+/** Local consumer copy of Billing/Contracts/GateDecision (owner: commerce); disposition pending:C4.2 (A2.4; consumer wiring re-pointed from closed C4.1). */
 final readonly class GateDecision
 {
     public function __construct(

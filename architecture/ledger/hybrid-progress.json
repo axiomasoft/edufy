@@ -93180,74 +93180,74 @@
      },
      "ai.commerce.credit_gate.release": {
       "contract": "commerce.credit_gate.release",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_gate.reserve": {
       "contract": "commerce.credit_gate.reserve",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.adjustment": {
       "contract": "commerce.credit_ledger.adjustment",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.append": {
       "contract": "commerce.credit_ledger.append",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.consume": {
       "contract": "commerce.credit_ledger.consume",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.expiry": {
       "contract": "commerce.credit_ledger.expiry",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.grant": {
       "contract": "commerce.credit_ledger.grant",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.purchase": {
       "contract": "commerce.credit_ledger.purchase",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.refund": {
       "contract": "commerce.credit_ledger.refund",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.balanceAt": {
       "contract": "commerce.credit_ledger_query.balance_at",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.chunkConsumeEntriesByReferenceType": {
       "kind": "blocked",
-      "iteration": "C4.1",
+      "iteration": "C4.2",
       "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in C4.1"
      },
      "ai.commerce.credit_ledger_query.consumeEntryId": {
       "contract": "commerce.credit_ledger_query.consume_entry_id",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.entriesAfterCheckpoint": {
       "kind": "blocked",
-      "iteration": "C4.1",
+      "iteration": "C4.2",
       "reason": "in-process callback/registration (non-wire type _untyped=True); wire shape (manifest/event/stream) decided in C4.1"
      },
      "ai.commerce.credit_ledger_query.entriesFor": {
       "kind": "blocked",
-      "iteration": "C4.1",
+      "iteration": "C4.2",
       "reason": "in-process callback/registration (non-wire type _untyped=True); wire shape (manifest/event/stream) decided in C4.1"
      },
      "ai.commerce.credit_ledger_query.lastCheckpoint": {
       "contract": "commerce.credit_ledger_query.last_checkpoint",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.schoolHolderId": {
       "contract": "commerce.credit_ledger_query.school_holder_id",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger_query.tailEntryCount": {
       "contract": "commerce.credit_ledger_query.tail_entry_count",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.credit_reservations.release": {
       "contract": "commerce.credit_reservations.release",
@@ -93259,7 +93259,7 @@
      },
      "ai.commerce.entitlement_port.creditGrant": {
       "contract": "commerce.entitlement_port.credit_grant",
-      "iteration": "C4.1"
+      "iteration": "C4.2"
      },
      "ai.commerce.reservations.reserve": {
        "contract": "commerce.reservations.reserve",
