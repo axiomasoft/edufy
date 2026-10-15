@@ -33,12 +33,20 @@ $original = (string) file_get_contents($ledgerPath);
 $ledger = json_decode($original, true, flags: JSON_THROW_ON_ERROR);
 
 $pending = [];
+$elsewhere = [];
 foreach ($ledger as $section => $value) {
     foreach (is_array($value) && is_array($value['files'] ?? null) ? $value['files'] : [] as $i => $row) {
         if (($row['status'] ?? null) === "pending:{$id}" && str_starts_with((string) ($row['file'] ?? ''), "modules/{$service}/")) {
             $pending[$row['file']] = [$section, $i];
+        } elseif (($row['status'] ?? null) === "pending:{$id}") {
+            $elsewhere[] = $row['file'] ?? '?';
         }
     }
+}
+// C4.1-U8d: rows of the item outside modules/<service> (root tests/ to relocate, other services) are not probed;
+// list them so the pre-flight count never misses them.
+foreach ($elsewhere as $file) {
+    echo "probe: NOTE pending:{$id} outside modules/{$service} (relocate or probe elsewhere): {$file}\n";
 }
 if ($pending === []) {
     echo "probe: no pending:{$id} rows for {$service}\n";

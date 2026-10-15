@@ -43,7 +43,7 @@ final class BillingPerimeterModelList
         }
 
         $discovered = [];
-        foreach (File::allFiles(base_path('modules/commerce/Billing')) as $file) {
+        foreach (File::allFiles(dirname(__DIR__, 3)) as $file) {
             if (! str_contains($file->getPathname(), '/src/Domain/Models/') || $file->getExtension() !== 'php') {
                 continue;
             }

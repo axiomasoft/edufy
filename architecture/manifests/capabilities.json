@@ -1712,9 +1712,9 @@
       "reason": "C4.1-U8a: Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
     "commerce.infrastructure.isolation.billingperimetermodellist.models": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8c-2 billing perimeter listing"
     },
     "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
       "available": true,

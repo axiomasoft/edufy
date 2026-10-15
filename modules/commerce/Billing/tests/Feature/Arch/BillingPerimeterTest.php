@@ -6,9 +6,9 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Infrastructure\Isolation\BillingPerimeterModelList;
-use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
-use Illuminate\Support\Facades\File;
 
+// C4.1: relocated from tests/Arch/BillingPerimeterTest.php. Its "government contour free of Billing perimeter models"
+// case is replaced by isolation government (A5.2, ledger a5_2); the commerce-owned listing rules stay here.
 it('lists Billing B2C perimeter models explicitly and via PersonalData discovery', function (): void {
     $models = BillingPerimeterModelList::models();
 
@@ -16,25 +16,6 @@ it('lists Billing B2C perimeter models explicitly and via PersonalData discovery
         ->and($models)->toContain(Invoice::class)
         ->and($models)->toContain(Payment::class)
         ->and(BillingPerimeterModelList::b2cHolderTypes())->toContain('users');
-});
-
-it('keeps government contour code free of billing perimeter model references', function (): void {
-    $violations = [];
-    $enforcementPath = (new ReflectionClass(GovernmentPerimeterModelList::class))->getFileName();
-    foreach (File::allFiles(base_path('modules/government/Government')) as $file) {
-        if ($file->getExtension() !== 'php' || $file->getRealPath() === $enforcementPath) {
-            continue;
-        }
-        $source = file_get_contents($file->getPathname());
-        if (! is_string($source)) {
-            continue;
-        }
-        foreach (BillingPerimeterModelList::scanForViolations(source: $source) as $model) {
-            $violations[] = $file->getRelativePathname().' -> '.$model;
-        }
-    }
-
-    expect($violations)->toBeEmpty('Government code must not reference billing perimeter models: '.implode(', ', $violations));
 });
 
 it('flags deliberate billing perimeter violations in scanned source', function (): void {

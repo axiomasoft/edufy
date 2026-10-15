@@ -12279,8 +12279,8 @@
       {
         "file": "tests/Arch/BillingPerimeterTest.php",
         "kind": "test",
-        "status": "pending:A5.2",
-        "note": "A4.1: workspace-level static architecture rule over several services' sources (no runtime); home = a blocking workspace static check in tools/tests (A5.2 CI), not a module suite; assertions kept in tests/ until then"
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Arch/BillingPerimeterTest.php",
+        "note": "A4.1: workspace-level static architecture rule over several services' sources (no runtime); home = a blocking workspace static check in tools/tests (A5.2 CI), not a module suite; assertions kept in tests/ until then → C4.1: U8c-2 Billing listing + scan cases relocated to the owner; the government-contour case stays replaced by isolation government (A5.2)"
       },
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
@@ -12363,8 +12363,8 @@
       {
         "file": "tests/Arch/LedgerWritePathTest.php",
         "kind": "test",
-        "status": "pending:C4.1",
-        "note": "A4.1: single-owner test (target modules/commerce/Billing/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/commerce in the owner iteration; assertions kept"
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Arch/LedgerWritePathTest.php",
+        "note": "A4.1: single-owner test (target modules/commerce/Billing/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/commerce in the owner iteration; assertions kept → C4.1: U8c-2 relocated to the owner; scans modules/commerce (bil_credit_entries unreachable from other services); assertions kept"
       },
       {
         "file": "tests/Arch/ModuleRegistryConsistencyTest.php",
@@ -12465,8 +12465,8 @@
       {
         "file": "tests/Architecture/MarketplaceBiometricBoundaryTest.php",
         "kind": "test",
-        "status": "pending:C4.1",
-        "note": "A4.1: single-owner test (target modules/commerce/Marketplace/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/commerce in the owner iteration; assertions kept"
+        "status": "replaced_by:modules/commerce/Marketplace/tests/Feature/Arch/MarketplaceBiometricBoundaryTest.php",
+        "note": "A4.1: single-owner test (target modules/commerce/Marketplace/tests); depends on the removed root harness (base_path(Modules), root seeders/fixtures); relocated and rewritten for apps/commerce in the owner iteration; assertions kept → C4.1: U8c-2 relocated to the owner, module-relative paths; assertions kept"
       },
       {
         "file": "tests/Feature/Crisis/CrisisDetectionParserTest.php",
@@ -13251,8 +13251,8 @@
       {
         "file": "tests/Arch/BillingPerimeterTest.php",
         "kind": "test",
-        "status": "pending:C4.1",
-        "note": "A5.2: \"government contour free of Billing perimeter models\" replaced by isolation government; the Billing PersonalData perimeter listing is a commerce-owner rule -> modules/commerce/Billing/tests/Unit in C4.1; assertions kept."
+        "status": "replaced_by:modules/commerce/Billing/tests/Feature/Arch/BillingPerimeterTest.php",
+        "note": "A5.2: \"government contour free of Billing perimeter models\" replaced by isolation government; the Billing PersonalData perimeter listing is a commerce-owner rule -> modules/commerce/Billing/tests/Unit in C4.1; assertions kept. → C4.1: U8c-2 Billing listing + scan cases relocated to the owner; the government-contour case stays replaced by isolation government (A5.2)"
       },
       {
         "file": "tests/Unit/Arch/ModuleBoundaryGuardTest.php",
@@ -16490,6 +16490,51 @@
         "service": "commerce",
         "status": "moved",
         "note": "C4.1 U4 commerce.entitlements.check producer boundary (current grant, unset → not_found)",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Arch/LedgerWritePathTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U8c-2 relocated from tests/Arch/LedgerWritePathTest.php",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/Arch/MarketplaceBiometricBoundaryTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U8c-2 relocated from tests/Architecture/MarketplaceBiometricBoundaryTest.php",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Arch/BillingPerimeterTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U8c-2 relocated from tests/Arch/BillingPerimeterTest.php",
         "result": {
           "integration": {
             "passed": 2,

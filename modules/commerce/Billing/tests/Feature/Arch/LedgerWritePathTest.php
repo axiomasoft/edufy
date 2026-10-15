@@ -9,15 +9,20 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\ParserFactory;
 
+// C4.1 (relocated from tests/Arch/LedgerWritePathTest.php): bil_credit_entries is commerce-owned; other services
+// cannot reach it (owner schema, isolation + db roles), so the scan covers every commerce module source.
 it('permits credit entry writes only through AppendEntry', function (): void {
+    $repo = dirname(__DIR__, 6);
     $parser = (new ParserFactory)->createForNewestSupportedVersion();
     $finder = new NodeFinder;
     $violations = [];
-    foreach (File::allFiles(base_path('Modules')) as $file) {
-        $path = str_replace(base_path().'/', '', $file->getPathname());
+    $scanned = 0;
+    foreach (File::allFiles($repo.'/modules/commerce') as $file) {
+        $path = str_replace($repo.'/', '', $file->getPathname());
         if ($file->getExtension() !== 'php' || ! str_contains($path, '/src/')) {
             continue;
         }
+        $scanned++;
         $traverser = new NodeTraverser(new NameResolver);
         $nodes = $traverser->traverse($parser->parse(File::get($file->getPathname())));
         foreach ($finder->findInstanceOf($nodes, Node\Stmt\ClassMethod::class) as $method) {
@@ -54,5 +59,6 @@ it('permits credit entry writes only through AppendEntry', function (): void {
             }
         }
     }
-    expect($violations)->toBe([]);
+    expect($scanned)->toBeGreaterThan(0)
+        ->and($violations)->toBe([]);
 });
