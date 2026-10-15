@@ -101,6 +101,8 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - 2026-10-15 C4.2-PORTS: no runtime cost (adapters throw before IO); +4 tests <0.1 s.
 - 2026-10-15 C4.2-T: the "13-min ai gate" was not the gate. Step mtimes in storage/hybrid/gate/g*/: g1149354153469 37 s, g1207044164578 3 min 53 s (negatives 190 s, triggered by tools/ change), g1253547393 43 s. The 13 min was the agent's wait: AwaitShell with no shell_id is a plain sleep of block_until_ms (780 s), so the `pattern` never applied. Fix: run the gate in the foreground (block_until_ms ≥ expected) or pass the shell id. Waste was about 4 × 12 min ≈ 48 min on 2026-10-15. Also: capabilities enable stages its record file (probe already did). Still open: tm.py status/missing-row validation.
 
+- 2026-10-15 C4.2-U3-dispatch: first sync required composer install; the paid success path exposed the legacy payment CHECK. Transaction-free RefreshDatabase on the run-owned DB reduces 15 cases from ~3 s to 0.6 s; rules 27–28 cover portability, scoped reloads and paid success regression. Gate ~167 s (db 130 s, suites 9 s). Next automate capabilities path traversal for assigned state-machine create (writer::create currently needs its own path call).
+
 ## Downtime log (sessions, interruptions, wasted gate minutes)
 | date | session (UTC) | units | interruption | failed-gate min | idle-wait min | note |
 |---|---|---|---|---|---|---|

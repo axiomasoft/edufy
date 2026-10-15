@@ -4,7 +4,8 @@
 C5.1, C1.1, C1.2, C2.1, C2.2, C3.1, C3.2, C4.1 закрыты (C4.1: --full g1111314000592 PASS, results/C4.1.json).
 
 - C4.2 сделано: X1-ai, X2-ai, X2b, X2c (closed-iteration debt check), X3-ai, DB (C10 rollback), U1, U2, U2b, U3, PORTS (HEAD перед передачей — этот коммит).
-- C4.2 следующее: строка `U3 durable dispatch` в grok/units.md (затем U4…U7, DEBT-ai B2 с юнитом согласия, DEBT-school-commerce, перенос корневых тестов).
+- C4.2 U3 durable dispatch (`148c365b`, gate `g1725041307713` PASS; 49 local tests, suites 6/6, db 64/64): атомарная запись задачи, intent.task_id и worker inbox; ai:runs:work выполняет LLM после commit, uncertain не повторяется, результат/metering скрыты до U4. Проверки и ограничения — grok/iteration.md.
+- C4.2 следующее: строка `U4 capture/release` в grok/units.md (затем U5…U7, DEBT-ai B2 с юнитом согласия, DEBT-school-commerce, перенос корневых тестов).
 - Pending ai: 39; root 15; commerce 7 (см. units.md Pre-flight C4.2).
 - Открыто в tooling: tm.py — проверка статусов и отсутствующих строк реестра до gate (perf-plan C4.2-T).
 - CI на зеркале не работает (billing); владелец создаст тестовое зеркало ближе к C6.2.
