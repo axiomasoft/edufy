@@ -74,3 +74,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.1-U7: K1 stub copied per service; 3 iterations to get transaction-safe → shared tools/testing double + `k1-real` group (done 88ba309c); next: worker bootstrap helper shared (copied 2×).
 - C4.1-U8 probe: closing attempted before counting pending rows → Step 0 pre-flight made mandatory; next: `tools/bin/ledger probe <ID>` to flip/run/restore automatically (manual tm.py loop today).
 - C4.1-U8a: capability ids → Class::method mapping scripted ad hoc (/tmp) → next: `capabilities enable-from-log <file>` subcommand.
+- C4.1-U8a: per-file PASS/FAIL extracted by hand from the probe log → next: probe tool prints green/red files and flips green ones itself. Gate 26 s.
