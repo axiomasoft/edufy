@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Tests\Support;
 
-use Edufy\Testing\CanonicalReferenceDouble;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 

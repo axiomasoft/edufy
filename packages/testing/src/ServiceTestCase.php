@@ -8,12 +8,8 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Foundation\Testing\DatabaseTruncation;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -77,7 +73,7 @@ abstract class ServiceTestCase extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->installCanonicalReferenceDouble();
+        $this->runSetUpHooks();
         // Registered after the traits' own callbacks (RefreshDatabase rolls back first): close every PDO the test
         // opened, so a run never holds more sessions than one test needs (service LOGINs have connection caps).
         $this->beforeApplicationDestroyed(function (): void {
@@ -88,26 +84,22 @@ abstract class ServiceTestCase extends TestCase
     }
 
     /**
-     * K1 triggers call identity.assert_canonical_reference_v1, which is identity-owned: a module suite of another
-     * service gets the one shared accept-all double (CanonicalReferenceDouble) instead of the real owner function
-     * (it denies a module test LOGIN). Not for identity itself, database-less suites or a
-     * test in group 'k1-real' (it asserts the real owner function that tools/bin/test installed).
+     * Runner-registered doubles (tools/bin/test module harness): each hook gets the test's composition facts and may
+     * return a cleanup run when the application is destroyed. The package itself names no owned object.
+     *
+     * @var list<callable(array{service: string, uses: array<string, string>, groups: list<string>, database: bool}): ?callable>
      */
-    private function installCanonicalReferenceDouble(): void
-    {
-        $uses = class_uses_recursive($this);
-        $database = array_intersect([RefreshDatabase::class, DatabaseTransactions::class, DatabaseMigrations::class, DatabaseTruncation::class], $uses);
-        if ($database === [] || (getenv('EDUFY_TEST_DATABASE') ?: 'guarded') === 'none'
-            || basename(self::requiredEnv('EDUFY_TEST_APP')) === 'identity' || in_array('k1-real', $this->groups(), true)) {
+    public static array $setUpHooks = [];
 
-            return;
-        }
-        // A present real function (tools/bin/db) never leaks away: inside the test transaction the replacement is rolled
-        // back; outside one (DatabaseMigrations, owner fixtures) its definition is restored when the test ends.
-        $real = CanonicalReferenceDouble::missing() || DB::transactionLevel() > 0 ? null : CanonicalReferenceDouble::definition();
-        CanonicalReferenceDouble::accept();
-        if ($real !== null) {
-            $this->beforeApplicationDestroyed(fn () => DB::unprepared($real));
+    private function runSetUpHooks(): void
+    {
+        $facts = ['service' => basename(self::requiredEnv('EDUFY_TEST_APP')), 'uses' => class_uses_recursive($this),
+            'groups' => $this->groups(), 'database' => (getenv('EDUFY_TEST_DATABASE') ?: 'guarded') !== 'none'];
+        foreach (self::$setUpHooks as $hook) {
+            $cleanup = $hook($facts);
+            if ($cleanup !== null) {
+                $this->beforeApplicationDestroyed($cleanup);
+            }
         }
     }
 

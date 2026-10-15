@@ -442,6 +442,10 @@ function writeModuleHarness(string $harness, string $service, array $files, arra
             }
         });
 
+        // Shared cross-service test doubles live in tools/testing (packages/* may not name owned objects).
+        require '{$root}/tools/testing/CanonicalReferenceDouble.php';
+        Edufy\\Testing\\ServiceTestCase::\$setUpHooks[] = Edufy\\Tools\\Testing\\CanonicalReferenceDouble::setUpHook(...);
+
         // Class-based module tests extend Tests\\TestCase (the removed root harness); here it is the service test case.
         if (! class_exists('Tests\\\\TestCase', false)) {
             class_alias(Edufy\\Testing\\ServiceTestCase::class, 'Tests\\\\TestCase');

@@ -7,7 +7,7 @@ namespace Moderation\Tests\Support;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\PolicySnapshot;
-use Edufy\Testing\CanonicalReferenceDouble;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Application\Ports\Commerce\EntitlementPort;

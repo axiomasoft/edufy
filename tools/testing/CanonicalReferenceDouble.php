@@ -2,18 +2,42 @@
 
 declare(strict_types=1);
 
-namespace Edufy\Testing;
+namespace Edufy\Tools\Testing;
 
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 /**
  * identity.assert_canonical_reference_v1 is identity-owned (tools/bin/db installs the real one for identity_k1); the real
  * function denies a module test LOGIN and a disposable database may lack the identity schema, so K1 triggers of every
- * other service need a double. The one shared place for it: ServiceTestCase installs accept() before every database
- * test (except identity's own); a test that needs the K1 denial declares absent($id) or installs reject([...]).
+ * other service need a double. The one shared place for it (tools/, because packages/* may not name owned objects):
+ * the module harness of tools/bin/test registers setUpHook() with ServiceTestCase, so accept() is in place before every
+ * database test (except identity's own and group 'k1-real'); a test that needs the K1 denial declares absent($id) or
+ * installs reject([...]).
  */
 final class CanonicalReferenceDouble
 {
+    /**
+     * ServiceTestCase setUp hook. A present real function (tools/bin/db) never leaks away: inside the test transaction
+     * the replacement is rolled back; outside one (DatabaseMigrations, owner fixtures) the returned cleanup restores it.
+     *
+     * @param  array{service: string, uses: array<string, string>, groups: list<string>, database: bool}  $test
+     */
+    public static function setUpHook(array $test): ?callable
+    {
+        $database = array_intersect([RefreshDatabase::class, DatabaseTransactions::class, DatabaseMigrations::class, DatabaseTruncation::class], $test['uses']);
+        if ($database === [] || ! $test['database'] || $test['service'] === 'identity' || in_array('k1-real', $test['groups'], true)) {
+            return null;
+        }
+        $real = self::missing() || DB::transactionLevel() > 0 ? null : self::definition();
+        self::accept();
+
+        return $real === null ? null : static fn () => DB::unprepared($real);
+    }
+
     public static function missing(): bool
     {
         return DB::selectOne("SELECT to_regprocedure('identity.assert_canonical_reference_v1(uuid)') IS NULL AS missing")->missing;
