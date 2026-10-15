@@ -81,6 +81,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-ai B2b1 (15581b95): AI current/currentScoped/isGranted wire client and container binding; three closed debt entries retired. B2b2 durable revocation and other B2 ports remain open.
 - [x] DEBT-ai B2b2 (12ff6b4f): Identity atomic biometric-revoked outbox + AI deferred carrier intent/worker; current ceiling and lowering survive avatar outage. Other B2 ports/migrations remain open.
 - [x] DEBT-ai B2c-age (1689546b): AI uses existing Identity age contracts; unknown stays unknown, configured binding tested. Ten other B2 entries remain.
+- [x] DEBT-ai B2c-unused (32b89207): Retired unused AI grant/revoke ports after relay removal; Identity retains consent ownership. Eight B2 entries remain.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
@@ -173,3 +174,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 38. Event assertions filter the shared outbox by event name (local audit has its own facts); audit reads use the owner probe with a qualified tenant predicate. Rollback catch blocks never swallow assertion failures. Tests that commit use per-case clean run-owned resources. Revocation-driven media lowering must work when the external adapter is unavailable.
 
 39. Preflight /workspace existence and writability early. If native permissions/sudo prevent creation and security.safe-dirs rejects container preparation, stop that preparation, preserve the hook, request the exact missing directory from the owner, and continue independent units. Use apply_patch for documentation mentioning shell-like flags (rule27).
+
+40. Retiring a consumed operation updates its app consumes, current hybrid per-link contract lists, by_operation disposition, consumer-port metadata and closed-debt entry together. A1 source ledgers remain historical; broad old interface mappings cannot keep unused operations alive.

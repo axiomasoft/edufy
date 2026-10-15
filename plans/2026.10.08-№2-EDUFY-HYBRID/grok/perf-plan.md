@@ -126,3 +126,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2-B2b2 (2026-10-16): g004815714827 PASS (negatives53s,AI20s,Identity50s); local2+6 green. Real-commit fixtures need per-case reset; audit outbox facts require name-scoped assertions. Downgrade guard uncovered a privacy failure under avatar outage and now has a regression case.
 
 - C4.2-B2c-age (2026-10-16): local6/6 first run;g005724752614 PASS(suites21s). Full-gate path preflight found missing /workspace; preparation was hook-rejected, owner input requested(rule39). A shell documentation edit containing the flag was also rejected; use apply_patch as rule27 requires. No hook bypass.
+
+- C4.2 DEBT-ai B2c-unused: 32b89207, gate g011055788657 PASS; No artificial wire command was built for an unused consumer API; existing suites verify compatibility of the narrowed internal read port.

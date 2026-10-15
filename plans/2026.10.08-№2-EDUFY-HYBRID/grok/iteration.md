@@ -1,14 +1,22 @@
-# C4.2 — DEBT-ai B2c-age: Identity age fact client
+# C4.2 — DEBT-ai B2c-unused
 
-base: 5e87522e0283edd16386502bce851ecc1123d1dd; implementation: 1689546b; status: in_progress (item).
-paths: AiCore HttpStudentAgeReader, provider identity-client construction, Unavailable/IdentityStudentAgeReader, AgeClientTest; debt/hybrid-progress/test-migration.
-ledger: three ai.identity.student_age_reader.* entries wired/retired;10 B2 entries remain.57pending:C4.2 unchanged.
+base: 938857b03f93bea34949549296f0f5caaa19d2a1; implementation: 32b8920799557077d407fe149fb05f749d851026; status: in_progress (item).
+paths: modules/ai/AiCore/src/Application/Ports/Identity/ConsentService.php, modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityConsentService.php, modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentService.php, apps/ai/service.json, contracts/identity/http/v1/operations.json, architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json
+ledger: Two closed consent-write debt entries retired as removed; current by_operation dispositions updated. No pending test promoted.
 
-Uses the existing served Identity age contracts; the consumer never loads a foreign model/birth date or calculates age. Missing age remains null/unknown; failed/invalid owner replies fail closed. The configured/unconfigured bindings are tested. Identity endpoint construction is reused for consent/age. No new provider/product.
+Retired unused AI grant/revoke ports after relay removal; Identity retains consent ownership. Eight B2 entries remain.
 
-checks: capabilities path ai HttpStudentAgeReader::{isMinor,ageBand,ageYears} ->exit0,no OFF owner caps; workspace manifest --write ->exit0,no changes; local php tools/bin/test ai AgeClientTest ->exit0,6passed/11assertions/0skip/37deferred; contracts ->exit0,213operations/47events/0errors; ledger ->exit0,531files/0violations; deptrac ->exit0,0violations;Pint exit0. Foreground bash tools/bin/gate --only=ai --suites ->exit0,PASS g005724752614: suites6/6,unit12/12,application/integration114/114 each,boot3/3,container binding0;DB skipped(no schema). No failed age checks.
-
-not_run: real transport/provider, OS SIGKILL, whole-item closing/full. Owner confirmed absent SocKit/real LLM/sandbox are outside product-development scope; keep explicit unavailable.
-blocked closing input: /workspace does not exist; native / is root-owned, sudo -n true exits1 password required. Tools-container preparation was rejected by PreToolUse security.safe-dirs because --rm is outside its allowlist; no command executed. No retry/bypass/hook change. Owner asked to create /workspace for uid/gid1000 (rule39). A shell documentation edit mentioning that flag was also rejected; documentation is written with apply_patch (rule27). One invalid multi-operation patch was rejected before writing; applied separate valid file operations. Independent C work continues.
-rollback: client/declarations only,no schema/data mutation.
-disk: ~29.3GiB after gate; original unrelated .composer-opt deletion preserved.
+local: No new test for unreachable consumer method removal; gate suites verify existing implementations/callers. Source inspection found only two adapter delegations, no AI production mutation caller.
+checks:
+- `tools/vendor/bin/pint modules/ai/AiCore/src/Application/Ports/Identity/ConsentService.php modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityConsentService.php modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentService.php`: exit0, 0.16s.
+- `php tools/bin/contracts check`: exit0, 0.19s.
+- `php tools/bin/test ledger`: exit0, 0.02s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.11s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 87.27s.
+service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
+ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
+ai/AiCore/application: tests=114, passed=114, failed=0, errors=0, skipped=0, deferred=37
+ai/AiCore/integration: tests=114, passed=114, failed=0, errors=0, skipped=0, deferred=37
+failures: Initial contracts preflight exit1,94errors: 47 current whole-interface ledger mappings still named removed grant/revoke operations. Narrowed only runtime_links.a5_1 current contract lists to the three used reads; A1 source ledger untouched. Initial failure log retained. Rule40 prevents stale consumed-op references; Pint evidence reused because PHP bytes did not change.
+not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
+rollback: revert this unit; keep durable pending work and compatible decoders.
