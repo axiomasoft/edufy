@@ -302,8 +302,12 @@
         "pending:C4.2": 7
       },
       "gate": {
-        "full": "#3 g1047423905532 (c6de0867) FAIL at suites-commerce: Billing application suite could not load Marketplace\\Tests\\Support\\AuditTrail (outside Billing require closure; --only gates ran without --suites). Fixed in C4.2-X2b (AuditTrail\u2192Billing, static-arch ModuleTestDependency, rule 23). #4 restarted detached. #4 g1111314000592 (6d73edca, base 92fe0639) PASS 2026-10-15 11:25 UTC (~14 min): C4.1 full gate green."
-      }
+        "full": "#3 g1047423905532 (c6de0867) FAIL at suites-commerce: Billing application suite could not load Marketplace\\Tests\\Support\\AuditTrail (outside Billing require closure; --only gates ran without --suites). Fixed in C4.2-X2b (AuditTrail→Billing, static-arch ModuleTestDependency, rule 23). #4 restarted detached. #4 g1111314000592 (6d73edca, base 92fe0639) PASS 2026-10-15 11:25 UTC (~14 min): C4.1 full gate green."
+      },
+      "notes_2026_10_15": [
+        "contracts-negatives (CI step) was red since 4f5fcfc3 (C2.2 U4 appended government.visibility.check; compat cases array_pop'ed it); fixed in c63d27d1, gate negatives now run it.",
+        "closed-iteration debt 244 ports frozen; redistribution by consumer per units.md (owner decision 2026-10-15)."
+      ]
     }
   },
   "next_work": "C4.1 done (full gate detached). Next: C4.2 per units.md pre-flight (73 rows: ai 50, root 15, commerce 7, school 1); push after each unit, stop at C6.2.",

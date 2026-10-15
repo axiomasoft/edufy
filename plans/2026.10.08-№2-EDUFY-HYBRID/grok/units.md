@@ -74,6 +74,9 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U5 compensation/reconcile with retry + operator-needed.
 - U6 AI proposals accepted by owners via commands (no Journal/Content writes); tutor fixtures + Inv60/SocraticGate tests.
 - U7 crash/lost-reply tests, ledger, records, detached --full.
+- DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
+- DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
+- Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
 
 ## C4.3 — ContentStudio/Library publish gates
 - U1 Files/AI/commerce owner clients in content (remove foreign modules).
@@ -82,6 +85,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U4 paid delivery after current entitlement.
 - U5 embeddings owner schema (Library honest skeleton status moved to U6 records).
 - U6 Library skeleton status + AI→commerce→content case (uncertain capture ≠ publication), KB invariants 61/62, records, detached --full.
+- DEBT-content: content.commerce.* (3) → C4.3 U4; content.identity.* (1) + content.platform.* (9) → D2.1.
 
 ## C5.2 — Community Social/Messenger + real packages
 - U1 fetch axioma-studio/sockit, pin in private-packages.json + apps/community lock, together with SockitSocialDriver on its actual API (first usage); production forbids fake driver.
@@ -89,6 +93,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U3 identity/membership/consent/files over contracts; realtime per profiles.
 - U4 report/cascade/crisis through packages; AI outage keeps crisis routing.
 - U5 image inventory/boot, records, detached --full.
+- DEBT-community: community.identity.* (21), community.notifications.* (3), community.platform.* (2) → C5.2 U3.
 
 ## C6.1 — Showcase/public projection
 - U1 publish-fact intake schema (minimum public fields, private field rejection).
@@ -96,6 +101,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - U3 rebuild generation/checkpoints/catch-up, freshness/expiry.
 - U4 authoritative owner validation for critical output; outage closes it.
 - U5 independent public HTTP/storage/grants, records, detached --full.
+- DEBT-public: public.identity.* (8), public.notifications.* (3), public.platform.* (8) → C6.1.
 
 ## C6.2 — Admin BFF
 - U1 modules/admin/Backoffice skeleton: audience/session/CSRF, zero business DB, with the first owner discover client (navigation) so its wire dependency has a usage.
@@ -130,3 +136,8 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 ### C6.2 — 0 pending rows; features only (per existing plan).
 23. A unit that changes module tests/Support or cross-module test imports gates with `--only=<svcs> --suites`: plain --only skips the narrowed application suites (C4.1 --full #3). static-arch ModuleTestDependencyTest enforces the require closure for test namespaces.
 24. No consumer port may stay CapabilityUnavailable on a closed iteration: `contracts check` (and the gate docs fast path when status.json changes) compares against architecture/ledger/closed-iteration-debt.json, which may only shrink. Gate negatives also run contracts-negatives (CI does) when tools/ or contracts/ change.
+
+## Closed-iteration debt outside open items (owner decision 2026-10-15)
+- moderation.* (17: commerce 2, identity 5, notifications 3, platform 7) → C5.1 tail unit.
+- school.* non-commerce (identity 9, files 6, notifications 3, platform 1) and government.* (files 2, identity 3, notifications 3, platform 3): providers are B-wave (not delivered in wave C) → D2.1, reason "consumer item closed (C1/C2); provider delivered in B; cross-service delivery".
+- Not covered by the decision, proposed same rule (B-wave provider → D2.1), confirm before re-pointing: academy.* (12), commerce.* consumer (identity 18, notifications 3, platform 9), files.platform.* (9), identity.authorization.* (3), notifications.* (academy 1, identity 8, platform 14).
