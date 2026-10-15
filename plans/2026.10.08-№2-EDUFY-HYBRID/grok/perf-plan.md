@@ -95,3 +95,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - 2026-10-15 C4.2-X3-ai: InteractiveWorld (membership/consent/topics) + CommerceEntitlements doubles replace identity/contingent/content factories in 7 files; isAgentEnabled cause 20→0; gate --only=ai --suites 27 s.
 - 2026-10-15 C4.2-U1: run-intent tests skip the per-test transaction (connectionsToTransact=[]) instead of DatabaseMigrations: 6 tests in ~0.2 s vs a full migrate/rollback per test.
 - 2026-10-15 C4.2-U2: contract-double client test uses an impatient client (0.4 s) for the timeout case instead of waiting for the default sensitive timeout; suite ~4 s.
+- 2026-10-15 C4.2-DB: C10 adds ~40 s to the db step for all 14 services (reset + re-migrate + digest), only when schema inputs change; replaces per-test DatabaseMigrations workarounds.

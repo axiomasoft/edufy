@@ -24,7 +24,7 @@ return new class extends Migration
         OwnerAdmission::require('ai.migrations.execute');
         Schema::table($this->table(), function (Blueprint $table): void {
             $table->dropIndex('ai_task_payloads_student_idx');
-            $table->dropConstrainedForeignId('student_id');
+            $table->dropColumn('student_id'); // A3.1 removed the cross-service FK; up() adds a plain column
         });
     }
 

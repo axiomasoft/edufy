@@ -12,21 +12,12 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 
-/*
- * The reserve step must run outside any local transaction, as in production, so this file migrates once but does not wrap
- * tests in a transaction ($connectionsToTransact = []). Rows are removed per school after each test. (DatabaseMigrations
- * is not usable here: several AiCore down() migrations drop FKs that A3.1 removed; see C4.2 proposals.)
- */
-uses(ServiceTestCase::class, RefreshDatabase::class, RunIntentOutsideTransaction::class)->group('AiRunIntent');
-
-trait RunIntentOutsideTransaction
-{
-    /** @var list<string> */
-    protected array $connectionsToTransact = [];
-}
+// DatabaseMigrations, not RefreshDatabase: the reserve step must run outside any local transaction, as in production
+// (every AiCore down() works since C4.2-DB; the gate db step proves it with migrate:reset, C10).
+uses(ServiceTestCase::class, DatabaseMigrations::class)->group('AiRunIntent');
 
 /** Commerce double at the port: answers in order and records every operation id it was asked with. */
 function runIntentCommerce(ReservationAnswer ...$answers): object
@@ -53,18 +44,10 @@ function runIntentCommerce(ReservationAnswer ...$answers): object
 
 function runIntentIn(string $schoolId, callable $operation): mixed
 {
-    $GLOBALS['runIntentSchools'][$schoolId] = $schoolId;
-
     return app(TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
 }
 
-afterEach(function (): void {
-    foreach ($GLOBALS['runIntentSchools'] ?? [] as $schoolId) {
-        runIntentIn($schoolId, fn () => AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->delete());
-    }
-    $GLOBALS['runIntentSchools'] = [];
-    app(TenantContext::class)->clear();
-});
+afterEach(fn () => app(TenantContext::class)->clear());
 
 it('commits the intent before commerce is asked, with a fresh operation id and pending state', function (): void {
     $school = SchoolRef::create();

@@ -259,7 +259,7 @@ db_clean_install() {
     install_app "$s" || return 1
   done
   "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_db" -e EDUFY_DB_HOST=pgsql -e EDUFY_DB_PORT=5432 \
-    -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only -e DB_TEST_OUT="$OUT/db-clean-install" \
+    -e EDUFY_DB_ADMIN_USER=edufy_baseline -e EDUFY_DB_ADMIN_PASSWORD=disposable-baseline-only -e DB_TEST_OUT="$OUT/db-clean-install" -e DB_ROLLBACK_SERVICES="${DB_ROLLBACK_SERVICES:-}" \
     -e APP_ENV=production -e APP_DEBUG=false -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= -e CACHE_STORE=array \
     -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e LOG_CHANNEL=stderr --entrypoint bash test tools/tests/db-clean-install.sh
 }
@@ -277,10 +277,12 @@ db_needed() {
   grep -E "$DB_LOCAL" "$OUT/db-changed.txt" >"$OUT/db-local.txt" || return 1
   php tools/bin/impact --files="$OUT/db-local.txt" --out="$OUT/db-impact.json" >/dev/null || return 0
   local s
+  local hit=1
   for s in $(php -r '$j=json_decode(file_get_contents($argv[1]),true); echo implode(" ", $j["services"] ?? []);' "$OUT/db-impact.json"); do
-    [[ " ${services[*]:-} " == *" $s "* ]] && return 0
+    # C10 rolls back only the services whose schema inputs changed (all of them on --full or a global change).
+    [[ " ${services[*]:-} " == *" $s "* ]] && { DB_ROLLBACK_SERVICES="${DB_ROLLBACK_SERVICES:+$DB_ROLLBACK_SERVICES }$s"; hit=0; }
   done
-  return 1
+  return $hit
 }
 DB_GLOBAL='(^architecture/manifests/data-ownership\.json$|^tools/bin/db$|^packages/|^tools/tests/db-clean-install\.sh$)'
 DB_LOCAL='(/database/|/migrations/|^apps/[^/]+/bootstrap/catalog/data-ownership\.json$|^apps/[^/]+/composer\.lock$|/schema/)'

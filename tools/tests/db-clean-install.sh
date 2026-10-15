@@ -7,7 +7,9 @@
 # Checks: C1 provision + migrate of every service (reverse order), C2 tools/bin/db verify (V1-V6), C3 school-local FKs,
 # C4 re-migrating one service leaves every other schema byte-identical, C5 migrator isolation, C6 verify negatives,
 # C7 privilege matrix under the real LOGINs (+ negatives: a broad grant / a membership make it fail),
-# C8 maintenance DDL only with the maintenance credential, C9 worker connection hygiene under the runtime LOGIN.
+# C8 maintenance DDL only with the maintenance credential, C9 worker connection hygiene under the runtime LOGIN,
+# C10 (C4.2) every down() works: migrate:reset of DB_ROLLBACK_SERVICES (default all) empties the schema and re-migrating
+# reproduces the same catalog.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 : "${TEST_RUN_ID:?TEST_RUN_ID required}"
@@ -70,6 +72,18 @@ inject 'DROP TABLE platform.cache_locks' V5 'SET ROLE platform_owner; CREATE TAB
 inject "ALTER TABLE school.cache OWNER TO $EDUFY_DB_ADMIN_USER" V6 'ALTER TABLE school.cache OWNER TO school_owner'; ok $? "C6 verify fails on an object not owned by the schema owner (V6)"
 php tools/bin/db grants platform > /dev/null && php tools/bin/db grants school > /dev/null && php tools/bin/db catalog --out="$out/catalog-final.json" && php tools/bin/db verify --catalog="$out/catalog-final.json" > /dev/null \
   && php tools/bin/db matrix --out="$out/matrix-final.json" > /dev/null; ok $? "C6/C7 catalog and matrix clean again after negatives"
+
+schema_tables() { php -r '$p=new PDO("pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT")?:5432).";dbname=".getenv("EDUFY_DB_DATABASE"),getenv("EDUFY_DB_ADMIN_USER"),getenv("EDUFY_DB_ADMIN_PASSWORD")); $s=$p->prepare("SELECT count(*) FROM pg_tables WHERE schemaname = ? AND tablename <> ?"); $s->execute([$argv[1], "migrations"]); echo $s->fetchColumn();' "$1"; }
+for s in ${DB_ROLLBACK_SERVICES:-$services}; do
+  schema=$(php -r '$j=json_decode(file_get_contents("apps/".$argv[1]."/service.json"),true); echo $j["db"]["schema"] ?? "";' "$s"); [ -n "$schema" ] || continue
+  php tools/bin/db digest "$schema" > "$out/digest-rb-before-$s.txt"
+  php tools/bin/db maintenance "$s" migrate:reset --force --no-interaction > "$out/reset-$s.log" 2>&1; rc=$?
+  left=$(schema_tables "$schema"); [ "$rc" = 0 ] && [ "$left" = 0 ]; ok $? "C10 $s: every down() runs, migrate:reset leaves no table in $schema (exit $rc, left $left)"
+  # ai partitions are maintenance DDL (C8), not migrations: recreate them as before the reset.
+  php tools/bin/db migrate "$s" > "$out/remigrate-rb-$s.log" 2>&1 \
+    && { [ "$s" != ai ] || php tools/bin/db maintenance ai ai:ensure-partitions >> "$out/remigrate-rb-$s.log" 2>&1; } && php tools/bin/db digest "$schema" > "$out/digest-rb-after-$s.txt" \
+    && diff "$out/digest-rb-before-$s.txt" "$out/digest-rb-after-$s.txt" > /dev/null; ok $? "C10 $s: re-migrate after reset reproduces the catalog"
+done
 
 echo "db-clean-install: $pass passed, $fail failed ($EDUFY_DB_DATABASE)"
 [ "$fail" = 0 ]
