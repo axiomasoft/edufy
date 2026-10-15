@@ -87,3 +87,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.1-U8c-2: pre-flight missed 3 root tests/ rows pending:C4.1 (probe filtered modules/<svc>) — found only at closing → probe now lists pending:<ID> rows outside modules/<svc>; also BillingPerimeterModelList src used base_path(modules/…) (fixed, package-relative).
 - C4.1-U8d: closing records + recount by script (rule 20) in one unit; detached --full started.
 - C4.2-X1-ai: 1 load-fatal file aborted the whole AiCore run (probe now isolates it); carrier tables vanished for later tests after a DatabaseMigrations rollback threw (ServiceTestCase resets the flag in finally); --full #1 died on missing tools/vendor in the fresh worktree (gate installs it first). 150+13 seeder failures → 0.
+- --full #2 (g1038093859068) failed at negatives: .private symlink unreadable inside containers → gate refuses outside symlink; worktree gets a copy.
