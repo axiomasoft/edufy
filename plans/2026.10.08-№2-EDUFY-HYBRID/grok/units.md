@@ -2,12 +2,12 @@
 
 One unit per session. `--full` runs detached (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
+A dependency (composer require, lock change) is added in the same unit as its first usage — the isolation gate rejects unused dependencies.
 
 ## C3.2 — Learning/Tutoring (honest skeleton)
 - [x] C3.2-U1 Marketplace CourseReader port (Domain CourseCompleteness), crs_* SQL removed, course listing blocked; pending:C3.2 rows re-pointed.
-- [ ] C3.2-U2 edufy/wire into Tutoring + apps/learning lock (composer update edufy/tutoring edufy/wire); boot test green. Gate --only=learning.
-- [ ] C3.2-U3 learning.capabilities.discover served (WireKernel, LearningWireController, routes, LearningCapabilities) + CapabilityDiscoveryWireTest (cold/cached, fake production denial). Draft: storage/hybrid/C3.2/draft-u2.
-- [ ] C3.2-U4 Tutoring ports Identity/Commerce/Content/Ai + Unavailable adapters (skeleton_not_implemented), by_operation blocked marks, test refuses-before-IO.
+- [x] C3.2-U2+U3 (merged) edufy/wire in Tutoring + apps/learning lock, learning.capabilities.discover served (WireKernel, LearningWireController, routes, LearningCapabilities) + CapabilityDiscoveryWireTest (cold/cached, fake production denial). Draft: storage/hybrid/C3.2/draft-u2.
+- [ ] C3.2-U4 edufy/runtime into Tutoring (+lock) with Tutoring ports Identity/Commerce/Content/Ai + Unavailable adapters (skeleton_not_implemented), by_operation blocked marks, test refuses-before-IO.
 - [ ] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
 
 ## C4.1 — Commerce Billing/Marketplace
@@ -38,12 +38,11 @@ the next session reads its result first and reruns only failed services scoped.
 - U6 AI→commerce→content case (uncertain capture ≠ publication), KB invariants 61/62, records, detached --full.
 
 ## C5.2 — Community Social/Messenger + real packages
-- U1 fetch axioma-studio/sockit, pin in private-packages.json + apps/community lock.
-- U2 SockitSocialDriver on actual API; production forbids fake driver.
-- U3 Chatom adapters; mandatory verdict before publish (revision-bound).
-- U4 identity/membership/consent/files over contracts; realtime per profiles.
-- U5 report/cascade/crisis through packages; AI outage keeps crisis routing.
-- U6 image inventory/boot, records, detached --full.
+- U1 fetch axioma-studio/sockit, pin in private-packages.json + apps/community lock, together with SockitSocialDriver on its actual API (first usage); production forbids fake driver.
+- U2 Chatom adapters; mandatory verdict before publish (revision-bound).
+- U3 identity/membership/consent/files over contracts; realtime per profiles.
+- U4 report/cascade/crisis through packages; AI outage keeps crisis routing.
+- U5 image inventory/boot, records, detached --full.
 
 ## C6.1 — Showcase/public projection
 - U1 publish-fact intake schema (minimum public fields, private field rejection).
@@ -53,9 +52,8 @@ the next session reads its result first and reruns only failed services scoped.
 - U5 independent public HTTP/storage/grants, records, detached --full.
 
 ## C6.2 — Admin BFF
-- U1 modules/admin/Backoffice skeleton: audience/session/CSRF, zero business DB.
-- U2 capability navigation from owner discover/catalog.
-- U3 commands via owner APIs (actor/reason/idempotency) — batch 1.
-- U4 commands batch 2 + owner-down handling (no direct SQL).
-- U5 image inventory (no foreign routes/models/providers), CapabilityUnavailable disposition sweep.
-- U6 records, detached --full, Codex review package.
+- U1 modules/admin/Backoffice skeleton: audience/session/CSRF, zero business DB, with the first owner discover client (navigation) so its wire dependency has a usage.
+- U2 commands via owner APIs (actor/reason/idempotency) — batch 1.
+- U3 commands batch 2 + owner-down handling (no direct SQL).
+- U4 image inventory (no foreign routes/models/providers), CapabilityUnavailable disposition sweep.
+- U5 records, detached --full, Codex review package.
