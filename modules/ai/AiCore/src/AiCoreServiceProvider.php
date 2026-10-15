@@ -409,9 +409,9 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return new HttpCommerceReservations(new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))));
         });
-        // C4.2 U3: StartAgentRun admits paid runs through intents only when the commerce wire client is bound.
+        // Paid runs always use intents; an unconfigured Commerce client refuses admission.
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
-            $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class), $this->commerceWire() !== [null, null]));
+            $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class)));
         // Content-owned reads: the content app binds its own adapters first; the ai app refuses by name until C4.3.
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);

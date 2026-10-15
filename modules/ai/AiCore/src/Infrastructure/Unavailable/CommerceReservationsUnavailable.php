@@ -15,4 +15,14 @@ final class CommerceReservationsUnavailable implements CommerceReservations
     {
         throw new CapabilityUnavailable('ai.commerce.reservations.reserve', 'commerce', 'pending:C4.2');
     }
+
+    public function capture(string $operationId, string $reservationId, int $amountMinor): ReservationAnswer
+    {
+        throw new CapabilityUnavailable('ai.commerce.reservations.capture', 'commerce', 'pending:C4.2');
+    }
+
+    public function release(string $operationId, string $reservationId): ReservationAnswer
+    {
+        throw new CapabilityUnavailable('ai.commerce.reservations.release', 'commerce', 'pending:C4.2');
+    }
 }

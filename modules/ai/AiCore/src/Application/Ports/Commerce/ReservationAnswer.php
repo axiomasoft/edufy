@@ -24,6 +24,13 @@ final readonly class ReservationAnswer
         return new self('rejected', reason: $reason);
     }
 
+    public static function settled(string $state, string $reservationId): self
+    {
+        in_array($state, ['captured', 'released'], true) || throw new \InvalidArgumentException('Invalid settlement state.');
+
+        return new self($state, $reservationId);
+    }
+
     public static function unknown(string $reason): self
     {
         return new self('unknown', reason: $reason);

@@ -68,6 +68,8 @@
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
       "commerce.reservations.reserve",
+      "commerce.reservations.capture",
+      "commerce.reservations.release",
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",

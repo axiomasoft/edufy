@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Persistence;
 
+use AiCore\Application\Run\RunPaymentGuard;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
@@ -27,6 +28,10 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
     public function output(string $taskId): ?array
     {
         OwnerAdmission::require('ai.infrastructure.persistence.agenttaskreaderimpl.output');
+        $task = AiTask::query()->whereKey($taskId)->first();
+        if ($task === null || ! app(RunPaymentGuard::class)->captured($task)) {
+            return null;
+        }
         $row = DB::table('ai_task_payloads')
             ->where('ai_task_id', $taskId)
             ->orderByDesc('created_at')
@@ -73,7 +78,7 @@ final readonly class AgentTaskReaderImpl implements AgentTaskReader
             return false;
         }
 
-        return in_array($task->status, [AiTaskStatus::Confirmed, AiTaskStatus::Completed], true);
+        return app(RunPaymentGuard::class)->captured($task) && in_array($task->status, [AiTaskStatus::Confirmed, AiTaskStatus::Completed], true);
     }
 
     public function isCancellable(string $taskId): bool

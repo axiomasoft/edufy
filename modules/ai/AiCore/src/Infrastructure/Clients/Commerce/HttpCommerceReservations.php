@@ -9,6 +9,7 @@ use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Client\WireResult;
 use Edufy\Wire\Outcome;
 use Illuminate\Support\Str;
 
@@ -43,6 +44,44 @@ final readonly class HttpCommerceReservations implements CommerceReservations
         }
         if ($result->outcome === Outcome::NotApplied && ! $result->retryable) {
             return ReservationAnswer::rejected(is_string($result->details['code'] ?? null) ? $result->details['code'] : 'commerce.'.($result->error?->value ?? 'rejected'));
+        }
+
+        return ReservationAnswer::unknown('wire:'.($result->error?->value ?? 'unknown').':'.$result->outcome->value);
+    }
+
+    public function capture(string $operationId, string $reservationId, int $amountMinor): ReservationAnswer
+    {
+        $result = $this->client->call('commerce.reservations.capture', [
+            'reservation_id' => $reservationId, 'amount' => ['minor_units' => $amountMinor, 'unit' => 'XCR'],
+        ], $this->context($operationId, 'reservations.capture'));
+
+        return $this->settlementAnswer($result, $reservationId, 'captured');
+    }
+
+    public function release(string $operationId, string $reservationId): ReservationAnswer
+    {
+        $result = $this->client->call('commerce.reservations.release', ['reservation_id' => $reservationId], $this->context($operationId, 'reservations.release'));
+
+        return $this->settlementAnswer($result, $reservationId, 'released');
+    }
+
+    private function context(string $operationId, string $purpose): CallContext
+    {
+        return new CallContext($operationId, (string) Str::uuid7(), ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => $purpose]);
+    }
+
+    private function settlementAnswer(WireResult $result, string $reservationId, string $expected): ReservationAnswer
+    {
+        if ($result->ok() && ! $result->pending()) {
+            $row = is_array($result->data) ? ($result->data['result'] ?? null) : null;
+            if (! is_array($row) || ($row['reservation_id'] ?? null) !== $reservationId || ($row['state'] ?? null) !== $expected) {
+                return ReservationAnswer::unknown('contract_violation');
+            }
+
+            return ReservationAnswer::settled($expected, $reservationId);
+        }
+        if ($result->outcome === Outcome::NotApplied && ! $result->retryable) {
+            return ReservationAnswer::rejected('commerce.'.($result->error?->value ?? 'rejected'));
         }
 
         return ReservationAnswer::unknown('wire:'.($result->error?->value ?? 'unknown').':'.$result->outcome->value);

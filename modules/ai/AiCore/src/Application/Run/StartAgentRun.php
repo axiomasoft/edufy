@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
-use AiCore\Application\Ports\Commerce\CreditGate;
-use AiCore\Application\Ports\Commerce\CreditGateSubject;
-use AiCore\Application\Ports\Commerce\CreditReservations;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunHandle;
@@ -40,8 +37,6 @@ final readonly class StartAgentRun implements AgentRunner
         private AgentRegistry|false|null $registry = null,
         private EntitlementPort|false|null $entitlements = null,
         private ResolveSubjectScope|false|null $scope = null,
-        private CreditReservations|false|null $reserveCredits = null,
-        private CreditGate|false|null $creditGate = null,
         private StateMachinePort|false|null $machines = null,
         private HomeworkCheckAgent|false|null $homeworkCheck = null,
         private CrisisAgent|false|null $crisis = null,
@@ -82,38 +77,13 @@ final readonly class StartAgentRun implements AgentRunner
             throw new LogicException('Оценка прогона должна быть числом.');
         }
         $estimate = $rawEstimate;
-        $subject = new CreditGateSubject(
-            schoolId: $request->schoolId,
-            userId: $request->studentId,
-        );
-
         $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
-        // C4.2 U3: with commerce bound, the reservation is taken before the task transaction (never inside it).
-        $intent = $intentGate->enabled() ? $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate) : null;
-        $viaIntent = $intentGate->enabled();
+        $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate);
 
         try {
-            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject, $viaIntent, $intent, $intentGate): string {
-                $gate = $viaIntent ? null : ($request->estimate === null
-                    ? OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
-                        subject: $subject,
-                        agentCode: $definition->code,
-                        estimate: $estimate,
-                    )
-                    : OwnerAdmission::resolve($this->creditGate, CreditGate::class)->reserve(
-                        subject: $subject,
-                        agentCode: $definition->code,
-                        estimate: $estimate,
-                    ));
-
-                if ($gate !== null && $gate->isDenied()) {
-                    throw ValidationException::withMessages([
-                        'credits' => [$this->denialMessage(reason: $gate->reason ?? 'insufficient_credits')],
-                    ]);
-                }
-
+            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $intent, $intentGate): string {
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
-                $creditAccountId = $gate?->accountId;
+                $creditAccountId = null;
 
                 $taskId = OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
                     edge: 'task.create',
@@ -155,15 +125,6 @@ final readonly class StartAgentRun implements AgentRunner
         $task = AiTask::query()->whereKey($taskId)->firstOrFail();
 
         return new AgentRunHandle(taskId: $taskId, status: $task->status->value);
-    }
-
-    private function denialMessage(string $reason): string
-    {
-        return match ($reason) {
-            'no_account' => 'Для запуска прогона не найден платящий счёт.',
-            'overdue_invoice' => 'Новые AI-прогоны заблокированы из-за просроченного инвойса.',
-            default => 'Недостаточно кредитов для запуска прогона.',
-        };
     }
 
     /** @param array<string, mixed> $input */

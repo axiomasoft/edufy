@@ -7,6 +7,7 @@ namespace AiCore\Application\Run;
 use AiCore\Contracts\LlmPort;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -20,7 +21,7 @@ final readonly class ExecuteRunExecution
 {
     public const STALE_SECONDS = 300;
 
-    public function __construct(private LlmPort $llm, private StateMachinePort $machines) {}
+    public function __construct(private LlmPort $llm, private StateMachinePort $machines, private SettleRunExecution $settlement) {}
 
     public function execute(string $schoolId, string $executionId): void
     {
@@ -28,27 +29,39 @@ final readonly class ExecuteRunExecution
         DB::transactionLevel() === 0 || throw new LogicException('LLM execution must start outside a transaction.');
         TenantKey::assertColumn(app(TenantContext::class), $schoolId);
         $scoped = static fn () => AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId);
-        $execution = DB::transaction(function () use ($scoped, $schoolId): ?AiRunExecution {
+        [$execution, $settlementAction] = DB::transaction(function () use ($scoped, $schoolId): array {
             $row = $scoped()->lockForUpdate()->firstOrFail();
+            if (in_array($row->state, [AiRunExecution::QUEUED, AiRunExecution::READY], true)
+                && AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $row->task_id)->where('settlement_action', 'release')->exists()) {
+                return [$row, 'release'];
+            }
             if ($row->state !== AiRunExecution::QUEUED) {
+                if ($row->state === AiRunExecution::READY) {
+                    return [$row, 'capture'];
+                }
                 if ($row->state === AiRunExecution::RUNNING && $row->started_at->lte(now()->subSeconds(self::STALE_SECONDS))) {
                     $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'worker_lost_operator_needed', 'updated_at' => now()]);
                 }
 
-                return null;
+                return [null, null];
             }
             $task = AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($row->task_id)->lockForUpdate()->firstOrFail();
             if ($task->status !== AiTaskStatus::Queued) {
                 $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'task_not_queued_operator_needed', 'updated_at' => now()]);
 
-                return null;
+                return [null, null];
             }
             $this->machines->fire(edge: 'task.start', subjectType: 'ai_task', subjectId: $row->task_id, actorId: $task->initiated_by);
             $scoped()->update(['state' => AiRunExecution::RUNNING, 'started_at' => now(), 'updated_at' => now()]);
 
-            return $row;
+            return [$row, null];
         });
         if ($execution === null) {
+            return;
+        }
+        if ($settlementAction !== null) {
+            $this->settlement->execute($schoolId, $executionId, $settlementAction);
+
             return;
         }
 
@@ -72,6 +85,9 @@ final readonly class ExecuteRunExecution
             $scoped()->where('state', AiRunExecution::RUNNING)->update([
                 'state' => AiRunExecution::UNCERTAIN, 'reason' => 'provider_outcome_unknown', 'updated_at' => now(),
             ]);
+
+            return;
         }
+        $this->settlement->execute($schoolId, $executionId);
     }
 }

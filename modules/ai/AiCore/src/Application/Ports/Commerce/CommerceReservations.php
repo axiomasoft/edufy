@@ -11,4 +11,8 @@ namespace AiCore\Application\Ports\Commerce;
 interface CommerceReservations
 {
     public function reserve(string $operationId, string $accountRef, int $amountMinor, string $purpose, int $leaseSeconds): ReservationAnswer;
+
+    public function capture(string $operationId, string $reservationId, int $amountMinor): ReservationAnswer;
+
+    public function release(string $operationId, string $reservationId): ReservationAnswer;
 }

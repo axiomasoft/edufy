@@ -22,6 +22,10 @@ final class AiRunExecution extends Model
 
     public const UNCERTAIN = 'uncertain';
 
+    public const PUBLISHED = 'published';
+
+    public const RELEASED = 'released';
+
     protected $guarded = [];
 
     protected function casts(): array

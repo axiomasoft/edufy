@@ -16483,10 +16483,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U3 dispatch: 15 owner tests; paid task plus intent link and worker inbox commit atomically; no HTTP LLM, uncertain no replay, private response and metering",
+        "note": "C4.2 U4: durable dispatch and capture/release; paid output hidden until confirmed capture, lost replies and post-confirmation crash recovery",
         "result": {
           "integration": {
-            "passed": 15,
+            "passed": 23,
             "failed": 0,
             "errors": 0,
             "skipped": 0
@@ -16498,10 +16498,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U2: consumer of commerce.reservations.reserve against the owner contract double",
+        "note": "C4.2 U4: reserve/capture/release over owner ContractDouble; matching terminal id/state only, refusal/timeout/invalid state",
         "result": {
           "unit": {
-            "passed": 3,
+            "passed": 6,
             "failed": 0,
             "errors": 0,
             "skipped": 0

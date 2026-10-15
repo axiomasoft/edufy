@@ -21,7 +21,7 @@ final class ExecuteAiRunsCommand extends Command
         $schoolId = (string) $this->argument('schoolId');
         $count = $tenant->runFor(new TenantKey('school', $schoolId), function () use ($worker, $schoolId): int {
             $ids = AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)
-                ->whereIn('state', [AiRunExecution::QUEUED, AiRunExecution::RUNNING])->orderBy('created_at')->limit(100)->pluck('id');
+                ->whereIn('state', [AiRunExecution::QUEUED, AiRunExecution::RUNNING, AiRunExecution::READY])->orderBy('updated_at')->limit(100)->pluck('id');
             foreach ($ids as $id) {
                 $worker->execute($schoolId, (string) $id);
             }

@@ -25,6 +25,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $reservation_id
  * @property CarbonImmutable|null $lease_expires_at
  * @property string|null $reason
+ * @property string|null $settlement_action
+ * @property string|null $settlement_operation_id
+ * @property string|null $settlement_outcome
  * @property int $attempts
  */
 #[Table(name: 'ai_run_intents')]

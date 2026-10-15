@@ -3072,9 +3072,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.output": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 U4 paid output guard"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.isAwaitingConfirmation": {
       "available": false,
@@ -3082,9 +3082,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.isAttested": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 U4 capture before attestation"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.isCancellable": {
       "available": false,

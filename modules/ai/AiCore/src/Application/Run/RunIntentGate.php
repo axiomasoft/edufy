@@ -7,11 +7,7 @@ namespace AiCore\Application\Run;
 use AiCore\Domain\Models\AiRunIntent;
 use Illuminate\Validation\ValidationException;
 
-/**
- * C4.2 U3: paid-run admission over commerce reservations. Enabled only when the commerce wire client is bound
- * (AI_COMMERCE_URL/_CREDENTIAL); otherwise StartAgentRun keeps the in-process credit gate (legacy until U4).
- * Order: intent committed → reserve outside any transaction → task created → intent linked to the task.
- */
+/** Paid runs always use the durable Commerce protocol; missing configuration fails closed. */
 final readonly class RunIntentGate
 {
     /** Credits carry 4 decimals; commerce amounts are XCR minor units. */
@@ -20,13 +16,7 @@ final readonly class RunIntentGate
     public function __construct(
         private RecordRunIntent $record,
         private ReserveRunIntent $reserve,
-        private bool $enabled = false,
     ) {}
-
-    public function enabled(): bool
-    {
-        return $this->enabled;
-    }
 
     /** Returns the reserved intent, or null for a free run; throws on refusal or an undecided reservation. */
     public function admit(string $schoolId, string $agentCode, string $estimate): ?AiRunIntent

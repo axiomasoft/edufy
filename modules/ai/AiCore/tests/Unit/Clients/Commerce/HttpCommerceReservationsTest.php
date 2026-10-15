@@ -66,3 +66,22 @@ it('returns the same reservation for a duplicate delivery of one operation', fun
         expect($second->reservationId)->toBe($first->reservationId);
     }
 });
+
+it('accepts capture and release only with the expected reservation and terminal state', function (string $action, string $state): void {
+    $id = '01920000-0000-7000-8000-000000000001';
+    $op = '01920000-0000-7000-8000-0000000000b1';
+    $this->double->plan(['commerce.reservations.'.$action => ['scenario' => 'success', 'data' => ['result' => ['reservation_id' => $id, 'state' => $state]]]]);
+    $answer = $action === 'capture' ? $this->reservations->capture($op, $id, 15000) : $this->reservations->release($op, $id);
+    expect($answer->outcome)->toBe($state)->and($answer->reservationId)->toBe($id);
+})->with([['capture', 'captured'], ['release', 'released']]);
+
+it('keeps a schema-valid but wrong settlement state unknown and distinguishes refusal from timeout', function (): void {
+    $id = '01920000-0000-7000-8000-000000000001';
+    $this->double->plan(['commerce.reservations.capture' => ['scenario' => 'success', 'data' => ['result' => ['reservation_id' => $id, 'state' => 'reserved']]]]);
+    expect($this->reservations->capture('01920000-0000-7000-8000-0000000000b2', $id, 15000)->outcome)->toBe('unknown');
+    $this->double->plan(['commerce.reservations.capture' => ['scenario' => 'reject']]);
+    expect($this->reservations->capture('01920000-0000-7000-8000-0000000000b3', $id, 15000)->outcome)->toBe('rejected');
+    $impatient = new HttpCommerceReservations(new WireClient($this->catalog, $this->double->endpoint(), ['default' => 0.4, 'sensitive' => 0.4]));
+    $this->double->plan(['commerce.reservations.capture' => ['scenario' => 'timeout']]);
+    expect($impatient->capture('01920000-0000-7000-8000-0000000000b4', $id, 15000)->outcome)->toBe('unknown');
+});

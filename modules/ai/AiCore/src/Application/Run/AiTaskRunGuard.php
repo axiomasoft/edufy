@@ -14,6 +14,7 @@ final class AiTaskRunGuard
     private const ALLOWED = [
         StartAgentRun::class,
         ExecuteRunExecution::class,
+        SettleRunExecution::class,
         ConfirmAgentRun::class,
         ConfirmDictation::class,
         RejectAgentRun::class,

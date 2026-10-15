@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $agent_id
  * @property string $agent_code
  * @property string|null $school_id
+ * @property string|null $reservation_id
  * @property string|null $credit_account_id
  * @property string|null $initiated_by
  * @property string|null $student_id

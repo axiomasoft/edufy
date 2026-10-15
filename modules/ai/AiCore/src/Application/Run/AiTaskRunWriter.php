@@ -11,6 +11,7 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
@@ -90,6 +91,7 @@ final readonly class AiTaskRunWriter
         OwnerAdmission::require('ai.application.run.aitaskrunwriter.writeOutput');
         OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'payload');
         $task = AiTask::query()->findOrFail($taskId);
+        app(RunPaymentGuard::class)->assertCaptured($task);
         if ($task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)) {
             // Called inside the state-machine transaction; serialize output with revoke.
             app(ConsentHistory::class)->synchronized(studentId: $task->student_id, operation: function () use ($task): void {
@@ -130,6 +132,13 @@ final readonly class AiTaskRunWriter
         OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
         $taskId = $this->stringField($snapshot, 'id');
         $agentCode = $this->stringField($snapshot, 'agent_code');
+        if (in_array($edge, ['task.cancel', 'task.fail', 'task.timeout', 'task.reject'], true) && is_string($snapshot['reservation_id'] ?? null)) {
+            $payment = AiRunIntent::query()->where('ai_run_intents.school_id', $snapshot['school_id'])->where('task_id', $taskId)->first();
+            if ($payment?->settlement_action === 'capture' && ($payment->state !== 'captured'
+                || in_array($snapshot['status'] ?? null, [AiTaskStatus::Queued, AiTaskStatus::Running, 'queued', 'running'], true))) {
+                throw new LogicException('Capture outcome must be reconciled before terminating the task.');
+            }
+        }
         $updates = match ($edge) {
             'task.start' => ['started_at' => now()],
             'task.await_confirmation' => [],
@@ -148,7 +157,8 @@ final readonly class AiTaskRunWriter
             $this->consumeCreditsOnComplete(taskId: $taskId, snapshot: $snapshot, payload: $payload);
         }
 
-        if (in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
+        if (is_string($snapshot['credit_account_id'] ?? null) && ! is_string($snapshot['reservation_id'] ?? null)
+            && in_array($edge, ['task.complete', 'task.fail', 'task.timeout', 'task.cancel', 'task.reject'], true)) {
             app(CreditReservations::class)->release(taskId: $taskId);
         }
 
@@ -220,6 +230,12 @@ final readonly class AiTaskRunWriter
     private function consumeCreditsOnComplete(string $taskId, array $snapshot, array $payload): void
     {
         OwnerAdmission::require('ai.application.run.aitaskrunwriter.consumeCreditsOnComplete');
+        $task = AiTask::query()->findOrFail($taskId);
+        app(RunPaymentGuard::class)->assertCaptured($task);
+        if ($task->reservation_id !== null) {
+            return;
+        }
+
         $creditsCost = is_numeric($snapshot['credits_cost'] ?? null) ? (float) $snapshot['credits_cost'] : 0.0;
         $creditAccountId = is_string($snapshot['credit_account_id'] ?? null) ? $snapshot['credit_account_id'] : null;
 

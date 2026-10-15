@@ -93281,6 +93281,14 @@
       "iteration": "C4.3",
       "reason": "ownership boundary: content owns topics/knowledge/library; the ai app binds a named Unavailable adapter (no binding before) until the content wire client lands in C4.3"
      },
+     "ai.commerce.reservations.capture": {
+       "contract": "commerce.reservations.capture",
+       "iteration": "C4.2"
+     },
+     "ai.commerce.reservations.release": {
+       "contract": "commerce.reservations.release",
+       "iteration": "C4.2"
+     },
      "ai.commerce.reservations.reserve": {
        "contract": "commerce.reservations.reserve",
        "iteration": "C4.2"
