@@ -1,0 +1,131 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * tools/bin/probe <ID> <service> [--apply --note=<text>] [--keep-log=<file>]
+ *
+ * C4.1 Step 0 / closing helper: trial run of every `pending:<ID>` ledger row of <service>. Flips those rows to moved
+ * in a scratch copy of architecture/ledger/test-migration.json, runs `php tools/bin/test <service>`, restores the
+ * ledger byte for byte, and reports per file PASS / FAIL / not-run (from the PASS/FAIL headers of the run).
+ * --apply then marks only the green files moved (note + integration count), rewriting only the touched sections in the
+ * ledger's own layout (2-space JSON). Red files stay pending:<ID>; the log groups their first error lines by cause.
+ */
+
+$root = dirname(__DIR__);
+$root = dirname($root);
+$args = array_values(array_filter(array_slice($argv, 1), fn (string $a): bool => ! str_starts_with($a, '--')));
+$opts = [];
+foreach (array_slice($argv, 1) as $a) {
+    if (str_starts_with($a, '--')) {
+        [$k, $v] = array_pad(explode('=', substr($a, 2), 2), 2, true);
+        $opts[$k] = $v;
+    }
+}
+if (count($args) !== 2) {
+    fwrite(STDERR, "Usage: tools/bin/probe <ID> <service> [--apply --note=<text>] [--keep-log=<file>]\n");
+    exit(64);
+}
+[$id, $service] = $args;
+$ledgerPath = "{$root}/architecture/ledger/test-migration.json";
+$original = (string) file_get_contents($ledgerPath);
+$ledger = json_decode($original, true, flags: JSON_THROW_ON_ERROR);
+
+$pending = [];
+foreach ($ledger as $section => $value) {
+    foreach (is_array($value) && is_array($value['files'] ?? null) ? $value['files'] : [] as $i => $row) {
+        if (($row['status'] ?? null) === "pending:{$id}" && str_starts_with((string) ($row['file'] ?? ''), "modules/{$service}/")) {
+            $pending[$row['file']] = [$section, $i];
+        }
+    }
+}
+if ($pending === []) {
+    echo "probe: no pending:{$id} rows for {$service}\n";
+    exit(0);
+}
+
+/** Ledger text with only $sections re-serialized (the ledger mixes compact and indented sections). */
+$serialize = function (array $data, array $sections, string $text): string {
+    $keys = array_keys($data);
+    foreach (array_unique($sections) as $k) {
+        $body = json_encode($data[$k], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $body = preg_replace_callback('/^( +)/m', fn (array $m): string => str_repeat(' ', intdiv(strlen($m[1]), 2)), $body);
+        $body = str_replace("\n", "\n  ", (string) $body);
+        $head = "\n  ".json_encode($k).': ';
+        $start = strpos($text, $head);
+        if ($start === false) {
+            throw new RuntimeException("probe: section {$k} not found");
+        }
+        $start++;
+        $i = array_search($k, $keys, true);
+        if ($i + 1 < count($keys)) {
+            $next = strpos($text, "\n  ".json_encode($keys[$i + 1]).': ', $start);
+            $end = strrpos(substr($text, 0, (int) $next), ',');
+        } else {
+            $end = strrpos(rtrim($text), '}');
+            $end = strrpos(rtrim(substr($text, 0, (int) $end)), "\n") ?: $end;
+            $end = strlen(rtrim(substr($text, 0, (int) $end)));
+        }
+        $text = substr($text, 0, $start).'  '.json_encode($k).': '.$body.substr($text, (int) $end);
+    }
+    json_decode($text, flags: JSON_THROW_ON_ERROR);
+
+    return $text;
+};
+
+$flipped = $ledger;
+foreach ($pending as [$section, $i]) {
+    $flipped[$section]['files'][$i]['status'] = 'moved';
+}
+$log = is_string($opts['keep-log'] ?? null) ? $opts['keep-log'] : sys_get_temp_dir()."/probe-{$id}-{$service}-".getmypid().'.log';
+file_put_contents($ledgerPath, $serialize($flipped, array_column($pending, 0), $original));
+try {
+    passthru('php '.escapeshellarg("{$root}/tools/bin/test").' '.escapeshellarg($service).' > '.escapeshellarg($log).' 2>&1');
+} finally {
+    file_put_contents($ledgerPath, $original);
+}
+
+// PASS/FAIL headers name the test case: Pest files as App\modules\<svc>\<Module>\tests\<path without _>, classes by namespace.
+$out = (string) preg_replace('/\e\[[0-9;]*m/', '', (string) file_get_contents($log));
+preg_match_all('/^\s+(PASS|FAIL)\s+(\S+)\s*$/m', $out, $hm, PREG_SET_ORDER);
+$norm = fn (string $s): string => strtolower(str_replace(['_', '/'], ['', '\\'], $s));
+$result = [];
+foreach ($hm as [, $state, $name]) {
+    $n = $norm($name);
+    foreach (array_keys($pending) as $file) {
+        // modules/<svc>/<Module>/tests/<rel>.php -> <module>\tests\<rel>
+        if (preg_match('#^modules/[^/]+/([^/]+)/tests/(.+)\.php$#', $file, $fm) === 1 && str_ends_with($n, $norm($fm[1].'\\tests\\'.$fm[2]))) {
+            $result[$file] = ($result[$file] ?? 'PASS') === 'FAIL' ? 'FAIL' : $state;
+        }
+    }
+}
+$green = array_keys(array_filter($result, fn (string $s): bool => $s === 'PASS'));
+foreach (array_keys($pending) as $file) {
+    printf("  %-7s %s\n", $result[$file] ?? 'not-run', $file);
+}
+preg_match_all('/FAILED .*\n\s*(.+)/', $out, $em);
+$causes = array_count_values(array_map(fn (string $l): string => substr((string) preg_replace('/[0-9a-f-]{36}/', '<id>', trim($l)), 0, 120), $em[1]));
+arsort($causes);
+echo 'probe: '.count($pending)." pending:{$id}, ".count($green).' green, '.count(array_filter($result, fn ($s) => $s === 'FAIL')).' red, '
+    .(count($pending) - count($result))." not run; log {$log}\n";
+foreach (array_slice($causes, 0, 12, true) as $cause => $n) {
+    printf("  %3d %s\n", $n, $cause);
+}
+
+if (isset($opts['apply']) && $green !== []) {
+    $note = is_string($opts['note'] ?? null) && $opts['note'] !== '' ? $opts['note'] : "{$id}: green on the {$service} owner runtime (tools/bin/probe)";
+    foreach ($green as $file) {
+        [$section, $i] = $pending[$file];
+        $code = (string) file_get_contents("{$root}/{$file}");
+        $count = preg_match_all('/(^|\s)(it|test)\(|public function test_/m', $code);
+        $row = &$ledger[$section]['files'][$i];
+        $row['status'] = 'moved';
+        $row['note'] = str_ends_with($section, '_units') ? $note : explode(" → {$id}: ", (string) ($row['note'] ?? ''))[0]." → {$id}: {$note}";
+        $row['result'] = ['integration' => ['passed' => $count, 'failed' => 0, 'errors' => 0, 'skipped' => 0]];
+        unset($row);
+    }
+    file_put_contents($ledgerPath, $serialize($ledger, array_map(fn (string $f): string => $pending[$f][0], $green), $original));
+    echo 'probe: moved '.count($green)." file(s) in the ledger\n";
+}
+exit(0);

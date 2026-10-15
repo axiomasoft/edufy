@@ -25,7 +25,7 @@ d. Honest estimates per unit (≤25 min; a group that cannot fit is split by cau
 11. Before slicing an item (Step 0): count its `pending:<ID>` ledger rows and group them by shared failure cause (ledger note cause, or one probe run with the rows flipped locally); slice units by cause (one shared fixture/double fixes a whole group), not by file list. Pre-slice counts: see "Pre-flight plans" below.
 12. Shared test helpers never touch foreign models/seeders: opaque ids + owner doubles (SchoolRef + BillingPolicy::forSchool, IdentityWorld, AgentCatalog, AuditTrail); a test that needs another service's table belongs to that service's iteration (re-point forward with reason).
 13. Worker processes in concurrency tests boot the service app like ServiceTestCase (EDUFY_TEST_* env, run-storage disks) and share doubles via run storage.
-14. `tools/bin/test` fails fast on pint of changed files; a probe run (all pending rows flipped) costs ~30 s per service — run it before slicing, not after.
+14. `tools/bin/test` fails fast on pint of changed files. Trial run = `php tools/bin/probe <ID> <svc> [--apply --note=...]` (~30 s/service): flips pending:<ID> rows, runs the tests, restores the ledger, prints green/red per file + top causes; --apply moves only green files. Unavailable owner caps in its log → `php tools/bin/capabilities enable-from-log <svc> <log> --reason=...` then `workspace manifest --write`.
 15. Never `pkill` by pattern (it matched our own shell); long loops via nohup scripts; `--full` only in /workspace/fullgate with the .private symlink.
 16. Probe logs and backups live in /tmp/c41_* (own files only); remove them at unit end.
 

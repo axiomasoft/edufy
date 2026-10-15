@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 /*
  * tools/bin/capabilities path <service> <Class::method|operation-id> [--enable --reason=<text>] [--json]
+ * tools/bin/capabilities enable-from-log <service> <test-log> --reason=<text>
+ *   every "Capability unavailable: <id>" owned by <service> in a test log -> its Class::method -> `path --enable`
+ *   (same foreign-table refusal); prints one line per id. Run `workspace manifest --write` afterwards.
  *
  * C4.1: lists every capability a use-case reaches, so a unit enables the whole needed set once instead of discovering
  * an "unavailable capability chain" one test run at a time. Static call graph over modules/<service>/<Module>/src:
@@ -29,6 +32,42 @@ foreach (array_slice($argv, 1) as $a) {
         [$k, $v] = array_pad(explode('=', substr($a, 2), 2), 2, true);
         $opts[$k] = $v;
     }
+}
+if (($args[0] ?? '') === 'enable-from-log' && count($args) === 3) {
+    [, $service, $logFile] = $args;
+    $reason = is_string($opts['reason'] ?? null) && $opts['reason'] !== '' ? $opts['reason'] : null;
+    if ($reason === null || ! is_file($logFile)) {
+        fwrite(STDERR, "capabilities: enable-from-log needs a readable log and --reason=<text>\n");
+        exit(64);
+    }
+    preg_match_all('/Capability unavailable: ('.preg_quote($service, '/').'\.(?:application|infrastructure|domain|presentation|console)\.[A-Za-z0-9_.]+)/', (string) file_get_contents($logFile), $lm);
+    $sources = [];
+    foreach (glob("{$root}/modules/{$service}/*/src", GLOB_ONLYDIR) ?: [] as $src) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $f) {
+            if ($f->getExtension() === 'php') {
+                $sources[strtolower($f->getBasename('.php'))] = $f->getBasename('.php');
+            }
+        }
+    }
+    $rc = 0;
+    foreach (array_unique($lm[1]) as $id) {
+        $parts = explode('.', rtrim($id, '.'));
+        [$cls, $method] = $parts[1] === 'console' ? [end($parts), 'handle'] : [$parts[count($parts) - 2], end($parts)];
+        $class = $sources[strtolower($cls)] ?? null;
+        if ($class === null) {
+            echo "  ?? {$id} (no class {$cls} in modules/{$service})\n";
+            $rc = 1;
+
+            continue;
+        }
+        $out = [];
+        exec('php '.escapeshellarg(__FILE__).' path '.escapeshellarg($service).' '.escapeshellarg("{$class}::{$method}").' --enable '.escapeshellarg('--reason='.$reason).' 2>&1', $out, $code);
+        $last = (string) end($out);
+        echo "  {$class}::{$method}: ".($code === 0 ? $last : 'FAILED '.$last)."\n";
+        $rc = $code === 0 ? $rc : 1;
+    }
+    echo "capabilities: run php tools/bin/workspace manifest --write\n";
+    exit($rc);
 }
 if (($args[0] ?? '') !== 'path' || count($args) !== 3) {
     fwrite(STDERR, "Usage: tools/bin/capabilities path <service> <Class::method|operation-id> [--enable --reason=<text>] [--json]\n");

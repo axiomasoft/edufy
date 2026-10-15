@@ -75,3 +75,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.1-U8 probe: closing attempted before counting pending rows → Step 0 pre-flight made mandatory; next: `tools/bin/ledger probe <ID>` to flip/run/restore automatically (manual tm.py loop today).
 - C4.1-U8a: capability ids → Class::method mapping scripted ad hoc (/tmp) → next: `capabilities enable-from-log <file>` subcommand.
 - C4.1-U8a: per-file PASS/FAIL extracted by hand from the probe log → next: probe tool prints green/red files and flips green ones itself. Gate 26 s.
+- tools unit (probe + enable-from-log): first probe run found AuthorVerificationTest green but still pending since U5 (missed by hand-reading logs) → automation pays off immediately; 33 s per probe.
