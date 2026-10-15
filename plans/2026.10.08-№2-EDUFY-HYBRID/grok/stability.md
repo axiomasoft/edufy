@@ -42,3 +42,8 @@ Gate не заменяет CI: ci-gate остаётся единственным
 Проверка `--dry-run`: tools-only diff → `db: skipped`; временная миграция commerce при `--only=commerce` → db,
 при `--only=academy` → skipped; `--full` → db.
 Уточнение (2026-10-15): из каталогов `apps/<svc>/bootstrap/catalog/` триггер — только `data-ownership.json`; `capabilities.json`/`modules.json` db не запускают.
+
+## Docker storage driver (2026-10-15)
+vfs → fuse-overlayfs (overlay2 impossible on the overlay root). Container start 4 s → 0.5 s, 30 GB vfs data removed.
+dockerd runs as `sudo dockerd` with `/etc/docker/daemon.json` `{"storage-driver":"fuse-overlayfs","group":"box"}`;
+after a dockerd restart rebuild `edufy/tools:local` (`docker compose -f docker/compose.tools.yaml build tools`).

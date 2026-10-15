@@ -56,3 +56,14 @@ its data lives in the vfs writable layer). Restarting dockerd on another driver 
 moves that DB to a named volume first (volumes survive a driver change), or confirms it is disposable; then:
 daemon.json `{"storage-driver":"fuse-overlayfs"}` (apt fuse-overlayfs 1.14; overlay2 on the overlay root is not
 supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local, re-pull pgvector, prune vfs.
+
+## Docker storage driver switched to fuse-overlayfs (2026-10-15 07:30, owner-approved)
+- overlay2 tested first: kernel refuses an overlay upperdir on the overlay root → fuse-overlayfs 1.14 (apt, conffile kept).
+- `/etc/docker/daemon.json`: `{"storage-driver":"fuse-overlayfs","group":"box"}` (dockerd is started as `sudo dockerd`,
+  no systemd; the socket group keeps the box user's access). hello-world OK; edufy/tools:local rebuilt (188 s),
+  pgvector re-pulled; edufy/base is built on demand by tools/bin/image.
+- Container start (`compose run … true`): 3.8–4.2 s → 0.5–0.65 s. `gate --only=commerce`: 26–28 s → 25 s (already
+  amortized by the shared tools container; larger effect on --full/suites with many `compose run`).
+- Disk: /var/lib/docker/vfs (30 GB) removed after the new driver worked: 58 % → 33 % used (81 GB free); the new
+  driver holds 2.7 GB. vaulter-mysql-local (disposable per owner) was recreated by its owner on the new driver.
+- Rollback: daemon.json `{"storage-driver":"vfs","group":"box"}`, restart dockerd, rebuild images.
