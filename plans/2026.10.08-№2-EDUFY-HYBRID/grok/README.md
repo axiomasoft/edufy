@@ -157,6 +157,7 @@ Generated stages, vendor, Docker/OCI, scan output — только в ignored
 
 One unit per session ≤25 min; `--full` runs detached (`nohup`, log to `storage/hybrid/gate/`), never awaited in-session;
 next session reads its result. Список единиц — [units.md](units.md).
+Full gate runs in a separate worktree at the target commit (`git worktree add --detach /workspace/fullgate <sha>`); main tree stays free; remove worktree after reading result.
 
 ## 6. Независимое review (Codex)
 

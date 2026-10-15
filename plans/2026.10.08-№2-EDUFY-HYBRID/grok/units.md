@@ -1,6 +1,6 @@
 # Units (≤25 min each: one operation/contract + tests + `--only` gate + push)
 
-One unit per session. `--full` runs detached (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
+One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
 A dependency (composer require, lock change) is added in the same unit as its first usage — the isolation gate rejects unused dependencies.
 
@@ -11,7 +11,8 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
 
 ## C4.1 — Commerce Billing/Marketplace
-- U1 reserve: unique caller+operation_id+request_hash, same id/different body conflict (contract + test).
+- U1a commerce wire server (Billing WireKernel/controller/routes/config) + bil_reservations table (UNIQUE caller+operation_id, request_hash, state, amount, lease_until) + data-ownership entry.
+- U1b commerce.reservations.reserve served: same caller+operation_id+hash → same answer, different body → conflict; concurrent reserve test (no overspend).
 - U2 capture/release single winner (durable states) + concurrent test.
 - U3 status + renew lease; expiry of busy op → reconcile, not silent release.
 - U4 entitlement check current (no stale grant) — commerce.entitlements.check served.
