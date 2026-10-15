@@ -134,3 +134,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-member-school: 537992d7, gate g014031889249 PASS; Expose existing School facts without foreign SQL or duplicating membership rules; keep producer, facade, and consumer checks scoped to their owners.
 
 - C4.2 DEBT-ai B2c-member-identity: e4be34b4, gate g014639922086 PASS; One existing Identity facade preserves consumer contracts while School owns membership SQL. Narrow response types prevent malformed position/class/id facts from becoming authority.
+
+- C4.2 DEBT-ai B2c-member-ai: b4b019fd, gate g015245956968 PASS; Narrow the consumer to its two actual reads instead of carrying unused staff-directory APIs. Existing owner double exercises the current provider without foreign fixtures.
