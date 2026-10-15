@@ -1,6 +1,6 @@
 # C4.2 — DEBT-ai B2a: Identity consent read boundary
 
-base: 3b2f2a5038ff9a253b529069a8599175f0fbb6c1; status: in_progress (C4.2); B2a complete, B2b next.
+base: 3b2f2a5038ff9a253b529069a8599175f0fbb6c1; status: in_progress (C4.2); B2a complete at 968b0594, B2b next.
 paths: modules/identity/Identity/{routes.php,src/IdentityServiceProvider.php,src/Presentation/Internal/ConsentReadHandlers.php,tests/Feature/ConsentReadWireTest.php,CONTEXT.md}; contracts/identity/http/v1/operations.json; hybrid-progress/test-migration; units records.
 ledger: B2a local owner implementation recorded; the 16 ai.identity debt entries stay until the actual consumer is wired. Pending:C4.2 unchanged (57).
 
