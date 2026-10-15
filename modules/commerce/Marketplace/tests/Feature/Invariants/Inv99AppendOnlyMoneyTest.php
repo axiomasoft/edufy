@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
@@ -29,8 +28,8 @@ beforeEach(function (): void {
 describe('MarketplaceInvariants inv 99', function (): void {
     it('detector finds zero duplicate sale_income rows', function (): void {
         [, , , $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
@@ -39,8 +38,8 @@ describe('MarketplaceInvariants inv 99', function (): void {
 
     it('negative ritual: ledger update is rejected at the database layer', function (): void {
         [, , , $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 

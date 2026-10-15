@@ -6,7 +6,6 @@ use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
 use Marketplace\Application\Ports\Platform\DataLifecycleRegistry;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
@@ -54,8 +53,8 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         });
 
         [, , , $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
         $ledgerBefore = MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->count();
@@ -95,9 +94,9 @@ describe('MarketplaceInvariants D53 lifecycle registry', function (): void {
         });
 
         [, , , $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
-        $other = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
+        $other = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $other->id);
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);

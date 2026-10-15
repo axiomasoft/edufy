@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Billing\Application\Webhooks\ProcessWebhookEvent;
 use Billing\Application\Webhooks\ReceiveProviderWebhook;
+use Billing\Tests\Support\BillingPolicy;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\ParentLink;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -28,6 +28,7 @@ use Marketplace\Domain\Market\Models\MktCommissionScheduleEntry;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
+use Marketplace\Tests\Support\IdentityWorld;
 
 /**
  * @return array{0: object{id: string}, 1: object{id: string}, 2: MktAuthorProfile, 3: MktListing}
@@ -61,11 +62,13 @@ function marketActors(): array
  *
  * @return object{id: string}
  */
-function marketUser(): object
+function marketUser(array $attributes = []): object
 {
     marketCanonicalReferenceDouble();
+    $id = (string) Str::uuid7();
+    IdentityWorld::bind()->users[$id] = $attributes['birth_date'] ?? null;
 
-    return (object) ['id' => (string) Str::uuid7()];
+    return (object) ['id' => $id, 'birth_date' => $attributes['birth_date'] ?? null];
 }
 
 /** identity.assert_canonical_reference_v1 is identity-owned (tools/bin/db); module tests install an accept-all double. */
@@ -137,6 +140,7 @@ function marketMinorBirthDate(): string
 
 function marketEnsureAdultThreshold(): void
 {
+    BillingPolicy::forPlatform();
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         app(SettingsPort::class)->put(
             key: 'marketplace.adult_age_years',
@@ -149,6 +153,7 @@ function marketEnsureAdultThreshold(): void
 
 function marketClearAdultThreshold(): void
 {
+    BillingPolicy::forPlatform(without: ['marketplace.adult_age_years']);
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         app(SettingsPort::class)->forget(
             key: 'marketplace.adult_age_years',
@@ -203,10 +208,7 @@ function marketConfirmPurchaseWebhook(string $externalPaymentId, string $eventId
 
 function marketLinkParentToStudent(string $parentId, string $studentId): void
 {
-    ParentLink::factory()->create([
-        'parent_id' => $parentId,
-        'student_id' => $studentId,
-    ]);
+    IdentityWorld::bind()->links[] = [$parentId, $studentId];
 }
 
 function marketSeedCommissionSchedule(string $rate = '0.1500'): void

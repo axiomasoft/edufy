@@ -11,7 +11,7 @@ use Edufy\Outbox\PolicySnapshot;
 /**
  * C4.1: Platform owns the settings; the ledger consume path (capture) reads the platform-scope policy snapshot from the
  * local carrier_policy_snapshot. Reservation tests seed it with the platform catalog defaults of the billing keys
- * (modules/platform/Platform/config/settings.php) instead of the platform seeders.
+ * (modules/platform/Platform/config/settings.php) instead of the platform seeders; Marketplace (same service) reuses it.
  */
 final class BillingPolicy
 {
@@ -30,11 +30,14 @@ final class BillingPolicy
         'billing.ledger_write_max_retries' => 5,
         'billing.reservation_ttl_minutes' => 60,
         'billing.checkpoint_cadence_hours' => 24,
+        'marketplace.adult_age_years' => 18,
     ];
 
-    public static function forPlatform(): void
+    /** @param list<string> $without keys absent from the snapshot (fail-closed cases) */
+    public static function forPlatform(array $without = []): void
     {
         $key = TenantKey::platform();
-        app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, self::DEFAULTS, [], self::FRESH_SECONDS));
+        $values = array_diff_key(self::DEFAULTS, array_flip($without));
+        app(TenantContext::class)->runFor($key, fn () => app(PolicySnapshot::class)->remember($key->type, $key->id, 1, $values, [], self::FRESH_SECONDS));
     }
 }

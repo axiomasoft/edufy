@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Marketplace\Domain\Market\Actions\SuspendAuthor;
 use Marketplace\Domain\Market\Actions\WithdrawListing;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
@@ -31,8 +30,8 @@ beforeEach(function (): void {
 describe('MarketplaceInvariants inv 102', function (): void {
     it('detector shows paid access survives listing withdrawal', function (): void {
         [$author, , , $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
@@ -47,8 +46,8 @@ describe('MarketplaceInvariants inv 102', function (): void {
 
     it('edge-case 4: author suspension does not cascade to listings or revoke paid access', function (): void {
         [$author, $moderator, $profile, $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
         $listingStatusBefore = $listing->status;

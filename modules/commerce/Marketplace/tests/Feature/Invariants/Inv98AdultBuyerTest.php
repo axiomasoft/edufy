@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
 use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
@@ -27,8 +26,8 @@ beforeEach(function (): void {
 describe('MarketplaceInvariants inv 98 (extended F-84)', function (): void {
     it('detector finds zero invalid buyer purchases on a clean slice', function (): void {
         [, , , $listing] = marketPurchaseFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
@@ -40,8 +39,8 @@ describe('MarketplaceInvariants inv 98 (extended F-84)', function (): void {
 
     it('rejects stranger adult buyer at creation (negative ritual)', function (): void {
         [, , , $listing] = marketPurchaseFixture();
-        $stranger = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $stranger = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
 
         expect(fn () => app(PurchaseListing::class)->execute(
             listingId: $listing->id,

@@ -6,7 +6,6 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Application\Ports\Identity\ConsentService;
@@ -20,10 +19,7 @@ use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Moderation\Domain\Enums\SanctionKind;
-use Moderation\Domain\Enums\SanctionStatus;
-use Moderation\Domain\Models\Sanction;
-use SchoolOrg\Domain\Models\School;
+use Marketplace\Tests\Support\IdentityWorld;
 
 require_once __DIR__.'/live-helpers.php';
 
@@ -37,24 +33,14 @@ beforeEach(function (): void {
 
 it('rejects start when author has an active teaching sanction (F-85)', function (): void {
     [$author, , $profile, $listing] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
-    $school = School::factory()->create();
-    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $author): void {
-        Sanction::query()->create([
-            'school_id' => $school->id,
-            'user_id' => $author->id,
-            'kind' => SanctionKind::TeachingSuspension,
-            'issued_by' => User::factory()->create()->id,
-            'reason' => 'test',
-            'status' => SanctionStatus::Active,
-            'starts_at' => now('UTC'),
-        ]);
-    });
+    // C4.1: the sanction is moderation's fact; Marketplace reads it through TeachingSanctionLookup.
+    IdentityWorld::bind()->sanctioned[$author->id] = true;
 
     $session = marketScheduleLiveSession(listing: $listing);
 
@@ -79,8 +65,8 @@ it('rejects start when author is not verified', function (): void {
 
 it('rejects disabling recording when a minor has a paid seat', function (): void {
     [$author, , , $listing] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
@@ -96,8 +82,8 @@ it('rejects disabling recording when a minor has a paid seat', function (): void
 
 it('rejects completion without recording file when recording is required (F-96)', function (): void {
     [$author, , , $listing] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
@@ -111,8 +97,8 @@ it('rejects completion without recording file when recording is required (F-96)'
 
 it('rejects live purchase without listing-scoped consent (inv. 101)', function (): void {
     [, , , $listing] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
     expect(fn () => marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id))
@@ -122,8 +108,8 @@ it('rejects live purchase without listing-scoped consent (inv. 101)', function (
 it('does not accept consent granted for a different listing', function (): void {
     [, , , $listingA] = marketLiveListingFixture();
     [, , , $listingB] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listingA->id);
 
@@ -134,8 +120,8 @@ it('does not accept consent granted for a different listing', function (): void 
 it('rejects start when a minor buys after the session was scheduled without recording', function (): void {
     [, , , $listing] = marketLiveListingFixture();
     $session = marketScheduleLiveSessionWithoutRecording(listing: $listing);
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
@@ -147,8 +133,8 @@ it('rejects start when a minor buys after the session was scheduled without reco
 it('ignores a refunded purchase when deciding whether recording is required', function (): void {
     [, , , $listing] = marketLiveListingFixture();
     $session = marketScheduleLiveSessionWithoutRecording(listing: $listing);
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
     $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
@@ -161,8 +147,8 @@ it('ignores a refunded purchase when deciding whether recording is required', fu
 
 it('does not treat participation consent as distribution consent', function (): void {
     [, , , $listing] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
 
@@ -206,7 +192,7 @@ it('completes twice with the same recording without a second transition', functi
     $session = marketScheduleLiveSession(listing: $listing);
     app(StartLiveSession::class)->handle(sessionId: $session->id);
     $fileId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
-        $uploader = User::factory()->create();
+        $uploader = marketUser();
 
         return File::factory()->create([
             'school_id' => null,

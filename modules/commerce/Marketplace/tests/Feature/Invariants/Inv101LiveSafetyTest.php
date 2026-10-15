@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Marketplace\Domain\Live\Actions\StartLiveSession;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktPurchase;
@@ -24,8 +23,8 @@ beforeEach(function (): void {
 describe('MarketplaceInvariants inv 101', function (): void {
     it('detector blocks live start without listing-scoped consent for a minor seat', function (): void {
         [, , , $listing] = marketLiveListingFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
         app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($listing, $parent, $student): void {
@@ -48,8 +47,8 @@ describe('MarketplaceInvariants inv 101', function (): void {
 
     it('allows live start after consent and recording requirement (negative ritual inverse)', function (): void {
         [, , , $listing] = marketLiveListingFixture();
-        $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-        $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+        $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+        $student = marketUser(['birth_date' => marketMinorBirthDate()]);
         marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
         marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
         marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);

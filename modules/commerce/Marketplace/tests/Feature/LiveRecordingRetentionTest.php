@@ -6,7 +6,6 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
 use Illuminate\Validation\ValidationException;
 use Marketplace\Application\Ports\Platform\SettingsPort;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
@@ -33,7 +32,7 @@ it('rejects zero retention days as perpetual storage (F-93)', function (): void 
 
 it('creates a destruction carrier when retention purges a recording', function (): void {
     $sessionId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
-        $uploader = User::factory()->create();
+        $uploader = marketUser();
         $file = File::factory()->create([
             'school_id' => null,
             'uploaded_by' => $uploader->id,

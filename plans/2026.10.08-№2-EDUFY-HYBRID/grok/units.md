@@ -28,7 +28,8 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U3b status + renew lease; expiry of busy op → reconcile, not silent release.
 - [x] U4 entitlement check current (no stale grant) — commerce.entitlements.check served.
 - [x] U5 Marketplace publication via Content/Moderation/Files/learning ports (no foreign tables); Marketplace feature tests off pending:C4.1 (batch 1).
-- U6 Marketplace tests batch 2 (purchase/live/transfer).
+- [x] U6 Marketplace purchase guard tests (IdentityWorld owner double for identity/moderation facts; BillingPolicy snapshot replaces platform seeders).
+- U6b live (consent double, Files ports) + transfer (TransferWorld) + Inv98/Inv101/Inv102 (owner-runtime boundary fixtures).
 - U7 payout external intent: idempotency/status/uncertain outcome.
 - U8 owner-only SQL check, ledger, records, detached --full.
 

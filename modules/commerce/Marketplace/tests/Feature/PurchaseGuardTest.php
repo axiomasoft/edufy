@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use LogicException;
 use Marketplace\Domain\Market\Actions\ConfirmPurchasePayment;
 use Marketplace\Domain\Market\Actions\PurchaseListing;
@@ -13,6 +12,7 @@ use Marketplace\Domain\Market\Actions\WithdrawListing;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Tests\Support\IdentityWorld;
 
 require_once dirname(__DIR__, 5).'/modules/commerce/Billing/tests/Feature/Ledger/support.php';
 require_once dirname(__DIR__, 5).'/modules/commerce/Billing/tests/Feature/Payments/support.php';
@@ -29,8 +29,8 @@ beforeEach(function (): void {
 
 it('rejects purchase when buyer is a minor (AC-4 policy)', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $minorParent = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $minorParent = marketUser(['birth_date' => marketMinorBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $minorParent->id, studentId: $student->id);
 
     expect(fn () => app(PurchaseListing::class)->execute(
@@ -42,8 +42,8 @@ it('rejects purchase when buyer is a minor (AC-4 policy)', function (): void {
 
 it('rejects unrelated adult buyer without parent link (F-84)', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $stranger = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $stranger = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
 
     expect(fn () => app(PurchaseListing::class)->execute(
         listingId: $listing->id,
@@ -54,7 +54,7 @@ it('rejects unrelated adult buyer without parent link (F-84)', function (): void
 
 it('allows adult student self-purchase', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $adultStudent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
+    $adultStudent = marketUser(['birth_date' => marketAdultBirthDate()]);
 
     $purchaseId = app(PurchaseListing::class)->execute(
         listingId: $listing->id,
@@ -68,8 +68,8 @@ it('allows adult student self-purchase', function (): void {
 it('rejects purchase when adult threshold is not configured (fail-closed)', function (): void {
     [, , , $listing] = marketPurchaseFixture();
     marketClearAdultThreshold();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
     expect(fn () => app(PurchaseListing::class)->execute(
@@ -81,8 +81,8 @@ it('rejects purchase when adult threshold is not configured (fail-closed)', func
 
 it('keeps paid purchases when listing is withdrawn (AC-6)', function (): void {
     [$author, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
     $purchase = marketPaidPurchase(
@@ -104,8 +104,8 @@ it('keeps paid purchases when listing is withdrawn (AC-6)', function (): void {
 
 it('INV98 rejects purchase when the buyer birth date is unknown', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => null]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => null]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
     expect(fn () => marketStartPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id))->toThrow(LogicException::class);
@@ -115,13 +115,13 @@ it('INV98 rejects purchase when the buyer birth date is unknown', function (): v
 it('INV98 rechecks buyer adulthood at payment after a birth date correction', function (?string $correctedBirthDate): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-27 12:00:00', 'UTC'));
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => '2001-09-27']);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => '2001-09-27']);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     $purchaseId = marketStartPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
     $purchase = MktPurchase::query()->findOrFail($purchaseId);
     expect($purchase->payment_id)->not->toBeNull();
-    $parent->update(['birth_date' => $correctedBirthDate]);
+    IdentityWorld::bind()->users[$parent->id] = $correctedBirthDate;
 
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($purchase): void {
         expect(fn () => app(ConfirmPurchasePayment::class)->handleByPaymentId(paymentId: (string) $purchase->payment_id))->toThrow(LogicException::class);
@@ -134,12 +134,12 @@ it('INV98 rechecks buyer adulthood at payment after a birth date correction', fu
 it('INV98 records payment on the buyers eighteenth birthday using payment time', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-27 12:00:00', 'UTC'));
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => '2001-09-27']);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => '2001-09-27']);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     $purchaseId = marketStartPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
     $purchase = MktPurchase::query()->findOrFail($purchaseId);
-    $parent->update(['birth_date' => '2008-09-28']);
+    IdentityWorld::bind()->users[$parent->id] = '2008-09-28';
     $paidAt = CarbonImmutable::parse('2026-09-28 12:00:00', 'UTC');
     $this->travelTo($paidAt);
 

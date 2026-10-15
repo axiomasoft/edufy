@@ -5,10 +5,8 @@ declare(strict_types=1);
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Contingent\Contracts\TransferProcess;
-use Database\Seeders\DatabaseSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Marketplace\Application\Ports\Notifications\NotificationCategory;
 use Marketplace\Application\Ports\Notifications\NotificationChannel;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
@@ -26,7 +24,6 @@ require_once __DIR__.'/market-helpers.php';
 
 beforeEach(function (): void {
     /** @var TestCase $this */
-    $this->seed(DatabaseSeeder::class);
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
         seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
@@ -45,7 +42,7 @@ afterEach(function (): void {
 it('SC-MARKET-002 keeps paid marketplace access after a real school transfer', function (): void {
     $world = TransferWorld::withSchools('A', 'B', 'C');
     $world->student->forceFill(['birth_date' => marketMinorBirthDate()])->save();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $world->student->id);
 
     foreach ([$world->student, $parent, ...array_map(fn (string $key): User => $world->school($key)->actor, ['A', 'B', 'C'])] as $user) {

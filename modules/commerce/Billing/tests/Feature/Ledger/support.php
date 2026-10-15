@@ -5,16 +5,15 @@ declare(strict_types=1);
 use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
-use Database\Seeders\SetDefinitionsSeeder;
+use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use SchoolOrg\Domain\Models\School;
 
 function seedBillingLedger(): void
 {
-    test()->seed(SetScopeLevelsSeeder::class);
-    test()->seed(SetDefinitionsSeeder::class);
+    // C4.1: platform is another service — seed the local platform-scope policy snapshot, not the platform seeders.
+    BillingPolicy::forPlatform();
 }
 
 function ledgerAccount(string $balance = '100.0000'): CreditAccount
