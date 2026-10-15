@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Clients\Identity;
 
 use AiCore\Application\Ports\Identity\ConsentRecord;
-use AiCore\Application\Ports\Identity\ConsentRequest;
 use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
-use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
@@ -45,17 +43,6 @@ final readonly class HttpConsentService implements ConsentService
         }
 
         return $value;
-    }
-
-    // AI read wiring does not confer authority to mutate Identity consent. These remain explicit open B2 work.
-    public function grant(ConsentRequest $request): ConsentRecord
-    {
-        return (new IdentityConsentService)->grant($request);
-    }
-
-    public function revoke(ConsentRequest $request): ConsentRecord
-    {
-        return (new IdentityConsentService)->revoke($request);
     }
 
     private function read(string $operation, array $payload, ?string $school): mixed

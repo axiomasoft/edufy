@@ -31815,13 +31815,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32045,13 +32043,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32060,13 +32056,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32075,13 +32069,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32172,13 +32164,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32187,13 +32177,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32226,13 +32214,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32274,13 +32260,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32289,13 +32273,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32691,13 +32673,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32706,13 +32686,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32753,13 +32731,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32809,13 +32785,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32824,13 +32798,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32880,14 +32852,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32896,13 +32866,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32911,13 +32879,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32948,13 +32914,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -32985,14 +32949,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -33010,13 +32972,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -33025,14 +32985,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -33041,13 +32999,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37095,14 +37051,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37111,13 +37065,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37126,13 +37078,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37141,13 +37091,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37156,13 +37104,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37171,13 +37117,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37186,14 +37130,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37202,13 +37144,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37217,13 +37157,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37232,13 +37170,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37247,14 +37183,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37263,13 +37197,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37278,13 +37210,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37293,14 +37223,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37309,13 +37237,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37324,14 +37250,12 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations",
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37340,13 +37264,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37355,13 +37277,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37726,13 +37646,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37741,13 +37659,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37796,13 +37712,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37831,13 +37745,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37846,13 +37758,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37881,13 +37791,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -37896,13 +37804,11 @@
      "owner_service": "identity",
      "previous": "pending:A5.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_service.current",
       "identity.consent_service.current_scoped",
-      "identity.consent_service.grant",
-      "identity.consent_service.is_granted",
-      "identity.consent_service.revoke"
+      "identity.consent_service.is_granted"
      ]
     },
     {
@@ -93319,16 +93225,18 @@
       "iteration": "C4.2"
      },
      "ai.identity.consent_service.grant": {
-      "contract": "identity.consent_service.grant",
-      "iteration": "B2.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No AI production consent mutation callsite after relay migration; consent mutations stay with Identity, test-world helpers are local fixtures."
      },
      "ai.identity.consent_service.isGranted": {
       "contract": "identity.consent_service.is_granted",
       "iteration": "C4.2"
      },
      "ai.identity.consent_service.revoke": {
-      "contract": "identity.consent_service.revoke",
-      "iteration": "B2.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "No AI production consent mutation callsite after relay migration; consent mutations stay with Identity, test-world helpers are local fixtures."
      },
      "ai.identity.crisis_stakeholder_reader.recipientUserIds": {
       "contract": "identity.crisis_stakeholder_reader.recipient_user_ids",
@@ -99391,6 +99299,11 @@
    "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpStudentAgeReader.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/AgeClientTest.php",
    "note": "AI reads only existing Identity age facts over declared contracts; unknown remains unknown, no birth date/foreign model, named failure without configuration."
+  },
+  "B2c_unused": {
+   "disposition": "removed",
+   "path": "modules/ai/AiCore/src/Application/Ports/Identity/ConsentService.php",
+   "note": "Removed unused AI grant/revoke consumer surface and declarations after ConsentCeilingRelay removal. Existing Identity owner operations stay declared; no AI production callsite or consent UI was removed."
   }
  }
 }

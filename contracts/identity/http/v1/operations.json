@@ -939,13 +939,6 @@
       "implemented_in": "B2.1",
       "ports": [
         {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
-          "method": "grant",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
-        {
           "consumer_service": "commerce",
           "consumer_module": "Marketplace",
           "port": "Marketplace\\Application\\Ports\\Identity\\ConsentService",
@@ -1088,13 +1081,6 @@
       "status": "draft",
       "implemented_in": "B2.1",
       "ports": [
-        {
-          "consumer_service": "ai",
-          "consumer_module": "AiCore",
-          "port": "AiCore\\Application\\Ports\\Identity\\ConsentService",
-          "method": "revoke",
-          "unavailable_adapter": "AiCore\\Infrastructure\\Unavailable\\IdentityConsentService"
-        },
         {
           "consumer_service": "commerce",
           "consumer_module": "Marketplace",
