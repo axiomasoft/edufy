@@ -10,4 +10,6 @@ Route::post('/billing/webhooks/{provider}', PaymentWebhookController::class)
     ->name('billing.webhooks.receive');
 
 // C4.1: commerce wire operations served so far (contracts/commerce/http/v1/operations.json).
-Route::post('/internal/v1/reservations/reserve', CommerceWireController::class);
+foreach (['reserve', 'capture', 'release'] as $op) {
+    Route::post('/internal/v1/reservations/'.$op, CommerceWireController::class);
+}

@@ -1722,14 +1722,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.ledger.appendentry.execute": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.ledger.appendentry.insert": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.ledger.writecheckpoints.execute": {
       "available": false,
@@ -1787,14 +1787,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.application.alerts.burnratealerts.afterConsume": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.alerts.lowbalancealerts.evaluate": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.topup.autotopupguard.allows": {
       "available": false,
@@ -2172,14 +2172,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.ledger.ledgertailquery.tail": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.infrastructure.ledger.accountrowlock.lock": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.infrastructure.gate.creditaccountresolverimpl.accountId": {
       "available": false,
@@ -2297,9 +2297,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.ledger.creditledgerservice.inTransaction": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.application.invoices.invoicetransitionwriter.onIssue": {
       "available": false,

@@ -29,6 +29,7 @@ final class Reservation extends Model
     {
         return [
             'amount_minor' => 'integer',
+            'captured_minor' => 'integer',
             'lease_until' => 'immutable_datetime',
             'settled_at' => 'immutable_datetime',
         ];

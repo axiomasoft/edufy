@@ -16690,10 +16690,10 @@
         "kind": "test",
         "service": "commerce",
         "status": "moved",
-        "note": "C4.1 U1b/U2 reservations.reserve producer boundary (XCR credits)",
+        "note": "C4.1 U1b-U3 reservations reserve/capture/release producer boundary (XCR credits, single winner)",
         "result": {
           "integration": {
-            "passed": 3,
+            "passed": 5,
             "failed": 0,
             "errors": 0,
             "skipped": 0
@@ -16705,10 +16705,10 @@
         "kind": "test",
         "service": "commerce",
         "status": "moved",
-        "note": "C4.1 U2 forked concurrent reserves: no over-reserve, one row per caller op",
+        "note": "C4.1 U1b-U3 reservations reserve/capture/release producer boundary (XCR credits, single winner)",
         "result": {
           "integration": {
-            "passed": 2,
+            "passed": 3,
             "failed": 0,
             "errors": 0,
             "skipped": 0

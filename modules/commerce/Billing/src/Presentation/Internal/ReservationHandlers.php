@@ -6,6 +6,8 @@ namespace Billing\Presentation\Internal;
 
 use Billing\Application\Reservations\ReservationRejected;
 use Billing\Application\Reservations\ReserveCredits;
+use Billing\Application\Reservations\SettleReservation;
+use Billing\Domain\Models\Reservation;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Wire\ErrorCode;
@@ -16,7 +18,7 @@ use Edufy\Wire\WireException;
 /** C4.1: commerce.reservations.* — platform scope; the caller service and its operation id key the reservation. */
 final readonly class ReservationHandlers
 {
-    public function __construct(private TenantContext $tenant, private ReserveCredits $reserve) {}
+    public function __construct(private TenantContext $tenant, private ReserveCredits $reserve, private SettleReservation $settle) {}
 
     public function reserve(OperationRequest $request): HandlerResult
     {
@@ -38,5 +40,31 @@ final readonly class ReservationHandlers
             'reservation_id' => $out['reservation']->id,
             'lease_expires_at' => $out['reservation']->lease_until->toIso8601ZuluString(),
         ]]);
+    }
+
+    public function capture(OperationRequest $request): HandlerResult
+    {
+        return $this->settled($request, fn (): mixed => $this->settle->capture($request->caller->service, (string) $request->payload['reservation_id'], (int) $request->payload['amount']['minor_units']));
+    }
+
+    public function release(OperationRequest $request): HandlerResult
+    {
+        return $this->settled($request, fn (): mixed => $this->settle->release($request->caller->service, (string) $request->payload['reservation_id']));
+    }
+
+    /** @param callable(): Reservation $transition */
+    private function settled(OperationRequest $request, callable $transition): HandlerResult
+    {
+        if ($request->scope['type'] !== 'platform') {
+            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'commerce.platform_scope_required']]);
+        }
+        try {
+            $row = $this->tenant->runFor(TenantKey::platform(), $transition);
+        } catch (ReservationRejected $e) {
+            $code = $e->notFound ? ErrorCode::NotFound : ($e->idempotency ? ErrorCode::IdempotencyConflict : ErrorCode::Conflict);
+            throw new WireException($code, [['reason' => $e->reason]]);
+        }
+
+        return new HandlerResult(['result' => ['reservation_id' => $row->id, 'state' => $row->state]]);
     }
 }

@@ -5,6 +5,7 @@
 2. New ledger entries go to section `<id>_units` (e.g. `c4_1_units`) until the iteration closes; rename to `<id>` at close.
 3. A dependency is added in the same unit as its first usage.
 4. Fast local checks before the gate: `php tools/bin/contracts check`, ledger, deptrac, pint on changed files.
+5. Contract shape change → run `php tools/bin/contracts compat --base-dir=<base contracts>` locally before the gate; draft op with no bound consumer → `breaking_changes` waiver, otherwise a new contract version.
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
@@ -17,10 +18,11 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] C3.2-U5 records: CONTEXT.md structure_ready/behavior_status, results/C3.2.json, status.json → C4.1, proposals; detached --full.
 
 ## C4.1 — Commerce Billing/Marketplace
-- U1a commerce wire server (Billing WireKernel/controller/routes/config) + bil_reservations table (UNIQUE caller+operation_id, request_hash, state, amount, lease_until) + data-ownership entry.
-- U1b commerce.reservations.reserve served: same caller+operation_id+hash → same answer, different body → conflict; concurrent reserve test (no overspend).
-- U2 capture/release single winner (durable states) + concurrent test.
-- U3 status + renew lease; expiry of busy op → reconcile, not silent release.
+- [x] U1a commerce wire server (Billing WireKernel/controller/routes/config) + bil_reservations table (UNIQUE caller+operation_id, request_hash, state, amount, lease_until) + data-ownership entry.
+- [x] U1b commerce.reservations.reserve served: same caller+operation_id+hash → same answer, different body → conflict; concurrent reserve test (no overspend).
+- [x] U2 reserve concurrency test + amount schema {minor_units, unit XCR} (waivers).
+- [x] U3 capture/release single winner (durable states, ledger consume ref bil_reservation) + concurrent test.
+- U3b status + renew lease; expiry of busy op → reconcile, not silent release.
 - U4 entitlement check current (no stale grant) — commerce.entitlements.check served.
 - U5 Marketplace publication via Content/Moderation/Files/learning ports (no foreign tables); Marketplace feature tests off pending:C4.1 (batch 1).
 - U6 Marketplace tests batch 2 (purchase/live/transfer).

@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Billing\Application\Reservations;
+
+use Billing\Contracts\CreditLedger;
+use Billing\Domain\Models\Reservation;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * C4.1: capture/release of a reservation. The reservation row is locked: exactly one terminal transition wins.
+ * Repeating the winning transition is a replay (same answer); the opposite one is a conflict. Capture debits the
+ * ledger (consume, reference bil_reservation:<id>) in the same transaction; an expired lease cannot be captured.
+ */
+final readonly class SettleReservation
+{
+    public const string REFERENCE_TYPE = 'bil_reservation';
+
+    public function __construct(private CreditLedger $ledger) {}
+
+    public function capture(string $caller, string $reservationId, int $amountMinor): Reservation
+    {
+        return DB::transaction(function () use ($caller, $reservationId, $amountMinor): Reservation {
+            $row = $this->locked($caller, $reservationId);
+            if ($row->state === 'captured') {
+                if ($row->captured_minor !== $amountMinor) {
+                    throw new ReservationRejected('commerce.capture_replayed_with_different_amount', idempotency: true);
+                }
+
+                return $row;
+            }
+            if ($row->state !== 'reserved') {
+                throw new ReservationRejected('commerce.reservation_already_'.$row->state);
+            }
+            if ($row->lease_until <= CarbonImmutable::now()) {
+                throw new ReservationRejected('commerce.lease_expired');
+            }
+            if ($amountMinor > $row->amount_minor) {
+                throw new ReservationRejected('commerce.capture_exceeds_reservation');
+            }
+            $this->ledger->consume($row->account_ref, bcdiv((string) $amountMinor, '10000', 4), self::REFERENCE_TYPE, $row->id);
+            $row->forceFill(['state' => 'captured', 'captured_minor' => $amountMinor, 'settled_at' => CarbonImmutable::now(), 'revision' => $row->revision + 1])->save();
+
+            return $row;
+        });
+    }
+
+    public function release(string $caller, string $reservationId): Reservation
+    {
+        return DB::transaction(function () use ($caller, $reservationId): Reservation {
+            $row = $this->locked($caller, $reservationId);
+            if ($row->state === 'released') {
+                return $row;
+            }
+            if ($row->state !== 'reserved') {
+                throw new ReservationRejected('commerce.reservation_already_'.$row->state);
+            }
+            $row->forceFill(['state' => 'released', 'settled_at' => CarbonImmutable::now(), 'revision' => $row->revision + 1])->save();
+
+            return $row;
+        });
+    }
+
+    private function locked(string $caller, string $reservationId): Reservation
+    {
+        $row = Reservation::query()->whereKey($reservationId)->where('caller', $caller)->lockForUpdate()->first();
+        if ($row === null) {
+            throw new ReservationRejected('commerce.reservation_not_found', notFound: true);
+        }
+
+        return $row;
+    }
+}

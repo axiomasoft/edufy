@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use Billing\Application\Reservations\ReservationRejected;
 use Billing\Application\Reservations\ReserveCredits;
+use Billing\Application\Reservations\SettleReservation;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Reservation;
+use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +21,7 @@ use Illuminate\Support\Str;
 beforeEach(function (): void {
     expect(function_exists('pcntl_fork'))->toBeTrue('pcntl is required for the concurrency proof');
     $this->artisan('migrate:fresh')->assertSuccessful();
+    BillingPolicy::forPlatform();
 });
 
 /** @param list<callable(): string> $jobs @return list<string> outcomes */
@@ -81,4 +85,19 @@ it('creates one reservation for parallel retries of one caller operation', funct
     expect(array_unique($outcomes))->toHaveCount(1)
         ->and(Str::isUuid($outcomes[0]))->toBeTrue($outcomes[0])
         ->and(Reservation::query()->where('operation_id', $op)->count())->toBe(1);
+});
+
+it('lets exactly one of parallel captures and releases win and debits the ledger at most once', function (): void {
+    $account = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): CreditAccount => CreditAccount::factory()->create(['balance' => '10.0000']));
+    $id = reserveJob($account->id, (string) Str::uuid7(), 20000)();
+    $settle = fn (bool $capture): callable => fn (): string => app(TenantContext::class)->runFor(TenantKey::platform(),
+        fn (): string => ($capture ? app(SettleReservation::class)->capture('ai', $id, 20000) : app(SettleReservation::class)->release('ai', $id))->state);
+    $outcomes = forkReserves([$settle(true), $settle(false), $settle(true), $settle(false), $settle(true), $settle(false)]);
+
+    $row = Reservation::query()->findOrFail($id);
+    $winners = array_filter($outcomes, fn (string $o): bool => in_array($o, ['captured', 'released'], true));
+    expect(array_filter($outcomes, fn (string $o): bool => str_starts_with($o, 'error:')))->toBe([])
+        ->and(array_unique($winners))->toBe([array_key_first($winners) => $row->state])
+        ->and(CreditEntry::query()->where('reference_type', SettleReservation::REFERENCE_TYPE)->where('reference_id', $id)->count())
+        ->toBe($row->state === 'captured' ? 1 : 0);
 });
