@@ -92997,7 +92997,7 @@
    "ports": {
     "counts": {
      "contract": 400,
-     "blocked": 67
+     "blocked": 68
     },
     "by_operation": {
      "academy.files.replace_attachments.replace": {
@@ -93509,6 +93509,11 @@
      "commerce.identity.student_age_reader.isMinor": {
       "contract": "identity.student_age_reader.is_minor",
       "iteration": "B2.1"
+     },
+     "commerce.learning.course_reader.has_publishable_course": {
+      "kind": "blocked",
+      "iteration": "C3.2",
+      "reason": "learning is skeleton_not_implemented: no course operation in contracts/learning; a course listing stays blocked (03-C C3.2 item 3)"
      },
      "commerce.moderation.listing_report_status.hasConfirmedViolation": {
       "contract": "moderation.listing_report_status.has_confirmed_violation",
