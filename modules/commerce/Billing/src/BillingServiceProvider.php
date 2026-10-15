@@ -75,6 +75,7 @@ use Billing\Presentation\Console\ResetGrantsCommand;
 use Billing\Presentation\Console\RunBillingDetectorsCommand;
 use Billing\Presentation\Console\SweepOverdueCommand;
 use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
+use Billing\Presentation\Internal\ReservationHandlers;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
@@ -225,19 +226,21 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
     }
 
-    /** C4.1: the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served (U1b+). */
+    /** C4.1: the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served. */
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'commerce.wire');
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->wireContractsDir());
+            $handlers = new HandlerRegistry($catalog, 'commerce');
+            $handlers->bind('commerce.reservations.reserve', fn ($r) => $this->app->make(ReservationHandlers::class)->reserve($r));
             $entries = config('commerce.wire.credentials');
 
             return new WireKernel(
                 catalog: $catalog,
                 owner: 'commerce',
                 credentials: new CredentialStore('commerce', is_array($entries) ? $entries : [], $this->app->environment('production')),
-                handlers: new HandlerRegistry($catalog, 'commerce'),
+                handlers: $handlers,
                 registry: new InMemoryIdempotencyRegistry,
             );
         });

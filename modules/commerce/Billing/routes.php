@@ -3,7 +3,11 @@
 declare(strict_types=1);
 
 use Billing\Presentation\Http\PaymentWebhookController;
+use Billing\Presentation\Internal\CommerceWireController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/billing/webhooks/{provider}', PaymentWebhookController::class)
     ->name('billing.webhooks.receive');
+
+// C4.1: commerce wire operations served so far (contracts/commerce/http/v1/operations.json).
+Route::post('/internal/v1/reservations/reserve', CommerceWireController::class);

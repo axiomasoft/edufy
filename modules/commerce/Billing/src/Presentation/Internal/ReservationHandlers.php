@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Billing\Presentation\Internal;
+
+use Billing\Application\Reservations\ReservationRejected;
+use Billing\Application\Reservations\ReserveCredits;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\WireException;
+
+/** C4.1: commerce.reservations.* — platform scope; the caller service and its operation id key the reservation. */
+final readonly class ReservationHandlers
+{
+    public function __construct(private TenantContext $tenant, private ReserveCredits $reserve) {}
+
+    public function reserve(OperationRequest $request): HandlerResult
+    {
+        if ($request->scope['type'] !== 'platform') {
+            throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'commerce.platform_scope_required']]);
+        }
+        $p = $request->payload;
+        if (($p['amount']['currency'] ?? null) !== ReserveCredits::CURRENCY || ($p['amount']['amount'] ?? 0) <= 0) {
+            throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/amount', 'reason' => 'commerce.positive_xcr_amount_required']]);
+        }
+        $hash = hash('sha256', json_encode([$p['account_ref'], $p['amount'], $p['purpose'], $p['lease_seconds']], JSON_THROW_ON_ERROR));
+        try {
+            $out = $this->tenant->runFor(TenantKey::platform(), fn (): array => $this->reserve->reserve(
+                $request->caller->service, $request->operationId, $hash, (string) $p['account_ref'], (int) $p['amount']['amount'], (string) $p['purpose'], (int) $p['lease_seconds'],
+            ));
+        } catch (ReservationRejected $e) {
+            $code = $e->notFound ? ErrorCode::NotFound : ($e->idempotency ? ErrorCode::IdempotencyConflict : ErrorCode::Conflict);
+            throw new WireException($code, [['reason' => $e->reason]]);
+        }
+
+        return new HandlerResult(['result' => [
+            'reservation_id' => $out['reservation']->id,
+            'lease_expires_at' => $out['reservation']->lease_until->toIso8601ZuluString(),
+        ]]);
+    }
+}

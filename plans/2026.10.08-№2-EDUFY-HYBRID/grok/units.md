@@ -1,5 +1,11 @@
 # Units (≤25 min each: one operation/contract + tests + `--only` gate + push)
 
+## Pre-gate checklist (every unit)
+1. Tables changed → `php tools/bin/workspace manifest --write` (data-ownership/capabilities catalogs in apps/*/bootstrap/catalog).
+2. New ledger entries go to section `<id>_units` (e.g. `c4_1_units`) until the iteration closes; rename to `<id>` at close.
+3. A dependency is added in the same unit as its first usage.
+4. Fast local checks before the gate: `php tools/bin/contracts check`, ledger, deptrac, pint on changed files.
+
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.
 A dependency (composer require, lock change) is added in the same unit as its first usage — the isolation gate rejects unused dependencies.

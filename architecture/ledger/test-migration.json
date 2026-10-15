@@ -16684,6 +16684,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/ReserveWireTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U1b commerce.reservations.reserve producer boundary",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
