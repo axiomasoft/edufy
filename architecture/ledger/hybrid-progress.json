@@ -99326,6 +99326,12 @@
    "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpSchoolMembershipReader.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/MembershipClientTest.php",
    "note": "AI consumes only schoolIds/inSchool via existing Identity facade. Retired unused staff-directory methods and all four frozen membership debt rows; current per-link contract sets narrowed, A1 source unchanged. Two other B2 entries remain."
+  },
+  "TOOLS_capability_catalog": {
+   "disposition": "local",
+   "path": "tools/bin/capabilities",
+   "test": "tools/tests/static-arch/CapabilityPathTest.php",
+   "note": "Literal ServiceCatalog::requireCapability guards join OwnerAdmission guards in the preflight graph. Readonly regression on actual native Identity/AI entries: red14rules/1failure then green14/0. Owner-only enable/refusal logic unchanged. External CI startup billing refusal recorded, not a code PASS."
   }
  }
 }

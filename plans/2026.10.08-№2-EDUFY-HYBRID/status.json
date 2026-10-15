@@ -343,5 +343,19 @@
       "decision": "Полностью перейти на новую архитектуру, а не дорабатывать отсутствующие продукты. Владелец подтвердил: SocKit пока нет; реального LLM provider/sandbox тоже нет. Их создание не входит в эту программу; сохранять явный unavailable/skeleton, не выдавать doubles за live acceptance. Волна C до C6.2 и подготовка review остаются текущей задачей.",
       "source": "Owner replies in continuation session 2026-10-16"
     }
+  },
+  "external_blockers": {
+    "fullgate_workspace": {
+      "path": "/workspace/fullgate",
+      "missing_input": "writable /workspace parent for uid/gid1000",
+      "evidence": "/workspace absent, native creation denied; sudo -n requires password; container preparation rejected by security.safe-dirs (literal Docker removal flag). Owner asked to create parent; no retry/bypass."
+    },
+    "mirror_actions": {
+      "run": "https://github.com/edufier/edufy/actions/runs/38812964958",
+      "head": "f76b884e1f3238b3a2b3d83d8cbb715ae5234abd",
+      "jobs_started": 0,
+      "annotation": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the Billing & plans section in your settings",
+      "missing_input": "Account owner resolves billing/spending limit; then a green mirror ci-gate on final review head. No workflow weakening or blind rerun."
+    }
   }
 }

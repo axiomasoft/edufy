@@ -11,7 +11,7 @@ declare(strict_types=1);
  *
  * C4.1: lists every capability a use-case reaches, so a unit enables the whole needed set once instead of discovering
  * an "unavailable capability chain" one test run at a time. Static call graph over modules/<service>/<Module>/src:
- *   - OwnerAdmission::require('<id>') in each visited method (the owner capability),
+ *   - OwnerAdmission::require('<id>') and ServiceCatalog::requireCapability('<id>') in each visited method,
  *   - edges: OwnerAdmission::resolve($x, T::class)->m(, app(T::class)->m(, $this->prop->m( (constructor-typed),
  *     $this->m(, T::m( ; interfaces fan out to every implementation in the service,
  *   - CapabilityUnavailable ids in Infrastructure/Unavailable adapters (foreign ports: need an owner double or wire),
@@ -210,7 +210,7 @@ while ($queue !== []) {
     $c = $classes[$fq];
     $body = $c['methods'][$m];
     $via = substr($fq, (int) strrpos($fq, '\\') + 1)."::{$m}";
-    preg_match_all('/OwnerAdmission::require\(\s*\'([^\']+)\'/', $body, $rm);
+    preg_match_all('/(?:OwnerAdmission::require|ServiceCatalog::requireCapability)\(\s*\'([^\']+)\'/', $body, $rm);
     foreach ($rm[1] as $id) {
         $reached[$id] ??= ['via' => $via, 'kind' => 'owner'];
     }
