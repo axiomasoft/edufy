@@ -12,49 +12,23 @@ declare(strict_types=1);
 function localServiceTests(string $root, string $service, ?string $filter): int
 {
     $app = "{$root}/apps/{$service}";
-    $installed = "{$app}/vendor/composer/installed.json";
     $env = 'EDUFY_TOOLS_UID='.getmyuid().' EDUFY_TOOLS_GID='.getmygid();
     $compose = "{$env} docker compose -f {$root}/docker/compose.tools.yaml";
     $composerInstall = static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} install --prefer-dist --no-interaction --no-progress -q");
 
-    if (! is_file($installed)) {
-        echo "test: {$service}: no vendor — composer install\n";
+    require_once __DIR__.'/vendor-sync.php';
+    $rc = vendorSync($root, $service, static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} dump-autoload -o -q"));
+    if ($rc === 2) {
+        echo "test: {$service}: composer install (no vendor, lock or package composer.json changed)\n";
+        localRun("rm -rf {$app}/vendor/edufy {$app}/vendor/axiomasoft");
         if ($composerInstall() !== 0) {
             return 1;
         }
-    }
-    $packages = json_decode((string) file_get_contents($installed), true, flags: JSON_THROW_ON_ERROR)['packages'] ?? [];
-    $synced = 0;
-    $reinstall = false;
-    foreach ($packages as $package) {
-        if (($package['dist']['type'] ?? null) !== 'path') {
-            continue;
-        }
-        $source = realpath("{$app}/".$package['dist']['url']);
-        $target = "{$app}/vendor/".$package['name'];
-        if ($source === false || ! is_dir($target)) {
-            $reinstall = true;
-
-            continue;
-        }
-        $out = [];
-        exec('rsync -a --delete -i --exclude=/vendor/ --exclude=/node_modules/ '.escapeshellarg($source.'/').' '.escapeshellarg($target.'/'), $out, $rc);
-        if ($rc !== 0) {
-            fwrite(STDERR, "test: rsync failed for {$package['name']}\n");
-
-            return 1;
-        }
-        $changed = array_values(array_filter($out, static fn (string $l): bool => preg_match('/^[<>ch*]/', $l) === 1));
-        $synced += count($changed);
-        foreach ($changed as $line) {
-            if (str_ends_with($line, ' composer.json')) {
-                $reinstall = true;
-            }
-        }
-    }
-    echo "test: {$service}: synced {$synced} changed path-package file(s)".($reinstall ? '; composer.json changed — composer install' : '')."\n";
-    if ($reinstall && $composerInstall() !== 0) {
+        vendorMarkInstalled($root, $service);
+    } elseif ($rc !== 0) {
         return 1;
+    } else {
+        echo "test: {$service}: vendor synced\n";
     }
 
     $modules = array_map('basename', glob("{$root}/modules/{$service}/*", GLOB_ONLYDIR) ?: []);

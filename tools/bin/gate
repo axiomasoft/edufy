@@ -156,7 +156,17 @@ fi
 # Path packages are mirrored into apps/<s>/vendor and their lock reference hashes only composer.json, so a plain
 # `composer install` keeps a stale copy of changed module/chassis sources (CI checks out fresh and never sees it).
 # Drop the mirrored edufy/* and axiomasoft/* copies first: the install then re-mirrors the current tree, as in CI.
-install_app() { rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress; }
+# install_app: --full (and EDUFY_GATE_FRESH_VENDOR=1) re-mirrors every path package with a real composer install, as CI.
+# Intermediate runs rsync the path packages into the existing vendor (tools/bin/lib/vendor-sync.php: byte-identical
+# mirror; lock/package composer.json change or no vendor → the real install). Saves ~40 s per app (C4.1 perf).
+install_app() {
+  if [ "$full" = 0 ] && [ "${EDUFY_GATE_FRESH_VENDOR:-0}" != 1 ]; then
+    php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q"
+    case $? in 0) echo "install_app $1: vendor synced (rsync)"; return 0 ;; 1) return 1 ;; esac
+  fi
+  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
+    && php tools/bin/lib/vendor-sync.php mark "$1"
+}
 isolation_one() {
   install_app "$1" && tools --entrypoint php tools tools/bin/isolation "$1" --out="$OUT/isolation" && php tools/tests/isolation-gate.php "$OUT/isolation/$1.json"
 }
