@@ -5,11 +5,11 @@ declare(strict_types=1);
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -19,7 +19,7 @@ beforeEach(function (): void {
 
 describe('AiCoreInteractiveSchema settings', function (): void {
     it('reads interactive set_ keys with canonical defaults', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $settings = app(SettingsPort::class);
 
         app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($settings, $school): void {
@@ -38,7 +38,7 @@ describe('AiCoreInteractiveSchema settings', function (): void {
 
     it('treats ai_video_biometric consent as not granted by default', function (): void {
         $granted = app(TenantContext::class)->runFor(TenantKey::platform(), function (): bool {
-            $student = User::factory()->create();
+            $student = UserRef::create();
 
             return app(ConsentService::class)->isGranted(
                 studentId: $student->id,

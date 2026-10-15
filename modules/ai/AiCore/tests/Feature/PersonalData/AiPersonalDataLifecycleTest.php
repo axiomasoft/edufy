@@ -27,27 +27,27 @@ use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Government\Domain\Models\Country;
 use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Platform\Application\Erasure\SubmitErasureRequest;
 use Platform\Infrastructure\Settings\SettingsCatalog;
 use SchoolOrg\Domain\Models\Discipline;
-use SchoolOrg\Domain\Models\School;
 use Tests\TestCase;
 
 final class AiPersonalDataLifecycleTest extends TestCase
 {
     use RefreshDatabase;
 
-    private School $schoolA;
+    private SchoolRef $schoolA;
 
-    private User $student;
+    private UserRef $student;
 
     private Discipline $discipline;
 
@@ -56,8 +56,8 @@ final class AiPersonalDataLifecycleTest extends TestCase
         parent::setUp();
         AiPolicy::forPlatform();
         $country = Country::query()->create(['code' => 'AI', 'name' => 'Ai personal data']);
-        $this->schoolA = School::factory()->create(['country_id' => $country->id]);
-        $this->student = User::factory()->create();
+        $this->schoolA = SchoolRef::create(['country_id' => $country->id]);
+        $this->student = UserRef::create();
         $this->discipline = Discipline::factory()->create();
     }
 
@@ -117,7 +117,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
             'input' => ['answer' => 'private'],
         ]));
 
-        $reviewer = User::factory()->create();
+        $reviewer = UserRef::create();
         $authority = \Mockery::mock(PrivacyReviewAuthority::class);
         $authority->shouldReceive('authorize')->andReturn('platform_moderator');
         app()->instance(PrivacyReviewAuthority::class, $authority);
@@ -148,7 +148,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
 
     public function test_blocks_new_knowledge_map_rows_after_ai_behavior_analysis_consent_revocation_but_keeps_old_rows(): void
     {
-        $parent = User::factory()->create();
+        $parent = UserRef::create();
         ParentLink::query()->create([
             'parent_id' => $parent->id,
             'student_id' => $this->student->id,

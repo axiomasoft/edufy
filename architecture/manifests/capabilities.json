@@ -2677,14 +2677,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.persistence.aitaskwriteguard.assertAllowed": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.entitlement.defaultentitlementresolver.isAgentEnabled": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.interactive.consentceilingrelay.grant": {
       "available": false,
@@ -2697,9 +2697,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.interactive.consentceilingrelay.current": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.interactive.consentceilingrelay.currentScoped": {
       "available": false,
@@ -2727,9 +2727,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.lifecycle.consentrevocationhandler.assertProfileUpdatesAllowed": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.lifecycle.aisessionretentionpolicy.purge": {
       "available": false,
@@ -2747,9 +2747,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.crisis.crisisauditreader.readEvent": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.infrastructure.crisis.crisisauditreader.readFragment": {
       "available": false,
@@ -2757,14 +2757,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.infrastructure.crisis.crisisslametrics.slaMinutes": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.crisis.crisisreporterimpl.report": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation": {
       "available": false,
@@ -2872,14 +2872,14 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.compliance.crossborderinteractivegate.authorize": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.compliance.crossborderinteractivegate.representativeConsented": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.profile.consentexclusionreview.queue": {
       "available": false,
@@ -2947,9 +2947,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.registry.resolveeffectiveautonomy.resolve": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskevents.publish": {
       "available": false,
@@ -2957,9 +2957,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.run.cancelagentrun.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.application.run.confirmagentrun.confirm": {
       "available": false,
@@ -2972,19 +2972,19 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.run.startagentrun.run": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.startagentrun.dispatchLlm": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskrunwriter.writeOutput": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskrunwriter.transitionAction": {
       "available": false,
@@ -2997,9 +2997,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.run.completeagentrun.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.jobs.sweepidlesessionsjob.sweep": {
       "available": false,
@@ -3007,9 +3007,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "ai.application.jobs.sweepstalerunsjob.sweep": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.policies.crisiseventpolicy.canAccess": {
       "available": false,
@@ -3042,9 +3042,9 @@
       "reason": "A2 console operation unavailable until owner schema and business protocol integration."
     },
     "ai.console.evaltutorcommand": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.console.reconcilecreditscommand": {
       "available": false,
@@ -3102,54 +3102,54 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.crisisawaitingconfirmationdetector.taskIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.crisiseventwithoutnotificationdetector.eventIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.publishedwithoutentitlementdetector.recommendationIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.publishedwithoutentitlementdetector.lessonSummaryIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.infrastructure.detectors.unconfirmeddomainattestationdetector.unattestedIds": {
       "available": false,
@@ -3157,9 +3157,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.infrastructure.detectors.creditaccountxorviolationdetector.taskIds": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.infrastructure.crisis.crisisauditreader.find": {
       "available": false,
@@ -3212,9 +3212,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.compliance.registerrecipientassessment.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.compliance.dispatchinteractivetransfer.execute": {
       "available": false,
@@ -3222,9 +3222,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.compliance.recordrknnotification.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests (pass 2)"
     },
     "ai.application.compliance.crossborderreport.execute": {
       "available": false,
@@ -3262,14 +3262,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.run.resolvesubjectscope.lookupOwnedSubject": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.startagentrun.findActiveTask": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskrunwriter.create": {
       "available": false,
@@ -3282,9 +3282,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.run.aitaskrunwriter.recordMetering": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskrunwriter.insertSlot": {
       "available": false,

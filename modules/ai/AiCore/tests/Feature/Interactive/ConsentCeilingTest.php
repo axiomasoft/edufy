@@ -18,6 +18,8 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\VidAssetType;
@@ -32,11 +34,9 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
 use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -195,12 +195,12 @@ it('stores no voice or face embedding columns', function (): void {
     expect($columns)->toBeEmpty();
 });
 
-/** @return array{school: School, student: User, actor: User, topic: KbTopic} */
+/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} */
 function consentCeilingFixture(bool $withBaseConsent = false): array
 {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $actor = UserRef::create();
     $topic = KbTopic::factory()->create();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor, $withBaseConsent): void {
@@ -219,7 +219,7 @@ function consentCeilingFixture(bool $withBaseConsent = false): array
     return compact('school', 'student', 'actor', 'topic');
 }
 
-/** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
 function consentCeilingStart(array $fixture): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
@@ -241,7 +241,7 @@ function consentCeilingAllowAvatar(): void
     });
 }
 
-function consentCeilingPublishClip(KbTopic $topic, User $author): void
+function consentCeilingPublishClip(KbTopic $topic, UserRef $author): void
 {
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author): void {
         $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);

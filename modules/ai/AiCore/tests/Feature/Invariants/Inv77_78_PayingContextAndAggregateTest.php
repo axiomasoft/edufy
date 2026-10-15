@@ -9,9 +9,9 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\Discipline;
@@ -46,7 +46,7 @@ describe('AiCoreInvariants inv 77/78', function (): void {
     });
 
     it('inv 77 returns cross-school aggregate only without per-topic rows', function (): void {
-        $studentId = User::factory()->create()->id;
+        $studentId = UserRef::create()->id;
         $disciplineA = Discipline::factory()->create();
         $disciplineB = Discipline::factory()->create();
 

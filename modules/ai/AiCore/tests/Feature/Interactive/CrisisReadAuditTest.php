@@ -9,14 +9,14 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -27,9 +27,9 @@ beforeEach(function (): void {
 afterEach(fn () => app(TenantContext::class)->clear());
 
 it('writes an audit read for the event, the fragment, and the review queue', function (): void {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $reviewer = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $reviewer = UserRef::create();
     $session = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): AiSession {
         return AiSession::query()->create([
             'student_id' => $student->id,

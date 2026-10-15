@@ -7,11 +7,11 @@ use AiCore\Application\Interactive\Media\ResolveStartMode;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/interactive-support.php';
 
@@ -28,8 +28,8 @@ describe('AiCoreInvariants inv 72', function (): void {
             ->and($source)->toContain('InteractiveConsentGate')
             ->and(interactiveConsentCeilingViolations())->toBe(0);
 
-        $school = School::factory()->create();
-        $student = User::factory()->create();
+        $school = SchoolRef::create();
+        $student = UserRef::create();
         $ceiling = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): RealtimeMediaMode => app(InteractiveConsentGate::class)->maximumMode(
             studentId: $student->id,
             schoolId: $school->id,
@@ -39,8 +39,8 @@ describe('AiCoreInvariants inv 72', function (): void {
     });
 
     it('negative ritual: a hybrid session without biometric consent is a ceiling violation', function (): void {
-        $school = School::factory()->create();
-        $student = User::factory()->create();
+        $school = SchoolRef::create();
+        $student = UserRef::create();
         app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): void {
             AiSession::query()->create([
                 'student_id' => $student->id,

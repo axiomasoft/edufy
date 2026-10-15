@@ -11,10 +11,11 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,7 +29,6 @@ use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\ClassGroup;
 use SchoolOrg\Domain\Models\ClassSubject;
 use SchoolOrg\Domain\Models\Discipline;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -147,9 +147,9 @@ it('rejects ai_tasks rows that charge credits without a credit account', functio
 });
 
 it('keeps journal marks when an ai_task is deleted', function (): void {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $teacher = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $teacher = UserRef::create();
     $tenant = app(TenantContext::class);
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $teacher): void {
@@ -204,10 +204,10 @@ it('indexes the ai_crisis_events review queue and source reference lookup', func
 });
 
 it('isolates school-scoped AiCore rows by denormalized school_id', function (): void {
-    $schoolA = School::factory()->create();
-    $schoolB = School::factory()->create();
+    $schoolA = SchoolRef::create();
+    $schoolB = SchoolRef::create();
     $tenant = app(TenantContext::class);
-    $student = User::factory()->create();
+    $student = UserRef::create();
     $agent = AiAgent::factory()->create(['code' => AgentCode::LessonSummary->value]);
     $taskA = $tenant->runFor(new TenantKey('school', $schoolA->id), fn (): string => AiTask::factory()->create([
         'agent_id' => $agent->id,

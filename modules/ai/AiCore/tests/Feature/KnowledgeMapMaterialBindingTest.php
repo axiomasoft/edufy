@@ -12,11 +12,11 @@ use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
+use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SchoolOrg\Domain\Models\Discipline;
 
@@ -24,14 +24,14 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     seedAiTaskLifecycle();
-    $this->student = User::factory()->create();
+    $this->student = UserRef::create();
     $this->discipline = Discipline::factory()->create();
     $this->catalogTopic = KbTopic::factory()->create([
         'topic_key' => 'homework-fractions',
         'is_active' => true,
     ]);
 
-    $parent = User::factory()->create();
+    $parent = UserRef::create();
     ParentLink::query()->create([
         'parent_id' => $parent->id,
         'student_id' => $this->student->id,

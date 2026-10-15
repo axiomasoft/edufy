@@ -20,14 +20,14 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Voice\VoiceDriverNotConfigured;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Journal\Domain\Models\BehaviorNote;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -172,7 +172,7 @@ it('refuses soc_posts while that table is absent', function (): void {
     });
 });
 
-/** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
 function dictate(array $fixture, string $sessionId, string $transcript): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $transcript): string {

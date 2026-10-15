@@ -7,8 +7,8 @@ use AiCore\Application\Run\ConfirmAgentRun;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Platform\Domain\Models\DomainEventOutbox;
@@ -43,7 +43,7 @@ describe('AiTaskLifecycle outbox', function (): void {
 
     it('publishes completed events when a run finishes', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,

@@ -8,13 +8,13 @@ use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use LogicException;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/interactive-support.php';
 
@@ -40,8 +40,8 @@ describe('AiCoreInvariants inv 60', function (): void {
     });
 
     it('negative ritual: an unguarded stored solution is visible to the detector', function (): void {
-        $school = School::factory()->create();
-        $student = User::factory()->create();
+        $school = SchoolRef::create();
+        $student = UserRef::create();
         app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): void {
             $session = AiSession::query()->create([
                 'student_id' => $student->id,

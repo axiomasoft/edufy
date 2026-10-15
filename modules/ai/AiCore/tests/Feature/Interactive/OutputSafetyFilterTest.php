@@ -8,11 +8,11 @@ use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -23,8 +23,8 @@ beforeEach(function (): void {
 afterEach(fn () => app(TenantContext::class)->clear());
 
 it('returns a refusal and one crisis event from a single classifier pass', function (): void {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
     $session = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): AiSession {
         return AiSession::query()->create([
             'student_id' => $student->id,

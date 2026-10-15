@@ -20,6 +20,8 @@ use AiCore\Domain\Sessions\Exceptions\AvatarModeUnavailable;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\VidAssetType;
@@ -34,11 +36,9 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
 use Platform\Domain\Models\AuditLog;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -51,12 +51,12 @@ beforeEach(function (): void {
 
 afterEach(fn () => app(TenantContext::class)->clear());
 
-/** @return array{school: School, student: User, actor: User, topic: KbTopic} */
+/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} */
 function mediaLadderFixture(): array
 {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $actor = UserRef::create();
     $topic = KbTopic::factory()->create();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
@@ -73,7 +73,7 @@ function mediaLadderFixture(): array
     return compact('school', 'student', 'actor', 'topic');
 }
 
-/** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
 function mediaLadderStart(array $fixture): string
 {
     return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), fn (): string => app(StartSession::class)->execute(
@@ -84,7 +84,7 @@ function mediaLadderStart(array $fixture): string
     ));
 }
 
-function mediaLadderPublishClip(KbTopic $topic, User $author, int $sequence = 1): VidAsset
+function mediaLadderPublishClip(KbTopic $topic, UserRef $author, int $sequence = 1): VidAsset
 {
     return app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($topic, $author, $sequence): VidAsset {
         $entry = KbEntry::factory()->create(['topic_id' => $topic->id, 'created_by' => $author->id]);
@@ -116,7 +116,7 @@ function mediaLadderPublishClip(KbTopic $topic, User $author, int $sequence = 1)
     });
 }
 
-/** @param array{school: School, student: User, actor: User, topic: KbTopic} $fixture */
+/** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: KbTopic} $fixture */
 function mediaLadderPreferHybrid(array $fixture): void
 {
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($fixture): void {

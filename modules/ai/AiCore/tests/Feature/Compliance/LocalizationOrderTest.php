@@ -8,13 +8,13 @@ use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Models\AiPrimaryCollection;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 
@@ -30,9 +30,9 @@ beforeEach(function (): void {
 afterEach(fn () => app(TenantContext::class)->clear());
 
 it('writes the child transcript in the RF database before the external call', function (): void {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $actor = UserRef::create();
     $recipient = crossBorderRecipient($actor, AdequacyStatus::NonAdequate, dpa: true);
     crossBorderNotification($actor, $recipient, new DateTimeImmutable('2026-08-03'), RknVerdict::Allowed);
     crossBorderConsent(['school' => $school, 'student' => $student, 'actor' => $actor]);

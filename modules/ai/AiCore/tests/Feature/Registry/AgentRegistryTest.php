@@ -12,12 +12,12 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Platform\Domain\Models\AuditLog;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -41,7 +41,7 @@ it('seeds ai_agents idempotently from the registry', function (): void {
 });
 
 it('rejects weakening a hard-floor agent autonomy at school scope', function (): void {
-    $school = School::factory()->create();
+    $school = SchoolRef::create();
     $settings = app(SettingsPort::class);
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($settings, $school): void {
@@ -55,7 +55,7 @@ it('rejects weakening a hard-floor agent autonomy at school scope', function ():
 });
 
 it('allows tightening a configurable agent autonomy at school scope', function (): void {
-    $school = School::factory()->create();
+    $school = SchoolRef::create();
     $registry = app(AgentRegistry::class);
     $settings = app(SettingsPort::class);
 
@@ -73,7 +73,7 @@ it('allows tightening a configurable agent autonomy at school scope', function (
 });
 
 it('resolves effective autonomy only through settings', function (): void {
-    $school = School::factory()->create();
+    $school = SchoolRef::create();
     $registry = app(AgentRegistry::class);
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($registry, $school): void {
@@ -83,7 +83,7 @@ it('resolves effective autonomy only through settings', function (): void {
 });
 
 it('answers entitlement through default_enabled and is_active with an audit record', function (): void {
-    $school = School::factory()->create();
+    $school = SchoolRef::create();
     $this->seed(AiAgentsSeeder::class);
 
     $enabled = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): bool => app(EntitlementPort::class)->isAgentEnabled(

@@ -13,12 +13,12 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
-use SchoolOrg\Domain\Models\School;
 
 require_once __DIR__.'/support.php';
 
@@ -183,7 +183,7 @@ it('allows a complete non-adequate dossier when the switch is on and lists the a
 
 it('does not let one school switch authorize another school', function (): void {
     $fixture = crossBorderFixture();
-    $other = School::factory()->create();
+    $other = SchoolRef::create();
     crossBorderCompleteDossier($fixture);
     crossBorderConsent([
         'school' => $other,

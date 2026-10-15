@@ -11,11 +11,11 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 function seedAiTaskLifecycle(): void
 {
@@ -25,9 +25,9 @@ function seedAiTaskLifecycle(): void
     config(['aicore.llm.driver' => 'fake']);
 }
 
-function aiLifecycleSchool(): School
+function aiLifecycleSchool(): SchoolRef
 {
-    return School::factory()->create();
+    return SchoolRef::create();
 }
 
 function aiInSchool(string $schoolId, callable $operation): mixed
@@ -63,7 +63,7 @@ function aiRunAgent(AgentRunRequest $request): AgentRunHandle
                 input: $request->input,
                 subjectType: $request->subjectType,
                 subjectId: $request->subjectId,
-                initiatedBy: User::factory()->create()->id,
+                initiatedBy: UserRef::create()->id,
                 creditAccountId: $request->creditAccountId,
                 externalSessionId: $request->externalSessionId,
             );

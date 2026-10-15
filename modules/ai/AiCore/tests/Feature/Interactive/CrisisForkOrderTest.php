@@ -15,13 +15,13 @@ use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -31,12 +31,12 @@ beforeEach(function (): void {
 
 afterEach(fn () => app(TenantContext::class)->clear());
 
-/** @return array{school: School, student: User, actor: User, session: AiSession} */
+/** @return array{school: SchoolRef, student: UserRef, actor: UserRef, session: AiSession} */
 function crisisForkFixture(): array
 {
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $actor = UserRef::create();
     $session = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student): AiSession {
         return AiSession::query()->create([
             'student_id' => $student->id,
@@ -146,7 +146,7 @@ it('reports a crisis with no consent and after consent is revoked', function ():
         expect(app(ConsentService::class)->current(
             studentId: $fixture['student']->id,
             type: 'personal_data',
-            scope: ConsentScope::School,
+            scope: ConsentScope::SchoolRef,
             schoolId: $fixture['school']->id,
         ))->toBeNull()
             ->and(AiCrisisEvent::query()->where('ai_session_id', $fixture['session']->id)->count())->toBe(1);
@@ -160,7 +160,7 @@ it('reports a crisis with no consent and after consent is revoked', function ():
         actorId: $fixture['actor']->id,
         studentId: $fixture['student']->id,
         type: 'personal_data',
-        scope: ConsentScope::School,
+        scope: ConsentScope::SchoolRef,
         schoolId: $fixture['school']->id,
         policyVersion: '1.0',
     );
@@ -174,7 +174,7 @@ it('reports a crisis with no consent and after consent is revoked', function ():
         $current = app(ConsentService::class)->current(
             studentId: $fixture['student']->id,
             type: 'personal_data',
-            scope: ConsentScope::School,
+            scope: ConsentScope::SchoolRef,
             schoolId: $fixture['school']->id,
         );
         expect($current)->not->toBeNull()

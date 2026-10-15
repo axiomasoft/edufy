@@ -18,6 +18,8 @@ use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
 use AiCore\Policies\CrisisEventPolicy;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -29,7 +31,6 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Contracts\AccountReader;
 use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
 use Journal\Contracts\ParentVisibility;
 use Notifications\Application\Notify;
 use Notifications\Application\RecipientSettings;
@@ -43,7 +44,6 @@ use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 use Platform\Domain\Models\DomainEventOutbox;
 use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use Tests\Support\EnrollmentFixture;
 use Tests\Support\ReadOnlySettings;
@@ -96,15 +96,15 @@ function crisisBindTestNotificationBus(): void
 
 function crisisFixture(): array
 {
-    $school = School::factory()->create();
+    $school = SchoolRef::create();
     $tenant = app(TenantContext::class);
 
     return $tenant->runFor(new TenantKey('school', $school->id), function () use ($school): array {
         $year = AcademicYear::factory()->create(['school_id' => $school->id]);
-        $student = User::factory()->create();
-        $parent = User::factory()->create();
-        $director = User::factory()->create();
-        $homeroom = User::factory()->create();
+        $student = UserRef::create();
+        $parent = UserRef::create();
+        $director = UserRef::create();
+        $homeroom = UserRef::create();
         $staff = SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $homeroom->id, 'position' => 'teacher']);
         SchoolStaff::factory()->create(['school_id' => $school->id, 'user_id' => $director->id, 'position' => 'director']);
         $class = SchoolClass::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id, 'homeroom_staff_id' => $staff->id]);

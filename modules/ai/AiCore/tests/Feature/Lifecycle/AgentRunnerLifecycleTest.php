@@ -9,10 +9,10 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -92,7 +92,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
     it('rolls back a terminal transition and keeps the active subject slot intact', function (): void {
         $school = aiLifecycleSchool();
         $subjectId = (string) Str::uuid7();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
 
         aiInSchool(
             schoolId: $school->id,
@@ -185,7 +185,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
 
     it('keeps confirmation-path output available before confirm and does not rewrite it or re-meter', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,

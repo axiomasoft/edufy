@@ -7310,21 +7310,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/OutputSafetyFilterTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 1,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/ProviderIdentificationRejectionTest.php",
@@ -7350,21 +7344,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Interactive/SchemaTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 2,
-            "failed": 0,
-            "errors": 4,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 2,
+            "passed": 6,
             "failed": 0,
-            "errors": 4,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/ai/modules/ai/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php.; Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found; Illuminate\\Contracts\\Filesystem\\FileNotFoundException: File does not exist at path /app/apps/ai/modules/ai/AiCore/database/migrations/2026_09_21_170040_seed_interactive_settings.php.; Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Interactive/SessionBillingTest.php",
@@ -7490,41 +7478,29 @@
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv39_CrisisFailOpenTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; FSMIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; FSMIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv40_SingleActiveRunTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv41_42_ConsumeAndAtomicityTest.php",
@@ -7550,21 +7526,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv43_SweepNoTtlTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv44_SubjectWithdrawalTest.php",
@@ -7710,21 +7680,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv71Test.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 1,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 1,
+            "passed": 2,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Error: Class \"SchoolOrg\\Domain\\Models\\School\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Invariants/Inv72Test.php",
@@ -7824,21 +7788,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Invariants/SlotEquivalenceTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 4,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 4,
             "failed": 0,
-            "errors": 4,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/KnowledgeMapMaterialBindingTest.php",
@@ -7924,21 +7882,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskWriteGuardTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 2,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (FSMIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (FSMIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2-X2-ai: SchoolRef/UserRef opaque-id doubles"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Lifecycle/InteractiveRetentionTest.php",

@@ -13,9 +13,9 @@ use AiCore\Contracts\LlmResult;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -175,7 +175,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
     it('passes task.complete from confirmed after teacher confirmation', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
@@ -243,7 +243,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
     it('passes task.confirm as part of teacher confirmation', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
@@ -268,7 +268,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
     it('passes task.reject from awaiting_confirmation', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
@@ -293,7 +293,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
     it('treats a repeated task.reject as a no-op once already rejected', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
@@ -320,7 +320,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
     it('rejects confirm after reject without leaving a confirmed status', function (): void {
         $school = aiLifecycleSchool();
-        $teacher = User::factory()->create();
+        $teacher = UserRef::create();
         $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,

@@ -10,6 +10,7 @@ use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\SchoolRef;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -20,7 +21,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Platform\Domain\Models\AuditLog;
 use Platform\Domain\Models\DomainEventOutbox;
-use SchoolOrg\Domain\Models\School;
 
 require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Ledger/support.php';
 
@@ -38,7 +38,7 @@ afterEach(function (): void {
 
 describe('AiCoreReconciliation credit bijection', function (): void {
     it('backfills a completed task without a canonical consume exactly once', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $account = app(TenantContext::class)->runFor(TenantKey::platform(),
             fn (): CreditAccount => CreditAccount::factory()->create([
                 'holder_type' => $school->getMorphClass(),

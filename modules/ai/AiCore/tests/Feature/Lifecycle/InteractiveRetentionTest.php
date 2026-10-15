@@ -24,12 +24,12 @@ use AiCore\Infrastructure\Lifecycle\AiVlmResultRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\CrossBorderEvidenceRetentionPolicy;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\UserRef;
 use Billing\Domain\Models\CreditAccount;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use PHPUnit\Framework\Attributes\Test;
 use Platform\Application\Lifecycle\RunRetentionPurge;
@@ -65,7 +65,7 @@ final class InteractiveRetentionTest extends TestCase
     public function interactive_retention_floor_zero_runs_and_deletes_nothing(): void
     {
         $school = aiLifecycleSchool();
-        $student = User::factory()->create();
+        $student = UserRef::create();
         $sessionId = aiInSchool($school->id, function () use ($school, $student): string {
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
@@ -101,7 +101,7 @@ final class InteractiveRetentionTest extends TestCase
     public function interactive_retention_deletes_only_expired_rows(): void
     {
         $school = aiLifecycleSchool();
-        $student = User::factory()->create();
+        $student = UserRef::create();
         [$oldId, $freshId] = aiInSchool($school->id, function () use ($school, $student): array {
             $old = AiSession::query()->create([
                 'student_id' => $student->id,
@@ -151,7 +151,7 @@ final class InteractiveRetentionTest extends TestCase
     #[Test]
     public function interactive_retention_retains_cross_border_evidence(): void
     {
-        $author = User::factory()->create();
+        $author = UserRef::create();
         $recipient = crossBorderRecipient(author: $author, status: AdequacyStatus::Unknown);
         crossBorderNotification(
             author: $author,
@@ -182,7 +182,7 @@ final class InteractiveRetentionTest extends TestCase
     public function interactive_erasure_clears_derivatives_and_keeps_task_spend(): void
     {
         $school = aiLifecycleSchool();
-        $student = User::factory()->create();
+        $student = UserRef::create();
         $account = $this->tenant->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create([
             'holder_id' => $school->id,
             'balance' => '20.0000',

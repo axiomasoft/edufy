@@ -15,6 +15,8 @@ use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Gate\CreditGateService;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
@@ -22,9 +24,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\Consent;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -40,9 +40,9 @@ afterEach(fn () => app(TenantContext::class)->clear());
 it('bills one tutor_realtime_media run with the session aggregate', function (): void {
     expect(app(CreditGate::class))->toBeInstanceOf(CreditGateService::class);
 
-    $school = School::factory()->create();
-    $student = User::factory()->create();
-    $actor = User::factory()->create();
+    $school = SchoolRef::create();
+    $student = UserRef::create();
+    $actor = UserRef::create();
     $topic = KbTopic::factory()->create();
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {

@@ -9,16 +9,16 @@ use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Enums\VlmTriggerType;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
+use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use SchoolOrg\Domain\Models\School;
 
 uses(RefreshDatabase::class);
 
@@ -50,7 +50,7 @@ describe('AiCoreInteractiveSchema', function (): void {
         expect(DB::table('pg_constraint')->where('conname', 'ai_sessions_realtime_media_mode_domain')->exists())->toBeTrue();
 
         app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
-            $student = User::factory()->create();
+            $student = UserRef::create();
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
                 'school_id' => null,
@@ -117,9 +117,9 @@ describe('AiCoreInteractiveSchema', function (): void {
     });
 
     it('nulls ai_crisis_events.ai_session_id when the session is deleted', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $eventId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): string {
-            $student = User::factory()->create();
+            $student = UserRef::create();
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
                 'school_id' => $school->id,
@@ -148,9 +148,9 @@ describe('AiCoreInteractiveSchema', function (): void {
     });
 
     it('persists a vlm result row linked to a session', function (): void {
-        $school = School::factory()->create();
+        $school = SchoolRef::create();
         $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school): string {
-            $student = User::factory()->create();
+            $student = UserRef::create();
             $session = AiSession::query()->create([
                 'student_id' => $student->id,
                 'school_id' => $school->id,
