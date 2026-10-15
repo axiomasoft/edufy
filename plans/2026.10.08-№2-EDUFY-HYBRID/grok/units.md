@@ -79,6 +79,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7a (8735a3d0): 11 persistence-boundary cases prove safe replay and retire terminal retry markers; remaining debt/migration and closing stay separate.
 - [x] DEBT-ai B2a (968b0594): Identity consent reads current/current_scoped/is_granted/revocations with tenant checks; B2b AI client + revocation event and B2c other Identity ports remain separate.
 - [x] DEBT-ai B2b1 (15581b95): AI current/currentScoped/isGranted wire client and container binding; three closed debt entries retired. B2b2 durable revocation and other B2 ports remain open.
+- [x] DEBT-ai B2b2 (12ff6b4f): Identity atomic biometric-revoked outbox + AI deferred carrier intent/worker; current ceiling and lowering survive avatar outage. Other B2 ports/migrations remain open.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
@@ -167,3 +168,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 36. A newly active HTTP operation needs both its WireKernel handler and an application route. Owner tests match every active operation against the router (non-empty set). `implemented_in` names the iteration (e.g. C4.2), not a unit suffix. Test credential changes must precede the first request in that test: a route may retain its controller/kernel instance across requests.
 
 37. Before claiming real-package/provider acceptance, verify the actual repository/API/driver and required sandbox inputs. A registered fake or scripted provider is local evidence only. Record the exact unavailable source/error and ask for the missing external input early while continuing independent authorized work.
+
+38. Event assertions filter the shared outbox by event name (local audit has its own facts); audit reads use the owner probe with a qualified tenant predicate. Rollback catch blocks never swallow assertion failures. Tests that commit use per-case clean run-owned resources. Revocation-driven media lowering must work when the external adapter is unavailable.
