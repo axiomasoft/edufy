@@ -47,3 +47,7 @@ Run `php tools/bin/test ai [filter]` from the host; it syncs owning path package
 `ConfirmAgentRun` confirms an AI proposal only: initiating actor, current personal-data consent for a named student and confirmed capture are required. `AgentTaskReader::isAttested` rechecks consent at the owner command read; it is not domain authorization. Journal `CurrentMarkWriter::recordAiConfirmed` and Content publication commands own product authorization and writes. AI never invokes them from task confirmation. `ConfirmDictation` accepts only local `tch_reports`; Journal/Social routes refuse before a transition or remote command. Owner wire acceptance and consent-event delivery are not certified here (C4.3 / DEBT-ai B2 / D2.1).
 
 Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that package-relative path and refuses empty discovery. Inv60 and SocraticGate exercise all three fixtures.
+
+## Identity reads (C4.2 B2b1)
+
+`AI_IDENTITY_URL` and `AI_IDENTITY_CREDENTIAL` select the consumer-owned `HttpConsentService` for current/currentScoped/isGranted. Missing configuration, owner refusal/outage and a response for a different subject/purpose/school fail closed. Each decision is a fresh owner read. The container no longer extends this port with `ConsentCeilingRelay`. Durable event revocation, history synchronization, actor-bound consent commands and other Identity facts remain open B2 work; this read unit does not certify revocation delivery.

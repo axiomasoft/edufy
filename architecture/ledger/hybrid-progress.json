@@ -93312,11 +93312,11 @@
      },
      "ai.identity.consent_service.current": {
       "contract": "identity.consent_service.current",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.consent_service.currentScoped": {
       "contract": "identity.consent_service.current_scoped",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.consent_service.grant": {
       "contract": "identity.consent_service.grant",
@@ -93324,7 +93324,7 @@
      },
      "ai.identity.consent_service.isGranted": {
       "contract": "identity.consent_service.is_granted",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.consent_service.revoke": {
       "contract": "identity.consent_service.revoke",
@@ -99372,6 +99372,12 @@
    "path": "modules/identity/Identity/src/Presentation/Internal/ConsentReadHandlers.php",
    "test": "modules/identity/Identity/tests/Feature/ConsentReadWireTest.php",
    "note": "Identity now serves current/current_scoped/is_granted/revocations with exact envelope tenant; AI client and revocation event remain B2b. No closed debt removed before the consumer is wired."
+  },
+  "B2b1": {
+   "disposition": "api",
+   "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentService.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/ConsentClientTest.php",
+   "note": "Configured AI Identity reads fail closed on wire errors or mismatched subject/type/school; no cached grant. Removed broken consent-ceiling container extension. Consent event delivery remains the next B2b2 unit; no revocation transport claim."
   }
  }
 }

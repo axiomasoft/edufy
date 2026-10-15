@@ -98,8 +98,8 @@ use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
+use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
@@ -115,7 +115,6 @@ use AiCore\Infrastructure\Detectors\PublishedWithoutEntitlementDetector;
 use AiCore\Infrastructure\Detectors\UnconfirmedDomainAttestationDetector;
 use AiCore\Infrastructure\Detectors\WithdrawnSubjectActiveRunDetector;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
-use AiCore\Infrastructure\Interactive\ConsentCeilingRelay;
 use AiCore\Infrastructure\Interactive\NoAvatarAdapterCatalog;
 use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
@@ -177,6 +176,7 @@ use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -268,11 +268,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new AiCoreTenantSqlExemption);
         $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'ai_tasks', 'ai_lesson_summaries', 'ai_recommendations', 'ai_sessions');
-        $this->app->extend(abstract: ConsentService::class, closure: function (ConsentService $inner, Application $app): ConsentService {
-            OwnerAdmission::require('ai.identity.consent_ceiling');
-
-            return new ConsentCeilingRelay(inner: $inner, app: $app);
-        });
 
         $this->app->make(AgentDefinitions::class)->registerAll();
         $this->app->make(PersonalDataSubjectResolvers::class)->register(new AiVlmSessionSubjectResolver);
@@ -382,7 +377,18 @@ final class AiCoreServiceProvider extends ServiceProvider
     /** A2.4: consumer ports of foreign capabilities -> named CapabilityUnavailable adapters (owner implementation pending). */
     private function registerUnavailableAdapters(): void
     {
-        $this->app->bind(ConsentService::class, IdentityConsentService::class);
+        $this->app->bind(ConsentService::class, function (Application $app): ConsentService {
+            $url = getenv('AI_IDENTITY_URL');
+            $secret = getenv('AI_IDENTITY_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new IdentityConsentService;
+            }
+
+            return new HttpConsentService(
+                new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'identity', $url, $secret, ! $app->environment('production'))),
+                $app->make(TenantContext::class),
+            );
+        });
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(SchoolMembershipReader::class, IdentitySchoolMembershipReader::class);
         $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);

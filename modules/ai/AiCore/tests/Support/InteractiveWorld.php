@@ -36,9 +36,8 @@ final class InteractiveWorld implements ConsentService, LibrarySegmentPort, Scho
     {
         $world = new self;
         app()->bind(SchoolMembershipReader::class, fn (): self => $world);
-        // instance(), not bind(): AiCoreServiceProvider extends ConsentService with ConsentCeilingRelay behind
-        // 'ai.identity.consent_ceiling', which is absent from the ai service catalog (gap recorded in C4.2-X3 proposals:
-        // revocation must reach ai as an identity event). Relay-dependent cases stay red until then.
+        // Owner facts for isolated AI tests. Revocation delivery is exercised explicitly through the event boundary;
+        // changing this double's decision alone does not invoke another service's callback.
         app()->instance(ConsentService::class, $world);
         app()->bind(TopicResolutionPort::class, fn (): self => $world);
         app()->instance(LibrarySegmentPort::class, $world);
