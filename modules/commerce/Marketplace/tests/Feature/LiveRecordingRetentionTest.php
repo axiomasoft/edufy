@@ -5,9 +5,7 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Files\Domain\Models\File;
-use Illuminate\Validation\ValidationException;
-use Marketplace\Application\Ports\Platform\SettingsPort;
+use Illuminate\Support\Str;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
 use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
@@ -17,31 +15,20 @@ require_once __DIR__.'/live-helpers.php';
 
 beforeEach(function (): void {
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+        marketCanonicalReferenceDouble();
         marketEnsureAdultThreshold();
     });
 });
 
-it('rejects zero retention days as perpetual storage (F-93)', function (): void {
-    expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(SettingsPort::class)->put(
-        key: 'privacy.mkt_live_recording_retention_days',
-        level: 'platform',
-        scopeId: null,
-        value: 0,
-    )))->toThrow(ValidationException::class);
-});
+// F-93 (zero retention = perpetual storage) is enforced by the settings owner: Platform SettingsHierarchyTest.
 
 it('creates a destruction carrier when retention purges a recording', function (): void {
     $sessionId = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
-        $uploader = marketUser();
-        $file = File::factory()->create([
-            'school_id' => null,
-            'uploaded_by' => $uploader->id,
-            'created_at' => CarbonImmutable::now('UTC')->subYears(2),
-        ]);
+        $fileId = (string) Str::uuid(); // Files-owned id: opaque reference only
 
         $session = MktLiveSession::factory()->create([
             'status' => MktLiveSessionStatus::Completed,
-            'recording_file_id' => $file->id,
+            'recording_file_id' => $fileId,
             'updated_at' => CarbonImmutable::now('UTC')->subYears(2),
         ]);
 

@@ -167,3 +167,5 @@ review.md описывает Codex со свежим clone; A и B фактич�
 - Tutoring consumer ports (identity.account_reader, commerce.entitlements, content library, ai tutor sessions) stay blocked until a learning use case exists.
 - TutorSessionEconomyTest → tests/System in D2.1 (AiCore + Billing + Identity/Contingent chain).
 - Tutor eval fixtures belong to AiCore (C4.2).
+
+- C4.1-U6c (2026-10-15): SC-MARKET-002 cross-service walk (real school/Contingent TransferProcess, then commerce reads the paid purchase) has no home in module tests; commerce now proves only its side (no school-owned contract reaches mkt_*). Proposal: add it to the D-wave cross-service scenario suite.

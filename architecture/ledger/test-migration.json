@@ -8920,21 +8920,15 @@
         "file": "modules/commerce/Marketplace/tests/Feature/LiveRecordingRetentionTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 2,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 1,
             "failed": 0,
-            "errors": 2,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U6c files ports (recording destruction) / TransferWorld scenario double"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Edufy\\Runtime\\CapabilityUnavailable: Capability unavailable: commerce.platform.settings_port.put (pending:B4.1).); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U6c; F-93 case moved to platform SettingsHierarchyTest (settings owner validates)"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/LiveSessionGuardTest.php",
@@ -9028,21 +9022,15 @@
         "file": "modules/commerce/Marketplace/tests/Feature/TransferAccessRetentionTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 1,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 1,
             "failed": 0,
-            "errors": 1,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1-U6c files ports (recording destruction) / TransferWorld scenario double"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [DatabaseSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U6c; commerce side of SC-MARKET-002 (no school-owned contract reaches mkt_*); cross-service walk → D scenarios"
       },
       {
         "file": "modules/community/Messenger/tests/Feature/AuthorTombstoneProjectionTest.php",
@@ -10997,20 +10985,14 @@
         "kind": "test",
         "result": {
           "application": {
-            "passed": 0,
+            "passed": 17,
             "failed": 0,
-            "errors": 16,
-            "skipped": 0
-          },
-          "integration": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 16,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:B4.1",
-        "note": "A4.1: red in apps/platform (Error: Only arrays and Traversables can be unpacked, null given); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/platform (Error: Only arrays and Traversables can be unpacked, null given); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in B4.1; assertions kept → C4.1: U6c: + F-93 marketplace live recording retention case (from commerce LiveRecordingRetentionTest)"
       },
       {
         "file": "modules/platform/Platform/tests/Feature/SettingsMigrationTest.php",
@@ -13831,283 +13813,283 @@
   "b4_1": {
     "iteration": "B4.1",
     "note": "Settings snapshot, local policy snapshot, audit projection and typed tenancy. Counts filled from the platform application and unit runs.",
-    "files":     [
-        {
-            "file": "modules/platform/Platform/tests/Feature/CreationTransitionTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 6,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/Erasure/ErasureTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 6,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/Events/DomainEventsTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 20,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/Events/EventRegistryIntegrityTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 2,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/Invariants/P5DetectorsTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 2,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/PlatformCoreTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 22,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 2,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/SettingsConcurrencyTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 3,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/SettingsHierarchyTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 16,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/SettingsMigrationTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 1,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/SettingsSeedTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 2,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Feature/SettingsSnapshotTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 6,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Unit/ModuleRegistryReaderTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 1,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Unit/ModuleTreeConsistencyTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 1,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Unit/ScaffoldModuleTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 1,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "modules/platform/Platform/tests/Unit/TableOwnershipResolverTest.php",
-            "kind": "test",
-            "service": "platform",
-            "status": "moved",
-            "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
-            "result": {
-                "application": {
-                    "passed": 1,
-                    "failed": 0,
-                    "errors": 0,
-                    "skipped": 0
-                }
-            }
-        },
-        {
-            "file": "tests/Support/ReadOnlySettings.php",
-            "kind": "support",
-            "status": "moved",
-            "note": "B4.1: file stays on disk for later suites."
-        },
-        {
-            "file": "tests/Unit/Arch/Fixtures/scaffold-worker.php",
-            "kind": "test",
-            "status": "replaced_by:modules/platform/Platform/tests/Unit/ScaffoldModuleTest.php",
-            "note": "B4.1: platform-owned assertions moved into the platform module."
-        },
-        {
-            "file": "tests/Unit/Arch/ModuleRegistryReaderTest.php",
-            "kind": "test",
-            "status": "replaced_by:modules/platform/Platform/tests/Unit/ModuleRegistryReaderTest.php",
-            "note": "B4.1: platform-owned assertions moved into the platform module."
-        },
-        {
-            "file": "tests/Unit/Arch/ModuleTreeConsistencyTest.php",
-            "kind": "test",
-            "status": "replaced_by:modules/platform/Platform/tests/Unit/ModuleTreeConsistencyTest.php",
-            "note": "B4.1: platform-owned assertions moved into the platform module."
-        },
-        {
-            "file": "tests/Unit/Arch/ScaffoldModuleTest.php",
-            "kind": "test",
-            "status": "replaced_by:modules/platform/Platform/tests/Unit/ScaffoldModuleTest.php",
-            "note": "B4.1: platform-owned assertions moved into the platform module."
-        },
-        {
-            "file": "tests/Unit/Arch/TableOwnershipResolverTest.php",
-            "kind": "test",
-            "status": "replaced_by:modules/platform/Platform/tests/Unit/TableOwnershipResolverTest.php",
-            "note": "B4.1: platform-owned assertions moved into the platform module."
+    "files": [
+      {
+        "file": "modules/platform/Platform/tests/Feature/CreationTransitionTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
         }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Erasure/ErasureTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Events/DomainEventsTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 20,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Events/EventRegistryIntegrityTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Invariants/P5DetectorsTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/PlatformCoreTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 22,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/Retention/RetentionTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SettingsConcurrencyTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SettingsHierarchyTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1. → C4.1: U6c: + F-93 marketplace live recording retention case (from commerce LiveRecordingRetentionTest)",
+        "result": {
+          "application": {
+            "passed": 17,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SettingsMigrationTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SettingsSeedTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SettingsSnapshotTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Unit/ModuleRegistryReaderTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Unit/ModuleTreeConsistencyTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Unit/ScaffoldModuleTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/platform/Platform/tests/Unit/TableOwnershipResolverTest.php",
+        "kind": "test",
+        "service": "platform",
+        "status": "moved",
+        "note": "B4.1 application run b41apps plus snapshot b41appw. Unit files: b41unit1.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "tests/Support/ReadOnlySettings.php",
+        "kind": "support",
+        "status": "moved",
+        "note": "B4.1: file stays on disk for later suites."
+      },
+      {
+        "file": "tests/Unit/Arch/Fixtures/scaffold-worker.php",
+        "kind": "test",
+        "status": "replaced_by:modules/platform/Platform/tests/Unit/ScaffoldModuleTest.php",
+        "note": "B4.1: platform-owned assertions moved into the platform module."
+      },
+      {
+        "file": "tests/Unit/Arch/ModuleRegistryReaderTest.php",
+        "kind": "test",
+        "status": "replaced_by:modules/platform/Platform/tests/Unit/ModuleRegistryReaderTest.php",
+        "note": "B4.1: platform-owned assertions moved into the platform module."
+      },
+      {
+        "file": "tests/Unit/Arch/ModuleTreeConsistencyTest.php",
+        "kind": "test",
+        "status": "replaced_by:modules/platform/Platform/tests/Unit/ModuleTreeConsistencyTest.php",
+        "note": "B4.1: platform-owned assertions moved into the platform module."
+      },
+      {
+        "file": "tests/Unit/Arch/ScaffoldModuleTest.php",
+        "kind": "test",
+        "status": "replaced_by:modules/platform/Platform/tests/Unit/ScaffoldModuleTest.php",
+        "note": "B4.1: platform-owned assertions moved into the platform module."
+      },
+      {
+        "file": "tests/Unit/Arch/TableOwnershipResolverTest.php",
+        "kind": "test",
+        "status": "replaced_by:modules/platform/Platform/tests/Unit/TableOwnershipResolverTest.php",
+        "note": "B4.1: platform-owned assertions moved into the platform module."
+      }
     ]
   },
   "b4_2": {

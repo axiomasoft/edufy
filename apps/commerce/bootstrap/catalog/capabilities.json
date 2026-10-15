@@ -393,14 +393,14 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U6c: recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference"
     },
     "commerce.domain.live.services.recordingretentionhandler.recordDestruction": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U6c: recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference"
     },
     "commerce.domain.market.actions.approvesubmission.handle": {
       "available": true,

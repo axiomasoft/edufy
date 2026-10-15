@@ -31,7 +31,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U5 Marketplace publication via Content/Moderation/Files/learning ports (no foreign tables); Marketplace feature tests off pending:C4.1 (batch 1).
 - [x] U6 Marketplace purchase guard tests (IdentityWorld owner double for identity/moderation facts; BillingPolicy snapshot replaces platform seeders).
 - U6b done: LiveSessionGuard (IdentityWorld consent+sanctions, recording file id as opaque Files reference) + Inv98/Inv101/Inv102; refundpurchase.recorded flipped (reached via machine closure, not seen by `capabilities path`).
-- U6c LiveRecordingRetention (Files ports for recording destruction; F-93 zero-retention validation) + TransferAccessRetention (TransferWorld scenario double).
+- U6c done: LiveRecordingRetention (opaque Files id; purge caps via `capabilities path`; F-93 → platform SettingsHierarchyTest, the settings owner) + TransferAccessRetention (commerce side of SC-MARKET-002).
 - U7 payout external intent: idempotency/status/uncertain outcome.
 - U8 owner-only SQL check, ledger, records, detached --full.
 

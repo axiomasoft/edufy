@@ -277,3 +277,9 @@ it('rejects stale revisions including deletion and recreation and rolls audit ba
         expect($this->settings->resolve(key: $key))->toBe(500)->and(AuditLog::query()->count())->toBe($count);
     });
 });
+
+it('rejects zero marketplace live recording retention days as perpetual storage (F-93)', function (): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
+        expect(fn () => $this->settings->put(key: 'privacy.mkt_live_recording_retention_days', level: 'platform', scopeId: null, value: 0))->toThrow(ValidationException::class);
+    });
+});
