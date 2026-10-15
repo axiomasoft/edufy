@@ -19,6 +19,12 @@ final class CanonicalReferenceDouble
         return DB::selectOne("SELECT to_regprocedure('identity.assert_canonical_reference_v1(uuid)') IS NULL AS missing")->missing;
     }
 
+    /** CREATE OR REPLACE statement of the function as the database holds it now (to restore the real one). */
+    public static function definition(): string
+    {
+        return DB::selectOne("SELECT pg_get_functiondef('identity.assert_canonical_reference_v1(uuid)'::regprocedure) AS def")->def;
+    }
+
     /** Accept every account id except those declared absent(). */
     public static function accept(): void
     {

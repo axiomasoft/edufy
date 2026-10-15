@@ -154,4 +154,4 @@ it('uses the commerce LOGIN and enforces real K1 without loading Identity ORM', 
         expect($error->errorInfo[0])->toBe('23503');
     }
 
-});
+})->group('k1-real');

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -88,18 +89,26 @@ abstract class ServiceTestCase extends TestCase
 
     /**
      * K1 triggers call identity.assert_canonical_reference_v1, which is identity-owned: a module suite of another
-     * service gets the one shared accept-all double (CanonicalReferenceDouble), replacing whatever the run database
-     * holds (the real owner function denies a module test LOGIN). Not for identity itself or database-less suites.
+     * service gets the one shared accept-all double (CanonicalReferenceDouble) instead of the real owner function
+     * (it denies a module test LOGIN). Not for identity itself, database-less suites or a
+     * test in group 'k1-real' (it asserts the real owner function that tools/bin/test installed).
      */
     private function installCanonicalReferenceDouble(): void
     {
         $uses = class_uses_recursive($this);
         $database = array_intersect([RefreshDatabase::class, DatabaseTransactions::class, DatabaseMigrations::class, DatabaseTruncation::class], $uses);
         if ($database === [] || (getenv('EDUFY_TEST_DATABASE') ?: 'guarded') === 'none'
-            || basename(self::requiredEnv('EDUFY_TEST_APP')) === 'identity') {
+            || basename(self::requiredEnv('EDUFY_TEST_APP')) === 'identity' || in_array('k1-real', $this->groups(), true)) {
+
             return;
         }
+        // A present real function (tools/bin/db) never leaks away: inside the test transaction the replacement is rolled
+        // back; outside one (DatabaseMigrations, owner fixtures) its definition is restored when the test ends.
+        $real = CanonicalReferenceDouble::missing() || DB::transactionLevel() > 0 ? null : CanonicalReferenceDouble::definition();
         CanonicalReferenceDouble::accept();
+        if ($real !== null) {
+            $this->beforeApplicationDestroyed(fn () => DB::unprepared($real));
+        }
     }
 
     protected function tearDown(): void
