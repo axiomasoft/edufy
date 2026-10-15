@@ -450,12 +450,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/commerce/Billing",
-                "reference": "a882a6eed11375d9f37d01901f78086fbe2be306"
+                "reference": "55ec19480af1baa5d7e17e1ec24f45cb4837fe2f"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
                 "ext-ctype": "*",
                 "ext-filter": "*",

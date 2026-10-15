@@ -78,6 +78,11 @@ use Billing\Presentation\Console\WriteBalanceCheckpointsCommand;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -89,6 +94,7 @@ final class BillingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerUnavailableAdapters();
+        $this->registerWire();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/billing.php', key: 'billing');
 
@@ -217,5 +223,34 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->bind(SettingsPort::class, PlatformSettingsPort::class);
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
+    }
+
+    /** C4.1: the commerce owner boundary (contracts/commerce/http/v1). Operations are bound as they are served (U1b+). */
+    private function registerWire(): void
+    {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'commerce.wire');
+        $this->app->singleton(WireKernel::class, function (): WireKernel {
+            $catalog = new ContractCatalog($this->wireContractsDir());
+            $entries = config('commerce.wire.credentials');
+
+            return new WireKernel(
+                catalog: $catalog,
+                owner: 'commerce',
+                credentials: new CredentialStore('commerce', is_array($entries) ? $entries : [], $this->app->environment('production')),
+                handlers: new HandlerRegistry($catalog, 'commerce'),
+                registry: new InMemoryIdempotencyRegistry,
+            );
+        });
+    }
+
+    private function wireContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 }

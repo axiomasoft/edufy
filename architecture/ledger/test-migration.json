@@ -16665,5 +16665,26 @@
         }
       }
     ]
+  },
+  "c4_1": {
+    "iteration": "C4.1",
+    "note": "C4.1: Commerce Billing/Marketplace owner protocols.",
+    "files": [
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/ReservationSchemaTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C4.1 U1a bil_reservations schema + commerce wire kernel",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

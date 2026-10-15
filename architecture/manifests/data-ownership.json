@@ -25713,6 +25713,19 @@
       "verification": ["tools/bin/db verify V1"]
     },
     {
+      "id": "table:bil_reservations",
+      "name": "bil_reservations",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {"migration_owner": "Billing", "path": "modules/commerce/Billing/database/migrations/2026_10_15_040000_create_bil_reservations_table.php", "target_role": "commerce_migrator"},
+      "ownership_basis": "C4.1: commerce owns credit reservations of caller operations (UNIQUE caller+operation_id, request_hash, explicit state); callers keep only the reservation id",
+      "status": "installed_C4.1",
+      "owning_slice": "C4",
+      "verification": ["tools/bin/db verify V1"]
+    },
+    {
       "id": "table:mod_prescreen_verdicts",
       "name": "mod_prescreen_verdicts",
       "kind": "table",
