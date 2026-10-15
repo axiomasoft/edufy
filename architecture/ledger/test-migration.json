@@ -16633,6 +16633,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/learning/Tutoring/tests/Feature/CapabilityDiscoveryWireTest.php",
+        "kind": "test",
+        "service": "learning",
+        "status": "moved",
+        "note": "C3.2 learning.capabilities.discover producer boundary (cold/cached, production denial)",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
