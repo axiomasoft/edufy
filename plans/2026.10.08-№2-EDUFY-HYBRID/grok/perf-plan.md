@@ -47,3 +47,12 @@ no-op install 23 s, dump-autoload 5.7 s, container start 5.5 s.
 - C4.3 U5 (Library honest skeleton status) is records-only → merge into U6.
 - C6.2 U2/U3 split by owner (identity/school vs commerce/content) rather than "batch 1/2", so a unit touches one
   owner contract set.
+
+## Docker storage driver switch — stopped before restart (2026-10-15 07:05)
+Baseline: vfs, 6 images, `compose run` start 3.8–4.2 s; C4.1-U5 `gate --only=commerce` 26 s (code-only estimate held).
+Blocker: the shared dockerd also runs `vaulter-mysql-local` (mysql:8.4, created 06:31, **no volumes/bind mounts** —
+its data lives in the vfs writable layer). Restarting dockerd on another driver stops it and hides its data; pruning
+/var/lib/docker/vfs would delete it. Owner rule "never touch dev DB" → switch not performed. Options: owner dumps or
+moves that DB to a named volume first (volumes survive a driver change), or confirms it is disposable; then:
+daemon.json `{"storage-driver":"fuse-overlayfs"}` (apt fuse-overlayfs 1.14; overlay2 on the overlay root is not
+supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local, re-pull pgvector, prune vfs.
