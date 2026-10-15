@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Billing\Tests\Support\AuditTrail;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceWorker;
@@ -9,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 use Marketplace\Contracts\RecordAuthorPayout;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Marketplace\Tests\Support\AuditTrail;
 use Marketplace\Tests\Support\IdentityWorld;
 
 // C4.1: boots apps/commerce exactly as ServiceTestCase does for this run (EDUFY_TEST_* from tools/bin/test).
@@ -19,18 +19,16 @@ if (! is_string($appRoot) || $appRoot === '') {
     exit(1);
 }
 require $appRoot.'/vendor/autoload.php';
-$app = ServiceWorker::boot();
+$app = ServiceWorker::boot([
+    'Marketplace\\Tests\\' => dirname(__DIR__, 2),
+    'Billing\\Tests\\' => dirname(__DIR__, 4).'/Billing/tests',
+]);
 /** @var list<string> $argv */
 /** @var array{mode:string,name:string,actor?:string,author?:string,profile:string,purchase?:string,reference?:string,amount?:string} $input */
 $input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
 DB::statement("SET lock_timeout = '30s'");
 DB::select("SELECT set_config('application_name', ?, false)", [$input['name']]);
 
-foreach (['IdentityWorld', 'AuditTrail'] as $support) {
-    if (! class_exists('Marketplace\\Tests\\Support\\'.$support)) {
-        require dirname(__DIR__, 2).'/Support/'.$support.'.php';
-    }
-}
 // Owner doubles of identity (actor authority) and the platform audit log, shared with the test via run storage.
 $world = IdentityWorld::bind();
 if (is_string($input['actor'] ?? null)) {

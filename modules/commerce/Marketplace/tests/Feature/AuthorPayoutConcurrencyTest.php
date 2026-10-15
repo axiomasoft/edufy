@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Tests\Feature;
 
+use Billing\Tests\Support\AuditTrail;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
@@ -14,7 +15,6 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
 use Marketplace\Domain\Market\Services\DecimalString;
-use Marketplace\Tests\Support\AuditTrail;
 use Marketplace\Tests\Support\IdentityWorld;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;

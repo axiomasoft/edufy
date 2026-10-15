@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Marketplace\Tests\Support;
+namespace Billing\Tests\Support;
 
 use DateTimeImmutable;
 use Edufy\Kernel\Audit\AuditKey;

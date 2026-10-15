@@ -51,7 +51,7 @@
       "g1022543794959 U8c",
       "g1028493817996 U8c-2"
     ],
-    "gate_full": "started detached in /workspace/fullgate (see status.json iterations.C4.1.gate)"
+    "gate_full": "#3 g1047423905532 (c6de0867) FAIL at suites-commerce: Billing application suite could not load Marketplace\\Tests\\Support\\AuditTrail (outside Billing require closure; --only gates ran without --suites). Fixed in C4.2-X2b (AuditTrail\u2192Billing, static-arch ModuleTestDependency, rule 23). #4 restarted detached."
   },
   "ledger": {
     "c4_1_section_rows": 8,

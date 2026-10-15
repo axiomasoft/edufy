@@ -11,6 +11,7 @@ use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Infrastructure\Detectors\EquationCWaiverDetector;
 use Billing\Infrastructure\Metrics\BillingMetrics;
+use Billing\Tests\Support\AuditTrail;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -20,7 +21,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Marketplace\Tests\Support\AuditTrail;
 
 require_once __DIR__.'/../Ledger/support.php';
 

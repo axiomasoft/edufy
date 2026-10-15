@@ -5,11 +5,11 @@ declare(strict_types=1);
 use Billing\Application\Ledger\ManualLedgerAuthority;
 use Billing\Contracts\CreditLedger;
 use Billing\Infrastructure\Detectors\ManualEntryViolationDetector;
+use Billing\Tests\Support\AuditTrail;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Marketplace\Tests\Support\AuditTrail;
 
 require_once __DIR__.'/support.php';
 

@@ -302,7 +302,7 @@
         "pending:C4.2": 7
       },
       "gate": {
-        "full": "pending (detached in /workspace/fullgate)"
+        "full": "#3 g1047423905532 (c6de0867) FAIL at suites-commerce: Billing application suite could not load Marketplace\\Tests\\Support\\AuditTrail (outside Billing require closure; --only gates ran without --suites). Fixed in C4.2-X2b (AuditTrail\u2192Billing, static-arch ModuleTestDependency, rule 23). #4 restarted detached."
       }
     }
   },

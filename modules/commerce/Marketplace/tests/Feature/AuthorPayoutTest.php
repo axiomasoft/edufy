@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Billing\Tests\Support\AuditTrail;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -17,7 +18,6 @@ use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Marketplace\Tests\Support\AuditTrail;
 use Marketplace\Tests\Support\IdentityWorld;
 
 require_once __DIR__.'/market-helpers.php';

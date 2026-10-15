@@ -128,3 +128,4 @@ Causes: 7 Identity User/School models; 14 community+identity[+school]; 2 communi
 Causes: 3 School/User models; 4 cross-service public/community/moderation/platform scenarios (→ D-wave scenario suite, re-point with reason); 1 enrollment requests. Units: X2 (1) → re-point + rest (1) → closing (1). Est. 3.
 
 ### C6.2 — 0 pending rows; features only (per existing plan).
+23. A unit that changes module tests/Support or cross-module test imports gates with `--only=<svcs> --suites`: plain --only skips the narrowed application suites (C4.1 --full #3). static-arch ModuleTestDependencyTest enforces the require closure for test namespaces.

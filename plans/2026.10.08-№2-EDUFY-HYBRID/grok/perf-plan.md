@@ -90,3 +90,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - --full #2 (g1038093859068) failed at negatives: .private symlink unreadable inside containers → gate refuses outside symlink; worktree gets a copy.
 - C4.2 drift-check: static-arch PolicyDefaultsDriftTest compares *Policy::DEFAULTS with the platform catalog (verified by a deliberate 10→11 change: FAIL); README fullgate = copy .private.
 - 2026-10-15 C4.2-X2-ai: SchoolRef/UserRef doubles replaced 84 foreign factory calls in one scripted pass; School/User causes 101→5; 2 capability passes; gate --only=ai 19 s.
+- 2026-10-15 C4.2-X2b: --full #3 found a cross-module test dependency invisible to --only; static-arch rule + rule 23 (--suites) moves that find from the 40-min --full to the unit gate (~4 min).
