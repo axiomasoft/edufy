@@ -113,6 +113,12 @@ final readonly class SettleRunExecution
             if ($intent?->settlement_outcome !== 'confirmed' || $intent->reason === 'operator_needed') {
                 return;
             }
+            if (in_array($execution->state, [AiRunExecution::PUBLISHED, AiRunExecution::RELEASED], true)) {
+                // The local commit may have succeeded even when its acknowledgment/observer failed.
+                $this->clearLocalFailure($task);
+
+                return;
+            }
             $attempt = min(ReconcileRunPayments::MAX_ATTEMPTS, $intent->reconcile_attempts + 1);
             AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->whereKey($intent->id)->update([
                 'reconcile_attempts' => $attempt, 'reconcile_enabled' => $attempt < ReconcileRunPayments::MAX_ATTEMPTS, 'reconcile_error' => 'local_finalization_failed',
@@ -145,6 +151,9 @@ final readonly class SettleRunExecution
             return;
         }
         if (in_array($task->status, [AiTaskStatus::AwaitingConfirmation, AiTaskStatus::Confirmed, AiTaskStatus::Completed, AiTaskStatus::Rejected], true)) {
+            // Also retire retry markers left by an older worker after a successful final commit.
+            $this->clearLocalFailure($task);
+
             return;
         }
         $execution->state === AiRunExecution::READY && $task->status === AiTaskStatus::Running

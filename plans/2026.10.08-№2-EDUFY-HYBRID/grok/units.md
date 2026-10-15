@@ -76,10 +76,12 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U4 (32c61415): capture/release decision and operation key persist before IO; paid output requires confirmed capture; worker resumes local finalization without repeated LLM/Commerce calls.
 - [x] U5 (d6bcd893): status-first settlement recovery, orphan/cancel compensation, durable retry budgets/backoff and claim fencing; ambiguous outcomes and exhausted local finalization go to operator_needed.
 - [x] U6 (6917eeb4): AI-only proposal confirmation and current consent/capture attestation for owner commands; foreign dictation routes closed, tutor fixtures + Inv60/SocraticGate restored.
-- U7 crash/lost-reply tests, ledger, records, detached --full.
+- U7a crash/lost-reply persistence-boundary tests + replay invariants (split from U7: closing is blocked by 57 pending rows; ≤25 min).
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
+- U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
+- U7c closing only after pending:C4.2 is zero or explicitly justified forward dispositions: results/C4.2.json, status transition, ledger section rename, one detached --full in /workspace/fullgate with a COPY of .private.
 
 ## C4.3 — ContentStudio/Library publish gates
 - U1 Files/AI/commerce owner clients in content (remove foreign modules).
@@ -157,3 +159,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 33. Test files share helpers through dedicated support files, never require another *Test.php. Before testing a state-machine entry, inspect both the entry and its creation/transition capability paths; InteractiveWorld supplies Content library facts without foreign models. Ledger scripts decode/validate the complete JSON before writing and update the latest row while preserving historical records; new moved test rows include actual runner counts before the ledger preflight.
 
 34. Cleanup (doctor prune --projects, builder cache, old logs) starts only after gate/test processes terminate. doctor refuses prune while an Edufy gate/test/probe/db argv is live; never prune concurrently with foreground suites.
+
+35. Durable-run fault tests distinguish SQL rollback from a lost acknowledgment after commit. Fault hooks are one-shot, assert they fired and restore the connection dispatcher in finally. A terminal published/released inbox retires local retry markers without spending attempts or repeating Commerce/LLM; reconcile also clears markers left by older workers. Closing is a separate final unit after pending-row migration/debt, never implied by completing the crash-test batch.

@@ -16471,10 +16471,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U5: bounded reserve/settlement/local retries, status-first lost-reply recovery, orphan/cancel compensation, claim fencing and operator holds",
+        "note": "C4.2 U7a: 11 persistence-boundary cases (rollback versus lost commit acknowledgment), stable payment keys, no LLM replay, atomic output/metering and terminal retry-marker recovery",
         "result": {
           "integration": {
-            "passed": 38,
+            "passed": 49,
             "failed": 0,
             "errors": 0,
             "skipped": 0

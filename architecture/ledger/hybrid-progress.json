@@ -99360,6 +99360,12 @@
    "path": "modules/ai/AiCore/src/Application/Run/ConfirmAgentRun.php",
    "test": "modules/ai/AiCore/tests/Feature/Run/ProposalBoundaryTest.php",
    "note": "AI confirmation mutates only its own proposal; current consent/capture attestation is read by owner commands. Journal/Content product authorization and writes remain at their owners; ConfirmDictation refuses foreign routes before transition/IO."
+  },
+  "U7a": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Application/Run/SettleRunExecution.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php",
+   "note": "Post-commit acknowledgment failure must not leave published/released work in local retry; reconciliation retires markers persisted by older workers. Persistence faults distinguish rollback and committed effects; no new foreign dependency."
   }
  }
 }
