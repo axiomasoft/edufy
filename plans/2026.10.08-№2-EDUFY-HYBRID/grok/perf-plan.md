@@ -130,3 +130,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-unused: 32b89207, gate g011055788657 PASS; No artificial wire command was built for an unused consumer API; existing suites verify compatibility of the narrowed internal read port.
 
 - C4.2 DEBT-ai B2c-history: 04cd07b2, gate g012940847867 PASS; The pure local transaction no longer depends on a remote callable. Existing policy/doubles isolate owner facts; direct repository tests expose mutation/rollback and revocation failures without wire error masking.
+
+- C4.2 DEBT-ai B2c-member-school: 537992d7, gate g014031889249 PASS; Expose existing School facts without foreign SQL or duplicating membership rules; keep producer, facade, and consumer checks scoped to their owners.

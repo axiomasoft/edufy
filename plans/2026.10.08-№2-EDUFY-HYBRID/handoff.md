@@ -1,5 +1,7 @@
 # Передача — C4.2 ai (волна C), 2026-10-16
 
+- C4.2 DEBT-ai B2c-member-school (`537992d7`): School publishes four existing membership reads with tenant/caller validation; Identity facade and AI consumer remain separate. Gate `g014031889249` PASS.
+
 - C4.2 DEBT-ai B2c-history (`04cd07b2`): Identity revocation history is a wire read; AI artifact callbacks/transactions stay local and recheck current consent. Six B2 entries remain. Gate `g012940847867` PASS.
 
 - C4.2 DEBT-ai B2c-unused (`32b89207`): Retired unused AI grant/revoke ports after relay removal; Identity retains consent ownership. Eight B2 entries remain. Gate `g011055788657` PASS.
@@ -17,7 +19,7 @@ C5.1, C1.1, C1.2, C2.1, C2.2, C3.1, C3.2, C4.1 закрыты (C4.1: --full g111
 - C4.2 DEBT-ai B2b1 (`15581b95`): AI consent wire reads and binding готовы; broken consent-ceiling container extension снят. Local 8/8 (16 assertions), gate g003729679776 PASS (6/6 suites; application/integration 102/102; unit 12/12). Три debt entries сняты; событийный отзыв, history и остальные Identity ports ещё открыты.
 - C4.2 DEBT-ai B2b2 (`12ff6b4f`): Identity biometric revoke/audit/outbox атомарны; AI слушатель сохраняет intent, ai:consents:apply обрабатывает после commit с current owner ceiling. Удалён ConsentCeilingRelay; понижение режима работает при avatar outage; interrupted/failed work остаётся operator work. Local identity2/2 (10 assertions), ai6/6 (19); gate g004815714827 PASS (ai108/108, identity57/57 application/integration). Реальная межсервисная доставка не заявлена.
 - C4.2 DEBT-ai B2c-age (`1689546b`): Identity age facts wired to AI; local6/6 (11 assertions), gate g005724752614 PASS (6/6 suites; application/integration114/114; unit12/12). В B2 осталось10 debt entries.
-- C4.2 следующее: C4.2: Identity membership/role-dependent privacy/crisis ports (6); then school-commerce and 57 pending migrations; no closing before prerequisites.
+- C4.2 следующее: C4.2: connect Identity membership facade to School, then AI membership client; remaining privacy/crisis and school-commerce debt plus 57 pending migrations.
 - Pending ai: 37; root 12; commerce 7; school 1 (см. units.md Pre-flight C4.2).
 - Открыто в tooling: tm.py — проверка статусов и отсутствующих строк реестра до gate (perf-plan C4.2-T).
 - Host input для closing: /workspace отсутствует, sudo требует пароль. security.safe-dirs отклонил container preparation (--rm вне allowlist); команда не выполнилась, хук не менялся. Владелец получил запрос `sudo install -d -o 1000 -g 1000 /workspace`; независимая C-работа продолжается. Для записи буквального флага в документацию нужен apply_patch (rule27).
