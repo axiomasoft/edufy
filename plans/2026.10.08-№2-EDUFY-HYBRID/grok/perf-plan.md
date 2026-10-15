@@ -109,6 +109,8 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 
 - 2026-10-15 C4.2-U6: shared helper imported a pending test and lacked the Content library double; extracted support-only fixtures and traversed the creation callback (rule 33). Scratch ledger JSON validation and runner-count preflight prevented bad records. Premature doctor --projects killed foreground suites (137); added a live-process refusal, verified exit 75 against the rerun, and rule 34. Final gate negatives 52 s / suites 12 s, DB skipped; automate shared cleanup/run locking next.
 
+- 2026-10-15 C4.2-U7a: one-shot SQL/outer-commit listeners exercise durable cuts without production fault hooks (49 RunIntent cases in ~3.6 s). The new post-commit capture test found a terminal retry marker that never retired; state-based classification + old-marker convergence fix it (rule 35). Final ai94/94 in 6.7 s, gate suites15 s, DB skipped; keep closing separate until the 57 pending rows are migrated instead of paying for premature full gates.
+
 ## Downtime log (sessions, interruptions, wasted gate minutes)
 | date | session (UTC) | units | interruption | failed-gate min | idle-wait min | note |
 |---|---|---|---|---|---|---|
