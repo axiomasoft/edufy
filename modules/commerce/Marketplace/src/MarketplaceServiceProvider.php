@@ -66,6 +66,8 @@ use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\IdentityParentRelationshipReader;
 use Marketplace\Infrastructure\Unavailable\IdentityPlatformModerationReader;
 use Marketplace\Infrastructure\Unavailable\IdentityStudentAgeReader;
+use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
+use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Infrastructure\Unavailable\NotificationsCategoryRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformDataLifecycleRegistry;
 use Marketplace\Infrastructure\Unavailable\PlatformRetentionDays;
@@ -153,6 +155,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
         $this->app->bind(RetentionDays::class, PlatformRetentionDays::class);
         $this->app->bind(StudentAgeReader::class, IdentityStudentAgeReader::class);
+        $this->app->bind(CourseReader::class, LearningCourseReader::class);
         $this->app->bind(AccountReader::class, IdentityAccountReader::class);
         $this->app->bind(CanonicalAccountResolver::class, IdentityCanonicalAccountResolver::class);
         $this->app->bind(PlatformModerationReader::class, IdentityPlatformModerationReader::class);

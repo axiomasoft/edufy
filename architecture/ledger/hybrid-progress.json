@@ -92975,31 +92975,12 @@
      "id": "data-missing-learning-course",
      "consumer_service": "commerce",
      "owner_service": "learning",
-     "previous": "unclassified",
-     "kind": "blocked",
+     "previous": "blocked",
+     "kind": "removed",
      "iteration": "C3.2",
-     "blocked_by": [
-      "residual_foreign_sql"
-     ],
-     "sites": [
-      "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:90",
-      "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:94"
-     ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:94",
-       "table": "crs_courses",
-       "offset": 3520,
-       "sha256": "038a67d819d2e32930e7897abd794ae15cd36ffb1f68b69ec58b6ddb92935cea"
-      },
-      {
-       "site": "modules/commerce/Marketplace/src/Domain/Market/Services/ListingPublicationGuard.php:98",
-       "table": "crs_courses",
-       "offset": 3707,
-       "sha256": "038a67d819d2e32930e7897abd794ae15cd36ffb1f68b69ec58b6ddb92935cea"
-      }
-     ]
+     "path": "modules/commerce/Marketplace/src/Application/Ports/Learning/CourseReader.php",
+     "test": "modules/commerce/Marketplace/tests/Feature/CourseListingGateTest.php",
+     "evidence": "C3.2: crs_courses/crs_steps SQL removed from ListingPublicationGuard; course facts only via the CourseReader port, bound to LearningCourseReader (CapabilityUnavailable, skeleton_not_implemented) -> a course listing is never complete (explicit blocked)."
     },
     {
      "id": "data-K1-canonical-registration",

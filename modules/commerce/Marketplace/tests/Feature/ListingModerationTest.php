@@ -194,3 +194,19 @@ it('(ж) hides and removes a listing only from the complaint contour', function 
 
     expect($listing->refresh()->status)->toBe(MktListingStatus::Removed);
 });
+
+it('(C3.2) keeps a course listing out of moderation while learning has no course capability', function (): void {
+    [$author, $moderator, $profile, $listing] = marketActors();
+    app()->forgetInstance(Marketplace\Application\Ports\Learning\CourseReader::class);
+    expect(app(Marketplace\Application\Ports\Learning\CourseReader::class))->toBeInstanceOf(Marketplace\Infrastructure\Unavailable\LearningCourseReader::class);
+
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): void {
+        app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
+        app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
+        expect(fn () => app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id))->toThrow(Throwable::class);
+    });
+
+    expect($listing->fresh()->status)->toBe(MktListingStatus::Draft)
+        ->and(MktSubmission::query()->where('listing_id', $listing->id)->exists())->toBeFalse();
+});
+

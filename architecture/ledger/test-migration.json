@@ -16614,5 +16614,26 @@
         }
       }
     ]
+  },
+  "c3_2": {
+    "iteration": "C3.2",
+    "note": "C3.2: Learning/Tutoring honest skeleton; pending:C3.2 rows resolved or re-pointed.",
+    "files": [
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CourseListingGateTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "C3.2 course listing blocked without learning course capability",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
   }
 }

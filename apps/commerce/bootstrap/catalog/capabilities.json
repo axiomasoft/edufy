@@ -633,9 +633,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.domain.market.services.listingpublicationguard.listingIsComplete": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C3.2: course facts only via Learning CourseReader port; learning skeleton -> unavailable -> course listing blocked."
     },
     "commerce.domain.market.services.listingpublicationguard.readyForModeration": {
       "available": false,

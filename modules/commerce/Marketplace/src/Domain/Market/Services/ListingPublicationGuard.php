@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Edufy\Runtime\CapabilityUnavailable;
+use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
@@ -91,19 +91,17 @@ final readonly class ListingPublicationGuard
             return false;
         }
         $courseId = $listing['course_id'] ?? null;
-        if (! is_string($courseId) || ! Schema::hasTable('crs_courses')) {
+        if (! is_string($courseId)) {
             return true;
         }
-        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
-        if (! DB::table('crs_courses')->where('id', $courseId)->exists()) {
-            return true;
-        }
-        $steps = Schema::hasTable('crs_steps') ? 'crs_steps' : null;
-        if ($steps === null) {
-            return true;
-        }
+        try {
+            OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
 
-        return DB::table($steps)->where('course_id', $courseId)->exists();
+            return app(CourseReader::class)->hasPublishableCourse($courseId);
+        } catch (CapabilityUnavailable) {
+            // C3.2: no learning course capability -> the course listing is blocked, never complete.
+            return false;
+        }
     }
 
     /**

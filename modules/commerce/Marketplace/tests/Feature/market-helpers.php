@@ -33,6 +33,7 @@ use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
  */
 function marketActors(): array
 {
+    bindMarketCourse(true);
     $author = User::factory()->create();
     $moderator = User::factory()->create();
     $profile = MktAuthorProfile::factory()->create([
@@ -213,4 +214,18 @@ function marketPaidPurchase(string $listingId, string $buyerId, string $studentI
     marketConfirmPurchaseWebhook(externalPaymentId: $externalId, eventId: 'evt_'.$externalId);
 
     return MktPurchase::query()->findOrFail($purchaseId);
+}
+
+/** C3.2: learning owner double for the course facts of a listing (learning itself is skeleton_not_implemented). */
+function bindMarketCourse(bool $publishable): void
+{
+    app()->instance(Marketplace\Application\Ports\Learning\CourseReader::class, new class($publishable) implements Marketplace\Application\Ports\Learning\CourseReader
+    {
+        public function __construct(private readonly bool $publishable) {}
+
+        public function hasPublishableCourse(string $courseId): bool
+        {
+            return $this->publishable;
+        }
+    });
 }
