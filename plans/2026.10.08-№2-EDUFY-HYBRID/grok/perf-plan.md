@@ -128,3 +128,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2-B2c-age (2026-10-16): local6/6 first run;g005724752614 PASS(suites21s). Full-gate path preflight found missing /workspace; preparation was hook-rejected, owner input requested(rule39). A shell documentation edit containing the flag was also rejected; use apply_patch as rule27 requires. No hook bypass.
 
 - C4.2 DEBT-ai B2c-unused: 32b89207, gate g011055788657 PASS; No artificial wire command was built for an unused consumer API; existing suites verify compatibility of the narrowed internal read port.
+
+- C4.2 DEBT-ai B2c-history: 04cd07b2, gate g012940847867 PASS; The pure local transaction no longer depends on a remote callable. Existing policy/doubles isolate owner facts; direct repository tests expose mutation/rollback and revocation failures without wire error masking.

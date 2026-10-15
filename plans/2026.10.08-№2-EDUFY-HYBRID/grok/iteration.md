@@ -1,22 +1,22 @@
-# C4.2 — DEBT-ai B2c-unused
+# C4.2 — DEBT-ai B2c-history
 
-base: 938857b03f93bea34949549296f0f5caaa19d2a1; implementation: 32b8920799557077d407fe149fb05f749d851026; status: in_progress (item).
-paths: modules/ai/AiCore/src/Application/Ports/Identity/ConsentService.php, modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityConsentService.php, modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentService.php, apps/ai/service.json, contracts/identity/http/v1/operations.json, architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json
-ledger: Two closed consent-write debt entries retired as removed; current by_operation dispositions updated. No pending test promoted.
+base: a5f1bdc619e1ea9acfaa6750f93ddcaecb9ab1d7; implementation: 04cd07b2fe390383dbe0821a135c2a704981fa97; status: in_progress (item).
+paths: apps/ai/bootstrap/catalog/capabilities.json, architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/src/AiCoreServiceProvider.php, modules/ai/AiCore/src/Application/Ports/Identity/ConsentHistory.php, modules/ai/AiCore/src/Application/Profile/ConsentExclusionReview.php, modules/ai/AiCore/src/Application/Profile/SerializePersonalArtifacts.php, modules/ai/AiCore/src/Application/Run/AiTaskRunWriter.php, modules/ai/AiCore/src/Contracts/PersonalArtifactLock.php, modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentHistory.php, modules/ai/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php, modules/ai/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php, modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityConsentHistory.php, modules/ai/AiCore/tests/Feature/PersonalData/PersonalArtifactBoundaryTest.php, modules/ai/AiCore/tests/Feature/Run/ConsentHistoryClientTest.php, modules/ai/AiCore/tests/Support/ErasureRequests.php, tools/deptrac/baseline.yaml
+ledger: Retired revocations/synchronized debt; current History links reflect local callbacks versus wire facts. Two new test rows have actual runner counts (7+5). No pending test promoted.
 
-Retired unused AI grant/revoke ports after relay removal; Identity retains consent ownership. Eight B2 entries remain.
+Identity revocation history is a wire read; AI artifact callbacks/transactions stay local and recheck current consent. Six B2 entries remain.
 
-local: No new test for unreachable consumer method removal; gate suites verify existing implementations/callers. Source inspection found only two adapter delegations, no AI production mutation caller.
+local: php tools/bin/test ai ConsentHistoryClientTest|PersonalArtifactBoundaryTest -> exit0,12 passed,23 assertions,0 skipped,37 deferred; Identity history binding/empty/error/reference checks and real AI aggregate rollback/current revoke/erasure cases. After layer correction, php tools/bin/test ai PersonalArtifactBoundaryTest ->exit0,5passed/12assertions/0skip; unchanged history cases were not rerun locally.
 checks:
-- `tools/vendor/bin/pint modules/ai/AiCore/src/Application/Ports/Identity/ConsentService.php modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityConsentService.php modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentService.php`: exit0, 0.16s.
+- `tools/vendor/bin/pint modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/src/Application/Ports/Identity/ConsentHistory.php modules/ai/AiCore/src/Application/Profile/ConsentExclusionReview.php modules/ai/AiCore/src/Application/Profile/SerializePersonalArtifacts.php modules/ai/AiCore/src/Application/Run/AiTaskRunWriter.php modules/ai/AiCore/src/Contracts/PersonalArtifactLock.php modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentHistory.php modules/ai/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php modules/ai/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityConsentHistory.php modules/ai/AiCore/tests/Feature/PersonalData/PersonalArtifactBoundaryTest.php modules/ai/AiCore/tests/Feature/Run/ConsentHistoryClientTest.php modules/ai/AiCore/tests/Support/ErasureRequests.php`: exit0, 0.62s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.11s.
-- `bash tools/bin/gate --only=ai --suites`: exit0, 87.27s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 0.55s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 89.19s.
 service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
 ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
-ai/AiCore/application: tests=114, passed=114, failed=0, errors=0, skipped=0, deferred=37
-ai/AiCore/integration: tests=114, passed=114, failed=0, errors=0, skipped=0, deferred=37
-failures: Initial contracts preflight exit1,94errors: 47 current whole-interface ledger mappings still named removed grant/revoke operations. Narrowed only runtime_links.a5_1 current contract lists to the three used reads; A1 source ledger untouched. Initial failure log retained. Rule40 prevents stale consumed-op references; Pint evidence reused because PHP bytes did not change.
-not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
+ai/AiCore/application: tests=126, passed=126, failed=0, errors=0, skipped=0, deferred=37
+ai/AiCore/integration: tests=126, passed=126, failed=0, errors=0, skipped=0, deferred=37
+failures: First Deptrac preflight exit1: three new Domain-to-Application dependencies propagated through the model trait, plus three unmatched old baseline pairs. Fixed with native AI PersonalArtifactLock Contract and Application implementation binding; removed only three obsolete baseline entries, no new waiver. Five affected artifact tests rerun: exit0,5passed/12assertions; seven unchanged history cases retain their green local evidence. Rule41 records the layer boundary.
+not_run: Live owner transport/provider, OS SIGKILL, global cross-owner serialization (not promised), whole-item closing/full. Missing /workspace parent was requested from owner; absent products stay explicit unavailable.
 rollback: revert this unit; keep durable pending work and compatible decoders.
