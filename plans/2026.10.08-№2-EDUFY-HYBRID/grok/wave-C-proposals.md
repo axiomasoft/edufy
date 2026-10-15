@@ -153,3 +153,11 @@ review.md описывает Codex со свежим clone; A и B фактич�
 ## C2.2 deferred
 - Legacy tests → D2.1 (cross-service): Inv82NoPiiTest (platform lifecycle retain verdict; columns/suppression ported), ContingentSnapshotCountsTest (school-owned counting SQL needing Contingent/Journal/Identity fixtures), RegionResolutionLevelTest (KB cascade platform→school→class).
 - Export request/download entry point for officials (gateway/panel) is a D-wave consumer of ContingentExportPublisher; downloads stay closed until the Files scan is clean.
+
+## C3.1 deferred (2026-10-15)
+- G1 identity: school_membership_reader, school_permission_reader, platform_moderation_reader handlers for Clubs (attendance admin fallback fails closed).
+- G2 school: prescreen, sanction gate, teaching-sanction reader, approved-staff verification handlers → academy.vetting.* stay unavailable; ClubVettingProcessTest/ClubVettingConcurrencyTest pending:D2.1.
+- G3 notifications: category_registry handler for academy.events.notifications_category; notifications ClubVettingRoutingTest pending:D2.1.
+- G4 events: contingent.school_enrollment.closed delivery to academy (TransferClosureConsumerTest pending:D2.1); root tests/Arch ClubMembership/ClubVettingContracts + TableOwnershipRuleTest are cross-service (clubs+notifications+docs) → pending:D2.1.
+- G5 files: K2 approval attachments, replacement and verification visibility for Clubs (academy.files.* unavailable).
+- G6 deploy: COMMUNITY_ACADEMY_URL/_CREDENTIAL and academy.wire.credentials entry for caller community (production fails closed until set).
