@@ -7,6 +7,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\School\PrescreenPort;
 use Marketplace\Domain\Market\Actions\ApproveSubmission;
 use Marketplace\Domain\Market\Actions\RelistListing;
@@ -20,6 +21,7 @@ use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
+use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 use Moderation\Domain\Models\Report;
 use Platform\Domain\Models\DomainEventOutbox;
 
@@ -197,8 +199,8 @@ it('(ж) hides and removes a listing only from the complaint contour', function 
 
 it('(C3.2) keeps a course listing out of moderation while learning has no course capability', function (): void {
     [$author, $moderator, $profile, $listing] = marketActors();
-    app()->forgetInstance(Marketplace\Application\Ports\Learning\CourseReader::class);
-    expect(app(Marketplace\Application\Ports\Learning\CourseReader::class))->toBeInstanceOf(Marketplace\Infrastructure\Unavailable\LearningCourseReader::class);
+    app()->forgetInstance(CourseReader::class);
+    expect(app(CourseReader::class))->toBeInstanceOf(LearningCourseReader::class);
 
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): void {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
@@ -209,4 +211,3 @@ it('(C3.2) keeps a course listing out of moderation while learning has no course
     expect($listing->fresh()->status)->toBe(MktListingStatus::Draft)
         ->and(MktSubmission::query()->where('listing_id', $listing->id)->exists())->toBeFalse();
 });
-

@@ -12,6 +12,7 @@ use Identity\Domain\Models\User;
 use Illuminate\Support\Str;
 use LogicException;
 use Marketplace\Application\Ports\Identity\PlatformModerationReader;
+use Marketplace\Application\Ports\Learning\CourseReader;
 use Marketplace\Application\Ports\Platform\SettingsPort;
 use Marketplace\Application\Ports\School\PrescreenPort;
 use Marketplace\Domain\Market\Actions\AnnounceCommissionChange;
@@ -219,7 +220,7 @@ function marketPaidPurchase(string $listingId, string $buyerId, string $studentI
 /** C3.2: learning owner double for the course facts of a listing (learning itself is skeleton_not_implemented). */
 function bindMarketCourse(bool $publishable): void
 {
-    app()->instance(Marketplace\Application\Ports\Learning\CourseReader::class, new class($publishable) implements Marketplace\Application\Ports\Learning\CourseReader
+    app()->instance(CourseReader::class, new class($publishable) implements CourseReader
     {
         public function __construct(private readonly bool $publishable) {}
 
