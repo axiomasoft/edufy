@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Files\Domain\Models\File;
-use Identity\Domain\Models\User;
+use Illuminate\Support\Str;
 use Marketplace\Domain\Live\Actions\CompleteLiveSession;
 use Marketplace\Domain\Live\Actions\StartLiveSession;
 use Marketplace\Domain\Market\Actions\RefundPurchase;
@@ -33,8 +32,8 @@ beforeEach(function (): void {
 
 it('accepts B-MKT: verify → publish → parent purchase → live with recording → refund reversal', function (): void {
     [$author, , , $listing] = marketLiveListingFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     marketGrantLiveConsent(parentId: $parent->id, studentId: $student->id, listingId: $listing->id);
 
@@ -43,14 +42,11 @@ it('accepts B-MKT: verify → publish → parent purchase → live with recordin
 
     $session = marketScheduleLiveSession(listing: $listing);
 
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($session, $author): void {
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($session): void {
         app(StartLiveSession::class)->handle(sessionId: $session->id);
 
-        $file = File::factory()->create([
-            'school_id' => null,
-            'uploaded_by' => $author->id,
-        ]);
-        $session->forceFill(['recording_file_id' => $file->id])->save();
+        // C4.1: Files-owned recording id, opaque reference only.
+        $session->forceFill(['recording_file_id' => (string) Str::uuid()])->save();
 
         app(CompleteLiveSession::class)->handle(sessionId: $session->id);
     });

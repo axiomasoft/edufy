@@ -49,7 +49,7 @@ final class MarketplacePerimeterModelList
     public static function migrationSchoolIdViolations(): array
     {
         $violations = [];
-        foreach (File::allFiles(base_path('modules/commerce/Marketplace/database/migrations')) as $file) {
+        foreach (File::allFiles(dirname(__DIR__, 3).'/database/migrations') as $file) {
             if ($file->getExtension() !== 'php') {
                 continue;
             }

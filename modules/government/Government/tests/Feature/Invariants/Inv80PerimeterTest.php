@@ -17,6 +17,25 @@ describe('GovernmentInvariants inv 80', function (): void {
             ->and(GovernmentPerimeterModelList::tableTokens())->toContain('idt_student_profiles');
     });
 
+    // Moved from commerce Marketplace Inv97 (C4.1-U8c): the government list is government-owned, so the cross-service
+    // "marketplace carriers are inside the inv 80 perimeter" check lives here; names are strings (no commerce import).
+    it('includes marketplace perimeter models in government inv 80 list', function (): void {
+        $gov = GovernmentPerimeterModelList::models();
+        foreach ([
+            'Marketplace\\Domain\\Market\\Models\\MktAuthorProfile',
+            'Marketplace\\Domain\\Market\\Models\\MktListing',
+            'Marketplace\\Domain\\Market\\Models\\MktSubmission',
+            'Marketplace\\Domain\\Market\\Models\\MktPurchase',
+            'Marketplace\\Domain\\Market\\Models\\MktLiveSession',
+            'Marketplace\\Domain\\Market\\Models\\MktAuthorLedgerEntry',
+            'Marketplace\\Domain\\Market\\Models\\MktPartnerAgreement',
+            'Marketplace\\Domain\\Market\\Models\\MktCommissionScheduleEntry',
+            'Marketplace\\Domain\\Live\\Models\\MktRecordingDestruction',
+        ] as $model) {
+            expect($gov)->toContain($model);
+        }
+    });
+
     it('detector keeps modules/government/Government free of perimeter model references', function (): void {
         $violations = [];
         foreach (File::allFiles(base_path('modules/government/Government')) as $file) {

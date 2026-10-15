@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Government\Infrastructure\Isolation\GovernmentPerimeterModelList;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Infrastructure\Isolation\MarketplacePerimeterModelList;
 
@@ -20,12 +19,8 @@ describe('MarketplaceInvariants inv 97', function (): void {
             ->and($models)->toContain(MktPurchase::class);
     });
 
-    it('includes marketplace perimeter models in government inv 80 list', function (): void {
-        $gov = GovernmentPerimeterModelList::models();
-        foreach (MarketplacePerimeterModelList::models() as $model) {
-            expect($gov)->toContain($model);
-        }
-    });
+    // C4.1-U8c: "marketplace models are in the government inv 80 list" asserts a government-owned list; moved to
+    // modules/government/Government/tests/Feature/Invariants/Inv80PerimeterTest.php (pending:D2.1).
 
     it('negative ritual: deliberate perimeter reference is caught by scan', function (): void {
         $sample = '<?php namespace Bad; use Marketplace\Domain\Market\Models\MktPurchase; class X { public function run() { return MktPurchase::query()->count(); } }';

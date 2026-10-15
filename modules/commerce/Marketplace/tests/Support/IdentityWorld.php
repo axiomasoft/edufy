@@ -13,6 +13,7 @@ use Marketplace\Application\Ports\Identity\ConsentRecord;
 use Marketplace\Application\Ports\Identity\ConsentRequest;
 use Marketplace\Application\Ports\Identity\ConsentScope;
 use Marketplace\Application\Ports\Identity\ConsentService;
+use Marketplace\Application\Ports\Identity\ErasureTombstones;
 use Marketplace\Application\Ports\Identity\ParentRelationshipReader;
 use Marketplace\Application\Ports\Identity\StudentAgeReader;
 use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
@@ -21,7 +22,7 @@ use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
  * C4.1: identity and moderation are other services. Marketplace tests keep one in-memory owner double of the facts
  * they read through ports (accounts with birth dates, parent links, teaching sanctions) instead of Identity models.
  */
-final class IdentityWorld implements AccountReader, CanonicalAccountResolver, ConsentService, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup
+final class IdentityWorld implements AccountReader, CanonicalAccountResolver, ConsentService, ErasureTombstones, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup
 {
     /** @var array<string, ?string> user id → birth date (Y-m-d) */
     public array $users = [];
@@ -41,6 +42,9 @@ final class IdentityWorld implements AccountReader, CanonicalAccountResolver, Co
     /** @var array<string, string> merged alias id => canonical id (identity MergeDuplicateAccounts outcome) */
     public array $merged = [];
 
+    /** @var array<string, true> erasure tombstone account ids ensured by identity */
+    public array $tombstones = [];
+
     public static function bind(): self
     {
         $app = app();
@@ -49,11 +53,17 @@ final class IdentityWorld implements AccountReader, CanonicalAccountResolver, Co
         }
         $world = new self;
         $app->instance(self::class, $world);
-        foreach ([AccountReader::class, CanonicalAccountResolver::class, ConsentService::class, StudentAgeReader::class, ParentRelationshipReader::class, TeachingSanctionLookup::class] as $port) {
+        foreach ([AccountReader::class, CanonicalAccountResolver::class, ConsentService::class, ErasureTombstones::class, StudentAgeReader::class, ParentRelationshipReader::class, TeachingSanctionLookup::class] as $port) {
             $app->instance($port, $world);
         }
 
         return $world;
+    }
+
+    public function ensureErasureTombstone(string $tombstoneId): void
+    {
+        $this->tombstones[$tombstoneId] = true;
+        $this->users[$tombstoneId] ??= null;
     }
 
     public function notificationRecipientIds(array $userIds): array

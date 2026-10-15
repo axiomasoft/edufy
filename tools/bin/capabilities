@@ -45,7 +45,10 @@ if (($args[0] ?? '') === 'enable-from-log' && count($args) === 3) {
     foreach (glob("{$root}/modules/{$service}/*/src", GLOB_ONLYDIR) ?: [] as $src) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($src, FilesystemIterator::SKIP_DOTS)) as $f) {
             if ($f->getExtension() === 'php') {
-                $sources[strtolower($f->getBasename('.php'))] = $f->getBasename('.php');
+                preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+(\w+)/m', (string) file_get_contents($f->getPathname()), $dm);
+                foreach ($dm[1] ?: [$f->getBasename('.php')] as $declared) {
+                    $sources[strtolower($declared)] = $declared;
+                }
             }
         }
     }
@@ -83,59 +86,66 @@ foreach (glob("{$root}/modules/{$service}/*/src", GLOB_ONLYDIR) ?: [] as $src) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
-        $code = (string) file_get_contents($file->getPathname());
-        if (preg_match('/^namespace\s+([^;]+);/m', $code, $ns) !== 1 || preg_match('/^(?:final\s+|abstract\s+|readonly\s+)*(class|interface|trait|enum)\s+(\w+)([^{]*)\{/m', $code, $cm) !== 1) {
+        $source = (string) file_get_contents($file->getPathname());
+        // C4.1-U8c: a file may declare several classes (e.g. LiveRecordingLifecycleHandler.php); index each one on
+        // its own slice of the file, sharing the namespace and imports.
+        if (preg_match('/^namespace\s+([^;]+);/m', $source, $ns) !== 1
+            || preg_match_all('/^(?:final\s+|abstract\s+|readonly\s+)*(class|interface|trait|enum)\s+(\w+)([^{]*)\{/m', $source, $all, PREG_SET_ORDER | PREG_OFFSET_CAPTURE) < 1) {
             continue;
         }
-        $fq = $ns[1].'\\'.$cm[2];
-        $uses = [];
-        preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $code, $um, PREG_SET_ORDER);
-        foreach ($um as $u) {
-            $uses[$u[2] ?? substr($u[1], (int) strrpos($u[1], '\\') + 1)] = $u[1];
-        }
-        $resolve = function (string $name) use ($uses, $ns): string {
-            $name = ltrim($name, '\\');
-            $head = explode('\\', $name)[0];
-
-            return isset($uses[$head]) ? $uses[$head].substr($name, strlen($head)) : $ns[1].'\\'.$name;
-        };
-        $implements = [];
-        if (preg_match('/implements\s+([\w\\\\,\s]+)/', $cm[3], $im) === 1) {
-            foreach (preg_split('/\s*,\s*/', trim($im[1])) ?: [] as $i) {
-                $implements[] = $resolve($i);
+        foreach ($all as $k => $decl) {
+            $cm = array_map(fn (array $g): string => $g[0], $decl);
+            $code = substr($source, 0, (int) strpos($source, $decl[0][0])).substr($source, $decl[0][1], (($all[$k + 1][0][1] ?? strlen($source)) - $decl[0][1]));
+            $fq = $ns[1].'\\'.$cm[2];
+            $uses = [];
+            preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?;/m', $code, $um, PREG_SET_ORDER);
+            foreach ($um as $u) {
+                $uses[$u[2] ?? substr($u[1], (int) strrpos($u[1], '\\') + 1)] = $u[1];
             }
-        }
-        if (preg_match('/extends\s+([\w\\\\]+)/', $cm[3], $ex) === 1 && $cm[1] === 'interface') {
-            $implements[] = $resolve($ex[1]);
-        }
-        $methods = [];
-        preg_match_all('/function\s+(\w+)\s*\(/', $code, $fm, PREG_OFFSET_CAPTURE);
-        foreach ($fm[1] as [$name, $off]) {
-            $open = strpos($code, '{', $off);
-            $semi = strpos($code, ';', $off);
-            if ($open === false || ($semi !== false && $semi < $open)) {
-                $methods[$name] = '';
+            $resolve = function (string $name) use ($uses, $ns): string {
+                $name = ltrim($name, '\\');
+                $head = explode('\\', $name)[0];
 
-                continue;
-            }
-            $depth = 0;
-            for ($i = $open, $n = strlen($code); $i < $n; $i++) {
-                $depth += $code[$i] === '{' ? 1 : ($code[$i] === '}' ? -1 : 0);
-                if ($depth === 0) {
-                    break;
+                return isset($uses[$head]) ? $uses[$head].substr($name, strlen($head)) : $ns[1].'\\'.$name;
+            };
+            $implements = [];
+            if (preg_match('/implements\s+([\w\\\\,\s]+)/', $cm[3], $im) === 1) {
+                foreach (preg_split('/\s*,\s*/', trim($im[1])) ?: [] as $i) {
+                    $implements[] = $resolve($i);
                 }
             }
-            $methods[$name] = substr($code, $open, $i - $open + 1);
-        }
-        $props = [];
-        if (preg_match('/function\s+__construct\s*\(([^)]*)\)/s', $code, $ctor) === 1) {
-            preg_match_all('/(?:private|protected|public)\s+(?:readonly\s+)?([\w\\\\|?]+)\s+\$(\w+)/', $ctor[1], $pm, PREG_SET_ORDER);
-            foreach ($pm as $p) {
-                $types = array_filter(explode('|', ltrim($p[1], '?')), fn (string $t): bool => ! in_array(strtolower($t), ['false', 'null', 'string', 'int', 'bool', 'array', 'float', 'callable', 'mixed'], true));
-                $props[$p[2]] = array_map($resolve, array_values($types));
+            if (preg_match('/extends\s+([\w\\\\]+)/', $cm[3], $ex) === 1 && $cm[1] === 'interface') {
+                $implements[] = $resolve($ex[1]);
             }
+            $methods = [];
+            preg_match_all('/function\s+(\w+)\s*\(/', $code, $fm, PREG_OFFSET_CAPTURE);
+            foreach ($fm[1] as [$name, $off]) {
+                $open = strpos($code, '{', $off);
+                $semi = strpos($code, ';', $off);
+                if ($open === false || ($semi !== false && $semi < $open)) {
+                    $methods[$name] = '';
+
+                    continue;
+                }
+                $depth = 0;
+                for ($i = $open, $n = strlen($code); $i < $n; $i++) {
+                    $depth += $code[$i] === '{' ? 1 : ($code[$i] === '}' ? -1 : 0);
+                    if ($depth === 0) {
+                        break;
+                    }
+                }
+                $methods[$name] = substr($code, $open, $i - $open + 1);
+            }
+            $props = [];
+            if (preg_match('/function\s+__construct\s*\(([^)]*)\)/s', $code, $ctor) === 1) {
+                preg_match_all('/(?:private|protected|public)\s+(?:readonly\s+)?([\w\\\\|?]+)\s+\$(\w+)/', $ctor[1], $pm, PREG_SET_ORDER);
+                foreach ($pm as $p) {
+                    $types = array_filter(explode('|', ltrim($p[1], '?')), fn (string $t): bool => ! in_array(strtolower($t), ['false', 'null', 'string', 'int', 'bool', 'array', 'float', 'callable', 'mixed'], true));
+                    $props[$p[2]] = array_map($resolve, array_values($types));
+                }
+            }
+            $classes[$fq] = ['file' => substr($file->getPathname(), strlen($root) + 1), 'resolve' => $resolve, 'methods' => $methods, 'props' => $props, 'implements' => $implements, 'interface' => $cm[1] === 'interface', 'code' => $code];
         }
-        $classes[$fq] = ['file' => substr($file->getPathname(), strlen($root) + 1), 'resolve' => $resolve, 'methods' => $methods, 'props' => $props, 'implements' => $implements, 'interface' => $cm[1] === 'interface', 'code' => $code];
     }
 }
 $impls = [];

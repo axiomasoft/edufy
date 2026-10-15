@@ -2067,9 +2067,9 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.domain.live.services.livesessionguard.assertCanStart": {
       "available": true,
@@ -2452,9 +2452,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
       "available": true,
@@ -2592,9 +2592,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.lifecycle.livesessionerasurehandler.erase": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.domain.lifecycle.authorprofileerasurehandler.erase": {
       "available": false,
@@ -2602,9 +2602,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.domain.lifecycle.purchaseerasurehandler.erase": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.domain.live.services.recordingretentionhandler.recordDestruction": {
       "available": true,

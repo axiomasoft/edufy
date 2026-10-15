@@ -343,19 +343,19 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.lifecycle.livesessionerasurehandler.erase": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.domain.lifecycle.purchaseerasurehandler.erase": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.domain.live.actions.cancellivesession.handle": {
       "available": true,
@@ -888,9 +888,9 @@
       "reason": "C4.1: commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
     },
     "commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U8c marketplace erasure handlers"
     },
     "commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge": {
       "available": false,
