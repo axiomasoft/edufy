@@ -16492,6 +16492,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/Clients/Commerce/HttpCommerceReservationsTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U2: consumer of commerce.reservations.reserve against the owner contract double",
+        "result": {
+          "unit": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

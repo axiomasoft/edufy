@@ -91,6 +91,7 @@ use AiCore\Infrastructure\Agents\CrisisDetectionParserService;
 use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
+use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
@@ -167,6 +168,9 @@ use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -384,8 +388,30 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
         $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
-        $this->app->bind(CommerceReservations::class, CommerceReservationsUnavailable::class);
+        // C4.2 U2: commerce.reservations.* over the wire when AI_COMMERCE_URL/_CREDENTIAL are set; otherwise the named
+        // Unavailable adapter (fails closed before any IO).
+        $this->app->bind(CommerceReservations::class, function (Application $app): CommerceReservations {
+            $url = getenv('AI_COMMERCE_URL');
+            $secret = getenv('AI_COMMERCE_CREDENTIAL');
+            if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+                return new CommerceReservationsUnavailable;
+            }
+
+            return new HttpCommerceReservations(new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'commerce', $url, $secret, ! $app->environment('production'))));
+        });
         $this->app->bind(BillingMetrics::class, CommerceBillingMetrics::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
+    }
+
+    /** Contracts directory of the deployed image (EDUFY_WIRE_CONTRACTS) or of the workspace checkout. */
+    private function wireContractsDir(): string
+    {
+        $fromEnv = getenv('EDUFY_WIRE_CONTRACTS');
+        if (is_string($fromEnv) && is_dir($fromEnv.'/_shared')) {
+            return $fromEnv;
+        }
+        $candidate = dirname(base_path(), 2).'/contracts';
+
+        return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
     }
 }

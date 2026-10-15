@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
+use Composer\Autoload\ClassLoader;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Testing\DoubleServer;
+
+/** C4.2 U2: the ai consumer of commerce.reservations.reserve against the owner contract double (real wire kernel). */
+function aiCommerceContracts(): string
+{
+    for ($dir = __DIR__; $dir !== dirname($dir); $dir = dirname($dir)) {
+        if (is_dir($dir.'/contracts/_shared') && is_dir($dir.'/contracts/commerce')) {
+            return $dir.'/contracts';
+        }
+    }
+    throw new RuntimeException('contracts/ not found above the test');
+}
+
+beforeEach(function (): void {
+    $run = getenv('TEST_RUN_ID') ?: 'local';
+    $autoload = dirname((new ReflectionClass(ClassLoader::class))->getFileName(), 2).'/autoload.php';
+    $this->catalog = new ContractCatalog(aiCommerceContracts());
+    $this->double = (new DoubleServer($this->catalog->contractsDir, 'commerce', 'ai',
+        sys_get_temp_dir().'/edufy-wire-'.$run.'/ai-commerce-'.bin2hex(random_bytes(4)), $autoload))->start();
+    $this->reservations = new HttpCommerceReservations(new WireClient($this->catalog, $this->double->endpoint()));
+});
+
+afterEach(function (): void {
+    $this->double->stop();
+});
+
+$reserve = fn (HttpCommerceReservations $r, string $op = '01920000-0000-7000-8000-0000000000a1') => $r->reserve($op, 'acct-1', 10_000, 'ai.run:tutor', 900);
+
+it('maps a reservation into the answer with the owner reservation id', function () use ($reserve): void {
+    $this->double->plan([HttpCommerceReservations::OPERATION => ['scenario' => 'success']]);
+
+    $answer = $reserve($this->reservations);
+
+    expect($answer->outcome)->toBe('reserved')->and($answer->reservationId)->toBeString()->not->toBe('');
+});
+
+it('treats a decided refusal as rejected and transport uncertainty as unknown', function () use ($reserve): void {
+    $this->double->plan([HttpCommerceReservations::OPERATION => ['scenario' => 'reject']]);
+    expect($reserve($this->reservations)->outcome)->toBe('rejected');
+
+    $this->double->plan([HttpCommerceReservations::OPERATION => ['scenario' => 'unavailable']]);
+    expect($reserve($this->reservations, '01920000-0000-7000-8000-0000000000a2')->outcome)->toBe('unknown');
+
+    // A client that gives up before the owner answers (the double sleeps 3 s): the reserve may have been applied.
+    $impatient = new HttpCommerceReservations(new WireClient($this->catalog, $this->double->endpoint(), ['default' => 0.4, 'sensitive' => 0.4]));
+    $this->double->plan([HttpCommerceReservations::OPERATION => ['scenario' => 'timeout']]);
+    expect($reserve($impatient, '01920000-0000-7000-8000-0000000000a3')->outcome)->toBe('unknown');
+});
+
+it('returns the same reservation for a duplicate delivery of one operation', function () use ($reserve): void {
+    $this->double->plan([HttpCommerceReservations::OPERATION => ['scenario' => 'duplicate']]);
+
+    $first = $reserve($this->reservations, '01920000-0000-7000-8000-0000000000a4');
+    $second = $reserve($this->reservations, '01920000-0000-7000-8000-0000000000a4');
+
+    expect($second->outcome)->toBe($first->outcome);
+    if ($first->outcome === 'reserved') {
+        expect($second->reservationId)->toBe($first->reservationId);
+    }
+});
