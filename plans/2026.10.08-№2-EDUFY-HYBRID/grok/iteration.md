@@ -1,22 +1,22 @@
-# C4.2 — DEBT-ai B2c-crisis-identity
+# C4.2 — DEBT-ai B2c-crisis-ai
 
-base: 6ff4ee2dc0b2898d4f4509c0d17fba0d580615ab; implementation: 9500cb4eb27d5da0dd572d33598d74a072e6a8a8; status: in_progress (item).
-paths: apps/identity/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, contracts/identity/http/v1/crisis-stakeholder-reader.recipient-user-ids.request.schema.json, contracts/identity/http/v1/crisis-stakeholder-reader.recipient-user-ids.response.schema.json, contracts/identity/http/v1/operations.json, contracts/school/http/v1/operations.json, modules/identity/Identity/CONTEXT.md, modules/identity/Identity/routes.php, modules/identity/Identity/src/Application/Ports/School/CrisisStakeholderReader.php, modules/identity/Identity/src/IdentityServiceProvider.php, modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php, modules/identity/Identity/src/Infrastructure/Unavailable/SchoolCrisisStakeholderReader.php, modules/identity/Identity/src/Presentation/Internal/CrisisStakeholderHandlers.php, modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php
-ledger: Eight factual facade/client tests; new consumer-owned School port and current api link/by_operation. Source A1 unchanged; pending57 and last AI frozen B2 debt remain.
+base: 1b248a3b53d561c84e3046ff9dc372db44f6089a; implementation: 62504f1615eebc4985c04c871e6d548de1927962; status: in_progress (item).
+paths: architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/src/AiCoreServiceProvider.php, modules/ai/AiCore/src/Application/Ports/Identity/CrisisStakeholderReader.php, modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpCrisisStakeholderReader.php, modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityCrisisStakeholderReader.php, modules/ai/AiCore/tests/Feature/Run/CrisisStakeholderClientTest.php
+ledger: Removed last frozen ai.identity entry; current by_operation and three api links point to C4.2. New client test row has8actual passes; pending:C4.2 remains57.
 
-Identity crisis facade reads authoritative School facts over HTTP with typed UUID/roles and explicit scope. AI consumer follows.
+AI crisis recipient query is wired; all16 frozen AI B2 entries are retired by actual queries or explicit unused/local dispositions.
 
-local: php tools/bin/test identity CrisisStakeholderWireTest ->exit0,8passed,20assertions,0skipped. Native configured adapter before HTTP; current recipients/empty, dependency outage, malformed references, invalid scope/payload/caller and missing configuration tested.
+local: php tools/bin/test ai CrisisStakeholderClientTest ->exit0,8passed,13assertions,0skipped,37deferred. Existing owner double exercises fresh typed recipients, answered empty versus failure, invalid refs/roles/scope and configured/fallback binding.
 checks:
-- `tools/vendor/bin/pint modules/identity/Identity/routes.php modules/identity/Identity/src/Application/Ports/School/CrisisStakeholderReader.php modules/identity/Identity/src/IdentityServiceProvider.php modules/identity/Identity/src/Infrastructure/Clients/School/HttpCrisisStakeholderReader.php modules/identity/Identity/src/Infrastructure/Unavailable/SchoolCrisisStakeholderReader.php modules/identity/Identity/src/Presentation/Internal/CrisisStakeholderHandlers.php modules/identity/Identity/tests/Feature/CrisisStakeholderWireTest.php`: exit0, 0.27s.
+- `tools/vendor/bin/pint modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/src/Application/Ports/Identity/CrisisStakeholderReader.php modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpCrisisStakeholderReader.php modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityCrisisStakeholderReader.php modules/ai/AiCore/tests/Feature/Run/CrisisStakeholderClientTest.php`: exit0, 0.43s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
-- `php tools/bin/contracts compat --base-dir=storage/hybrid/C4.2/b2c-crisis-identity-base-contracts`: exit0, 0.11s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.15s.
-- `bash tools/bin/gate --only=identity --suites`: exit0, 122.67s.
-service-suites identity: 6 suites, passed 5, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-identity/Identity/application: tests=83, passed=83, failed=0, errors=0, skipped=0, deferred=0
-identity/Identity/integration: tests=83, passed=83, failed=0, errors=0, skipped=0, deferred=0
-failures: No local test failures. Ledger diff preflight detected3934 changed lines for one new by_operation entry: raw value column was mistaken for property indentation. Verified intended semantics against HEAD, restored original bytes and inserted only4lines; added a validated append-only object helper and rule47. No business checks rerun for the formatting-only correction.
-not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.19s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 40.92s.
+service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
+ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
+ai/AiCore/application: tests=153, passed=153, failed=0, errors=0, skipped=0, deferred=37
+ai/AiCore/integration: tests=153, passed=153, failed=0, errors=0, skipped=0, deferred=37
+failures: none; eight local cases passed on first run.
+not_run: Live owner-chain transport, actual LLM/Commerce sandbox (absent per owner), positive platform moderation provider (absent), OS SIGKILL, closing/full and mirror ci-gate (billing blocked). Local doubles are component evidence.
 rollback: revert this unit; keep durable pending work and compatible decoders.
