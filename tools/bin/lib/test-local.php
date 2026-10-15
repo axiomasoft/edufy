@@ -8,6 +8,7 @@ declare(strict_types=1);
  * into its vendor copy with rsync (only changed files move; a changed package composer.json re-runs composer install
  * in the tools container, like the gate), (2) run `tools/bin/test module <Module> --suite integration [--filter]` for
  * every module of modules/<service>/ in the test container on a disposable PostgreSQL (one compose project per run).
+ * Step 0 (fail fast, same check as gate step 7): pint --test on PHP files changed vs @{push} (committed + working tree).
  */
 function localServiceTests(string $root, string $service, ?string $filter): int
 {
@@ -15,6 +16,12 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     $env = 'EDUFY_TOOLS_UID='.getmyuid().' EDUFY_TOOLS_GID='.getmygid();
     $compose = "{$env} docker compose -f {$root}/docker/compose.tools.yaml";
     $composerInstall = static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} install --prefer-dist --no-interaction --no-progress -q");
+
+    if (localPint($root, $compose) !== 0) {
+        fwrite(STDERR, "test: pint --test failed on changed files (fix: tools/vendor/bin/pint <files> in the tools container)\n");
+
+        return 1;
+    }
 
     require_once __DIR__.'/vendor-sync.php';
     $rc = vendorSync($root, $service, static fn (): int => localRun("{$compose} -p edufy-sync-{$service} run --rm --no-deps -T --entrypoint composer tools -d apps/{$service} dump-autoload -o -q"));
@@ -53,6 +60,28 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     }
 
     return $rc;
+}
+
+function localPint(string $root, string $compose): int
+{
+    $base = trim((string) shell_exec('git -C '.escapeshellarg($root).' rev-parse -q --verify @{push} 2>/dev/null'));
+    $list = (string) shell_exec('git -C '.escapeshellarg($root).' diff --name-only --diff-filter=ACMR '.($base !== '' ? escapeshellarg($base) : 'HEAD').' 2>/dev/null')
+        .(string) shell_exec('git -C '.escapeshellarg($root).' ls-files --others --exclude-standard 2>/dev/null');
+    $files = array_values(array_unique(array_filter(explode("\n", $list), static fn (string $f): bool => $f !== ''
+        && is_file("{$root}/{$f}") && (str_ends_with($f, '.php') || (str_starts_with($f, 'tools/bin/') && ! str_contains($f, '.'))))));
+    if ($files === []) {
+        echo "test: pint: no changed PHP files\n";
+
+        return 0;
+    }
+    if (! is_executable("{$root}/tools/vendor/bin/pint")
+        && localRun("{$compose} -p edufy-pint run --rm --no-deps -T --entrypoint composer tools -d tools install --prefer-dist --no-interaction --no-progress -q") !== 0) {
+        return 1;
+    }
+    echo 'test: pint --test on '.count($files)." changed file(s)\n";
+
+    return localRun("{$compose} -p edufy-pint run --rm --no-deps -T --entrypoint tools/vendor/bin/pint tools --test "
+        .implode(' ', array_map('escapeshellarg', $files)));
 }
 
 function localRun(string $command): int

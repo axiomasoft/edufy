@@ -13,6 +13,9 @@ declare(strict_types=1);
  *     $this->m(, T::m( ; interfaces fan out to every implementation in the service,
  *   - CapabilityUnavailable ids in Infrastructure/Unavailable adapters (foreign ports: need an owner double or wire),
  *   - DB::table('<t>') in visited methods, checked against architecture/manifests/data-ownership.json.
+ *   - state-machine callbacks: ->fire(edge: '<name>' ...) follows the guard/policy/action closures of the
+ *     New Named[Creation]Transition(name: '<name>', ...) block in the service's machine classes (closures are
+ *     never called directly, so plain call edges miss e.g. RefundPurchase::recorded),
  * An operation id (e.g. commerce.reservations.capture) starts from the handler bound in the service provider.
  * --enable flips only capabilities owned by <service> that are not adapter ids, and refuses when a visited method
  * touches a table the service does not own; run `php tools/bin/workspace manifest --write` afterwards.
@@ -111,6 +114,18 @@ $expand = function (string $type) use (&$expand, $classes, $impls): array {
     return array_values(array_unique($out));
 };
 
+// state-machine transition blocks: edge name => list<[class, closure body text]>
+$transitions = [];
+foreach ($classes as $fq => $c) {
+    if (preg_match_all('/new\s+Named(?:Creation)?Transition\(\s*name:\s*\'([^\']+)\'/', $c['code'], $tm, PREG_OFFSET_CAPTURE) < 1) {
+        continue;
+    }
+    foreach ($tm[1] as $k => [$edge, $off]) {
+        $end = $tm[0][$k + 1][1] ?? strlen($c['code']);
+        $transitions[$edge][] = [$fq, substr($c['code'], $off, $end - $off)];
+    }
+}
+
 // ---- start point
 $queue = [];
 if (str_contains($start, '::')) {
@@ -184,6 +199,16 @@ while ($queue !== []) {
         }
         if ($s[1] === 'self' || $s[1] === 'static') {
             $edges[] = [$fq, $s[2]];
+        }
+    }
+    preg_match_all('/->fire\(\s*(?:edge:\s*)?\'([^\']+)\'/', $body, $fm);
+    foreach (array_unique($fm[1]) as $edge) {
+        foreach ($transitions[$edge] ?? [] as [$mfq, $block]) {
+            // shared closures ($moderator/$system) live in the same method: the block text keeps only direct calls.
+            preg_match_all('/(?:app\(|make\()\\\\?([\w\\\\]+)::class\)\s*->\s*(\w+)\s*\(/', $block, $bm, PREG_SET_ORDER);
+            foreach ($bm as $b) {
+                $edges[] = [($classes[$mfq]['resolve'])($b[1]), $b[2]];
+            }
         }
     }
     foreach ($edges as [$t, $mm]) {
