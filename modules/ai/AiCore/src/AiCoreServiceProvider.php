@@ -166,6 +166,7 @@ use AiCore\Presentation\Console\CreditSpendReportCommand;
 use AiCore\Presentation\Console\CrossBorderReportCommand;
 use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
 use AiCore\Presentation\Console\EvalTutorCommand;
+use AiCore\Presentation\Console\ExecuteAiRunsCommand;
 use AiCore\Presentation\Console\ReconcileCreditsCommand;
 use AiCore\Presentation\Console\RunAiDetectorsCommand;
 use AiCore\Presentation\Console\SweepAiSessionsCommand;
@@ -327,6 +328,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 EnsureAiPartitionsCommand::class,
                 RunAiDetectorsCommand::class,
                 SweepAiTasksCommand::class,
+                ExecuteAiRunsCommand::class,
                 SweepAiSessionsCommand::class,
                 EvalTutorCommand::class,
                 ReconcileCreditsCommand::class,

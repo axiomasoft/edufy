@@ -2096,6 +2096,25 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:ai_run_executions",
+      "name": "ai_run_executions",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_15_150000_create_ai_run_executions_table.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "C4.2 U3: durable owner-local worker inbox and private provider response/metering; no result exposure before capture",
+      "status": "installed_C4.2",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
       "id": "table:ai_run_intents",
       "name": "ai_run_intents",
       "kind": "table",

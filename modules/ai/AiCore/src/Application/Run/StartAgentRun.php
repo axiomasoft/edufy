@@ -8,13 +8,10 @@ use AiCore\Application\Ports\Commerce\CreditGate;
 use AiCore\Application\Ports\Commerce\CreditGateSubject;
 use AiCore\Application\Ports\Commerce\CreditReservations;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
-use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Contracts\AgentRunHandle;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentRunRequest;
-use AiCore\Contracts\LlmPort;
-use AiCore\Contracts\MeteringPort;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
@@ -46,14 +43,11 @@ final readonly class StartAgentRun implements AgentRunner
         private CreditReservations|false|null $reserveCredits = null,
         private CreditGate|false|null $creditGate = null,
         private StateMachinePort|false|null $machines = null,
-        private LlmPort|false|null $llm = null,
-        private MeteringPort|false|null $metering = null,
-        private CompleteAgentRun|false|null $complete = null,
         private HomeworkCheckAgent|false|null $homeworkCheck = null,
         private CrisisAgent|false|null $crisis = null,
-        private AiTaskRunWriter|false|null $writer = null,
         private TenantContext|false|null $tenant = null,
         private RunIntentGate|false|null $intents = null,
+        private QueueRunExecution|false|null $executions = null,
     ) {}
 
     public function run(AgentRunRequest $request): AgentRunHandle
@@ -99,7 +93,7 @@ final readonly class StartAgentRun implements AgentRunner
         $viaIntent = $intentGate->enabled();
 
         try {
-            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject, $viaIntent): string {
+            $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $subject, $viaIntent, $intent, $intentGate): string {
                 $gate = $viaIntent ? null : ($request->estimate === null
                     ? OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
                         subject: $subject,
@@ -121,7 +115,7 @@ final readonly class StartAgentRun implements AgentRunner
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
                 $creditAccountId = $gate?->accountId;
 
-                return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
+                $taskId = OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
                     edge: 'task.create',
                     subjectType: 'ai_task',
                     payload: [
@@ -135,6 +129,7 @@ final readonly class StartAgentRun implements AgentRunner
                         'estimate' => $estimate,
                         'credits_cost' => $creditsCost,
                         'credit_account_id' => $creditAccountId,
+                        'reservation_id' => $intent?->reservation_id,
                         'contour' => $definition->contour->value,
                         'initiated_by' => $request->initiatedBy,
                         'external_session_id' => $request->externalSessionId,
@@ -142,28 +137,18 @@ final readonly class StartAgentRun implements AgentRunner
                     ],
                     actorId: $request->initiatedBy,
                 );
+                if ($intent !== null) {
+                    $intentGate->link(intent: $intent, taskId: $taskId);
+                }
+                OwnerAdmission::resolve($this->executions, QueueRunExecution::class)->execute(
+                    schoolId: $request->schoolId, taskId: $taskId,
+                    prompt: $this->buildPrompt(input: $request->input, agentCode: $definition->code),
+                    agentCode: $definition->code,
+                );
+
+                return $taskId;
             });
         } catch (ValidationException $exception) {
-            throw $exception;
-        }
-
-        if ($intent !== null) {
-            $intentGate->link(intent: $intent, taskId: $taskId);
-        }
-
-        try {
-            $this->dispatchLlm(taskId: $taskId, request: $request, definition: $definition);
-        } catch (LogicException $exception) {
-            if (AiTask::query()->whereKey($taskId)->where('status', AiTaskStatus::Running->value)->exists()) {
-                OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
-                    edge: 'task.fail',
-                    subjectType: 'ai_task',
-                    subjectId: $taskId,
-                    actorId: $request->initiatedBy,
-                    payload: ['error' => $exception->getMessage()],
-                );
-            }
-
             throw $exception;
         }
 
@@ -179,44 +164,6 @@ final readonly class StartAgentRun implements AgentRunner
             'overdue_invoice' => 'Новые AI-прогоны заблокированы из-за просроченного инвойса.',
             default => 'Недостаточно кредитов для запуска прогона.',
         };
-    }
-
-    private function dispatchLlm(string $taskId, AgentRunRequest $request, AgentDefinition $definition): void
-    {
-        OwnerAdmission::require('ai.application.run.startagentrun.dispatchLlm');
-        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
-            edge: 'task.start',
-            subjectType: 'ai_task',
-            subjectId: $taskId,
-            actorId: $request->initiatedBy,
-        );
-
-        $prompt = $this->buildPrompt(input: $request->input, agentCode: $definition->code);
-        $result = OwnerAdmission::resolve($this->llm, LlmPort::class)->complete(prompt: $prompt, options: ['agent_code' => $definition->code]);
-        OwnerAdmission::resolve($this->metering, MeteringPort::class)->record(taskId: $taskId, result: $result);
-        $decoded = json_decode($result->text, true, flags: JSON_THROW_ON_ERROR);
-        if (! is_array($decoded)) {
-            throw new LogicException('LLM output must decode to an array.');
-        }
-        /** @var array<string, mixed> $output */
-        $output = $decoded;
-
-        if ($definition->confirmRequired) {
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
-                edge: 'task.await_confirmation',
-                subjectType: 'ai_task',
-                subjectId: $taskId,
-                actorId: $request->initiatedBy,
-                payload: ['output' => $output],
-            );
-
-            return;
-        }
-
-        DB::transaction(function () use ($taskId, $output, $request): void {
-            OwnerAdmission::resolve($this->writer, AiTaskRunWriter::class)->writeOutput(taskId: $taskId, output: $output);
-            OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $request->initiatedBy);
-        });
     }
 
     /** @param array<string, mixed> $input */

@@ -253,14 +253,14 @@
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
     "ai.application.run.aitaskrunwriter.create": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 U3 owner task lifecycle"
     },
     "ai.application.run.aitaskrunwriter.insertSlot": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 U3 owner task lifecycle"
     },
     "ai.application.run.aitaskrunwriter.recordMetering": {
       "available": true,
@@ -278,9 +278,9 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.run.aitaskrunwriter.writePayload": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 U3 owner task lifecycle"
     },
     "ai.application.run.cancelagentrun.execute": {
       "available": true,

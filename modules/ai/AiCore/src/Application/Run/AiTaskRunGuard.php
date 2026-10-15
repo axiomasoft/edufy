@@ -13,6 +13,7 @@ final class AiTaskRunGuard
     /** @var list<class-string> */
     private const ALLOWED = [
         StartAgentRun::class,
+        ExecuteRunExecution::class,
         ConfirmAgentRun::class,
         ConfirmDictation::class,
         RejectAgentRun::class,

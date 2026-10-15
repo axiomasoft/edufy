@@ -16483,10 +16483,10 @@
         "kind": "test",
         "service": "ai",
         "status": "moved",
-        "note": "C4.2 U1: new owner test — durable run intent before commerce, reserve outside tx, unknown answer retried with the same operation id",
+        "note": "C4.2 U3 dispatch: 15 owner tests; paid task plus intent link and worker inbox commit atomically; no HTTP LLM, uncertain no replay, private response and metering",
         "result": {
           "integration": {
-            "passed": 6,
+            "passed": 15,
             "failed": 0,
             "errors": 0,
             "skipped": 0

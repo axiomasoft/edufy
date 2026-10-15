@@ -37,6 +37,7 @@ final readonly class AiTaskRunWriter
             'agent_code' => $payload['agent_code'],
             'school_id' => $payload['school_id'],
             'credit_account_id' => $payload['credit_account_id'],
+            'reservation_id' => $payload['reservation_id'] ?? null,
             'initiated_by' => $actorId,
             'student_id' => $payload['student_id'],
             'subject_type' => $payload['subject_type'],

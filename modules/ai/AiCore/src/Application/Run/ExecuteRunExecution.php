@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Application\Run;
+
+use AiCore\Contracts\LlmPort;
+use AiCore\Domain\Enums\AiTaskStatus;
+use AiCore\Domain\Models\AiRunExecution;
+use AiCore\Domain\Models\AiTask;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+use Throwable;
+
+/** One provider attempt per durable execution. A crash or lost reply requires reconciliation, never blind replay. */
+final readonly class ExecuteRunExecution
+{
+    public const STALE_SECONDS = 300;
+
+    public function __construct(private LlmPort $llm, private StateMachinePort $machines) {}
+
+    public function execute(string $schoolId, string $executionId): void
+    {
+        app()->runningInConsole() || throw new LogicException('LLM execution is worker-only.');
+        DB::transactionLevel() === 0 || throw new LogicException('LLM execution must start outside a transaction.');
+        TenantKey::assertColumn(app(TenantContext::class), $schoolId);
+        $scoped = static fn () => AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId);
+        $execution = DB::transaction(function () use ($scoped, $schoolId): ?AiRunExecution {
+            $row = $scoped()->lockForUpdate()->firstOrFail();
+            if ($row->state !== AiRunExecution::QUEUED) {
+                if ($row->state === AiRunExecution::RUNNING && $row->started_at->lte(now()->subSeconds(self::STALE_SECONDS))) {
+                    $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'worker_lost_operator_needed', 'updated_at' => now()]);
+                }
+
+                return null;
+            }
+            $task = AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($row->task_id)->lockForUpdate()->firstOrFail();
+            if ($task->status !== AiTaskStatus::Queued) {
+                $scoped()->update(['state' => AiRunExecution::UNCERTAIN, 'reason' => 'task_not_queued_operator_needed', 'updated_at' => now()]);
+
+                return null;
+            }
+            $this->machines->fire(edge: 'task.start', subjectType: 'ai_task', subjectId: $row->task_id, actorId: $task->initiated_by);
+            $scoped()->update(['state' => AiRunExecution::RUNNING, 'started_at' => now(), 'updated_at' => now()]);
+
+            return $row;
+        });
+        if ($execution === null) {
+            return;
+        }
+
+        try {
+            // Stable key is supplied for providers supporting idempotency; this worker does not assume support.
+            $result = $this->llm->complete(prompt: $execution->prompt, options: [
+                'agent_code' => $execution->agent_code, 'idempotency_key' => $execution->id, 'max_tokens' => 4096,
+            ]);
+            strlen($result->text) <= 1048576 || throw new LogicException('LLM response exceeds 1 MiB.');
+            $decoded = json_decode($result->text, true, flags: JSON_THROW_ON_ERROR);
+            is_array($decoded) || throw new LogicException('LLM output must decode to an array.');
+            min($result->tokensIn, $result->tokensOut, $result->latencyMs) >= 0 || throw new LogicException('Invalid provider metering.');
+            $result->tokensOut <= 4096 || throw new LogicException('Provider exceeded the output token budget.');
+            // The response and metering commit together; task payload/output remains hidden until U4 capture.
+            $scoped()->whereIn('state', [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN])->update([
+                'state' => AiRunExecution::READY, 'reason' => null, 'updated_at' => now(),
+                'result' => json_encode(get_object_vars($result), JSON_THROW_ON_ERROR),
+            ]);
+        } catch (Throwable) {
+            // Exception text may contain provider credentials or prompt data; persist only a fixed reason.
+            $scoped()->where('state', AiRunExecution::RUNNING)->update([
+                'state' => AiRunExecution::UNCERTAIN, 'reason' => 'provider_outcome_unknown', 'updated_at' => now(),
+            ]);
+        }
+    }
+}
