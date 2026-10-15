@@ -176,6 +176,10 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->singleton(self::WIRE_HANDLERS, function (): HandlerRegistry {
             $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
             $handlers->bind('school.school_reader.get', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolReaderHandlers::class)->get($r));
+            $handlers->bind('school.school_membership_reader.school_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->schoolIds($request));
+            $handlers->bind('school.school_membership_reader.in_school', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->inSchool($request));
+            $handlers->bind('school.school_membership_reader.active_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->activeStaffUserIds($request));
+            $handlers->bind('school.school_membership_reader.admin_director_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));
             $handlers->bind('school.schedule_source.active_school_ids', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->activeSchoolIds($r));
             $handlers->bind('school.schedule_source.audiences', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->audiences($r));
             $handlers->bind('school.schedule_source.calendar', fn (OperationRequest $r): HandlerResult => $this->app->make(ScheduleSourceHandlers::class)->calendar($r));

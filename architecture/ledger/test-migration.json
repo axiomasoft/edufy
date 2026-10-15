@@ -16655,6 +16655,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolMembershipWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 B2c-member-school: native School membership and scoped HTTP reads; no foreign Identity tables",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

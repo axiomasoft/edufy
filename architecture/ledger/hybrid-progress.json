@@ -99290,6 +99290,12 @@
    "local_path": "modules/ai/AiCore/src/Application/Profile/SerializePersonalArtifacts.php",
    "local_test": "modules/ai/AiCore/tests/Feature/PersonalData/PersonalArtifactBoundaryTest.php",
    "note": "Identity returns minimal revocation facts; AI-local callbacks are removed from the remote port. Current consent gates each protected operation; local mutation/rollback remain atomic. No common transaction with Identity or instantaneous cross-service revocation is claimed."
+  },
+  "B2c_member_school": {
+   "disposition": "api",
+   "path": "modules/school/SchoolOrg/src/Presentation/Internal/SchoolMembershipHandlers.php",
+   "test": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolMembershipWireTest.php",
+   "note": "Existing Contingent membership facts exposed at the School owner. Identity facade/client and AI consumer remain separate follow-ups; no AI debt retired yet."
   }
  }
 }

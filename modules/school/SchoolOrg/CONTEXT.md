@@ -42,3 +42,11 @@ calendar/schedule sources and organization readers.
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=SchoolOrg`.
+
+## C4.2 membership boundary
+
+School serves the existing Contingent membership reader through four
+`school.school_membership_reader.*` HTTP queries. The directory is a platform
+selector; facts and staff lists require the explicit school tenant. Identity
+parent links remain owner facts, scripted explicitly in component tests.
+Run scoped tests with `php tools/bin/test school SchoolMembershipWireTest`.

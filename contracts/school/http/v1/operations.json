@@ -2602,6 +2602,184 @@
       }
     },
     {
+      "id": "school.school_membership_reader.active_staff_user_ids",
+      "method": "POST",
+      "path": "/internal/v1/school-membership-reader/active-staff-user-ids",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-membership-reader.active-staff-user-ids.request.schema.json",
+      "responses": {
+        "200": "school-membership-reader.active-staff-user-ids.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "school_membership_reader.active_staff_user_ids"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "school.school_membership_reader.admin_director_staff_user_ids",
+      "method": "POST",
+      "path": "/internal/v1/school-membership-reader/admin-director-staff-user-ids",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-membership-reader.admin-director-staff-user-ids.request.schema.json",
+      "responses": {
+        "200": "school-membership-reader.admin-director-staff-user-ids.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "school_membership_reader.admin_director_staff_user_ids"
+          },
+          "reason": null,
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "school.school_membership_reader.in_school",
+      "method": "POST",
+      "path": "/internal/v1/school-membership-reader/in-school",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-membership-reader.in-school.request.schema.json",
+      "responses": {
+        "200": "school-membership-reader.in-school.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "school_membership_reader.in_school"
+          },
+          "reason": null,
+          "payload": {
+            "user_id": "01920000-0000-7000-8000-000000000001",
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "student": true,
+              "parent": true,
+              "positions": [],
+              "homeroom_class_ids": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "school.school_membership_reader.school_ids",
+      "method": "POST",
+      "path": "/internal/v1/school-membership-reader/school-ids",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-membership-reader.school-ids.request.schema.json",
+      "responses": {
+        "200": "school-membership-reader.school-ids.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "school",
+            "id": null,
+            "purpose": "school_membership_reader.school_ids"
+          },
+          "reason": null,
+          "payload": {
+            "user_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
       "id": "school.school_ministry_denorm_writer.update_ministry",
       "method": "POST",
       "path": "/internal/v1/school-ministry-denorm-writer/update-ministry",
