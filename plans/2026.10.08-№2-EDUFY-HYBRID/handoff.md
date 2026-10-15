@@ -1,12 +1,12 @@
-# Передача — C1.1 school (волна C)
+# Передача — C4.2 ai (волна C), 2026-10-15
 
-C1.1 status: **ready_for_review** (C5.1 тоже ready_for_review). Файл итерации — [grok/iteration.md](grok/iteration.md),
-пакет — [grok/results/C1.1.json](grok/results/C1.1.json). Следующая — C1.2 (push после каждого пункта, стоп на C6.2).
+Работа передана локальному агенту: один запуск = одна единица, промпт — [grok/LOCAL-PROMPT.md](grok/LOCAL-PROMPT.md).
+C5.1, C1.1, C1.2, C2.1, C2.2, C3.1, C3.2, C4.1 закрыты (C4.1: --full g1111314000592 PASS, results/C4.1.json).
 
-- school lifecycle локальный (SchoolOrg), consumes school без platform lifecycle ops; внешние capabilities — wire clients
-  (moderation, notifications, AI attestation), owner gaps fail closed с именованным владельцем.
-- Wire endpoints school_reader.get / platform_ban_staff_membership.*; `school:reconcile-orphans` (только отчёт).
-- Gate g2206423792966: suites ×15 0 failed, db 36/36; isolation-ai — flake testbench cache, повтор OK (stability.md #9).
-- Mirror CI 64fff3ff: [run 38180195767](https://github.com/edufier/edufy/actions/runs/38180195767) 38/38 success.
+- C4.2 сделано: X1-ai, X2-ai, X2b, X2c (closed-iteration debt check), X3-ai, DB (C10 rollback), U1, U2, U2b, U3, PORTS (HEAD перед передачей — этот коммит).
+- C4.2 следующее: строка `U3 durable dispatch` в grok/units.md (затем U4…U7, DEBT-ai B2 с юнитом согласия, DEBT-school-commerce, перенос корневых тестов).
+- Pending ai: 39; root 15; commerce 7 (см. units.md Pre-flight C4.2).
+- Открыто в tooling: tm.py — проверка статусов и отсутствующих строк реестра до gate (perf-plan C4.2-T).
+- CI на зеркале не работает (billing); владелец создаст тестовое зеркало ближе к C6.2.
 
 История: [handoff-history.md](handoff-history.md), [status-history.json](status-history.json).

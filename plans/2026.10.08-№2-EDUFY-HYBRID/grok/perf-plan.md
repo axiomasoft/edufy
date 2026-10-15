@@ -99,3 +99,12 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - 2026-10-15 C4.2-U2b: reconcile filters operator_needed rows in PHP (≤100 ids per school) because TenantSqlGuard rejects OR/literal SQL; one extra column, no extra query.
 - 2026-10-15 C4.2-U3: reserve happens before the task transaction (one wire call, no DB lock held across IO); static-arch +1 AST rule (~1 s of the 25 s run).
 - 2026-10-15 C4.2-PORTS: no runtime cost (adapters throw before IO); +4 tests <0.1 s.
+- 2026-10-15 C4.2-T: the "13-min ai gate" was not the gate. Step mtimes in storage/hybrid/gate/g*/: g1149354153469 37 s, g1207044164578 3 min 53 s (negatives 190 s, triggered by tools/ change), g1253547393 43 s. The 13 min was the agent's wait: AwaitShell with no shell_id is a plain sleep of block_until_ms (780 s), so the `pattern` never applied. Fix: run the gate in the foreground (block_until_ms ≥ expected) or pass the shell id. Waste was about 4 × 12 min ≈ 48 min on 2026-10-15. Also: capabilities enable stages its record file (probe already did). Still open: tm.py status/missing-row validation.
+
+## Downtime log (sessions, interruptions, wasted gate minutes)
+| date | session (UTC) | units | interruption | failed-gate min | idle-wait min | note |
+|---|---|---|---|---|---|---|
+| 2026-10-15 | ~11:20–12:00 | DB, U2b | none | 0 | ~12 | wait sleep after the gate |
+| 2026-10-15 | 12:03–~12:50 | U3, PORTS (staged) | cut ~47 min | ~1 (ledger: missing row) | ~36 | 3 blind 13-min waits |
+| 2026-10-15 | 12:53–~13:25 | PORTS | none (voluntary end) | ~1 (ledger: bad status) | ~26 | 2 blind waits |
+| 2026-10-15 | 13:07–13:10 | T (partial) | stopped by owner | 0 | 0 | handed to local agent |

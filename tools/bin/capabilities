@@ -317,5 +317,8 @@ if (isset($opts['enable'])) {
     }
     file_put_contents($capsPath, $text);
     echo "capabilities: enabled {$n} owner capabilities; run php tools/bin/workspace manifest --write\n";
+    // Record files are committed with the unit (gate fails on unstaged records); stage what this command wrote.
+    exec('git -C '.escapeshellarg(dirname($capsPath)).' add -- '.escapeshellarg($capsPath), $o, $rc);
+    echo $rc === 0 ? "capabilities: staged {$capsPath}\n" : "capabilities: WARNING could not stage {$capsPath} (git add exit {$rc})\n";
 }
 exit(0);
