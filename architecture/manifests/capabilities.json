@@ -2672,9 +2672,9 @@
       "reason": "Owner business protocols and integration acceptance pending."
     },
     "ai.infrastructure.persistence.knowledgemapstorerepository.upsert": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-B2c-history"
     },
     "ai.infrastructure.persistence.aitaskwriteguard.assertAllowed": {
       "available": true,

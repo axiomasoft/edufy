@@ -33593,7 +33593,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations"
      ]
@@ -33713,7 +33713,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations"
      ]
@@ -33890,7 +33890,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations"
      ]
@@ -33954,7 +33954,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations"
      ]
@@ -33976,7 +33976,7 @@
      "owner_service": "identity",
      "previous": "pending:B2.1",
      "kind": "api",
-     "iteration": "B2.1",
+     "iteration": "C4.2",
      "contract": [
       "identity.consent_history.revocations"
      ]
@@ -34784,44 +34784,36 @@
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Application/Run/AiTaskRunWriter.php"
     },
     {
      "id": "code-60e29d28622b5e80ad75",
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Application/Run/AiTaskRunWriter.php"
     },
     {
      "id": "code-c499c7a918ca8bc89724",
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Application/Run/AiTaskRunWriter.php"
     },
     {
      "id": "code-fc871bf964cb00da2e41",
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Application/Run/AiTaskRunWriter.php"
     },
     {
      "id": "code-6ac9a3e770a1cf8e0286",
@@ -38096,44 +38088,36 @@
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php"
     },
     {
      "id": "code-1a70e7fe4047d8e7cdff",
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php"
     },
     {
      "id": "code-5ce697edf557c8237424",
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php"
     },
     {
      "id": "code-a98cdd75eeda9517f479",
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Lifecycle/GuardsPersonalArtifactWrites.php"
     },
     {
      "id": "code-536ee5188c61731f3e6e",
@@ -38487,11 +38471,9 @@
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php"
     },
     {
      "id": "code-cfa945ec4ab3e05f30a3",
@@ -38516,11 +38498,9 @@
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php"
     },
     {
      "id": "code-f5fbd4b6d62fae7bdabc",
@@ -38536,11 +38516,9 @@
      "consumer_service": "ai",
      "owner_service": "identity",
      "previous": "pending:B2.1",
-     "kind": "api",
-     "iteration": "B2.1",
-     "contract": [
-      "identity.consent_history.revocations"
-     ]
+     "kind": "removed",
+     "iteration": "C4.2",
+     "evidence": "AI callback localized in SerializePersonalArtifacts; no foreign History dependency remains at modules/ai/AiCore/src/Infrastructure/Persistence/KnowledgeMapStoreRepository.php"
     },
     {
      "id": "code-c43fcfbb7252cf4036d4",
@@ -93209,12 +93187,12 @@
      },
      "ai.identity.consent_history.revocations": {
       "contract": "identity.consent_history.revocations",
-      "iteration": "B2.1"
+      "iteration": "C4.2"
      },
      "ai.identity.consent_history.synchronized": {
-      "kind": "blocked",
-      "iteration": "B2.1",
-      "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in B2.1"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Remote PHP callback retired. SerializePersonalArtifacts owns AI-local mutations; protected operations still check fresh owner consent. No cross-owner transaction/lock is claimed."
      },
      "ai.identity.consent_service.current": {
       "contract": "identity.consent_service.current",
@@ -99304,6 +99282,14 @@
    "disposition": "removed",
    "path": "modules/ai/AiCore/src/Application/Ports/Identity/ConsentService.php",
    "note": "Removed unused AI grant/revoke consumer surface and declarations after ConsentCeilingRelay removal. Existing Identity owner operations stay declared; no AI production callsite or consent UI was removed."
+  },
+  "B2c_history": {
+   "disposition": "api",
+   "path": "modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpConsentHistory.php",
+   "test": "modules/ai/AiCore/tests/Feature/Run/ConsentHistoryClientTest.php",
+   "local_path": "modules/ai/AiCore/src/Application/Profile/SerializePersonalArtifacts.php",
+   "local_test": "modules/ai/AiCore/tests/Feature/PersonalData/PersonalArtifactBoundaryTest.php",
+   "note": "Identity returns minimal revocation facts; AI-local callbacks are removed from the remote port. Current consent gates each protected operation; local mutation/rollback remain atomic. No common transaction with Identity or instantaneous cross-service revocation is claimed."
   }
  }
 }

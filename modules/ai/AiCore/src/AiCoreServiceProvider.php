@@ -47,6 +47,7 @@ use AiCore\Application\Ports\Platform\RetentionHoldFacts;
 use AiCore\Application\Ports\Platform\SettingsCatalogSync;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
+use AiCore\Application\Profile\SerializePersonalArtifacts;
 use AiCore\Application\Profile\UpdateKnowledgeMap;
 use AiCore\Application\Reconciliation\CreditSpendReport;
 use AiCore\Application\Reconciliation\ReconcileCreditBijection;
@@ -75,6 +76,7 @@ use AiCore\Contracts\LibrarySegmentPort;
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\MeteringPort;
 use AiCore\Contracts\ParentDigestArtifactReader;
+use AiCore\Contracts\PersonalArtifactLock;
 use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Contracts\TopicResolutionPort;
@@ -98,6 +100,7 @@ use AiCore\Infrastructure\Billing\EloquentAgentDefaultStateReader;
 use AiCore\Infrastructure\Billing\EloquentAiTaskCreditScan;
 use AiCore\Infrastructure\Billing\EloquentSlotReservationRepository;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
+use AiCore\Infrastructure\Clients\Identity\HttpConsentHistory;
 use AiCore\Infrastructure\Clients\Identity\HttpConsentService;
 use AiCore\Infrastructure\Clients\Identity\HttpStudentAgeReader;
 use AiCore\Infrastructure\Compliance\RecordingInteractiveTransfer;
@@ -197,6 +200,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');
@@ -400,7 +404,11 @@ final class AiCoreServiceProvider extends ServiceProvider
             ));
         });
         $this->app->bind(DataLifecycleRegistry::class, PlatformDataLifecycleRegistry::class);
-        $this->app->bind(ConsentHistory::class, IdentityConsentHistory::class);
+        $this->app->bind(ConsentHistory::class, function (Application $app): ConsentHistory {
+            $client = $this->identityClient($app);
+
+            return $client === null ? new IdentityConsentHistory : new HttpConsentHistory($client);
+        });
         $this->app->bind(PrivacyReviewAuthority::class, IdentityPrivacyReviewAuthority::class);
         $this->app->bind(ErasureReviewSource::class, PlatformErasureReviewSource::class);
         $this->app->bind(RetentionHoldFacts::class, PlatformRetentionHoldFacts::class);

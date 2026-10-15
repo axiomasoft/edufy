@@ -105,11 +105,9 @@ deptrac:
       - AiCore\Application\Run\AiTaskRunGuard
       - AiCore\Application\Run\AiTaskRunWriter
     AiCore\Domain\Models\AiLessonSummary:
-      - AiCore\Application\Ports\Identity\ConsentHistory
       - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
     AiCore\Domain\Models\AiRecommendation:
-      - AiCore\Application\Ports\Identity\ConsentHistory
       - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
     AiCore\Domain\Models\AiTask:
@@ -117,7 +115,6 @@ deptrac:
     AiCore\Domain\Models\Concerns\HasAiTaskWritePath:
       - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
     AiCore\Domain\Models\KnowledgeMapEntry:
-      - AiCore\Application\Ports\Identity\ConsentHistory
       - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
     AiCore\Domain\Sessions\StateMachines\AiSessionMachine:

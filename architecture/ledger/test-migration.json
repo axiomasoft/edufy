@@ -16625,6 +16625,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/ConsentHistoryClientTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 B2c-history: revocation evidence wire mapping and AI-local protected mutation/rollback; current owner failure and erasure refuse",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/PersonalData/PersonalArtifactBoundaryTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 B2c-history: revocation evidence wire mapping and AI-local protected mutation/rollback; current owner failure and erasure refuse",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

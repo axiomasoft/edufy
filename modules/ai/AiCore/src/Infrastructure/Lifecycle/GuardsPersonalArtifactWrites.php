@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
-use AiCore\Application\Ports\Identity\ConsentHistory;
+use AiCore\Contracts\PersonalArtifactLock;
 use Illuminate\Database\Eloquent\Model;
 
 /** @phpstan-require-extends Model */
@@ -18,7 +18,7 @@ trait GuardsPersonalArtifactWrites
             return parent::save($options);
         }
 
-        return app(ConsentHistory::class)->synchronized(studentId: $student, operation: function () use ($student, $school, $options) {
+        return app(PersonalArtifactLock::class)->synchronized(studentId: $student, operation: function () use ($student, $school, $options) {
             app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(studentId: $student,
                 schoolId: is_string($school) ? $school : null);
 

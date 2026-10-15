@@ -593,9 +593,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.infrastructure.persistence.knowledgemapstorerepository.upsert": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2-B2c-history"
     },
     "ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask": {
       "available": false,

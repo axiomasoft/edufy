@@ -6,7 +6,7 @@ namespace AiCore\Application\Run;
 
 use AiCore\Application\Ports\Commerce\CreditLedger;
 use AiCore\Application\Ports\Commerce\CreditReservations;
-use AiCore\Application\Ports\Identity\ConsentHistory;
+use AiCore\Application\Profile\SerializePersonalArtifacts;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskAwaitingConfirmation;
 use AiCore\Domain\Events\AiTaskCompleted;
@@ -93,8 +93,8 @@ final readonly class AiTaskRunWriter
         $task = AiTask::query()->findOrFail($taskId);
         app(RunPaymentGuard::class)->assertCaptured($task);
         if ($task->student_id !== null && in_array($task->agent_code, ['lesson_summary', 'recommendations'], true)) {
-            // Called inside the state-machine transaction; serialize output with revoke.
-            app(ConsentHistory::class)->synchronized(studentId: $task->student_id, operation: function () use ($task): void {
+            // Serialize AI mutations locally and recheck current owner consent; no cross-owner lock is held.
+            app(SerializePersonalArtifacts::class)->synchronized(studentId: $task->student_id, operation: function () use ($task): void {
                 app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(
                     studentId: $task->student_id, schoolId: $task->school_id);
             });
