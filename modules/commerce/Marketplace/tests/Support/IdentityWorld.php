@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Marketplace\Application\Ports\Identity\AccountReader;
 use Marketplace\Application\Ports\Identity\AgeBand;
+use Marketplace\Application\Ports\Identity\CanonicalAccountResolver;
 use Marketplace\Application\Ports\Identity\ConsentRecord;
 use Marketplace\Application\Ports\Identity\ConsentRequest;
 use Marketplace\Application\Ports\Identity\ConsentScope;
@@ -20,7 +21,7 @@ use Marketplace\Application\Ports\Moderation\TeachingSanctionLookup;
  * C4.1: identity and moderation are other services. Marketplace tests keep one in-memory owner double of the facts
  * they read through ports (accounts with birth dates, parent links, teaching sanctions) instead of Identity models.
  */
-final class IdentityWorld implements AccountReader, ConsentService, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup
+final class IdentityWorld implements AccountReader, CanonicalAccountResolver, ConsentService, ParentRelationshipReader, StudentAgeReader, TeachingSanctionLookup
 {
     /** @var array<string, ?string> user id → birth date (Y-m-d) */
     public array $users = [];
@@ -37,6 +38,9 @@ final class IdentityWorld implements AccountReader, ConsentService, ParentRelati
     /** @var array<string, ConsentRecord> key: student|type|scopeType|scopeId */
     public array $consents = [];
 
+    /** @var array<string, string> merged alias id => canonical id (identity MergeDuplicateAccounts outcome) */
+    public array $merged = [];
+
     public static function bind(): self
     {
         $app = app();
@@ -45,7 +49,7 @@ final class IdentityWorld implements AccountReader, ConsentService, ParentRelati
         }
         $world = new self;
         $app->instance(self::class, $world);
-        foreach ([AccountReader::class, ConsentService::class, StudentAgeReader::class, ParentRelationshipReader::class, TeachingSanctionLookup::class] as $port) {
+        foreach ([AccountReader::class, CanonicalAccountResolver::class, ConsentService::class, StudentAgeReader::class, ParentRelationshipReader::class, TeachingSanctionLookup::class] as $port) {
             $app->instance($port, $world);
         }
 
@@ -181,5 +185,29 @@ final class IdentityWorld implements AccountReader, ConsentService, ParentRelati
     private function key(string $studentId, string $type, string $scopeType, ?string $scopeId): string
     {
         return implode('|', [$studentId, $type, $scopeType, $scopeId ?? '']);
+    }
+
+    public function merge(string $sourceId, string $targetId): void
+    {
+        $this->merged[$sourceId] = $targetId;
+    }
+
+    public function effectiveId(string $userId): string
+    {
+        return $this->merged[$userId] ?? $userId;
+    }
+
+    public function historyIds(string $userId): array
+    {
+        $canonical = $this->effectiveId($userId);
+
+        return array_values(array_unique([$canonical, ...array_keys(array_filter($this->merged, fn (string $to): bool => $to === $canonical))]));
+    }
+
+    public function assertWritable(string $userId): void
+    {
+        if (isset($this->merged[$userId])) {
+            throw new \DomainException('Merged alias account is read-only.');
+        }
     }
 }

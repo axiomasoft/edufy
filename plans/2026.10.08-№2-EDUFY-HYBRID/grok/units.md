@@ -33,7 +33,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U6 Marketplace purchase guard tests (IdentityWorld owner double for identity/moderation facts; BillingPolicy snapshot replaces platform seeders).
 - U6b done: LiveSessionGuard (IdentityWorld consent+sanctions, recording file id as opaque Files reference) + Inv98/Inv101/Inv102; refundpurchase.recorded flipped (reached via machine closure, not seen by `capabilities path`).
 - U6c done: LiveRecordingRetention (opaque Files id; purge caps via `capabilities path`; F-93 → platform SettingsHierarchyTest, the settings owner) + TransferAccessRetention (commerce side of SC-MARKET-002).
-- U7 payout external intent: idempotency/status/uncertain outcome.
+- U7 done: AuthorPayout/AuthorPayoutConcurrency/AuthorLedger on the commerce owner runtime (IdentityWorld canonical resolver, AuditTrail double for the platform audit log, worker boots apps/commerce); recordConfirmed + commission caps enabled via `capabilities path`.
 - U8 owner-only SQL check, ledger, records, detached --full.
 
 ## C4.2 — AiCore durable paid execution

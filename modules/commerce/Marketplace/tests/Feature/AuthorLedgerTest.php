@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -31,8 +30,8 @@ beforeEach(function (): void {
 
 it('does not duplicate sale_income on repeated payment webhook (AC-5)', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
     $externalId = (string) Str::uuid7();
@@ -53,8 +52,8 @@ it('does not duplicate sale_income on repeated payment webhook (AC-5)', function
 
 it('records refund_reversal without mutating prior ledger rows (AC-5e)', function (): void {
     [$author, , $profile, $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
 
     $purchase = marketPaidPurchase(
@@ -83,8 +82,8 @@ it('records refund_reversal without mutating prior ledger rows (AC-5e)', functio
 
 it('INV99 snapshots commission at payment and preserves it after listing and schedule changes', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     $externalId = (string) Str::uuid7();
     $purchaseId = marketStartPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id, externalId: $externalId);
@@ -111,8 +110,8 @@ it('INV99 snapshots commission at payment and preserves it after listing and sch
 
 it('INV104 records the exact negative author amount in the purchase currency', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
 
@@ -126,8 +125,8 @@ it('INV104 records the exact negative author amount in the purchase currency', f
 
 it('INV104 rolls purchase status and reversal back together when the ledger insert fails', function (): void {
     [, , , $listing] = marketPurchaseFixture();
-    $parent = User::factory()->create(['birth_date' => marketAdultBirthDate()]);
-    $student = User::factory()->create(['birth_date' => marketMinorBirthDate()]);
+    $parent = marketUser(['birth_date' => marketAdultBirthDate()]);
+    $student = marketUser(['birth_date' => marketMinorBirthDate()]);
     marketLinkParentToStudent(parentId: $parent->id, studentId: $student->id);
     $purchase = marketPaidPurchase(listingId: $listing->id, buyerId: $parent->id, studentId: $student->id);
     $before = MktAuthorLedgerEntry::query()->where('purchase_id', $purchase->id)->get()->map->getRawOriginal()->all();

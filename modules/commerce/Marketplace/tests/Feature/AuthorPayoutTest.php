@@ -5,8 +5,6 @@ declare(strict_types=1);
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Application\Users\MergeDuplicateAccounts;
-use Identity\Domain\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -19,13 +17,21 @@ use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Platform\Domain\Models\AuditLog;
+use Marketplace\Tests\Support\AuditTrail;
+use Marketplace\Tests\Support\IdentityWorld;
 
-/** @return array{User, User, MktAuthorProfile} */
+require_once __DIR__.'/market-helpers.php';
+
+beforeEach(function (): void {
+    AuditTrail::bind();
+});
+
+/** @return array{object, object, MktAuthorProfile} */
 function p510PayoutActors(): array
 {
-    $actor = User::factory()->create(['is_platform_admin' => true]);
-    $author = User::factory()->create();
+    $actor = marketUser();
+    IdentityWorld::bind()->administrators[$actor->id] = true;
+    $author = marketUser();
     $profile = MktAuthorProfile::factory()->create(['user_id' => $author->id]);
 
     return [$actor, $author, $profile];
@@ -69,9 +75,7 @@ it('records one confirmed payout and returns the same outcome on retry (SC-MARKE
     });
 
     $payout = MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->sole();
-    $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(),
-        fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
-    );
+    $auditCount = AuditTrail::count('marketplace.author_payout.recorded');
     expect($retry)->toBe($first)
         ->and($payout->id)->toBe($first)
         ->and($payout->author_profile_id)->toBe($profile->id)
@@ -108,9 +112,7 @@ it('rejects a conflicting reference payload and every non-RUB attempt without ef
     }
 
     $payout = MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->sole();
-    $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(),
-        fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
-    );
+    $auditCount = AuditTrail::count('marketplace.author_payout.recorded');
     expect(MktAuthorLedgerEntry::query()->count())->toBe($before)
         ->and($payout->balance_after)->toBe('70.00')
         ->and($auditCount)->toBe(1);
@@ -118,8 +120,8 @@ it('rejects a conflicting reference payload and every non-RUB attempt without ef
 
 it('requires platform authority and a canonical author account', function (): void {
     [$actor, $author, $profile] = p510PayoutActors();
-    $ordinary = User::factory()->create();
-    $canonical = User::factory()->create();
+    $ordinary = marketUser();
+    $canonical = marketUser();
     p510Sale($profile, '100.00');
 
     expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
@@ -129,20 +131,13 @@ it('requires platform authority and a canonical author account', function (): vo
         $ordinary->id, $author->id, 'author-self-report', [], 'RUB', '10.00',
     ))->toThrow(AuthorizationException::class));
 
-    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => app(MergeDuplicateAccounts::class)->merge(
-        actorId: $actor->id,
-        sourceId: $author->id,
-        targetId: $canonical->id,
-        confirmedPair: $author->id.':'.$canonical->id,
-        evidence: 'confirmed duplicate author account',
-    ));
+    // identity merged the duplicate author account (MergeDuplicateAccounts is identity-owned): alias -> canonical.
+    IdentityWorld::bind()->merge(sourceId: $author->id, targetId: $canonical->id);
     app(TenantContext::class)->runFor(TenantKey::platform(), fn () => expect(fn () => app(RecordAuthorPayout::class)->recordConfirmed(
         $actor->id, $author->id, 'alias-receiver', [], 'RUB', '10.00',
     ))->toThrow(DomainException::class));
 
-    $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(),
-        fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
-    );
+    $auditCount = AuditTrail::count('marketplace.author_payout.recorded');
     expect(MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->count())->toBe(0)
         ->and($auditCount)->toBe(0);
 });

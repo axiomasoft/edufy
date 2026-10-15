@@ -8710,61 +8710,43 @@
         "file": "modules/commerce/Marketplace/tests/Feature/AuthorLedgerTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 5,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 5,
             "failed": 0,
-            "errors": 5,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U7"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/AuthorPayoutConcurrencyTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U7: worker boots apps/commerce like ServiceTestCase; doubles shared via run storage"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/AuthorPayoutTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 5,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 5,
             "failed": 0,
-            "errors": 5,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.1",
-        "note": "A4.1: red in apps/commerce (Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/commerce (Error: Class \"Identity\\Domain\\Models\\User\" not found); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.1; assertions kept → C4.1: C4.1 U7: IdentityWorld (admin, merged alias), AuditTrail double"
       },
       {
         "file": "modules/commerce/Marketplace/tests/Feature/AuthorVerificationTest.php",

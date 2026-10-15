@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Marketplace\Tests\Feature;
 
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
-use Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
@@ -17,7 +14,8 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
 use Marketplace\Domain\Market\Services\DecimalString;
-use Platform\Domain\Models\AuditLog;
+use Marketplace\Tests\Support\AuditTrail;
+use Marketplace\Tests\Support\IdentityWorld;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
@@ -27,6 +25,13 @@ final class AuthorPayoutConcurrencyTest extends TestCase
 
     /** @var list<Process> */
     private array $workers = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        require_once __DIR__.'/market-helpers.php';
+        AuditTrail::bind();
+    }
 
     protected function tearDown(): void
     {
@@ -57,16 +62,14 @@ final class AuthorPayoutConcurrencyTest extends TestCase
         $this->assertSame($first['entry_id'], $second['entry_id']);
         $this->assertSame(1, MktAuthorLedgerEntry::query()->where('entry_type', MktLedgerEntryType::Payout->value)->count());
         $this->assertSame('70.00', MktAuthorLedgerEntry::query()->findOrFail($first['entry_id'])->balance_after);
-        $audits = app(TenantContext::class)->runFor(TenantKey::platform(),
-            fn (): int => AuditLog::query()->where('action', 'marketplace.author_payout.recorded')->count(),
-        );
+        $audits = AuditTrail::count('marketplace.author_payout.recorded');
         $this->assertSame(1, $audits);
     }
 
     public function test_different_authors_do_not_share_the_serialization_lock(): void
     {
         [$actor, $authorA, $profileA] = $this->actors();
-        $authorB = User::factory()->create();
+        $authorB = \marketUser();
         $profileB = MktAuthorProfile::factory()->create(['user_id' => $authorB->id]);
         $this->sale($profileA, '100.00');
         $this->sale($profileB, '100.00');
@@ -119,11 +122,12 @@ final class AuthorPayoutConcurrencyTest extends TestCase
         $this->assertSame(2, $rows->where('entry_type', MktLedgerEntryType::SaleIncome)->count());
     }
 
-    /** @return array{User, User, MktAuthorProfile} */
+    /** @return array{object, object, MktAuthorProfile} */
     private function actors(): array
     {
-        $actor = User::factory()->create(['is_platform_admin' => true]);
-        $author = User::factory()->create();
+        $actor = \marketUser();
+        IdentityWorld::bind()->administrators[$actor->id] = true;
+        $author = \marketUser();
         $profile = MktAuthorProfile::factory()->create(['user_id' => $author->id]);
 
         return [$actor, $author, $profile];
@@ -161,7 +165,7 @@ final class AuthorPayoutConcurrencyTest extends TestCase
             'name' => 'p510-'.bin2hex(random_bytes(8)),
             ...$payload,
         ], JSON_THROW_ON_ERROR);
-        $worker = new Process([PHP_BINARY, base_path('modules/commerce/Marketplace/tests/Feature/Fixtures/author-payout-worker.php'), $input], base_path(), timeout: 60);
+        $worker = new Process([PHP_BINARY, __DIR__.'/Fixtures/author-payout-worker.php', $input], base_path(), timeout: 60);
         $worker->start();
         $this->workers[] = $worker;
 

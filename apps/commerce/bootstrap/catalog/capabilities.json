@@ -438,9 +438,9 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.recordauthorpayout.recordConfirmed": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U7: author payout recorded on owner mkt_author_ledger (idempotent by payout ref); identity facts via ports"
     },
     "commerce.domain.market.actions.refundpurchase.execute": {
       "available": true,
@@ -598,14 +598,14 @@
       "reason": "C4.1-U6: marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.commissionresolver.applyListingCommissionRate": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U7: listing commission override on owner mkt_listings (INV99 snapshot)"
     },
     "commerce.domain.market.services.commissionresolver.assertAnnouncedRate": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U7: commission rate check on owner mkt_commission_schedule"
     },
     "commerce.domain.market.services.commissionresolver.resolveRate": {
       "available": false,
