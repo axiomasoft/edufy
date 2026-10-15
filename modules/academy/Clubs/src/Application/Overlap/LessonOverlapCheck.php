@@ -5,17 +5,24 @@ declare(strict_types=1);
 namespace Clubs\Application\Overlap;
 
 use Clubs\Application\Ports\Platform\SettingsPort;
+use Clubs\Application\Ports\School\SchoolIntervals;
 use Clubs\Application\Ports\School\StudentLessonReader;
 use Clubs\Application\Ports\School\StudentLessonReadState;
 use Clubs\Contracts\ClubOverlapResult;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use DateTimeImmutable;
+use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 
 final readonly class LessonOverlapCheck
 {
-    public function __construct(private SettingsPort|\Closure|null $settings = null, private StudentLessonReader|\Closure|null $lessons = null, private AuditPort|\Closure|null $audit = null) {}
+    public function __construct(
+        private SettingsPort|\Closure|null $settings = null,
+        private StudentLessonReader|\Closure|null $lessons = null,
+        private AuditPort|\Closure|null $audit = null,
+        private SchoolIntervals|\Closure|null $intervals = null,
+    ) {}
 
     /** @param list<string> $studentIds */
     public function check(?string $schoolId, array $studentIds, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): ClubOverlapResult
@@ -50,6 +57,45 @@ final readonly class LessonOverlapCheck
         }
 
         return $this->record($schoolId, $startsAt, $endsAt, new ClubOverlapResult(mode: $mode->value, outcome: $conflicts === [] ? 'clear' : 'conflict', lessons: $conflicts));
+    }
+
+    /**
+     * C3.1: the same policy as check() for bulk materialization, answered by school.intervals.check (overlap per
+     * student, no lesson details). A school that cannot answer gives `unavailable` (never `clear`).
+     *
+     * @param  list<string>  $studentIds
+     */
+    public function checkOutcome(?string $schoolId, array $studentIds, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt): ClubOverlapResult
+    {
+        AcademyAdmission::require('academy.sessions.lesson_overlap');
+        $mode = $this->mode($schoolId);
+        if ($mode === OverlapMode::Off) {
+            return $this->record($schoolId, $startsAt, $endsAt, new ClubOverlapResult(mode: $mode->value, outcome: 'unchecked'));
+        }
+        if ($schoolId === null) {
+            return $this->record(null, $startsAt, $endsAt, new ClubOverlapResult(mode: $mode->value, outcome: 'not_applicable', reason: 'external_club'));
+        }
+        $conflict = false;
+        foreach (array_chunk(array_values(array_unique($studentIds)), 100) as $chunk) {
+            try {
+                $answers = AcademyAdmission::resolve($this->intervals, SchoolIntervals::class)->overlaps($schoolId,
+                    array_map(fn (string $id): array => ['student_id' => $id, 'starts_at' => $startsAt, 'ends_at' => $endsAt], $chunk));
+            } catch (CapabilityUnavailable $e) {
+                return $this->record($schoolId, $startsAt, $endsAt, new ClubOverlapResult(mode: $mode->value, outcome: 'unavailable', reason: $e->reason));
+            }
+            $conflict = $conflict || in_array(true, $answers, true);
+        }
+
+        return $this->record($schoolId, $startsAt, $endsAt, new ClubOverlapResult(mode: $mode->value, outcome: $conflict ? 'conflict' : 'clear'));
+    }
+
+    private function mode(?string $schoolId): OverlapMode
+    {
+        $configured = $schoolId === null ? null : AcademyAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+            key: 'clubs.lesson_overlap_check_mode', scopeIds: ['school' => $schoolId],
+        );
+
+        return is_string($configured) ? OverlapMode::tryFrom($configured) ?? OverlapMode::Warn : OverlapMode::Warn;
     }
 
     private function record(?string $schoolId, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt, ClubOverlapResult $result): ClubOverlapResult

@@ -122,6 +122,7 @@ final class ContingentServiceProvider extends ServiceProvider
             $audience = fn (): SchoolAudienceWireHandlers => $this->app->make(SchoolAudienceWireHandlers::class);
             $handlers->bind('school.school_audience.is_student_enrolled', fn (OperationRequest $r): HandlerResult => $audience()->isStudentEnrolled($r));
             $handlers->bind('school.school_audience.class_student_ids', fn (OperationRequest $r): HandlerResult => $audience()->classStudentIds($r));
+            $handlers->bind('school.participants.read', fn (OperationRequest $r): HandlerResult => $this->app->make(Presentation\Internal\ParticipantsWireHandlers::class)->read($r));
             $handlers->bind('school.school_audience.class_teacher_user_ids', fn (OperationRequest $r): HandlerResult => $audience()->classTeacherUserIds($r));
             $handlers->bind('school.school_audience.school_student_ids', fn (OperationRequest $r): HandlerResult => $audience()->schoolStudentIds($r));
             $handlers->bind('school.school_audience.school_staff_user_ids', fn (OperationRequest $r): HandlerResult => $audience()->schoolStaffUserIds($r));

@@ -69,6 +69,8 @@
       "platform.settings_port.resolve",
       "platform.settings_port.resolve_many",
       "school.approved_staff_verification_reader.for_user_in_school",
+      "school.intervals.check",
+      "school.participants.read",
       "school.prescreen_port.start",
       "school.sanction_gate.permits_fast_track",
       "school.schedule_source.active_school_ids",

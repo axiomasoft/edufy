@@ -74,7 +74,7 @@ final readonly class MaterializeClubSessionsJob
                         ...$activeMembers()->whereNull('left_at')->pluck('student_id')->all(),
                         ...$activeMembers()->where('left_at', '>', $startsAt)->pluck('student_id')->all(),
                     ], 'is_string')));
-                    $result = AcademyAdmission::resolve($this->overlaps, LessonOverlapCheck::class)->check(schoolId: $schoolId, studentIds: $students, startsAt: $startsAt, endsAt: $endsAt);
+                    $result = AcademyAdmission::resolve($this->overlaps, LessonOverlapCheck::class)->checkOutcome(schoolId: $schoolId, studentIds: $students, startsAt: $startsAt, endsAt: $endsAt);
                     if ($result->blocksWrite()) {
                         throw new LogicException('Материализация остановлена проверкой пересечения: '.($result->reason ?? $result->outcome));
                     }

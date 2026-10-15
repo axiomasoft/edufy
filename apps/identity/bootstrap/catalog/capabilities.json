@@ -7,11 +7,6 @@
       "owner": "identity",
       "reason": "B2 age facts pending"
     },
-    "academy.detectors.school_enrollment": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2 school enrollment facts pending"
-    },
     "academy.membership.parent_relationship": {
       "available": false,
       "owner": "identity",

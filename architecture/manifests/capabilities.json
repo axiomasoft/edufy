@@ -637,9 +637,9 @@
       "reason": "C1 school calendar facts pending"
     },
     "academy.detectors.school_enrollment": {
-      "available": false,
-      "owner": "identity",
-      "reason": "B2 school enrollment facts pending"
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: participants come from school.participants.read (school owns enrollment); an unavailable school fails the run"
     },
     "academy.events.school_enrollment_closed": {
       "available": false,

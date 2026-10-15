@@ -12681,8 +12681,8 @@
       {
         "file": "tests/Arch/ClubJournalContractsTest.php",
         "kind": "test",
-        "status": "pending:C3.1",
-        "note": "A4.1: school-only contract test; target apps/school/tests/Component or module tests in C1.1 → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1)"
+        "status": "replaced_by:modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "note": "A4.1: school-only contract test; target apps/school/tests/Component or module tests in C1.1 → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1) → C3.1: Clubs reaches school only through the school contract clients; foreign namespaces are refused by isolation/static-arch"
       },
       {
         "file": "tests/Arch/ClubMembershipContractsTest.php",
@@ -16180,8 +16180,8 @@
         "file": "tests/Arch/ClubJournalContractsTest.php",
         "kind": "test",
         "service": "school",
-        "status": "pending:C3.1",
-        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: academy Clubs) → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1)"
+        "status": "replaced_by:modules/academy/Clubs/tests/Unit/Clients/School/HttpStudentLessonReaderTest.php + modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "note": "C1.2: needs the school producer side (audience intent / visibility endpoint for notifications, intervals for clubs); consumer-owner tests are not changed in C1.1 (owner: academy Clubs) → C1.2: school.student_lesson_reader.for_interval served in C1.2; the Clubs-side arch/contract assertions belong to the Clubs consumer (C3.1) → C3.1: Clubs reaches school only through the school contract clients; foreign namespaces are refused by isolation/static-arch"
       },
       {
         "file": "tests/Arch/CompletedTransferDetectorQueryTest.php",
@@ -16630,6 +16630,57 @@
         "note": "C2.2: replaces legacy AggregateSuppressionTest",
         "result": {
           "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
+  "c3_1_units": {
+    "iteration": "C3.1",
+    "note": "C3.1: Academy/Clubs owner boundary; pending:C3.1 scenarios moved or re-pointed to a named owner.",
+    "files": [
+      {
+        "file": "modules/school/Journal/tests/Feature/Boundary/IntervalsWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C3.1: school.intervals.check producer boundary",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Boundary/ParticipantsWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C3.1: school.participants.read producer boundary",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/academy/Clubs/tests/Unit/Clients/School/HttpSchoolIntervalsParticipantsTest.php",
+        "kind": "test",
+        "service": "academy",
+        "status": "moved",
+        "note": "C3.1: Clubs consumer adapters",
+        "result": {
+          "unit": {
             "passed": 2,
             "failed": 0,
             "errors": 0,

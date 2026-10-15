@@ -28,6 +28,8 @@ foreach ([
     '/internal/v1/student-lesson-reader/for-interval',
     '/internal/v1/visibility/check',
     '/internal/v1/school-attestation-counts-reader/counts',
+    '/internal/v1/intervals/check',
+    '/internal/v1/participants/read',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
 }

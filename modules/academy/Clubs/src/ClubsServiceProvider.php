@@ -32,6 +32,10 @@ use Clubs\Domain\Models\ClubSchedule;
 use Clubs\Domain\Models\ClubSession;
 use Clubs\Domain\Models\ClubStaff;
 use Clubs\Infrastructure\Clients\Files\HttpFilesReplaceAttachments;
+use Clubs\Application\Ports\School\SchoolIntervals;
+use Clubs\Application\Ports\School\SchoolParticipants;
+use Clubs\Infrastructure\Clients\School\HttpSchoolIntervals;
+use Clubs\Infrastructure\Clients\School\HttpSchoolParticipants;
 use Clubs\Infrastructure\Clients\School\HttpStudentLessonReader;
 use Clubs\Infrastructure\Composition\AcademyAdmission;
 use Clubs\Infrastructure\Composition\AcademyOperations;
@@ -167,6 +171,8 @@ final class ClubsServiceProvider extends ServiceProvider
         $this->app->bind(ParentRelationshipReader::class, IdentityParentRelationshipReader::class);
         $this->app->bind(StudentLessonReader::class, fn (): StudentLessonReader => new HttpStudentLessonReader($this->schoolClient(),
             fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
+        $this->app->bind(SchoolIntervals::class, fn (): SchoolIntervals => new HttpSchoolIntervals($this->schoolClient(), fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
+        $this->app->bind(SchoolParticipants::class, fn (): SchoolParticipants => new HttpSchoolParticipants($this->schoolClient(), fn (string $schoolId, string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => $purpose])));
         $this->app->bind(ApprovedStaffVerificationReader::class, SchoolApprovedStaffVerificationReader::class);
         $this->app->bind(PrescreenPort::class, SchoolPrescreenPort::class);
         $this->app->bind(ReplaceAttachments::class, fn (): ReplaceAttachments => new HttpFilesReplaceAttachments($this->filesClient(), $this->filesContext()));

@@ -12,6 +12,11 @@
       "owner": "academy",
       "reason": "B2/C1 aggregate detector boundary pending"
     },
+    "academy.detectors.school_enrollment": {
+      "available": true,
+      "owner": "academy",
+      "reason": "C3.1: participants come from school.participants.read (school owns enrollment); an unavailable school fails the run"
+    },
     "academy.queue.delivery": {
       "available": false,
       "owner": "academy",

@@ -7,7 +7,7 @@ namespace Clubs\Presentation\Console;
 use Clubs\Domain\Detectors\DoubleActiveMembershipDetector;
 use Clubs\Domain\Detectors\DuplicateSessionDetector;
 use Clubs\Domain\Detectors\MinorWithoutParentApprovalDetector;
-use Clubs\Domain\Detectors\OrphanSchoolMembershipDetector;
+use Clubs\Infrastructure\Detectors\OrphanSchoolMembershipDetector;
 use Clubs\Domain\Detectors\OverlappingScheduleDetector;
 use Clubs\Domain\Detectors\SessionOnExcludedDayDetector;
 use Clubs\Domain\Detectors\StatusFlagMismatchDetector;
