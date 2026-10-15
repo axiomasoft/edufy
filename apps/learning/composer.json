@@ -9,6 +9,7 @@
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/tutoring": "dev-main",
+        "edufy/wire": "dev-main",
         "laravel/framework": "^13.8"
     },
     "require-dev": {
