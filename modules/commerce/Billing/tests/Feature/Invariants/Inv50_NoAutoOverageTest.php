@@ -54,7 +54,7 @@ describe('BillingInvariants inv 50', function (): void {
 
     it('keeps billing source free of auto-overage code paths', function (): void {
         $violations = [];
-        foreach (File::allFiles(base_path('modules/commerce/Billing/src')) as $file) {
+        foreach (File::allFiles(dirname(__DIR__, 3).'/src') as $file) {
             if ($file->getExtension() !== 'php' || str_contains($file->getPathname(), '/Infrastructure/Detectors/')) {
                 continue;
             }

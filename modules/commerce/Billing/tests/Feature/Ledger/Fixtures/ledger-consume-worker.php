@@ -5,17 +5,11 @@ declare(strict_types=1);
 use Billing\Contracts\CreditLedger;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Support\TestResourceGuard;
 
-$root = dirname(__DIR__, 7);
-require $root.'/tests/bootstrap.php';
-$app = require $root.'/bootstrap/app.php';
-$app->make(Kernel::class)->bootstrap();
+require dirname(__DIR__, 3).'/Support/worker-bootstrap.php';
 config(['cache.default' => 'array']);
-TestResourceGuard::assertSafe($app);
 
 [$script, $configPath, $slot] = $argv;
 /** @var array{account_id:string,barrier:string,amount:string} $config */

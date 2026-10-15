@@ -13,15 +13,14 @@ use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Tests\Support\BillingPolicy;
 use Billing\Tests\Support\SchoolRef;
-use Database\Seeders\SetDefinitionsSeeder;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\TestResourceGuard;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Symfony\Component\Process\Process;
-use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
 
 require_once __DIR__.'/support.php';
@@ -34,8 +33,7 @@ final class WebhookConcurrencyTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(SetScopeLevelsSeeder::class);
-        $this->seed(SetDefinitionsSeeder::class);
+        BillingPolicy::forPlatform();
         paymentsSetPaymentDriver(driver: 'fake');
         config(['billing.webhook.backoff_base_seconds' => 0]);
     }
@@ -88,7 +86,7 @@ final class WebhookConcurrencyTest extends TestCase
             'barrier' => $barrier,
         ], JSON_THROW_ON_ERROR));
 
-        $worker = base_path('modules/commerce/Billing/tests/Feature/Webhooks/Fixtures/webhook-process-worker.php');
+        $worker = __DIR__.'/Fixtures/webhook-process-worker.php';
         $env = [
             'TEST_RUN_ID' => TestResourceGuard::runId(),
             'APP_ENV' => 'testing',

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Models\AiTask;
 use Billing\Application\Gate\ReserveCredits;
 use Billing\Application\Ports\Notifications\NotificationCategory;
 use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\CreditGateSubject;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Tests\Support\AgentCatalog;
 use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -19,7 +19,7 @@ require_once __DIR__.'/../Ledger/support.php';
 function seedBillingGate(): void
 {
     seedBillingLedger();
-    test()->seed(AiAgentsSeeder::class);
+    AgentCatalog::bind();
 
     app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(SettingsPort::class)->put(

@@ -78,3 +78,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - tools unit (probe + enable-from-log): first probe run found AuthorVerificationTest green but still pending since U5 (missed by hand-reading logs) → automation pays off immediately; 33 s per probe.
 - C4.1-U8b-1: probe reported "0 red, all not-run" when pint stopped the run → probe now fails loudly with the log tail (fixed); enable-from-log needs 2 passes (chains surface one layer per run) → next: loop enable+probe until no new cap.
 - C4.1-U8b-2: commit missed ledger+manifest (path-limited git add); caught by hand before push, amend + regate → gate now fails on unstaged record files, probe --apply stages the ledger. Gate 32 s.
+- C4.1-U8b-3: 3 probe passes per unit just to discover path/import breakage of copied worker boot (base_path→apps/<svc>, Tests\Support namespace) → next: shared ServiceWorker::boot in packages/testing + a lint that flags base_path("modules/…") in module tests.

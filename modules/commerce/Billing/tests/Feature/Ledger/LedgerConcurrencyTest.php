@@ -6,14 +6,13 @@ namespace Billing\Tests\Feature\Ledger;
 
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
-use Database\Seeders\SetDefinitionsSeeder;
+use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\TestResourceGuard;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Str;
-use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use Symfony\Component\Process\Process;
-use Tests\Support\TestResourceGuard;
 use Tests\TestCase;
 
 require_once __DIR__.'/support.php';
@@ -26,8 +25,7 @@ final class LedgerConcurrencyTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(SetScopeLevelsSeeder::class);
-        $this->seed(SetDefinitionsSeeder::class);
+        BillingPolicy::forPlatform();
     }
 
     protected function tearDown(): void
@@ -51,7 +49,7 @@ final class LedgerConcurrencyTest extends TestCase
             'amount' => '1.0000',
         ], JSON_THROW_ON_ERROR));
 
-        $worker = base_path('modules/commerce/Billing/tests/Feature/Ledger/Fixtures/ledger-consume-worker.php');
+        $worker = __DIR__.'/Fixtures/ledger-consume-worker.php';
         $env = [
             'TEST_RUN_ID' => TestResourceGuard::runId(),
             'APP_ENV' => 'testing',
