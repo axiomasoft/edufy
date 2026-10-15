@@ -92997,9 +92997,29 @@
    "ports": {
     "counts": {
      "contract": 400,
-     "blocked": 68
+     "blocked": 72
     },
     "by_operation": {
+     "learning.ai.tutor_sessions.start": {
+      "kind": "blocked",
+      "iteration": "C3.2",
+      "reason": "learning is skeleton_not_implemented: no use case calls this owner yet; the port adapter refuses before any IO (03-C C3.2 item 2)"
+     },
+     "learning.commerce.entitlements.check": {
+      "kind": "blocked",
+      "iteration": "C3.2",
+      "reason": "learning is skeleton_not_implemented: no use case calls this owner yet; the port adapter refuses before any IO (03-C C3.2 item 2)"
+     },
+     "learning.content.library_reader.material_exists": {
+      "kind": "blocked",
+      "iteration": "C3.2",
+      "reason": "learning is skeleton_not_implemented: no use case calls this owner yet; the port adapter refuses before any IO (03-C C3.2 item 2)"
+     },
+     "learning.identity.account_reader.exists": {
+      "kind": "blocked",
+      "iteration": "C3.2",
+      "reason": "learning is skeleton_not_implemented: no use case calls this owner yet; the port adapter refuses before any IO (03-C C3.2 item 2)"
+     },
      "academy.files.replace_attachments.replace": {
       "contract": "files.replace_attachments.replace",
       "iteration": "B3.1"

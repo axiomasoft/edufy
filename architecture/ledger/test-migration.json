@@ -16648,6 +16648,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/learning/Tutoring/tests/Feature/ForeignPortsUnavailableTest.php",
+        "kind": "test",
+        "service": "learning",
+        "status": "moved",
+        "note": "C3.2 Tutoring foreign ports refuse before IO",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
