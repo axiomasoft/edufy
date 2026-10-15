@@ -16582,6 +16582,36 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/academy/Clubs/tests/Feature/Boundary/ClubReaderWireTest.php",
+        "kind": "test",
+        "service": "academy",
+        "status": "moved",
+        "note": "C3.1 academy.club_leadership/club_membership_reader producer boundary",
+        "result": {
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/Clients/Academy/HttpClubReadersTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "moved",
+        "note": "C3.1 community HttpClubReaders consumer adapter",
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
