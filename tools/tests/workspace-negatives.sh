@@ -12,9 +12,10 @@ pass=0; fail=0
 source "$ROOT/tools/tests/lib/workspace-copy.sh"
 copy() { workspace_copy; }
 
+source "$(dirname "${BASH_SOURCE[0]}")/lib/case-watchdog.sh"
 expect() { # name, expected exit, regex, workspace dir
   local name="$1" want="$2" re="$3" d="$4" out code
-  out="$(php "$d/tools/bin/workspace" check 2>&1)"; code=$?
+  out="$(php "$d/tools/bin/workspace" check 2>&1)"; code=$?; case_beat "$name"
   if [ "$code" = "$want" ] && grep -Eq -- "$re" <<<"$out"; then
     pass=$((pass+1)); echo "PASS $name (exit $code)"
   else

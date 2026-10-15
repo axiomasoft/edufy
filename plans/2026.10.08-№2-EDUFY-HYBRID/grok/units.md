@@ -29,6 +29,8 @@ d. Honest estimates per unit (≤25 min; a group that cannot fit is split by cau
 15. Never `pkill` by pattern (it matched our own shell); long loops via nohup scripts; `--full` only in /workspace/fullgate with the .private symlink.
 16. Probe logs and backups live in /tmp/c41_* (own files only); remove them at unit end.
 17. Records travel with the unit: ledger test-migration.json, architecture/manifests/capabilities.json and apps/*/bootstrap/catalog/capabilities.json are staged in the same commit (probe --apply stages the ledger; gate fails on unstaged record files). Never `git add` by hand-picked dirs only — check `git status --short` before commit.
+18. No vacuous pass: tools/bin/test runs PHPUnit with failOnRisky + beStrictAboutTestsThatDoNotTestAnything and counts a zero-assertion case as failed; probe treats Pest WARN (risky/skipped/incomplete) as red. A test that loops over files must assert the set is non-empty.
+19. Gate base = the last pushed head: run `bash tools/bin/gate --only=<svc>` without an explicit base (default = merge-base with mirror upstream). An old explicit base (92fe0639, C2.2) re-diffs every earlier unit and foreign commits, re-runs pint/negatives on them and inflates gate time. The gate waits up to 5 min and exits 75 "box overloaded, retry" when load >2×nproc or memory <1.5 GB; negatives name a hung case after 120 s (tools/tests/lib/case-watchdog.sh).
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.

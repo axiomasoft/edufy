@@ -88,7 +88,8 @@ try {
 
 // PASS/FAIL headers name the test case: Pest files as App\modules\<svc>\<Module>\tests\<path without _>, classes by namespace.
 $out = (string) preg_replace('/\e\[[0-9;]*m/', '', (string) file_get_contents($log));
-preg_match_all('/^\s+(PASS|FAIL)\s+(\S+)\s*$/m', $out, $hm, PREG_SET_ORDER);
+// WARN (risky: no assertions, skipped, incomplete) counts as red: a vacuous pass must never move a file (C4.1-U8b-4).
+preg_match_all('/^\s+(PASS|FAIL|WARN)\s+(\S+)\s*$/m', $out, $hm, PREG_SET_ORDER);
 $norm = fn (string $s): string => strtolower(str_replace(['_', '/'], ['', '\\'], $s));
 $result = [];
 foreach ($hm as [, $state, $name]) {
@@ -96,7 +97,7 @@ foreach ($hm as [, $state, $name]) {
     foreach (array_keys($pending) as $file) {
         // modules/<svc>/<Module>/tests/<rel>.php -> <module>\tests\<rel>
         if (preg_match('#^modules/[^/]+/([^/]+)/tests/(.+)\.php$#', $file, $fm) === 1 && str_ends_with($n, $norm($fm[1].'\\tests\\'.$fm[2]))) {
-            $result[$file] = ($result[$file] ?? 'PASS') === 'FAIL' ? 'FAIL' : $state;
+            $result[$file] = ($result[$file] ?? 'PASS') === 'FAIL' || $state !== 'PASS' ? 'FAIL' : 'PASS';
         }
     }
 }

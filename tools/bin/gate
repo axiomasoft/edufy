@@ -31,7 +31,7 @@
 #                when a migration, data-ownership manifest, tools/bin/db, packages/* or the script itself changed —
 #                the CI job "DB clean install" (C5.1: a new table without a data-ownership entry passed the gate)
 # Docker objects use the Compose project edufy-gate-<run> and are removed at exit (also on failure/interrupt).
-# Stops at the first failing step unless --keep-going. Exit: 0 all passed, 1 a step failed, 64 usage, 75 not enough disk.
+# Stops at the first failing step unless --keep-going. Exit: 0 all passed, 1 a step failed, 64 usage, 75 not enough disk or box overloaded (retry).
 # Private sources must already be fetched (tools/bin/fetch-private); the gate does not fetch or need tokens.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -134,6 +134,24 @@ if [ -n "$only" ]; then
 fi
 
 [ "$dry" = 1 ] || php tools/bin/doctor disk || exit 75
+# Overload guard (C4.1): on a box shared with other runs, Docker steps under load >2×nproc or <1.5 GB available memory
+# time out (negatives: 1800 s on 2026-10-15). Wait up to GATE_LOAD_WAIT s (default 300) re-checking, then exit 75.
+box_busy() {
+  local load cores avail
+  load=$(cut -d' ' -f1 /proc/loadavg); cores=$(nproc)
+  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  busy_reason=""
+  awk -v l="$load" -v c="$cores" 'BEGIN { exit !(l > 2 * c) }' && busy_reason="load $load > 2×$cores"
+  [ "${avail:-0}" -lt "${GATE_MIN_MEM_MB:-1500}" ] && busy_reason="${busy_reason:+$busy_reason, }available memory ${avail} MB < ${GATE_MIN_MEM_MB:-1500} MB"
+  [ -n "$busy_reason" ]
+}
+if [ "$dry" != 1 ] && box_busy; then
+  waited=0
+  while box_busy && [ "$waited" -lt "${GATE_LOAD_WAIT:-300}" ]; do
+    echo "gate: box busy ($busy_reason), re-check in 30s (${waited}/${GATE_LOAD_WAIT:-300}s)"; sleep 30; waited=$((waited+30))
+  done
+  if box_busy; then echo "gate: box overloaded ($busy_reason), retry later"; exit 75; fi
+fi
 [ "$dry" = 1 ] || docker image inspect edufy/tools:local >/dev/null 2>&1 || step tools-image "${DC[@]}" build tools
 mapfile -t php_files < <(grep -E '\.php$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 mapfile -t bin_files < <(grep -E '^tools/bin/[^/]+$' "$OUT/changed.txt" | while read -r f; do [ -f "$f" ] && head -c 64 "$f" | grep -q '<?php' && echo "$f"; done)

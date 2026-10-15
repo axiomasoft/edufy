@@ -23,8 +23,9 @@ SWEEP_PORT=apps/school/vendor/edufy/school-org/src/Application/A52UnboundPort.ph
 SWEEP_PROBE=apps/school/vendor/edufy/school-org/src/Application/A52UnboundProbe.php
 trap 'rm -rf "$TMP"; rm -f "$ROOT/$PROBE" "$ROOT/$SWEEP_PORT" "$ROOT/$SWEEP_PROBE"' EXIT
 pass=0; fail=0
-ok() { pass=$((pass+1)); echo "PASS $1"; }
-ko() { fail=$((fail+1)); echo "FAIL $1"; [ -n "${2:-}" ] && echo "$2" | head -20; }
+source "$(dirname "${BASH_SOURCE[0]}")/lib/case-watchdog.sh"
+ok() { pass=$((pass+1)); echo "PASS $1"; case_beat "$1"; }
+ko() { fail=$((fail+1)); case_beat "$1"; echo "FAIL $1"; [ -n "${2:-}" ] && echo "$2" | head -20; }
 check() { # name, want-exit, got-exit, regex, output
   if [ "$2" = "$3" ] && grep -Eq -- "$4" <<<"$5"; then ok "$1 (exit $3)"; else ko "$1: exit $3 (want $2)" "$5"; fi
 }
