@@ -16700,6 +16700,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolPermissionWireTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "C4.2 B2c-privacy-school: native membership permission facts, scoped producer HTTP, inactive/foreign/caller denials",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

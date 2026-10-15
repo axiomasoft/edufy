@@ -177,6 +177,8 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             $handlers = new HandlerRegistry(new ContractCatalog($this->wireContractsDir()), 'school');
             $handlers->bind('school.school_reader.get', fn (OperationRequest $r): HandlerResult => $this->app->make(SchoolReaderHandlers::class)->get($r));
             $handlers->bind('school.school_membership_reader.school_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->schoolIds($request));
+            $handlers->bind('school.school_permission_reader.role_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->roleFor($request));
+            $handlers->bind('school.school_permission_reader.actor_ids_for', fn ($request) => $this->app->make(Presentation\Internal\SchoolPermissionHandlers::class)->actorIdsFor($request));
             $handlers->bind('school.school_membership_reader.in_school', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->inSchool($request));
             $handlers->bind('school.school_membership_reader.active_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->activeStaffUserIds($request));
             $handlers->bind('school.school_membership_reader.admin_director_staff_user_ids', fn ($request) => $this->app->make(Presentation\Internal\SchoolMembershipHandlers::class)->adminDirectorStaffUserIds($request));

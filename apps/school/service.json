@@ -80,6 +80,8 @@
       "school.school_membership_reader.in_school",
       "school.school_membership_reader.school_ids",
       "school.school_ministry_denorm_writer.update_ministry",
+      "school.school_permission_reader.actor_ids_for",
+      "school.school_permission_reader.role_for",
       "school.school_reader.get",
       "school.school_staff_directory.is_staff",
       "school.student_lesson_reader.for_interval",

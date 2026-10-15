@@ -2832,6 +2832,95 @@
       }
     },
     {
+      "id": "school.school_permission_reader.actor_ids_for",
+      "method": "POST",
+      "path": "/internal/v1/school-permission-reader/actor-ids-for",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-permission-reader.actor-ids-for.request.schema.json",
+      "responses": {
+        "200": "school-permission-reader.actor-ids-for.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "school_permission_reader.actor_ids_for"
+          },
+          "reason": null,
+          "payload": {
+            "permission": "app.contingent.vetting.review"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": []
+          }
+        }
+      }
+    },
+    {
+      "id": "school.school_permission_reader.role_for",
+      "method": "POST",
+      "path": "/internal/v1/school-permission-reader/role-for",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "school-permission-reader.role-for.request.schema.json",
+      "responses": {
+        "200": "school-permission-reader.role-for.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "C4.2",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "school_permission_reader.role_for"
+          },
+          "reason": null,
+          "payload": {
+            "actor_id": "01920000-0000-7000-8000-000000000001",
+            "permission": "app.contingent.vetting.review"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": "director"
+          }
+        }
+      }
+    },
+    {
       "id": "school.school_reader.get",
       "method": "POST",
       "path": "/internal/v1/school-reader/get",

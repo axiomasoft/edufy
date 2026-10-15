@@ -99332,6 +99332,16 @@
    "path": "tools/bin/capabilities",
    "test": "tools/tests/static-arch/CapabilityPathTest.php",
    "note": "Literal ServiceCatalog::requireCapability guards join OwnerAdmission guards in the preflight graph. Readonly regression on actual native Identity/AI entries: red14rules/1failure then green14/0. Owner-only enable/refusal logic unchanged. External CI startup billing refusal recorded, not a code PASS."
+  },
+  "B2c_privacy_school": {
+   "disposition": "api",
+   "path": "modules/school/SchoolOrg/src/Presentation/Internal/SchoolPermissionHandlers.php",
+   "test": "modules/school/SchoolOrg/tests/Feature/Boundary/SchoolPermissionWireTest.php",
+   "contract": [
+    "school.school_permission_reader.role_for",
+    "school.school_permission_reader.actor_ids_for"
+   ],
+   "note": "Existing School MembershipPermissionReader supplies current role/recipient facts; no new role/permission, no actor authentication claim from a service credential. Identity privacy facade/client is the next unit; AI debt unchanged."
   }
  }
 }

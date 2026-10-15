@@ -50,3 +50,9 @@ School serves the existing Contingent membership reader through four
 selector; facts and staff lists require the explicit school tenant. Identity
 parent links remain owner facts, scripted explicitly in component tests.
 Run scoped tests with `php tools/bin/test school SchoolMembershipWireTest`.
+
+The existing MembershipPermissionReader also serves
+`school.school_permission_reader.role_for/actor_ids_for` (C4.2). These school-scoped
+queries return current granting role or staff IDs using the existing semantic
+permissions. They do not authenticate the caller's end user or authorize a new
+protected effect by themselves. The acting owner must validate its principal.
