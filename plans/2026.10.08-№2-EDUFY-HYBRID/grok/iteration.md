@@ -1,22 +1,22 @@
-# C4.2 — DEBT-ai B2c-privacy-identity
+# C4.2 — DEBT-ai B2c-privacy-ai
 
-base: 5a7a83de6f7ce084ac82fa75f6fc15c405b89f73; implementation: 0cb68212c10f29d9d9da50a8ef009bb4716535f6; status: in_progress (item).
-paths: apps/identity/bootstrap/catalog/capabilities.json, apps/identity/service.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, architecture/manifests/capabilities.json, contracts/identity/http/v1/operations.json, contracts/identity/http/v1/school-permission-reader.actor-ids-for.response.schema.json, modules/identity/Identity/CONTEXT.md, modules/identity/Identity/routes.php, modules/identity/Identity/src/IdentityServiceProvider.php, modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolPermissionReader.php, modules/identity/Identity/src/Infrastructure/Composition/UnavailablePlatformModerationReader.php, modules/identity/Identity/src/Infrastructure/Composition/UnavailableSchoolPermissionReader.php, modules/identity/Identity/src/Presentation/Internal/IdentityReadScope.php, modules/identity/Identity/src/Presentation/Internal/PrivacyReviewHandlers.php, modules/identity/Identity/src/Presentation/Internal/SchoolPermissionHandlers.php, modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php, plans/2026.10.08-№2-EDUFY-HYBRID/grok/wave-C-proposals.md
-ledger: Added ten factual native-authorizer/wire tests and two current Identity-to-School api links; original pending57 and two AI frozen B2 debts remain.
+base: 149b525b0e3b24603d155325a4f412c1f74f82d3; implementation: 81c13a6487cae1162677e6bef714816be1d59988; status: in_progress (item).
+paths: architecture/ledger/closed-iteration-debt.json, architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/CONTEXT.md, modules/ai/AiCore/src/AiCoreServiceProvider.php, modules/ai/AiCore/src/Application/Ports/Identity/PrivacyReviewAuthority.php, modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpPrivacyReviewAuthority.php, modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityPrivacyReviewAuthority.php, modules/ai/AiCore/tests/Feature/Run/PrivacyAuthorityClientTest.php
+ledger: Retired privacy frozen debt, current by_operation and five api links updated to C4.2. New test row has10actual passes; existing pending:C4.2 stays57.
 
-Identity reads current School permissions and serves its native privacy authorizer; absent platform authority remains explicitly unavailable. AI consumer follows.
+AI privacy authority reads Identity over HTTP and distinguishes refusal from unavailability. Crisis is the last frozen B2 debt.
 
-local: php tools/bin/test identity PrivacyReviewWireTest ->exit0,10passed,27assertions,0skipped. Native authorizer before HTTP; role withdrawal, answered absence versus outage, typed corruption, caller/scope, platform-only and missing provider/configuration tested. Capabilities path enabled one owning identity.privacy_review; generated catalog staged with source manifest.
+local: php tools/bin/test ai PrivacyAuthorityClientTest ->exit0,10passed,13assertions,0skipped,37deferred. Existing owner double covers actual HTTP, fresh reads, malformed/empty role, denied service credentials, invalid actor/scope and provider binding.
 checks:
-- `tools/vendor/bin/pint modules/identity/Identity/routes.php modules/identity/Identity/src/IdentityServiceProvider.php modules/identity/Identity/src/Infrastructure/Clients/School/HttpSchoolPermissionReader.php modules/identity/Identity/src/Infrastructure/Composition/UnavailablePlatformModerationReader.php modules/identity/Identity/src/Infrastructure/Composition/UnavailableSchoolPermissionReader.php modules/identity/Identity/src/Presentation/Internal/IdentityReadScope.php modules/identity/Identity/src/Presentation/Internal/PrivacyReviewHandlers.php modules/identity/Identity/src/Presentation/Internal/SchoolPermissionHandlers.php modules/identity/Identity/tests/Feature/PrivacyReviewWireTest.php`: exit0, 0.32s.
-- `php tools/bin/contracts check`: exit0, 0.19s.
-- `php tools/bin/contracts compat --base-dir=storage/hybrid/C4.2/b2c-privacy-identity-base-contracts`: exit0, 0.12s.
+- `tools/vendor/bin/pint modules/ai/AiCore/src/AiCoreServiceProvider.php modules/ai/AiCore/src/Application/Ports/Identity/PrivacyReviewAuthority.php modules/ai/AiCore/src/Infrastructure/Clients/Identity/HttpPrivacyReviewAuthority.php modules/ai/AiCore/src/Infrastructure/Unavailable/IdentityPrivacyReviewAuthority.php modules/ai/AiCore/tests/Feature/Run/PrivacyAuthorityClientTest.php`: exit0, 0.42s.
+- `php tools/bin/contracts check`: exit0, 0.18s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.18s.
-- `bash tools/bin/gate --only=identity --suites`: exit0, 118.7s.
-service-suites identity: 6 suites, passed 5, no-tests 1, skeleton 0 (neither counted as passed), failed 0
-identity/Identity/application: tests=75, passed=75, failed=0, errors=0, skipped=0, deferred=0
-identity/Identity/integration: tests=75, passed=75, failed=0, errors=0, skipped=0, deferred=0
-failures: none; all local cases passed on first run. Explicitly named the previously unbound PlatformModerationReader so missing behavior is not hidden as an empty answer or a container binding error.
-not_run: Positive platform moderation provider does not exist; no business acceptance claimed. Live transport/provider, OS SIGKILL, closing/full and mirror ci-gate remain unverified/external-blocked as recorded in status.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.14s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 40.21s.
+service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
+ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
+ai/AiCore/application: tests=145, passed=145, failed=0, errors=0, skipped=0, deferred=37
+ai/AiCore/integration: tests=145, passed=145, failed=0, errors=0, skipped=0, deferred=37
+failures: none; ten local cases passed on first run.
+not_run: Real owner transport, positive platform moderation provider (absent), LLM/Commerce sandbox (absent per owner), OS SIGKILL, closing/full and mirror ci-gate (billing blocked). No live/business acceptance from doubles.
 rollback: revert this unit; keep durable pending work and compatible decoders.
