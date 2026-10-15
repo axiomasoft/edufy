@@ -149,3 +149,7 @@ review.md описывает Codex со свежим clone; A и B фактич�
 - (исправлено) prescreen для vetting подключён к `moderation.prescreen.request` (C5.1 уже готов); settings — через локальный policy snapshot (B4.1); устаревшие флаги capabilities исправлены.
 - Транспорт события `gov.school.jurisdiction_changed` и wire `government.jurisdictions.change` → D2.1.
 - Legacy тесты отчётности/дашборда/экспорта (7) → C2.2; межсервисные (9) → `tests/System` в D2.1.
+
+## C2.2 deferred
+- Legacy tests → D2.1 (cross-service): Inv82NoPiiTest (platform lifecycle retain verdict; columns/suppression ported), ContingentSnapshotCountsTest (school-owned counting SQL needing Contingent/Journal/Identity fixtures), RegionResolutionLevelTest (KB cascade platform→school→class).
+- Export request/download entry point for officials (gateway/panel) is a D-wave consumer of ContingentExportPublisher; downloads stay closed until the Files scan is clean.

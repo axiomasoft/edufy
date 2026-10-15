@@ -3,7 +3,7 @@
   "updated_at": "2026-10-14",
   "status": "wave_C_authorized",
   "phase": "C",
-  "step": "C2.2",
+  "step": "C3.1",
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
@@ -32,7 +32,7 @@
     "D3": "planned",
     "D4": "planned"
   },
-  "next_iteration": "C2.2",
+  "next_iteration": "C3.1",
   "owner_authorization": {
     "wave_B": {
       "at": "2026-10-10",
@@ -271,6 +271,26 @@
         "cross-service legacy tests (9)": "D2.1 tests/System"
       },
       "head": "960df63e"
+    },
+    "C2.2": {
+      "status": "done",
+      "result": "grok/results/C2.2.json",
+      "pushed": [
+        "07b7df88",
+        "c0704266",
+        "1a50773a",
+        "ec836779",
+        "74d598d1",
+        "4f5fcfc3",
+        "bc5f5d0a",
+        "f13a79da",
+        "51e0c8e0"
+      ],
+      "head": "51e0c8e0",
+      "deferred": {
+        "Inv82 lifecycle part, ContingentSnapshotCounts, RegionResolutionLevel legacy tests": "D2.1"
+      },
+      "gate": "--full g230533291707: all green except negatives (B2 expectation updated: files now consumes government.visibility.check) and isolation-community (phpstan parallel worker crash, infra); scoped rerun --only=community g002249383036 PASS"
     }
   },
   "next_work": "C1.1 ready_for_review (C5.1 ready_for_review). Next: C1.2 per owner instruction (push after each item, stop at C6.2).",
