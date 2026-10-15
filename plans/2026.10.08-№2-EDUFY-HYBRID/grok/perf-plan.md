@@ -144,3 +144,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-privacy-identity: 0cb68212, gate g0212291072025 PASS; Reuse the native authorizer and consumer-owned School adapter. Shared School connection construction preserves existing membership reads; do not implement missing platform moderation product or infer a grant from unavailability.
 
 - C4.2 DEBT-ai B2c-privacy-ai: 81c13a64, gate g0217021097954 PASS; Reuse configured Identity client and expose only current role facts. Keep denial, absent provider and malformed output distinct without importing Identity ORM or implementing new authorization policy.
+
+- C4.2 DEBT-ai B2c-crisis-school: 448f40ac, gate g0230291137374 PASS; Use the existing School reader and existing Identity parent adapter; verify subject enrollment at the owner boundary before exposing cross-owner relationship facts. No LLM dependency or duplicated recipient policy.

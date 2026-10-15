@@ -90,6 +90,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] DEBT-ai B2c-privacy-school (ce1b4ea4): School publishes existing roleFor/actorIdsFor facts under the explicit school scope; Identity privacy integration follows.
 - [x] DEBT-ai B2c-privacy-identity (0cb68212): Identity reads current School permissions and serves its native privacy authorizer; absent platform authority remains explicitly unavailable. AI consumer follows.
 - [x] DEBT-ai B2c-privacy-ai (81c13a64): AI privacy authority reads Identity over HTTP and distinguishes refusal from unavailability. Crisis is the last frozen B2 debt.
+- [x] DEBT-ai B2c-crisis-school (448f40ac): School serves native crisis recipients only for a currently enrolled subject; parent outage stays unavailable. Identity facade/AI consumer remain.
 - DEBT-ai (closed-iteration debt, owner decision 2026-10-15; shrink architecture/ledger/closed-iteration-debt.json per batch): B1 ai.commerce.* (18) → C4.2 inside U2/U4 (re-point code + a5_1 port); B2 ai.identity.* (16) → C4.2 with the consent unit (event-based revocation replaces ConsentCeilingRelay); B3 ai.platform.* (16) + ai.notifications.* (3) → D2.1 (B-wave providers, cross-service delivery).
 - DEBT-school-commerce: school.commerce.* (9) → C4.2 (provider commerce delivered in wave C, C4.1 closed: wired with the C4.2 commerce client work).
 - Unbound AiCore ports TopicResolution/SessionKnowledge/LibrarySegment: Unavailable adapters pending:C4.3 in the next convenient unit.
@@ -194,3 +195,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 44. Capability preflight traces both OwnerAdmission::require and native ServiceCatalog::requireCapability. A zero list is not proof against an untraced admission syntax; inspect the entry/provider chain. CI jobs that never started (e.g. account billing refusal, steps=[]) are external blockers, never failed business assertions or a reason to weaken workflow checks. A new static-arch rule also declares its file/tool/manifest inputs in ci-negatives positive-control copy; missing inputs must fail visibly.
 
 45. Default fixture fields constrained UNIQUE within an owner/tenant use UUIDs or a guaranteed sequence, never a small random label pool. Fix the owning factory for every caller; repeat the failed scenario after the fix, not until randomness happens to pass.
+
+46. A global manifest entry is not proof a capability is readable in a caller service catalog. Do not enable/distribute a foreign availability flag to repair a migrated consumer: its adapter must obtain current owner facts and fail closed on outage. Remove obsolete guards/declarations once the actual owner protocol replaces them, and test a missing owner separately from answered absence.
