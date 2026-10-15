@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Identity\Domain\Models\ParentLink;
-use Identity\Domain\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use Marketplace\Application\Ports\Identity\PlatformModerationReader;
@@ -30,13 +30,13 @@ use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
 
 /**
- * @return array{0: User, 1: User, 2: MktAuthorProfile, 3: MktListing}
+ * @return array{0: object{id: string}, 1: object{id: string}, 2: MktAuthorProfile, 3: MktListing}
  */
 function marketActors(): array
 {
     bindMarketCourse(true);
-    $author = User::factory()->create();
-    $moderator = User::factory()->create();
+    $author = marketUser();
+    $moderator = marketUser();
     $profile = MktAuthorProfile::factory()->create([
         'user_id' => $author->id,
         'status' => MktAuthorStatus::Draft->value,
@@ -54,6 +54,28 @@ function marketActors(): array
     ]);
 
     return [$author, $moderator, $profile, $listing];
+}
+
+/**
+ * C4.1: identity is another service; Marketplace only keeps user ids (no FK, no Identity model). A test actor is an id.
+ *
+ * @return object{id: string}
+ */
+function marketUser(): object
+{
+    marketCanonicalReferenceDouble();
+
+    return (object) ['id' => (string) Str::uuid7()];
+}
+
+/** identity.assert_canonical_reference_v1 is identity-owned (tools/bin/db); module tests install an accept-all double. */
+function marketCanonicalReferenceDouble(): void
+{
+    DB::unprepared('CREATE SCHEMA IF NOT EXISTS identity');
+    DB::unprepared(<<<'SQL'
+CREATE OR REPLACE FUNCTION identity.assert_canonical_reference_v1(account_id uuid) RETURNS void
+LANGUAGE plpgsql AS $$ BEGIN RETURN; END $$;
+SQL);
 }
 
 function bindMarketModerator(string $moderatorId): void
@@ -75,7 +97,7 @@ function bindMarketModerator(string $moderatorId): void
 }
 
 /**
- * @return array{0: User, 1: User, 2: MktAuthorProfile, 3: MktListing}
+ * @return array{0: object{id: string}, 1: object{id: string}, 2: MktAuthorProfile, 3: MktListing}
  */
 function publishedMarketListing(): array
 {
@@ -137,7 +159,7 @@ function marketClearAdultThreshold(): void
 }
 
 /**
- * @return array{0: User, 1: User, 2: MktAuthorProfile, 3: MktListing}
+ * @return array{0: object{id: string}, 1: object{id: string}, 2: MktAuthorProfile, 3: MktListing}
  */
 function marketPurchaseFixture(): array
 {

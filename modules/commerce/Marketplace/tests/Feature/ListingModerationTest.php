@@ -6,8 +6,10 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Application\Ports\Learning\CourseReader;
+use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 use Marketplace\Application\Ports\School\PrescreenPort;
 use Marketplace\Domain\Market\Actions\ApproveSubmission;
 use Marketplace\Domain\Market\Actions\RelistListing;
@@ -22,8 +24,6 @@ use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\MarketPrescreenRunner;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
-use Moderation\Domain\Models\Report;
-use Platform\Domain\Models\DomainEventOutbox;
 
 require_once __DIR__.'/market-helpers.php';
 
@@ -56,7 +56,7 @@ it('(а) publishes only after prescreen and a human approval', function (): void
         return [
             'submission' => MktSubmission::query()->where('listing_id', $listing->id)->firstOrFail(),
             'listing' => $listing->refresh(),
-            'published' => DomainEventOutbox::query()->where('name', 'marketplace.listing.published')->exists(),
+            'published' => DB::table('carrier_outbox')->where('name', 'marketplace.listing.published')->exists(),
         ];
     });
 
@@ -177,19 +177,16 @@ it('(д) requires a new submission to relist and returns a withdrawn submission 
 
 it('(ж) hides and removes a listing only from the complaint contour', function (): void {
     [$author, $moderator, $profile, $listing] = publishedMarketListing();
+    $reports = marketBindReportStatus(null);
 
     expect(fn () => app(TenantContext::class)->runFor(TenantKey::platform(),
         fn () => app(RemoveListing::class)->hide(listingId: $listing->id, actorId: $moderator->id),
     ))->toThrow(LogicException::class);
 
-    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($moderator, $listing): void {
-        Report::query()->create([
-            'school_id' => null,
-            'reportable_type' => 'mkt_listings',
-            'reportable_id' => $listing->id,
-            'reason' => 'spam',
-            'status' => 'in_review',
-        ]);
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($moderator, $listing, $reports): void {
+        // C4.1: the complaint lives in moderation (another service); Marketplace asks its ListingReportStatus port.
+        $reports->reported = $listing->id;
+        $reports->confirmed = $listing->id;
         app(RemoveListing::class)->hide(listingId: $listing->id, actorId: $moderator->id);
         app(RemoveListing::class)->handle(listingId: $listing->id, actorId: $moderator->id);
     });
@@ -199,15 +196,37 @@ it('(ж) hides and removes a listing only from the complaint contour', function 
 
 it('(C3.2) keeps a course listing out of moderation while learning has no course capability', function (): void {
     [$author, $moderator, $profile, $listing] = marketActors();
+    bindMarketModerator($moderator->id);
     app()->forgetInstance(CourseReader::class);
     expect(app(CourseReader::class))->toBeInstanceOf(LearningCourseReader::class);
 
     app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($author, $moderator, $profile, $listing): void {
         app(SubmitAuthorForVerification::class)->handle(profileId: $profile->id, actorId: $author->id);
         app(VerifyAuthor::class)->handle(profileId: $profile->id, actorId: $moderator->id);
-        expect(fn () => app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id))->toThrow(Throwable::class);
+        expect(fn () => app(SendListingToModeration::class)->handle(listingId: $listing->id, actorId: $author->id))->toThrow(Exception::class);
     });
 
     expect($listing->fresh()->status)->toBe(MktListingStatus::Draft)
         ->and(MktSubmission::query()->where('listing_id', $listing->id)->exists())->toBeFalse();
 });
+
+/** Moderation owner double: the listing with an open complaint (null = none). */
+function marketBindReportStatus(?string $reportedListingId): ListingReportStatus
+{
+    return app()->instance(ListingReportStatus::class, new class($reportedListingId) implements ListingReportStatus
+    {
+        public function __construct(public ?string $reported) {}
+
+        public function hasOpenReport(string $listingId): bool
+        {
+            return $listingId === $this->reported;
+        }
+
+        public function hasConfirmedViolation(string $listingId): bool
+        {
+            return $listingId === $this->confirmed;
+        }
+
+        public ?string $confirmed = null;
+    });
+}

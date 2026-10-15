@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Billing\Tests\Support\BillingPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
@@ -10,15 +11,14 @@ use Illuminate\Support\Str;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Infrastructure\Detectors\MarketplaceInvariantDetectors;
 
-require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Ledger/support.php';
 require_once dirname(__DIR__, 6).'/modules/commerce/Billing/tests/Feature/Payments/support.php';
 require_once __DIR__.'/../market-helpers.php';
 
 uses()->group('MarketplaceInvariants');
 
 beforeEach(function (): void {
+    BillingPolicy::forPlatform();
     app(TenantContext::class)->runFor(TenantKey::platform(), function (): void {
-        seedBillingLedger();
         paymentsSetPaymentDriver(driver: 'fake');
         marketEnsureAdultThreshold();
     });

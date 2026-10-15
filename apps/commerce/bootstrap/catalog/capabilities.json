@@ -218,14 +218,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.application.run.composecoursetransition.publish": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.application.run.composecoursetransition.returnToDraft": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.application.topup.autotopupguard.allows": {
       "available": false,
@@ -403,14 +403,14 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.domain.market.actions.approvesubmission.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.approvesubmission.recorded": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId": {
       "available": false,
@@ -423,9 +423,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.domain.market.actions.publishlisting.recorded": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.purchaselisting.execute": {
       "available": false,
@@ -453,39 +453,39 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.domain.market.actions.rejectsubmission.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.rejectsubmission.notes": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.rejectsubmission.rejected": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.rejectsubmission.requestChanges": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.relistlisting.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.relistlisting.openSubmission": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.removelisting.edge": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.revokepurchaseaccess.execute": {
       "available": false,
@@ -493,39 +493,39 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.market.actions.sendlistingtomoderation.fire": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.openSubmission": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.resubmit": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.withdraw": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.withdrawRecorded": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.submitauthorforverification.archive": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.submitauthorforverification.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.suspendauthor.handle": {
       "available": false,
@@ -533,24 +533,24 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.market.actions.verifyauthor.recorded": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.verifyauthor.transition": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.actions.withdrawlisting.handle": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.machines.authorverificationmachine.profileIsComplete": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.models.mktauthorprofile.user": {
       "available": false,
@@ -573,19 +573,19 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.market.policies.marketpolicy.moderator": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.policies.marketpolicy.moderatorIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.policies.marketpolicy.ownerId": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.authorledger.appendIdempotent": {
       "available": false,
@@ -613,24 +613,24 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.domain.market.services.listingpublicationguard.authorVerified": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.listingpublicationguard.hasOpenReport": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.listingpublicationguard.latest": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.listingpublicationguard.listingIsComplete": {
       "available": true,
@@ -638,9 +638,9 @@
       "reason": "C3.2: course facts only via Learning CourseReader port; learning skeleton -> unavailable -> course listing blocked."
     },
     "commerce.domain.market.services.listingpublicationguard.readyForModeration": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.livepurchaseconsentgate.allows": {
       "available": false,
@@ -648,44 +648,44 @@
       "reason": "A2 owner integration pending; B/C business protocols are unavailable."
     },
     "commerce.domain.market.services.marketnotice.authorStatus": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketnotice.authorSuspended": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketnotice.authorVerified": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketnotice.listingPublished": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketnotice.moderators": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketnotice.publish": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketprescreenrunner.recordStart": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.marketprescreenrunner.run": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.domain.market.services.purchaseguard.adultThresholdYears": {
       "available": false,
@@ -768,24 +768,24 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.listingsWithMultipleOpenSubmissions": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.1-U5: marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
     },
     "commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds": {
       "available": false,
