@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AiCore\Application\Ports\Commerce;
+
+/**
+ * C4.2: consumer port of commerce.reservations.* (owner: commerce). The operation id is the idempotency key: a retry
+ * with the same id and body returns the same reservation.
+ */
+interface CommerceReservations
+{
+    public function reserve(string $operationId, string $accountRef, int $amountMinor, string $purpose, int $leaseSeconds): ReservationAnswer;
+}

@@ -24,6 +24,7 @@ use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
 use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
 use AiCore\Application\Ports\Commerce\AiTaskCreditScan;
 use AiCore\Application\Ports\Commerce\BillingMetrics;
+use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\CreditGate;
 use AiCore\Application\Ports\Commerce\CreditLedger;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
@@ -132,6 +133,7 @@ use AiCore\Infrastructure\Unavailable\CommerceCreditLedger;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Infrastructure\Unavailable\CommerceCreditReservations;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
+use AiCore\Infrastructure\Unavailable\CommerceReservationsUnavailable;
 use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
 use AiCore\Infrastructure\Unavailable\IdentityCrisisStakeholderReader;
@@ -382,6 +384,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(CategoryRegistry::class, NotificationsCategoryRegistry::class);
         $this->app->bind(CrisisStakeholderReader::class, IdentityCrisisStakeholderReader::class);
         $this->app->bind(CreditReservations::class, CommerceCreditReservations::class);
+        $this->app->bind(CommerceReservations::class, CommerceReservationsUnavailable::class);
         $this->app->bind(BillingMetrics::class, CommerceBillingMetrics::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }

@@ -67,7 +67,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 
 ## C4.2 — AiCore durable paid execution
 (Consumer tests use `Edufy\Wire\Testing\ContractDouble` for commerce; same for C4.3/C6.2 skeleton clients.)
-- U1 remove Billing Application/Eloquent imports; intent table with operation_id + consent/data refs.
+- [x] U1 (C4.2-U1): no Billing imports left in AiCore src; ai_run_intents (operation_id UNIQUE, consent/data refs, checked states) + RecordRunIntent/ReserveRunIntent over the CommerceReservations port (Unavailable until U2).
 - U2 reserve via commerce client after local commit; timeout → status/reconcile.
 - U3 durable dispatch; LLM outside HTTP/SQL locks; uncertain result persisted.
 - U4 capture/release persisted transitions; result hidden until capture.

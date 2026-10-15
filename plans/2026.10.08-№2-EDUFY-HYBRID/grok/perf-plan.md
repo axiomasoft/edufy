@@ -93,3 +93,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - 2026-10-15 C4.2-X2b: --full #3 found a cross-module test dependency invisible to --only; static-arch rule + rule 23 (--suites) moves that find from the 40-min --full to the unit gate (~4 min).
 - 2026-10-15 C4.2-X2c: closed-iteration port check costs ~0.1 s (regex over Unavailable/*.php); contracts-negatives (~9 s) added to gate negatives closes a CI-only blind spot.
 - 2026-10-15 C4.2-X3-ai: InteractiveWorld (membership/consent/topics) + CommerceEntitlements doubles replace identity/contingent/content factories in 7 files; isAgentEnabled cause 20→0; gate --only=ai --suites 27 s.
+- 2026-10-15 C4.2-U1: run-intent tests skip the per-test transaction (connectionsToTransact=[]) instead of DatabaseMigrations: 6 tests in ~0.2 s vs a full migrate/rollback per test.

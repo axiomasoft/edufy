@@ -2094,6 +2094,25 @@
       "function_owner": "Identity",
       "function_object": "function:idt_guard_canonical_reference",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_run_intents",
+      "name": "ai_run_intents",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_10_15_120000_create_ai_run_intents_table.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "C4.2 U1: ai owns the durable intent of a paid run (operation_id = commerce reserve idempotency key, consent/data refs, explicit state); commerce keeps the reservation",
+      "status": "installed_C4.2",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
     }
   ],
   "migrations": [

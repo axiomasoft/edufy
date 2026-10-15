@@ -93261,6 +93261,10 @@
       "contract": "commerce.entitlement_port.credit_grant",
       "iteration": "C4.1"
      },
+     "ai.commerce.reservations.reserve": {
+       "contract": "commerce.reservations.reserve",
+       "iteration": "C4.2"
+     },
      "ai.commerce.entitlement_port.isAgentEnabled": {
       "contract": "commerce.entitlements.check",
       "iteration": "C4.2"
