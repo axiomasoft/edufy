@@ -77,3 +77,4 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.1-U8a: per-file PASS/FAIL extracted by hand from the probe log → next: probe tool prints green/red files and flips green ones itself. Gate 26 s.
 - tools unit (probe + enable-from-log): first probe run found AuthorVerificationTest green but still pending since U5 (missed by hand-reading logs) → automation pays off immediately; 33 s per probe.
 - C4.1-U8b-1: probe reported "0 red, all not-run" when pint stopped the run → probe now fails loudly with the log tail (fixed); enable-from-log needs 2 passes (chains surface one layer per run) → next: loop enable+probe until no new cap.
+- C4.1-U8b-2: commit missed ledger+manifest (path-limited git add); caught by hand before push, amend + regate → gate now fails on unstaged record files, probe --apply stages the ledger. Gate 32 s.

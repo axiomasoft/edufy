@@ -28,6 +28,7 @@ d. Honest estimates per unit (≤25 min; a group that cannot fit is split by cau
 14. `tools/bin/test` fails fast on pint of changed files. Trial run = `php tools/bin/probe <ID> <svc> [--apply --note=...]` (~30 s/service): flips pending:<ID> rows, runs the tests, restores the ledger, prints green/red per file + top causes; --apply moves only green files. Unavailable owner caps in its log → `php tools/bin/capabilities enable-from-log <svc> <log> --reason=...` then `workspace manifest --write`.
 15. Never `pkill` by pattern (it matched our own shell); long loops via nohup scripts; `--full` only in /workspace/fullgate with the .private symlink.
 16. Probe logs and backups live in /tmp/c41_* (own files only); remove them at unit end.
+17. Records travel with the unit: ledger test-migration.json, architecture/manifests/capabilities.json and apps/*/bootstrap/catalog/capabilities.json are staged in the same commit (probe --apply stages the ledger; gate fails on unstaged record files). Never `git add` by hand-picked dirs only — check `git status --short` before commit.
 
 One unit per session. `--full` runs detached in a separate worktree at the target commit (`nohup … > storage/hybrid/gate/full-<iter>.log &`), never awaited;
 the next session reads its result first and reruns only failed services scoped.

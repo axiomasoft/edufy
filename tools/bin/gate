@@ -108,6 +108,11 @@ step() { # name, command...
 }
 
 { git -c core.quotepath=off diff --name-only --no-renames "$base" --; git -c core.quotepath=off ls-files --others --exclude-standard; } | sort -u >"$OUT/changed.txt"
+# Records must be committed together with the code they describe (C4.1-U8b-2: ledger/manifest left unstaged).
+mapfile -t unstaged_records < <(git -c core.quotepath=off diff --name-only -- architecture/ledger/test-migration.json architecture/manifests/capabilities.json 'apps/*/bootstrap/catalog/capabilities.json')
+if [ "${#unstaged_records[@]}" -gt 0 ]; then
+  echo "gate: FAIL unstaged record files (git add them with the unit): ${unstaged_records[*]}"; exit 1
+fi
 echo "gate: base $(git rev-parse --short "$base"), $(wc -l <"$OUT/changed.txt") changed paths, run $RUN"
 if [ ! -s "$OUT/changed.txt" ]; then echo "gate: nothing changed against the base"; exit 0; fi
 php tools/bin/impact --files="$OUT/changed.txt" --out="$OUT/impact.json" >/dev/null || { echo "gate: impact failed (exit $?)"; exit 1; }

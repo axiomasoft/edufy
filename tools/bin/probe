@@ -132,5 +132,7 @@ if (isset($opts['apply']) && $green !== []) {
     }
     file_put_contents($ledgerPath, $serialize($ledger, array_map(fn (string $f): string => $pending[$f][0], $green), $original));
     echo 'probe: moved '.count($green)." file(s) in the ledger\n";
+    exec('git -C '.escapeshellarg($root).' add -- '.escapeshellarg($ledgerPath), $o, $rc);
+    echo $rc === 0 ? "probe: staged the ledger\n" : "probe: WARNING could not stage the ledger (git add exit {$rc})\n";
 }
 exit(0);
