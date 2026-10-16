@@ -1,0 +1,598 @@
+{
+  "schema_version": 1,
+  "prepared_only": true,
+  "groups": {
+    "G01": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G02": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G03": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G04": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G05": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G06": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G07": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G08": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    },
+    "G09": {
+      "base_sha": null,
+      "head_sha": null,
+      "gate_run": null,
+      "push_sha": null,
+      "review_rounds": 0,
+      "corrections": 0
+    }
+  },
+  "items": {
+    "F08c2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F08-rest": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F09": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F10": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F11": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F12-government": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R01": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F12-other": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F05": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F02": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F03": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F16": {
+      "status": "blocked",
+      "run_id": null,
+      "head_sha": null,
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/review-C-static-remediation-2026-10-16.json",
+      "reason": "No agreed external payout execution/status provider protocol exists in the inspected implementation. Local confirmed ledger is not external execution; no new payment product selected."
+    },
+    "R02": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F07": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F15": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "F18": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R03": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.2-remaining": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C3.2-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C3.2-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C3.2-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C3.2-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R04": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.3-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.3-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.3-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.3-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.3-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C5.2-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C5.2-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C5.2-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C5.2-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C5.2-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.1-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.1-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.1-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.1-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R05": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.2-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.2-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C6.2-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R06": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D1.1-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D1.1-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D1.1-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D1.1-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D1.1-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D1.1-6": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.1-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.1-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.1-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.1-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.1-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R07": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.2-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.2-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.2-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.2-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D2.2-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.1-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.1-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.1-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.1-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.1-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.1-6": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.2-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.2-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.2-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D3.2-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R08": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D4.1-1": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D4.1-2": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D4.1-3": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D4.1-4": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D4.1-5": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "D4.1-6": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "R09": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C5.1-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C1.1-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C1.2-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C2.1-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C2.2-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C3.1-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    },
+    "C4.1-reconcile": {
+      "status": "pending",
+      "run_id": null,
+      "head_sha": null,
+      "report": null
+    }
+  },
+  "baseline_unrelated": [
+    ".composer-opt/chatom/packages/core",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md"
+  ],
+  "retained_external_constraints": [
+    "C4.2 cross-owner principal deferred by owner",
+    "No real LLM/voice/SocKit/payout protocol: unavailable/skeleton, never fake delivery",
+    "External exact-head CI remains unverified until actual current evidence exists"
+  ],
+  "additional_deferred": [
+    "A01",
+    "A02"
+  ]
+}

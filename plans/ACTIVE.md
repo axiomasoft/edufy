@@ -1,6 +1,10 @@
 # ACTIVE
 
-Разработка гибридной системы: реализует **Grok Code**, независимая проверка — Codex.
+Разработка гибридной системы: непрерывное исполнение через **SwissKnifeMan orch**
+по [индексу исполнения](2026.10.08-№2-EDUFY-HYBRID/orch/README.md).
+Координатор/обычные workers — Codex GPT‑6.1‑Sol/xhigh; три сложных групповых
+review — Claude Code Sonnet/high, остальные review — Codex. Пункты исходного
+плана и их критерии не изменены. Предыдущий Grok launcher — история исполнения.
 **Редакция 4 (2026-10-09):** механизм изоляции заменён
 [ADR-006](../docs/03_Dev/ADR/ADR-006_apps_per_service_monorepo.md) —
 сервис = отдельное тонкое Laravel-приложение `apps/<service>/` над
@@ -8,7 +12,7 @@
 межсервисные схемы в `contracts/`. Переиспользуемый шаблон для других проектов —
 [Service_Monorepo_Standard](../docs/03_Dev/Service_Monorepo_Standard.md).
 
-[Начать Grok здесь](2026.10.08-№2-EDUFY-HYBRID/grok/README.md) ·
+[Начать orch здесь](2026.10.08-№2-EDUFY-HYBRID/orch/README.md) ·
 [Промпт продолжения](2026.10.08-№2-EDUFY-HYBRID/grok/CONTINUE.md) ·
 [План](2026.10.08-№2-EDUFY-HYBRID/plan.md) ·
 [Статус](2026.10.08-№2-EDUFY-HYBRID/status.json) ·
@@ -17,7 +21,9 @@
 40 итераций: P0 → A2.1–A5.2 → B → C (Moderation первой) → D. A1 done.
 Прежний A2 (один root, компилятор замыкания, launch controller, native
 authority) выведен из эксплуатации; его числа 0/15/0/56/0/112 — история.
-Старые STOP/A2-only/LIVE/leases/prompts — история; задания задаёт только Grok README.
+Старые STOP/A2-only/LIVE/leases/prompts — история. Текущую очередь и групповые
+review задают orch/QUEUE.json и orch/STATE.json; исходные задачи и ограничения
+остаются в Grok-пакете. Подготовка очереди не означает выполнения программы.
 
 ## Исторический контекст FOUNDATION
 

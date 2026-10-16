@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-10-16T18:48:30.648090+00:00",
+  "scope": "Structure and native configuration only; no product execution or paid model call.",
+  "execution_started": false,
+  "hub": {
+    "local_sha": "177b3ecc9cd691ccb5ac2e2b3bf78263bdb5ed86",
+    "origin_head_sha": "177b3ecc9cd691ccb5ac2e2b3bf78263bdb5ed86",
+    "matches_origin_head": true
+  },
+  "plugins": {
+    "planner@swissknifeman": {
+      "version": "0.30.3",
+      "sha": "177b3ecc9cd691ccb5ac2e2b3bf78263bdb5ed86",
+      "enabled": true
+    },
+    "harness@swissknifeman": {
+      "version": "0.7.2",
+      "sha": "177b3ecc9cd691ccb5ac2e2b3bf78263bdb5ed86",
+      "enabled": true
+    }
+  },
+  "cli_versions": {
+    "claude": "2.1.301 (Claude Code)",
+    "codex": "codex-cli 0.163.0",
+    "node": "v24.12.0",
+    "pnpm": "9.15.0"
+  },
+  "authenticated": {
+    "claude-code": true,
+    "codex": true
+  },
+  "project_defaults": {
+    "provider": "codex",
+    "reviewer": "codex/gpt-6.1-sol/xhigh",
+    "config": ".swissknifeman/config.toml",
+    "tracked": false
+  },
+  "checks": {
+    "project_verify": [
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "project.launcher",
+        "status": "ok",
+        "category": "state",
+        "observed": "/home/vostrikov/projects/edufy/.swissknifeman/launcher.py is a regular file"
+      },
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "project.lock",
+        "status": "ok",
+        "category": "state",
+        "observed": "lock protocol 1"
+      },
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "project.digest",
+        "status": "ok",
+        "category": "state",
+        "observed": "launcher matches the hub template (87242043c67c)"
+      },
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "project.hub",
+        "status": "ok",
+        "category": "environment",
+        "observed": "swissknifeman is /home/vostrikov/.local/bin/swissknifeman"
+      },
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "project.roundtrip",
+        "status": "ok",
+        "category": "integration",
+        "observed": "launcher -> swissknifeman -> /home/vostrikov/projects/edufy"
+      }
+    ],
+    "orch_doctor": [
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "orch.conductor-gitignore",
+        "status": "ok",
+        "category": "config",
+        "observed": "the conductor runtime folder is ignored",
+        "evidence": [
+          ".swissknifeman/state/orch/conductor/cnd-probe/progress.jsonl"
+        ]
+      },
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "orch.conductor-reports",
+        "status": "ok",
+        "category": "config",
+        "observed": "the conductor reports folder is ignored",
+        "evidence": [
+          ".swissknifeman/orch/reports/cnd-probe/observer.md"
+        ]
+      },
+      {
+        "$schema": "urn:swissknifeman:aicore:check-result:v1",
+        "check_id": "orch.sandbox",
+        "status": "ok",
+        "category": "config",
+        "observed": "the provider sandbox can start",
+        "evidence": [
+          "bwrap: /usr/bin/bwrap",
+          "socat: /usr/bin/socat",
+          "bwrap-user-net-namespaces: user and network namespaces start"
+        ]
+      }
+    ]
+  },
+  "dry_runs": {
+    "execution": {
+      "exit": 0,
+      "available": {
+        "executor": true,
+        "report-fixer": true
+      },
+      "stages": [
+        "context",
+        "primary",
+        "checks",
+        "registrar",
+        "git"
+      ],
+      "routes": {
+        "executor": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "report-fixer": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        }
+      },
+      "warnings": [
+        "executor: network is declared none, but nothing enforces it (codex has no sandbox for its commands here)"
+      ],
+      "evidence": "runtime/execution-dry-run.json"
+    },
+    "child": {
+      "exit": 0,
+      "available": {
+        "executor": true,
+        "report-fixer": true
+      },
+      "stages": [
+        "context",
+        "primary",
+        "checks",
+        "registrar",
+        "git"
+      ],
+      "routes": {
+        "executor": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "report-fixer": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        }
+      },
+      "warnings": [
+        "executor: network is declared none, but nothing enforces it (codex has no sandbox for its commands here)"
+      ],
+      "evidence": "runtime/child-dry-run.json"
+    },
+    "review-sonnet": {
+      "exit": 0,
+      "available": {
+        "executor": true,
+        "reviewer": true,
+        "triager": true,
+        "report-fixer": true
+      },
+      "stages": [
+        "context",
+        "primary",
+        "checks",
+        "review",
+        "registrar",
+        "git"
+      ],
+      "routes": {
+        "executor": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "reviewer": {
+          "provider": "claude-code",
+          "model": "sonnet",
+          "effort": "high"
+        },
+        "triager": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "report-fixer": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        }
+      },
+      "warnings": [
+        "reviewer: network is declared none, but nothing enforces it (claude-code has no sandbox for its commands here)"
+      ],
+      "evidence": "runtime/review-sonnet-dry-run.json"
+    },
+    "review-codex": {
+      "exit": 0,
+      "available": {
+        "executor": true,
+        "reviewer": true,
+        "triager": true,
+        "report-fixer": true
+      },
+      "stages": [
+        "context",
+        "primary",
+        "checks",
+        "review",
+        "registrar",
+        "git"
+      ],
+      "routes": {
+        "executor": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "reviewer": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "triager": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        },
+        "report-fixer": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        }
+      },
+      "warnings": [],
+      "evidence": "runtime/review-codex-dry-run.json"
+    },
+    "fix-sonnet": {
+      "exit": 0,
+      "available": {
+        "executor": true,
+        "report-fixer": true
+      },
+      "stages": [
+        "context",
+        "primary",
+        "checks",
+        "registrar",
+        "git"
+      ],
+      "routes": {
+        "executor": {
+          "provider": "claude-code",
+          "model": "sonnet",
+          "effort": "high"
+        },
+        "report-fixer": {
+          "provider": "codex",
+          "model": "gpt-6.1-sol",
+          "effort": "xhigh"
+        }
+      },
+      "warnings": [
+        "executor: network is declared none, but nothing enforces it (claude-code has no sandbox for its commands here)"
+      ],
+      "evidence": "runtime/fix-sonnet-dry-run.json"
+    }
+  },
+  "structural_checks": {
+    "queue_items": 84,
+    "review_groups": 9,
+    "sonnet_groups": [
+      "G01",
+      "G02",
+      "G07"
+    ],
+    "all_C_D_numbered_points_mapped": true,
+    "all_18_findings_preserved": true,
+    "source_digests_valid": true,
+    "original_C_D_units_and_plan_body_unchanged": true,
+    "product_status_unchanged": true,
+    "prior_continuation_exact_snapshot": true,
+    "python_syntax": "pass",
+    "git_diff_check": "pass",
+    "native_run_policy_schema": "pass",
+    "native_execution_input_schema": "pass",
+    "reject_empty_review_range": true,
+    "reject_fix_without_findings": true,
+    "review_endpoints_pinned_to_full_SHA": true
+  },
+  "limits": [
+    "No paid end-to-end agent run was performed; future quota is unverified.",
+    "Runtime probe logs/configs are ignored and regenerated per checkout.",
+    "Trusted product executors need host Docker; network-none declarations are not isolation guarantees (see native warnings).",
+    "Legacy agent-pack roles and root artisan/codegraph MCP are not the new workflow entrypoint. Native Sonnet reviewer uses safe-mode; no legacy role or root artisan is required by these inputs.",
+    "Unrelated composer-opt deletion and untracked original static review remain untouched. Fresh-clone acceptance is not claimed.",
+    "External unavailable providers and deferred contracts remain actual plan blockers."
+  ]
+}

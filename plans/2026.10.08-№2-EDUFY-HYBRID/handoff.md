@@ -1,3 +1,32 @@
+# Подготовка SwissKnifeMan orchestration — 2026-10-16
+
+Продукт в этой подготовке не исполнялся. Последний product checkpoint — F08c1,
+10ba9174, gate g2059191237032. Шесть verified findings и все предыдущие evidence
+сохранены; F08 остаётся partial, C6.2/D acceptance не получена.
+
+По новой команде владельца текущий вход — orch/README.md. QUEUE/STATE содержат
+84 записи в9группах, со связью со всеми прежними нумерованными C/D пунктами и
+18 findings. Формулировки источников не менялись; hash/coverage проверяет
+orch/prepare.py check. F16 сохранён blocked; прежние owner-deferred protocols,
+A01/A02 и отсутствующие внешние продукты не становятся разрешёнными repairs.
+
+Координатор и обычные workers: Codex/gpt-6.1-sol/xhigh. Три сложных review G01,
+G02,G07: Claude Code/sonnet/high. Остальные review — Codex/xhigh, включая C6.2
+и итоговую приёмку. Исправляет отдельный executor на той же модели, с bounded
+независимым повторным review. Не использовать старый Grok launcher/legacy agent-pack.
+
+Проверки: scoped first; ordinary gate перед push группы; full только при
+фактическом closing. No parallel DB/suites/gate; no unchanged broad replays.
+Native input/config projections и длинные логи ignored. ENVIRONMENT.json хранит
+результаты диагностики/route dry-run; это не live paid worker proof.
+
+Стартовый промпт: grok/CONTINUE.md. Он ведёт весь готовый остаток автоматически,
+а не одну часть за user session. Отдельные worker runs остаются ограниченными.
+Original independent C acceptance обязателен до D. Реальные внешние blocker
+сохраняются и не превращаются в GREEN по одному исчерпанию ready queue.
+
+---
+
 # Static review C — F08c1 Government Files prepare authority, 2026-10-16
 
 Gate g2059191237032 PASS: all15/isolation15; suites114 total,

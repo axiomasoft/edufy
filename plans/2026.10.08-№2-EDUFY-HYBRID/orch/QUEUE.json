@@ -1,0 +1,2322 @@
+{
+  "schema_version": 1,
+  "plan": "plans/2026.10.08-№2-EDUFY-HYBRID",
+  "format": "orchestration index over unchanged legacy task sources, not planner-v4 migration",
+  "prepared_at": "2026-10-16",
+  "baseline": "10ba9174d7b13af69535f809602aa8ac1ab7d934",
+  "executor": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "model_class": "frontier",
+    "effort": "xhigh"
+  },
+  "groups": [
+    {
+      "id": "G01",
+      "title": "Government / Files: F08–F12, Government remainder",
+      "items": [
+        "F08c2",
+        "F08-rest",
+        "F09",
+        "F10",
+        "F11",
+        "F12-government"
+      ],
+      "review": "R01",
+      "reviewer": {
+        "provider": "claude-code",
+        "model": "sonnet",
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "fixer": {
+        "provider": "claude-code",
+        "model": "sonnet",
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G02",
+      "title": "Commerce / durable commands / IO preparation",
+      "items": [
+        "F12-other",
+        "F05",
+        "F02",
+        "F03",
+        "F16"
+      ],
+      "review": "R02",
+      "reviewer": {
+        "provider": "claude-code",
+        "model": "sonnet",
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "fixer": {
+        "provider": "claude-code",
+        "model": "sonnet",
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G03",
+      "title": "Revoke / publication / assertion evidence",
+      "items": [
+        "F07",
+        "F15",
+        "F18"
+      ],
+      "review": "R03",
+      "reviewer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "fixer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G04",
+      "title": "Current C4.2 remainder / Learning skeleton truth",
+      "items": [
+        "C4.2-remaining",
+        "C3.2-1",
+        "C3.2-2",
+        "C3.2-3",
+        "C3.2-4",
+        "C5.1-reconcile",
+        "C1.1-reconcile",
+        "C1.2-reconcile",
+        "C2.1-reconcile",
+        "C2.2-reconcile",
+        "C3.1-reconcile",
+        "C4.1-reconcile"
+      ],
+      "review": "R04",
+      "reviewer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "fixer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G05",
+      "title": "Content / Community / Showcase original numbered points",
+      "items": [
+        "C4.3-1",
+        "C4.3-2",
+        "C4.3-3",
+        "C4.3-4",
+        "C4.3-5",
+        "C5.2-1",
+        "C5.2-2",
+        "C5.2-3",
+        "C5.2-4",
+        "C5.2-5",
+        "C6.1-1",
+        "C6.1-2",
+        "C6.1-3",
+        "C6.1-4"
+      ],
+      "review": "R05",
+      "reviewer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "fixer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G06",
+      "title": "C6.2 Admin BFF and original independent C acceptance",
+      "items": [
+        "C6.2-1",
+        "C6.2-2",
+        "C6.2-3"
+      ],
+      "review": "R06",
+      "reviewer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "fixer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G07",
+      "title": "D1.1 + D2.1 actual contours / faults / concurrency",
+      "items": [
+        "D1.1-1",
+        "D1.1-2",
+        "D1.1-3",
+        "D1.1-4",
+        "D1.1-5",
+        "D1.1-6",
+        "D2.1-1",
+        "D2.1-2",
+        "D2.1-3",
+        "D2.1-4",
+        "D2.1-5"
+      ],
+      "review": "R07",
+      "reviewer": {
+        "provider": "claude-code",
+        "model": "sonnet",
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "fixer": {
+        "provider": "claude-code",
+        "model": "sonnet",
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G08",
+      "title": "D2.2 + D3 release / load / rollback",
+      "items": [
+        "D2.2-1",
+        "D2.2-2",
+        "D2.2-3",
+        "D2.2-4",
+        "D2.2-5",
+        "D3.1-1",
+        "D3.1-2",
+        "D3.1-3",
+        "D3.1-4",
+        "D3.1-5",
+        "D3.1-6",
+        "D3.2-1",
+        "D3.2-2",
+        "D3.2-3",
+        "D3.2-4"
+      ],
+      "review": "R08",
+      "reviewer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "fixer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    },
+    {
+      "id": "G09",
+      "title": "D4.1 clean install / restore / final independent review",
+      "items": [
+        "D4.1-1",
+        "D4.1-2",
+        "D4.1-3",
+        "D4.1-4",
+        "D4.1-5",
+        "D4.1-6"
+      ],
+      "review": "R09",
+      "reviewer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "fixer": {
+        "provider": "codex",
+        "model": "gpt-6.1-sol",
+        "model_class": "frontier",
+        "effort": "xhigh"
+      },
+      "review_rounds_max": 2,
+      "corrections_max": 1,
+      "push_checkpoint": true
+    }
+  ],
+  "source_digests": {
+    "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md": "819791fa1da4fd78325e2fcc745fc71653a8de6b956665dc93d8c399bf6c904d",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md": "9c02d36440174e170d3967a63572b40798942cb209512045d75db5d7bf352101",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md": "f298b73c3e2473683aa1cccf42495763ffce224d3d3469f16f5224fcb6c21d1f",
+    "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/F08c2-continuation.md": "c9b4cc07ea9d75dbe5c02f7ec035d64a2896582a9ea5543021460d361c69cad0"
+  },
+  "completed_findings": {
+    "F01": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Commerce resolves both stored school holder types; real AI-to-Commerce runtime HTTP reserve/capture and replay proved."
+    },
+    "F04": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Generic wire commands now require current owner result authorization and a canonical actor/service binding before replay; current actor cannot be replaced by a different valid actor, renewed credentials are not hashed. Files owning prepare rows also retain actor/caller/object binding across an empty wire registry. Government K2 reviewer/hash repair is verified by the preceding unit. Durable atomic registry remains F05."
+    },
+    "F06": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "School-scoped accepted danger reports and moderator crisis decisions now atomically retain one manual signal/outbox, independent of optional AI/Commerce or a missing student. Authenticated E1 declares the narrow Moderation native floor and records a durable Notifications intent. Current Identity-to-School admin/director roster and canonical contacts precede atomic inbox/dedup/confirmation. Actual four-owner runtime contour2/27 and component5/35 passed. Unscoped platform reports retain their existing queue; no platform audience is inferred. No human-read, AI parent receipt or external delivery claim."
+    },
+    "F13": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "All used base intent/reservation custody refuses destructive downgrade, including pre-task pending/unknown; reconcile downgrade protects early outstanding states."
+    },
+    "F14": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Admission stores consent/data reference; current consent, erasure and grant checked outside SQL before first provider attempt, with locked task binding; settlement recovery stays separate."
+    },
+    "F17": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Social/Messenger managers and concrete fake methods refuse production before state/ref mutation; explicit testing fake remains usable."
+    }
+  },
+  "completed_subparts": [
+    "F08a",
+    "F08b",
+    "F08c1"
+  ],
+  "history_note": "A/B and verified C repairs are retained, never reset/re-executed by preparation. Current reopened iterations retain their evidence and only missing criteria are executed.",
+  "items": [
+    {
+      "id": "F08c2",
+      "title": "F08c2 — trusted reviewer actor context и Files prepare до SQL locks",
+      "group": "G01",
+      "kind": "execution",
+      "source_ref": "F08c2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/F08c2-continuation.md"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-F08c1-files-authority-2026-10-16.md"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08c2.json"
+    },
+    {
+      "id": "F08-rest",
+      "title": "P1. Government vetting несовместим с реальными Moderation и Files",
+      "group": "G01",
+      "kind": "execution",
+      "source_ref": "F08 remaining",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F08"
+        }
+      ],
+      "depends_on": [
+        "F08c2"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F08-rest.json"
+    },
+    {
+      "id": "F09",
+      "title": "P1. Government report rebuild не реализует принятый durable generation protocol",
+      "group": "G01",
+      "kind": "execution",
+      "source_ref": "F09",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F09"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09.json"
+    },
+    {
+      "id": "F10",
+      "title": "P1. Government получает недостоверную completeness и теряет provenance daily facts",
+      "group": "G01",
+      "kind": "execution",
+      "source_ref": "F10",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F10"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F10.json"
+    },
+    {
+      "id": "F11",
+      "title": "P1. Government export имеет циклическую Files authorization и не сохраняет стадии внешнего IO",
+      "group": "G01",
+      "kind": "execution",
+      "source_ref": "F11",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F11"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F11.json"
+    },
+    {
+      "id": "F12-government",
+      "title": "P1. IO под локальными FSM transactions осталось в нескольких владельцах [Government]",
+      "group": "G01",
+      "kind": "execution",
+      "source_ref": "F12: Government remaining",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F12"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-government.json"
+    },
+    {
+      "id": "R01",
+      "title": "Групповое review: Government / Files: F08–F12, Government remainder",
+      "group": "G01",
+      "kind": "review",
+      "source_ref": "F08c2, F08-rest, F09, F10, F11, F12-government",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/sources/F08c2-continuation.md"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-F08c1-files-authority-2026-10-16.md"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F08"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F09"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F10"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F11"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F12"
+        }
+      ],
+      "depends_on": [
+        "F08c2",
+        "F08-rest",
+        "F09",
+        "F10",
+        "F11",
+        "F12-government"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01.json"
+    },
+    {
+      "id": "F12-other",
+      "title": "P1. IO под локальными FSM transactions осталось в нескольких владельцах [Academy/Moderation remaining]",
+      "group": "G02",
+      "kind": "execution",
+      "source_ref": "F12 remaining non-Government owners",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F12"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-other.json"
+    },
+    {
+      "id": "F05",
+      "title": "P1. Общая wire-идемпотентность недолговечна и не атомарна с mutation",
+      "group": "G02",
+      "kind": "execution",
+      "source_ref": "F05 remaining",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F05"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F05.json"
+    },
+    {
+      "id": "F02",
+      "title": "P1. Reservation не обеспечивает сохранность зарезервированной суммы на всём жизненном цикле",
+      "group": "G02",
+      "kind": "execution",
+      "source_ref": "F02 remaining",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F02"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F02.json"
+    },
+    {
+      "id": "F03",
+      "title": "P1. Денежный admission принимает service caller за достаточное основание доступа к счёту",
+      "group": "G02",
+      "kind": "execution",
+      "source_ref": "F03 remaining",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F03"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F03.json"
+    },
+    {
+      "id": "F16",
+      "title": "P2. C4.1 payout external intent не реализован",
+      "group": "G02",
+      "kind": "execution",
+      "source_ref": "F16 remaining",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F16"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F16.json"
+    },
+    {
+      "id": "R02",
+      "title": "Групповое review: Commerce / durable commands / IO preparation",
+      "group": "G02",
+      "kind": "review",
+      "source_ref": "F12-other, F05, F02, F03, F16",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F12"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F05"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F02"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F03"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F16"
+        }
+      ],
+      "depends_on": [
+        "F12-other",
+        "F05",
+        "F02",
+        "F03",
+        "F16"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R02.json"
+    },
+    {
+      "id": "F07",
+      "title": "P1. Moderation revoke заканчивается событием без product consumer",
+      "group": "G03",
+      "kind": "execution",
+      "source_ref": "F07",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F07"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F07.json"
+    },
+    {
+      "id": "F15",
+      "title": "P2. Content publication gates пока не привязаны к текущей revision/hash/policy",
+      "group": "G03",
+      "kind": "execution",
+      "source_ref": "F15",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F15"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F15.json"
+    },
+    {
+      "id": "F18",
+      "title": "P2. Evidence и dispositions не дают замкнутой трассировки всей волны",
+      "group": "G03",
+      "kind": "execution",
+      "source_ref": "F18",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F18"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F18.json"
+    },
+    {
+      "id": "R03",
+      "title": "Групповое review: Revoke / publication / assertion evidence",
+      "group": "G03",
+      "kind": "review",
+      "source_ref": "F07, F15, F18",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F07"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F15"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+          "selector": "F18"
+        }
+      ],
+      "depends_on": [
+        "F07",
+        "F15",
+        "F18"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R03.json"
+    },
+    {
+      "id": "C4.2-remaining",
+      "title": "C4.2 — AiCore durable paid execution: remaining units",
+      "group": "G04",
+      "kind": "execution",
+      "source_ref": "C4.2 / units.md remaining19 (recount at execution)",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/units.md",
+          "selector": "C4.2"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.2-remaining.json"
+    },
+    {
+      "id": "C3.2-1",
+      "title": "Проверь independent bootstrap/owning migrations/runner/capability discovery.",
+      "group": "G04",
+      "kind": "execution",
+      "source_ref": "C3.2#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.2"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.2-1.json"
+    },
+    {
+      "id": "C3.2-2",
+      "title": "Define learning interfaces для Identity/content/commerce/AI по existing",
+      "group": "G04",
+      "kind": "execution",
+      "source_ref": "C3.2#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.2"
+        }
+      ],
+      "depends_on": [
+        "C3.2-1"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.2-2.json"
+    },
+    {
+      "id": "C3.2-3",
+      "title": "Связь Marketplace с absent `crs_courses` не даёт публикацию course listing;",
+      "group": "G04",
+      "kind": "execution",
+      "source_ref": "C3.2#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.2"
+        }
+      ],
+      "depends_on": [
+        "C3.2-2"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.2-3.json"
+    },
+    {
+      "id": "C3.2-4",
+      "title": "Запиши `structure_ready`, `behavior_status=skeleton_not_implemented`;",
+      "group": "G04",
+      "kind": "execution",
+      "source_ref": "C3.2#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.2"
+        }
+      ],
+      "depends_on": [
+        "C3.2-3"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.2-4.json"
+    },
+    {
+      "id": "C5.1-reconcile",
+      "title": "C5.1 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C5.1 original criteria + existing grok/results/C5.1.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C5.1.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.1-reconcile.json"
+    },
+    {
+      "id": "C1.1-reconcile",
+      "title": "C1.1 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C1.1 original criteria + existing grok/results/C1.1.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C1.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C1.1.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C1.1-reconcile.json"
+    },
+    {
+      "id": "C1.2-reconcile",
+      "title": "C1.2 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C1.2 original criteria + existing grok/results/C1.2.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C1.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C1.2.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C1.2-reconcile.json"
+    },
+    {
+      "id": "C2.1-reconcile",
+      "title": "C2.1 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C2.1 original criteria + existing grok/results/C2.1.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C2.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C2.1.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C2.1-reconcile.json"
+    },
+    {
+      "id": "C2.2-reconcile",
+      "title": "C2.2 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C2.2 original criteria + existing grok/results/C2.2.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C2.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C2.2.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C2.2-reconcile.json"
+    },
+    {
+      "id": "C3.1-reconcile",
+      "title": "C3.1 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C3.1 original criteria + existing grok/results/C3.1.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C3.1.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C3.1-reconcile.json"
+    },
+    {
+      "id": "C4.1-reconcile",
+      "title": "C4.1 — сверка текущих results с исходными критериями",
+      "group": "G04",
+      "kind": "reconcile",
+      "source_ref": "C4.1 original criteria + existing grok/results/C4.1.json",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C4.1.json"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.1-reconcile.json"
+    },
+    {
+      "id": "R04",
+      "title": "Групповое review: Current C4.2 remainder / Learning skeleton truth",
+      "group": "G04",
+      "kind": "review",
+      "source_ref": "C4.2-remaining, C3.2-1, C3.2-2, C3.2-3, C3.2-4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/units.md",
+          "selector": "C4.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C5.1.json"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C1.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C1.1.json"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C1.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C1.2.json"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C2.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C2.1.json"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C2.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C2.2.json"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C3.1.json"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/results/C4.1.json"
+        }
+      ],
+      "depends_on": [
+        "C4.2-remaining",
+        "C3.2-1",
+        "C3.2-2",
+        "C3.2-3",
+        "C3.2-4",
+        "C5.1-reconcile",
+        "C1.1-reconcile",
+        "C1.2-reconcile",
+        "C2.1-reconcile",
+        "C2.2-reconcile",
+        "C3.1-reconcile",
+        "C4.1-reconcile"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R04.json"
+    },
+    {
+      "id": "C4.3-1",
+      "title": "Preserve immutable versions, QA/legal/age gates. Files/AI/commerce через",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C4.3#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-1.json"
+    },
+    {
+      "id": "C4.3-2",
+      "title": "Moderation request привязан к hash/revision/policy; changed revision",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C4.3#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        }
+      ],
+      "depends_on": [
+        "C4.3-1"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-2.json"
+    },
+    {
+      "id": "C4.3-3",
+      "title": "Публикация local transaction + audit/outbox; платная выдача после current",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C4.3#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        }
+      ],
+      "depends_on": [
+        "C4.3-2"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-3.json"
+    },
+    {
+      "id": "C4.3-4",
+      "title": "Library сохраняет настоящий имеющийся code/skeleton status; embeddings",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C4.3#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        }
+      ],
+      "depends_on": [
+        "C4.3-3"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-4.json"
+    },
+    {
+      "id": "C4.3-5",
+      "title": "Сквозной AI→commerce→content case: uncertain capture не publication;",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C4.3#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        }
+      ],
+      "depends_on": [
+        "C4.3-4"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C4.3-5.json"
+    },
+    {
+      "id": "C5.2-1",
+      "title": "Получи настоящий `axioma-studio/sockit` (доступ у Grok есть) и реализуй",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C5.2#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.2-1.json"
+    },
+    {
+      "id": "C5.2-2",
+      "title": "SocKitSocialDriver/Chatom adapters implement actual installed package API;",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C5.2#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        }
+      ],
+      "depends_on": [
+        "C5.2-1"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.2-2.json"
+    },
+    {
+      "id": "C5.2-3",
+      "title": "Identity/membership/consent/Files/AI/commerce — declared contracts, no",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C5.2#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        }
+      ],
+      "depends_on": [
+        "C5.2-2"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.2-3.json"
+    },
+    {
+      "id": "C5.2-4",
+      "title": "Report/cascade/crisis проходят реальные packages; optional AI outage не",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C5.2#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        }
+      ],
+      "depends_on": [
+        "C5.2-3"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.2-4.json"
+    },
+    {
+      "id": "C5.2-5",
+      "title": "Обнови `apps/community/composer.json`/lock и providers, проверь образ (inventory/boot),",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C5.2#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        }
+      ],
+      "depends_on": [
+        "C5.2-4"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C5.2-5.json"
+    },
+    {
+      "id": "C6.1-1",
+      "title": "Принимай только explicit разрешённые publish facts, minimum public fields;",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C6.1#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.1"
+        }
+      ],
+      "depends_on": [],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.1-1.json"
+    },
+    {
+      "id": "C6.1-2",
+      "title": "Rebuild generation/checkpoints/catch-up как Government; freshness/expiry.",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C6.1#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.1"
+        }
+      ],
+      "depends_on": [
+        "C6.1-1"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.1-2.json"
+    },
+    {
+      "id": "C6.1-3",
+      "title": "Для критичной выдачи используй authoritative owner validation, outage",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C6.1#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.1"
+        }
+      ],
+      "depends_on": [
+        "C6.1-2"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.1-3.json"
+    },
+    {
+      "id": "C6.1-4",
+      "title": "Public HTTP/router/provider independent; собственные storage/grants/DB.",
+      "group": "G05",
+      "kind": "execution",
+      "source_ref": "C6.1#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.1"
+        }
+      ],
+      "depends_on": [
+        "C6.1-3"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.1-4.json"
+    },
+    {
+      "id": "R05",
+      "title": "Групповое review: Content / Community / Showcase original numbered points",
+      "group": "G05",
+      "kind": "review",
+      "source_ref": "C4.3-1, C4.3-2, C4.3-3, C4.3-4, C4.3-5, C5.2-1, C5.2-2, C5.2-3, C5.2-4, C5.2-5, C6.1-1, C6.1-2, C6.1-3, C6.1-4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.1"
+        }
+      ],
+      "depends_on": [
+        "C4.3-1",
+        "C4.3-2",
+        "C4.3-3",
+        "C4.3-4",
+        "C4.3-5",
+        "C5.2-1",
+        "C5.2-2",
+        "C5.2-3",
+        "C5.2-4",
+        "C5.2-5",
+        "C6.1-1",
+        "C6.1-2",
+        "C6.1-3",
+        "C6.1-4"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R05.json"
+    },
+    {
+      "id": "C6.2-1",
+      "title": "Admin имеет audience/session/CSRF и capability navigation, ноль business",
+      "group": "G06",
+      "kind": "execution",
+      "source_ref": "C6.2#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.2"
+        }
+      ],
+      "depends_on": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.2-1.json"
+    },
+    {
+      "id": "C6.2-2",
+      "title": "Каждая команда — owner API с validated actor/reason/idempotency; owner",
+      "group": "G06",
+      "kind": "execution",
+      "source_ref": "C6.2#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.2"
+        }
+      ],
+      "depends_on": [
+        "C6.2-1",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.2-2.json"
+    },
+    {
+      "id": "C6.2-3",
+      "title": "Покажи существующие capabilities/explicit unavailable owner; owner failure",
+      "group": "G06",
+      "kind": "execution",
+      "source_ref": "C6.2#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.2"
+        }
+      ],
+      "depends_on": [
+        "C6.2-2",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/C6.2-3.json"
+    },
+    {
+      "id": "R06",
+      "title": "Групповое review: C6.2 Admin BFF and original independent C acceptance",
+      "group": "G06",
+      "kind": "review",
+      "source_ref": "C6.2-1, C6.2-2, C6.2-3; C6.2#4; current reopened C1.1/C1.2/C2.1/C2.2/C3.1/C4.1/C5.1 criteria",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C1.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C1.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C2.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C2.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C3.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C4.3"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C5.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/03-C.md",
+          "selector": "C6.1"
+        }
+      ],
+      "depends_on": [
+        "C6.2-1",
+        "C6.2-2",
+        "C6.2-3"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R06.json"
+    },
+    {
+      "id": "D1.1-1",
+      "title": "На чистом checkout выполни изменение/проверку только Journal: allowed paths",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D1.1#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        }
+      ],
+      "depends_on": [
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D1.1-1.json"
+    },
+    {
+      "id": "D1.1-2",
+      "title": "Government projection read/test без School bootstrap; School reference",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D1.1#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        }
+      ],
+      "depends_on": [
+        "D1.1-1",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D1.1-2.json"
+    },
+    {
+      "id": "D1.1-3",
+      "title": "Сделай additive изменение одного school→government contract и проверь",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D1.1#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        }
+      ],
+      "depends_on": [
+        "D1.1-2",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D1.1-3.json"
+    },
+    {
+      "id": "D1.1-4",
+      "title": "Прогони `tools/bin/test module` для 21 модуля и `tools/bin/test service`",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D1.1#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        }
+      ],
+      "depends_on": [
+        "D1.1-3",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D1.1-4.json"
+    },
+    {
+      "id": "D1.1-5",
+      "title": "CI required jobs блокируют merge; foreign import/raw SQL/unknown edge,",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D1.1#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        }
+      ],
+      "depends_on": [
+        "D1.1-4",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D1.1-5.json"
+    },
+    {
+      "id": "D1.1-6",
+      "title": "Покрытие слоёв deptrac: uncovered (5194 на A-review-fix) → не более 10 % зависимостей; удалить root",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D1.1#6",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        }
+      ],
+      "depends_on": [
+        "D1.1-5",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D1.1-6.json"
+    },
+    {
+      "id": "D2.1-1",
+      "title": "Под actual LOGIN/HTTP credentials проверь цепочки:",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D2.1#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.1"
+        }
+      ],
+      "depends_on": [
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.1-1.json"
+    },
+    {
+      "id": "D2.1-2",
+      "title": "K1/K2 — положительные/отрицательные cases и race под разными connections;",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D2.1#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.1"
+        }
+      ],
+      "depends_on": [
+        "D2.1-1",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.1-2.json"
+    },
+    {
+      "id": "D2.1-3",
+      "title": "Fault points до/после local commit, до/после publish, до/после external accept:",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D2.1#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.1"
+        }
+      ],
+      "depends_on": [
+        "D2.1-2",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.1-3.json"
+    },
+    {
+      "id": "D2.1-4",
+      "title": "Для каждого fault ожидаемый durable state задан ДО запуска. Сверь rows,",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D2.1#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.1"
+        }
+      ],
+      "depends_on": [
+        "D2.1-3",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.1-4.json"
+    },
+    {
+      "id": "D2.1-5",
+      "title": "Validate tenant cleanup при reusable worker/connection; deadlines/lock waits",
+      "group": "G07",
+      "kind": "execution",
+      "source_ref": "D2.1#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.1"
+        }
+      ],
+      "depends_on": [
+        "D2.1-4",
+        "R06"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.1-5.json"
+    },
+    {
+      "id": "R07",
+      "title": "Групповое review: D1.1 + D2.1 actual contours / faults / concurrency",
+      "group": "G07",
+      "kind": "review",
+      "source_ref": "D1.1-1, D1.1-2, D1.1-3, D1.1-4, D1.1-5, D1.1-6, D2.1-1, D2.1-2, D2.1-3, D2.1-4, D2.1-5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D1.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.1"
+        }
+      ],
+      "depends_on": [
+        "D1.1-1",
+        "D1.1-2",
+        "D1.1-3",
+        "D1.1-4",
+        "D1.1-5",
+        "D1.1-6",
+        "D2.1-1",
+        "D2.1-2",
+        "D2.1-3",
+        "D2.1-4",
+        "D2.1-5"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R07.json"
+    },
+    {
+      "id": "D2.2-1",
+      "title": "Реализуй deterministic seed `20261008` по **всем** полям budgets.dataset:",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D2.2#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.2"
+        }
+      ],
+      "depends_on": [
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.2-1.json"
+    },
+    {
+      "id": "D2.2-2",
+      "title": "Конкурентность: 32 protected commands и 16 K1/K2 ops; отдельно report/AI",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D2.2#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.2"
+        }
+      ],
+      "depends_on": [
+        "D2.2-1",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.2-2.json"
+    },
+    {
+      "id": "D2.2-3",
+      "title": "Один warm-up 2 min, steady run 10 min и fault/recovery run 5 min на той же",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D2.2#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.2"
+        }
+      ],
+      "depends_on": [
+        "D2.2-2",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.2-3.json"
+    },
+    {
+      "id": "D2.2-4",
+      "title": "Сними p50/p95/p99/throughput, DB CPU/I/O/peak connections/lock waits,",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D2.2#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.2"
+        }
+      ],
+      "depends_on": [
+        "D2.2-3",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.2-4.json"
+    },
+    {
+      "id": "D2.2-5",
+      "title": "Admission: сумма configured caps ≤121, peak ≤150, no-fault protected p95",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D2.2#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.2"
+        }
+      ],
+      "depends_on": [
+        "D2.2-4",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D2.2-5.json"
+    },
+    {
+      "id": "D3.1-1",
+      "title": "Образы A2.5 пересобери с закреплённой базой; inventory: только пакеты/файлы",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.1#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        }
+      ],
+      "depends_on": [
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.1-1.json"
+    },
+    {
+      "id": "D3.1-2",
+      "title": "Release metadata: service, Git SHA, sha256 `apps/<s>/composer.lock`, digest",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.1#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        }
+      ],
+      "depends_on": [
+        "D3.1-1",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.1-2.json"
+    },
+    {
+      "id": "D3.1-3",
+      "title": "Проверяй реальную работу ролей, а не только старт A2.5: HTTP-запрос",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.1#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        }
+      ],
+      "depends_on": [
+        "D3.1-2",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.1-3.json"
+    },
+    {
+      "id": "D3.1-4",
+      "title": "Expand schema/API → migrate отдельно → deploy consumers/producers → drain →",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.1#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        }
+      ],
+      "depends_on": [
+        "D3.1-3",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.1-4.json"
+    },
+    {
+      "id": "D3.1-5",
+      "title": "Verify N→N+1 и N+1→поддержанный N: API/events/K1/K2, expanded schema,",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.1#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        }
+      ],
+      "depends_on": [
+        "D3.1-4",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.1-5.json"
+    },
+    {
+      "id": "D3.1-6",
+      "title": "Перепин базового образа на registry digest (A2.3-7) и пересборка всех 15 образов; роли из образов —",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.1#6",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        }
+      ],
+      "depends_on": [
+        "D3.1-5",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.1-6.json"
+    },
+    {
+      "id": "D3.2-1",
+      "title": "На disposable стенде обнови school, Government, files, commerce и остальные",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.2#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.2"
+        }
+      ],
+      "depends_on": [
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.2-1.json"
+    },
+    {
+      "id": "D3.2-2",
+      "title": "Graceful HTTP/worker stop: новые claims прекращаются, bounded active jobs",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.2#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.2"
+        }
+      ],
+      "depends_on": [
+        "D3.2-1",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.2-2.json"
+    },
+    {
+      "id": "D3.2-3",
+      "title": "Rollback code при pending N/N+1 events/intents, active reservations,",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.2#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.2"
+        }
+      ],
+      "depends_on": [
+        "D3.2-2",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.2-3.json"
+    },
+    {
+      "id": "D3.2-4",
+      "title": "Env/secrets/volume/network endpoint ограничены owner; rejected fake/broad",
+      "group": "G08",
+      "kind": "execution",
+      "source_ref": "D3.2#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.2"
+        }
+      ],
+      "depends_on": [
+        "D3.2-3",
+        "R07"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D3.2-4.json"
+    },
+    {
+      "id": "R08",
+      "title": "Групповое review: D2.2 + D3 release / load / rollback",
+      "group": "G08",
+      "kind": "review",
+      "source_ref": "D2.2-1, D2.2-2, D2.2-3, D2.2-4, D2.2-5, D3.1-1, D3.1-2, D3.1-3, D3.1-4, D3.1-5, D3.1-6, D3.2-1, D3.2-2, D3.2-3, D3.2-4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D2.2"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D3.2"
+        }
+      ],
+      "depends_on": [
+        "D2.2-1",
+        "D2.2-2",
+        "D2.2-3",
+        "D2.2-4",
+        "D2.2-5",
+        "D3.1-1",
+        "D3.1-2",
+        "D3.1-3",
+        "D3.1-4",
+        "D3.1-5",
+        "D3.1-6",
+        "D3.2-1",
+        "D3.2-2",
+        "D3.2-3",
+        "D3.2-4"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R08.json"
+    },
+    {
+      "id": "D4.1-1",
+      "title": "Из чистого клона установи все owner schemas/packages/images/config и reference",
+      "group": "G09",
+      "kind": "execution",
+      "source_ref": "D4.1#1",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        }
+      ],
+      "depends_on": [
+        "R08"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D4.1-1.json"
+    },
+    {
+      "id": "D4.1-2",
+      "title": "Backup одной общей DB, pause delivery, restore **всей** DB в новый target,",
+      "group": "G09",
+      "kind": "execution",
+      "source_ref": "D4.1#2",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        }
+      ],
+      "depends_on": [
+        "D4.1-1",
+        "R08"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D4.1-2.json"
+    },
+    {
+      "id": "D4.1-3",
+      "title": "Compare before/after business invariants и pending durable states. Timeout/",
+      "group": "G09",
+      "kind": "execution",
+      "source_ref": "D4.1#3",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        }
+      ],
+      "depends_on": [
+        "D4.1-2",
+        "R08"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D4.1-3.json"
+    },
+    {
+      "id": "D4.1-4",
+      "title": "Удали transitional production entrypoints/flags/exceptions после доказанной",
+      "group": "G09",
+      "kind": "execution",
+      "source_ref": "D4.1#4",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        }
+      ],
+      "depends_on": [
+        "D4.1-3",
+        "R08"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D4.1-4.json"
+    },
+    {
+      "id": "D4.1-5",
+      "title": "Сверь 21 module owners, 15 profile states, все code/data ledger dispositions,",
+      "group": "G09",
+      "kind": "execution",
+      "source_ref": "D4.1#5",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        }
+      ],
+      "depends_on": [
+        "D4.1-4",
+        "R08"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D4.1-5.json"
+    },
+    {
+      "id": "D4.1-6",
+      "title": "Обнови docs/quickstart/passports/ADR/ACTIVE/status/handoff. Library/Tutoring:",
+      "group": "G09",
+      "kind": "execution",
+      "source_ref": "D4.1#6",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        }
+      ],
+      "depends_on": [
+        "D4.1-5",
+        "R08"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/D4.1-6.json"
+    },
+    {
+      "id": "R09",
+      "title": "Групповое review: D4.1 clean install / restore / final independent review",
+      "group": "G09",
+      "kind": "review",
+      "source_ref": "D4.1-1, D4.1-2, D4.1-3, D4.1-4, D4.1-5, D4.1-6",
+      "sources": [
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/04-D.md",
+          "selector": "D4.1"
+        },
+        {
+          "path": "plans/2026.10.08-№2-EDUFY-HYBRID/plan.md"
+        }
+      ],
+      "depends_on": [
+        "D4.1-1",
+        "D4.1-2",
+        "D4.1-3",
+        "D4.1-4",
+        "D4.1-5",
+        "D4.1-6"
+      ],
+      "result": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R09.json"
+    }
+  ],
+  "coverage": {
+    "C5.1#1": [
+      "C5.1-reconcile"
+    ],
+    "C5.1#2": [
+      "C5.1-reconcile"
+    ],
+    "C5.1#3": [
+      "C5.1-reconcile"
+    ],
+    "C5.1#4": [
+      "C5.1-reconcile"
+    ],
+    "C1.1#1": [
+      "C1.1-reconcile"
+    ],
+    "C1.1#2": [
+      "C1.1-reconcile"
+    ],
+    "C1.1#3": [
+      "C1.1-reconcile"
+    ],
+    "C1.1#4": [
+      "C1.1-reconcile"
+    ],
+    "C1.1#5": [
+      "C1.1-reconcile"
+    ],
+    "C1.2#1": [
+      "C1.2-reconcile"
+    ],
+    "C1.2#2": [
+      "C1.2-reconcile"
+    ],
+    "C1.2#3": [
+      "C1.2-reconcile"
+    ],
+    "C1.2#4": [
+      "C1.2-reconcile"
+    ],
+    "C1.2#5": [
+      "C1.2-reconcile"
+    ],
+    "C1.2#6": [
+      "C1.2-reconcile"
+    ],
+    "C2.1#1": [
+      "C2.1-reconcile"
+    ],
+    "C2.1#2": [
+      "C2.1-reconcile"
+    ],
+    "C2.1#3": [
+      "C2.1-reconcile"
+    ],
+    "C2.1#4": [
+      "C2.1-reconcile"
+    ],
+    "C2.1#5": [
+      "C2.1-reconcile"
+    ],
+    "C2.2#1": [
+      "C2.2-reconcile"
+    ],
+    "C2.2#2": [
+      "C2.2-reconcile"
+    ],
+    "C2.2#3": [
+      "C2.2-reconcile"
+    ],
+    "C2.2#4": [
+      "C2.2-reconcile"
+    ],
+    "C2.2#5": [
+      "C2.2-reconcile"
+    ],
+    "C3.1#1": [
+      "C3.1-reconcile"
+    ],
+    "C3.1#2": [
+      "C3.1-reconcile"
+    ],
+    "C3.1#3": [
+      "C3.1-reconcile"
+    ],
+    "C3.1#4": [
+      "C3.1-reconcile"
+    ],
+    "C3.2#1": [
+      "C3.2-1"
+    ],
+    "C3.2#2": [
+      "C3.2-2"
+    ],
+    "C3.2#3": [
+      "C3.2-3"
+    ],
+    "C3.2#4": [
+      "C3.2-4"
+    ],
+    "C4.1#1": [
+      "C4.1-reconcile"
+    ],
+    "C4.1#2": [
+      "C4.1-reconcile"
+    ],
+    "C4.1#3": [
+      "C4.1-reconcile"
+    ],
+    "C4.1#4": [
+      "C4.1-reconcile"
+    ],
+    "C4.1#5": [
+      "C4.1-reconcile"
+    ],
+    "C4.2#1": [
+      "C4.2-remaining"
+    ],
+    "C4.2#2": [
+      "C4.2-remaining"
+    ],
+    "C4.2#3": [
+      "C4.2-remaining"
+    ],
+    "C4.2#4": [
+      "C4.2-remaining"
+    ],
+    "C4.2#5": [
+      "C4.2-remaining"
+    ],
+    "C4.3#1": [
+      "C4.3-1"
+    ],
+    "C4.3#2": [
+      "C4.3-2"
+    ],
+    "C4.3#3": [
+      "C4.3-3"
+    ],
+    "C4.3#4": [
+      "C4.3-4"
+    ],
+    "C4.3#5": [
+      "C4.3-5"
+    ],
+    "C5.2#1": [
+      "C5.2-1"
+    ],
+    "C5.2#2": [
+      "C5.2-2"
+    ],
+    "C5.2#3": [
+      "C5.2-3"
+    ],
+    "C5.2#4": [
+      "C5.2-4"
+    ],
+    "C5.2#5": [
+      "C5.2-5"
+    ],
+    "C6.1#1": [
+      "C6.1-1"
+    ],
+    "C6.1#2": [
+      "C6.1-2"
+    ],
+    "C6.1#3": [
+      "C6.1-3"
+    ],
+    "C6.1#4": [
+      "C6.1-4"
+    ],
+    "C6.2#1": [
+      "C6.2-1"
+    ],
+    "C6.2#2": [
+      "C6.2-2"
+    ],
+    "C6.2#3": [
+      "C6.2-3"
+    ],
+    "C6.2#4": [
+      "R06"
+    ],
+    "D1.1#1": [
+      "D1.1-1"
+    ],
+    "D1.1#2": [
+      "D1.1-2"
+    ],
+    "D1.1#3": [
+      "D1.1-3"
+    ],
+    "D1.1#4": [
+      "D1.1-4"
+    ],
+    "D1.1#5": [
+      "D1.1-5"
+    ],
+    "D1.1#6": [
+      "D1.1-6"
+    ],
+    "D2.1#1": [
+      "D2.1-1"
+    ],
+    "D2.1#2": [
+      "D2.1-2"
+    ],
+    "D2.1#3": [
+      "D2.1-3"
+    ],
+    "D2.1#4": [
+      "D2.1-4"
+    ],
+    "D2.1#5": [
+      "D2.1-5"
+    ],
+    "D2.2#1": [
+      "D2.2-1"
+    ],
+    "D2.2#2": [
+      "D2.2-2"
+    ],
+    "D2.2#3": [
+      "D2.2-3"
+    ],
+    "D2.2#4": [
+      "D2.2-4"
+    ],
+    "D2.2#5": [
+      "D2.2-5"
+    ],
+    "D3.1#1": [
+      "D3.1-1"
+    ],
+    "D3.1#2": [
+      "D3.1-2"
+    ],
+    "D3.1#3": [
+      "D3.1-3"
+    ],
+    "D3.1#4": [
+      "D3.1-4"
+    ],
+    "D3.1#5": [
+      "D3.1-5"
+    ],
+    "D3.1#6": [
+      "D3.1-6"
+    ],
+    "D3.2#1": [
+      "D3.2-1"
+    ],
+    "D3.2#2": [
+      "D3.2-2"
+    ],
+    "D3.2#3": [
+      "D3.2-3"
+    ],
+    "D3.2#4": [
+      "D3.2-4"
+    ],
+    "D4.1#1": [
+      "D4.1-1"
+    ],
+    "D4.1#2": [
+      "D4.1-2"
+    ],
+    "D4.1#3": [
+      "D4.1-3"
+    ],
+    "D4.1#4": [
+      "D4.1-4"
+    ],
+    "D4.1#5": [
+      "D4.1-5"
+    ],
+    "D4.1#6": [
+      "D4.1-6"
+    ]
+  }
+}
