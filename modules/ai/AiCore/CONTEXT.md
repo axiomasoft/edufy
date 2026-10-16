@@ -136,6 +136,12 @@ transactional DDL and also prove valid reservation references. Duplicate checks
 formerly loaded in Commerce now point to the executed AI test. This does not
 certify the owner outcome of a reservation or enable a legacy money API.
 
+`PublishedWithoutEntitlementDetector` audits only the current native school slice
+and reads the current Commerce decision. Local agent defaults do not grant money
+authority; unanswered owner facts fail the audit. Its unused local-grant fallback
+is retired. These detector cases do not certify actual publication or delivery;
+the current-grant check on paid result disclosure is a separate required guard.
+
 ## Provider availability (C4.2)
 
 The real LLM/voice/interactive provider is absent. `FakeProviderGuard` rejects

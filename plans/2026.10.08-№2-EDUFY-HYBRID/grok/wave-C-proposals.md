@@ -238,3 +238,35 @@ fixed list and continuing independent work, rather than inventing a protocol.
 - Mirror: owner will create it later. Exact-head external CI stays unverified; this is not independent review acceptance.
 - Legacy credits: owner selected durable reserve/capture/release recovery; old no-intent discrepancies get audit and operator disposition only. No direct AI consume/adjustment repair. Scoped audit implemented f7fe4108; completion/release retirement verified by g0803382474728.
 - Owner-to-AI user/deferred principal: owner explicitly leaves the question open. No delegation protocol or authorization shortcut is chosen. Continue independent wave C work.
+
+## C4.2 — native crisis delivery receipt (owner choice requested, 2026-10-16)
+
+Source inspection: notifications.intents.submit/status are ExternalIntentMachine;
+SandboxExternalDeliveryProvider rejects submission and reports unknown status.
+They do not prove native in-app delivery. RouteDomainEventListener has a crisis
+route, but ResolveRecipients currently returns an empty list for that audience.
+Notify does persist a native inbox Notification; InAppChannelDriver merely returns
+the delivery key. There is no Notifications receipt event/API for AI in the current
+contracts. These paths cannot justify parent_notified_at.
+
+Concrete proposed boundary for owner approval (not implemented):
+- Delivery means a committed native Notifications inbox row for each mandatory
+  current parent recipient. It does not mean a parent read it, push/SMS/email
+  arrived, or the external sandbox accepted anything.
+- Notifications consumes the existing scoped aicore.crisis.detected E1 fact and
+  resolves current authoritative Identity/School recipients; AI payload actor or
+  recipient ids confer no authority. No transcript crosses this boundary.
+- Notifications commits native inbox effects, durable deduplication and a new
+  versioned E1 receipt in its own transaction. Receipt is bound to the original
+  source event id, crisis id, school and confirmed parent recipient ids; channel
+  is inapp, timestamp is the actual owner commit. Same event replay has one effect.
+- AI consumes only that owner receipt, checks its own crisis/source binding and
+  scope, and stamps parent_notified_at once. Queued/unknown/failed delivery,
+  missing parent proof, unsupported scope, forged/mismatched or duplicate facts
+  cannot advance the timestamp. Uncertainty remains durable; no false ACK.
+- Native Identity/School recipient reads and existing Notifications inbox delivery
+  are migrated by their owners. No new external notification provider is built.
+- Owner choice: approve this native-inbox + E1 receipt meaning, or require an
+  actual external-channel receipt (currently absent), or explicitly leave the
+  new receipt protocol open. CONTINUE.md forbids choosing a new protocol outside
+  fixed README section 2 without an owner decision. Independent C work continues.

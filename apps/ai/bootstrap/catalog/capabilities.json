@@ -447,11 +447,6 @@
       "owner": "ai",
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
-    "ai.infrastructure.entitlement.defaultentitlementresolver.isAgentEnabled": {
-      "available": true,
-      "owner": "ai",
-      "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
-    },
     "ai.infrastructure.erasure.aierasurehandler.erase": {
       "available": false,
       "owner": "ai",

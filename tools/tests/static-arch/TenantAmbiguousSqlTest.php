@@ -32,7 +32,6 @@ it('keeps module queries conjunctive so TenantSqlGuard can verify the school sco
     $baseline = [
         'modules/academy/Clubs/src/Domain/Detectors/StatusFlagMismatchDetector.php: orWhere',
         'modules/ai/AiCore/src/Infrastructure/Detectors/AwaitingConfirmationSweepViolationDetector.php: orWhereNotNull',
-        'modules/ai/AiCore/src/Infrastructure/Detectors/PublishedWithoutEntitlementDetector.php: orWhere',
         'modules/ai/AiCore/src/Infrastructure/Detectors/WithdrawnSubjectActiveRunDetector.php: orWhereColumn',
         'modules/commerce/Billing/src/Infrastructure/Detectors/ConsumeWithoutReferenceDetector.php: orWhereNull',
         'modules/commerce/Billing/src/Infrastructure/Detectors/ManualEntryViolationDetector.php: orWhere',

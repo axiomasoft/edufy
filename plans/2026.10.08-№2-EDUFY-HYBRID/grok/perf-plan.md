@@ -224,3 +224,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 native paying context, gate g0819152543511 PASS: align the owning detector with the already migrated schema; use transactional DDL for an injected negative and restore it in finally. Relocate duplicate AI-only checks rather than loading AI into Commerce. Native probe5/5,AI311/311; no repeated owner money test or new protocol.
 
 - C4.2 native person aggregate, gate g0824242565345 PASS: use current opaque owner references and existing Identity/erasure fact doubles; two populated school origins and an unrelated subject make aggregate isolation meaningful. Preflight correctly stopped at the OFF local reader before any test; activate one verified owner capability, then probe3/3 and relocate duplicate root assertions.
+
+- C4.2 current entitlement audit, gate g0836562604496 PASS: reuse the existing Commerce reader and explicit fact double; remove the unused local-grant implementation rather than enable its OFF fallback flag. A populated positive, withdrawal/regrant, outage and two-school controls prove the detector. Audit migration is separate from paid disclosure guards.

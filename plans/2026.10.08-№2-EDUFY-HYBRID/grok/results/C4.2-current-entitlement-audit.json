@@ -1,0 +1,33 @@
+{
+  "unit": "C4.2 current_entitlement_audit",
+  "status": "implemented",
+  "gate": {
+    "run": "g0836562604496",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/l07aa1d776c/AiCore.json",
+    "file": "Inv45_EntitlementOnPublishTest.php",
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "whole_assertions": 1367,
+    "application": 319,
+    "integration": 319
+  },
+  "relocated": "Root Inv45 -> executed owning AI target",
+  "pending_C4_2": 24,
+  "closing_full_gate": "not_run",
+  "failures": [],
+  "separate_obligations": [
+    "Current-grant paid disclosure guard",
+    "Native Notifications crisis receipt; owner question pending",
+    "Owner-deferred principal propagation"
+  ],
+  "external_acceptance": "not_claimed"
+}

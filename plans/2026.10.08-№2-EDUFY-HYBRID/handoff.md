@@ -36,8 +36,17 @@ native target3/3. Preflight остановил OFF own reader до тестов;
 Gate g0824242565345 PASS:AI6/6,unit12,application/integration314/314,14deferred.
 Pending:C4.2=26(ai14/root6/commerce5/school1). Closing full не запускался.
 
-Далее: native current-entitlement audit/Inv45 и остальные batches.
-Notifications receipt и owner-deferred principal остаются открыты.
+Шестая единица: audit current Commerce entitlement, native5/5; root Inv45
+relocated. Нет fallback grant по локальным defaults, неиспользуемый resolver
+удалён, ambiguous SQL baseline уменьшен. Audit не означает publication PASS.
+Gate g0836562604496 PASS:AI6/6,unit12,application/integration319/319,13deferred.
+Pending:C4.2=24(ai13/root5/commerce5/school1). Closing full не запускался.
+
+Далее: отдельный paid disclosure guard: сейчас AgentTaskReader.output проверяет
+capture, но не текущий Commerce grant; isAttested проверяет consent, но не grant.
+Затем async session close и остальные batches. По native crisis receipt задан
+новый вопрос владельцу, конкретный E1/native inbox протокол в wave-C-proposals.md,
+до ответа не выбран. Owner-to-AI principal по-прежнему deferred владельцем.
 
 # Передача — C4.2 checkpoint, 2026-10-16
 

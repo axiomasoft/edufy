@@ -99146,6 +99146,12 @@
    "disposition": "local",
    "evidence": "modules/ai/AiCore/tests/Feature/Invariants/Inv77_78_PayingContextAndAggregateTest.php",
    "note": "Native person aggregate and schema assertions: opaque references, two populated school origins, unrelated-person negative, DTO aggregate only and no topic listing APIs. Target actual3/3; duplicate root Inv77 assertions relocated. Reader own capability activated only after source/preflight verifies AI-owned query."
+  },
+  "current_entitlement_audit": {
+   "disposition": "api",
+   "contract": "commerce.entitlements.check",
+   "evidence": "modules/ai/AiCore/tests/Feature/Invariants/Inv45_EntitlementOnPublishTest.php",
+   "note": "Explicit-school publication audit queries current Commerce entitlement, never local default grants. Retired unused DefaultEntitlementResolver and its flag; ambiguous-SQL baseline shrunk. Native target5/5 covers positive/regrant/denial/outage/populated school isolation; duplicate root Inv45 relocated. Read/exposure guard remains a separate unit; no actual publication acceptance claimed."
   }
  }
 }

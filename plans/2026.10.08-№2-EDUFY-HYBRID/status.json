@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: current Commerce entitlement audit/Inv45 native tests, then remaining batches and mandatory Notifications receipt. Principal deferred; external CI unverified.",
+  "next_work": "C4.2: paid output/attestation current-entitlement guard, then asynchronous session close and remaining native batches. Native receipt protocol awaiting owner; owner-to-AI principal deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -382,6 +382,13 @@
       ],
       "independent_work": "native C4.2 migration continues; no API or forward disposition claimed",
       "owner_reply": "Оставь вопрос открытым, подумаю"
+    },
+    "C4.2_native_crisis_receipt": {
+      "status": "awaiting_owner",
+      "record": "grok/wave-C-proposals.md#c42--native-crisis-delivery-receipt-owner-choice-requested-2026-10-16",
+      "proposed_meaning": "Committed native parent inbox rows plus a dedicated E1 receipt; never external sandbox acceptance, human read or local AI enqueue.",
+      "required_by": "grok/CONTINUE.md forbids selecting a new protocol outside fixed README section 2",
+      "independent_work": "Continue independent C implementation; no receipt protocol implementation selected."
     }
   },
   "resolved_execution_inputs": {
@@ -436,22 +443,22 @@
   "continuation_2026_10_16": {
     "item": "C4.2",
     "status": "in_progress",
-    "completed_unit": "native_person_aggregate",
-    "service_gate": "g0824242565345",
+    "completed_unit": "current_entitlement_audit",
+    "service_gate": "g0836562604496",
     "service_gate_exit": 0,
     "pending": {
-      "total": 26,
-      "ai": 14,
-      "root": 6,
+      "total": 24,
+      "ai": 13,
+      "root": 5,
       "commerce": 5,
       "school": 1
     },
     "ai": {
       "unit": 12,
-      "application": 314,
-      "integration": 314,
+      "application": 319,
+      "integration": 319,
       "skipped": 0,
-      "deferred": 14
+      "deferred": 13
     },
     "closing_full_gate": "not_run",
     "implementation": "88537b1940534a03aeb8626acfc2bee6b9b5e01a"

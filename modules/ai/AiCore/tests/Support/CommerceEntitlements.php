@@ -29,6 +29,11 @@ final class CommerceEntitlements implements EntitlementPort
         $this->disabled[$schoolId.'|'.$agentCode] = true;
     }
 
+    public function enable(string $schoolId, string $agentCode): void
+    {
+        unset($this->disabled[$schoolId.'|'.$agentCode]);
+    }
+
     public function isAgentEnabled(string $schoolId, string $agentCode): bool
     {
         return ! isset($this->disabled[$schoolId.'|'.$agentCode]);
