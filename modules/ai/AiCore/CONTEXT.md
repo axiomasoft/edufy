@@ -238,3 +238,20 @@ immutable task references and refuses rollback of used custody. Nullable legacy
 callers retain their prior interface. This is orchestration, not actor permission,
 and session close still needs its own durable actor/request/finalization state.
 The schema design is in docs/03_Dev/Database_AI_Run_Custody.md.
+
+
+## Profile authorization before local locks (C4.2)
+
+`PersonalArtifactWriter` observes current consent/erasure facts outside SQL, then
+runs one AI-local atomic mutation under `PersonalArtifactLock`. Nested writes use
+only the active exact student/school operation; finally retires that decision,
+including on rollback. It is neither actor authentication nor a persisted grant.
+Unsupported/missing scope is not inferred as platform. Repository/model writes
+share this boundary. `UpdateKnowledgeMap.prepare` resolves content correlation
+outside SQL; `PreparedKnowledgeRun` is data only and pins its school context.
+`applyPrepared` still authorizes a new operation, unless already inside the exact
+active authorized callback. Caller transactions without preparation refuse before
+owner IO. Current revoke and unavailable facts still fail closed; no co-commit
+or instantaneous cross-service revocation is claimed. These are component facts,
+not Platform-wide lifecycle acceptance. Task payload settlement checks remain a
+separate no-IO-under-lock repair; async session closure is still in progress.

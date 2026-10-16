@@ -69,7 +69,6 @@ deptrac:
       - AiCore\Infrastructure\Composition\OwnerAdmission
     AiCore\Application\Profile\UpdateKnowledgeMap:
       - AiCore\Infrastructure\Composition\OwnerAdmission
-      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository
     AiCore\Application\Reconciliation\CreditSpendReport:
       - AiCore\Infrastructure\Composition\OwnerAdmission
@@ -104,17 +103,14 @@ deptrac:
       - AiCore\Application\Run\AiTaskRunGuard
       - AiCore\Application\Run\AiTaskRunWriter
     AiCore\Domain\Models\AiLessonSummary:
-      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
     AiCore\Domain\Models\AiRecommendation:
-      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
     AiCore\Domain\Models\AiTask:
       - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
     AiCore\Domain\Models\Concerns\HasAiTaskWritePath:
       - AiCore\Infrastructure\Persistence\AiTaskWriteGuard
     AiCore\Domain\Models\KnowledgeMapEntry:
-      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
       - AiCore\Infrastructure\Lifecycle\GuardsPersonalArtifactWrites
     AiCore\Domain\Sessions\StateMachines\AiSessionMachine:
       - AiCore\Application\Interactive\AbortSession

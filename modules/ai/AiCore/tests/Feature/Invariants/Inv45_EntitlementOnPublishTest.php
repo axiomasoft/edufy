@@ -16,12 +16,13 @@ use AiCore\Tests\Support\CommerceEntitlements;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Validation\ValidationException;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 
-uses(RefreshDatabase::class)->group('AiCoreInvariants');
+uses(ServiceTestCase::class, CommittedDatabase::class)->group('AiCoreInvariants');
 beforeEach(fn () => seedAiDurableLifecycle());
 afterEach(fn () => app(TenantContext::class)->clear());
 

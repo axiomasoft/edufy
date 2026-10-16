@@ -72,6 +72,7 @@ use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\MeteringPort;
 use AiCore\Contracts\ParentDigestArtifactReader;
 use AiCore\Contracts\PersonalArtifactLock;
+use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Contracts\TopicResolutionPort;
@@ -122,6 +123,7 @@ use AiCore\Infrastructure\Lifecycle\AiLessonSummaryRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiRecommendationRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiTaskPayloadRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\AiVlmSessionSubjectResolver;
+use AiCore\Infrastructure\Lifecycle\AuthorizedPersonalArtifactWriter;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Infrastructure\Lifecycle\CrisisRetentionPolicy;
 use AiCore\Infrastructure\Lifecycle\KnowledgeMapRetentionPolicy;
@@ -195,6 +197,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
+        $this->app->scoped(PersonalArtifactWriter::class, AuthorizedPersonalArtifactWriter::class);
         $this->registerUnavailableAdapters();
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/aicore.php', key: 'aicore');

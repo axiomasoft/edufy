@@ -18,15 +18,16 @@ use AiCore\Tests\Support\UserRef;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 it('creates the seven AiCore wave tables with their database constraints', function (): void {
     foreach ([

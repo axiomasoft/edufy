@@ -17038,6 +17038,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/PersonalData/PersonalArtifactAuthorizationTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 current owner consent/erasure before local profile lock; nested same-subject atomic writes, rollback retires authorization, current revoke and unsupported/different scope refuse. Component owner facts only. l57a0f2771d,5passed in29passed/161assertions scoped run.",
+        "result": {
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }

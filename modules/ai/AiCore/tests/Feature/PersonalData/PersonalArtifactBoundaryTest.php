@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use AiCore\Application\Ports\Identity\ConsentService;
-use AiCore\Application\Profile\SerializePersonalArtifacts;
 use AiCore\Contracts\KnowledgeRunDelta;
+use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
@@ -14,12 +14,12 @@ use AiCore\Tests\Support\InteractiveWorld;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-uses(ServiceTestCase::class, RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 function personalArtifactScope(callable $operation): mixed
 {
@@ -60,7 +60,7 @@ it('refuses the next protected mutation after current owner consent is revoked',
 
 it('rolls the local artifact mutation back with its owning transaction', function (): void {
     personalArtifactScope(function (): void {
-        expect(fn () => app(SerializePersonalArtifacts::class)->synchronized($this->student, function (): void {
+        expect(fn () => app(PersonalArtifactWriter::class)->write($this->student, null, function (): void {
             app(KnowledgeMapStoreRepository::class)->upsert($this->student, $this->discipline, $this->delta);
             throw new RuntimeException('local artifact rollback');
         }))->toThrow(RuntimeException::class, 'local artifact rollback');

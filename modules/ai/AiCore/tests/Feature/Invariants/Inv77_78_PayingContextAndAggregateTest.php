@@ -12,14 +12,15 @@ use AiCore\Infrastructure\Detectors\CreditAccountXorViolationDetector;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 require_once __DIR__.'/../Lifecycle/support.php';
 
-uses(RefreshDatabase::class)->group('AiCoreInvariants');
+uses(ServiceTestCase::class, CommittedDatabase::class)->group('AiCoreInvariants');
 
 beforeEach(function (): void {
     seedAiDurableLifecycle();
