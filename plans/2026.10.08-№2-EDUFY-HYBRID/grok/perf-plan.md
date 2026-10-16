@@ -210,3 +210,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 U7b shared carrier origin: aec8bf38, gate g0653452195308 PASS; Fix the shared technical origin once; preserve existing ABI and tenant SQL guard, cover all three production carrier writers and every affected service serially. No domain behavior in packages and no fake business delivery PASS.
 
 - C4.2 U7b legacy publication scope: cc66b4bc, gate g0715062292092 PASS; Enforce retained origin quarantine in integration.lockdelivery, protecting N-1 receivers without a new metadata RPC or changed return shape. Preserve narrow grants, old producer signatures and immutable provenance on duplicate append.
+
+- C4.2 checkpoint/config cbe304c5: host full-gate config validated, g0724302353804 PASS; docs-only change reused unchanged service evidence. Owner requested handoff after transport cc66b4bc/g0715062292092 (all15,DB67/67). Archived23 completed own runs with SHA/index,25.5→26.7GiB; no cleanup during tests. Source-backed continuation and short head replace historical scrolling. Legacy audit implementation remains next; no new functional unit started.

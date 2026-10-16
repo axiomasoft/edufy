@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: configure this host detached full-gate path per owner correction; implement approved audit/operator-only legacy credit disposition; Notifications receipt and remaining32 pending. Owner deferred principal remains open; future mirror CI unverified.",
+  "next_work": "C4.2: implement owner-approved audit/operator-only legacy credit disposition, then remaining32 U7b batches and mandatory Notifications receipt. Principal protocol deferred by owner; future mirror CI unverified. Full-gate worktree configured, no /workspace blocker.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -361,13 +361,6 @@
     }
   },
   "external_blockers": {
-    "fullgate_workspace": {
-      "path": "/workspace/fullgate",
-      "missing_input": "none; implement configurable host-local detached worktree location",
-      "evidence": "/workspace absent, native creation denied; sudo -n requires password; container preparation rejected by security.safe-dirs (literal Docker removal flag). Owner asked to create parent; no retry/bypass.",
-      "status": "owner_authorized_config_adaptation",
-      "owner_reply": "/workspace was the Grok bot environment; adapt through config"
-    },
     "mirror_actions": {
       "run": "https://github.com/edufier/edufy/actions/runs/38812964958",
       "head": "f76b884e1f3238b3a2b3d83d8cbb715ae5234abd",
@@ -390,5 +383,54 @@
       "independent_work": "native C4.2 migration continues; no API or forward disposition claimed",
       "owner_reply": "Оставь вопрос открытым, подумаю"
     }
+  },
+  "resolved_execution_inputs": {
+    "fullgate_workspace": {
+      "path": "/workspace/fullgate",
+      "missing_input": "none; implement configurable host-local detached worktree location",
+      "evidence": "/workspace absent, native creation denied; sudo -n requires password; container preparation rejected by security.safe-dirs (literal Docker removal flag). Owner asked to create parent; no retry/bypass.",
+      "status": "resolved_by_owner_configuration",
+      "owner_reply": "/workspace was the Grok bot environment; adapt through config",
+      "config": "grok/execution-config.json",
+      "worktree": "/home/vostrikov/projects/edufy-fullgate",
+      "implementation": "cbe304c528ddaad89fddb70a26d1df7d05f74e45",
+      "parent_writable": true,
+      "worktree_created": false
+    }
+  },
+  "session_checkpoint": {
+    "date": "2026-10-16",
+    "reason": "Owner explicitly requested a completed checkpoint and a large continuation prompt for a new session.",
+    "prompt": "grok/CONTINUE.md",
+    "last_functional_implementation": "cc66b4bcc94c4bcdd8360309461dc8d992fb8c58",
+    "last_functional_records": "3efed2167231d3b4ba409b01c89d79e1ecc74fa9",
+    "execution_config_implementation": "cbe304c528ddaad89fddb70a26d1df7d05f74e45",
+    "item": "C4.2",
+    "item_status": "in_progress",
+    "step0": "done",
+    "pending": {
+      "total": 32,
+      "ai": 18,
+      "root": 7,
+      "commerce": 6,
+      "school": 1
+    },
+    "service_gate": "g0715062292092",
+    "service_gate_exit": 0,
+    "ai": {
+      "unit_passed": 12,
+      "application_passed": 288,
+      "integration_passed": 288,
+      "skipped": 0,
+      "deferred": 18
+    },
+    "db_clean_install": {
+      "passed": 67,
+      "failed": 0
+    },
+    "closing_full_gate": "not_run",
+    "C6_2_review_package": "not_prepared",
+    "disk_gib_after_cleanup": 26.7,
+    "unrelated_change": "unstaged deletion .composer-opt/chatom/packages/core"
   }
 }
