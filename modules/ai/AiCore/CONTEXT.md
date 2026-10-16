@@ -56,6 +56,11 @@ tests explicitly commit admission before running the worker; owner-local
 test cases select their own ServiceTestCase/CommittedRunDatabase binding and
 invalidate the migrated-state flag for the next case.
 
+`StartDictation` checks its owner capability and the native session/student
+relationship before opening a voice provider. The voice lifecycle tests drive
+the queued draft through the worker after commit and exercise only AI-owned
+report effects; Journal/Social routes remain owner-command boundaries.
+
 Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that package-relative path and refuses empty discovery. Inv60 and SocraticGate exercise all three fixtures.
 
 ## Identity reads (C4.2 B2b1)

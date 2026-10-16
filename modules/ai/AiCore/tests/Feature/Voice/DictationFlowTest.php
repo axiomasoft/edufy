@@ -3,38 +3,41 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/../../Support/voice-fixtures.php';
+require_once __DIR__.'/../Lifecycle/support.php';
 
 use AiCore\Application\Dictation\ConfirmDictation;
 use AiCore\Application\Dictation\RouteDictationDraft;
 use AiCore\Application\Dictation\StartDictation;
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
+use AiCore\Contracts\AgentRunHandle;
 use AiCore\Contracts\TopicRef;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
-use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Dictation\DictationRouteUnavailable;
 use AiCore\Domain\Enums\AiTaskStatus;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Voice\VoiceDriverNotConfigured;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
-use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\CommittedRunDatabase;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Journal\Domain\Models\BehaviorNote;
+use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
+use Edufy\Testing\ServiceTestCase;
+use Edufy\Testing\TestResourceGuard;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Schema;
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedRunDatabase::class);
 
 beforeEach(function (): void {
-    AiPolicy::forPlatform();
-    $this->seed(AiAgentsSeeder::class);
-    app(EnsureTaskPartitions::class)->execute();
+    seedAiDurableLifecycle();
     config(['aicore.llm.driver' => 'fake', 'aicore.voice.driver' => 'fake']);
 });
 
@@ -78,6 +81,8 @@ it('routes a fake dictation into exactly one confirmed table', function (): void
         );
     });
 
+    aiExecuteQueuedRun($fixture['school']->id, new AgentRunHandle($taskId, AiTaskStatus::Queued->value));
+
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $taskId): void {
         $awaiting = AiTask::query()->findOrFail($taskId);
         expect($awaiting->status)->toBe(AiTaskStatus::AwaitingConfirmation)
@@ -101,11 +106,11 @@ it('routes a fake dictation into exactly one confirmed table', function (): void
             ->and(TchReport::query()->where('ai_task_id', $taskId)->count())->toBe(1)
             ->and($report->content_text)->toBe('Черновик отчёта')
             ->and($report->source)->toBe('dictated')
-            ->and(BehaviorNote::query()->count())->toBe(0);
+            ->and(Schema::hasTable('jrn_behavior_notes'))->toBeFalse();
     });
 });
 
-it('writes the table the teacher chose on confirm', function (): void {
+it('refuses a Journal route before changing the AI proposal', function (): void {
     config(['aicore.voice.driver' => 'fake']);
     $fixture = voiceInteractiveFixture();
     $sessionId = startVoiceInteractiveSession($fixture);
@@ -114,24 +119,20 @@ it('writes the table the teacher chose on confirm', function (): void {
     $taskId = dictate($fixture, $sessionId, 'Хвалю ученика');
 
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $taskId, $text): void {
-        app(ConfirmDictation::class)->confirm(
+        expect(fn () => app(ConfirmDictation::class)->confirm(
             taskId: $taskId,
             actorId: $fixture['actor']->id,
             routeTo: 'jrn_behavior_notes',
             text: $text,
             kind: 'praise',
             studentId: $fixture['student']->id,
-        );
-
-        $note = BehaviorNote::query()->where('ai_task_id', $taskId)->firstOrFail();
-        expect($note->text)->toBe($text)
-            ->and($note->kind->value)->toBe('praise')
-            ->and(TchReport::query()->count())->toBe(0)
-            ->and(BehaviorNote::query()->count())->toBe(1);
+        ))->toThrow(DictationRouteUnavailable::class, 'jrn_behavior_notes');
+        expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::AwaitingConfirmation)
+            ->and(TchReport::query()->count())->toBe(0);
     });
 });
 
-it('creates no domain row and no credit charge when the teacher rejects', function (): void {
+it('creates no local report or payment intent when the initiator rejects a seeded free draft', function (): void {
     config(['aicore.voice.driver' => 'fake']);
     $fixture = voiceInteractiveFixture();
     $sessionId = startVoiceInteractiveSession($fixture);
@@ -148,12 +149,15 @@ it('creates no domain row and no credit charge when the teacher rejects', functi
     app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($taskId): void {
         expect(AiTask::query()->findOrFail($taskId)->status)->toBe(AiTaskStatus::Rejected)
             ->and(TchReport::query()->count())->toBe(0)
-            ->and(BehaviorNote::query()->count())->toBe(0);
+            ->and(Schema::hasTable('jrn_behavior_notes'))->toBeFalse();
     });
-    expect(DB::table('bil_credit_entries')->where('entry_type', 'consume')->where('reference_id', $taskId)->count())->toBe(0);
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $taskId): void {
+        expect(AiRunIntent::query()->where('ai_run_intents.school_id', $fixture['school']->id)->where('task_id', $taskId)->exists())->toBeFalse()
+            ->and((float) AiTask::query()->findOrFail($taskId)->credits_cost)->toBe(0.0);
+    });
 });
 
-it('refuses soc_posts while that table is absent', function (): void {
+it('refuses the Social product route before an AI transition', function (): void {
     config(['aicore.voice.driver' => 'fake']);
     $fixture = voiceInteractiveFixture();
     $sessionId = startVoiceInteractiveSession($fixture);
@@ -172,10 +176,54 @@ it('refuses soc_posts while that table is absent', function (): void {
     });
 });
 
+it('refuses a disabled owner capability before SQL or voice IO', function (): void {
+    $fixture = voiceInteractiveFixture();
+    $sessionId = startVoiceInteractiveSession($fixture);
+    $voice = Mockery::mock(VoiceSessionPort::class);
+    $voice->shouldNotReceive('open');
+    app()->instance(VoiceSessionPort::class, $voice);
+    $catalog = ServiceCatalog::read('capabilities.json');
+    $catalog['capabilities']['ai.application.dictation.startdictation.execute']['available'] = false;
+    $catalog['capabilities']['ai.application.dictation.startdictation.execute']['reason'] = 'test_disabled';
+    $temporary = TestResourceGuard::storageRoot().'/disabled-dictation-catalog';
+    mkdir($temporary.'/bootstrap/catalog', 0700, true);
+    file_put_contents($temporary.'/bootstrap/catalog/capabilities.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+    $previous = base_path();
+    $queries = [];
+    DB::listen(function ($query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
+    try {
+        app()->setBasePath($temporary);
+        app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId): void {
+            expect(fn () => app(StartDictation::class)->execute($fixture['school']->id, $sessionId, $fixture['student']->id))
+                ->toThrow(CapabilityUnavailable::class, 'test_disabled');
+        });
+        expect($queries)->toBe([]);
+    } finally {
+        app()->setBasePath($previous);
+    }
+});
+
+it('refuses another student session before opening the voice provider', function (): void {
+    $fixture = voiceInteractiveFixture();
+    $sessionId = startVoiceInteractiveSession($fixture);
+    $other = UserRef::create();
+    InteractiveWorld::world()->enroll($fixture['school']->id, $other->id);
+    InteractiveWorld::world()->consent($fixture['actor']->id, $other->id, null, 'voice_processing');
+    $voice = Mockery::mock(VoiceSessionPort::class);
+    $voice->shouldNotReceive('open');
+    app()->instance(VoiceSessionPort::class, $voice);
+    app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $other): void {
+        expect(fn () => app(StartDictation::class)->execute($fixture['school']->id, $sessionId, $other->id))->toThrow(ModelNotFoundException::class);
+        expect(AiSession::query()->findOrFail($sessionId)->external_session_id)->toBeNull();
+    });
+});
+
 /** @param array{school: SchoolRef, student: UserRef, actor: UserRef, topic: TopicRef} $fixture */
 function dictate(array $fixture, string $sessionId, string $transcript): string
 {
-    return app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $transcript): string {
+    $taskId = app(TenantContext::class)->runFor(new TenantKey('school', $fixture['school']->id), function () use ($fixture, $sessionId, $transcript): string {
         $handle = app(StartDictation::class)->execute(
             schoolId: $fixture['school']->id,
             sessionId: $sessionId,
@@ -192,4 +240,7 @@ function dictate(array $fixture, string $sessionId, string $transcript): string
             studentId: $fixture['student']->id,
         );
     });
+    aiExecuteQueuedRun($fixture['school']->id, new AgentRunHandle($taskId, AiTaskStatus::Queued->value));
+
+    return $taskId;
 }

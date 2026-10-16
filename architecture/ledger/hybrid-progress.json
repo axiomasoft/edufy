@@ -99706,6 +99706,13 @@
    ],
    "note": "Explicit worker step follows committed queued admission; original49 persistence cases still pass with extracted own fixture. Native carrier assertions replace Platform ORM; free runs inspect own intent absence rather than foreign ledger. Unknown provider outcome stays uncertain without replay. Rejection authorizes initiator before terminal no-op and works after consent withdrawal. Two native own capabilities reject/status enabled through preflight; generated catalog updated.",
    "paid_scope": "Existing49 intent/persistence cases retained as protocol evidence; this migrated lifecycle group uses the original zero-price seeded agents and does not claim a live paid-provider result."
+  },
+  "U7b_dictation": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Application/Dictation/StartDictation.php",
+   "test": "modules/ai/AiCore/tests/Feature/Voice/DictationFlowTest.php",
+   "actual_cases": 7,
+   "note": "Explicit post-commit worker and AI-only report effects replace synchronous/foreign Journal expectations. Own capability and native student/session relationship are checked before voice IO; disabled admission performs no SQL/voice call (run-owned catalog fault injection). Seeded zero-price scope checks own absence of payment intent, not foreign ledger truth. Removed retired foreign SQL baseline pin; no live provider acceptance."
   }
  }
 }

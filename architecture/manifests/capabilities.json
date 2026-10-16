@@ -3227,9 +3227,9 @@
       "reason": "A2 owner schema and business operation unavailable pending B/C integration."
     },
     "ai.application.dictation.startdictation.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
+      "reason": "C4.2 voice admission validates owner capability and native session/student before provider IO"
     },
     "ai.application.run.resolvesubjectscope.lookupOwnedSubject": {
       "available": true,

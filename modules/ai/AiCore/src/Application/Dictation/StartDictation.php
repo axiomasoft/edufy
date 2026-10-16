@@ -26,7 +26,9 @@ final readonly class StartDictation
         ?string $topicId = null,
         ?string $moduleId = null,
     ): VoiceSessionHandle {
+        OwnerAdmission::require('ai.application.dictation.startdictation.execute');
         TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        $session = AiSession::query()->whereKey($sessionId)->where('student_id', $studentId)->firstOrFail();
         $handle = OwnerAdmission::resolve($this->voice, VoiceSessionPort::class)->open(new VoiceSessionRequest(
             sessionId: $sessionId,
             studentId: $studentId,
@@ -34,8 +36,7 @@ final readonly class StartDictation
             moduleId: $moduleId,
         ));
 
-        OwnerAdmission::require('ai.application.dictation.startdictation.execute');
-        AiSession::query()->whereKey($sessionId)->update([
+        $session->update([
             'external_session_id' => $handle->externalSessionId,
         ]);
 

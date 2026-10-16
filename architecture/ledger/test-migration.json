@@ -7976,21 +7976,15 @@
         "file": "modules/ai/AiCore/tests/Feature/Voice/DictationFlowTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 5,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 7,
             "failed": 0,
-            "errors": 5,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b dictation: explicit worker, native report only, closed admission and matching student/session before provider IO; actual seven JUnit cases"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Voice/DisclosureCadenceTest.php",
