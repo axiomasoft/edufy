@@ -152,3 +152,5 @@ supported), restart dockerd, hello-world, rebuild edufy/base + edufy/tools:local
 - C4.2 DEBT-ai B2c-crisis-ai: 62504f16, gate g0244481205258 PASS; Complete the consumer boundary using current owner facts and existing doubles, without foreign ORM, duplicated recipient policy or an LLM dependency.
 
 - C4.2 DEBT-ai B3: 20364df8, gate g0250491224320 PASS; Use the owner's explicit B3 disposition and keep missing delivery visible. Exact-operation selection avoids changing the implemented local settings snapshot or declaring D work delivered.
+
+- C4.2 DEBT-school-commerce producer: 9bbf9b18, gate g0304421263202 PASS; A sequence frontier gives the existing consumer a complete bounded read while new entries arrive. Keep financial predicates in Commerce and the burn-rate calculation in owning School Analytics.
