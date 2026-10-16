@@ -38,7 +38,7 @@
     },
     "F09": {
       "status": "partial",
-      "evidence_or_remaining": "Daily SQL claim/60s lease/fencing verified by F09/daily-lease-fencing: bounded school/day checkpoint; actual runtime workers contention, SIGKILL/recovery and stale writes denied. 15/130 assertions, schema/isolation 3/32. Directory/facts are local doubles. Remaining: persisted scheduling/separate production worker, school-list snapshot/HWM/catch-up/reconcile, atomic snapshot pointer/full-incremental semantics, annual durable job and real provider acceptance. Original F09 remains open."
+      "evidence_or_remaining": "Two bounded verified children: daily SQL lease/fencing (15/130 plus schema 3/32 at its revision), then stable school-list snapshot and actual Government-to-Platform directory HTTP. Latest affected set 32/223; full Government 59/447 plus isolated schema 3/32. Existing Platform query now has a Government adapter; snapshot is current acknowledged membership at preparation, not historical/as-of. Original F09 remains partial: HWM/catch-up/reconcile, atomic snapshot pointer, persisted scheduling/separate production worker and annual durable job remain. No distributed School source or parent acceptance claimed."
     },
     "F10": {
       "status": "partial",
@@ -469,7 +469,7 @@
     }
   ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "Continue SwissKnifeMan orch: complete ready remaining F09 children, then independent queue points. F08c2 blocked; F08-rest dependent. No original F09/C acceptance granted.",
+  "next_unit": "Continue SwissKnifeMan orch with remaining ready F09 children: durable production daily intent/worker, source HWM/catch-up/reconcile and atomic pointer, annual job. F08c2 blocked, F08-rest dependent; original C not accepted.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -905,6 +905,34 @@
         "tests": 3,
         "assertions": 32,
         "exit": 0
+      },
+      "group_review": "pending R01",
+      "group_gate": "not run"
+    },
+    "F09_daily_directory_snapshot": {
+      "status": "verified_child_only",
+      "implementation": "efbac219896980aeac4dfcca8889b470e7983f32",
+      "result": "orch/results/F09--daily-directory-snapshot.json",
+      "native_run": "cnd-20261016T191715Z-a3a431",
+      "checks": {
+        "government": {
+          "tests": 59,
+          "assertions": 447,
+          "deferred_files": 9
+        },
+        "government_isolated": {
+          "tests": 3,
+          "assertions": 32
+        },
+        "affected": {
+          "tests": 32,
+          "assertions": 223
+        },
+        "isolation": {
+          "phpstan_exit": 0,
+          "scanned_php_files": 122,
+          "cda_exit": 0
+        }
       },
       "group_review": "pending R01",
       "group_gate": "not run"

@@ -1,3 +1,24 @@
+# SwissKnifeMan orch — F09 stable directory snapshot child verified
+
+Product commit `efbac219896980aeac4dfcca8889b470e7983f32`, native run `cnd-20261016T191715Z-a3a431` done.
+Actual stage-report/commands/hashes/limits: orch/results/F09--daily-directory-snapshot.json.
+Affected 32/223 (l458530bc5d); full Government 59/447 + isolated 3/32
+(l83fe0b526e). Full owner run required by changed owner-boundaries fixtures;
+9 existing deferred files remain NOT RUN. Government/Platform runtime HTTP real,
+School facts doubles. Pint final closure (11 PHP paths), workspace/contracts/ledger
+and Government isolation/CDA green. Content/input hashes independently verified.
+Only adapter disposition changed in Platform catalog; request/response schemas unchanged.
+Membership snapshot is current acknowledgement at preparation, not historical/as-of.
+Real Platform empty acknowledgement fails closed. Legacy checkpoints without a list
+need owner resolution and retain custody; used snapshot schema refuses rollback.
+F09 remains partial/in_progress. Next ready internal scope: durable daily intent and
+separate bounded production worker; HWM/catch-up/reconcile/pointer and annual work
+remain separate. R01/group gate/push not run. G01 base retained. F08c2 blocked;
+F08-rest dependent. Main branch/source review/foreign deletion preserved; native
+history and ignored logs mirrored from execution worktree to main checkout.
+
+---
+
 # SwissKnifeMan orch — F09 daily lease/fencing child verified
 
 Product commit `1fcea98a0e0d3df37c08425f5078892cc47535cb`; native run `cnd-20261016T185802Z-45f7a0` done.

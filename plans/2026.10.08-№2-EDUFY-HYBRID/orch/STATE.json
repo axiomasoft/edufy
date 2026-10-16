@@ -4,7 +4,7 @@
   "groups": {
     "G01": {
       "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
-      "head_sha": "1fcea98a0e0d3df37c08425f5078892cc47535cb",
+      "head_sha": "efbac219896980aeac4dfcca8889b470e7983f32",
       "gate_run": null,
       "push_sha": null,
       "review_rounds": 0,
@@ -104,8 +104,8 @@
     "F09": {
       "status": "in_progress",
       "run_id": "cnd-20261016T191715Z-a3a431",
-      "head_sha": "1fcea98a0e0d3df37c08425f5078892cc47535cb",
-      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-lease-fencing.json",
+      "head_sha": "efbac219896980aeac4dfcca8889b470e7983f32",
+      "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-directory-snapshot.json",
       "children": [
         {
           "id": "F09/daily-lease-fencing",
@@ -117,19 +117,20 @@
         },
         {
           "id": "F09/daily-directory-snapshot",
-          "status": "in_progress",
+          "status": "done",
           "run_id": "cnd-20261016T191715Z-a3a431",
-          "focus": "F09 bounded child daily-directory-snapshot: use the existing platform.lifecycle_school_directory.school_ids protocol (Academy HttpLifecycleSchoolDirectory is the existing pattern) for Government; inspect producer/caller capabilities, service consumes, contracts and all affected owner fixtures before code. Persist the exact school-list snapshot once for a daily generation and use it unchanged on resume/takeover, with fenced snapshot/checkpoint writes and all external IO outside SQL locks. Prove school added/removed before and after checkpoint, crash/takeover during snapshot preparation, empty list/outage, stale snapshot writer and actual owner runtime/HTTP directory behavior with honest doubles limits. Preserve the verified daily lease child (orch/results/F09--daily-lease-fencing.json) and used-generation migration custody. Do not invent missing historical school membership, source revision/as-of or pagination protocols. Source HWM/catch-up/reconcile, atomic complete snapshot pointer, persisted scheduling/separate production worker and annual job remain separate original F09 criteria; this child cannot close parent F09. If a frozen contract blocks any portion, record exact evidence and continue the independent compatible portion."
+          "focus": "F09 bounded child daily-directory-snapshot: use the existing platform.lifecycle_school_directory.school_ids protocol (Academy HttpLifecycleSchoolDirectory is the existing pattern) for Government; inspect producer/caller capabilities, service consumes, contracts and all affected owner fixtures before code. Persist the exact school-list snapshot once for a daily generation and use it unchanged on resume/takeover, with fenced snapshot/checkpoint writes and all external IO outside SQL locks. Prove school added/removed before and after checkpoint, crash/takeover during snapshot preparation, empty list/outage, stale snapshot writer and actual owner runtime/HTTP directory behavior with honest doubles limits. Preserve the verified daily lease child (orch/results/F09--daily-lease-fencing.json) and used-generation migration custody. Do not invent missing historical school membership, source revision/as-of or pagination protocols. Source HWM/catch-up/reconcile, atomic complete snapshot pointer, persisted scheduling/separate production worker and annual job remain separate original F09 criteria; this child cannot close parent F09. If a frozen contract blocks any portion, record exact evidence and continue the independent compatible portion.",
+          "head_sha": "efbac219896980aeac4dfcca8889b470e7983f32",
+          "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--daily-directory-snapshot.json"
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
       "base_sha": "34ed5f280fa2f9f3cf7768be80d0953253d429b4",
       "remaining_criteria": [
-        "durable persisted separate worker and bounded chunk protocol in full",
-        "stable school-list snapshot at HWM; catch-up and reconcile",
-        "atomic complete snapshot pointer; disappearing row semantics",
-        "annual durable checkpoint",
-        "real LifecycleSchoolDirectory provider and distributed acceptance"
+        "Source HWM/catch-up/reconcile",
+        "Atomic complete snapshot pointer and full/incremental deletion semantics",
+        "Persisted scheduling and separate production worker",
+        "Annual durable job"
       ]
     },
     "F10": {
