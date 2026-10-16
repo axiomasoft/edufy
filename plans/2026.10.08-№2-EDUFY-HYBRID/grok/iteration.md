@@ -97,3 +97,5 @@ Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own re
 Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.
 
 Cancellation readiness implementation c62835fcffc7b1d495d762161679c3caecb2e0aa; mirror SHA verified.
+
+Ledger formatting correction: a full JSON serialization used indent2 instead of the existing indent1 and expanded the cancellation diff. Original bytes restored around the one inserted property, whole-document semantic equality asserted. No business/source changes or repeated suites.

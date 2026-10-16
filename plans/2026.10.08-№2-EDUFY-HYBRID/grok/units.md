@@ -304,3 +304,5 @@ Cancellation readiness: shared terminal guard, scoped63/63/493assertions; own re
 Cancellation readiness gate g0908132707413 PASS: AI6/6/unit12/application+integration323/323,13deferred,DB skipped.
 
 Cancellation readiness implementation c62835fcffc7b1d495d762161679c3caecb2e0aa; mirror SHA verified.
+
+82. Before committing a JSON ledger, compare changed-line counts against its base; preserve original bytes with a targeted insertion and assert complete semantic equality. Do not serialize a large ledger with a guessed indentation.
