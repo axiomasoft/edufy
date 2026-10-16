@@ -23,6 +23,7 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\CommittedRunDatabase;
 use AiCore\Tests\Support\SchoolRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -31,33 +32,11 @@ use Edufy\Testing\ServiceTestCase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-// A run-owned database is discarded by tools/bin/test. These scenarios need real commits before provider IO.
-trait CommittedRunIntentDatabase
-{
-    use RefreshDatabase;
-
-    protected function connectionsToTransact(): array
-    {
-        return [];
-    }
-
-    public function beginDatabaseTransaction(): void
-    {
-        // This case commits real rows. Force the next case to rebuild the run-owned DB,
-        // including when that next case uses ordinary transactional RefreshDatabase.
-        $this->beforeApplicationDestroyed(function (): void {
-            RefreshDatabaseState::$migrated = false;
-        });
-    }
-}
-
-uses(ServiceTestCase::class, CommittedRunIntentDatabase::class)->group('AiRunIntent');
+uses(ServiceTestCase::class, CommittedRunDatabase::class)->group('AiRunIntent');
 
 /** Commerce double at the port: answers in order and records every operation id it was asked with. */
 function runIntentCommerce(ReservationAnswer ...$answers): object

@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use AiCore\Application\Run\ConfirmAgentRun;
 use AiCore\Contracts\AgentTaskReader;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Events\AiTaskCompleted;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\CommittedRunDatabase;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\DomainEventOutbox;
 
 require_once __DIR__.'/support.php';
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedRunDatabase::class);
 
 beforeEach(function (): void {
-    seedAiTaskLifecycle();
+    seedAiDurableLifecycle();
 });
 
 afterEach(function (): void {
@@ -61,6 +61,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
             agentCode: AgentCode::LessonSummary->value,
             subjectType: 'lsn_lessons',
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
             $task = AiTask::query()->findOrFail($handle->taskId);
@@ -78,6 +79,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
             subjectType: 'lsn_lessons',
             input: ['prompt' => str_repeat('token', 20)],
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
             $task = AiTask::query()->findOrFail($handle->taskId);
@@ -104,6 +106,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
                     subjectId: $subjectId,
                     initiatedBy: $teacher->id,
                 ));
+                $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
                 $bus = app(EventBus::class);
                 app()->instance(EventBus::class, new class($bus) implements EventBus
@@ -127,7 +130,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
 
                 $task = AiTask::query()->findOrFail($handle->taskId);
                 expect($task->status)->toBe(AiTaskStatus::AwaitingConfirmation)
-                    ->and(DomainEventOutbox::query()->where('name', 'aicore.task.completed')->count())->toBe(0);
+                    ->and(DB::table('carrier_outbox')->where('name', 'aicore.task.completed')->count())->toBe(0);
 
                 $rerun = aiRunAgent(aiRunRequest(
                     schoolId: $school->id,
@@ -150,6 +153,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
             agentCode: AgentCode::LessonSummary->value,
             subjectType: 'lsn_lessons',
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
             $task = AiTask::query()->findOrFail($handle->taskId);
@@ -160,7 +164,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
                 ->and($output)->toBeArray()
                 ->and($output['preview'] ?? null)->toBe('stub')
                 ->and($task->tokens_in)->toBeGreaterThan(0)
-                ->and(app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $task->getMorphClass(), referenceId: $task->id))->toBeNull()
+                ->and(AiRunIntent::query()->where('ai_run_intents.school_id', app(TenantContext::class)->key()->id)->where('task_id', $task->id)->exists())->toBeFalse()
                 ->and(DB::table('ai_task_payloads')->where('ai_task_id', $handle->taskId)->count())->toBe(1);
         });
     });
@@ -172,6 +176,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
             agentCode: AgentCode::Moderation->value,
             subjectType: 'msg_messages',
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
             $output = app(AgentTaskReader::class)->output(taskId: $handle->taskId);
@@ -192,6 +197,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
             subjectType: 'jrn_submissions',
             initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle, $teacher): void {
             $reader = app(AgentTaskReader::class);
@@ -202,7 +208,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
                 ->and($before)->toBeArray()
                 ->and(data_get($before, 'preview.ai_suggested_value'))->toBe('5')
                 ->and($taskBefore->tokens_in)->toBeGreaterThan(0)
-                ->and(app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $taskBefore->getMorphClass(), referenceId: $taskBefore->id))->toBeNull();
+                ->and(AiRunIntent::query()->where('ai_run_intents.school_id', app(TenantContext::class)->key()->id)->where('task_id', $taskBefore->id)->exists())->toBeFalse();
 
             app(ConfirmAgentRun::class)->confirm(taskId: $handle->taskId, actorId: $teacher->id);
 
@@ -213,7 +219,7 @@ describe('AiTaskLifecycle AgentRunner', function (): void {
                 ->and($taskAfter->status)->toBe(AiTaskStatus::Completed)
                 ->and($taskAfter->tokens_in)->toBe($taskBefore->tokens_in)
                 ->and($taskAfter->tokens_out)->toBe($taskBefore->tokens_out)
-                ->and(app(CreditLedgerQuery::class)->consumeEntryId(referenceType: $taskAfter->getMorphClass(), referenceId: $taskAfter->id))->toBeNull()
+                ->and(AiRunIntent::query()->where('ai_run_intents.school_id', app(TenantContext::class)->key()->id)->where('task_id', $taskAfter->id)->exists())->toBeFalse()
                 ->and(DB::table('ai_task_payloads')->where('ai_task_id', $handle->taskId)->count())->toBe(1);
         });
     });

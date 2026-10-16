@@ -7,18 +7,19 @@ use AiCore\Application\Run\ConfirmAgentRun;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\CommittedRunDatabase;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Platform\Domain\Models\DomainEventOutbox;
 
 require_once __DIR__.'/support.php';
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedRunDatabase::class);
 
 beforeEach(function (): void {
-    seedAiTaskLifecycle();
+    seedAiDurableLifecycle();
 });
 
 afterEach(function (): void {
@@ -33,10 +34,11 @@ describe('AiTaskLifecycle outbox', function (): void {
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
-            $event = DomainEventOutbox::query()->where('name', 'aicore.task.awaiting_confirmation')->firstOrFail();
-            expect($event->payload['task_id'])->toBe($handle->taskId)
+            $event = DB::table('carrier_outbox')->where('name', 'aicore.task.awaiting_confirmation')->firstOrFail();
+            expect(json_decode($event->payload, true, flags: JSON_THROW_ON_ERROR)['task_id'])->toBe($handle->taskId)
                 ->and(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::AwaitingConfirmation);
         });
     });
@@ -48,7 +50,9 @@ describe('AiTaskLifecycle outbox', function (): void {
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
+            initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(
             schoolId: $school->id,
@@ -57,7 +61,7 @@ describe('AiTaskLifecycle outbox', function (): void {
 
         aiInSchool(
             schoolId: $school->id,
-            operation: fn () => expect(DomainEventOutbox::query()->where('name', 'aicore.task.completed')->count())->toBe(1),
+            operation: fn () => expect(DB::table('carrier_outbox')->where('name', 'aicore.task.completed')->count())->toBe(1),
         );
     });
 
@@ -77,7 +81,7 @@ describe('AiTaskLifecycle outbox', function (): void {
 
         aiInSchool(
             schoolId: $school->id,
-            operation: fn () => expect(DomainEventOutbox::query()->where('name', 'aicore.task.failed')->count())->toBe(1),
+            operation: fn () => expect(DB::table('carrier_outbox')->where('name', 'aicore.task.failed')->count())->toBe(1),
         );
     });
 });

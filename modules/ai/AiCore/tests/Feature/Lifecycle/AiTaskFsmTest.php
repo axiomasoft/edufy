@@ -5,6 +5,7 @@ declare(strict_types=1);
 use AiCore\Application\Jobs\SweepStaleRunsJob;
 use AiCore\Application\Run\CancelAgentRun;
 use AiCore\Application\Run\ConfirmAgentRun;
+use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Application\Run\RejectAgentRun;
 use AiCore\Application\Run\StartAgentRun;
 use AiCore\Contracts\AgentRunner;
@@ -12,21 +13,25 @@ use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
 use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Enums\AiTaskStatus;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Tests\Support\CommittedRunDatabase;
+use AiCore\Tests\Support\InteractiveWorld;
+use AiCore\Tests\Support\LocalAuditRow;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Platform\Domain\Models\AuditLog;
 
 require_once __DIR__.'/support.php';
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedRunDatabase::class);
 
 beforeEach(function (): void {
-    seedAiTaskLifecycle();
+    seedAiDurableLifecycle();
 });
 
 afterEach(function (): void {
@@ -46,6 +51,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             subjectType: 'lsn_lessons',
             subjectId: $subjectId,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
             expect(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::Completed);
@@ -54,8 +60,11 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
     it('passes task.start while dispatching a run', function (): void {
         $school = aiLifecycleSchool();
+        $called = false;
         $llm = Mockery::mock(LlmPort::class);
-        $llm->shouldReceive('complete')->once()->andReturnUsing(function (string $prompt): LlmResult {
+        $llm->shouldReceive('complete')->once()->andReturnUsing(function (string $prompt) use (&$called): LlmResult {
+            $called = true;
+            expect(DB::transactionLevel())->toBe(0);
             expect(AiTask::query()->where('status', AiTaskStatus::Running->value)->exists())->toBeTrue();
 
             return new LlmResult(
@@ -70,11 +79,14 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
         app()->forgetInstance(StartAgentRun::class);
         app()->instance(LlmPort::class, $llm);
 
-        aiRunAgent(aiRunRequest(
+        $handle = aiRunAgent(aiRunRequest(
             schoolId: $school->id,
             agentCode: AgentCode::LessonSummary->value,
             subjectType: 'lsn_lessons',
         ));
+        expect($called)->toBeFalse();
+        aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
+        expect($called)->toBeTrue();
     });
 
     it('passes task.cancel from queued', function (): void {
@@ -125,6 +137,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             subjectType: 'jrn_submissions',
             subjectId: $subjectId,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         expect($handle->status)->toBe(AiTaskStatus::AwaitingConfirmation->value);
 
@@ -147,6 +160,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             subjectType: 'jrn_submissions',
             input: ['prompt' => 'probe lifecycle', 'confirm_required' => false],
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(
             schoolId: $school->id,
@@ -166,6 +180,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             agentCode: AgentCode::LessonSummary->value,
             subjectType: 'lsn_lessons',
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(
             schoolId: $school->id,
@@ -182,6 +197,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             subjectType: 'jrn_submissions',
             initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(
             schoolId: $school->id,
@@ -195,28 +211,39 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
         });
     });
 
-    it('passes task.fail when LLM dispatch throws', function (): void {
+    it('keeps an unanswered provider attempt uncertain without replay or exposing its exception', function (): void {
         $school = aiLifecycleSchool();
-        app()->forgetInstance(AgentRunner::class);
-        app()->forgetInstance(StartAgentRun::class);
-        app()->instance(LlmPort::class, new class implements LlmPort
+        $llm = new class implements LlmPort
         {
+            public int $calls = 0;
+
             public function complete(string $prompt, array $options = []): LlmResult
             {
-                throw new LogicException('provider unavailable');
+                $this->calls++;
+                throw new LogicException('private provider detail');
             }
+        };
+        app()->instance(LlmPort::class, $llm);
+        $queued = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
+        expect($llm->calls)->toBe(0);
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $queued);
+        aiInSchool($school->id, function () use ($school, $handle, $llm): void {
+            $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->where('task_id', $handle->taskId)->firstOrFail();
+            expect($execution->state)->toBe(AiRunExecution::UNCERTAIN)
+                ->and($execution->reason)->toBe('provider_outcome_unknown')
+                ->and(AiTask::query()->findOrFail($handle->taskId)->error)->toBeNull();
+            app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+            expect($llm->calls)->toBe(1);
         });
+    });
 
-        expect(fn () => aiRunAgent(aiRunRequest(
-            schoolId: $school->id,
-            agentCode: AgentCode::LessonSummary->value,
-            subjectType: 'lsn_lessons',
-        )))->toThrow(LogicException::class);
-
-        aiInSchool(schoolId: $school->id, operation: function (): void {
-            $task = AiTask::query()->sole();
-            expect($task->status)->toBe(AiTaskStatus::Failed)
-                ->and($task->error)->toBe('provider unavailable');
+    it('rejects a direct failure injection outside runner actions', function (): void {
+        $school = aiLifecycleSchool();
+        $task = aiCreateTask($school->id, ['status' => AiTaskStatus::Running->value]);
+        aiInSchool($school->id, function () use ($task): void {
+            expect(fn () => app(StateMachinePort::class)->fire(edge: 'task.fail', subjectType: 'ai_task', subjectId: $task->id, payload: ['error' => 'confirmed_failure']))
+                ->toThrow(LogicException::class, 'Guard отклонил переход.');
+            expect($task->fresh()->status)->toBe(AiTaskStatus::Running)->and($task->fresh()->error)->toBeNull();
         });
     });
 
@@ -248,7 +275,9 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
+            initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(
             schoolId: $school->id,
@@ -256,7 +285,7 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
         );
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle): void {
-            $actions = AuditLog::query()
+            $actions = LocalAuditRow::query()
                 ->where('object_id', $handle->taskId)
                 ->orderBy('id')
                 ->pluck('action')
@@ -273,7 +302,9 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
+            initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(
             schoolId: $school->id,
@@ -298,7 +329,9 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
+            initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle, $teacher): void {
             app(RejectAgentRun::class)->execute(
@@ -325,7 +358,9 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
             schoolId: $school->id,
             agentCode: AgentCode::HomeworkCheck->value,
             subjectType: 'jrn_submissions',
+            initiatedBy: $teacher->id,
         ));
+        $handle = aiExecuteQueuedRun(schoolId: $school->id, handle: $handle);
 
         aiInSchool(schoolId: $school->id, operation: function () use ($handle, $teacher): void {
             app(RejectAgentRun::class)->execute(
@@ -341,6 +376,32 @@ describe('AiTaskLifecycle FSM legal edges', function (): void {
 
             expect(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::Rejected);
         });
+    });
+});
+
+it('denies rejecting another initiator proposal including after an idempotent rejection', function (): void {
+    $school = aiLifecycleSchool();
+    $teacher = UserRef::create();
+    $other = UserRef::create();
+    $task = aiCreateTask($school->id, ['status' => AiTaskStatus::AwaitingConfirmation->value, 'initiated_by' => $teacher->id]);
+    aiInSchool($school->id, function () use ($teacher, $other, $task): void {
+        expect(fn () => app(ConfirmAgentRun::class)->reject($task->id, $other->id, 'not owner'))->toThrow(ValidationException::class);
+        expect($task->fresh()->status)->toBe(AiTaskStatus::AwaitingConfirmation);
+        app(ConfirmAgentRun::class)->reject($task->id, $teacher->id, 'owner declined');
+        expect(fn () => app(ConfirmAgentRun::class)->reject($task->id, $other->id, 'still not owner'))->toThrow(ValidationException::class);
+        expect($task->fresh()->status)->toBe(AiTaskStatus::Rejected);
+    });
+});
+
+it('lets the initiator reject after consent was revoked without accepting the proposal', function (): void {
+    $school = aiLifecycleSchool();
+    $teacher = UserRef::create();
+    $student = UserRef::create();
+    InteractiveWorld::world()->consent($teacher->id, $student->id, $school->id, 'personal_data', false);
+    $task = aiCreateTask($school->id, ['status' => AiTaskStatus::AwaitingConfirmation->value, 'initiated_by' => $teacher->id, 'student_id' => $student->id]);
+    aiInSchool($school->id, function () use ($teacher, $task): void {
+        app(ConfirmAgentRun::class)->reject($task->id, $teacher->id, 'discard');
+        expect($task->fresh()->status)->toBe(AiTaskStatus::Rejected)->and($task->fresh()->confirmed_at)->toBeNull();
     });
 });
 

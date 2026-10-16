@@ -7792,61 +7792,43 @@
         "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AgentRunnerLifecycleTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 7,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 7,
             "failed": 0,
-            "errors": 7,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b AgentRunner: queued admission then explicit post-commit worker, native outbox rollback and free-run absence of intents; actual seven JUnit cases"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 17,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 20,
             "failed": 0,
-            "errors": 17,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; AgentRunnerIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.; AgentRunnerIlluminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b FSM: explicit worker, native audit, uncertain provider, guarded owner-only rejection including retries; actual twenty JUnit cases"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskOutboxTest.php",
         "kind": "test",
         "result": {
-          "application": {
-            "passed": 0,
-            "failed": 0,
-            "errors": 3,
-            "skipped": 0
-          },
           "integration": {
-            "passed": 0,
+            "passed": 3,
             "failed": 0,
-            "errors": 3,
+            "errors": 0,
             "skipped": 0
           }
         },
-        "status": "pending:C4.2",
-        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept"
+        "status": "moved",
+        "note": "A4.1: red in apps/ai (Illuminate\\Contracts\\Container\\BindingResolutionException: Target class [Platform\\Database\\Seeders\\SetScopeLevelsSeeder] does not exist.); depends on another service's code/data or the removed root harness; rewritten with owner ports/doubles in C4.2; assertions kept → C4.2: C4.2 U7b durable lifecycle: explicit queued admission then worker outside transactions, owner-local audit/outbox, actual JUnit cases"
       },
       {
         "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskWriteGuardTest.php",
@@ -12799,10 +12781,10 @@
         "note": "A4.1: replacement in place"
       },
       {
-       "file": "tests/Support/ai-voice-fixtures.php",
-       "kind": "support",
-       "status": "replaced_by:modules/ai/AiCore/tests/Support/voice-fixtures.php",
-       "note": "C4.2 U7b: owner-fact fixture now belongs to isolated AI tests and uses existing Identity/Content doubles plus opaque refs; source helper had no assertions. Actual cross-owner service delivery remains unverified; this fixture is not a system acceptance scenario."
+        "file": "tests/Support/ai-voice-fixtures.php",
+        "kind": "support",
+        "status": "replaced_by:modules/ai/AiCore/tests/Support/voice-fixtures.php",
+        "note": "C4.2 U7b: owner-fact fixture now belongs to isolated AI tests and uses existing Identity/Content doubles plus opaque refs; source helper had no assertions. Actual cross-owner service delivery remains unverified; this fixture is not a system acceptance scenario."
       },
       {
         "file": "tests/TestCase.php",
@@ -16876,6 +16858,58 @@
           "consumers": {
             "modules/ai/AiCore/tests/Feature/Voice/DisclosureCadenceTest.php": {
               "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Support/CommittedRunDatabase.php",
+        "kind": "support",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U7b: own test infrastructure; counts identify actual consumer suite facts, not independent helper testcases. No foreign models or SQL bypass.",
+        "result": {
+          "consumers": {
+            "modules/ai/AiCore/tests/Feature/Run/RunIntentTest.php": {
+              "passed": 49,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php": {
+              "passed": 20,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskOutboxTest.php": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "modules/ai/AiCore/tests/Feature/Lifecycle/AgentRunnerLifecycleTest.php": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Support/LocalAuditRow.php",
+        "kind": "support",
+        "service": "ai",
+        "status": "moved",
+        "note": "C4.2 U7b: own test infrastructure; counts identify actual consumer suite facts, not independent helper testcases. No foreign models or SQL bypass.",
+        "result": {
+          "consumers": {
+            "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php": {
+              "passed": 20,
               "failed": 0,
               "errors": 0,
               "skipped": 0

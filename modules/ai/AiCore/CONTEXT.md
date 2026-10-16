@@ -49,6 +49,13 @@ Run `php tools/bin/test ai [filter]` from the host; it syncs owning path package
 
 `ConfirmAgentRun` confirms an AI proposal only: initiating actor, current personal-data consent for a named student and confirmed capture are required. `AgentTaskReader::isAttested` rechecks consent at the owner command read; it is not domain authorization. Journal `CurrentMarkWriter::recordAiConfirmed` and Content publication commands own product authorization and writes. AI never invokes them from task confirmation. `ConfirmDictation` accepts only local `tch_reports`; Journal/Social routes refuse before a transition or remote command. Owner wire acceptance and consent-event delivery are not certified here (C4.3 / DEBT-ai B2 / D2.1).
 
+Proposal rejection checks the initiating actor before its idempotent terminal
+return. The initiator can discard a proposal after consent withdrawal. Lifecycle
+tests explicitly commit admission before running the worker; owner-local
+`carrier_audit` / `carrier_outbox` replace Platform ORM assertions. Committed
+test cases select their own ServiceTestCase/CommittedRunDatabase binding and
+invalidate the migrated-state flag for the next case.
+
 Tutor offline fixtures ship in `resources/eval/tutor`; `ai:eval:tutor` uses that package-relative path and refuses empty discovery. Inv60 and SocraticGate exercise all three fixtures.
 
 ## Identity reads (C4.2 B2b1)

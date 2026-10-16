@@ -3,15 +3,20 @@
 declare(strict_types=1);
 
 use AiCore\Application\Maintenance\EnsureTaskPartitions;
+use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Contracts\AgentRunHandle;
 use AiCore\Contracts\AgentRunner;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Enums\AgentCode;
+use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiAgent;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\CommerceEntitlements;
+use AiCore\Tests\Support\ErasureRequests;
+use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -105,4 +110,26 @@ function aiCreateTask(string $schoolId, array $attributes = []): AiTask
             ...$attributes,
         ]),
     );
+}
+
+/** Same seeded free-agent definitions; worker lifecycle tests supply answered owner facts explicitly. */
+function seedAiDurableLifecycle(): void
+{
+    seedAiTaskLifecycle();
+    InteractiveWorld::bind();
+    ErasureRequests::bind();
+}
+
+/** Explicit worker step after admission committed; never invokes a provider from inside the request transaction. */
+function aiExecuteQueuedRun(string $schoolId, AgentRunHandle $handle): AgentRunHandle
+{
+    return aiInSchool($schoolId, function () use ($schoolId, $handle): AgentRunHandle {
+        expect($handle->status)->toBe(AiTaskStatus::Queued->value);
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->where('task_id', $handle->taskId)->firstOrFail();
+        expect($execution->state)->toBe(AiRunExecution::QUEUED);
+        app(ExecuteRunExecution::class)->execute($schoolId, $execution->id);
+        $task = AiTask::query()->findOrFail($handle->taskId);
+
+        return new AgentRunHandle(taskId: $handle->taskId, status: $task->status->value, reused: $handle->reused);
+    });
 }

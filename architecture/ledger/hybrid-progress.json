@@ -99690,6 +99690,22 @@
    "test": "modules/ai/AiCore/tests/Feature/Voice/DisclosureCadenceTest.php",
    "actual_cases": 1,
    "note": "SchoolRef/UserRef/TopicRef and existing InteractiveWorld owner facts replace foreign school/Identity/Contingent/Content ORM in the shared helper. Default consent/membership decisions remain scripted facts, no live acceptance. DictationFlow changes only helper path and remains pending (durable execution/foreign Journal expectation). Root support disposition completes a no-assertion fixture, not a cross-service scenario."
+  },
+  "U7b_durable_lifecycle": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/src/Application/Run/ConfirmAgentRun.php",
+   "tests": [
+    "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskFsmTest.php",
+    "modules/ai/AiCore/tests/Feature/Lifecycle/AiTaskOutboxTest.php",
+    "modules/ai/AiCore/tests/Feature/Lifecycle/AgentRunnerLifecycleTest.php"
+   ],
+   "actual_cases": [
+    20,
+    3,
+    7
+   ],
+   "note": "Explicit worker step follows committed queued admission; original49 persistence cases still pass with extracted own fixture. Native carrier assertions replace Platform ORM; free runs inspect own intent absence rather than foreign ledger. Unknown provider outcome stays uncertain without replay. Rejection authorizes initiator before terminal no-op and works after consent withdrawal. Two native own capabilities reject/status enabled through preflight; generated catalog updated.",
+   "paid_scope": "Existing49 intent/persistence cases retained as protocol evidence; this migrated lifecycle group uses the original zero-price seeded agents and does not claim a live paid-provider result."
   }
  }
 }
