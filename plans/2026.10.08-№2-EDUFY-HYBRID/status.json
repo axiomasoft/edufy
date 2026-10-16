@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "a42b7563973d1eb6c0bb4c30bdcd62b65a2c5292",
+  "implementation_checkpoint": "b85ac8792630722b77bd2a278389c7222d7413b7",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -317,7 +317,7 @@
       "closing_full_gate": "not_run"
     }
   },
-  "next_work": "C4.2: owner-approved native inbox + E1 crisis receipt; bounded cancellation-readiness consistency; asynchronous durable session close; remaining native batches. Owner-to-AI principal still deferred; external CI unverified.",
+  "next_work": "C4.2: migrate preserved original CrisisContour/root acceptance across owner boundaries; fix real asynchronous durable session close; remaining24native pending. Approved native inbox/AI receipt components implemented. Owner-to-AI principal deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -399,14 +399,14 @@
       "record": "grok/wave-C-proposals.md#c42--native-crisis-delivery-receipt-owner-approved-2026-10-16",
       "proposed_meaning": "Committed native parent inbox rows plus a dedicated E1 receipt; never external sandbox acceptance, human read or local AI enqueue.",
       "required_by": "grok/CONTINUE.md forbids selecting a new protocol outside fixed README section 2",
-      "independent_work": "Continue independent C implementation; no receipt protocol implementation selected.",
+      "independent_work": "Protocol selected and both native components implemented; original/live acceptance pending.",
       "owner_reply": "Да: native inbox + E1 receipt (рекомендуется)",
-      "implementation": "not_started"
+      "implementation": "native_components_implemented_b85ac8792630722b77bd2a278389c7222d7413b7"
     }
   },
   "resolved_execution_inputs": {
     "fullgate_workspace": {
-      "path": "/workspace/fullgate",
+      "path": "/home/vostrikov/projects/edufy-fullgate",
       "missing_input": "none; implement configurable host-local detached worktree location",
       "evidence": "/workspace absent, native creation denied; sudo -n requires password; container preparation rejected by security.safe-dirs (literal Docker removal flag). Owner asked to create parent; no retry/bypass.",
       "status": "resolved_by_owner_configuration",
@@ -422,42 +422,49 @@
     "date": "2026-10-16",
     "reason": "Owner explicitly requested a completed checkpoint and a large continuation prompt for a new session.",
     "prompt": "grok/CONTINUE.md",
-    "last_functional_implementation": "cc66b4bcc94c4bcdd8360309461dc8d992fb8c58",
-    "last_functional_records": "3efed2167231d3b4ba409b01c89d79e1ecc74fa9",
+    "last_functional_implementation": "b85ac8792630722b77bd2a278389c7222d7413b7",
+    "last_functional_records": "HEAD after docs checkpoint; resolve through git log",
     "execution_config_implementation": "cbe304c528ddaad89fddb70a26d1df7d05f74e45",
     "item": "C4.2",
     "item_status": "in_progress",
     "step0": "done",
     "pending": {
-      "total": 32,
-      "ai": 18,
-      "root": 7,
-      "commerce": 6,
+      "total": 24,
+      "ai": 13,
+      "root": 5,
+      "commerce": 5,
       "school": 1
     },
-    "service_gate": "g0715062292092",
+    "service_gate": "g1056543127898",
     "service_gate_exit": 0,
     "ai": {
       "unit_passed": 12,
-      "application_passed": 288,
-      "integration_passed": 288,
+      "application_passed": 344,
+      "integration_passed": 344,
       "skipped": 0,
-      "deferred": 18
+      "deferred": 13
     },
     "db_clean_install": {
-      "passed": 67,
-      "failed": 0
+      "passed": 44,
+      "failed": 0,
+      "scope": "selected AI schema + generic transport controls"
     },
     "closing_full_gate": "not_run",
     "C6_2_review_package": "not_prepared",
-    "disk_gib_after_cleanup": 26.7,
-    "unrelated_change": "unstaged deletion .composer-opt/chatom/packages/core"
+    "unrelated_change": "unstaged deletion .composer-opt/chatom/packages/core",
+    "last_notifications_gate": "g1031363055845",
+    "last_all_service_gate": "g0935272860974",
+    "functional_units_this_session": 14,
+    "disk_gib_now": 24.4,
+    "previous_cleanup_disk_gib": 26.7,
+    "records_gate": "g1104043154776",
+    "records_gate_exit": 0
   },
   "continuation_2026_10_16": {
     "item": "C4.2",
     "status": "in_progress",
-    "completed_unit": "paid_disclosure_guard",
-    "service_gate": "g0851592658670",
+    "completed_unit": "ai_crisis_inbox_receipt",
+    "service_gate": "g1056543127898",
     "service_gate_exit": 0,
     "pending": {
       "total": 24,
@@ -468,13 +475,13 @@
     },
     "ai": {
       "unit": 12,
-      "application": 323,
-      "integration": 323,
+      "application": 344,
+      "integration": 344,
       "skipped": 0,
       "deferred": 13
     },
     "closing_full_gate": "not_run",
-    "implementation": "08311887a858e6e1234b9e105db92d359455020f"
+    "implementation": "b85ac8792630722b77bd2a278389c7222d7413b7"
   },
   "continuation_2026_10_16_cancellation_readiness": {
     "implementation": "c62835fcffc7b1d495d762161679c3caecb2e0aa",
@@ -512,10 +519,10 @@
     "all_application": 32,
     "all_integration": 32,
     "native_receipt": "implemented",
-    "AI_receipt_application": "not_started",
+    "AI_receipt_application": "implemented",
     "pending_C4_2": 24,
     "closing_full_gate": "not_run",
-    "next": "generic carrier intent rollback guard, then AI receipt source binding"
+    "next": "original CrisisContour/root acceptance and async session close"
   },
   "continuation_2026_10_16_carrier_intent_rollback": {
     "implementation": "a42b7563973d1eb6c0bb4c30bdcd62b65a2c5292",
@@ -525,6 +532,21 @@
     "all_notifications_application": 39,
     "all_notifications_integration": 39,
     "DB_passed": 70,
+    "pending_C4_2": 24,
+    "closing_full_gate": "not_run"
+  },
+  "continuation_2026_10_16_ai_crisis_receipt": {
+    "implementation": "b85ac8792630722b77bd2a278389c7222d7413b7",
+    "gate": "g1056543127898",
+    "status": "components_implemented_acceptance_pending",
+    "target_passed": 25,
+    "receipt_passed": 14,
+    "migration_passed": 7,
+    "fork_order_passed": 4,
+    "all_ai_application": 344,
+    "all_ai_integration": 344,
+    "DB_passed": 44,
+    "DB_scope": "selected AI plus generic controls",
     "pending_C4_2": 24,
     "closing_full_gate": "not_run"
   }

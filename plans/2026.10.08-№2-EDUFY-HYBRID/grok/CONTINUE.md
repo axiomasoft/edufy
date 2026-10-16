@@ -1,8 +1,9 @@
-# Промпт продолжения после checkpoint 2026-10-16
+# Промпт продолжения после checkpoint native crisis inbox + AI receipt
 
-Это передача реализации, не review-пакет и не приёмка C4.2.
-Копируй целиком блок ниже. Продолжай от актуального HEAD ветки с документами
-checkpoint; функциональные/config SHA внутри блока — проверенные опорные точки.
+Это передача реализации по явной просьбе владельца 2026-10-16:
+«доделывай до какой-то законченной части и дай промт для новой сессии на продолжение».
+Завершён компонентный checkpoint, не C4.2 и не независимое review.
+Следующей сессии передай весь блок ниже либо попроси прочитать этот файл целиком.
 
 ```text
 Ты — исполнитель программы «гибридная архитектура Edufy».
@@ -10,249 +11,276 @@ checkpoint; функциональные/config SHA внутри блока — 
 Репозиторий: /home/vostrikov/projects/edufy
 Ветка: feat/edufy-hybrid-2026-10-08
 План: plans/2026.10.08-№2-EDUFY-HYBRID/ (далее PLAN).
-Последняя функциональная реализация: cc66b4bcc94c4bcdd8360309461dc8d992fb8c58.
-Её records: 3efed2167231d3b4ba409b01c89d79e1ecc74fa9.
-Конфиг full gate: cbe304c528ddaad89fddb70a26d1df7d05f74e45.
-Продолжай от актуального HEAD после документов checkpoint, не откатывайся на
-старый входной 3b2f2a5038ff9a253b529069a8599175f0fbb6c1.
+Последняя функциональная реализация: b85ac8792630722b77bd2a278389c7222d7413b7.
+Продолжай от актуального HEAD ПОСЛЕ docs checkpoint. Не reset на функциональный
+SHA и не на старый входной 4bbef4e5/cc66b4bc: они лишь опорные точки истории.
 
 ЦЕЛЬ И ПОЛНОМОЧИЯ
 Завершить оставшуюся волну C до C6.2 включительно, подготовить пакет и промпт
 независимого Codex review по PLAN/grok/review.md, commit/push, проверить remote
-SHA и остановиться. Волну D не начинать. Review за владельца не принимать.
+SHA и остановиться. Волну D не начинать; review за владельца не принимать.
+Предыдущая сессия остановилась только по отдельной просьбе о checkpoint.
 
-Для продолжения этой программы разрешены несколько последовательных единиц,
-работа дольше 25 минут, продолжение после commit/push, detached closing full gate
-с наблюдением до завершения и разбором результата в этой же сессии. Это заменяет
-старые правила «одна единица», «≤25 минут», «full читает только следующая сессия».
-Остальные требования сохраняются. Независимые единицы ради экономии gate не
-объединять. Gate и suites никогда не запускать параллельно.
+Для программы разрешены несколько последовательных единиц, работа дольше
+25 минут, продолжение после commit/push и detached closing full с наблюдением
+до завершения и разбором в той же сессии. Это заменяет старые «одна единица»,
+«≤25мин», «full читает следующая сессия». Не объединяй независимые единицы ради
+экономии gate. Никогда не запускай gate/suites параллельно на общем box.
 
-Предыдущая сессия остановилась раньше C6.2 по отдельной просьбе владельца:
-«доделывай до какой-то контрольной точки и дай большой промпт для новой сессии».
-Это передача, не завершение C4.2 и не исчерпание независимой работы.
+СТАРТ БЕЗ ПОВТОРА УЖЕ СДЕЛАННОГО
+1. git status, ветка/HEAD; затем git pull --ff-only. Сохрани исходное чужое
+   удаление .composer-opt/chatom/packages/core: не восстанавливай, не стейджи,
+   не коммить. Никаких git add -A для всего repo, force-push, merge/deploy.
+2. AGENTS.md, plans/ACTIVE.md; в PLAN — grok/README.md §2/§5, status.json
+   (next_iteration/owner decisions/open questions), handoff.md, grok/iteration.md,
+   grok/units.md (Step0, Standing duties, действующие lessons до86 и актуальные
+   заметки), grok/03-C.md текущий пункт. История — handoff-history.md.
+3. storage/hybrid/C4.2/progress.md, если есть; CONTEXT.md затронутого владельца;
+   grok/wire.md и точные owner contracts для протоколов. Tracked results/ и
+   units/status авторитетнее старых накопительных строк ignored-журнала.
+4. C4.2 Step0 уже done. Не начинай его заново. Новый пункт программы получает
+   свой Step0. Зелёные проверки повторяй только при новом входе/изменении.
 
-СТАРТ
-1. Сначала git status, ветка и HEAD; затем git pull --ff-only. Сохраняй чужие
-   изменения. Единственное исходное постороннее изменение на checkpoint:
-   удалён .composer-opt/chatom/packages/core. Не восстанавливай, не стейджи,
-   не коммить. Не используй git add -A для всего репозитория.
-2. Прочитай AGENTS.md, plans/ACTIVE.md; в PLAN — grok/README.md §2/§5,
-   status.json (next_iteration, owner decisions, open questions), голову
-   handoff.md, grok/iteration.md, grok/units.md (Step 0, Standing duties,
-   все действующие lessons rules, текущий пункт/первую невыполненную единицу),
-   текущий раздел grok/03-C.md.
-3. Прочитай storage/hybrid/C4.2/progress.md, если есть, и CONTEXT.md затронутых
-   модулей; для протоколов — grok/wire.md и owner contracts. История —
-   handoff-history.md. После pull источник задания — актуальные status/units.
-4. Не повторяй зелёное без новых входов или конкретной причины. Step 0 C4.2
-   выполнен; не начинай его заново. Каждый новый пункт получает свой Step 0.
+АКТУАЛЬНОЕ СОСТОЯНИЕ
+C4.2 in_progress, next_iteration=C4.2; closing full НЕ запускался.
+C4.3/C5.2/C6.1/C6.2 не завершены, C6.2 review-пакет не подготовлен, D не начата.
+За передаваемую сессию завершены14 функциональных единиц. Pending:C4.2=24:
+ai13/root5/commerce5/school1 (на входе32). AI application/integration288→344.
+Считай latest ledger row по file, сохраняя историю. Перед closing пересчитай
+все iteration counts; при отсутствии service выводи modules/<service>, иначе root.
 
-ТЕКУЩЕЕ СОСТОЯНИЕ
-C4.2 in_progress, next_iteration=C4.2. Closing full C4.2 НЕ запускался;
-пункт НЕ закрыт, C6.2/review-пакет ещё не достигнуты.
-Pending:C4.2=32: ai18, root7, commerce6, school1.
-Считай последние актуальные ledger-записи по file, сохраняя историю. Если нет
-service, определяй владельца по modules/<service>/, иначе root. Перед closing
-пересчитай. Другие iteration counts также пересчитывай: старые сводки устаревают.
+Последний AI gate g1056543127898 PASS,exit0:
+  bash tools/bin/gate --only=ai --suites
+AI6/6suites;unit12;application344/integration344,1504assertions в каждом,
+0failed/errors/skipped,13deferred. DB44/44 — selected AI schema + generic
+ownership/transport controls, НЕ все owner schemas. Contracts221ops/48events,
+compat221ops/48previousEvents/breaking0,static29rules,Deptrac0violations.
+Target25/25/129assertions: receipt14 + binding migration7 + existing fork/order4.
+Actual JUnit facts: storage/hybrid/gate/g1056543127898/suites/ и
+storage/hybrid/local/ld396fe5dfd/AiCore.json. Это НЕ closing full и НЕ green CI.
 
-AI native integration/application — по 288 passed, 0 failed/errors/skipped,
-18 deferred; unit12/12. На входе прошлой сессии было AI94 и 57 pending:C4.2.
-Все выполненные единицы с SHA — в units.md. Не повторяй их миграцию.
+Notifications последний gate g1031363055845 PASS:unit12,application/integration
+39/39,9deferred; DB70/70 тогда (generic schema diff, все owners).
+Native inbox12/12/99assertions; rollback guard7/7/35assertions.
+Последний all15 промежуточный gate g0935272860974 PASS:
+110contours,96passed/10no-tests/4skeleton/0failed,DB70/70,AI323 тогда.
+Empty/skeleton contours не дают business PASS; старые counts не выдавай за HEAD.
+Ledger554files,moved332,obsolete19,pending165(all iterations),replaced_by38,
+violations0. Точное актуальное распределение C4.2 выше,24.
 
-Последний service gate: storage/hybrid/gate/g0715062292092/, PASS, exit0:
-bash tools/bin/gate --only=academy,admin,ai,commerce,community,content,files,government,identity,learning,moderation,notifications,platform,public,school --suites
-Все сервисы проверялись последовательно. Skeleton/no-tests в summary не являются
-business PASS. DB clean install67/67. Contracts221 operations/47 events/errors0;
-compat221/47, breaking0; ledger549 files, moved322, obsolete19, pending173,
-replaced_by35, violations0; static-arch27 rules, 0 failed/errors.
+ЗАВЕРШЁННЫЕ ЕДИНИЦЫ ЭТОЙ СЕССИИ
+1. f7fe4108 — read-only legacy audit/operator; AI296; gate g0756302439124.
+2. c5a80341 — retired direct legacy money paths; AI300; gate g0803382474728.
+3. c6192a1d — stale provider uncertainty retains money/task/slot; AI306; gate g0812422517779.
+4. c22e66a6 — native opaque reservation invariant; AI311; gate g0819152543511.
+5. 88537b19 — person aggregate and root Inv77 relocation; AI314; gate g0824242565345.
+6. 08311887 — current Commerce audit/root Inv45; AI319; gate g0836562604496.
+7. f31764c9 — current grant/consent after capture; AI323; gate g0851592658670.
+8. c62835fc — shared terminal fences/readiness; gate g0908132707413.
+9. 862e3cc0 — historical replaced/obsolete discovery exclusion; gate g0921422774423.
+10. f05c6d56 — real LOGIN sender/consumer proof, compatible ABI; gate g0931242837260.
+11. a4dd2a9f — owner receipt E1 schema and bounded UUID lists; gate g0935272860974.
+12. 7ee34793 — native Notifications inbox + durable receipt; gate g1003312968667.
+13. a42b7563 — custody-preserving DDL, physical ingress fence; gate g1031363055845.
+14. b85ac879 — exact AI source binding/first receipt; AI344; gate g1056543127898.
+SHA/gate/counts/ограничения каждой: PLAN/grok/results/C4.2-*.json и units.md.
+Форматирование большого hybrid ledger после ошибки восстановлено отдельным
+b4e3c0dd с полной semantic equality; историю не переписывали.
 
-ПОСЛЕДНИЕ ЗАВЕРШЁННЫЕ ЕДИНИЦЫ
-- aec8bf38 (records26a868e6): общий carrier_outbox хранит origin_scope_type/id
-  отдельно от payload. Shared writer, transactional audit и Files K2 сохраняют
-  origin; relay восстанавливает school/platform независимо от worker context.
-  Unknown/invalid/unsupported origin остаётся DLQ. Rollback не выбрасывает scope
-  неопубликованных событий. Gate g0653452195308 PASS, DB66/66.
-- cc66b4bc (records3efed216): integration.explicit_platform + новый 13-argument
-  append при сохранении старых 5/12-argument API. Неоднозначный legacy null-school
-  блокируется в lockdelivery до N/N-1 PHP handler/inbox/ACK. Duplicate не повышает
-  доказанность старого origin. Legacy nonnull-school совместим. Payload прежний.
-  C11/C12 реально проверили 3 доставки под ai_runtime, 2 retained quarantines,
-  отсутствие ACK/inbox для них, duplicate provenance, scope и отказ противоречия.
-  Это технический fixture handler, не кризисная business delivery.
-- cbe304c5: grok/execution-config.json + README. Full gate теперь настраивается
-  относительно основного repo; текущий путь /home/vostrikov/projects/edufy-fullgate.
-  Parent writable, worktree ещё не создавался. Gate g0724302353804 PASS без suites:
-  изменены только config/docs, implementation сервисов не менялась.
+ЗАВЕРШЁННЫЙ NATIVE CRISIS КОМПОНЕНТ — НЕ РЕАЛИЗУЙ ЗАНОВО
+Владелец одобрил: «Да: native inbox + E1 receipt (рекомендуется)».
+Это committed native in-app inbox всех обязательных текущих legal parents,
+после которого Notifications отправляет отдельный E1 receipt AI.
+Enqueue, external provider acceptance и human read доставкой не считаются.
+Протокол — wave-C-proposals.md; не спрашивай его повторно.
+
+- contracts/notifications/events/notifications.crisis.inbox_delivered/v1.schema.json:
+  source_event_id/crisis_event_id/student_id, parent_recipient_ids (1..100
+  unique UUID), channel=inapp, inbox_recorded_at, explicit school scope.
+- SQL integration.appendevt регистрирует immutable publisher_role по настоящему
+  session_user. Producer, event-prefix и consumer alias привязаны к own runtime
+  LOGIN. ABI5/12/13 сохранены; unproven legacy publisher quarantined до handler/
+  ACK, duplicate не повышает provenance. Private integration.principal_aliases
+  объявлена в data-ownership без business grants. C13-C15 — actual LOGIN proof.
+- modules/notifications/Notifications/src/Application/Crisis/:
+  RecordCrisisInbox возвращает только DeferredIntent под delivery lock;
+  DeliverCrisisInbox читает current Identity/School legal parents и canonical
+  active in_app contacts ВНЕ SQL transaction, затем сохраняет все inbox rows,
+  receipt и confirmation intent атомарно. Нет усечения parent set/alias guessing.
+  KIND notifications.crisis.inbox, consumer ОБЯЗАТЕЛЬНО notify.route_event:
+  старые recipients закреплены, нельзя менять consumer ключ для aicore.crisis.detected.
+  Run: notifications:deliver-crisis-inbox --limit=20, scheduler каждую минуту.
+  Optional preferences/digest/Commerce/LLM/external sandbox не подтверждают и не
+  подавляют native floor. Активная aicore-owned crisis category обязательна.
+  Missing/revoked/merged parent/contact proof оставляет retained uncertainty;
+  confirmed dedup нельзя понизить при lost commit ACK.
+- packages/outbox migration delivery_fence_carriers::down защищает все5 intent
+  states, включая confirmed/failed, транзакционными inbox→intent→outbox locks
+  ДО emptiness check и DDL. Реальный second-connection insert после snapshot
+  получил exact55P03; прежний check/drop race воспроизведён RED, затем исправлен.
+- modules/ai/AiCore/src/Application/Crisis/ApplyCrisisInboxReceipt.php:
+  consumer ai.crisis_receipt, native own flag ON. Typed receipt validation +
+  exact saved crisis/student/school/source, lock owned crisis row, first receipt
+  only. Local update с inbox/ACK в fenced transaction, без foreign owner IO.
+  Payload actor/recipient IDs не служат полномочием; sender доказывает SQL.
+- AI migration 2026_10_16_140000_bind_crisis_notification_receipts.php добавляет
+  nullable notification_school_id/source_event_id/receipt_event_id; unique IDs,
+  pair/proof CHECKs. Это correlation origin, не school partition глобального
+  personal crisis и не foreign FK/BelongsToTenant. Legacy backfill только из
+  единственного exact owning outbox event с explicit school origin. Missing/
+  ambiguous/unproven origin не угадывается по worker/payload. Used binding
+  запрещает down() посредством transactional ADD CHECK/DDL lock.
+- CrisisReporterImpl атомарно пишет crisis + binding + local outbox. Сам enqueue
+  не пишет parent_notified_at. После receipt эта дата — наблюдение receipt в
+  часах AI, консервативная граница latency; actual owner inbox time остаётся в E1.
+  SLA/detector больше не принимают legacy raw timestamp без receipt за delivery.
+- Новые native тесты: Notifications NativeCrisisInboxTest, CarrierIntentRollbackTest;
+  AI CrisisInboxReceiptTest14, CrisisReceiptBindingMigrationTest7. AI owner-boundaries
+  fixture подключает настоящие ai_runtime и canonical Identity accounts b1/b2;
+  k1-real только там, прежний CanonicalReferenceDouble сохранён для остальных.
+  tools/testing/TransportPublicationFixture — явный привилегированный transport
+  fixture в disposable test DB. Его публикация не доказывает реальный sender
+  эффект. Native sender-negative/runtime receiver и DB C13 доказаны отдельно.
+  Нет успешного live AI→Notifications→AI + Identity/School acceptance; original
+  CrisisContour/root assertions не перенесены. НЕ выдавай component checkpoint
+  за закрытие этих требований.
+
+СЛЕДУЮЩАЯ ЕДИНИЦА: ИСХОДНЫЕ CRISIS ASSERTIONS/OWNER BOUNDARIES
+Прочитай modules/ai/AiCore/CONTEXT.md и pending
+modules/ai/AiCore/tests/Feature/Crisis/CrisisContourTest.php.
+Файл ещё создаёт foreign School/Identity models, собирает Notifications bus
+в AI process, читает Platform DomainEventOutbox и вызывает listener напрямую.
+Такой старый shared-app harness возвращать нельзя. Сохрани все исходные
+обязательства: independence от consent/generation/money/preferences, minimum
+transcript, parent delivery proof, review/read audit/object permission.
+Раздели owner assertions между owning tests/контрактными facts; где нужен
+настоящий cross-service contour, докажи его настоящими отдельными runtime/apps.
+Не подмени live acceptance synthetic receipt. Новые зелёные component tests
+уже существуют — расширяй только на реально отсутствующий сценарий.
+Root pending тоже надо разобрать с сохранением assertions (список ниже).
+Перед probe проверь exact source row; перенос только с actual nonzero JUnit.
+Не раздувай одну единицу: разные причины исправляй последовательными units.
+
+ДАЛЕЕ: ИЗВЕСТНЫЙ ASYNC CLOSESESSION ДЕФЕКТ
+modules/ai/AiCore/src/Application/Interactive/CloseSession.php::transitionAction
+внутри FSM SQL transaction вызывает AgentRunner, сразу читает output и
+обновляет KnowledgeProfile, хотя durable execution лишь queued. Это подтверждено
+исходниками; исправление/новый test НЕ начаты. SessionLifecycle/SessionBilling
+пока предполагают синхронный runner — не имитируй worker ради их PASS.
+Нужна durable session/task link и finalize-once после известного settlement,
+confirmed capture/current consent. Проверить actor/session identity, scope,
+стабильный operation id и crash recovery admission; текущие AiSession и
+AgentRunRequest ещё не имеют нужной durable closure связи/operation id.
+Бизнес/schema только owning AI, без foreign ORM/FK или денег под FSM lock.
+
+ОСТАВШИЕ24 PENDING:C4.2
+AI13:
+- Feature/PersonalData/ConsentExclusionReviewTest.php
+- Feature/Acceptance/InteractiveEndToEndTest.php
+- Feature/Crisis/CrisisContourTest.php
+- Feature/HomeworkCheck/HomeworkCheckE2eTest.php
+- Feature/Interactive/SessionBillingTest.php, SessionLifecycleTest.php
+- Feature/Invariants/Inv01_05_AiCannotWriteMarksTest.php
+- Feature/Invariants/Inv20_AtomicHomeworkMarkTest.php
+- Feature/Invariants/Inv41_42_ConsumeAndAtomicityTest.php
+- Feature/Invariants/Inv44_SubjectWithdrawalTest.php
+- Feature/KnowledgeMapMaterialBindingTest.php
+- Feature/Lifecycle/InteractiveRetentionTest.php
+- Feature/PersonalData/AiPersonalDataLifecycleTest.php
+Root5:
+- tests/Feature/Crisis/CrisisForkTest.php
+- tests/Feature/Crisis/CrisisIndependenceTest.php
+- tests/Feature/Crisis/CrisisReadAuditTest.php
+- tests/Feature/Crisis/support.php
+- tests/Feature/Invariants/Communications/Inv27_CrisisIndependenceTest.php
+Commerce5 (modules/commerce/Billing/tests/):
+- Feature/Gate/CreditGateTest.php
+- Feature/Invariants/Inv06_46_SingleConsumePerRunTest.php
+- Feature/Invariants/Inv41_ConsumeInCompletionTransactionTest.php
+- Feature/Invariants/Inv48_BalanceGateTest.php
+- Feature/Ledger/LedgerConsumeAtomicityTest.php
+School1: modules/school/Journal/tests/Feature/Homework/HomeworkAiCheckConcurrencyTest.php.
+Не переноси долг вперёд ради PASS. Content Topic/Knowledge/Library owner readiness
+— C4.3; старые foreign FK/cascade assertions требуют точной owning evidence,
+не consumer-fake удаления. B3/global Platform lifecycle traversal остаётся
+owner-approved D2.1 unavailable; локальные policy/registry facts не закрывают его.
 
 РЕШЕНИЯ ВЛАДЕЛЬЦА — ПОВТОРНО НЕ СПРАШИВАТЬ
-1. SocKit пока не существует; реального LLM provider и Commerce/LLM sandbox
-   тоже нет. Задача — перейти на новую архитектуру, а не создавать отсутствующие
-   продукты. Держать явные unavailable/skeleton. Fake в production запрещён.
-2. Legacy ai:reconcile:credits: выбрана новая recovery-схема; старые расхождения
-   — аудит и оператор. Автоматическое восстановление через существующие durable
-   reserve/capture/release. Прямые consume/adjustment для старых no-intent
-   расхождений запрещены. ЭТО РЕШЕНИЕ ЕЩЁ НЕ РЕАЛИЗОВАНО; старый reconciler
-   остаётся unavailable. Это следующая разрешённая функциональная единица.
-3. /workspace относился к Grok bot. Изменение пути через конфиг разрешено и
-   сделано. Sudo/root/обход security hooks не нужны.
-4. Владелец создаст зеркало позже. Текущий remote mirror доступен, обычные push
-   и сверка SHA проходят. Старые Actions не запускают jobs из-за billing/
-   spending limit (run38812964958). Exact-head green CI НЕ подтверждён.
-   Workflow не ослаблять, одинаковый отказ вслепую не повторять. Review.md
-   требует fresh clone и green mirror ci-gate; честно укажи внешний предел,
-   не объявляй acceptance и не придумывай зеркало вместо владельца.
-5. School/Content/Moderation → AI user/deferred principal: ответ владельца
-   «оставь вопрос открытым, подумаю». Протокол НЕ выбран. Identity exchange
-   требует исходную Identity LoginSession; обмен School-audience на AI-audience
-   отсутствует. Не пересылай login cookie владельцам, не доверяй actor_id,
-   не принимай чужую audience, не считай service bearer объектным правом user.
-   Держи зависимые команды закрытыми, продолжай независимую работу.
-Решения записаны в status.owner_decisions_2026_10_16 и wave-C-proposals.md.
+1. SocKit/real LLM provider/Commerce-LLM sandbox отсутствуют; перенести существующую
+   архитектуру, не создавать новые продукты. Explicit unavailable/skeleton,
+   никакого fake production. Не называй отсутствие успешной интеграцией.
+2. Legacy no-intent credit mismatches — read-only audit/operator. Реализовано
+   f7fe4108; direct legacy consume/release/repair retired c5a80341. Автоматический
+   recovery только durable reserve/capture/release. Не компенсировать captured
+   intent, ожидающий local finalization. Commerce owner legacy API нужен другим
+   consumers (например Content); удаление AI копии не разрешает удалять owner API.
+3. School/Content/Moderation→AI user/deferred principal: «оставь вопрос открытым,
+   подумаю». Protocol НЕ выбран. Identity exchange требует исходную LoginSession;
+   School-audience→AI-audience отсутствует. Не пересылай cookie, не доверяй actor_id,
+   чужой audience/service bearer как user object permission. Зависимые команды
+   закрыты; продолжай независимые units. Не спрашивай этот вопрос повторно.
+4. Native inbox + E1 receipt протокол одобрен и component implementation завершена.
+5. /workspace был средой Grok; host path через grok/execution-config.json разрешён:
+   /home/vostrikov/projects/edufy-fullgate. Worktree ещё НЕ создан. Sudo/root/обход
+   hooks не нужен. Не путай все промежуточные gates с closing full.
+6. Mirror доступен, normal push/SHA проходят. Владелец создаст зеркало позже;
+   GitHub Actions не запускает jobs из-за billing/spending limit, run38812964958.
+   Exact-head green CI не подтверждён; не ослабляй workflow, не повторяй одинаковый
+   отказ вслепую, не придумывай новое зеркало вместо владельца. review.md требует
+   fresh clone + green mirror ci-gate; внешний предел укажи честно, не принимай review.
 
-СЛЕДУЮЩАЯ ЕДИНИЦА: LEGACY CREDIT AUDIT/OPERATOR
-Прочитай modules/ai/AiCore/CONTEXT.md, затем:
-- src/Application/Reconciliation/ReconcileCreditBijection.php содержит старые
-  foreign bil_credit_entries SQL и consume/adjustment. Не включай старые flags.
-  Удали этот способ автоматического ремонта согласно решению владельца.
-- Нужны явный school/account, owning AI records и существующий read-only Commerce
-  boundary. HttpCreditActivity уже читает commerce.credit_ledger_query.entries_for
-  bounded pages с frozen frontier; CreditSpendReport показывает consumer pattern
-  и task/reservation attribution. Алгоритм денег не копируй.
-- Durable tasks/intents, особенно capture-confirmed с незавершённой local
-  finalization, не считай legacy orphan и не компенсируй.
-- Проверь ReconcileCreditsCommand и daily schedule в AiCoreServiceProvider:
-  глобальный auto-repair не должен сохраниться. Не вводи обход всех школ/
-  аккаунтов через чужую БД. Новый recovery уже имеет ai:runs:reconcile {schoolId},
-  ReconcileRunIntents/ReconcileRunPayments/SettleRunExecution.
-- Pending Reconciliation/CreditBijectionTest.php пока содержит 3 старых сценария
-  автоматического ремонта через Billing/Platform ORM. Перепиши проверки под
-  утверждённое поведение и перенеси только probe --apply с реальными counts.
-- После retirement проверь реальные callers CreditLedger/CreditLedgerQuery,
-  fallback adapters, consumes/provides и hybrid-progress. Owner API других
-  consumers не удаляй. Legacy consumeCreditsOnComplete в AiTaskRunWriter и
-  release CreditReservations требуют отдельного разбора: обход durable paid
-  execution оставлять нельзя. Большую единицу дели по корневым причинам.
+ОБЯЗАТЕЛЬНЫЙ ЦИКЛ КАЖДОЙ ЕДИНИЦЫ
+- Только owning modules/<service>/<Module>, существующие layers/CONTEXT patterns.
+  Consumer owns adapter; owner owns schema. packages — technical chassis only.
+  Нет foreign ORM/SQL/FK, копий денег/прав в consumer, fake owner availability.
+- До use-case тестов: php tools/bin/capabilities path <svc> 'FQN::method' --json.
+  methods>0, no foreign_tables, ВСЕ требуемые own flags ON. OFF/нулевой индекс
+  останавливает dependent test. Активируй только проверенные owning flags,
+  php tools/bin/workspace manifest --write. Foreign availability не включать.
+  Новые Application классы не зависят от Infrastructure admission helper: используй
+  native ServiceCatalog, не расширяй Deptrac baseline ради нового нарушения.
+- Только host php tools/bin/test <service> [filter], disposable PG/PHP8.5/vendor
+  sync. Host PHP8.4 не boot app8.5. Pure unit canonical runner лишь после wrapper
+  sync. Committed cases — ServiceTestCase + CommittedDatabase, не миграционный
+  teardown поверх live intent/outbox. K1-real с actual canonical fixtures.
+- Probe: php tools/bin/probe C4.2 <svc> --only=<substring> --apply.
+  Exit0 сам по себе не green: проверяй runner_exit и per-file JUnit nonzero
+  passed/0failed/errors/skipped. Latest pending exact target before/moved after.
+  Root/foreign duplicate replaced_by только на выполненный owning target.
+  Historical replaced/obsolete discovery исключает их, даёт zero PASS credit.
+- Preflight по diff: Pint, contracts check, compat --base-dir=<real contracts root
+  WITH _shared> с compared_operations>0, ledger, Deptrac и static-arch.
+  Static command: php tools/tests/static-arch/run.php (tools/bin/static-arch НЕТ).
+  Optional ignored check-test-symbols.php — AST metadata preflight, не dependency
+  canonical fresh clone и не повод boot чужую PHP version.
+- Staging exact paths из git diff --name-only -z и явно новых files; декодируй
+  literal Unicode. Не парси quoted git display. Перед commit проверь changed-line
+  counts. Огромные JSON ledgers сохраняй побайтно вне targeted insertion и
+  утверждай complete semantic equality; hybrid indent1/test migration indent2.
+- Stage implementation/ledgers/capabilities/generated catalogs вместе, затем
+  foreground bash tools/bin/gate --only=<owners> --suites, дождись PASS.
+  Не менять source во время gate/suites. Не повторять unchanged suites ради docs.
+- Update tracked units/iteration/perf/status/handoff/results каждой единицы,
+  commit + normal push mirror HEAD:feat/edufy-hybrid-2026-10-08, ls-remote == HEAD.
+  Docs-only records gate без --suites. Не заканчивай программу после нескольких
+  micro units без новой явной просьбы владельца/достигнутого C6.2 review checkpoint.
+- Shell-dependent шаги с set -e/checked subprocess. Не продолжай после assertion
+  failure preparation. Сначала actual file/header/CLI usage — потом exact patch.
+  Маленький formatting/preflight path failure не повод повторять зелёные suites.
+- Disk сейчас24.4GiB. Во время gates/tests не prune. Только завершённые свои
+  resources по инструкции, не global Docker prune, не pinned/BuildKit/foreign.
+  Старый scoped stash 'C4.2 receipt schema paused for runner disposition fix'
+  уже восстановлен и закоммичен. НЕ pop поверх новых исправлений. Незавершённого
+  собственного source work на checkpoint нет; только чужая deletion, указанная выше.
 
-ДАЛЕЕ ПО C4.2
-Актуальные U7b batches — в units.md; pending32 ещё не закрыты:
-AI — ConsentExclusionReview, InteractiveEndToEnd, CrisisContour, HomeworkCheckE2e,
-SessionBilling/SessionLifecycle, Inv01_05/20/41_42/44/45/46_48/77_78,
-KnowledgeMapMaterialBinding, InteractiveRetention, SweepStaleRuns,
-AiPersonalDataLifecycle, CreditBijection. Root — CrisisFork/Independence/ReadAudit/
-support, Inv27_CrisisIndependence, Inv45_EntitlementOnPublish,
-Inv77_KnowledgeAggregateOnly. Commerce — CreditGate, Inv06_46, Inv41, Inv48,
-Inv78, LedgerConsumeAtomicity. School — HomeworkAiCheckConcurrency.
-
-Сохраняй обязательства:
-- c2071d21 убрал ложный parent_notified_at при enqueue. Четыре native fork/order
-  case проверяют commit до optional generation. Но owner delivery receipt и
-  CrisisContour/root acceptance ещё не реализованы/перенесены. Outbox не доставка.
-- Перед wiring изучи настоящий Notifications owner: intents.submit/status
-  обслуживают ExternalIntentMachine; SandboxExternalDeliveryProvider возвращает
-  rejected/unknown. Это не подтверждение native in-app delivery. Исследуй также
-  RouteDomainEventListener/ResolveRecipients и owner bindings. Новый протокол
-  вне README §2 сам не выбирай.
-- В SessionLifecycle/Billing осталось предположение синхронного AgentRunner.
-  CloseSession::transitionAction читает output сразу после run, хотя durable
-  run асинхронный. Это наблюдение по исходникам; исправление/новый test не начаты.
-  Не имитируй синхронный worker ради PASS.
-- SweepStaleRunsJob напрямую timeout-ит running tasks. Перед миграцией проверь
-  durable execution, uncertain provider/capture и lock order. Нельзя освобождать
-  деньги/slot при неизвестном исходе. Исправление ещё не начиналось.
-- Полный typed E1 для ministry/club/person не введён текущим school/platform ABI.
-  Unsupported origin удерживается, не подменяется platform. Волна D не начата.
-
-ЦИКЛ ЕДИНИЦЫ
-Бизнес-функциональность только в owning modules/<service>/<Module>/, по слоям,
-CONTEXT и локальным паттернам. Consumer владеет adapter, owner — schema.
-packages/* — технический chassis без бизнес-логики. Foreign ORM/SQL/FK запрещены.
-
-До первого use-case теста: php tools/bin/capabilities path <service>
-'FQN::method' --json. Проверяй нужные branches/dynamic entries. OFF owning flag
-или нулевой индекс методов — STOP перед тестом. Активируй только разрешённые
-owner flags, используй существующие owner doubles, обнови generated catalogs
-через php tools/bin/workspace manifest --write. Unavailable не заменять fake-ом.
-
-Сервисные тесты только php tools/bin/test <service> [filter] с хоста; wrapper
-синхронизирует vendor и использует disposable PostgreSQL. Не запускать module
-runner напрямую со stale vendor или dev DB. Pending promotion только
-php tools/bin/probe <ID> <service> --only=<file> --apply.
-Для moved — actual canonical JUnit counts. Probe exit0 может содержать red:
-читай runner_exit и counts. Skeleton/no-tests — нулевые факты. До promotion
-проверь точную pending row, после — moved с nonzero counts. Не считай it().
-
-До gate — применимые contracts check/compat, ledger, Deptrac, Pint. Compat
-с предыдущим contracts root, содержащим _shared; compared_operations>0.
-Stage implementation, ledgers, test-migration, capabilities, generated catalogs
-вместе. Затем bash tools/bin/gate --only=<services> --suites В ПЕРЕДНЕМ ПЛАНЕ,
-дождись PASS. Не редактируй source во время gate/tests. Не параллель gate/suites.
-Не повторяй зелёное без изменения входов или finding; staging-only failure
-не повод повторять service suites.
-
-После единицы: units.md с SHA и одной фразой; iteration.md, голова handoff,
-status/checkpoint, строка perf-plan; commit, обычный push через настроенный
-mirror, сверка remote SHA. Списки Git путей читай с -z: quoted display
-не является filename (в плане есть №). Не закрывай итерацию после одной единицы.
-
-CLOSING И FULL GATE
-Не закрывай пункт с обязанностями/pending без разрешённого disposition.
-Не переноси долг ради PASS. После обязательств C4.2: новый pending count,
-results/C4.2.json, status, ledger section rename, один closing full gate на
-фактическом implementation commit по README §5. Scoped gate не closing full.
-
-Путь full бери из grok/execution-config.json относительно основного repo:
-сейчас /home/vostrikov/projects/edufy-fullgate. До создания проверь worktrees
-и живые процессы с этим cwd. Скопируй актуальную .private, никогда не symlink.
-Full запускай detached оттуда, сохрани PID/логи, наблюдай завершение и сообщай
-прогресс. Незавершённый gate не PASS. Разбирай ошибки и повторяй затронутые
-проверки; не ослабляй их и не перезапускай full вслепую. Сохрани доказательства
-в основном repo до удаления завершённого worktree.
-
-РЕСУРСЫ, ДОКАЗАТЕЛЬСТВА, УРОКИ
-Последний service gate — storage/hybrid/gate/g0715062292092/.
-Checkpoint/journal — storage/hybrid/C4.2/progress.md и units.jsonl.
-23 собственных завершённых старых прогона архивированы; не запускай их заново:
-storage/hybrid/C4.2/gate-evidence-checkpoint-20261016.tar.gz
-SHA256 4642bba68bba3110cd08ac97a8e6b57074d9292485417ec1790f540e376c0a78,
-index — gate-evidence-checkpoint-index.json. Есть ранний архив
-gate-evidence-20261016.tar.gz / gate-archive-index.json. Проверяй index.
-Ignored helpers/logs могут отсутствовать в fresh clone; задание задают tracked
-plan/ledger/code. Session-local finish-unit.py не канонический runner;
-не исполняй его вслепую, возможен ручной эквивалент того же цикла.
-
-Последняя уборка после завершения всех проверок: 25.5 → 26.7 GiB free.
-Doctor prune --projects exit0, объектов не удалил. Не запускай его во время
-любых проверок: раньше он удалил активные контейнеры. Не трогай чужие объекты,
-pinned images и сохранённые BuildKit containers. Никакого global Docker prune.
-Следи за диском, процессами и длительностью gate.
-
-Любой новый сбой: причина, исправление, системная защита в tooling/gate/units.
-whereRaw в modules запрещён TenantBypassTest даже при runtime allow.
-Carrier assertions проверяют реальные поля, текущий consent/capture не
-заменяются локальным событием. Fake providers в production отказывают.
-Реальные commit-тесты используют Edufy\Testing\CommittedDatabase и пересоздают
-run-owned DB перед следующим case. DatabaseMigrations teardown не должен
-вызывать down() над неопубликованными событиями; production guard не ослаблять.
-
-НЕ ПРОВЕРЕНО
-Реальные Commerce/LLM sandbox, SocKit, живое применение owner-команд, кризисная
-owner delivery receipt, OS SIGKILL, closing full C4.2, fresh exact-head mirror CI.
-Local doubles и SQL fixture handler эти доказательства не заменяют.
-
-ЗАПРЕТЫ И ФИНИШ
-Нельзя force-push, merge в main, deploy, git add -f, foreign ORM/SQL,
-межсервисные FK, broad grants, бизнес-логику в packages, правку dev .env/dev DB,
-skip/fake/empty discovery как business PASS, continue-on-error, parallel gates,
-волну D и самостоятельное принятие Codex review.
-Архитектурные вопросы вне README §2 — в grok/wave-C-proposals.md; решение не
-выбирай сам. По внешнему blocker фиксируй точный вход, продолжай независимую
-разрешённую работу C. Не спрашивай заново принятые решения. Если продолжение
-полностью невозможно — остановись с конкретным запросом.
-
-После допустимого closing продолжай остальные пункты C по status/units с
-Step 0 каждого нового пункта. На C6.2 подготовь настоящий review-пакет и промпт
-по review.md, commit/push, сверь SHA и остановись. Отчёт по-русски: единицы/SHA,
-remote HEAD, команды exit/counts, full gates, сбои/системные исправления,
-непроверенные внешние сценарии, диск, путь пакета и причина остановки.
+CLOSING И ДАЛЬНЕЙШАЯ ВОЛНА
+Когда C4.2 pending и все её obligations действительно разрешены, пересчитай
+ledger; не закрывай по одному зелёному service gate. Один closing full запускается
+detached в configured отдельном worktree на точном commit, COPY .private (не symlink),
+проверить live processes/worktrees, наблюдать до завершения, сохранить logs/counts.
+Не убирай активные resources, не запускай другой gate параллельно. Путь fullgate
+из execution-config.json; unrelated stale /tmp worktree metadata не наш closing.
+Далее свой Step0 для C4.3/C5.2/C6.1/C6.2 по актуальному плану и authorized dispositions;
+не принимать skeleton/SocKit absence за implemented production. На C6.2 подготовить
+review package+промпт, normal commit/push, сверить remote SHA и остановиться.
 ```
