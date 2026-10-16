@@ -1,0 +1,342 @@
+{
+  "id": "F09/annual-durable-worker",
+  "parent": "F09",
+  "status": "done",
+  "native_status": "done_with_deviations",
+  "parent_status": "in_progress",
+  "run_id": "cnd-20261016T201242Z-ae3a43",
+  "stage_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--annual-durable-worker.stage-report.json",
+  "native_report": ".swissknifeman/state/orch/conductor/cnd-20261016T201242Z-ae3a43/adhoc-6d1e5828f0a0/reports/executor.1.json",
+  "base_sha": "d2405330b503eab0c6b07d9361997a9e2abeb3bf",
+  "head_sha": "3ca592f6ea9146a60e7baa768dd1ca27f00932ed",
+  "changed_paths": [
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/data-ownership.json",
+    "compose.yaml",
+    "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+    "modules/government/Government/docs/annual-contingent-worker.md",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Reporting/Jobs/AnnualGenerationLeaseLost.php",
+    "modules/government/Government/src/Domain/Reporting/Jobs/BuildAnnualContingentSnapshotJob.php",
+    "modules/government/Government/src/Domain/Reporting/Jobs/DispatchAnnualContingentSnapshot.php",
+    "modules/government/Government/src/Domain/Reporting/Services/ContingentSnapshotBuilder.php",
+    "modules/government/Government/src/GovernmentServiceProvider.php",
+    "modules/government/Government/src/Infrastructure/Tenancy/AnnualJurisdictionSqlExemption.php",
+    "modules/government/Government/src/Presentation/Console/DispatchAnnualContingentCommand.php",
+    "modules/government/Government/src/Presentation/Console/WorkAnnualContingentCommand.php",
+    "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/AnnualConsoleFixtureProvider.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/annual-console-bootstrap.php",
+    "modules/government/Government/tests/owner-boundaries.json"
+  ],
+  "execution_directory": "/tmp/edufy-orch-execution",
+  "evidence": "storage/hybrid/f09-annual-durable-worker/verification.json",
+  "content_digest": "7f8e47450c58410a3ec231f5abd19da4e759ed4531d29360d15b8f2ddb639024",
+  "commands": [
+    {
+      "cmd": "php tools/bin/test government 'AnnualDurableWorkerTest($|::test_production_admission)'",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-admission.log",
+      "run_id": "l2e28780782",
+      "tests": 1
+    },
+    {
+      "cmd": "php tools/bin/test government AnnualDurableWorkerTest",
+      "exit": 1,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-worker.log",
+      "run_id": "ladd67f8b99",
+      "tests": 16,
+      "passed": 15,
+      "errors": 1,
+      "note": "Initial fixture lacked a tenant predicate for reloading its preserved row."
+    },
+    {
+      "cmd": "php tools/bin/test government 'AnnualDurableWorkerTest($|::test_first_official|::test_takeover_after_membership)'",
+      "exit": 1,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-correction.log",
+      "run_id": "l7c629c14e6",
+      "tests": 2,
+      "passed": 1,
+      "failed": 1,
+      "note": "Factory attribute formatting was compared with database-normalized attributes; corrected by reading both persisted baselines."
+    },
+    {
+      "cmd": "php tools/bin/test government 'AnnualDurableWorkerTest($|::test_first_official|::test_takeover_after_membership)'",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-correction-2.log",
+      "run_id": "lb56ee68b47",
+      "tests": 2
+    },
+    {
+      "cmd": "php tools/bin/test government 'AnnualDurableWorkerTest($|::test_unused_migration)'",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-catalog.log",
+      "run_id": "l0bd2ff9bf6",
+      "tests": 1
+    },
+    {
+      "cmd": "php tools/bin/test government",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/government-owner.log",
+      "run_id": "lae2fc7dffb",
+      "isolated_tests": 3,
+      "integration_tests": 102,
+      "note": "One full owner run triggered by the new owner-boundaries registration. Before final annual-key isolation; retained daily closure is unchanged."
+    },
+    {
+      "cmd": "php tools/bin/test government 'AnnualDurableWorkerTest($|::test_production_admission|::test_concurrent_production_dispatchers|::test_invalid_admission)'",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-admission-final.log",
+      "run_id": "l151ea3e240",
+      "tests": 3,
+      "note": "Verified equivalent direct runtime admission after removing a new Domain-to-Infrastructure dependency."
+    },
+    {
+      "cmd": "php tools/bin/test government 'AnnualDurableWorkerTest($|::test_annual_and_daily|::test_unused_migration|::test_invalid_admission)'",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/key-isolation.log",
+      "run_id": "lb191490738",
+      "tests": 3
+    },
+    {
+      "cmd": "php tools/bin/test government AnnualDurableWorkerTest",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/annual-worker-final.log",
+      "run_id": "l01e5970dad",
+      "tests": 18,
+      "assertions": 662,
+      "note": "Final annual source/schema, real production artisan processes under government_runtime, explicit source IO fixtures."
+    },
+    {
+      "cmd": "php tools/bin/test government 'DailyDurableWorkerTest($|::test_dispatch_commits|::test_unused_request_migration)'",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/daily-compatibility.log",
+      "run_id": "l30a803876e",
+      "tests": 2,
+      "assertions": 105,
+      "note": "Post-isolation additive schema and existing daily request/rollback behavior."
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-annual run --rm --no-deps -T --entrypoint php tools tools/bin/test ledger",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/ledger-complete.log"
+    },
+    {
+      "cmd": "php tools/bin/workspace check && php tools/bin/workspace manifest --check",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/workspace-key-isolation.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-annual run --rm --no-deps -T --entrypoint php tools tools/tests/static-arch/run.php",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/static-arch-key-isolation.log",
+      "rules": 29
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-annual run --rm --no-deps -T --entrypoint php tools tools/bin/isolation government --out=storage/hybrid/f09-annual-durable-worker/isolation-key-isolation && php tools/tests/isolation-gate.php storage/hybrid/f09-annual-durable-worker/isolation-key-isolation/government.json",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/isolation-key-isolation.log"
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-annual run --rm --no-deps -T --entrypoint php tools tools/bin/contracts check",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/contracts.log",
+      "note": "Frozen contracts and wire adapters unchanged after this check; 221 operations, 49 events, 0 errors."
+    },
+    {
+      "cmd": "EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml -p edufy-f09-annual run --rm --no-deps -T --entrypoint bash tools -c 'cd tools/deptrac && ../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress'",
+      "exit": 1,
+      "log": "storage/hybrid/f09-annual-durable-worker/deptrac-final.log",
+      "note": "Only remaining violation is the unchanged daily DispatchDailyStatsRebuild -> GovernmentAdmission pair. No new annual dependency violation; no baseline edits."
+    },
+    {
+      "cmd": "git diff --exit-code -- modules/government/Government/src/Domain/Showcase modules/government/Government/tests/Feature/Reporting/DailyDurableWorkerTest.php modules/government/Government/tests/Feature/Reporting/DailyGenerationTest.php modules/government/Government/tests/Feature/Reporting/DirectorySnapshotOwnerTest.php modules/government/Government/tests/Feature/Reporting/Fixtures/DailyConsoleFixtureProvider.php modules/government/Government/tests/Feature/Reporting/Fixtures/daily-console-bootstrap.php modules/government/Government/tests/Feature/Reporting/Fixtures/daily-generation-worker.php tools/deptrac/baseline.yaml",
+      "exit": 0,
+      "log": "storage/hybrid/f09-annual-durable-worker/unchanged-daily-closure.log"
+    }
+  ],
+  "traces": [
+    {
+      "path": "storage/hybrid/local/lae2fc7dffb/Government-isolated.json",
+      "run_id": "lae2fc7dffb",
+      "status": "passed",
+      "tests": 3,
+      "inputs": {
+        "sha256": "df90255a1855964075d5ddc0c6f7f7f501367639020ea297fc72f4ab32a9b07f",
+        "files": 391,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      }
+    },
+    {
+      "path": "storage/hybrid/local/lae2fc7dffb/Government.json",
+      "run_id": "lae2fc7dffb",
+      "status": "passed",
+      "tests": 102,
+      "inputs": {
+        "sha256": "df90255a1855964075d5ddc0c6f7f7f501367639020ea297fc72f4ab32a9b07f",
+        "files": 391,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      }
+    },
+    {
+      "path": "storage/hybrid/local/l01e5970dad/Government.json",
+      "run_id": "l01e5970dad",
+      "status": "passed",
+      "tests": 18,
+      "inputs": {
+        "sha256": "a8ed5139043825ddd43b5156ec0731d6c2c3ca11689a3673494d1dbdd2cae36c",
+        "files": 391,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      }
+    },
+    {
+      "path": "storage/hybrid/local/l30a803876e/Government.json",
+      "run_id": "l30a803876e",
+      "status": "passed",
+      "tests": 2,
+      "inputs": {
+        "sha256": "a8ed5139043825ddd43b5156ec0731d6c2c3ca11689a3673494d1dbdd2cae36c",
+        "files": 391,
+        "dirs": [
+          "modules/government/Government",
+          "apps/government",
+          "packages"
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+    "verdict": "pass",
+    "scope": "Bounded annual-durable-worker child only",
+    "coverage": [
+      {
+        "criterion": "Persisted owner admission; idempotent duplicates/concurrent requests; distinct pending custody and separate production worker",
+        "evidence": [
+          "annual-worker-final.log",
+          "key-isolation.log"
+        ],
+        "tests": [
+          "test_production_admission_is_durable_idempotent_and_keeps_distinct_pending_requests",
+          "test_annual_and_daily_admission_with_the_same_key_and_date_remain_distinct",
+          "test_concurrent_production_dispatchers_deduplicate_and_do_not_drop_distinct_intents",
+          "test_concurrent_production_workers_have_one_live_claim_and_keep_busy_admission",
+          "test_sigkill_of_admitting_process_retains_committed_pending_intent",
+          "test_continuous_production_worker_drains_committed_intents_without_live_dispatchers"
+        ]
+      },
+      {
+        "criterion": "Bounded school checkpoints, persisted dated jurisdiction membership, actual SIGKILL and natural 60-second lease restart",
+        "evidence": [
+          "annual-worker-final.log"
+        ],
+        "tests": [
+          "test_sigkill_after_atomic_school_checkpoint_and_natural_lease_restart_keeps_membership"
+        ]
+      },
+      {
+        "criterion": "Claim/lease/token fence for membership, snapshots, checkpoint, errors and finalize; no successor-token adoption; atomic result/checkpoint rollback",
+        "evidence": [
+          "annual-worker-final.log"
+        ],
+        "tests": [
+          "test_stale_membership_snapshot_write_is_denied_after_takeover",
+          "test_takeover_after_membership_commit_cannot_lend_the_successor_token_to_the_old_worker",
+          "test_stale_source_cannot_write_snapshot_checkpoint_or_error_after_takeover_and_completion",
+          "test_stale_finalize_cannot_change_a_completed_empty_local_scope",
+          "test_expiry_during_snapshot_insert_rolls_back_snapshot_and_checkpoint_together"
+        ]
+      },
+      {
+        "criterion": "Unknown/partial/unavailable source and missing intended jurisdiction fail closed; first official snapshot stays immutable and complete existing rows are reused",
+        "evidence": [
+          "annual-worker-final.log",
+          "government-owner.log"
+        ],
+        "tests": [
+          "test_partial_unknown_missing_and_unavailable_sources_do_not_create_official_rows_or_checkpoints",
+          "test_first_official_row_is_immutable_on_resume_and_new_intent_and_incomplete_existing_row_blocks",
+          "test_captured_school_cannot_be_silently_skipped_when_dated_jurisdiction_disappears",
+          "ContingentProvenanceTest"
+        ]
+      },
+      {
+        "criterion": "Owning SQL catalog, unused rollback/reapply, pending/used custody, scope/read admission negatives and explicit trusted date",
+        "evidence": [
+          "annual-worker-final.log",
+          "key-isolation.log",
+          "workspace-key-isolation.log",
+          "isolation-key-isolation.log"
+        ],
+        "tests": [
+          "test_unused_migration_rolls_back_but_pending_and_used_annual_custody_and_membership_are_protected",
+          "test_invalid_admission_and_legacy_checkpoint_fail_closed",
+          "test_membership_read_exemption_cannot_grant_other_tables_frames_or_writes"
+        ]
+      }
+    ]
+  },
+  "closure": {
+    "full_owner_trigger": "Added AnnualDurableWorkerTest owner-boundaries registration; full owner ran once, serially.",
+    "changes_after_full_owner": "Annual admission now calls the identical ServiceCatalog capability check directly; added isolated annual_request_key (nullable, unique) and annual-only trigger identity guard. New annual/daily collision, schema custody, all 18 annual cases and 2 existing daily compatibility cases ran afterwards. No verified daily implementation or fixture was changed.",
+    "not_replayed": "No group gate, ALL15, --full or real-source acceptance run.",
+    "deferred_tests": 9
+  },
+  "limits": [
+    {
+      "class": "dependency",
+      "evidence": [
+        "modules/government/Government/src/Domain/Showcase/Jobs/DispatchDailyStatsRebuild.php:20",
+        "storage/hybrid/f09-annual-durable-worker/deptrac-final.log",
+        "storage/hybrid/f09-annual-durable-worker/unchanged-daily-closure.log"
+      ],
+      "impact": "Global Deptrac/group checkpoint remains RED despite passing annual checks.",
+      "kind": "deviation",
+      "next": "Coordinator resolves the existing daily dependency in its owning scope before the group checkpoint.",
+      "outcome": "follow_up",
+      "text": "Additional global Deptrac check exits 1 for the pre-existing DispatchDailyStatsRebuild → GovernmentAdmission dependency. The new annual dependency violation was removed; daily code and the baseline remain unchanged."
+    },
+    {
+      "evidence": [
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:55",
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:61"
+      ],
+      "impact": "This child proves owner-runtime durability, not real historical completeness. Source HWM/catch-up/reconcile, F10 and full real-source acceptance remain parent criteria.",
+      "kind": "pending",
+      "next": "School owner supplies accepted historical coverage through the compatible protocol; coordinator then runs parent real-source acceptance.",
+      "text": "Production School annual contingent/report feeds unconditionally declare partial completeness. Fresh real-source annual intents therefore remain unfinished; process tests use explicit source fixtures."
+    },
+    {
+      "impact": "Full-owner evidence requires the closure proof recorded in verification.json.",
+      "kind": "note",
+      "next": "Retain that distinction when registering acceptance.",
+      "text": "The full owner run preceded final annual-key isolation. Afterwards, all 18 annual cases and two existing daily admission/rollback cases passed. Verified daily implementations and fixtures are unchanged; no broad gate was replayed."
+    },
+    {
+      "impact": "Corrected cases pass; failed-run logs remain in the evidence chain.",
+      "kind": "difficulty",
+      "next": "No further correction identified.",
+      "text": "Initial checks exposed fixture tenant/normalization errors, missing ledger registration and forbidden SQL query forms. These were corrected without weakening assertions. A successor-token adoption risk was also removed and covered by a production-process regression."
+    }
+  ],
+  "coordinator_verification": [
+    "All candidate file SHA256 hashes matched before commit; reviewed annual admission, builder IO/persistence split, own SQL exemption and schema/ownership changes.",
+    "Annual bounded behavior accepted only; unchanged DAILY dependency originates in earlier G01 child, is a confirmed group RED and must be repaired next.",
+    "Full owner source digest differs from final scoped candidate; exact old full and final annual/daily closure retained without claiming a fresh complete owner rerun.",
+    "Shared-key probe resolved by distinct annual_request_key plus actual 3-case key-isolation run."
+  ],
+  "group_review": "Pending R01 Sonnet/high; no gate/push/full closing."
+}

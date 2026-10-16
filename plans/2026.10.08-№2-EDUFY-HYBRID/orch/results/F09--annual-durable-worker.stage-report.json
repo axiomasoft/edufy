@@ -1,0 +1,101 @@
+{
+  "changed_paths": [
+    "apps/government/bootstrap/catalog/data-ownership.json",
+    "architecture/ledger/test-migration.json",
+    "architecture/manifests/data-ownership.json",
+    "compose.yaml",
+    "modules/government/Government/database/migrations/2026_10_17_010000_preserve_annual_generation_custody.php",
+    "modules/government/Government/docs/annual-contingent-worker.md",
+    "modules/government/Government/src/Domain/Models/GovProjectionGeneration.php",
+    "modules/government/Government/src/Domain/Reporting/Jobs/AnnualGenerationLeaseLost.php",
+    "modules/government/Government/src/Domain/Reporting/Jobs/BuildAnnualContingentSnapshotJob.php",
+    "modules/government/Government/src/Domain/Reporting/Jobs/DispatchAnnualContingentSnapshot.php",
+    "modules/government/Government/src/Domain/Reporting/Services/ContingentSnapshotBuilder.php",
+    "modules/government/Government/src/GovernmentServiceProvider.php",
+    "modules/government/Government/src/Infrastructure/Tenancy/AnnualJurisdictionSqlExemption.php",
+    "modules/government/Government/src/Presentation/Console/DispatchAnnualContingentCommand.php",
+    "modules/government/Government/src/Presentation/Console/WorkAnnualContingentCommand.php",
+    "modules/government/Government/tests/Feature/Reporting/AnnualDurableWorkerTest.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/AnnualConsoleFixtureProvider.php",
+    "modules/government/Government/tests/Feature/Reporting/Fixtures/annual-console-bootstrap.php",
+    "modules/government/Government/tests/owner-boundaries.json"
+  ],
+  "checks_run": [
+    {
+      "cmd": "git diff --check",
+      "exit": 0,
+      "id": "V1"
+    },
+    {
+      "id": "V2",
+      "procedure": "Prove all applicable original-point acceptance criteria with actual commands, exits and evidence; coordinator verifies these before recording done.",
+      "verdict": "pass"
+    }
+  ],
+  "evidence": [
+    "storage/hybrid/f09-annual-durable-worker/verification.json",
+    "storage/hybrid/f09-annual-durable-worker/v1.json",
+    "storage/hybrid/f09-annual-durable-worker/annual-worker-final.log",
+    "storage/hybrid/f09-annual-durable-worker/government-owner.log",
+    "storage/hybrid/f09-annual-durable-worker/daily-compatibility.log",
+    "storage/hybrid/f09-annual-durable-worker/deptrac-final.log",
+    "storage/hybrid/f09-annual-durable-worker/unchanged-daily-closure.log",
+    "storage/hybrid/local/l01e5970dad/Government.json",
+    "storage/hybrid/local/lae2fc7dffb/Government.json",
+    "storage/hybrid/local/l30a803876e/Government.json"
+  ],
+  "open_issues": [
+    {
+      "class": "dependency",
+      "evidence": [
+        "modules/government/Government/src/Domain/Showcase/Jobs/DispatchDailyStatsRebuild.php:20",
+        "storage/hybrid/f09-annual-durable-worker/deptrac-final.log",
+        "storage/hybrid/f09-annual-durable-worker/unchanged-daily-closure.log"
+      ],
+      "impact": "Global Deptrac/group checkpoint remains RED despite passing annual checks.",
+      "kind": "deviation",
+      "next": "Coordinator resolves the existing daily dependency in its owning scope before the group checkpoint.",
+      "outcome": "follow_up",
+      "text": "Additional global Deptrac check exits 1 for the pre-existing DispatchDailyStatsRebuild → GovernmentAdmission dependency. The new annual dependency violation was removed; daily code and the baseline remain unchanged."
+    },
+    {
+      "evidence": [
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:55",
+        "modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php:61"
+      ],
+      "impact": "This child proves owner-runtime durability, not real historical completeness. Source HWM/catch-up/reconcile, F10 and full real-source acceptance remain parent criteria.",
+      "kind": "pending",
+      "next": "School owner supplies accepted historical coverage through the compatible protocol; coordinator then runs parent real-source acceptance.",
+      "text": "Production School annual contingent/report feeds unconditionally declare partial completeness. Fresh real-source annual intents therefore remain unfinished; process tests use explicit source fixtures."
+    },
+    {
+      "impact": "Full-owner evidence requires the closure proof recorded in verification.json.",
+      "kind": "note",
+      "next": "Retain that distinction when registering acceptance.",
+      "text": "The full owner run preceded final annual-key isolation. Afterwards, all 18 annual cases and two existing daily admission/rollback cases passed. Verified daily implementations and fixtures are unchanged; no broad gate was replayed."
+    },
+    {
+      "impact": "Corrected cases pass; failed-run logs remain in the evidence chain.",
+      "kind": "difficulty",
+      "next": "No further correction identified.",
+      "text": "Initial checks exposed fixture tenant/normalization errors, missing ledger registration and forbidden SQL query forms. These were corrected without weakening assertions. A successor-token adoption risk was also removed and covered by a production-process regression."
+    }
+  ],
+  "review_recommendation": {
+    "focus": [
+      "BuildAnnualContingentSnapshotJob lease fencing and atomic checkpoint",
+      "Annual custody migration and isolated request keys",
+      "AnnualJurisdictionSqlExemption read boundary",
+      "ContingentSnapshotBuilder immutable insert behavior"
+    ],
+    "reason_codes": [
+      "public_api_changed",
+      "schema_changed",
+      "security_touched"
+    ],
+    "recommended": true,
+    "suggested_model_class": "implementation"
+  },
+  "status": "done_with_deviations",
+  "summary": "Implemented bounded annual durable admission and production worker: persisted intent, isolated annual request keys, stable jurisdiction membership, lease/token fencing, atomic snapshot/checkpoint commits and protected rollback custody. Preserved immutable official snapshots and explicit trusted date admission. Final `php tools/bin/test government AnnualDurableWorkerTest`: 18 passed, 662 assertions. `php tools/bin/test government`: 3 isolated + 102 integration passed before the final key-isolation adjustment; subsequent scoped annual and daily compatibility checks passed. Exact commands, exits, input digests and logs are in verification.json. Parent F09 remains open."
+}

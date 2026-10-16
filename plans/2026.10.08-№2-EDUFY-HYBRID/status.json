@@ -644,6 +644,6 @@
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
     "current_run": "cnd-20261016T201242Z-ae3a43",
-    "last_result": "orch/results/F09--daily-publication-pointer.json"
+    "last_result": "orch/results/F09--annual-durable-worker.json"
   }
 }

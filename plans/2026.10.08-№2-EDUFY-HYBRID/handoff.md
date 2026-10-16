@@ -1,3 +1,23 @@
+# SwissKnifeMan orch — annual durable worker saved; F09 remains partial
+
+Product `3ca592f6ea9146a60e7baa768dd1ca27f00932ed`; native `cnd-20261016T201242Z-ae3a43` done_with_deviations.
+Exact stage report and coordinator receipt: orch/results/F09--annual-durable-worker.json.
+Annual production dispatch/worker, bounded dated membership, lease fencing, atomic
+checkpoint/immutable official snapshot and rollback custody proved. Annual18/662
+(l01e5970dad); daily compatibility2/105 (l30a803876e), key isolation3/101
+(lb191490738). Full owner102/1576+isolated3/33 (lae2fc7dffb) preceded
+final annual key/schema adjustment; exact closure/digests retained. Nine deferred
+files NOT RUN. Final scoped source hashes verified. SQL exemption is SELECT-only
+for own dated jurisdiction table/exact membership frame, covered by negatives.
+Deptrac remains RED in prior G01 daily dispatcher; fix this owning dependency next,
+without baseline changes. Then inspect F10/source completeness and F09 HWM/catch-up.
+Real School annual source unconditionally partial; doubles prove mechanism only.
+Daily/annual same-key probe resolved by separate annual_request_key and real test.
+No group review/gate/push/full closing yet. All histories/logs copied to main.
+Questions remain in orch/QUESTIONS.md. Preserve unrelated dirty paths.
+
+---
+
 # SwissKnifeMan orch — F09 atomic daily publication child verified
 
 Product commit `7533b619aa2d32be12168c3ec53f53ea0372a9eb`; native run `cnd-20261016T195149Z-9946b1` done.
