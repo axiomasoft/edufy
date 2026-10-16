@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "7ee34793180b0d1eaa10671f078aa64e2fa48a6a",
+  "implementation_checkpoint": "a42b7563973d1eb6c0bb4c30bdcd62b65a2c5292",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -516,5 +516,16 @@
     "pending_C4_2": 24,
     "closing_full_gate": "not_run",
     "next": "generic carrier intent rollback guard, then AI receipt source binding"
+  },
+  "continuation_2026_10_16_carrier_intent_rollback": {
+    "implementation": "a42b7563973d1eb6c0bb4c30bdcd62b65a2c5292",
+    "gate": "g1031363055845",
+    "status": "implemented",
+    "target_passed": 7,
+    "all_notifications_application": 39,
+    "all_notifications_integration": 39,
+    "DB_passed": 70,
+    "pending_C4_2": 24,
+    "closing_full_gate": "not_run"
   }
 }

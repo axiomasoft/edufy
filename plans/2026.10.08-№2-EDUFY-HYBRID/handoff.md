@@ -35,7 +35,7 @@ Ledger formatting in cancellation commit was corrected by b4e3c0dd, preserving
 complete JSON semantics; final net ledger insertion stayed8lines.
 All implementation push/remote SHA verified; records follow each unit.
 
-Native crisis inbox owner implemented 7ee34793, latest scoped gate g1003312968667 PASS:Notifications6/6/unit12/application+integration32/32,9deferred; target12/12,99assertions. Actual notifications_runtime receiver uses current contract facts and native atomic inbox/receipt/dedup. Earlier all15 gate applies to receipt-schema implementation, not this new source. AI receipt application still pending. Next technical finding: generic carrier-intent down() can discard saved custody; protect and test before remaining receipt work.
+Native crisis inbox owner implemented 7ee34793, latest scoped gate g1003312968667 PASS:Notifications6/6/unit12/application+integration32/32,9deferred; target12/12,99assertions. Actual notifications_runtime receiver uses current contract facts and native atomic inbox/receipt/dedup. Earlier all15 gate applies to receipt-schema implementation, not this new source. AI receipt application still pending. Generic carrier-intent schema rollback protected a42b7563, gate g1031363055845 PASS:Notifications39/39,DB70/70,target7/7. Actual separate-connection race was RED before transactional carrier locks; all5 states retained before DDL and empty down/up works. Next AI receipt source binding/application.
 
 ## Следующая работа
 

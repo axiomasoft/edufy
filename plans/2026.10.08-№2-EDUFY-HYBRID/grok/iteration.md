@@ -131,3 +131,5 @@ Generic carrier intent schema rollback guard in verification: canonical RED1pass
 Carrier rollback follow-up: first service/schema gate g1015153011161 passed6/6 andDB70, but source review found a check/drop race. New actual second-connection insertion after the empty-check snapshot committed and was discarded (focused RED0passed/1failed, l39e846694f). Fence migration now locks inbox/intents/outbox in a transaction before the check and DDL. Canonical scoped GREEN7/7,35assertions,lcbdda77980; physical ingress blocked with exact55P03, empty round trip still works. Rerunning affected service/schema checks due this new correctness input; old gate is not final evidence for changed source.
 
 Carrier intent rollback final gate g1031363055845 PASS:Notifications6/6/unit12/application+integration39/39,0failed/errors/skipped,9deferred; DB70/70/static29. Target7/7/35assertions, includes physical second-connection ingress fence. Pending24 unchanged, no closing full. Next AI receipt source binding and application.
+
+Carrier intent rollback implementation a42b7563973d1eb6c0bb4c30bdcd62b65a2c5292; mirror SHA verified.

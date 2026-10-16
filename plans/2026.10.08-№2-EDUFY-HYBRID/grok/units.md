@@ -344,3 +344,5 @@ Carrier rollback follow-up: first service/schema gate g1015153011161 passed6/6 a
 86. Empty checks before destructive schema DDL must fence concurrent ingress in the same transaction. Test a second connection inserting after the check snapshot; only an exact lock refusal is evidence. Retain existing state checks, empty round trip and actual pre-DDL data conservation.
 
 Carrier intent rollback final gate g1031363055845 PASS:Notifications6/6/unit12/application+integration39/39,0failed/errors/skipped,9deferred; DB70/70/static29. Target7/7/35assertions, includes physical second-connection ingress fence. Pending24 unchanged, no closing full. Next AI receipt source binding and application.
+
+Carrier intent rollback implementation a42b7563973d1eb6c0bb4c30bdcd62b65a2c5292; mirror SHA verified.
