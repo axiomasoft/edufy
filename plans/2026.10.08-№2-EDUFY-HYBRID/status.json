@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "aec8bf38",
+  "implementation_checkpoint": "cc66b4bc",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: durable Notifications owner receipt and remaining32 pending; user-principal/deferred commands and legacy credit repair decisions plus /workspace/CI inputs remain open. No item closing yet.",
+  "next_work": "C4.2: configure this host detached full-gate path per owner correction; implement approved audit/operator-only legacy credit disposition; Notifications receipt and remaining32 pending. Owner deferred principal remains open; future mirror CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
