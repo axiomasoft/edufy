@@ -76,6 +76,7 @@ final readonly class CloseSession
             'school_id' => $session->school_id,
             'initiated_by' => $session->initiated_by,
             'status' => $terminalStatus,
+            'class_id' => $session->class_id,
             'discipline_id' => $session->discipline_id,
             'kb_topic_id' => $session->kb_topic_id,
             'cnt_module_id' => $session->cnt_module_id,
@@ -95,6 +96,9 @@ final readonly class CloseSession
             return [];
         }
 
+        if (! OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->isAttested($session->ai_task_id)) {
+            throw new LogicException('Tutor result lacks current authorization.');
+        }
         $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $session->ai_task_id);
         if ($output === null) {
             throw new LogicException('Tutor output is unavailable.');

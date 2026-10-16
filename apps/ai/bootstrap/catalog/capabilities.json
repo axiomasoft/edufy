@@ -112,6 +112,11 @@
       "owner": "ai",
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
+    "ai.application.interactive.finalizesessionclosure.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "C4.2 native durable session worker with explicit owner fact doubles; no external principal grant"
+    },
     "ai.application.interactive.media.degrademode.forNetwork": {
       "available": true,
       "owner": "ai",
@@ -126,6 +131,11 @@
       "available": true,
       "owner": "ai",
       "reason": "C4.2 U7b native adjacent media restoration; current consent and owner-selected library facts"
+    },
+    "ai.application.interactive.processsessionclosure.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "C4.2 native durable session worker with explicit owner fact doubles; no external principal grant"
     },
     "ai.application.interactive.readcrisisevent.readReviewQueue": {
       "available": true,
@@ -148,9 +158,9 @@
       "reason": "C4.2-X3-ai: exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
     },
     "ai.application.jobs.sweepidlesessionsjob.sweep": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 native local expiry with deferred session closure worker"
     },
     "ai.application.jobs.sweepstalerunsjob.sweep": {
       "available": true,

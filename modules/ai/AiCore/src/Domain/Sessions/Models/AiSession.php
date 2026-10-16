@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $id
  * @property string|null $initiated_by
+ * @property string|null $closure_claim_id
  * @property string|null $closure_operation_id
  * @property string $closure_state
  * @property array<string, mixed>|null $closure_snapshot

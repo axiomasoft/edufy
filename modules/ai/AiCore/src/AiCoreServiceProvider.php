@@ -167,6 +167,7 @@ use AiCore\Presentation\Console\CrossBorderReportCommand;
 use AiCore\Presentation\Console\EnsureAiPartitionsCommand;
 use AiCore\Presentation\Console\EvalTutorCommand;
 use AiCore\Presentation\Console\ExecuteAiRunsCommand;
+use AiCore\Presentation\Console\ProcessSessionClosuresCommand;
 use AiCore\Presentation\Console\ReconcileAiRunsCommand;
 use AiCore\Presentation\Console\ReconcileCreditsCommand;
 use AiCore\Presentation\Console\RunAiDetectorsCommand;
@@ -328,6 +329,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 RunAiDetectorsCommand::class,
                 SweepAiTasksCommand::class,
                 ExecuteAiRunsCommand::class,
+                ProcessSessionClosuresCommand::class,
                 ApplyConsentRevocationsCommand::class,
                 ReconcileAiRunsCommand::class,
                 SweepAiSessionsCommand::class,

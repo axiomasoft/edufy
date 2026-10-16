@@ -2927,9 +2927,9 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.application.jobs.sweepidlesessionsjob.sweep": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 native local expiry with deferred session closure worker"
     },
     "ai.application.jobs.sweepstalerunsjob.sweep": {
       "available": true,
@@ -3630,6 +3630,16 @@
       "available": true,
       "owner": "ai",
       "reason": "C4.2 source-bound native Notifications receipt; owning crisis/source/school validation before local timestamp and inbox ACK"
+    },
+    "ai.application.interactive.processsessionclosure.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "C4.2 native durable session worker with explicit owner fact doubles; no external principal grant"
+    },
+    "ai.application.interactive.finalizesessionclosure.execute": {
+      "available": true,
+      "owner": "ai",
+      "reason": "C4.2 native durable session worker with explicit owner fact doubles; no external principal grant"
     }
   }
 }

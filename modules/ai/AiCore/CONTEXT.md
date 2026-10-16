@@ -283,3 +283,33 @@ consent blocks local output; bounded local retries retain custody without
 release or recapture. Backoff/operator rows do not request a fresh write grant.
 The facts are current observations, not an atomic cross-service revocation
 promise or Platform lifecycle acceptance. Native tests use explicit owner doubles.
+
+
+## Session worker recovery (C4.2)
+
+`ai:sessions:process <schoolId>` processes at most100 due retained closures;
+`ai:runs:work <schoolId>` separately executes their durable runs, then the next
+closure pass finalizes known results. The explicit-school console follows the
+existing worker deployment pattern; it does not enumerate unavailable global
+lifecycle directory or run an LLM from HTTP/FSM. The request body, estimate and
+operation are committed before reserve and reused after a lost task handle.
+A unique local claim fences stale workers; bounded failures retain operator work.
+Polling a known queued/running result does not replay its provider. Unknown
+provider/payment state never manufactures completion, release or compensation.
+
+Finalization matches school/student/initiator/session/operation/body/task, known
+published completion and current payment/grant/personal consent before SQL locks.
+Content preparation is also outside SQL. If a profile effect exists, the current
+PersonalArtifactWriter operation encloses the local session lock, prepared profile
+write, safety/audit/crisis outbox and finalized marker. Replay observes the marker,
+including lost commit acknowledgment. Public close reads require current
+attestation for free and paid personal results and apply safety without reporting
+a second crisis/audit. The saved initiator is still checked first.
+
+Native SessionLifecycle/Billing now use actual committed worker steps; former
+foreign ORM fixtures become explicit Content/Commerce port facts. This proves
+AI component behavior, not current foreign production owners, the deferred user
+principal protocol, Platform global erasure traversal or a real provider sandbox.
+The separate global lifecycle adapters retain their owner-approved unavailable
+disposition. The earlier local-intent-only paragraph describes its checkpoint;
+worker components now exist, while closing C4.2 still requires its remaining work.

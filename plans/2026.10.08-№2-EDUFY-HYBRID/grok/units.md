@@ -521,3 +521,23 @@ Pending C4.2=21: {'ai': 12, 'commerce': 5, 'school': 1, 'root': 3}.
 Следующее: Implement native durable session worker admission and once-only finalization, preserve original lifecycle/billing assertions with real worker steps; continue pending21 and C4.3/C5.2/C6.1/C6.2. No D/self-acceptance.
 Предел: Owner consent/erasure/Commerce/provider facts в этих tests — explicit component doubles. Не заявляется live wire или real LLM sandbox acceptance. Current grant — observed operation fact, не atomic co-commit/revocation с другим owner. Global Platform lifecycle remains unavailable by owner decision. Durable session worker/finalization и21pending ещё не закрыты; closing full not_run.
 Results: grok/results/C4.2-personal-settlement-before-lock.json.
+
+
+94. Durable session closure must save one immutable request before reserve, bind actor/student/school/task/body, and finalize local effects with a marker after known settlement. A unique lease claim fences stale workers even when failed-attempt counters are reused. Lost commit ACK must observe the committed marker. Preserve system attribution for expiry separately from initiating-user correlation. Read exact tenant SQL rules before choosing query syntax; bounded conjunctive queries need no raw/or exceptions. Ledger edits must target unique full objects and assert complete semantic equality.
+
+# C4.2 — durable async session closure — checkpoint по просьбе владельца, 2026-10-16
+
+C4.2 in_progress; Step0 done; closing full not_run.
+
+Native ai:sessions:process <schoolId> сохраняет immutable request/estimate до reserve, восстанавливает один task по стабильному operation ID, fences stale claims уникальным claim UUID и ограничивает failed attempts. LLM остаётся в отдельном ai:runs:work. Finalizer требует exact actor/student/school/session/task/body, known published completion и current paid grant/personal consent вне SQL. Prepared content/profile facts вне locks; local profile, safety/audit/crisis outbox и marker атомарны once, включая lost commit ACK. Pending close отдаёт пустой output; finalized read перепроверяет consent и safety. Expiry close event — system, saved user остаётся run correlation. Перенесены исходные SessionLifecycle6 и SessionBilling1 на настоящие committed worker steps; foreign ORM заменён explicit port facts. Pending21→19. Предыдущий a2c3f6de опубликован и SHA проверен. Владелец теперь явно попросил закончить текущую часть и дать промпт новой сессии; это checkpoint, не закрытие C4.2/C6.2.
+
+Gate g1316465581 PASS, exit0.
+
+- ai/AiCore/unit: 12 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
+- ai/AiCore/application: 409 passed, 0 failed, 0 errors, 0 skipped, 10 deferred.
+- ai/AiCore/integration: 409 passed, 0 failed, 0 errors, 0 skipped, 10 deferred.
+
+Pending C4.2=19: {'ai': 10, 'commerce': 5, 'school': 1, 'root': 3}.
+Следующее: Новая сессия: first repair StartSession media/consent/content reads before FSM transaction with current native facts and caller-transaction refusal; inspect exact affected tests before edits. Затем remaining19pending, including real owner paid contour and exact deferred-principal/global-lifecycle dispositions, C4.3/C5.2/C6.1/C6.2 review package. Не повторять уже завершённые crisis/native run/profile/settlement/session units. D и self-acceptance запрещены.
+Предел: Это native AI component proof; не live Commerce/Identity/Content acceptance и не real provider sandbox. Existing fake production denial сохранён. Saved initiator — owning object correlation/control, не end-user authentication и не выбранный cross-owner principal protocol. School/Content/Moderation→AI principal остаётся deferred by owner, dependent commands closed. StartSession::createFromTransition всё ещё выбирает media mode через current owner ports под FSM SQL; следующий отдельный repair не начат. Нельзя заявлять глобальный no-owner-IO-under-lock PASS. Global Platform lifecycle/erasure traversal по решению владельца недоступен до D2.1; component doubles не закрывают его. C4.2 in_progress,19pending; C4.3/C5.2/C6.1/C6.2 и review package не завершены, closing full not_run, D не начата. Exact-head green CI не подтверждён; last known mirror Actions billing refusal не проверялся повторно.
+Results: grok/results/C4.2-native-session-closure-worker.json.

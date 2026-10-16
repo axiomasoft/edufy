@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use AiCore\Application\Interactive\ProcessSessionClosure;
 use AiCore\Application\Interactive\StartSession;
+use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Contracts\TopicRef;
+use AiCore\Domain\Models\AiRunExecution;
+use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
 use AiCore\Tests\Support\UserRef;
@@ -37,4 +41,15 @@ function startInteractiveSession(array $fixture): string
         topicKey: $fixture['topic']->topicKey,
         actorId: $fixture['actor']->id,
     ));
+}
+
+/** Real durable steps after close committed; provider execution remains a separate worker. */
+function completeInteractiveSession(string $schoolId, string $sessionId): void
+{
+    expect(app(ProcessSessionClosure::class)->execute($schoolId, $sessionId))->toBe('queued');
+    $session = AiSession::query()->findOrFail($sessionId);
+    $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->where('task_id', $session->ai_task_id)->sole();
+    app(ExecuteRunExecution::class)->execute($schoolId, $execution->id);
+    test()->travel(61)->seconds();
+    expect(app(ProcessSessionClosure::class)->execute($schoolId, $sessionId))->toBe('finalized');
 }

@@ -1,20 +1,48 @@
 <!-- current-continuation -->
-# C4.2 — current personal output facts до settlement locks, 2026-10-16
+# C4.2 — durable async session closure — checkpoint по просьбе владельца, 2026-10-16
 
 C4.2 in_progress; Step0 done; closing full not_run.
 
-AiTaskRunWriter пишет personal lesson_summary/recommendations output через exact current PersonalArtifactWriter operation. SettleRunExecution авторизует локальную финализацию после capture вне SQL locks и повторно проверяет весь settlement state под lock. Unknown/rejected/current revoke не запускают owner IO под SQL. Confirmed capture сохраняется при отказе записи; bounded local recovery не release/recapture. Backoff/operator rows не получают новый grant. Удалён ставший лишним Deptrac exception. Предыдущий session custody commit3cd14f01 опубликован, SHA проверен. Исправлена запись предыдущего DB scope: фактический g1244253981058 all-owner schema70/70, а не44/44.
+Native ai:sessions:process <schoolId> сохраняет immutable request/estimate до reserve, восстанавливает один task по стабильному operation ID, fences stale claims уникальным claim UUID и ограничивает failed attempts. LLM остаётся в отдельном ai:runs:work. Finalizer требует exact actor/student/school/session/task/body, known published completion и current paid grant/personal consent вне SQL. Prepared content/profile facts вне locks; local profile, safety/audit/crisis outbox и marker атомарны once, включая lost commit ACK. Pending close отдаёт пустой output; finalized read перепроверяет consent и safety. Expiry close event — system, saved user остаётся run correlation. Перенесены исходные SessionLifecycle6 и SessionBilling1 на настоящие committed worker steps; foreign ORM заменён explicit port facts. Pending21→19. Предыдущий a2c3f6de опубликован и SHA проверен. Владелец теперь явно попросил закончить текущую часть и дать промпт новой сессии; это checkpoint, не закрытие C4.2/C6.2.
 
-Gate g1251314015395 PASS, exit0.
+Gate g1316465581 PASS, exit0.
 
 - ai/AiCore/unit: 12 passed, 0 failed, 0 errors, 0 skipped, 0 deferred.
-- ai/AiCore/application: 389 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
-- ai/AiCore/integration: 389 passed, 0 failed, 0 errors, 0 skipped, 12 deferred.
+- ai/AiCore/application: 409 passed, 0 failed, 0 errors, 0 skipped, 10 deferred.
+- ai/AiCore/integration: 409 passed, 0 failed, 0 errors, 0 skipped, 10 deferred.
 
-Pending C4.2=21: {'ai': 12, 'commerce': 5, 'school': 1, 'root': 3}.
-Следующее: Implement native durable session worker admission and once-only finalization, preserve original lifecycle/billing assertions with real worker steps; continue pending21 and C4.3/C5.2/C6.1/C6.2. No D/self-acceptance.
-Предел: Owner consent/erasure/Commerce/provider facts в этих tests — explicit component doubles. Не заявляется live wire или real LLM sandbox acceptance. Current grant — observed operation fact, не atomic co-commit/revocation с другим owner. Global Platform lifecycle remains unavailable by owner decision. Durable session worker/finalization и21pending ещё не закрыты; closing full not_run.
-Results: grok/results/C4.2-personal-settlement-before-lock.json.
+Pending C4.2=19: {'ai': 10, 'commerce': 5, 'school': 1, 'root': 3}.
+Следующее: Новая сессия: first repair StartSession media/consent/content reads before FSM transaction with current native facts and caller-transaction refusal; inspect exact affected tests before edits. Затем remaining19pending, including real owner paid contour and exact deferred-principal/global-lifecycle dispositions, C4.3/C5.2/C6.1/C6.2 review package. Не повторять уже завершённые crisis/native run/profile/settlement/session units. D и self-acceptance запрещены.
+Предел: Это native AI component proof; не live Commerce/Identity/Content acceptance и не real provider sandbox. Existing fake production denial сохранён. Saved initiator — owning object correlation/control, не end-user authentication и не выбранный cross-owner principal protocol. School/Content/Moderation→AI principal остаётся deferred by owner, dependent commands closed. StartSession::createFromTransition всё ещё выбирает media mode через current owner ports под FSM SQL; следующий отдельный repair не начат. Нельзя заявлять глобальный no-owner-IO-under-lock PASS. Global Platform lifecycle/erasure traversal по решению владельца недоступен до D2.1; component doubles не закрывают его. C4.2 in_progress,19pending; C4.3/C5.2/C6.1/C6.2 и review package не завершены, closing full not_run, D не начата. Exact-head green CI не подтверждён; last known mirror Actions billing refusal не проверялся повторно.
+Results: grok/results/C4.2-native-session-closure-worker.json.
+
+Точный следующий самостоятельный unit (не начат):
+- `StartSession::execute` уже проверяет membership/base consent/context до FSM, но
+  `createFromTransition` вызывает `ResolveStartMode::execute` внутри SQL transaction.
+  Media selection читает current Identity consent и Content library facts. Перенеси
+  подготовку перед FSM и откажи caller transaction до owner IO. Не превращай
+  caller payload/media mode в grant; сохрани existing trusted creation guard.
+- До изменения прочитай actual `StartSession`, `ResolveStartMode`, consent gate/ceiling,
+  `SessionClosureIntentTest`, `MediaLadderTest`, `ConsentCeilingTest`, `SocraticGateTest`,
+  `Voice/DisclosureCadenceTest` и `Voice/DictationFlowTest`/fixtures. Некоторые старые
+  файлы ещё используют RefreshDatabase: committed scenarios требуют native
+  ServiceTestCase/CommittedDatabase. Не ослабляй guards ради их PASS.
+- Сначала representative current owner fact double должен наблюдать SQL level0;
+  проверь отказ caller transaction и прямого forged FSM creation. Capability path
+  methods>0/no foreign tables/all own ON до tests. После repair отдельный gate/unit.
+- Затем W1 real owner wire acceptance и remaining19: ai10/commerce5/root3/school1.
+  Root prescreen crisis / School homework cases включают owner-deferred principal:
+  не выбирай новый протокол и не заменяй его actor_id/service bearer или fake pass.
+  Content-owned FK/catalog cases — C4.3; global Platform lifecycle — D2.1 unavailable.
+  Existing dispositions не дают business PASS и не повод перенести долг ради green.
+
+Текущая остановка — только по явной просьбе владельца о законченном checkpoint.
+Новая сессия продолжает исходную цель до C6.2 review package, commit/push/SHA;
+несколько последовательных units и работа дольше25мин разрешены. Closing full пока
+не запускался: только после actual C4.2 obligations/dispositions, в configured
+отдельном worktree с COPY .private и наблюдением до завершения. D не начинать.
+Сохрани любые посторонние worktree changes; на checkpoint это удаления
+`.claude/maind-memory.sh` и `.composer-opt/chatom/packages/core`.
 
 Продолжать с актуального HEAD feature-ветки. Чужое удаление .composer-opt/chatom/packages/core сохранить. Ни D, ни принятие независимого review не разрешены. Исторический checkpoint ниже содержит устаревшие counts/next-step; свежий status/handoff/results имеют приоритет.
 <!-- /current-continuation -->

@@ -3,105 +3,76 @@
 declare(strict_types=1);
 
 use AiCore\Application\Interactive\CloseSession;
-use AiCore\Application\Interactive\StartSession;
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
-use AiCore\Application\Ports\Commerce\CreditGate;
-use AiCore\Application\Ports\Commerce\CreditGateSubject;
-use AiCore\Application\Ports\Commerce\GateDecision;
-use AiCore\Application\Run\StartAgentRun;
-use AiCore\Contracts\AgentRunner;
-use AiCore\Database\Seeders\AiAgentsSeeder;
+use AiCore\Application\Interactive\ProcessSessionClosure;
+use AiCore\Application\Ports\Commerce\CommerceReservations;
+use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Domain\Enums\AgentCode;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Tests\Support\AiPolicy;
-use AiCore\Tests\Support\InteractiveWorld;
-use AiCore\Tests\Support\SchoolRef;
-use AiCore\Tests\Support\UserRef;
-use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Gate\CreditGateService;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
+
+require_once __DIR__.'/fixtures.php';
+require_once __DIR__.'/../Lifecycle/support.php';
 
 beforeEach(function (): void {
-    AiPolicy::forPlatform();
-    $this->seed(AiAgentsSeeder::class);
-    app(EnsureTaskPartitions::class)->execute();
-    config(['aicore.llm.driver' => 'fake']);
+    seedAiDurableLifecycle();
+    $knowledge = Mockery::mock(SessionKnowledgePort::class);
+    $knowledge->shouldReceive('forTopic')->once()->andReturnUsing(function (): array {
+        expect(DB::transactionLevel())->toBe(0);
+
+        return ['text' => '', 'trace' => []];
+    });
+    app()->instance(SessionKnowledgePort::class, $knowledge);
 });
 
 afterEach(fn () => app(TenantContext::class)->clear());
 
 it('bills one tutor_realtime_media run with the session aggregate', function (): void {
-    expect(app(CreditGate::class))->toBeInstanceOf(CreditGateService::class);
-
-    $school = SchoolRef::create();
-    $student = UserRef::create();
-    $actor = UserRef::create();
-    $topic = InteractiveWorld::world()->topic();
-
-    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $student, $actor): void {
-        InteractiveWorld::world()->enroll($school->id, $student->id);
-        InteractiveWorld::world()->consent(actorId: $actor->id, studentId: $student->id, schoolId: $school->id, type: 'personal_data', granted: true);
-    });
-    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create([
-        'holder_id' => $school->id,
-        'balance' => '20.0000',
-    ]));
-
-    $sessionId = app(TenantContext::class)->runFor(new TenantKey('school', $school->id), fn (): string => app(StartSession::class)->execute(
-        studentId: $student->id,
-        schoolId: $school->id,
-        topicKey: $topic->topicKey,
-        actorId: $actor->id,
-    ));
-
-    $spy = new class(app(CreditGateService::class)) implements CreditGate
-    {
-        /** @var list<array{agent: string, estimate: string}> */
-        public array $calls = [];
-
-        public function __construct(private CreditGate $inner) {}
-
-        public function reserve(CreditGateSubject $subject, string $agentCode, string $estimate): GateDecision
-        {
-            $this->calls[] = ['agent' => $agentCode, 'estimate' => $estimate];
-
-            return $this->inner->reserve(subject: $subject, agentCode: $agentCode, estimate: $estimate);
-        }
-
-        public function release(string $taskId): void
-        {
-            $this->inner->release(taskId: $taskId);
-        }
-    };
-    app()->forgetInstance(CreditGate::class);
-    app()->forgetInstance(AgentRunner::class);
-    app()->forgetInstance(StartAgentRun::class);
-    app()->forgetInstance(CloseSession::class);
-    app()->instance(CreditGate::class, $spy);
-
-    app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($actor, $sessionId, $spy): void {
-        AiSession::query()->whereKey($sessionId)->update([
-            'started_at' => now()->subMinutes(3),
-        ]);
-
-        $first = app(CloseSession::class)->execute(sessionId: $sessionId, actorId: $actor->id);
-        $second = app(CloseSession::class)->execute(sessionId: $sessionId, actorId: $actor->id);
+    $fixture = interactiveFixture();
+    $sessionId = startInteractiveSession($fixture);
+    $school = $fixture['school']->id;
+    $actor = $fixture['actor']->id;
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($sessionId, $school, $actor): void {
+        AiSession::query()->whereKey($sessionId)->update(['started_at' => now()->subMinutes(3)]);
+        expect(app(CloseSession::class)->execute($sessionId, $actor))->toBe([]);
         $session = AiSession::query()->findOrFail($sessionId);
-        $task = AiTask::query()->findOrFail($session->ai_task_id);
+        $reservation = (string) Str::uuid7();
+        // AI consumes an explicit owner answer. Commerce balance/overspend assertions stay in Commerce tests.
+        $commerce = Mockery::mock(CommerceReservations::class);
+        $commerce->shouldReceive('reserve')->once()->with($session->closure_operation_id, 'school:'.$school, 30000, 'ai.run:tutor_realtime_media', 900)
+            ->andReturnUsing(function () use ($reservation): ReservationAnswer {
+                expect(DB::transactionLevel())->toBe(0);
 
-        expect($second)->toBe($first)
+                return ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String());
+            });
+        $commerce->shouldReceive('capture')->once()->andReturnUsing(function (string $operation, string $id, int $amount) use ($reservation): ReservationAnswer {
+            expect(DB::transactionLevel())->toBe(0)->and($id)->toBe($reservation)->and($amount)->toBe(30000);
+
+            return ReservationAnswer::settled('captured', $reservation);
+        });
+        $commerce->shouldNotReceive('release');
+        app()->instance(CommerceReservations::class, $commerce);
+        completeInteractiveSession($school, $sessionId);
+        $first = app(CloseSession::class)->execute($sessionId, $actor);
+        $second = app(CloseSession::class)->execute($sessionId, $actor);
+        $session->refresh();
+        $task = AiTask::query()->findOrFail($session->ai_task_id);
+        expect($second)->toBe($first)->and($first['preview'])->toBe('stub')
             ->and($task->agent_code)->toBe(AgentCode::TutorRealtimeMedia->value)
-            ->and($task->subject_type)->toBe('ai_session')
-            ->and($task->subject_id)->toBe($sessionId)
+            ->and($task->subject_type)->toBe('ai_session')->and($task->subject_id)->toBe($sessionId)
+            ->and($task->operation_id)->toBe($session->closure_operation_id)
             ->and(AiTask::query()->where('subject_id', $sessionId)->count())->toBe(1)
-            ->and($spy->calls)->toHaveCount(1)
-            ->and($spy->calls[0]['agent'])->toBe(AgentCode::TutorRealtimeMedia->value)
-            ->and($spy->calls[0]['estimate'])->toBe('3.0000')
-            ->and(bccomp($spy->calls[0]['estimate'], '0', 4))->toBe(1);
+            ->and($task->estimate)->toBe('3.0000')->and($task->credits_cost)->toBe('3.0000')
+            ->and(AiRunIntent::query()->where('ai_run_intents.school_id', $school)->sole()->state)->toBe('captured')
+            ->and(app(ProcessSessionClosure::class)->execute($school, $sessionId))->toBe('ignored');
     });
 });
