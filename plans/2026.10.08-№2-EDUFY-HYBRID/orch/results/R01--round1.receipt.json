@@ -1,0 +1,32 @@
+{
+  "id": "R01/round1",
+  "status": "independent_review_completed_triage_pending",
+  "run_id": "cnd-20261016T225728Z-04dd2e",
+  "provider": "claude-code",
+  "model": "sonnet",
+  "effort": "high",
+  "stage": "review.1",
+  "exit": 0,
+  "duration_s": 341.0,
+  "review_window_utc": [
+    "2026-10-16T22:59:57Z",
+    "2026-10-16T23:05:38Z"
+  ],
+  "candidate_sha": "3d013bb8",
+  "base_sha": "eb4bf1261c996d86df484d61674655fdbb26ec5a",
+  "verdict": "ATTENTION",
+  "raw_review": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.review.md",
+  "findings": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.review-findings.json",
+  "major": 1,
+  "minor": 3,
+  "original_acceptance": "OPEN/blocked as explicitly stated in review; not certified",
+  "reviewer_test_limit": "Narrow ClassTest::method run failed in owner fixture setup before assertion; no successful reviewer test claimed. Correct class-aware reproduction/evidence required.",
+  "coordinator_checks": [
+    {
+      "cmd": "git diff --check eb4bf1261c996d86df484d61674655fdbb26ec5a..3d013bb8",
+      "exit": 0
+    },
+    "Execution worktree remains clean; no product edits by reviewer."
+  ],
+  "captured_at": "2026-10-16T23:11:20.944192+00:00"
+}

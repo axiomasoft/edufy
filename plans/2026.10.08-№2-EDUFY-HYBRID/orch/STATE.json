@@ -7,9 +7,12 @@
       "head_sha": "28c676795f1993ed647616d552ed9e85d09dd2a6",
       "gate_run": null,
       "push_sha": null,
-      "review_rounds": 0,
+      "review_rounds": 1,
       "corrections": 0,
-      "review_scope": "implemented available scope; original F08/F09/F11/F12 criteria remain explicitly open"
+      "review_scope": "implemented available scope; original F08/F09/F11/F12 criteria remain explicitly open",
+      "review_round_reports": [
+        "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.receipt.json"
+      ]
     },
     "G02": {
       "base_sha": null,
@@ -308,7 +311,9 @@
         {
           "run_id": "cnd-20261016T225728Z-04dd2e",
           "status": "in_progress",
-          "completed_review_round": false
+          "completed_review_round": true,
+          "review_round": 1,
+          "review_report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/R01--round1.receipt.json"
         }
       ]
     },
