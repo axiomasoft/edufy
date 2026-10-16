@@ -13,6 +13,7 @@ use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Events\CreditEntryAppended;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Domain\Models\Reservation;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
@@ -97,6 +98,15 @@ final readonly class AppendEntry
         $tail = OwnerAdmission::resolve($this->tails, LedgerTailLocator::class)->tail(accountId: $draft->accountId);
         $seq = $tail === null ? 1 : $tail->seq + 1;
         $balanceAfter = OwnerAdmission::resolve($this->balanceAfter, ComputeBalanceAfter::class)->execute(account: $account, tail: $tail, delta: $draft->delta);
+
+        if (bccomp($draft->delta, '0', 4) < 0) {
+            // Every debit shares the account row lock with reserve/capture. Lease expiry never frees custody.
+            $heldMinor = (string) Reservation::query()->where('account_ref', $account->id)
+                ->whereIn('state', ['reserved', 'expired'])->sum('amount_minor');
+            if (bccomp($balanceAfter, bcdiv($heldMinor, '10000', 4), 4) < 0) {
+                throw new LogicException('Ledger debit would spend reserved credits or overdraw the account.');
+            }
+        }
 
         if ($draft->entryType === CreditEntryType::Adjustment) {
             OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(

@@ -22,10 +22,10 @@
     "B4": "done",
     "B5": "done_owner_go",
     "C1": "in_progress",
-    "C2": "planned",
-    "C3": "done",
+    "C2": "in_progress",
+    "C3": "in_progress",
     "C4": "in_progress",
-    "C5": "ready_for_review",
+    "C5": "in_progress",
     "C6": "planned",
     "D1": "planned",
     "D2": "planned",
@@ -180,7 +180,7 @@
   "start_prompt": "grok/PROMPT.md",
   "iterations": {
     "C5.1": {
-      "status": "ready_for_review",
+      "status": "needs_changes",
       "base": "61f046ae",
       "result": "grok/results/C5.1.json",
       "scope": "Moderation owner boundary (12 wire ops), consumer adapters for 7 ports, orphan reconcile",
@@ -243,7 +243,7 @@
       }
     },
     "C1.2": {
-      "status": "done",
+      "status": "needs_changes",
       "result": "grok/results/C1.2.json",
       "head": "510e16ba",
       "pushed": [
@@ -259,7 +259,7 @@
       }
     },
     "C2.1": {
-      "status": "done",
+      "status": "needs_changes",
       "result": "grok/results/C2.1.json",
       "pushed": [
         "d3abfa68",
@@ -273,7 +273,7 @@
       "head": "960df63e"
     },
     "C2.2": {
-      "status": "done",
+      "status": "needs_changes",
       "result": "grok/results/C2.2.json",
       "pushed": [
         "07b7df88",
@@ -293,7 +293,7 @@
       "gate": "--full g230533291707: all green except negatives (B2 expectation updated: files now consumes government.visibility.check) and isolation-community (phpstan parallel worker crash, infra); scoped rerun --only=community g002249383036 PASS"
     },
     "C4.1": {
-      "status": "done",
+      "status": "needs_changes",
       "base": "92fe0639",
       "result": "grok/results/C4.1.json",
       "scope": "Commerce Billing/Marketplace owner protocols (reservations wire, entitlements, Marketplace ports, owner doubles)",
@@ -312,12 +312,18 @@
     "C4.2": {
       "status": "in_progress",
       "scope": "AiCore durable paid execution and native migration; partial units in grok/units.md",
-      "pending": 24,
+      "pending": 19,
       "service_gate": "g0851592658670",
       "closing_full_gate": "not_run"
+    },
+    "C3.1": {
+      "status": "needs_changes",
+      "result": "grok/results/C3.1.json",
+      "review": "grok/review-C-static-2026-10-16.md",
+      "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "C4.2: migrate preserved original CrisisContour/root acceptance across owner boundaries; fix real asynchronous durable session close; remaining24native pending. Approved native inbox/AI receipt components implemented. Owner-to-AI principal deferred; external CI unverified.",
+  "next_work": "Исполнение review-C-static-2026-10-16.md продолжается: F04 generic replay authorization/binding, затем F05 durable atomic registry и остальные open/partial findings из remediation result. Текущий unit gate g162716137733 PASS (15 сервисов), C4.2 pending19; C6.2 не принята, D не начинать.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -580,5 +586,38 @@
     },
     "result": "grok/results/C4.2-native-session-closure-worker.json",
     "next": "Новая сессия: first repair StartSession media/consent/content reads before FSM transaction with current native facts and caller-transaction refusal; inspect exact affected tests before edits. Затем remaining19pending, including real owner paid contour and exact deferred-principal/global-lifecycle dispositions, C4.3/C5.2/C6.1/C6.2 review package. Не повторять уже завершённые crisis/native run/profile/settlement/session units. D и self-acceptance запрещены."
+  },
+  "review_remediation": {
+    "source": "grok/review-C-static-2026-10-16.md",
+    "started_from": "5c75842ef6509589deafcacdeb619d9aa4fa9e9d",
+    "status": "in_progress",
+    "result": "grok/results/review-C-static-remediation-2026-10-16.json",
+    "current_pending_C4_2": 19,
+    "acceptance": "not_granted",
+    "wave_D": "not_started",
+    "open_findings": [
+      "F02",
+      "F03",
+      "F04",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F10",
+      "F11",
+      "F12",
+      "F15",
+      "F16",
+      "F18"
+    ],
+    "last_gate": "g162716137733",
+    "last_gate_exit": 0,
+    "verified_findings": [
+      "F01",
+      "F13",
+      "F14",
+      "F17"
+    ]
   }
 }

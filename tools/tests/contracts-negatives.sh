@@ -60,6 +60,7 @@ printf "<?php\nthrow new CapabilityUnavailable('school.government.secret_port.re
 expect "consumer port without ledger marking" 1 "unmarked consumer port school.government.secret_port.read" "$d"
 
 d=$(copy); f="$d/modules/ai/AiCore/src/Infrastructure/Unavailable/CommerceEntitlementPort.php"
+jq_edit "$d/plans/2026.10.08-№2-EDUFY-HYBRID/status.json" '$j["iterations"]["C4.1"]["status"]="done";'
 php -r '$p=$argv[1]; $s=file_get_contents($p); $s=preg_replace("/(new CapabilityUnavailable\(\x27ai[.]commerce[.]entitlement_port[.]isAgentEnabled\x27, \x27commerce\x27, )\x27[^\x27]+\x27/", "$1\x27pending:C4.1\x27", $s, -1, $n); if ($n !== 1) { fwrite(STDERR, "closed-iteration fixture mutation must match exactly once\n"); exit(1); } file_put_contents($p, $s);' "$f" || exit 1
 expect "consumer port unavailable on a closed iteration" 1 "closed-refs: ai.commerce.entitlement_port.isAgentEnabled is unavailable as pending:C4.1, but C4.1 is closed" "$d"
 

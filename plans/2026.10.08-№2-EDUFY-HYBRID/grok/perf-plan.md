@@ -300,3 +300,5 @@ Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalo
 - 2026-10-16 C4.2 personal-settlement-before-lock: RED1failed then whole RunIntent70/70/511 in13.78s; gate AI389/389,unit12,negative harnessPASS,Deptrac0; DB skipped no schema change. Source frozen during gate.
 
 - 2026-10-16 C4.2 native-session-closure-worker: Canonical probes preserved actual lifecycle6 and billing1 counts. New worker13/141 plus console selector1/9; final expiry actor6/48. Initial gate409/409 then source-level actor correction justified final gate repeat; no unchanged-suite repeat for docs. Source frozen during each gate.
+
+- 2026-10-16 static-review repairs: scoped probes caught fixture scope/transaction assumptions before the broad gate. Final impact-selected g162716137733 all15 services PASS; negatives54s, AI135s, Commerce42s, School80s, DB24s. Shared local runner change correctly selected ALL; source frozen during gate. Removed stale closed-iteration exceptions and made the negative fixture own its status rather than relaxing checks. Disk26.6→26.3GiB; no parallel suites.

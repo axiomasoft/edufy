@@ -7,12 +7,13 @@ namespace AiCore\Infrastructure\Lifecycle;
 use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\ErasureReviewSource;
+use AiCore\Contracts\ProfileWriteAdmission;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Validation\ValidationException;
 
-final readonly class ConsentRevocationHandler
+final readonly class ConsentRevocationHandler implements ProfileWriteAdmission
 {
     public const string CONSENT_TYPE = 'ai_behavior_analysis';
 

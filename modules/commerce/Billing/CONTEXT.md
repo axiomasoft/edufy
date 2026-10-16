@@ -50,3 +50,20 @@ after_seq marker. Financial rows stay in the Commerce store; its current
 logical school/account binding is checked for every page before reading.
 No consumer SQL or collection/callback object crosses the boundary. Other
 contours of this draft resolver are not implemented by this school endpoint.
+
+
+## Reservation custody (static review, 2026-10-16)
+
+Commerce resolves `school:<uuid>` using its own account holder mapping; ambiguous
+or absent holders refuse. The reservation stores the opaque account UUID.
+An expired lease stops new dispatch eligibility but never frees held funds.
+Every unsettled reserved/expired hold participates in all ledger debit checks
+under the same account row lock. Known capture/release can settle after expiry;
+monthly grant expiry retires only unencumbered credits. Capture retires its hold
+and writes the ledger in one local transaction. Used reservations refuse schema
+rollback so their operation references and money history survive.
+
+Actual runtime concurrency and AI-to-Commerce HTTP tests cover these invariants.
+Worker renew/reconciliation integration and holder-specific admission authority
+remain open findings F02/F03. A service bearer alone is not evidence of holder
+permission; the account-reference repair does not certify that separate boundary.

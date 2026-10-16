@@ -41,6 +41,7 @@ final class GovMinistrySchoolStatsDaily extends Model
             'attendance_rate' => 'decimal:4',
             'avg_mark' => 'decimal:2',
             'students_active_by_class' => 'array',
+            'source_provenance' => 'array',
         ];
     }
 

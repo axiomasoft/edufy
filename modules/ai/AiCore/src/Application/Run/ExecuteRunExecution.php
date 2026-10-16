@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
+use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Contracts\LlmPort;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
@@ -13,6 +14,7 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 use Throwable;
 
@@ -29,7 +31,17 @@ final readonly class ExecuteRunExecution
         DB::transactionLevel() === 0 || throw new LogicException('LLM execution must start outside a transaction.');
         TenantKey::assertColumn(app(TenantContext::class), $schoolId);
         $scoped = static fn () => AiRunExecution::query()->where('ai_run_executions.school_id', $schoolId)->whereKey($executionId);
-        [$execution, $settlementAction] = DB::transaction(function () use ($scoped, $schoolId): array {
+        $candidate = $scoped()->firstOrFail();
+        $observedTask = null;
+        $pendingIntent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $candidate->task_id)->first();
+        if ($candidate->state === AiRunExecution::QUEUED && $pendingIntent?->settlement_action !== 'release' && $pendingIntent?->reason !== 'operator_needed') {
+            $observedTask = AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($candidate->task_id)->firstOrFail();
+            app(RunDataAdmission::class)->observe($schoolId, $observedTask->student_id, $observedTask->agent_code);
+            if (! app(EntitlementPort::class)->isAgentEnabled($schoolId, $observedTask->agent_code)) {
+                throw ValidationException::withMessages(['agent_code' => ['Current grant is required before provider dispatch.']]);
+            }
+        }
+        [$execution, $settlementAction] = DB::transaction(function () use ($scoped, $schoolId, $observedTask): array {
             $row = $scoped()->lockForUpdate()->firstOrFail();
             $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('task_id', $row->task_id)->first();
             if ($intent?->reason === 'operator_needed') {
@@ -56,6 +68,11 @@ final readonly class ExecuteRunExecution
                 return [null, null];
             }
             $task = AiTask::query()->where('ai_tasks.school_id', $schoolId)->whereKey($row->task_id)->lockForUpdate()->firstOrFail();
+            if ($observedTask === null || $observedTask->id !== $task->id
+                || $observedTask->student_id !== $task->student_id || $observedTask->agent_code !== $task->agent_code
+                || $observedTask->operation_id !== $task->operation_id || $observedTask->request_hash !== $task->request_hash) {
+                throw new LogicException('Provider admission no longer matches the locked task.');
+            }
             if ((bccomp($task->credits_cost, '0', 4) > 0 || $task->reservation_id !== null || $task->credit_account_id !== null)
                 && ($task->credit_account_id !== null || $intent?->state !== AiRunIntent::RESERVED
                     || $task->reservation_id === null || $task->reservation_id !== $intent?->reservation_id)) {

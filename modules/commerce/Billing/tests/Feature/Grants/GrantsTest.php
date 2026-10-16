@@ -7,10 +7,13 @@ use Billing\Application\Grants\ComputeGrantRemainder;
 use Billing\Application\Grants\GrantsEscalationException;
 use Billing\Application\Grants\ResetGrants;
 use Billing\Application\Ports\Platform\SettingsPort;
+use Billing\Application\Reservations\ReserveCredits;
+use Billing\Application\Reservations\SettleReservation;
 use Billing\Contracts\CreditEntryType;
 use Billing\Contracts\CreditLedger;
 use Billing\Contracts\EntitlementPort;
 use Billing\Domain\Models\CreditEntry;
+use Billing\Domain\Models\Reservation;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Billing\Tests\Support\AgentCatalog;
@@ -23,6 +26,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 require_once __DIR__.'/support.php';
 
@@ -255,5 +259,23 @@ describe('BillingGrants architecture', function (): void {
             $relative = str_replace($billingRoot.'/', '', $path);
             expect($allowed)->toContain($relative);
         }
+    });
+});
+
+it('keeps reserved prior grant funded while monthly reset expires only available funds', function (): void {
+    $school = SchoolRef::create();
+    $account = grantsSchoolAccount(school: $school, balance: '0.0000');
+    grantsAiCreditsEntitlement(account: $account, value: '100.0000');
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
+        app(CreditLedger::class)->grant($account->id, '100.0000', '2026-08');
+        app(ReserveCredits::class)->reserve('ai', (string) Str::uuid7(), str_repeat('a', 64), $account->id, 900000, 'ai.run', 300);
+    });
+    app(ResetGrants::class)->execute(periodKey: '2026-09');
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account): void {
+        expect($account->fresh()->balance)->toBe('190.0000')
+            ->and(CreditEntry::query()->where('account_id', $account->id)->where('entry_type', 'expiry')->sole()->delta)->toBe('-10.0000');
+        $id = Reservation::query()->where('account_ref', $account->id)->sole()->id;
+        app(SettleReservation::class)->capture('ai', $id, 900000);
+        expect($account->fresh()->balance)->toBe('100.0000');
     });
 });

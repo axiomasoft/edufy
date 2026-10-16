@@ -82,6 +82,8 @@ final readonly class MinistrySchoolDashboardReader
                                 'students_active_count' => $row->students_active_count,
                                 'attendance_rate' => $row->attendance_rate !== null ? (float) $row->attendance_rate : null,
                                 'avg_mark' => $row->avg_mark !== null ? (float) $row->avg_mark : null,
+                                'source_provenance' => $row->source_provenance,
+                                'completeness' => $row->source_provenance['completeness'] ?? 'missing',
                             ];
                         },
                     );

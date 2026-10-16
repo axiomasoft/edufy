@@ -313,3 +313,26 @@ principal protocol, Platform global erasure traversal or a real provider sandbox
 The separate global lifecycle adapters retain their owner-approved unavailable
 disposition. The earlier local-intent-only paragraph describes its checkpoint;
 worker components now exist, while closing C4.2 still requires its remaining work.
+
+
+## Static-review repairs (2026-10-16)
+
+`StartSession` refuses an enclosing transaction before any owner observation.
+Membership, consent, context and media selection precede the FSM transaction;
+the guarded creation action consumes only the prepared mode. A supplied FSM
+payload cannot bypass the existing trusted start boundary.
+
+Run admission retains personal-data consent and immutable request references.
+Before the first queued provider dispatch, `RunDataAdmission` observes current
+consent/erasure and the worker observes the current Commerce grant outside SQL;
+the locked task must still match the observed subject, agent and request.
+Settlement recovery remains independent from permission for a new dispatch.
+Unavailable facts retain the queued execution and its financial obligation.
+These observations do not implement the deferred cross-owner actor protocol or
+atomic revocation across owners. Used intent custody refuses destructive rollback,
+including a pending reserve whose response was lost before task creation.
+
+`CommerceReservationContourTest` exercises actual separate AI and Commerce apps,
+HTTP adapters and runtime LOGINs, including same-operation replay and changed-body
+refusal. It proves account-reference compatibility, not holder authorization (F03),
+the generic wire registry (F05), or a real LLM/voice provider.

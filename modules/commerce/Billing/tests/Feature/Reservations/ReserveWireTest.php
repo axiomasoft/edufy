@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Billing\Application\Reservations\SettleReservation;
+use Billing\Contracts\CreditLedger;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Reservation;
 use Billing\Tests\Support\BillingPolicy;
@@ -115,14 +116,44 @@ it('renews a live lease (never shortens) and reports status with the lease', fun
         ->and($status->json('data.result.lease_expires_at'))->toBe($renew->json('data.result.lease_expires_at'));
 });
 
-it('reports an expired lease as expired without releasing it and refuses to renew or capture it', function (): void {
+it('retains expired custody and permits known outcome capture without renewing dispatch', function (): void {
     $id = reserveWire((string) Str::uuid7(), $this->account->id, 10000)->json('data.result.reservation_id');
     $this->travel(301)->seconds();
     $direct = app(TenantContext::class)->runFor(TenantKey::platform(), fn (): Reservation => app(SettleReservation::class)->status('ai', $id));
     expect($direct->state)->toBe('expired')
         ->and(statusWire($id)->json('data.result.state'))->toBe('expired')
         ->and(settleWire('renew', ['reservation_id' => $id, 'lease_seconds' => 900])->status())->toBe(409)
-        ->and(settleWire('capture', ['reservation_id' => $id, 'amount' => ['minor_units' => 1, 'unit' => 'XCR']])->status())->toBe(409)
         ->and(Reservation::query()->findOrFail($id)->state)->toBe('reserved')
+        ->and(settleWire('capture', ['reservation_id' => $id, 'amount' => ['minor_units' => 1, 'unit' => 'XCR']])->status())->toBe(200)
         ->and(statusWire((string) Str::uuid7())->status())->toBe(404);
+});
+
+it('resolves the AI logical holder reference inside Commerce and keeps the opaque account in custody', function (): void {
+    $school = (string) Str::uuid7();
+    app(TenantContext::class)->runFor(TenantKey::platform(), fn () => $this->account->forceFill(['holder_type' => 'org_schools', 'holder_id' => $school])->save());
+    $op = (string) Str::uuid7();
+    $first = reserveWire($op, 'school:'.$school, 40000);
+    expect($first->status())->toBe(200, (string) $first->getContent())
+        ->and(reserveWire($op, 'school:'.$school, 40000)->json('data.result.reservation_id'))->toBe($first->json('data.result.reservation_id'))
+        ->and(Reservation::query()->sole()->account_ref)->toBe($this->account->id)
+        ->and(reserveWire((string) Str::uuid7(), 'school:'.Str::uuid7(), 100)->status())->toBe(404)
+        ->and(reserveWire((string) Str::uuid7(), 'school:invalid', 100)->status())->toBe(404);
+});
+
+it('keeps expired holds funded across competing reserves and every kind of ledger debit', function (): void {
+    $id = reserveWire((string) Str::uuid7(), $this->account->id, 100000)->json('data.result.reservation_id');
+    $this->travel(301)->seconds();
+    expect(reserveWire((string) Str::uuid7(), $this->account->id, 1)->status())->toBe(409);
+    app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($id): void {
+        $ledger = app(CreditLedger::class);
+        foreach ([fn () => $ledger->refund($this->account->id, '1', 'payment', (string) Str::uuid7()),
+            fn () => $ledger->expiry($this->account->id, '1'),
+            fn () => $ledger->adjustment($this->account->id, '-1', 'operator'),
+            fn () => $ledger->consume($this->account->id, '1', 'other', (string) Str::uuid7())] as $debit) {
+            expect($debit)->toThrow(LogicException::class, 'reserved credits')
+                ->and($this->account->refresh()->balance)->toBe('10.0000');
+        }
+        expect(app(SettleReservation::class)->capture('ai', $id, 100000)->state)->toBe('captured')
+            ->and($this->account->refresh()->balance)->toBe('0.0000');
+    });
 });

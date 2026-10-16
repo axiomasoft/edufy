@@ -9,12 +9,13 @@ use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
 use AiCore\Tests\Support\AiPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\Artisan;
 
 require_once __DIR__.'/fixtures.php';
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(fn () => AiPolicy::forPlatform());
 afterEach(fn () => app(TenantContext::class)->clear());

@@ -9,6 +9,7 @@ use Billing\Contracts\CreditLedger;
 use Billing\Domain\Events\GrantApplied;
 use Billing\Domain\Events\GrantExpired;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Domain\Models\Reservation;
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
@@ -100,7 +101,9 @@ final readonly class ResetGrants
                             /** @var numeric-string $remainder */
                             $remainder = ModelSnapshot::numericFromScalar($remainder);
                             if (bccomp($remainder, '0', 4) > 0) {
-                                $balance = $locked->balance;
+                                $heldMinor = (string) Reservation::query()->where('account_ref', $account->id)->whereIn('state', ['reserved', 'expired'])->sum('amount_minor');
+                                $balance = bcsub($locked->balance, bcdiv($heldMinor, '10000', 4), 4);
+                                // Expiry can retire only unencumbered credits; retained obligations remain funded.
                                 $expiryAmount = bccomp($remainder, $balance, 4) <= 0 ? $remainder : $balance;
 
                                 if (bccomp($expiryAmount, '0', 4) > 0) {

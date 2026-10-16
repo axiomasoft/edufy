@@ -144,6 +144,7 @@ final readonly class RebuildMinistryStatsDailyJob
                     'students_active_by_class' => $payload['students_active_by_class'],
                     'classes_count' => $payload['classes_count'],
                     'staff_active_count' => $payload['staff_active_count'],
+                    'source_provenance' => $payload['source_provenance'],
                 ]];
             }
         }

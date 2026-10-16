@@ -26,11 +26,12 @@ use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Edufy\Testing\CommittedDatabase;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Str;
 use LogicException;
 
-uses(RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(function (): void {
     AiPolicy::forPlatform();

@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Table(name: 'bil_credit_accounts')]
 final class CreditAccount extends Model
 {
+    public const array SCHOOL_HOLDER_TYPES = ['org_schools', 'SchoolOrg\\Domain\\Models\\School'];
+
     /** @use HasFactory<CreditAccountFactory> */
     use HasFactory, HasUuids;
 

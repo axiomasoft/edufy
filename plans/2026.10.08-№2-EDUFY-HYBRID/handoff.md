@@ -1,3 +1,38 @@
+# Исполнение static review C — текущий checkpoint, 2026-10-16
+
+Исходный HEAD5c75842e; результат: grok/results/review-C-static-remediation-2026-10-16.json.
+F01/F13/F14/F17 implemented_verified. F02/F04/F10/F12/F18 partial;
+F03/F05/F06/F07/F08/F09/F11/F15 open; F16 missing external payout protocol.
+Это не завершение отчёта или C6.2. D не начата; current C4.2 pending19.
+
+Реализованы owner-owned account resolution, retained expired holds и общий debit
+invariant, custody rollback refusal, current personal-data/grant observation before
+provider dispatch, StartSession facts before FSM, Government K2 reviewer/hash replay,
+honest School historical completeness/as-of counts, retained daily provenance,
+production fake refusal в Social/Messenger. Generic wire replay/registry не исправлены.
+
+Gate g162716137733 PASS: 15 сервисов, isolation15/15, DB70/70.
+Suites: {'suites': 110, 'passed': 96, 'no_tests': 10, 'skeleton': 4, 'failed': 0}. No-tests/skeleton и повторные application/integration
+не выданы за дополнительные бизнес-доказательства. Real runtime AI→Commerce HTTP
+и physical Commerce contention выполнены; Identity/LLM facts в остальных новых AI
+cases — явные component doubles. Closing full/fresh clone/mirror CI не выполнены.
+Current statuses C1.2/C2.1/C2.2/C3.1/C4.1/C5.1 переоткрыты по отчёту;
+исторические execution results сохранены. Contracts/ledger проходят.
+
+Следующее: F04 generic replay — owner result authorization перед stored return,
+тот же actor при обновлённом credential, другой actor/revoke/outage отказ,
+без повторения mutation. Затем F05 и остальные findings по dependency order.
+Владелец просит работать в рамках отчёта; новые независимые дефекты записывать
+для новой сессии. Отдельных новых продуктовых дефектов пока не зафиксировано.
+Промежуточные сбои/исправления находятся в result.failures_and_repairs.
+Не подменять owner-deferred principal, отсутствующие LLM/voice/SocKit/payout
+или global Platform lifecycle. Inputs .composer-opt/chatom/packages/core deletion
+и untracked исходный review остаются вне staging.
+
+---
+
+История предыдущих implementation checkpoints (ниже не текущие задания):
+
 # C4.2 — durable async session closure — checkpoint по просьбе владельца, 2026-10-16
 
 C4.2 in_progress; Step0 done; closing full not_run.

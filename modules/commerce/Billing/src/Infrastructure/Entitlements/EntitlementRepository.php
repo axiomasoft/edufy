@@ -23,9 +23,6 @@ final readonly class EntitlementRepository implements EntitlementGrants
         return $accountId === null ? null : $this->findForAccount(accountId: $accountId, featureCode: $featureCode)?->enabled;
     }
 
-    /** @var list<string> */
-    private const SCHOOL_HOLDER_TYPES = ['org_schools', 'SchoolOrg\\Domain\\Models\\School'];
-
     public function findForAccount(string $accountId, string $featureCode): ?Entitlement
     {
         OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.findForAccount');
@@ -40,7 +37,7 @@ final readonly class EntitlementRepository implements EntitlementGrants
     {
         OwnerAdmission::require('commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool');
         $accountId = DB::table('bil_credit_accounts')
-            ->whereIn('holder_type', self::SCHOOL_HOLDER_TYPES)
+            ->whereIn('holder_type', CreditAccount::SCHOOL_HOLDER_TYPES)
             ->where('holder_id', $schoolId)
             ->value('id');
 
@@ -49,7 +46,7 @@ final readonly class EntitlementRepository implements EntitlementGrants
 
     public function schoolIdForAccount(CreditAccount $account): ?string
     {
-        if (! in_array($account->holder_type, self::SCHOOL_HOLDER_TYPES, true)) {
+        if (! in_array($account->holder_type, CreditAccount::SCHOOL_HOLDER_TYPES, true)) {
             return null;
         }
 

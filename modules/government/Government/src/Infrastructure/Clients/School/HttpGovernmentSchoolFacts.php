@@ -25,9 +25,14 @@ final readonly class HttpGovernmentSchoolFacts implements GovernmentSchoolFacts
 
     public function dailyFacts(string $schoolId, string $day): array
     {
-        $facts = $this->read('daily_facts', $schoolId, ['school_id' => $schoolId, 'day' => $day, 'min_cell' => max(1, min(100, ($this->minCell)()))], [$day, $day], 'daily_dashboard');
+        $meta = null;
+        $facts = $this->read('daily_facts', $schoolId, ['school_id' => $schoolId, 'day' => $day, 'min_cell' => max(1, min(100, ($this->minCell)()))], [$day, $day], 'daily_dashboard', $meta);
 
-        return is_array($facts) ? $facts : throw $this->violation('daily_facts');
+        if (! is_array($facts) || ! is_array($meta) || ! in_array($meta['completeness'] ?? null, ['complete', 'partial', 'missing'], true)) {
+            throw $this->violation('daily_facts');
+        }
+
+        return [...$facts, 'source_provenance' => $meta];
     }
 
     public function academicYearOn(string $schoolId, string $date): ?array

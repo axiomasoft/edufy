@@ -11,6 +11,7 @@ use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerHistoryResult;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
+use Messenger\Infrastructure\Composition\FakeDriverGuard;
 use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final class FakeMessengerDriver implements MessengerPort
@@ -35,6 +36,7 @@ final class FakeMessengerDriver implements MessengerPort
         ?string $classSubjectId = null,
         ?string $clubId = null,
     ): MessengerChannelRef {
+        FakeDriverGuard::assertAllowed();
         unset($schoolId, $title, $classId, $classSubjectId, $clubId);
 
         $ref = (string) Str::uuid7();
@@ -45,6 +47,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function direct(string $firstUserId, string $secondUserId, ?string $schoolId = null): MessengerChannelRef
     {
+        FakeDriverGuard::assertAllowed();
         unset($schoolId);
 
         return $this->createChannel(
@@ -56,6 +59,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function addMember(MessengerChannelRef $channelRef, string $userId, string $role = 'member'): void
     {
+        FakeDriverGuard::assertAllowed();
         unset($role);
 
         if (! isset($this->channels[$channelRef->ref])) {
@@ -67,6 +71,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function removeMember(MessengerChannelRef $channelRef, string $userId): void
     {
+        FakeDriverGuard::assertAllowed();
         $this->channels[$channelRef->ref]['members'] = array_values(array_filter(
             $this->channels[$channelRef->ref]['members'],
             static fn (string $memberId): bool => $memberId !== $userId,
@@ -80,6 +85,7 @@ final class FakeMessengerDriver implements MessengerPort
         ?array $attachments = null,
         ?string $clientMessageId = null,
     ): MessengerMessageRef {
+        FakeDriverGuard::assertAllowed();
         unset($attachments, $clientMessageId);
 
         $this->sendCallCount++;
@@ -95,11 +101,13 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function delete(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $scope): void
     {
+        FakeDriverGuard::assertAllowed();
         unset($channelRef, $messageRef, $scope);
     }
 
     public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
     {
+        FakeDriverGuard::assertAllowed();
         unset($moderatorUserId);
 
         foreach ($this->messages[$channelRef->ref] ?? [] as $index => $message) {
@@ -122,6 +130,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
+        FakeDriverGuard::assertAllowed();
         unset($cursor);
 
         $visible = array_values(array_filter(
@@ -134,6 +143,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
+        FakeDriverGuard::assertAllowed();
         unset($cursor);
 
         $messages = [];
@@ -151,6 +161,7 @@ final class FakeMessengerDriver implements MessengerPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        FakeDriverGuard::assertAllowed();
         OwnerAdmission::require('community.infrastructure.drivers.fakemessengerdriver.erase');
         unset($subjectUserId);
 

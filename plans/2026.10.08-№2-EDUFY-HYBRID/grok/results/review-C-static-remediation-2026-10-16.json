@@ -1,0 +1,354 @@
+{
+  "source_review": "grok/review-C-static-2026-10-16.md",
+  "base": "5c75842ef6509589deafcacdeb619d9aa4fa9e9d",
+  "status": "in_progress",
+  "acceptance": "not_granted",
+  "findings": {
+    "F01": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Commerce resolves both stored school holder types; real AI-to-Commerce runtime HTTP reserve/capture and replay proved."
+    },
+    "F02": {
+      "status": "partial",
+      "evidence_or_remaining": "All unsettled/expired holds fund every debit and monthly expiry; runtime concurrency proved. Durable renew/worker lease/reconciliation integration still open."
+    },
+    "F03": {
+      "status": "open",
+      "evidence_or_remaining": "Reserve admission and financial reads still require holder-specific authority; deferred principal is not replaced by service authentication."
+    },
+    "F04": {
+      "status": "partial",
+      "evidence_or_remaining": "Government K2 receipt lookup rechecks reviewer and server-derived command hash. Generic WireKernel replay authorization remains open."
+    },
+    "F05": {
+      "status": "open",
+      "evidence_or_remaining": "Durable atomic command registry and separate no-IO authorization/preparation are not implemented; in-memory registries remain."
+    },
+    "F06": {
+      "status": "open",
+      "evidence_or_remaining": "Mandatory Moderation manual crisis delivery still needs durable Notifications intent/inbox for the owner audience."
+    },
+    "F07": {
+      "status": "open",
+      "evidence_or_remaining": "Revision-aware product withdrawal consumers remain to be implemented."
+    },
+    "F08": {
+      "status": "open",
+      "evidence_or_remaining": "Government prescreen revision/held workflow and documentary Files prepare/K2 boundary still require implementation."
+    },
+    "F09": {
+      "status": "open",
+      "evidence_or_remaining": "Durable Government worker, lease/fence/HWM/catch-up and generation pointer remain open."
+    },
+    "F10": {
+      "status": "partial",
+      "evidence_or_remaining": "Calendar close no longer grants complete history; known enrollment/employment intervals used as-of; daily meta retained in Government and exposed to its reader. Attested full history coverage remains unavailable."
+    },
+    "F11": {
+      "status": "open",
+      "evidence_or_remaining": "Government export upload/attach authorization cycle and resumable external IO remain open."
+    },
+    "F12": {
+      "status": "partial",
+      "evidence_or_remaining": "AI StartSession observations precede FSM; caller transaction refused. Academy/Government/Moderation owner IO paths remain open."
+    },
+    "F13": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "All used base intent/reservation custody refuses destructive downgrade, including pre-task pending/unknown; reconcile downgrade protects early outstanding states."
+    },
+    "F14": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Admission stores consent/data reference; current consent, erasure and grant checked outside SQL before first provider attempt, with locked task binding; settlement recovery stays separate."
+    },
+    "F15": {
+      "status": "open",
+      "evidence_or_remaining": "Content revision/hash/policy/QA publication binding remains incomplete; capabilities stay closed."
+    },
+    "F16": {
+      "status": "blocked_missing_protocol",
+      "evidence_or_remaining": "No agreed external payout execution/status provider protocol exists in the inspected implementation. Local confirmed ledger is not external execution; no new payment product selected."
+    },
+    "F17": {
+      "status": "implemented_verified",
+      "evidence_or_remaining": "Social/Messenger managers and concrete fake methods refuse production before state/ref mutation; explicit testing fake remains usable."
+    },
+    "F18": {
+      "status": "partial",
+      "evidence_or_remaining": "Active pending C4.2 summary corrected to19; affected iterations reopened, seven new tests mapped with actual evidence, local runner preserves owner-only isolation. Full historical assertion/disposition mapping and C6.2 evidence remain open."
+    }
+  },
+  "validated_runs": {
+    "storage/hybrid/local/l762a1fd0e3/AiCore.json": {
+      "status": "passed",
+      "tests": 85,
+      "passed": 85,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/la54eeb084b/Billing.json": {
+      "status": "passed",
+      "tests": 29,
+      "passed": 29,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/la54eeb084b/Marketplace.json": {
+      "status": "passed",
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l9e488eb128/Government.json": {
+      "status": "passed",
+      "tests": 24,
+      "passed": 24,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l9e488eb128/Government-isolated.json": {
+      "status": "passed",
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l658950dded/Analytics.json": {
+      "status": "passed",
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l658950dded/Timetable.json": {
+      "status": "no-tests",
+      "tests": 0,
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l658950dded/SchoolOrg.json": {
+      "status": "no-tests",
+      "tests": 0,
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l658950dded/Contingent.json": {
+      "status": "no-tests",
+      "tests": 0,
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "storage/hybrid/local/l658950dded/Journal.json": {
+      "status": "no-tests",
+      "tests": 0,
+      "passed": 0,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "gate": {
+    "run": "g162716137733",
+    "command": "bash tools/bin/gate HEAD --suites",
+    "base": "5c75842ef6509589deafcacdeb619d9aa4fa9e9d",
+    "exit": 0,
+    "scope": "all 15 impact-selected services; intermediate review repair, not closing full or C6.2 acceptance",
+    "service_suites": {
+      "academy": {
+        "suites": 6,
+        "passed": 6,
+        "no_tests": 0,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "admin": {
+        "suites": 3,
+        "passed": 3,
+        "no_tests": 0,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "ai": {
+        "suites": 6,
+        "passed": 6,
+        "no_tests": 0,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "commerce": {
+        "suites": 9,
+        "passed": 8,
+        "no_tests": 1,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "community": {
+        "suites": 9,
+        "passed": 7,
+        "no_tests": 2,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "content": {
+        "suites": 9,
+        "passed": 6,
+        "no_tests": 0,
+        "skeleton": 3,
+        "failed": 0
+      },
+      "files": {
+        "suites": 6,
+        "passed": 5,
+        "no_tests": 1,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "government": {
+        "suites": 8,
+        "passed": 8,
+        "no_tests": 0,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "identity": {
+        "suites": 6,
+        "passed": 5,
+        "no_tests": 1,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "learning": {
+        "suites": 6,
+        "passed": 5,
+        "no_tests": 0,
+        "skeleton": 1,
+        "failed": 0
+      },
+      "moderation": {
+        "suites": 6,
+        "passed": 5,
+        "no_tests": 1,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "notifications": {
+        "suites": 6,
+        "passed": 6,
+        "no_tests": 0,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "platform": {
+        "suites": 6,
+        "passed": 6,
+        "no_tests": 0,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "public": {
+        "suites": 6,
+        "passed": 3,
+        "no_tests": 3,
+        "skeleton": 0,
+        "failed": 0
+      },
+      "school": {
+        "suites": 18,
+        "passed": 17,
+        "no_tests": 1,
+        "skeleton": 0,
+        "failed": 0
+      }
+    },
+    "totals": {
+      "suites": 110,
+      "passed": 96,
+      "no_tests": 10,
+      "skeleton": 4,
+      "failed": 0
+    },
+    "db_clean_install": {
+      "passed": 70,
+      "failed": 0
+    },
+    "isolation": {
+      "services": 15,
+      "failed": 0
+    },
+    "negatives": "47 CI + 18 workspace + 22 contracts passed",
+    "disk_gib_before": 26.6,
+    "disk_gib_after_suites": 26.3
+  },
+  "limits": [
+    "No real LLM/voice/SocKit/payout provider success claimed.",
+    "Owner-deferred cross-owner principal remains unresolved.",
+    "No mirror exact-head ci-gate or fresh-clone C6.2 acceptance claimed.",
+    "Source review and original Chatom deletion are unrelated worktree inputs."
+  ],
+  "failures_and_repairs": [
+    {
+      "run": "l5e484f74a5",
+      "cause": "Burn-rate fixture spent 100.01 from 100 after the common debit invariant was enforced.",
+      "repair": "Funded its extra debit; retained the original threshold assertions."
+    },
+    {
+      "runs": [
+        "l2854d4014e",
+        "l7376df7acc"
+      ],
+      "cause": "Runtime fixture manifest absent, then six child connections exceeded the existing five-connection runtime budget.",
+      "repair": "Declared the owner boundary; ran all original contenders in batches of at most five without changing role limits."
+    },
+    {
+      "runs": [
+        "l0a0a8a325b",
+        "le09e5e44af"
+      ],
+      "cause": "New scoped rollback probes and committed session checks exposed old fixture assumptions.",
+      "repair": "Explicit scoped model access and committed ServiceTestCase fixtures; no tenant/FSM guard exceptions."
+    },
+    {
+      "run": "lbe5251a9d3",
+      "cause": "Separate Commerce fixture did not autoload its own test policy.",
+      "repair": "Explicitly required its owning test policy; actual runtime contour then passed."
+    },
+    {
+      "run": "l9c6ad0047f",
+      "cause": "Unfiltered local runner mixed strict owner-only schema checks with declared companion-owner tests.",
+      "repair": "Used the existing isolated_tests manifest split, matching service-suites.sh; both Government contours passed."
+    },
+    {
+      "runs": [
+        "g161953104609",
+        "g162054107908"
+      ],
+      "cause": "Reopened C4.1 invalidated frozen closed-iteration exceptions; seven new tests lacked ledger dispositions.",
+      "repair": "Removed stale frozen exceptions and recorded actual test evidence; no pending adapter was relabeled delivered."
+    },
+    {
+      "run": "g162230112921",
+      "cause": "As-of count query introduced DB::raw without its facade import.",
+      "repair": "Restored the import; standalone positive isolation diagnosed the real source error."
+    },
+    {
+      "run": "g162500121787",
+      "cause": "Contracts negative fixture implicitly assumed C4.1 remained closed after the review reopened it.",
+      "repair": "The disposable fixture now explicitly sets its own closed status; the production validator is unchanged."
+    }
+  ],
+  "additional_followup_outside_review": [],
+  "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
+  "next_unit": "F04 generic replay: current owner result authorization plus immutable actor binding before stored return, without repeating mutation. F05 atomic durable registry remains separate."
+}

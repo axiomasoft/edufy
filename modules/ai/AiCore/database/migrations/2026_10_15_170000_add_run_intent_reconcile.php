@@ -27,7 +27,7 @@ return new class extends Migration
     {
         OwnerAdmission::require('ai.migrations.execute');
         // A downgrade must not reset a used retry budget or erase a live claim.
-        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT ai_intent_retry_rollback_safe CHECK (reconcile_attempts = 0 AND reconcile_token IS NULL AND reconcile_enabled)");
+        DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT ai_intent_retry_rollback_safe CHECK (state NOT IN ('pending_reserve', 'reserve_unknown', 'reserved') AND reconcile_attempts = 0 AND reconcile_token IS NULL AND reconcile_enabled)");
         DB::statement("ALTER TABLE {$this->table()} DROP CONSTRAINT ai_intent_retry_rollback_safe");
         Schema::table($this->table(), fn (Blueprint $table) => $table->dropColumn(['reconcile_enabled', 'reconcile_attempts', 'reconcile_after', 'reconcile_token', 'reconcile_error']));
     }

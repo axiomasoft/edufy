@@ -16,6 +16,7 @@ use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\PrescreenPort;
 use Government\Contracts\MinistryVettingProcess;
+use Government\Contracts\PreparedFileBinding;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
@@ -98,6 +99,50 @@ final class VettingOwnerTest extends ServiceTestCase
             $this->assertDenied(fn () => $this->process()->fire(edge: 'gov_vetting.approve', verificationId: $id,
                 payload: ['basis_verified' => true, 'basis_verified_offline' => true], actorId: $reviewer));
             $this->assertSame(0, MinistryStaff::query()->count());
+        });
+    }
+
+    public function test_approval_receipt_rechecks_reviewer_before_lookup_and_never_trusts_a_payload_hash(): void
+    {
+        [$candidate, $reviewer, $basis] = $this->world();
+        $this->prescreen = fn (array $v): array => ['verdict' => 'allow', 'request_id' => $v['request_id']];
+        $this->platform(function () use ($candidate, $reviewer, $basis): void {
+            $id = $this->process()->submit($basis, $candidate);
+            $this->process()->startPrescreen($id);
+            $this->process()->fire('gov_vetting.approve', $id, ['basis_verified' => true, 'basis_verified_offline' => true], $reviewer);
+            $binding = new class implements PreparedFileBinding
+            {
+                public array $hashes = [];
+
+                public function stored(string $objectType, string $objectId, string $operationId, string $requestHash): ?string
+                {
+                    $this->hashes[] = $requestHash;
+
+                    return 'approved';
+                }
+
+                public function commit(string $actorId, string $objectType, string $objectId, string $scopeType, ?string $scopeId, string $operationId, int $expectedRevision, string $requestHash): void
+                {
+                    throw new LogicException('Replay must not mutate.');
+                }
+
+                public function retry(callable $command): mixed
+                {
+                    throw new LogicException('Replay must not run a mutation.');
+                }
+            };
+            app()->instance(PreparedFileBinding::class, $binding);
+            $payload = ['prepared_operation_id' => '01920000-0000-7000-8000-0000000000f1', 'expected_revision' => 1,
+                'basis_verified' => true, 'basis_verified_offline' => true, 'request_hash' => str_repeat('a', 64)];
+            $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, $payload, $reviewer));
+            $this->assertNotSame($payload['request_hash'], $binding->hashes[0]);
+            $this->assertSame('approved', $this->process()->fire('gov_vetting.approve', $id, [...$payload, 'request_hash' => str_repeat('b', 64)], $reviewer));
+            $this->assertSame($binding->hashes[0], $binding->hashes[1]);
+            $this->admins[$reviewer] = false;
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $payload, $reviewer));
+            $this->assertDenied(fn () => $this->process()->fire('gov_vetting.approve', $id, $payload, $candidate));
+            $this->assertCount(2, $binding->hashes);
+            $this->assertSame(1, MinistryStaff::query()->count());
         });
     }
 

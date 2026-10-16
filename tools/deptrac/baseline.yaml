@@ -97,7 +97,6 @@ deptrac:
       - AiCore\Infrastructure\Agents\CrisisAgent
       - AiCore\Infrastructure\Agents\HomeworkCheckAgent
       - AiCore\Infrastructure\Composition\OwnerAdmission
-      - AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler
     AiCore\Domain\Fsm\AiTaskMachine:
       - AiCore\Application\Run\AiTaskRunGuard
       - AiCore\Application\Run\AiTaskRunWriter

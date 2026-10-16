@@ -9,11 +9,12 @@ use Billing\Domain\Models\Reservation;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * C4.1: commerce.reservations.reserve. One reservation per (caller, operation_id): the same request hash returns the
  * stored reservation, a different hash is a conflict. Amounts are credits in minor units (1/10000, currency XCR). The
- * credit account row is locked, so concurrent reserves never exceed balance minus live reservations.
+ * credit account row is locked, so concurrent reserves never exceed balance minus all unsettled reservations, including expired busy operations.
  */
 final readonly class ReserveCredits
 {
@@ -28,13 +29,26 @@ final readonly class ReserveCredits
         }
         try {
             return DB::transaction(function () use ($caller, $operationId, $requestHash, $accountRef, $amountMinor, $purpose, $leaseSeconds): array {
-                $account = CreditAccount::query()->whereKey($accountRef)->lockForUpdate()->first();
+                $accounts = CreditAccount::query();
+                if (str_starts_with($accountRef, 'school:') && Str::isUuid(substr($accountRef, 7))) {
+                    $accounts->whereIn('holder_type', CreditAccount::SCHOOL_HOLDER_TYPES)->where('holder_id', substr($accountRef, 7));
+                } elseif (Str::isUuid($accountRef)) {
+                    $accounts->whereKey($accountRef);
+                } else {
+                    throw new ReservationRejected('commerce.account_not_found', notFound: true);
+                }
+                $matches = $accounts->orderBy('id')->lockForUpdate()->limit(2)->get();
+                if ($matches->count() > 1) {
+                    throw new ReservationRejected('commerce.account_ambiguous');
+                }
+                $account = $matches->first();
                 if ($account === null) {
                     throw new ReservationRejected('commerce.account_not_found', notFound: true);
                 }
+                $accountRef = $account->id;
                 $now = CarbonImmutable::now();
-                $live = (int) Reservation::query()->where('account_ref', $accountRef)->where('state', 'reserved')
-                    ->where('lease_until', '>', $now)->sum('amount_minor');
+                $live = (int) Reservation::query()->where('account_ref', $accountRef)->whereIn('state', ['reserved', 'expired'])
+                    ->sum('amount_minor');
                 $balanceMinor = (int) bcmul((string) $account->balance, '10000', 0);
                 if ($balanceMinor - $live < $amountMinor) {
                     throw new ReservationRejected('commerce.insufficient_credits');

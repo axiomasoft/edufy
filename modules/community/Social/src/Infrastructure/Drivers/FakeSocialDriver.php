@@ -12,6 +12,7 @@ use Social\Contracts\SocialGroupRef;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;
 use Social\Contracts\SocialSurface;
+use Social\Infrastructure\Composition\FakeDriverGuard;
 use Social\Infrastructure\Composition\OwnerAdmission;
 
 final class FakeSocialDriver implements SocialPort
@@ -31,6 +32,7 @@ final class FakeSocialDriver implements SocialPort
         ?string $body = null,
         PostPublicationStatus $status = PostPublicationStatus::Published,
     ): SocialPostRef {
+        FakeDriverGuard::assertAllowed();
         $this->publishCallCount++;
         $ref = (string) Str::uuid7();
         $this->posts[$ref] = [
@@ -46,6 +48,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function hydrate(array $postRefs, string $viewerUserId): array
     {
+        FakeDriverGuard::assertAllowed();
         unset($viewerUserId);
 
         return array_values(array_map(
@@ -60,12 +63,15 @@ final class FakeSocialDriver implements SocialPort
 
     public function publicPostRefs(array $postRefs): array
     {
+        FakeDriverGuard::assertAllowed();
+
         return array_values(array_filter($postRefs, fn (string $ref): bool => ($this->posts[$ref]['status'] ?? null) === PostPublicationStatus::Published->value
             && ($this->posts[$ref]['privacy']['scope'] ?? null) === 'public'));
     }
 
     public function joinGroup(SocialGroupRef $groupRef, string $userId): void
     {
+        FakeDriverGuard::assertAllowed();
         $this->groupMembers[$groupRef->ref] ??= [];
         $this->groupMembers[$groupRef->ref][] = $userId;
         $this->groupMembers[$groupRef->ref] = array_values(array_unique($this->groupMembers[$groupRef->ref]));
@@ -73,6 +79,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function leaveGroup(SocialGroupRef $groupRef, string $userId): void
     {
+        FakeDriverGuard::assertAllowed();
         $this->groupMembers[$groupRef->ref] = array_values(array_filter(
             $this->groupMembers[$groupRef->ref] ?? [],
             static fn (string $memberId): bool => $memberId !== $userId,
@@ -81,6 +88,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function hide(SocialPostRef $postRef): void
     {
+        FakeDriverGuard::assertAllowed();
         if (isset($this->posts[$postRef->ref])) {
             $this->posts[$postRef->ref]['status'] = PostPublicationStatus::Hidden->value;
         }
@@ -88,6 +96,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function restore(SocialPostRef $postRef): void
     {
+        FakeDriverGuard::assertAllowed();
         if (isset($this->posts[$postRef->ref])) {
             $this->posts[$postRef->ref]['status'] = PostPublicationStatus::Published->value;
         }
@@ -95,6 +104,7 @@ final class FakeSocialDriver implements SocialPort
 
     public function erase(string $subjectUserId): ErasurePortResult
     {
+        FakeDriverGuard::assertAllowed();
         OwnerAdmission::require('community.infrastructure.drivers.fakesocialdriver.erase');
         unset($subjectUserId);
 

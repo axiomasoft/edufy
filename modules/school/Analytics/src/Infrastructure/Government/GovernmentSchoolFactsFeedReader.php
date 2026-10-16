@@ -13,10 +13,9 @@ use DateTimeInterface;
 
 /**
  * C1.2: wraps the A2.5 reader with suppression and provenance.
- * - daily: as_of is the projection row write; complete when it was written after the day closed (UTC), partial when
- *   written during the day, missing when there is no row (rates then null). Generation = as_of in ms.
- * - contingent/report: live from school OLTP; complete only for a closed period (snapshot before today), else partial.
- *   Statutory form cells go to the competent authority as counts (no PII) and are not suppressed (recorded decision).
+ * A calendar boundary or projection timestamp does not prove source coverage. Until the owner has an attested
+ * history-coverage mechanism, existing source rows are partial and absent daily projections are missing.
+ * Statutory cells retain their explicit no-PII suppression policy; unknown history never authorizes a complete export.
  * Revision = sha256 of the canonical facts, so an unchanged recomputation keeps its revision.
  */
 final readonly class GovernmentSchoolFactsFeedReader implements GovernmentSchoolFactsFeed
@@ -28,7 +27,7 @@ final readonly class GovernmentSchoolFactsFeedReader implements GovernmentSchool
         $raw = $this->facts->dailyFacts($schoolId, $day);
         $row = SchoolAnalyticsDaily::query()->where('school_id', $schoolId)->whereDate('date', $day)->first(['updated_at']);
         $asOf = $row?->updated_at === null ? null : CarbonImmutable::parse($row->updated_at)->utc();
-        $completeness = $asOf === null ? 'missing' : ($asOf->greaterThanOrEqualTo(CarbonImmutable::parse($day, 'UTC')->addDay()) ? 'complete' : 'partial');
+        $completeness = $asOf === null ? 'missing' : 'partial';
         $byClass = $raw['students_active_by_class'];
         $suppressed = CellSuppression::apply(array_sum($byClass), $byClass, $minCell);
         $facts = [
@@ -53,18 +52,13 @@ final readonly class GovernmentSchoolFactsFeedReader implements GovernmentSchool
     public function contingent(string $schoolId, string $snapshotDate, string $yearStart): array
     {
         return $this->envelope($schoolId, $yearStart, $snapshotDate, 'contingent_counts', $this->facts->contingentCounts($schoolId, $snapshotDate, $yearStart),
-            CarbonImmutable::now('UTC'), $this->closed($snapshotDate), null, []);
+            CarbonImmutable::now('UTC'), 'partial', null, []);
     }
 
     public function report(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
     {
         return $this->envelope($schoolId, $yearStart, $snapshotDate, 'report_counts', $this->facts->reportCounts($schoolId, $academicYearId, $snapshotDate, $yearStart),
-            CarbonImmutable::now('UTC'), $this->closed($snapshotDate), null, []);
-    }
-
-    private function closed(string $snapshotDate): string
-    {
-        return $snapshotDate < CarbonImmutable::now('UTC')->toDateString() ? 'complete' : 'partial';
+            CarbonImmutable::now('UTC'), 'partial', null, []);
     }
 
     /**

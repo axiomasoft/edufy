@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * C4.1: capture/release of a reservation. The reservation row is locked: exactly one terminal transition wins.
  * Repeating the winning transition is a replay (same answer); the opposite one is a conflict. Capture debits the
- * ledger (consume, reference bil_reservation:<id>) in the same transaction; an expired lease cannot be captured.
+ * ledger (consume, reference bil_reservation:<id>) in the same transaction; expiry blocks new dispatch, while a known outcome can settle its retained hold.
  */
 final readonly class SettleReservation
 {
@@ -31,17 +31,15 @@ final readonly class SettleReservation
 
                 return $row;
             }
-            if ($row->state !== 'reserved') {
+            if (! in_array($row->state, ['reserved', 'expired'], true)) {
                 throw new ReservationRejected('commerce.reservation_already_'.$row->state);
-            }
-            if ($row->lease_until <= CarbonImmutable::now()) {
-                throw new ReservationRejected('commerce.lease_expired');
             }
             if ($amountMinor > $row->amount_minor) {
                 throw new ReservationRejected('commerce.capture_exceeds_reservation');
             }
-            $this->ledger->consume($row->account_ref, bcdiv((string) $amountMinor, '10000', 4), self::REFERENCE_TYPE, $row->id);
+            // Retire this hold before the ledger checks remaining holds, in this same transaction.
             $row->forceFill(['state' => 'captured', 'captured_minor' => $amountMinor, 'settled_at' => CarbonImmutable::now(), 'revision' => $row->revision + 1])->save();
+            $this->ledger->consume($row->account_ref, bcdiv((string) $amountMinor, '10000', 4), self::REFERENCE_TYPE, $row->id);
 
             return $row;
         });
@@ -54,7 +52,7 @@ final readonly class SettleReservation
             if ($row->state === 'released') {
                 return $row;
             }
-            if ($row->state !== 'reserved') {
+            if (! in_array($row->state, ['reserved', 'expired'], true)) {
                 throw new ReservationRejected('commerce.reservation_already_'.$row->state);
             }
             $row->forceFill(['state' => 'released', 'settled_at' => CarbonImmutable::now(), 'revision' => $row->revision + 1])->save();

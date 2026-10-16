@@ -5,6 +5,8 @@ declare(strict_types=1);
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\Identity\ConsentRecord;
+use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Platform\ErasureReviewSource;
 use AiCore\Application\Run\AiTaskRunWriter;
@@ -1328,3 +1330,55 @@ it('retains confirmed personal capture through revoked local finalization and re
             ->and($commerce->settlements)->toHaveCount(1)->and($commerce->statuses)->toBe([]);
     });
 });
+
+it('binds admission consent and input and rechecks current data permission before the first provider dispatch', function (string $change): void {
+    $reservation = (string) Str::uuid7();
+    $commerce = runIntentStart(ReservationAnswer::reserved($reservation, now()->addMinutes(15)->toIso8601String()));
+    $school = aiLifecycleSchool();
+    $world = InteractiveWorld::bind();
+    $erasures = ErasureRequests::bind();
+    $student = UserRef::create()->id;
+    $actor = UserRef::create()->id;
+    $consent = $world->consent($actor, $student, $school->id, 'personal_data');
+    $request = new AgentRunRequest('lesson_summary', $school->id, ['prompt' => 'protected queued prompt'], studentId: $student, initiatedBy: $actor);
+    runIntentIn($school->id, function () use ($school, $world, $erasures, $student, $actor, $consent, $request, $change, $commerce): void {
+        $handle = app(AgentRunner::class)->run($request);
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
+        expect($intent->consent_ref)->toStartWith('personal_data:'.$consent->id.':')
+            ->and($intent->data_ref)->toBe($request->requestHash());
+        match ($change) {
+            'revoke' => $world->consent($actor, $student, $school->id, 'personal_data', false),
+            'erasure' => $erasures->request($student),
+            'grant' => app(CommerceEntitlements::class)->disable($school->id, 'lesson_summary'),
+            'identity_down' => app()->instance(ConsentService::class, new class implements ConsentService
+            {
+                public function current(string $studentId, string $type, ConsentScope $scope, ?string $schoolId): ?ConsentRecord
+                {
+                    throw new CapabilityUnavailable('consent', 'identity', 'unavailable');
+                }
+
+                public function currentScoped(string $studentId, string $type, string $scopeType, string $scopeId): ?ConsentRecord
+                {
+                    throw new LogicException('unexpected');
+                }
+
+                public function isGranted(string $studentId, string $type, ?string $schoolId = null): bool
+                {
+                    throw new LogicException('unexpected');
+                }
+            }),
+        };
+        $llm = Mockery::mock(LlmPort::class);
+        $llm->shouldNotReceive('complete');
+        app()->instance(LlmPort::class, $llm);
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        try {
+            app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
+            test()->fail('Forbidden prompt was sent.');
+        } catch (ValidationException|CapabilityUnavailable) {
+            expect(AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole()->state)->toBe(AiRunExecution::QUEUED)
+                ->and(AiTask::query()->findOrFail($handle->taskId)->status)->toBe(AiTaskStatus::Queued)
+                ->and($commerce->settlements)->toBe([])->and($commerce->calls)->toHaveCount(1);
+        }
+    });
+})->with(['revoke', 'erasure', 'grant', 'identity_down']);

@@ -44,3 +44,18 @@ ministry access policies and snapshot/projection jobs.
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Government`.
+
+
+## Static-review repairs (2026-10-16)
+
+K2 approval replay checks current reviewer authority before receipt lookup.
+Government derives the command hash from the object, operation, actor and
+approval body; a supplied `request_hash` grants no identity. Receipt lookup is
+bound to the specific operation. Generic wire replay remains separate (F04/F05).
+
+Daily projections retain School's source metadata in `source_provenance` and
+expose it through the ministry reader. Legacy rows without it remain missing;
+a finished local generation never upgrades partial source history to complete.
+The new provenance column refuses destructive downgrade once used. Government
+worker fencing/pointers, real vetting boundaries and resumable Files export
+remain open F08/F09/F11; this repair does not certify those protocols.

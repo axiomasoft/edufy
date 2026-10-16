@@ -16,7 +16,6 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
-use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -64,10 +63,7 @@ final readonly class StartAgentRun implements AgentRunner
 
         $scope = OwnerAdmission::resolve($this->scope, ResolveSubjectScope::class)->resolve(request: $request, definition: $definition);
 
-        if ($scope->studentId !== null && in_array($definition->code, ['lesson_summary', 'recommendations'], true)) {
-            app(ConsentRevocationHandler::class)->assertProfileUpdatesAllowed(
-                studentId: $scope->studentId, schoolId: $scope->schoolId);
-        }
+        $consentRef = app(RunDataAdmission::class)->observe($scope->schoolId, $scope->studentId, $definition->code);
 
         $operationTask = $this->findOperationTask($request, $requestHash);
         if ($operationTask !== null) {
@@ -94,7 +90,7 @@ final readonly class StartAgentRun implements AgentRunner
         $estimate = $rawEstimate;
         $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
         $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
-            operationId: $request->operationId, requestHash: $requestHash);
+            operationId: $request->operationId, requestHash: $request->requestHash(), consentRef: $consentRef);
 
         try {
             $taskId = DB::transaction(function () use ($request, $definition, $scope, $agent, $estimate, $intent, $intentGate, $requestHash): string {

@@ -242,6 +242,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: UpdateKnowledgeMap::class, concrete: UpdateKnowledgeMap::class);
         $this->app->scoped(abstract: ReadKnowledgeAggregate::class, concrete: ReadKnowledgeAggregate::class);
         $this->app->scoped(abstract: ConsentRevocationHandler::class, concrete: ConsentRevocationHandler::class);
+        $this->app->scoped(Contracts\ProfileWriteAdmission::class, ConsentRevocationHandler::class);
         $this->app->scoped(abstract: KnowledgeMapStoreRepository::class, concrete: KnowledgeMapStoreRepository::class);
         $this->app->singleton(abstract: AtomicHomeworkMarkDetector::class, concrete: AtomicHomeworkMarkDetector::class);
         $this->app->singleton(abstract: CrisisAwaitingConfirmationDetector::class, concrete: CrisisAwaitingConfirmationDetector::class);

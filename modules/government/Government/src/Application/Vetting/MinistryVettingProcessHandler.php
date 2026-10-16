@@ -80,6 +80,10 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         if (! is_string($operationId) || $operationId === '') {
             return $this->fireLocked('gov_vetting.approve', $verificationId, $payload, $actorId);
         }
+        $verification = MinistryStaffVerification::query()->findOrFail($verificationId);
+        if (! $this->policy()->reviewer(actorId: $actorId, subject: $verification->attributesToArray())) {
+            throw new LogicException('Policy rejected approval replay.');
+        }
         $binding = $this->binding ?? app(PreparedFileBinding::class);
         $hash = $this->requestHash($payload, $verificationId, $operationId, $actorId);
         $stored = $binding->stored('ministry_staff_verification', $verificationId, $operationId, $hash);
@@ -303,13 +307,13 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     /** @param array<string, mixed> $payload */
     private function requestHash(array $payload, string $objectId, string $operationId, string $actorId): string
     {
-        $given = $payload['request_hash'] ?? null;
-        if (is_string($given) && preg_match('/^[0-9a-f]{64}$/', $given) === 1) {
-            return $given;
-        }
-        $revision = is_int($payload['expected_revision'] ?? null) ? (string) $payload['expected_revision'] : '';
-
-        return hash('sha256', 'gov_vetting.approve|'.$objectId.'|'.$operationId.'|'.$revision.'|'.$actorId);
+        return hash('sha256', json_encode([
+            'command' => 'gov_vetting.approve', 'object_id' => $objectId, 'operation_id' => $operationId,
+            'actor_id' => $actorId, 'expected_revision' => $payload['expected_revision'] ?? null,
+            'basis_verified' => ($payload['basis_verified'] ?? false) === true,
+            'basis_verified_offline' => ($payload['basis_verified_offline'] ?? false) === true,
+            'review_notes' => $payload['review_notes'] ?? null,
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
     private function close(MinistryStaff $membership, string $actorId): void

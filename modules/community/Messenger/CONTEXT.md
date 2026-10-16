@@ -40,3 +40,8 @@ holding queue and bridge inbox handlers.
 ## Тесты
 
 Run `TEST_RUN_ID=<id> make test-module MODULE=Messenger`.
+
+
+Production rejects fake driver selection and every direct fake operation before
+any state, reference or counter mutation (`production_fake_forbidden`). Testing
+fixtures remain available. This refusal does not certify external delivery (F17).

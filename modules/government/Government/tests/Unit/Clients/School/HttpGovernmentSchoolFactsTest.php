@@ -60,7 +60,8 @@ it('returns the suppressed facts the school sent, in the scope of that school', 
     ]);
 
     expect($this->facts->dailyFacts(GOV_SCHOOL, '2026-10-10'))->toBe(['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => null,
-        'students_active_by_class' => [$class => null], 'classes_count' => 1, 'staff_active_count' => 4])
+        'students_active_by_class' => [$class => null], 'classes_count' => 1, 'staff_active_count' => 4,
+        'source_provenance' => govMeta('daily_dashboard', '2026-10-10', '2026-10-10')])
         ->and($this->facts->academicYearOn(GOV_SCHOOL, '2026-08-01'))->toBeNull()
         ->and($this->scopes)->toBe([GOV_SCHOOL, GOV_SCHOOL]);
 });

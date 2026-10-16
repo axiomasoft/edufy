@@ -12,6 +12,7 @@ use Messenger\Contracts\MessengerHistoryResult;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Infrastructure\Chatom\ChatomMessengerDriver;
+use Messenger\Infrastructure\Composition\FakeDriverGuard;
 use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MessengerDriverManager implements MessengerPort
@@ -115,6 +116,10 @@ final readonly class MessengerDriverManager implements MessengerPort
     {
         $driver = config(key: 'messenger.driver');
         $driverName = is_string($driver) ? $driver : '';
+
+        if ($driverName === 'fake') {
+            FakeDriverGuard::assertAllowed();
+        }
 
         return match ($driverName) {
             'fake' => OwnerAdmission::resolve($this->fake, FakeMessengerDriver::class),

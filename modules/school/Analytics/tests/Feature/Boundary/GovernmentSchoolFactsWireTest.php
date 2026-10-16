@@ -90,7 +90,7 @@ it('suppresses small classes and their rates before the facts leave the school',
         ->and($facts['students_active_count'])->toBe(22)
         ->and($facts['attendance_rate'])->toBe('0.9100')
         ->and($meta['suppression'])->toBe(['min_cell' => 5, 'cells' => ['segment:'.$small, 'segment:'.$big]])
-        ->and($meta['completeness'])->toBe('complete')
+        ->and($meta['completeness'])->toBe('partial')
         ->and($meta['school_id'])->toBe($school)
         ->and($meta['period'])->toBe(['from' => '2026-10-10', 'to' => '2026-10-10'])
         ->and($meta['form'])->toBe('daily_dashboard')
@@ -111,7 +111,7 @@ it('answers an empty cohort with zero and no rates', function (): void {
         ->and($facts['attendance_rate'])->toBeNull()->and($facts['avg_mark'])->toBeNull();
 });
 
-it('marks a day computed before it closed as partial and a day without projection as missing', function (): void {
+it('never infers complete source history from a closed date or projection timestamp', function (): void {
     $school = School::factory()->create()->id;
     $this->raw->byClass = ['01920000-0000-7000-8000-0000000007c3' => 30];
     analyticsRow($school, '2026-10-11', '2026-10-11T12:00:00Z');
@@ -125,7 +125,7 @@ it('marks a day computed before it closed as partial and a day without projectio
     $closed = govFactsWire('report-counts', ['school_id' => $school, 'academic_year_id' => '01920000-0000-7000-8000-0000000007a1', 'snapshot_date' => '2026-10-11', 'year_start' => '2026-09-01'], $school)->json('data.result.meta');
     expect($open['meta']['completeness'])->toBe('partial')->and($open['meta']['form'])->toBe('contingent_counts')
         ->and($open['facts']['students_total'])->toBe(2)
-        ->and($closed['completeness'])->toBe('complete')->and($closed['period'])->toBe(['from' => '2026-09-01', 'to' => '2026-10-11']);
+        ->and($closed['completeness'])->toBe('partial')->and($closed['period'])->toBe(['from' => '2026-09-01', 'to' => '2026-10-11']);
 
     $noYear = govFactsWire('academic-year-on', ['school_id' => $school, 'date' => '2026-08-01'], $school)->json('data.result');
     expect($noYear['facts'])->toBeNull()->and($noYear['meta']['completeness'])->toBe('missing');

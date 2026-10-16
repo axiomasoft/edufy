@@ -49,15 +49,24 @@ function localServiceTests(string $root, string $service, ?string $filter): int
     $rc = 0;
     try {
         foreach ($modules as $module) {
-            $cmd = "{$compose} -p {$project} --profile db run --rm --no-deps -T -e TEST_RUN_ID={$run} test module {$module} --suite integration"
-                .' '.escapeshellarg('--out='.$results.'/'.$module.'.json')
-                .($filter !== null ? ' '.escapeshellarg("--filter={$filter}") : '');
-            $code = localRun($cmd);
-            if (is_file($root.'/'.$results.'/'.$module.'.json')) {
-                echo 'test: result '.$results.'/'.$module.'.json'.PHP_EOL;
+            $manifestPath = $root.'/modules/'.$service.'/'.$module.'/tests/owner-boundaries.json';
+            $manifest = is_file($manifestPath) ? json_decode(file_get_contents($manifestPath), true, flags: JSON_THROW_ON_ERROR) : [];
+            $isolated = implode('|', array_map(static fn (string $name): string => preg_quote($name, '~'), $manifest['isolated_tests'] ?? []));
+            // Keep strict schema isolation separate from companion-owner fixtures, as service-suites.sh does.
+            $runs = $filter === null && $isolated !== ''
+                ? [$module.'-isolated' => $isolated, $module => '^(?!.*('.$isolated.'))']
+                : [$module => $filter];
+            foreach ($runs as $resultName => $runFilter) {
+                $cmd = "{$compose} -p {$project} --profile db run --rm --no-deps -T -e TEST_RUN_ID={$run} test module {$module} --suite integration"
+                    .' '.escapeshellarg('--out='.$results.'/'.$resultName.'.json')
+                    .($runFilter !== null ? ' '.escapeshellarg("--filter={$runFilter}") : '');
+                $code = localRun($cmd);
+                if (is_file($root.'/'.$results.'/'.$resultName.'.json')) {
+                    echo 'test: result '.$results.'/'.$resultName.'.json'.PHP_EOL;
+                }
+                // 3 = no tests discovered/all deferred: not a failure for a local run.
+                $rc = ($code === 0 || $code === 3) ? $rc : 1;
             }
-            // 3 = no tests discovered/all deferred: not a failure for a local run.
-            $rc = ($code === 0 || $code === 3) ? $rc : 1;
         }
     } finally {
         localRun("{$compose} -p {$project} --profile db down -v >/dev/null 2>&1");

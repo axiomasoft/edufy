@@ -11,6 +11,7 @@ use AiCore\Contracts\PublishedModuleReader;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Events\AiSessionStarted;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
+use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
@@ -19,6 +20,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
@@ -47,6 +49,9 @@ final readonly class StartSession
         ?string $actorId = null,
     ): string {
         OwnerAdmission::require('ai.application.interactive.startsession.execute');
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Session admission requires committed owner observations outside a database transaction.');
+        }
         TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
         if (! OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
             throw ValidationException::withMessages(['student_id' => ['Ученик не состоит в выбранной школе.']]);
@@ -70,6 +75,10 @@ final readonly class StartSession
             throw ValidationException::withMessages(['context' => ['Нужна тема или опубликованный модуль курса.']]);
         }
 
+        $mode = OwnerAdmission::resolve($this->mediaMode, ResolveStartMode::class)->execute(
+            studentId: $studentId, schoolId: $schoolId, topicId: $topicId,
+        );
+
         return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
             edge: 'session.start',
             subjectType: 'ai_session',
@@ -80,6 +89,7 @@ final readonly class StartSession
                 'discipline_id' => $disciplineId,
                 'kb_topic_id' => $topicId,
                 'cnt_module_id' => $contentModuleId,
+                'realtime_media_mode' => $mode->value,
             ],
             actorId: $actorId,
         );
@@ -99,15 +109,16 @@ final readonly class StartSession
             throw new LogicException('Старт сессии требует student_id и school_id.');
         }
 
+        $mode = RealtimeMediaMode::tryFrom((string) ($payload['realtime_media_mode'] ?? ''));
+        if ($mode === null) {
+            throw new LogicException('Session start requires a prepared media mode.');
+        }
+
         $session = AiSession::query()->create([
             ...$payload,
             'initiated_by' => $actorId,
             'status' => AiSessionStatus::Active->value,
-            'realtime_media_mode' => OwnerAdmission::resolve($this->mediaMode, ResolveStartMode::class)->execute(
-                studentId: $studentId,
-                schoolId: $schoolId,
-                topicId: is_string($payload['kb_topic_id'] ?? null) ? $payload['kb_topic_id'] : null,
-            )->value,
+            'realtime_media_mode' => $mode->value,
             'started_at' => now(),
             'disclosure_shown_at' => [],
         ]);

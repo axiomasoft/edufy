@@ -64,6 +64,7 @@ final readonly class MinistryDashboardBuilder
                 'students_active_by_class' => $suppressed['students_active_by_class'],
                 'classes_count' => $classesCount,
                 'staff_active_count' => $staffActive,
+                'source_provenance' => $facts['source_provenance'] ?? null,
             ]);
 
             return $payload;

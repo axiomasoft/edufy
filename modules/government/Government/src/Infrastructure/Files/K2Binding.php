@@ -19,7 +19,7 @@ final readonly class K2Binding implements PreparedFileBinding
 {
     public function stored(string $objectType, string $objectId, string $operationId, string $requestHash): ?string
     {
-        $row = $this->scoped($objectType)->where('object_id', $objectId)->orderByDesc('id')->first();
+        $row = $this->scoped($objectType)->where('object_id', $objectId)->where('actor_role', $operationId)->orderByDesc('id')->first();
         if ($row instanceof K2ApprovalReceipt) {
             $payload = $this->payload($row);
             if (($payload['request_hash'] ?? '') === $requestHash) {

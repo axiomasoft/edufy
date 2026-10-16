@@ -12,6 +12,7 @@ use Social\Contracts\SocialGroupRef;
 use Social\Contracts\SocialPort;
 use Social\Contracts\SocialPostRef;
 use Social\Contracts\SocialSurface;
+use Social\Infrastructure\Composition\FakeDriverGuard;
 use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SocialDriverManager implements SocialPort
@@ -84,6 +85,10 @@ final readonly class SocialDriverManager implements SocialPort
     {
         $driver = config(key: 'social.driver');
         $driverName = is_string($driver) ? $driver : '';
+
+        if ($driverName === 'fake') {
+            FakeDriverGuard::assertAllowed();
+        }
 
         return match ($driverName) {
             'fake' => OwnerAdmission::resolve($this->fake, FakeSocialDriver::class),

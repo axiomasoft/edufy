@@ -45,6 +45,9 @@ return new class extends Migration
     public function down(): void
     {
         OwnerAdmission::require('ai.migrations.execute');
+        if (Schema::hasTable($this->table())) {
+            DB::statement("ALTER TABLE {$this->table()} ADD CONSTRAINT custody_rollback_requires_empty CHECK (false)");
+        }
         Schema::dropIfExists($this->table());
     }
 

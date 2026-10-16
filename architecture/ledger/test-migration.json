@@ -13009,10 +13009,10 @@
         "note": "A5.2: unit test of Platform\\Application\\Registry\\ModuleRegistryReader (platform module class) — moves into modules/platform/Platform/tests/Unit with the platform owner iteration; assertions kept."
       },
       {
-       "file": "tests/Arch/IsolationPerimeterTest.php",
-       "kind": "test",
-       "status": "replaced_by:tools/tests/static-arch/IsolationPerimeterTest.php",
-       "note": "C4.2 U7b: isolation source/metadata assertions execute in blocking workspace audit without foreign business autoload. Actual AI PersonalData declarations (including Sessions) and central explicit metadata parsed; nonempty Government production scan and deliberate alias violation retained. Government runtime discovery remains existing pending:D2.1."
+        "file": "tests/Arch/IsolationPerimeterTest.php",
+        "kind": "test",
+        "status": "replaced_by:tools/tests/static-arch/IsolationPerimeterTest.php",
+        "note": "C4.2 U7b: isolation source/metadata assertions execute in blocking workspace audit without foreign business autoload. Actual AI PersonalData declarations (including Sessions) and central explicit metadata parsed; nonempty Government production scan and deliberate alias violation retained. Government runtime discovery remains existing pending:D2.1."
       },
       {
         "file": "tests/Arch/BillingPerimeterTest.php",
@@ -13199,24 +13199,241 @@
       }
     ]
   },
-
   "b2_1": {
     "iteration": "B2.1",
     "note": "Rewritten pending:B2.1 tests run in the owning app. Identity integration TEST_RUN_ID=b21verify1: 33 passed, 188 assertions, 0 failed, 0 skipped.",
     "files": [
-      {"file": "modules/identity/Identity/tests/Feature/AuditedContingentReadTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: sensitive read uses the local audit carrier and an in-module permission double. application+integration b21 runs: 1 passed.", "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/CanonicalAccountConcurrencyTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: worker boots the identity app; audit is carrier_audit. application+integration: 3 passed.", "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/CanonicalAccountTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: identity-local merge assertions. Journal and contingent classes are not loaded in the identity app, so those cross-service assertions are not reproduced here.", "result": {"application": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 9, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: school id is an opaque uuid; append-only scan included. 5 passed.", "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: settings double; container binding stays fail-closed until B4.1. 2 passed.", "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/ParentConsentOwnershipTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: ownership scan and identity-schema canonical guards. The monolith trigger count is not the identity schema. 4 passed.", "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/SchoolContextTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: explicit context via a membership double; AzGuard admin permissions only. 4 passed.", "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/UserSchemaTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: identity app auth provider is the identity user model. 2 passed.", "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php", "kind": "test", "service": "identity", "status": "moved", "note": "B2.1: login, exchange, validate, CSRF, deferred revoke, fail-closed resolver. application b21idapp and integration: 3 passed.", "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}, "integration": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/community/Messenger/tests/Unit/PrincipalActorProviderTest.php", "kind": "test", "service": "community", "status": "moved", "note": "B2.1: loads Chatom\\Actors\\Contracts\\Actor and ActorProvider. The adapter uses the principal account id only. unit: 1 passed, 8 assertions.", "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php", "kind": "test", "service": "government", "status": "moved", "note": "B2.1: AzGuard 0.6 grants gov.schools.dashboard.view inside the ministry scope from government staff, and denies it outside that scope. integration: 1 passed, 5 assertions.", "result": {"integration": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}},
-      {"file": "tests/Arch/ConsentAppendOnlyTest.php", "kind": "test", "status": "replaced_by:modules/identity/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php", "note": "B2.1: append-only scan runs in the identity module test."},
-      {"file": "tests/Arch/IdentityParentConsentOwnershipTest.php", "kind": "test", "status": "replaced_by:modules/identity/Identity/tests/Feature/ParentConsentOwnershipTest.php", "note": "B2.1: ownership and canonical-reference guards run in the identity module. The monolith trigger count is not the identity schema."}
+      {
+        "file": "modules/identity/Identity/tests/Feature/AuditedContingentReadTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: sensitive read uses the local audit carrier and an in-module permission double. application+integration b21 runs: 1 passed.",
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/CanonicalAccountConcurrencyTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: worker boots the identity app; audit is carrier_audit. application+integration: 3 passed.",
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/CanonicalAccountTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: identity-local merge assertions. Journal and contingent classes are not loaded in the identity app, so those cross-service assertions are not reproduced here.",
+        "result": {
+          "application": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 9,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: school id is an opaque uuid; append-only scan included. 5 passed.",
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/Onboarding/SettingsSchoolOnboardingServiceTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: settings double; container binding stays fail-closed until B4.1. 2 passed.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/ParentConsentOwnershipTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: ownership scan and identity-schema canonical guards. The monolith trigger count is not the identity schema. 4 passed.",
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/SchoolContextTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: explicit context via a membership double; AzGuard admin permissions only. 4 passed.",
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/UserSchemaTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: identity app auth provider is the identity user model. 2 passed.",
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/PrincipalProtocolTest.php",
+        "kind": "test",
+        "service": "identity",
+        "status": "moved",
+        "note": "B2.1: login, exchange, validate, CSRF, deferred revoke, fail-closed resolver. application b21idapp and integration: 3 passed.",
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/PrincipalActorProviderTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "moved",
+        "note": "B2.1: loads Chatom\\Actors\\Contracts\\Actor and ActorProvider. The adapter uses the principal account id only. unit: 1 passed, 8 assertions.",
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/government/Government/tests/Feature/MinistryAzGuardGrantTest.php",
+        "kind": "test",
+        "service": "government",
+        "status": "moved",
+        "note": "B2.1: AzGuard 0.6 grants gov.schools.dashboard.view inside the ministry scope from government staff, and denies it outside that scope. integration: 1 passed, 5 assertions.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "tests/Arch/ConsentAppendOnlyTest.php",
+        "kind": "test",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/Consents/AppendOnlyConsentServiceTest.php",
+        "note": "B2.1: append-only scan runs in the identity module test."
+      },
+      {
+        "file": "tests/Arch/IdentityParentConsentOwnershipTest.php",
+        "kind": "test",
+        "status": "replaced_by:modules/identity/Identity/tests/Feature/ParentConsentOwnershipTest.php",
+        "note": "B2.1: ownership and canonical-reference guards run in the identity module. The monolith trigger count is not the identity schema."
+      }
     ]
   },
   "b3_1": {
@@ -13682,7 +13899,14 @@
         "service": "platform",
         "status": "moved",
         "note": "B4.2 application run b42suite.",
-        "result": {"application": {"passed": 8, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 8,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/platform/Platform/tests/Feature/Events/DomainEventsTest.php",
@@ -13690,7 +13914,14 @@
         "service": "platform",
         "status": "moved",
         "note": "B4.2 application run b42suite. relay:sweep is open.",
-        "result": {"application": {"passed": 20, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 20,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/platform/Platform/tests/Feature/Lifecycle/LifecycleCoordinationTest.php",
@@ -13698,7 +13929,14 @@
         "service": "platform",
         "status": "moved",
         "note": "B4.2 application run b42suite.",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/files/Files/tests/Feature/FileLifecycleTest.php",
@@ -13706,7 +13944,14 @@
         "service": "files",
         "status": "moved",
         "note": "B4.2 application run b42files.",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/identity/Identity/tests/Feature/UserErasureTest.php",
@@ -13714,7 +13959,14 @@
         "service": "identity",
         "status": "moved",
         "note": "B4.2 application run b42ident.",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/notifications/Notifications/tests/Feature/NotificationPartitionTest.php",
@@ -13722,7 +13974,14 @@
         "service": "notifications",
         "status": "moved",
         "note": "B4.2 application run b42ntf.",
-        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Tenancy/TerritoryAncestryGuardTest.php",
@@ -13730,7 +13989,14 @@
         "service": "school",
         "status": "moved",
         "note": "B4.2 application run b42school.",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },
@@ -13952,7 +14218,14 @@
         "service": "government",
         "status": "moved",
         "note": "F10: owner-region raw SQL negative moved from SchoolOrg to Government; bfixgovgreen, PHP8.5.8, exit0.",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },
@@ -13966,7 +14239,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: Identity privacy-review authority as a scripted owner double; read events in the owner-local carrier_audit (AuditPort, B4.1) instead of Platform audit_log; the detector reads LocalAuditReadFeed. carrier_audit.created_at widened to microseconds (packages/outbox migration) so read_at == created_at holds.",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/ClubVettingDriversTest.php",
@@ -13974,7 +14254,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: School/Identity readers scripted (ScriptedSchool); assertions kept.",
-        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Fsm21AppealTest.php",
@@ -13982,7 +14269,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: scripted School/Identity owners, Platform policy snapshot values; assertions kept.",
-        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Fsm21ComplaintTest.php",
@@ -13990,7 +14284,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: scripted School staff directory; teacher-only guard kept.",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Fsm21SanctionTest.php",
@@ -13998,7 +14299,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: platform ban membership through the scripted School port; multi-school isolation kept.",
-        "result": {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/HeldQueueTest.php",
@@ -14006,7 +14314,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: commerce entitlement off holds instead of failing the mandatory gate (new case); SLA from the policy snapshot.",
-        "result": {"application": {"passed": 5, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 5,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/NoAutoEscalationTest.php",
@@ -14014,7 +14329,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: scripted owners; assertions kept.",
-        "result": {"application": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/NotificationRoutingTest.php",
@@ -14022,7 +14344,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: producer side only. complaint.reported, sanction.issued and appeal.resolved are written once to the owner-local outbox with the school of the case; audience routing is asserted in the Notifications owner tests (B5.1).",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/PrescreenMappingTest.php",
@@ -14030,7 +14359,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1: scripted owners; canonical age band before entitlement kept.",
-        "result": {"application": {"passed": 14, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 14,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Boundary/ModerationWireBoundaryTest.php",
@@ -14038,7 +14374,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1 new: wire boundary over HTTP + PostgreSQL. stale/incomplete verdict, revision/policy mismatch, conflict, tenant mismatch, actor missing/rejected/non-moderator, Identity outage/timeout -> unavailable, revoke + one moderation.verdict.revoked event, outbox failure rolls back the verdict, named idempotent report and held-message cascades. Component result.",
-        "result": {"application": {"passed": 6, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/CrisisWithoutAiTest.php",
@@ -14046,7 +14389,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1 new: danger report with AI unavailable and commerce off stays on the human FSM path, complaint event in outbox, audit moderation.crisis.manual_without_ai.",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Reconcile/OrphanReferencesTest.php",
@@ -14054,7 +14404,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1 new: report-only orphan reconcile (K1 stub rejects one account), audited, nothing deleted.",
-        "result": {"application": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/moderation/Moderation/tests/Feature/Tenancy/RawModerationSqlGuardTest.php",
@@ -14062,7 +14419,14 @@
         "service": "moderation",
         "status": "moved",
         "note": "C5.1 new (Done b): raw/query-builder access to mod_reports/mod_prescreen_verdicts outside the allowlist is denied; scoped Eloquent never reads another school.",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/community/Messenger/tests/Unit/Clients/Moderation/HttpModerationAdaptersTest.php",
@@ -14070,7 +14434,14 @@
         "service": "community",
         "status": "moved",
         "note": "C5.1 new: Messenger moderation adapters against the moderation contract double (success/duplicate/reject/unavailable/stale/timeout).",
-        "result": {"unit": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/commerce/Marketplace/tests/Unit/Clients/Moderation/HttpModerationReadersTest.php",
@@ -14078,7 +14449,14 @@
         "service": "commerce",
         "status": "moved",
         "note": "C5.1 new: Marketplace moderation readers against the contract double; outage/timeout fail closed.",
-        "result": {"unit": {"passed": 2, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 2,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/content/ContentStudio/tests/Unit/Clients/Moderation/HttpHeldPrescreenQueueTest.php",
@@ -14086,7 +14464,14 @@
         "service": "content",
         "status": "moved",
         "note": "C5.1 new: ContentStudio held queue adapter against the contract double.",
-        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       },
       {
         "file": "modules/school/Analytics/tests/Unit/Clients/Moderation/HttpSchoolModerationAnalyticsReaderTest.php",
@@ -14094,7 +14479,14 @@
         "service": "school",
         "status": "moved",
         "note": "C5.1 new: Analytics moderation reader against the contract double.",
-        "result": {"unit": {"passed": 1, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },
@@ -14108,7 +14500,14 @@
         "service": "content",
         "status": "moved",
         "note": "P12 new: port bound to OwnEventOutboxReader; payloads of the own event by name in occurrence order; invariant-66 detector counts an illegal transition from the own outbox.",
-        "result": {"application": {"passed": 3, "failed": 0, "errors": 0, "skipped": 0}}
+        "result": {
+          "application": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   },
@@ -17066,6 +17465,116 @@
         "result": {
           "integration": {
             "passed": 13,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      }
+    ]
+  },
+  "review_c_static_2026_10_16": {
+    "source": "plans/2026.10.08-№2-EDUFY-HYBRID/grok/review-C-static-2026-10-16.md",
+    "new_or_changed": [
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Interactive/StartSessionObservationTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "Current owner observations before FSM, caller transaction refusal, local rollback and direct start denial; explicit owner doubles. Canonical run l762a1fd0e3.",
+        "result": {
+          "integration": {
+            "passed": 3,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/CommerceReservationContourTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "Actual separate AI/Commerce apps and runtime LOGINs, real HTTP reserve/capture, operation replay and changed body. Object authorization remains F03. Canonical run l762a1fd0e3.",
+        "result": {
+          "integration": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunIntentRollbackTest.php",
+        "kind": "test",
+        "service": "ai",
+        "status": "moved",
+        "note": "Physical PostgreSQL downgrade refusal retains every used intent, including pending/lost-ACK without a task. Canonical run l762a1fd0e3.",
+        "result": {
+          "integration": {
+            "passed": 6,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/ReservationRollbackTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "Physical PostgreSQL downgrade retains reserved/expired/terminal operation references. Canonical run la54eeb084b.",
+        "result": {
+          "integration": {
+            "passed": 4,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/ProductionFakeDriverTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "moved",
+        "note": "Production manager/direct fake effects refuse before mutation; testing fixture remains available. Canonical run reviewcfake3.",
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/community/Social/tests/Unit/ProductionFakeDriverTest.php",
+        "kind": "test",
+        "service": "community",
+        "status": "moved",
+        "note": "Production manager/direct fake publish refuse before state/ref creation; testing fixture remains available. Canonical run reviewcfake2.",
+        "result": {
+          "unit": {
+            "passed": 1,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
+      },
+      {
+        "file": "modules/school/Analytics/tests/Feature/Boundary/GovernmentHistoricalFactsTest.php",
+        "kind": "test",
+        "service": "school",
+        "status": "moved",
+        "note": "Real School-owned interval queries exclude future enrollment/employment and include historical inactive rows; no claim of complete history. Canonical run l658950dded.",
+        "result": {
+          "integration": {
+            "passed": 1,
             "failed": 0,
             "errors": 0,
             "skipped": 0

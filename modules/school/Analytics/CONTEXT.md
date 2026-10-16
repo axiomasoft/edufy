@@ -48,3 +48,13 @@ frontier is stable, and account/time/cursor mismatches or any later failure
 abort the calculation. No partial percentage is returned. Only resolve and
 entriesFor are consumed; unused checkpoint/ledger mutation-adjacent copies
 were retired. Missing configuration stays named unavailable.
+
+
+## Government historical facts (static review, 2026-10-16)
+
+A closed calendar day or an existing projection row does not attest complete
+history. Daily missing rows are missing; existing daily and temporal count feeds
+remain partial until owner coverage is available. Daily enrollment/employment
+counts use the known intervals on the requested day, and class counts use that
+academic year. Current active flags no longer substitute for historical facts.
+Incomplete history stays explicit through the Government consumer and projection.

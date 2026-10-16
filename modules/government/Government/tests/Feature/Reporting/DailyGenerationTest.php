@@ -92,6 +92,11 @@ final class DailyGenerationTest extends ServiceTestCase
         $this->job()->run(new DateTimeImmutable('2026-10-12 03:00:00 UTC'), $window);
         $reader = fn () => app(MinistrySchoolDashboardReader::class)->read($official, $ministry, $b);
         $this->assertSame(8, $reader()['students_active_count'] ?? null);
+        app(TenantContext::class)->runFor(new TenantKey('school', $b), function () use ($b): void {
+            $row = GovMinistrySchoolStatsDaily::query()->where('gov_ministry_school_stats_daily.school_id', $b)->sole();
+            $this->assertSame('partial', $row->source_provenance['completeness']);
+            $this->assertSame('source-r1', $row->source_provenance['revision']);
+        });
 
         $this->staff = 9;
         $this->failFor = $b;
@@ -198,7 +203,8 @@ final class DailyGenerationTest extends ServiceTestCase
                 $this->test->fetches[$schoolId] = ($this->test->fetches[$schoolId] ?? 0) + 1;
 
                 return ['attendance_rate' => null, 'avg_mark' => null, 'students_active_count' => $this->test->staff * 2, 'students_active_by_class' => [],
-                    'classes_count' => 1, 'staff_active_count' => $this->test->staff];
+                    'classes_count' => 1, 'staff_active_count' => $this->test->staff,
+                    'source_provenance' => ['completeness' => 'partial', 'revision' => 'source-r1', 'as_of' => $day, 'generation' => 1]];
             }
 
             public function academicYearOn(string $schoolId, string $date): ?array

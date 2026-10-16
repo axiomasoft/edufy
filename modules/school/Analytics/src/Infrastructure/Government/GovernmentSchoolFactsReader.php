@@ -28,18 +28,15 @@ final readonly class GovernmentSchoolFactsReader implements GovernmentSchoolFact
             ->first();
 
         $byClass = [];
-        foreach (StudentEnrollment::query()
-            ->select(columns: ['class_id', DB::raw('COUNT(*) AS active_count')])
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->where(column: 'is_active', operator: '=', value: true)
-            ->groupBy('class_id')
-            ->get() as $row) {
-            $count = $row->getAttribute('active_count');
-            if (! is_numeric($count)) {
-                throw new \UnexpectedValueException('Active class count must be numeric.');
-            }
-            $byClass[(string) $row->class_id] = (int) $count;
+        $enrollments = StudentEnrollment::query()->where('school_id', $schoolId)->where('enrolled_at', '<=', $day)
+            ->select(['class_id', DB::raw('COUNT(*) AS active_count')])->groupBy('class_id');
+        $activeAt = (clone $enrollments)->whereNull('left_at')->get()
+            ->concat((clone $enrollments)->where('left_at', '>', $day)->get());
+        foreach ($activeAt as $row) {
+            $key = (string) $row->class_id;
+            $byClass[$key] = ($byClass[$key] ?? 0) + (int) $row->getAttribute('active_count');
         }
+        $academicYear = $this->academicYearOn($schoolId, $day);
 
         return [
             'attendance_rate' => $analytics?->attendance_rate,
@@ -47,12 +44,9 @@ final readonly class GovernmentSchoolFactsReader implements GovernmentSchoolFact
             'students_active_by_class' => $byClass,
             'classes_count' => SchoolClass::query()
                 ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
+                ->where('academic_year_id', $academicYear['id'] ?? null)
                 ->count(),
-            'staff_active_count' => SchoolStaff::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'is_active', operator: '=', value: true)
-                ->count(),
+            'staff_active_count' => $this->staffAt($schoolId, $day)->count(),
         ];
     }
 

@@ -33,6 +33,8 @@ describe('BillingReconciliation burn-rate alerts', function (): void {
         app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($account, $periodKey): void {
             $ledger = app(CreditLedger::class);
             $ledger->grant(accountId: $account->id, amount: '100.0000', periodKey: $periodKey);
+            // The threshold is grant-relative; the extra debit is funded by purchased credits.
+            $ledger->purchase($account->id, '1.0000', 'payment', (string) Str::uuid7());
             $ledger->consume(
                 accountId: $account->id,
                 amount: '76.0000',
