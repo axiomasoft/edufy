@@ -2797,24 +2797,24 @@
       "reason": "C4.2-B2b2"
     },
     "ai.application.interactive.abortsession.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 native saved session actor before transition and idempotent return"
     },
     "ai.application.interactive.abortsession.transitionAction": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 native saved session actor before transition and idempotent return"
     },
     "ai.application.interactive.closesession.execute": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 durable local closure intent and native actor custody"
     },
     "ai.application.interactive.closesession.transitionAction": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 durable local closure intent and native actor custody"
     },
     "ai.application.interactive.closesession.recordGuardHit": {
       "available": false,

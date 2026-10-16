@@ -27,6 +27,13 @@
         "identity",
         "ai"
       ]
+    },
+    {
+      "class": "SessionClosureIntentTest",
+      "owners": [
+        "identity",
+        "ai"
+      ]
     }
   ],
   "canonical_accounts": [

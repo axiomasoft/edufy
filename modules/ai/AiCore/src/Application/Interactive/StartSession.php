@@ -101,6 +101,7 @@ final readonly class StartSession
 
         $session = AiSession::query()->create([
             ...$payload,
+            'initiated_by' => $actorId,
             'status' => AiSessionStatus::Active->value,
             'realtime_media_mode' => OwnerAdmission::resolve($this->mediaMode, ResolveStartMode::class)->execute(
                 studentId: $studentId,

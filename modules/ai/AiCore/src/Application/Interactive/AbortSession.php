@@ -7,6 +7,7 @@ namespace AiCore\Application\Interactive;
 use AiCore\Domain\Events\AiSessionClosed;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
+use AiCore\Domain\Sessions\SessionControl;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
@@ -26,6 +27,9 @@ final readonly class AbortSession
     {
         OwnerAdmission::require('ai.application.interactive.abortsession.execute');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
+        if (! SessionControl::allows($actorId, $session->toArray())) {
+            throw new \LogicException('Session control requires its saved initiating actor.');
+        }
         if ($session->status === AiSessionStatus::Aborted) {
             return;
         }
@@ -51,7 +55,7 @@ final readonly class AbortSession
             'ended_at' => now(),
             'duration_sec' => (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0),
         ])->save();
-        $actorId = is_string($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
+        $actorId = $session->initiated_by;
         OwnerAdmission::resolve($this->events, EventBus::class)->publish(new AiSessionClosed(
             tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
             registry: OwnerAdmission::resolve($this->eventRegistry, EventRegistry::class),

@@ -16,6 +16,15 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * @property string $id
+ * @property string|null $initiated_by
+ * @property string|null $closure_operation_id
+ * @property string $closure_state
+ * @property array<string, mixed>|null $closure_snapshot
+ * @property array<string, mixed>|null $closure_request
+ * @property CarbonImmutable|null $closure_finalized_at
+ * @property int $closure_attempts
+ * @property CarbonImmutable|null $closure_retry_at
+ * @property string|null $closure_error
  * @property string $student_id
  * @property string|null $school_id
  * @property string|null $class_id
@@ -68,6 +77,11 @@ final class AiSession extends Model
             'started_at' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
             'disclosure_shown_at' => 'array',
+            'closure_snapshot' => 'array',
+            'closure_request' => 'array',
+            'closure_finalized_at' => 'immutable_datetime',
+            'closure_retry_at' => 'immutable_datetime',
+            'closure_attempts' => 'integer',
         ];
     }
 }

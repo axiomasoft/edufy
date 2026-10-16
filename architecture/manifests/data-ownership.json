@@ -25957,6 +25957,36 @@
       "function_object": "function:guard_ai_task_operation_identity",
       "ownership_basis": "C4.2 owning task operation/hash never rebound by updates",
       "status": "implemented_C4.2"
+    },
+    {
+      "id": "function:guard_ai_session_closure",
+      "name": "guard_ai_session_closure",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_160000_record_session_closure_intents.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "C4.2 owning session initiator and durable closure custody; no cross-owner SQL capability",
+      "status": "implemented_C4.2"
+    },
+    {
+      "id": "trigger:ai_sessions.ai_session_closure_custody",
+      "name": "ai_sessions.ai_session_closure_custody",
+      "kind": "trigger",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "path": "modules/ai/AiCore/database/migrations/2026_10_16_160000_record_session_closure_intents.php",
+        "target_role": "ai_migrator"
+      },
+      "ownership_basis": "C4.2 owning session initiator and durable closure custody; no cross-owner SQL capability",
+      "status": "implemented_C4.2",
+      "parent_object": "table:ai_sessions",
+      "function_object": "function:guard_ai_session_closure"
     }
   ],
   "migrations": [

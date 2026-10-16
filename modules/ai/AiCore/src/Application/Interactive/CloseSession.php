@@ -4,46 +4,27 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Interactive;
 
-use AiCore\Application\Interactive\Context\BuildSessionContext;
 use AiCore\Application\Interactive\Media\SessionCostAggregate;
 use AiCore\Application\Interactive\Safety\OutputSafetyFilter;
-use AiCore\Contracts\AgentRunner;
-use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\AgentTaskReader;
-use AiCore\Contracts\KnowledgeProfile;
-use AiCore\Contracts\KnowledgeRunDelta;
-use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Domain\Enums\AgentCode;
-use AiCore\Domain\Events\AiSessionClosed;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Domain\Sessions\Models\AiVlmResult;
+use AiCore\Domain\Sessions\SessionControl;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Carbon\CarbonImmutable;
-use Edufy\Kernel\Audit\AuditPort;
-use Edufy\Kernel\Audit\AuditRecord;
-use Edufy\Kernel\Events\EventBus;
-use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
+use Illuminate\Support\Str;
 use LogicException;
 
 final readonly class CloseSession
 {
     public function __construct(
         private StateMachinePort|false|null $machines = null,
-        private BuildSessionContext|false|null $context = null,
-        private AgentRunner|false|null $runner = null,
         private AgentTaskReader|false|null $tasks = null,
         private SocraticOutputGuard|false|null $outputGuard = null,
         private OutputSafetyFilter|false|null $outputSafety = null,
-        private KnowledgeProfile|false|null $profile = null,
-        private TopicResolutionPort|false|null $topics = null,
-        private AuditPort|false|null $audit = null,
-        private EventBus|false|null $events = null,
-        private EventRegistry|false|null $eventRegistry = null,
-        private TenantContext|false|null $tenant = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -51,6 +32,9 @@ final readonly class CloseSession
     {
         OwnerAdmission::require('ai.application.interactive.closesession.execute');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
+        if (! SessionControl::allows($actorId, $session->toArray())) {
+            throw new LogicException('Session control requires its saved initiating actor.');
+        }
         if ($session->status === AiSessionStatus::Active) {
             try {
                 OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
@@ -79,57 +63,27 @@ final readonly class CloseSession
     {
         OwnerAdmission::require('ai.application.interactive.closesession.transitionAction');
         $session = AiSession::query()->whereKey($this->sessionId(snapshot: $snapshot))->firstOrFail();
-        $actorId = is_string($payload['actor_id'] ?? null) ? $payload['actor_id'] : null;
-
-        if ($session->ai_task_id === null) {
-            $assembled = OwnerAdmission::resolve($this->context, BuildSessionContext::class)->build(session: $session);
-            $media = $session->realtime_media_mode !== null;
-            $cost = SessionCostAggregate::fromSession(session: $session);
-            $handle = OwnerAdmission::resolve($this->runner, AgentRunner::class)->run(new AgentRunRequest(
-                agentCode: $media ? AgentCode::TutorRealtimeMedia->value : AgentCode::Tutor->value,
-                schoolId: (string) $session->school_id,
-                input: [
-                    'prompt' => $assembled['prompt'],
-                    'kb_trace' => $assembled['kb_trace'],
-                    'session_id' => $session->id,
-                    'aggregate' => $this->aggregate(session: $session),
-                    'media_cost' => $cost->toArray(),
-                ],
-                subjectType: 'ai_session',
-                subjectId: $session->id,
-                studentId: $session->student_id,
-                initiatedBy: $actorId,
-                externalSessionId: $session->id,
-                estimate: $media ? $cost->estimate() : null,
-            ));
-            $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $handle->taskId);
-            if ($output === null) {
-                throw new LogicException('Tutor AgentRunner completed without a persisted output.');
-            }
-
-            $output = $this->applySafety(session: $session, output: $output, report: true);
-            $guarded = OwnerAdmission::resolve($this->outputGuard, SocraticOutputGuard::class)->guard(output: $output);
-            if ($guarded['hit']) {
-                $this->recordGuardHit(session: $session, reason: (string) $guarded['reason'], actorId: $actorId);
-            }
-
-            $session->ai_task_id = $handle->taskId;
-        }
-
+        // The FSM owns the transaction. Capture local facts only; workers admit
+        // and finalize the durable run after this transaction has committed.
         $session->ended_at = CarbonImmutable::now();
-        $session->duration_sec = (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0);
+        $session->duration_sec = (int) max(0, $session->started_at?->diffInSeconds($session->ended_at) ?? 0);
+        $session->closure_operation_id = (string) Str::uuid7();
+        $session->closure_state = $session->initiated_by === null || $session->ai_task_id !== null
+            ? 'operator_needed' : 'pending';
+        $session->closure_error = $session->closure_state === 'operator_needed' ? 'unproven_legacy_session' : null;
+        $session->closure_snapshot = [
+            'student_id' => $session->student_id,
+            'school_id' => $session->school_id,
+            'initiated_by' => $session->initiated_by,
+            'status' => $terminalStatus,
+            'discipline_id' => $session->discipline_id,
+            'kb_topic_id' => $session->kb_topic_id,
+            'cnt_module_id' => $session->cnt_module_id,
+            'aggregate' => $this->aggregate(session: $session),
+            'media_cost' => SessionCostAggregate::fromSession($session)->toArray(),
+            'agent_code' => $session->realtime_media_mode === null ? AgentCode::Tutor->value : AgentCode::TutorRealtimeMedia->value,
+        ];
         $session->save();
-        $this->updateProfile(session: $session);
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new AiSessionClosed(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->eventRegistry, EventRegistry::class),
-            payload: [
-                'session_id' => $session->id,
-                'task_id' => $session->ai_task_id,
-                'status' => $terminalStatus,
-            ],
-            actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
-        ));
 
         return null;
     }
@@ -137,7 +91,7 @@ final readonly class CloseSession
     /** @return array<string, mixed> */
     private function guardedOutput(AiSession $session): array
     {
-        if ($session->ai_task_id === null) {
+        if ($session->closure_state !== 'finalized' || $session->ai_task_id === null) {
             return [];
         }
 
@@ -184,47 +138,6 @@ final readonly class CloseSession
         }
 
         return implode("\n", array_map(fn (mixed $part): string => $this->flatten(value: $part), $value));
-    }
-
-    private function updateProfile(AiSession $session): void
-    {
-        if ($session->discipline_id === null) {
-            return;
-        }
-
-        $topic = $session->kb_topic_id === null ? null : OwnerAdmission::resolve($this->topics, TopicResolutionPort::class)->resolveById(topicId: $session->kb_topic_id);
-        $topicKey = $topic === null ? null : $topic->topicKey;
-        $total = max(1, $session->tasks_total);
-        $mastery = min(1.0, max(0.0, $session->tasks_completed / $total));
-        OwnerAdmission::resolve($this->profile, KnowledgeProfile::class)->applyRunResult(
-            studentId: $session->student_id,
-            disciplineId: $session->discipline_id,
-            delta: new KnowledgeRunDelta(
-                topic: $topicKey ?? 'interactive-session',
-                subtopic: null,
-                mastery: $mastery,
-                errorsIncrement: max(0, $session->tasks_total - $session->tasks_completed),
-                catalogTopicKey: $topicKey,
-            ),
-        );
-    }
-
-    private function recordGuardHit(AiSession $session, string $reason, ?string $actorId): void
-    {
-        OwnerAdmission::require('ai.application.interactive.closesession.recordGuardHit');
-        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
-            action: 'aicore.session.socratic_guard_hit',
-            actorId: $actorId,
-            schoolId: $session->school_id,
-            objectType: 'ai_session',
-            objectId: $session->id,
-            payload: ['reason' => $reason],
-        ));
-        AiVlmResult::query()
-            ->where('ai_session_id', $session->id)
-            ->orderByDesc('triggered_at')
-            ->limit(1)
-            ->update(['pedagogy_tag' => 'socratic_guard_hit']);
     }
 
     /** @return array{tasks_total: int, tasks_completed: int, hint_requests: int, self_corrections: int, attention_avg: ?string} */

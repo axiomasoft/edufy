@@ -21,7 +21,7 @@ final readonly class SessionCostAggregate
     {
         $seconds = $session->started_at === null
             ? 0
-            : (int) abs($session->started_at->diffInSeconds(CarbonImmutable::now()));
+            : (int) max(0, $session->started_at->diffInSeconds($session->ended_at ?? CarbonImmutable::now()));
         $total = number_format(intdiv($seconds, 60), 4, '.', '');
         $mode = $session->realtime_media_mode;
         $zero = '0.0000';

@@ -7,6 +7,7 @@ namespace AiCore\Domain\Sessions\StateMachines;
 use AiCore\Application\Interactive\AbortSession;
 use AiCore\Application\Interactive\CloseSession;
 use AiCore\Application\Interactive\StartSession;
+use AiCore\Domain\Sessions\SessionControl;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedTransition;
 
@@ -38,7 +39,7 @@ final readonly class AiSessionMachine
                 from: ['active'],
                 to: 'ended',
                 guard: $allow,
-                policy: $allow,
+                policy: static fn (?string $actorId, array $snapshot): bool => SessionControl::allows($actorId, $snapshot),
                 action: function (array $snapshot, array $payload): null {
                     /** @var array<string, mixed> $snapshot */
                     /** @var array<string, mixed> $payload */
@@ -50,7 +51,7 @@ final readonly class AiSessionMachine
                 from: ['active'],
                 to: 'aborted',
                 guard: $allow,
-                policy: $allow,
+                policy: static fn (?string $actorId, array $snapshot): bool => SessionControl::allows($actorId, $snapshot),
                 action: function (array $snapshot, array $payload): null {
                     /** @var array<string, mixed> $snapshot */
                     /** @var array<string, mixed> $payload */
@@ -62,7 +63,7 @@ final readonly class AiSessionMachine
                 from: ['active'],
                 to: 'expired',
                 guard: $allow,
-                policy: $allow,
+                policy: static fn (?string $actorId): bool => $actorId === null && app()->runningInConsole(),
                 action: function (array $snapshot, array $payload): null {
                     /** @var array<string, mixed> $snapshot */
                     /** @var array<string, mixed> $payload */

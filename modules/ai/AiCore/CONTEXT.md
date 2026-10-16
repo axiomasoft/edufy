@@ -255,3 +255,18 @@ owner IO. Current revoke and unavailable facts still fail closed; no co-commit
 or instantaneous cross-service revocation is claimed. These are component facts,
 not Platform-wide lifecycle acceptance. Task payload settlement checks remain a
 separate no-IO-under-lock repair; async session closure is still in progress.
+
+
+## Durable local session closure (C4.2)
+
+`StartSession` saves the initiating actor from the trusted FSM argument. End/abort
+policies compare the actual actor with that saved owner binding, including before
+public idempotent returns; payload actor is not permission. Console-only expiry
+uses a null system actor. Legacy unknown actors are not inferred. Close now writes
+one operation and frozen snapshot in the FSM transaction without generation,
+Commerce, output or profile IO. Unknown legacy custody is retained for an operator.
+SQL protects used identity/snapshot/request, unresolved deletion and used-schema
+rollback; K1 validates the added actor reference without foreign FK. Worker
+admission/finalization are separate unfinished work, and pending historical
+session tests remain pending. This local binding does not supply the deferred
+cross-owner user/deferred principal protocol or outer actor authentication.

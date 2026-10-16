@@ -294,3 +294,5 @@ Checkpoint doctor disk24.4GiB; no cleanup/prune during live checks. Skill catalo
 - 2026-10-16 C4.2 native-run-operation: Native admission68/68/484assertions in11.67s; physical migration6/6/20 in0.85s. Final gate AI94s/DB19s. V1 classification caught before push; explicit function ownership repaired without validator changes. No source edits during gates or parallel suites.
 
 - 2026-10-16 C4.2 profile-authorization-before-lock: RED1/1 exposed foreign owner IO at transactionLevel1. Final scoped29/29/161assertions in5.74s; committed fixtures support real rollback and current reads outside transactions. Stale baseline entries caught before gate; corrected without rerunning unchanged suites. No source edits during gate.
+
+- 2026-10-16 C4.2 durable-session-close-intent: Scoped7/7/70assertions in1.24s; source frozen during gate. AI387/387,unit12; db44/44. No duplicate green suites for docs.

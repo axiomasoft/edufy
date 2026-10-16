@@ -20,5 +20,23 @@ does not grant user permission or copy Commerce balances.
 | Operation retention | Used identities remain protected during rollback; an unconfirmed reservation is retried with its existing identity |
 | Scope and actor | Fingerprint binds supplied context; current owning authorization remains required |
 
-This is one prerequisite for session closure. Durable session initiator custody,
-closure request state and finalization remain subsequent work.
+Session closure records its initiator from the trusted creation argument. That
+local object binding does not authenticate a user or implement the deferred
+cross-owner principal protocol. Legacy null actors are never inferred.
+
+| Session field | Type | Meaning |
+|:---|:---|:---|
+| initiated_by | uuid, optional, immutable | Saved initiating actor; canonical K1 validation, no foreign FK |
+| closure_operation_id | uuid, optional, unique | One retained operation for end or expiry |
+| closure_state | enum | none, pending, queued, operator_needed, finalized |
+| closure_snapshot | object, optional, immutable once recorded | Student/school/actor, context refs, terminal status, counters and fixed media cost |
+| closure_request | object, optional, immutable after first write | Prepared complete run request; worker persists it before admission |
+| closure_finalized_at | timestamp, optional, immutable once recorded | Once-only local effects marker |
+| closure_attempts / closure_retry_at / closure_error | integer / timestamp / string, optional | Bounded worker recovery bookkeeping |
+
+The FSM transaction saves terminal status and local closure facts together. It
+performs no run admission, paid IO, task output read or profile update. Unknown
+legacy actors and preexisting unbound task links retain operator work. Used
+custody blocks schema rollback; unresolved closure blocks session deletion. The
+existing task FK also cannot null a retained task link. Captured end time fixes
+cost across recovery. Worker admission and finalization remain subsequent work.
