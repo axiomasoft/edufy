@@ -9,6 +9,7 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Government\Application\Ports\Files\StoreGeneratedFile;
+use Government\Application\Ports\Files\UploadUnavailable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -33,6 +34,9 @@ final readonly class HttpFilesStoreGeneratedFile implements StoreGeneratedFile
     {
         $this->outsideTransaction();
         $status = $this->client->postBytes('/internal/v1/uploads/'.$fileId.'/bytes', $bytes);
+        if ($status === 404) {
+            throw new UploadUnavailable;
+        }
         if ($status !== 204) {
             throw new CapabilityUnavailable(self::CAPABILITY, 'files', 'bytes:'.$status);
         }

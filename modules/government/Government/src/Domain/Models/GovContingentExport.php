@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * C2.2: an export intent. Its exact Files version ID is reserved before IO; only the ready phase allows download.
+ * C2.2: an export intent. Its Files receipt is bound once after create; only the ready phase allows download.
  *
  * @property string $id
  * @property string $school_id

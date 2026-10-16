@@ -1963,6 +1963,27 @@
         "up"
       ],
       "effect": "schema"
+    },
+    {
+      "path": "modules/government/Government/database/migrations/2026_10_17_000200_bind_export_upload_receipts.php",
+      "sha256": "cc0a9118f98c103207723dcef7110ef0df63485bb460324335d361a002898dc4",
+      "module": "Government",
+      "service": "government",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [],
+      "alters": [
+        "table:gov_contingent_exports",
+        "function:gov_contingent_export_intent_guard"
+      ],
+      "references": [
+        "table:gov_contingent_exports"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
     }
   ],
   "limitations": [

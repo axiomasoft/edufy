@@ -24,8 +24,8 @@ final readonly class CreateUpload
             throw new UploadRejected('invalid');
         }
 
-        // The resource itself is the durable create receipt, including across owner process restarts.
-        $id = $operationId ?? (string) Str::uuid7();
+        // UUID allocation remains independent of the wire's (caller, operation) idempotency key.
+        $id = (string) Str::uuid7();
         $intent = [
             'caller_service' => $callerService,
             'purpose' => $purpose,
@@ -35,11 +35,19 @@ final readonly class CreateUpload
             'scope_type' => $scopeType,
             'scope_id' => $scopeId,
         ];
-        UploadIntent::query()->insertOrIgnore($intent + [
-            'id' => $id, 'expires_at' => CarbonImmutable::now('UTC')->addMinutes(15),
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
-        $upload = UploadIntent::query()->findOrFail($id);
+        $receipt = fn () => UploadIntent::query()->where('caller_service', $callerService)->where('operation_id', $operationId);
+        $upload = $operationId === null ? null : $receipt()->first();
+        if ($upload === null && $operationId !== null) {
+            // Keep receipts issued before caller namespacing. A different caller's old UUID is never adopted.
+            $upload = UploadIntent::query()->whereKey($operationId)->where('caller_service', $callerService)->whereNull('operation_id')->first();
+        }
+        if ($upload === null) {
+            UploadIntent::query()->insertOrIgnore($intent + [
+                'id' => $id, 'operation_id' => $operationId, 'expires_at' => CarbonImmutable::now('UTC')->addMinutes(15),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $upload = $operationId === null ? UploadIntent::query()->findOrFail($id) : $receipt()->firstOrFail();
+        }
         foreach ($intent as $field => $value) {
             if ($upload->{$field} !== $value) {
                 throw new UploadRejected('idempotency_conflict');

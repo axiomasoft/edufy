@@ -153,17 +153,29 @@ The existing trusted `ContingentExportPublisher::publish` admission receives the
 official account and its ephemeral Files credential. An optional request key
 resumes one intent; without it, identical account/school/ministry/content selects
 the same intent. Government retains snapshot IDs, format, request/content hashes,
-size, exact file ID, phase operation IDs, outcome and a fenced lease. It retains
+size, the returned file ID, phase operation IDs, outcome and a fenced lease. It retains
 neither bytes nor credentials. Reconstruction uses only the captured snapshot
 set and rejects a changed body; new snapshots cannot silently enter a retry.
 
 Phases are `upload → bytes → scan → attach → ready`. Each external call starts
 with a persisted unknown outcome. A kill or lost response reuses the same phase
-and operation ID after lease expiry. Files uses the upload-create operation UUID
-as its immutable upload resource ID, including across owner process restarts.
+and operation ID after lease expiry. Files persists the (caller service, create
+operation UUID) receipt in its upload intent, including across owner process
+restarts. Upload UUIDs remain independently allocated. Government binds the returned
+UUID once at the live, fenced upload-to-bytes transition; it cannot replace or reset
+that binding. Pre-repair raw-UUID receipts remain recoverable for their original
+caller, without adopting another caller's upload.
 Raw bytes use that upload resource as their idempotency key. Status is a current
 query under a stable ID, so pending never becomes a cached clean answer. Expired
-unwritten uploads fail closed; they do not silently create a replacement.
+unwritten uploads fail closed; they do not silently create a replacement. A byte
+intake 404 means missing/expired and not applied, so Government durably retains
+`phase=bytes,outcome=rejected` and clears the lease. Re-publishing that intent
+performs no further Files IO. The existing protocol cannot resume this terminal
+intent; a deliberately admitted new export request is separate work and retains
+the old custody. Transport loss remains unknown and retries the same resource.
+A same-byte retry of a committed pending File reschedules its scan before returning;
+this closes commit-before-enqueue without a second upload or a fabricated clean
+verdict.
 
 For `contingent_export`, Files constructs the existing visibility scope purpose
 as `attach_file.attach.file_<32 lowercase UUID hex>.sha256_<64 lowercase hex>`
@@ -186,7 +198,10 @@ custody exists. No service credential grants user authority.
 LOGINs. Its snapshot/configuration, current-authority revocation fact and clean
 scanner are explicit fixtures. SIGKILL and lost-response transport fixtures cover
 every external phase; concurrent publish, stale takeover, body conflict and
-pending/used downgrade refusal are covered separately. These fixtures do not
+pending/used downgrade refusal are covered separately. Dedicated recovery fixtures
+exercise distinct authenticated upload callers in new kernels/processes, a clock
+advanced past the original 15-minute deadline, and SIGKILL between File commit and
+actual Files queue insertion/consumption with the default pending scanner. These fixtures do not
 certify production source/scanner availability. The production scanner binding
 is still `PendingByDefaultScanner` (pending/skipped); original F11 production
 completion remains blocked until an actual scanner/provider is configured and

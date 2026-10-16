@@ -93,12 +93,16 @@ it('retains a stable export upload receipt across new kernels and protects pendi
     $migration = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_000100_preserve_export_upload_custody.php';
     $migration->down();
     $migration->up();
+    $receiptMigration = require dirname(__DIR__, 2).'/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php';
+    $receiptMigration->down();
+    $receiptMigration->up();
     $operation = (string) Str::uuid7();
     $args = ['government', 'government.contingent_export', 'text/csv', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL, $operation];
     $a = app(CreateUpload::class)->execute(...$args);
     app()->forgetInstance(WireKernel::class);
     $b = app(CreateUpload::class)->execute(...$args);
-    expect($a->id)->toBe($operation)->and($b->id)->toBe($a->id)->and($b->expires_at->toIso8601String())->toBe($a->expires_at->toIso8601String());
+    expect(Str::isUuid($a->id))->toBeTrue()->and($a->id)->not->toBe($operation)
+        ->and($b->id)->toBe($a->id)->and($b->expires_at->toIso8601String())->toBe($a->expires_at->toIso8601String());
     $changed = $args;
     $changed[4] = hash('sha256', 'abce');
     try {
@@ -109,7 +113,13 @@ it('retains a stable export upload receipt across new kernels and protects pendi
     }
     foreach (['pending', 'used'] as $state) {
         if ($state === 'used') {
-            app(AcceptBytes::class)->execute($operation, 'abcd', 'government');
+            app(AcceptBytes::class)->execute($a->id, 'abcd', 'government');
+        }
+        try {
+            $receiptMigration->down();
+            test()->fail('Receipt downgrade discarded '.$state.' custody.');
+        } catch (QueryException $error) {
+            expect($error->getMessage())->toContain('custody');
         }
         try {
             $migration->down();
@@ -118,8 +128,34 @@ it('retains a stable export upload receipt across new kernels and protects pendi
             expect($error->getMessage())->toContain('custody');
         }
     }
-    expect(fn () => UploadIntent::query()->whereKey($operation)->delete())->toThrow(QueryException::class);
-    expect(app(FilesDisk::class)->get('versions/'.$operation))->toBe('abcd');
+    expect(fn () => UploadIntent::query()->whereKey($a->id)->delete())->toThrow(QueryException::class);
+    expect(app(FilesDisk::class)->get('versions/'.$a->id))->toBe('abcd');
+});
+
+it('preserves pre-namespace receipts without adopting another callers raw operation UUID', function (): void {
+    $operation = (string) Str::uuid7();
+    // Exact row shape issued by CreateUpload before the caller namespace repair.
+    $legacy = new UploadIntent;
+    $legacy->forceFill([
+        'id' => $operation, 'caller_service' => 'government', 'purpose' => 'government.contingent_export',
+        'content_type' => 'text/plain', 'size_bytes' => 4, 'sha256' => hash('sha256', 'govt'),
+        'scope_type' => 'school', 'scope_id' => FILES_SCHOOL, 'expires_at' => now()->addMinutes(15),
+    ])->save();
+    $args = ['government', 'government.contingent_export', 'text/plain', 4, hash('sha256', 'govt'), 'school', FILES_SCHOOL, $operation];
+    $same = app(CreateUpload::class)->execute(...$args);
+    expect($same->id)->toBe($legacy->id)->and($same->expires_at->toIso8601String())->toBe($legacy->expires_at->toIso8601String());
+    $school = app(CreateUpload::class)->execute('school', 'document', 'text/plain', 4, hash('sha256', 'schl'), 'school', FILES_SCHOOL, $operation);
+    expect($school->id)->not->toBe($legacy->id)->and($school->caller_service)->toBe('school');
+    $changed = $args;
+    $changed[4] = hash('sha256', 'oops');
+    try {
+        app(CreateUpload::class)->execute(...$changed);
+        test()->fail('Legacy receipt accepted a changed body.');
+    } catch (UploadRejected $error) {
+        expect($error->reason)->toBe('idempotency_conflict');
+    }
+    $another = app(CreateUpload::class)->execute('school', 'document', 'text/plain', 4, hash('sha256', 'schl'), 'school', FILES_SCHOOL, $school->id);
+    expect($another->id)->not->toBe($school->id)->and(UploadIntent::query()->count())->toBe(3);
 });
 
 it('does storage IO outside SQL transactions and refuses an ambient transaction before storage', function (): void {

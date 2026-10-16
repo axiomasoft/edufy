@@ -417,6 +417,33 @@
         "line": 13,
         "sha256": "770b4d941131e1c7568fd4bfd4780726ef90069983b4a7c07ae85af4f0eaa6bc"
       }
+    },
+    {
+      "id": "constraint:att_upload_operation_receipt",
+      "name": "att_upload_operation_receipt",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php",
+        "target_role": "files_migrator"
+      },
+      "ownership_basis": "F11: caller-scoped durable upload create receipts in the owning Files intent table",
+      "status": "source_declared",
+      "owning_slice": "C2",
+      "verification": [
+        "owner fresh-install",
+        "real runtime caller isolation and pending/used rollback custody"
+      ],
+      "source": {
+        "path": "modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php",
+        "line": 18,
+        "sha256": "afba2d040dcbedbd6d1a26b7f24e9e436efcb72630621b102a0c2e6dc01c484d"
+      },
+      "constraint_kind": "unique",
+      "parent_object": "table:att_uploads"
     }
   ],
   "migrations": [
@@ -482,6 +509,28 @@
         "trigger:att_uploads.att_export_upload_custody"
       ],
       "alters": [],
+      "references": [
+        "table:att_uploads"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_10_17_000200_scope_upload_operation_receipts.php",
+      "sha256": "afba2d040dcbedbd6d1a26b7f24e9e436efcb72630621b102a0c2e6dc01c484d",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:att_upload_operation_receipt"
+      ],
+      "alters": [
+        "table:att_uploads"
+      ],
       "references": [
         "table:att_uploads"
       ],

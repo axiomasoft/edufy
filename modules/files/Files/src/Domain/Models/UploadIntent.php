@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property string $id
  * @property string $caller_service
+ * @property string|null $operation_id
  * @property string $purpose
  * @property string $content_type
  * @property int $size_bytes

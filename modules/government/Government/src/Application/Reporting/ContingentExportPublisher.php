@@ -8,6 +8,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Wire\Client\CallContext;
 use Government\Application\Ports\Files\StoreGeneratedFile;
+use Government\Application\Ports\Files\UploadUnavailable;
 use Government\Domain\Models\GovContingentExport;
 use Government\Domain\Reporting\Services\ContingentSnapshotExporter;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -49,7 +50,7 @@ final readonly class ContingentExportPublisher
             // INSERT ON CONFLICT is the admission fence for simultaneous/repeated publishes.
             $this->query($schoolId)->insertOrIgnore([
                 'id' => CallContext::uuid(), 'school_id' => $schoolId, 'ministry_id' => $ministryId, 'requested_by' => $officialUserId,
-                'format' => $package['format'], 'sha256' => $hash, 'size_bytes' => strlen($bytes), 'file_id' => $upload,
+                'format' => $package['format'], 'sha256' => $hash, 'size_bytes' => strlen($bytes), 'file_id' => null,
                 'request_key' => $key, 'request_sha256' => $requestHash, 'basis_ids' => json_encode($package['basis_ids'], JSON_THROW_ON_ERROR),
                 'operation_ids' => json_encode($ids, JSON_THROW_ON_ERROR), 'phase' => 'upload', 'outcome' => 'not_applied',
                 'created_at' => now(), 'updated_at' => now(),
@@ -64,35 +65,47 @@ final readonly class ContingentExportPublisher
         $lease = CallContext::uuid();
         $claimed = $this->inSchool($schoolId, fn () => DB::transaction(function () use ($schoolId, $export, $requestHash, $lease): int {
             $row = $this->query($schoolId)->whereKey($export->id)->where('request_sha256', $requestHash)->lockForUpdate()->firstOrFail();
-            if ($row->phase === 'ready' || ($row->lease_until !== null && $row->lease_until->isFuture())) {
+            if ($row->phase === 'ready' || ($row->phase === 'bytes' && $row->outcome === 'rejected')
+                || ($row->lease_until !== null && $row->lease_until->isFuture())) {
                 return 0;
             }
             $this->query($schoolId)->whereKey($row->id)->update(['lease_token' => $lease, 'lease_until' => now()->addSeconds(30)]);
             $export->phase = $row->phase;
+            $export->file_id = $row->file_id;
 
             return 1;
         }));
         if ($claimed !== 1) {
-            return $export;
+            return $this->reload($export);
         }
 
         try {
             while ($export->phase !== 'ready') {
                 $this->authorize($export);
                 $phase = $export->phase;
+                $binding = [];
                 $this->fenced($export, $lease, $phase, ['outcome' => 'unknown']);
                 // No local business SQL/delivery lock or ambient transaction spans any external stage.
                 switch ($phase) {
                     case 'upload':
                         $file = $this->files->create($schoolId, 'government.contingent_export', $export->format === 'csv' ? 'text/csv' : 'application/json',
                             $export->sha256, $export->size_bytes, $export->operation_ids['upload']);
-                        if ($file !== $export->file_id) {
+                        if ($export->file_id !== null && $file !== $export->file_id) {
                             throw new LogicException('Files returned another upload binding.');
                         }
+                        $binding = ['file_id' => $file];
                         $next = 'bytes';
                         break;
                     case 'bytes':
-                        $this->files->write($export->file_id, $bytes);
+                        try {
+                            $this->files->write($export->file_id, $bytes);
+                        } catch (UploadUnavailable) {
+                            // Unlike a lost reply, Files' missing/expired byte resource is definitively not applied.
+                            // Retain the original upload and frozen content; this intent has no renewal/replacement protocol.
+                            $this->fenced($export, $lease, $phase, ['outcome' => 'rejected', 'lease_token' => null, 'lease_until' => null]);
+
+                            return $this->reload($export);
+                        }
                         $next = 'scan';
                         break;
                     case 'scan':
@@ -115,7 +128,10 @@ final readonly class ContingentExportPublisher
                         throw new LogicException('Unknown export phase.');
                 }
                 $this->authorize($export);
-                $this->fenced($export, $lease, $phase, ['phase' => $next, 'outcome' => 'not_applied']);
+                $this->fenced($export, $lease, $phase, $binding + ['phase' => $next, 'outcome' => 'not_applied']);
+                if ($binding !== []) {
+                    $export->file_id = $binding['file_id'];
+                }
                 $export->phase = $next;
             }
             $this->fenced($export, $lease, 'ready', ['lease_token' => null, 'lease_until' => null]);

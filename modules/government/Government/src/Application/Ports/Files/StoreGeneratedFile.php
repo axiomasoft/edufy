@@ -12,7 +12,11 @@ interface StoreGeneratedFile
 {
     public function create(string $schoolId, string $purpose, string $contentType, string $sha256, int $sizeBytes, string $operationId): string;
 
-    /** The immutable upload resource is the byte intake's idempotency key. */
+    /**
+     * The immutable upload resource is the byte intake's idempotency key.
+     *
+     * @throws UploadUnavailable when Files definitively refuses a missing/expired upload without applying bytes
+     */
     public function write(string $fileId, string $bytes): void;
 
     /** @return array{file_version_id: string, scan_status: string, sha256: string} */
