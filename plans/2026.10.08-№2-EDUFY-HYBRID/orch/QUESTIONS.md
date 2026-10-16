@@ -39,6 +39,28 @@ provider/adapter с проверяемым результатом. Новый п
 **Evidence:** `STATE.json → items.F16`,
 [канонический remediation result](../grok/results/review-C-static-remediation-2026-10-16.json).
 
+## Q03 — F09: подтверждённая полнота реальной истории School
+
+**Статус:** отсутствует принятый вход полной исторической coverage; F09 остаётся
+открытым. F10 исправляет достоверность статуса и не объявляет историю полной.
+
+Какой существующий School-owned источник или принятый процесс подтверждает полное
+покрытие истории для требуемого периода? В текущем producer contingent/report
+всегда `partial`; daily projection — `partial`, отсутствующая — `missing`.
+Закрытая дата, timestamp пересчёта и наличие строки не доказывают полноту истории.
+
+**Условие продолжения полной real-source приёмки:** доступный принятый источник
+с доказанной coverage/достоверным provenance в совместимом протоколе. Новый
+attestation/import/certification product или выдуманные исторические данные
+не созданы. Независимые durable/reconcile механизмы F09 продолжаются; их fixtures
+не заменяют реальную coverage. Другие ограничения source consistency фиксируются
+по результату текущего run, а не предполагаются заранее.
+
+**Evidence:** [F10 receipt](results/F10.json), native run
+`cnd-20261016T204940Z-83e194`,
+`modules/school/Analytics/src/Infrastructure/Government/GovernmentSchoolFactsFeedReader.php`;
+`storage/hybrid/f10-executor-7581ea42833d/acceptance.json`.
+
 ## Правила обновления
 
 - Добавлять подтверждённые вопросы с исходным ID, evidence и точным условием
