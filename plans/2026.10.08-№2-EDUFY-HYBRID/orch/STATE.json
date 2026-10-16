@@ -103,7 +103,7 @@
     },
     "F09": {
       "status": "in_progress",
-      "run_id": "cnd-20261016T201242Z-ae3a43",
+      "run_id": "cnd-20261016T204458Z-f4919d",
       "head_sha": "3ca592f6ea9146a60e7baa768dd1ca27f00932ed",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--annual-durable-worker.json",
       "children": [
@@ -147,6 +147,12 @@
           "native_status": "done_with_deviations",
           "head_sha": "3ca592f6ea9146a60e7baa768dd1ca27f00932ed",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F09--annual-durable-worker.json"
+        },
+        {
+          "id": "F09/daily-admission-layer",
+          "status": "in_progress",
+          "run_id": "cnd-20261016T204458Z-f4919d",
+          "focus": "Owning G01 daily dispatcher layer dependency repair; exact prepared native input in runtime."
         }
       ],
       "execution_directory": "/tmp/edufy-orch-execution",
