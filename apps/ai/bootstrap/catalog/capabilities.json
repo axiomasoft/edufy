@@ -202,40 +202,10 @@
       "owner": "ai",
       "reason": "C4.2 native school-scoped report over bounded current Commerce facts; no money writes"
     },
-    "ai.application.reconciliation.reconcilecreditbijection.backfillForScope": {
-      "available": false,
+    "ai.application.reconciliation.reconcilecreditbijection.execute": {
+      "available": true,
       "owner": "ai",
-      "reason": "A2 owner schema and business operation unavailable pending B/C integration."
-    },
-    "ai.application.reconciliation.reconcilecreditbijection.backfillMissingConsumes": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.application.reconciliation.reconcilecreditbijection.compensateConsumeOrphans": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.application.reconciliation.reconcilecreditbijection.compensateOrphan": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.application.reconciliation.reconcilecreditbijection.isOrphanConsume": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.application.reconciliation.reconcilecreditbijection.recordRepair": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
-    },
-    "ai.application.reconciliation.reconcilecreditbijection.repairTask": {
-      "available": false,
-      "owner": "ai",
-      "reason": "A2 owner integration pending; B/C business protocols are unavailable."
+      "reason": "C4.2 owner-approved legacy audit/operator only; explicit school/account; no money writes"
     },
     "ai.application.registry.resolveeffectiveautonomy.resolve": {
       "available": true,
@@ -348,9 +318,9 @@
       "reason": "C4.2-X2-ai: exercised by AiCore owner tests after SchoolRef/UserRef doubles"
     },
     "ai.console.reconcilecreditscommand": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "A2 console operation unavailable until owner schema and business protocol integration."
+      "reason": "C4.2 explicit school/account audit only, global scheduled repair retired"
     },
     "ai.console.runaidetectorscommand": {
       "available": false,

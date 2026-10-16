@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Persistence;
 
-use AiCore\Application\Reconciliation\ReconcileCreditBijection;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Erasure\AiErasureHandler;
@@ -51,10 +50,6 @@ final class AiTaskWriteGuard
             }
 
             if ($class === AiErasureHandler::class && ! $insert) {
-                return;
-            }
-
-            if ($class === ReconcileCreditBijection::class && ! $insert) {
                 return;
             }
 

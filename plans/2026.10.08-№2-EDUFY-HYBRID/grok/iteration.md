@@ -52,3 +52,14 @@ unverified. Sandbox/providers/SocKit/live owner commands/OS SIGKILL unverified.
 Continuation: grok/CONTINUE.md. This file is not C6.2 review acceptance.
 Rollback: revert technical units only with retained origin/unknown deliveries
 accounted for; never discard live reservations or unpublished scope references.
+
+
+Continuation 2026-10-16: legacy credit audit/operator implemented (unit in verification).
+Explicit school/account, bounded existing Commerce pages, no consume/adjustment or task write.
+Durable intent/execution/reservation excluded; global schedule and reconciler write exemption retired.
+Probe: actual CreditBijection8/8, whole AI296/296,0failed/errors/skipped,17deferred.
+First probe295/296: factory attributes were compared with a hydrated SQL row;
+fix compares two native SQL snapshots. Initial contracts check caught3 empty API
+contract lists after retirement; disposition corrected to removed. Sequential
+preflight subprocesses stop on nonzero status. Service gate g0756302439124 PASS, exit0: AI6/6 suites,unit12,application/integration296/296,17deferred; DB skipped(no schema changes).
+Pending:C4.2=31(ai17/root7/commerce6/school1), no closing/full or review.

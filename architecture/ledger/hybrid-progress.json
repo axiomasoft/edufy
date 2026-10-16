@@ -13515,7 +13515,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Infrastructure\\Metrics\\BillingMetrics",
      "disposition": "pending:C4.2",
-     "via": "port AiCore\\Application\\Ports\\Commerce\\BillingMetrics + Unavailable\\CommerceBillingMetrics"
+     "via": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-6f68b78e7ac92ff3514b",
@@ -13539,7 +13541,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Infrastructure\\Metrics\\BillingMetrics",
      "disposition": "pending:C4.2",
-     "via": "port AiCore\\Application\\Ports\\Commerce\\BillingMetrics + Unavailable\\CommerceBillingMetrics"
+     "via": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-7be769e3ee68ec0f8f2b",
@@ -13603,7 +13607,9 @@
      "owner_service": "commerce",
      "symbol": "Billing\\Infrastructure\\Metrics\\BillingMetrics",
      "disposition": "pending:C4.2",
-     "via": "port AiCore\\Application\\Ports\\Commerce\\BillingMetrics + Unavailable\\CommerceBillingMetrics"
+     "via": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release.",
+     "kind": "removed",
+     "iteration": "C4.2"
     },
     {
      "id": "code-ab82f438520190a6a3f9",
@@ -31577,9 +31583,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -31672,9 +31676,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -31685,9 +31687,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -31732,14 +31732,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31753,14 +31749,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31774,14 +31766,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31851,14 +31839,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31872,14 +31856,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31893,14 +31873,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31914,14 +31890,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31935,14 +31907,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -31956,14 +31924,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -33973,11 +33937,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -33988,14 +33949,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -34009,9 +33966,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34031,9 +33986,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34044,9 +33997,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34057,11 +34008,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34072,14 +34020,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -34093,11 +34037,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34108,11 +34049,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34132,11 +34070,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34156,11 +34091,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34171,7 +34103,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34183,9 +34114,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34193,11 +34122,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.billing_metrics.record_bijection_repair"
-     ]
+     "evidence": "Retired legacy repair query/metric: scoped audit uses only entries_for and never repairs money."
     },
     {
      "id": "code-1e8dbb0e72d2172b76db",
@@ -34265,7 +34192,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34277,9 +34203,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34323,11 +34247,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.billing_metrics.record_bijection_repair"
-     ]
+     "evidence": "Retired legacy repair query/metric: scoped audit uses only entries_for and never repairs money."
     },
     {
      "id": "code-02d0f65c75a23485b89b",
@@ -34372,9 +34294,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34385,7 +34305,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34397,9 +34316,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34410,11 +34327,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34425,9 +34339,7 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34438,11 +34350,8 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id"
+      "commerce.credit_ledger_query.entries_for"
      ]
     },
     {
@@ -34453,7 +34362,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34489,11 +34397,9 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "pending:C4.2",
-     "kind": "api",
+     "kind": "removed",
      "iteration": "C4.2",
-     "contract": [
-      "commerce.billing_metrics.record_bijection_repair"
-     ]
+     "evidence": "Retired legacy repair query/metric: scoped audit uses only entries_for and never repairs money."
     },
     {
      "id": "code-c9f5860b1a1a10197f0c",
@@ -34632,7 +34538,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34716,7 +34621,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34728,7 +34632,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -34740,7 +34643,6 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume"
      ]
     },
@@ -35651,14 +35553,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35672,14 +35570,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35693,14 +35587,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35714,14 +35604,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35735,14 +35621,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35756,14 +35638,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35786,14 +35664,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35825,14 +35699,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35846,14 +35716,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35876,14 +35742,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35915,14 +35777,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -35936,14 +35794,10 @@
      "kind": "api",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -86190,36 +86044,15 @@
      "consumer_service": "ai",
      "owner_service": "commerce",
      "previous": "unclassified",
-     "kind": "blocked",
-     "iteration": "C4.1",
+     "kind": "api",
+     "iteration": "C4.2",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
-      "commerce.credit_gate.release",
-      "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
-      "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
-      "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
-      "commerce.credit_reservations.release",
-      "commerce.credit_reservations.reserve",
-      "commerce.entitlements.check"
-     ],
-     "blocked_by": [
-      "residual_foreign_sql"
+      "commerce.credit_ledger_query.entries_for"
      ],
      "sites": [
-      "modules/ai/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php:87"
+      "modules/ai/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php"
      ],
-     "reason": "runtime code still queries a foreign table; fails closed under A3.1 grants; replaced by an owner op in the owning iteration",
-     "sql_sites": [
-      {
-       "site": "modules/ai/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php:86",
-       "table": "bil_credit_entries",
-       "offset": 3525,
-       "sha256": "623df6c547cc4dbd3e561a17b46f83ae56357714a5b67eb3f991cd252cecb164"
-      }
-     ]
+     "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
     },
     {
      "id": "data-2d5850bc51bb4bfd",
@@ -87470,14 +87303,10 @@
      "kind": "blocked",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -87850,14 +87679,10 @@
      "kind": "blocked",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -91872,14 +91697,10 @@
      "kind": "blocked",
      "iteration": "C4.1",
      "contract": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check"
@@ -92841,8 +92662,9 @@
       "iteration": "C1.1"
      },
      "ai.commerce.billing_metrics.recordBijectionRepair": {
-      "contract": "commerce.billing_metrics.record_bijection_repair",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
      },
      "ai.commerce.credit_gate.release": {
       "contract": "commerce.credit_gate.release",
@@ -92853,8 +92675,9 @@
       "iteration": "C4.2"
      },
      "ai.commerce.credit_ledger.adjustment": {
-      "contract": "commerce.credit_ledger.adjustment",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
      },
      "ai.commerce.credit_ledger.append": {
       "kind": "removed",
@@ -92891,13 +92714,14 @@
       "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger_query.chunkConsumeEntriesByReferenceType": {
-      "kind": "blocked",
+      "kind": "removed",
       "iteration": "C4.2",
-      "reason": "in-process callback/registration (non-wire type _closure=callable); wire shape (manifest/event/stream) decided in C4.1"
+      "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
      },
      "ai.commerce.credit_ledger_query.consumeEntryId": {
-      "contract": "commerce.credit_ledger_query.consume_entry_id",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
      },
      "ai.commerce.credit_ledger_query.entriesAfterCheckpoint": {
       "kind": "removed",
@@ -92914,8 +92738,9 @@
       "reason": "Unused copied consumer method: no AI production callsite. Existing durable reserve/capture/release remains the paid execution mechanism; consumed legacy repair methods remain separate."
      },
      "ai.commerce.credit_ledger_query.schoolHolderId": {
-      "contract": "commerce.credit_ledger_query.school_holder_id",
-      "iteration": "C4.2"
+      "kind": "removed",
+      "iteration": "C4.2",
+      "reason": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release."
      },
      "ai.commerce.credit_ledger_query.tailEntryCount": {
       "kind": "removed",
@@ -99516,6 +99341,12 @@
    "test": "modules/ai/AiCore/tests/Feature/Interactive/CrisisForkOrderTest.php",
    "actual_cases": 4,
    "note": "No parent_notified_at stamp at local enqueue. Native committed fork cases preserve event/outbox before generator, even on generation failure and without/revoked consent. Current owner facts replace ParentLink/mutation calls. Notification owner acknowledgment remains an explicit mandatory next unit; no delivery PASS or forward disposition."
+  },
+  "legacy_credit_audit": {
+   "disposition": "api",
+   "contract": "commerce.credit_ledger_query.entries_for",
+   "evidence": "modules/ai/AiCore/tests/Feature/Reconciliation/CreditBijectionTest.php",
+   "note": "Owner decision 2026-10-16: legacy discrepancies are read-only audit/operator work; automatic money recovery uses durable reserve/capture/release. Explicit school/account, all pages, native durable markers excluded; global schedule and write-guard exemption removed. Old task completion/release remain separate."
   }
  }
 }

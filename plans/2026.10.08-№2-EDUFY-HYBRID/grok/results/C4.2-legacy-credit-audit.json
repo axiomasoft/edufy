@@ -1,0 +1,34 @@
+{
+  "unit": "C4.2 legacy_credit_audit",
+  "status": "implemented",
+  "gate": {
+    "run": "g0756302439124",
+    "exit": 0,
+    "scope": [
+      "ai"
+    ],
+    "suites": 6
+  },
+  "tests": {
+    "source": "storage/hybrid/local/l7c2ac0dfb7/AiCore.json",
+    "passed": 296,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "assertions": 1225,
+    "file": {
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "disposition": "Legacy discrepancies are audit/operator observations only. Durable money recovery unchanged.",
+  "pending_C4_2": 31,
+  "closing_full_gate": "not_run",
+  "failures": [
+    "contracts: three retired API links had empty contracts; corrected to removed",
+    "probe: factory versus hydrated SQL snapshot mismatch; compare two SQL snapshots"
+  ],
+  "external_acceptance": "not_claimed"
+}

@@ -1,3 +1,21 @@
+# Продолжение C4.2 — legacy credit audit/operator, 2026-10-16
+
+C4.2 in_progress, next_iteration=C4.2. Выполнена первая единица продолжения:
+legacy credit reconciliation теперь read-only audit/operator для явных школы/счёта.
+Прямые repair consume/adjustment, foreign ledger SQL, global daily schedule и
+write-guard exemption удалены. Durable intents/executions/reservations не legacy
+orphans. Recovery денег остаётся в существующем durable reserve/capture/release.
+
+Probe CreditBijection8/8, AI integration296/296,1225assertions,0failed/errors/skipped,
+17deferred. Gate g0756302439124 PASS,AI6/6,unit12,application/integration296/296;
+DB skipped(no schema changes),contracts221/47,static27/0failed/errors.
+Pending:C4.2=31(ai17/root7/commerce6/school1). Closing full не запускался.
+
+Далее: отдельный retirement legacy completion/release/unused money ports;
+затем SweepStaleRuns safety и оставшиеся native migration batches. Notifications
+owner receipt и owner-deferred principal остаются открыты. Внешние providers,
+SocKit, mirror CI, C6.2 review и волна D не объявлены выполненными.
+
 # Передача — C4.2 checkpoint, 2026-10-16
 
 Остановка по просьбе владельца: закончить контрольную точку и передать большой

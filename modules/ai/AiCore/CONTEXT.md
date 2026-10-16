@@ -89,8 +89,8 @@ its current mechanism. These dispositions confer no production or business PASS.
 
 `CreditLedgerQuery::entriesFor` uses configured Commerce wire pages with one
 frozen sequence frontier and a bounded read budget. Missing configuration and
-an unanswered or inconsistent later page fail the complete report. Other legacy
-repair selectors remain unavailable; this reader never repairs money.
+an unanswered or inconsistent later page fail the complete report. Legacy
+repair selectors are retired; this reader never repairs money.
 
 `CreditSpendReport` consumes at most 500 entries per native task lookup batch;
 page-local generator keys are normalized before chunking. It resolves legacy
@@ -100,6 +100,18 @@ bucket; ambiguous native reservation attribution refuses instead of guessing.
 The operator command is `ai:credits:spend-report <accountId> --school=<UUID>`;
 Commerce checks the current school/account binding on every page. A global
 account report without a named school is unavailable through this boundary.
+
+`ai:reconcile:credits <accountId> --school=<UUID>` now produces a read-only
+legacy audit for an operator. It reads all Commerce pages before returning,
+limits detailed findings to 1000 and reports full discrepancy counts. Native
+intents/executions and reservation references are excluded from legacy orphan
+classification, including capture-confirmed tasks pending local finalization.
+The report is an observation across owners, not an atomic proof authorizing a
+payment. It never consumes, adjusts, compensates or changes tasks. The global
+daily repair schedule and its task-write exemption are removed. Automatic
+money recovery remains `ai:runs:reconcile <schoolId>` through the existing
+durable reserve/capture/release protocol. The old task-completion money ports
+are a separate retirement unit; Commerce owner APIs for other consumers remain.
 
 ## Provider availability (C4.2)
 

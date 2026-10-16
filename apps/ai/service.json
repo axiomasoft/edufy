@@ -48,14 +48,10 @@
   },
   "consumes": {
     "http": [
-      "commerce.billing_metrics.record_bijection_repair",
       "commerce.credit_gate.release",
       "commerce.credit_gate.reserve",
-      "commerce.credit_ledger.adjustment",
       "commerce.credit_ledger.consume",
-      "commerce.credit_ledger_query.consume_entry_id",
       "commerce.credit_ledger_query.entries_for",
-      "commerce.credit_ledger_query.school_holder_id",
       "commerce.credit_reservations.release",
       "commerce.credit_reservations.reserve",
       "commerce.entitlements.check",

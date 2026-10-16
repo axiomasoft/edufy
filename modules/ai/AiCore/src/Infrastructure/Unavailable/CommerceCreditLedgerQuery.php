@@ -8,26 +8,11 @@ use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use DateTimeInterface;
 use Edufy\Runtime\CapabilityUnavailable;
 
-/** A2.4: commerce capability is not available in the ai service until its C4.2 consumer wiring (pending:C4.2); every call throws before any SQL/IO. */
+/** Missing Commerce configuration refuses read-only reports and audits before IO. */
 final class CommerceCreditLedgerQuery implements CreditLedgerQuery
 {
     public function entriesFor(string $accountId, ?DateTimeInterface $from = null, ?DateTimeInterface $to = null): iterable
     {
         throw new CapabilityUnavailable('ai.commerce.credit_ledger_query.entriesFor', 'commerce', 'wire_not_configured');
-    }
-
-    public function consumeEntryId(string $referenceType, string $referenceId): ?string
-    {
-        throw new CapabilityUnavailable('ai.commerce.credit_ledger_query.consumeEntryId', 'commerce', 'pending:C4.2');
-    }
-
-    public function chunkConsumeEntriesByReferenceType(string $referenceType, int $size, callable $callback): void
-    {
-        throw new CapabilityUnavailable('ai.commerce.credit_ledger_query.chunkConsumeEntriesByReferenceType', 'commerce', 'pending:C4.2');
-    }
-
-    public function schoolHolderId(string $accountId): ?string
-    {
-        throw new CapabilityUnavailable('ai.commerce.credit_ledger_query.schoolHolderId', 'commerce', 'pending:C4.2');
     }
 }

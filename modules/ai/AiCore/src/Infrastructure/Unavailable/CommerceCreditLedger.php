@@ -20,15 +20,4 @@ final class CommerceCreditLedger implements CreditLedger
     ): CreditEntryData {
         throw new CapabilityUnavailable('ai.commerce.credit_ledger.consume', 'commerce', 'pending:C4.2');
     }
-
-    public function adjustment(
-        string $accountId,
-        string $delta,
-        string $comment,
-        ?string $referenceType = null,
-        ?string $referenceId = null,
-        ?string $actorId = null,
-    ): CreditEntryData {
-        throw new CapabilityUnavailable('ai.commerce.credit_ledger.adjustment', 'commerce', 'pending:C4.2');
-    }
 }

@@ -57,7 +57,6 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
     // moved to modules/). Exact "path: method" pins — the list may only shrink; owners remove them in the named iteration.
     $baseline = [
         // residual foreign SQL into commerce bil_credit_entries (A5.1 ledger: blocked) — C4.2
-        'modules/ai/AiCore/src/Application/Reconciliation/ReconcileCreditBijection.php: selectRaw outside tenancy allowlist',
         'modules/ai/AiCore/src/Infrastructure/Billing/EloquentAiTaskCreditScan.php: selectRaw outside tenancy allowlist',
         // own-table whereExists(selectRaw('1')) in a detector — C5.2
         'modules/community/Social/src/Infrastructure/Detectors/PromotedWithoutPendingDetector.php: selectRaw outside tenancy allowlist',

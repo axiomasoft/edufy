@@ -14,13 +14,4 @@ interface CreditLedger
         string $referenceId,
         ?string $actorId = null,
     ): CreditEntryData;
-
-    public function adjustment(
-        string $accountId,
-        string $delta,
-        string $comment,
-        ?string $referenceType = null,
-        ?string $referenceId = null,
-        ?string $actorId = null,
-    ): CreditEntryData;
 }

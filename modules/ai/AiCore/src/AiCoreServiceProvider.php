@@ -23,7 +23,6 @@ use AiCore\Application\Lifecycle\InteractiveErasureHandler;
 use AiCore\Application\Lifecycle\InteractiveRetentionHandler;
 use AiCore\Application\Ports\Commerce\AgentDefaultStateReader;
 use AiCore\Application\Ports\Commerce\AiTaskCreditScan;
-use AiCore\Application\Ports\Commerce\BillingMetrics;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\CreditGate;
 use AiCore\Application\Ports\Commerce\CreditLedger;
@@ -141,7 +140,6 @@ use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Run\AgentRunCancellationImpl;
 use AiCore\Infrastructure\Tenancy\AiCoreTenantSqlExemption;
-use AiCore\Infrastructure\Unavailable\CommerceBillingMetrics;
 use AiCore\Infrastructure\Unavailable\CommerceCreditGate;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedger;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
@@ -350,7 +348,6 @@ final class AiCoreServiceProvider extends ServiceProvider
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:consents:apply')->everyMinute()->withoutOverlapping();
-            $schedule->command('ai:reconcile:credits')->dailyAt('03:00')->withoutOverlapping();
         });
 
         $modulePath = dirname(__DIR__);
@@ -472,7 +469,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(TopicResolutionPort::class, ContentTopicResolutionUnavailable::class);
         $this->app->bindIf(SessionKnowledgePort::class, ContentSessionKnowledgeUnavailable::class);
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
-        $this->app->bind(BillingMetrics::class, CommerceBillingMetrics::class);
         $this->app->bind(SettingsCatalogSync::class, PlatformSettingsCatalogSync::class);
     }
 

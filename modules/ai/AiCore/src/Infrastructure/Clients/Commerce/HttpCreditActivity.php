@@ -7,7 +7,6 @@ namespace AiCore\Infrastructure\Clients\Commerce;
 use AiCore\Application\Ports\Commerce\CreditEntryData;
 use AiCore\Application\Ports\Commerce\CreditEntryType;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
-use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -18,7 +17,7 @@ use Edufy\Wire\Client\WireClient;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-/** Read-only current school ledger pages. Legacy repair selectors remain explicitly unavailable. */
+/** Read-only current school ledger pages for reports and operator audits. */
 final readonly class HttpCreditActivity implements CreditLedgerQuery
 {
     public function __construct(private WireClient $wire, private TenantContext $tenant, private int $maxPages = 1000) {}
@@ -74,21 +73,6 @@ final readonly class HttpCreditActivity implements CreditLedgerQuery
             $after = $next;
         }
         throw $this->unavailable('page_budget_exhausted');
-    }
-
-    public function consumeEntryId(string $referenceType, string $referenceId): ?string
-    {
-        return (new CommerceCreditLedgerQuery)->consumeEntryId($referenceType, $referenceId);
-    }
-
-    public function chunkConsumeEntriesByReferenceType(string $referenceType, int $size, callable $callback): void
-    {
-        (new CommerceCreditLedgerQuery)->chunkConsumeEntriesByReferenceType($referenceType, $size, $callback);
-    }
-
-    public function schoolHolderId(string $accountId): ?string
-    {
-        return (new CommerceCreditLedgerQuery)->schoolHolderId($accountId);
     }
 
     private function unavailable(string $reason): CapabilityUnavailable

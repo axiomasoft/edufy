@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: implement owner-approved audit/operator-only legacy credit disposition, then remaining32 U7b batches and mandatory Notifications receipt. Principal protocol deferred by owner; future mirror CI unverified. Full-gate worktree configured, no /workspace blocker.",
+  "next_work": "C4.2: legacy audit/operator implemented; retire old task money branches and unused ports, then safe stale recovery/native batches and mandatory Notifications receipt. Principal deferred; external CI unverified.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -432,5 +432,27 @@
     "C6_2_review_package": "not_prepared",
     "disk_gib_after_cleanup": 26.7,
     "unrelated_change": "unstaged deletion .composer-opt/chatom/packages/core"
+  },
+  "continuation_2026_10_16": {
+    "item": "C4.2",
+    "status": "in_progress",
+    "completed_unit": "legacy_credit_audit",
+    "service_gate": "g0756302439124",
+    "service_gate_exit": 0,
+    "pending": {
+      "total": 31,
+      "ai": 17,
+      "root": 7,
+      "commerce": 6,
+      "school": 1
+    },
+    "ai": {
+      "unit": 12,
+      "application": 296,
+      "integration": 296,
+      "skipped": 0,
+      "deferred": 17
+    },
+    "closing_full_gate": "not_run"
   }
 }
