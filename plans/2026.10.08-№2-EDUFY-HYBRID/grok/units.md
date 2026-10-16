@@ -101,6 +101,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b schemas (5c6a370d): AI11 and Billing15 native schema cases promoted by probe; external refs stay opaque. Real-commit tests rebuild before the next case.
 - [x] TOOLS probe actual counts (da5f6570): Probe migrations use canonical per-file JUnit counts; missing/empty/skipped/error facts cannot move a file. Dataset proof8cases from6declarations.
 - [x] TOOLS probe final section (9d0d8561): Probe final-section rewrite is balanced and semantically checked before writing; real-ledger and escaped-string regression cases pass.
+- [x] U7b registry settings (73db592f): Native registry hard floors restored; registry8, relocated coverage3 and settings2 promoted with actual JUnit counts. Pending52 remain.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 - U7c closing only after pending:C4.2 is zero or explicitly justified forward dispositions: results/C4.2.json, status transition, ledger section rename, one detached --full in /workspace/fullgate with a COPY of .private.
 
@@ -222,3 +223,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 56. Every probe promotion records actual per-file JUnit runner counts from the canonical service wrapper. Source declaration counts and console PASS headers are not runner evidence, especially with datasets. Missing/empty/skipped/error/risky facts must not promote a row.
 
 57. Probe section rewriting must handle the final top-level section and escaped quote/bracket text. Validate exact whole-document semantic equality before writing, and retain a regression on the final section. A serializer/preflight failure is not a test result; preserve the original ledger and run no promotion.
+
+58. After moving settings to a local policy snapshot, preserve owning-module invariants that depend on enum ordering. Generic numeric-floor checks do not enforce AI autonomy enum floors; resolve hard-floor agent metadata before using an effective autonomy, with tests for every fixed confirmation floor.

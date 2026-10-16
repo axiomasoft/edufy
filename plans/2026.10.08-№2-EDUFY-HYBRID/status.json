@@ -7,7 +7,7 @@
   "branch": "feat/edufy-hybrid-2026-10-08",
   "baseline_commit": "94bae3c5a1955a993d90527686206cadb0d3e3ac",
   "baseline_push_verified": true,
-  "implementation_checkpoint": "9d0d8561",
+  "implementation_checkpoint": "73db592f",
   "execution_mode": "grok_code_implementation_codex_independent_review",
   "current_instruction": "grok/README.md",
   "slices": {
@@ -310,7 +310,7 @@
       ]
     }
   },
-  "next_work": "C4.2: restore five own registry draft paths, fix the fixture default placement, replace actual latest root row, then resume owner registry/settings probes. Other pending/AI wire/money decision remain.",
+  "next_work": "C4.2: U7b root architecture/parser relocations and shared Interactive/Voice owner-fact fixtures, remaining AI Commerce report/owner HTTP. Legacy money decision and external workspace/CI inputs pending; no closing.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
