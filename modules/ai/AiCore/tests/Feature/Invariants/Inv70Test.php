@@ -22,8 +22,8 @@ describe('AiCoreInvariants inv 70', function (): void {
 
         expect(interactiveSocraticModeSkips(source: $close))->toBe([])
             ->and(interactiveSocraticModeSkips(source: $record))->toBe([])
-            ->and($close)->toContain('outputGuard->guard')
-            ->and($record)->toContain('guard->guard');
+            ->and($close)->toContain('SocraticOutputGuard::class)->guard(')
+            ->and($record)->toContain('SocraticOutputGuard::class)->guard(');
     });
 
     it('negative ritual: skipping the gate for one media mode is detected', function (): void {

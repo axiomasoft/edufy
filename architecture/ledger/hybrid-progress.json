@@ -99750,6 +99750,12 @@
    ],
    "actual_cases": 4,
    "note": "Owner-local invariant predicates run on explicitly named native test contexts, with populated valid facts and injected missing-task/consent violations. Empty context input refuses; other-school negative control retained. Does not certify Platform global traversal/delivery (already blocked D2.1)."
+  },
+  "U7b_socratic_invariant": {
+   "disposition": "local",
+   "path": "modules/ai/AiCore/tests/Feature/Invariants/Inv70Test.php",
+   "actual_cases": 2,
+   "note": "Existing Socratic guard positive across media enum and deliberate mode-bypass negative run natively. Source-call assertion follows existing OwnerAdmission DI expression. Does not prove asynchronous CloseSession execution/provider integration."
   }
  }
 }
