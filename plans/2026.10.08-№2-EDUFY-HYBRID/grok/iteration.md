@@ -38,3 +38,10 @@ F04 follow-up: g164735239378 PASS (15services/isolation15/DB70). Package20/881,
 Files6/88 and Moderation7/72; actor swap/revoke/outage denied, restored authority
 retrieves original once-only result. Files own prepare custody checks identity after
 an empty registry. F05 remains separate; next Commerce atomic durable command receipt.
+
+F05 Commerce follow-up: g172742397870 PASS (all15/isolation15/DB70). Runtime7/59,
+actual commit/receipt rollback, lost ACK, post-commit SIGKILL and3parallel workers.
+Only Commerce uses Postgres registry; F05 remains partial for other owners. No
+owner IO under this registry lock; guarded SQL callbacks, no tenancy bypass.
+New table registered centrally and generated Commerce catalog rebuilt. Additional
+A01 deferred per owner scope. Next F06 mandatory staff inbox, remaining F05/other findings.

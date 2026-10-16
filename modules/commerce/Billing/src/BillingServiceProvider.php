@@ -84,9 +84,11 @@ use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
-use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\IdempotencyRegistry;
+use Edufy\Wire\Server\PostgresIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
 
@@ -233,6 +235,12 @@ final class BillingServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'commerce.wire');
+        $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
+            query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
+            inTransaction: static fn (): bool => DB::transactionLevel() > 0,
+            transaction: static fn (callable $operation) => DB::transaction($operation),
+            table: 'bil_wire_commands', owner: 'commerce',
+        ));
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = new ContractCatalog($this->wireContractsDir());
             $handlers = new HandlerRegistry($catalog, 'commerce');
@@ -251,7 +259,7 @@ final class BillingServiceProvider extends ServiceProvider
                 owner: 'commerce',
                 credentials: new CredentialStore('commerce', is_array($entries) ? $entries : [], $this->app->environment('production')),
                 handlers: $handlers,
-                registry: new InMemoryIdempotencyRegistry,
+                registry: $this->app->make(IdempotencyRegistry::class),
             );
         });
     }

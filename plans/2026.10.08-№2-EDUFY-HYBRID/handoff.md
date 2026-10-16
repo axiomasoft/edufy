@@ -1,3 +1,43 @@
+# Static review C — F05 Commerce atomic registry, 2026-10-16
+
+Gate g172742397870 PASS: все15сервисов, isolation15, DB70/70,
+96passed/10no-tests/4skeleton/0failed suites. Runtime target le57fd58454:
+7/7/59assertions; wire20/881; corrected Files empty-registry probe6/88.
+Последние опубликованные repairs:141b30c9 и51c02804 (SHA сверены).
+
+Commerce хранит bil_wire_commands в своей схеме. Current result authorization
+предшествует registry lock; command lookup, local effect, response validation и
+outcome commit атомарны. Guarded DB callbacks сохраняют TenantSqlGuard, без raw
+PDO/allowlist exceptions. Проверены новый kernel/connection, body conflict,
+renew без второго продления, rollback capture+ledger при отказе outcome write,
+lost commit ACK, настоящий SIGKILL после commit и3конкурентных runtime workers.
+Used store отказывает destructive downgrade; minimum retention7days, автоматической
+очистки unresolved custody нет. Старые memory outcomes не выдумывались; rollout/
+rollback должен исключить старые memory handlers для заявленной гарантии.
+
+F05 остаётся partial: ещё9providers с memory registry, реальные mutable handlers
+Files/Moderation/School/Platform/Notifications требуют следующей интеграции.
+До транзакции должны быть подготовлены owner IO и authorization. Нельзя просто
+обернуть сетевой handler в registry transaction. F03 holder authority не исправлена.
+F01/F04/F13/F14/F17 verified; C4.2 pending19, C6.2 не принята, D не начата.
+
+Дополнительно A01: OwnerRuntimeFixture restore/reconnect переносит name=fixture_admin
+в pgsql и может увести Eloquent save на административное connection. Воспроизведён
+runtime FOR UPDATE → admin UPDATE lock. Общий helper по указанию владельца оставлен
+для новой сессии; текущие тесты используют отдельный admin connection только для
+DDL. См. grok/review-C-static-additional-2026-10-16.md. Route controller caches в
+наших restart probes теперь действительно сбрасываются.
+
+Далее F06 mandatory human/staff delivery независимо от optional AI/Commerce,
+затем remaining F05 и другие findings. Не подменять deferred principal/providers.
+Результат и все промежуточные отказы: grok/results/review-C-static-remediation-2026-10-16.json.
+Doctor prune --projects выполнен после gate;25.5→25.5GiB. Formal closing full/fresh
+clone/mirror ci-gate не запускались. Посторонние Chatom deletion/original review сохранены.
+
+---
+
+История предыдущего repair checkpoint:
+
 # Static review C — F04 generic replay проверен, 2026-10-16
 
 Gate g164735239378 PASS: все15сервисов, isolation15, DB70/70;

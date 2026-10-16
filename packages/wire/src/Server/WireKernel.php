@@ -73,15 +73,36 @@ final class WireKernel
             $envelope['actor_credential'] ?? null, $envelope['scope'], $envelope['expected_revision'] ?? null, $envelope['reason'] ?? null,
             is_array($envelope['payload']) ? $envelope['payload'] : []);
         $binding = null;
-        $ranHandler = false;
         try {
             if ($op->isCommand()) {
-                // The owner authenticates the current actor and authorizes result access on every attempt.
-                // A refreshed credential can identify the same actor; credentials themselves are never retained.
                 $binding = $this->handlers->authorizationBinding($request);
                 if ($binding === null || $binding === '') {
                     return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
                 }
+            }
+            $execute = fn (): WireResponse => $this->dispatch($op, $request, $hash, $binding, $handler);
+
+            return $op->isCommand() && $this->registry instanceof AtomicIdempotencyRegistry
+                ? $this->registry->runCommand($caller->service, $operationId, $execute)
+                : $execute();
+        } catch (WireException $error) {
+            return $this->error($error->error, $operationId, $correlationId, $error->details, $error->outcome);
+        } catch (Throwable $error) {
+            $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service, 'exception' => $error::class]);
+
+            return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);
+        }
+    }
+
+    /** @param callable(OperationRequest): HandlerResult $handler */
+    private function dispatch(Operation $op, OperationRequest $request, string $hash, ?string $binding, callable $handler): WireResponse
+    {
+        $operationId = $request->operationId;
+        $correlationId = $request->correlationId;
+        $caller = $request->caller;
+        $ranHandler = false;
+        try {
+            if ($op->isCommand()) {
                 $stored = $this->registry->find($caller->service, $operationId);
                 if ($stored !== null) {
                     if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {

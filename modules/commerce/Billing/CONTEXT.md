@@ -67,3 +67,14 @@ Actual runtime concurrency and AI-to-Commerce HTTP tests cover these invariants.
 Worker renew/reconciliation integration and holder-specific admission authority
 remain open findings F02/F03. A service bearer alone is not evidence of holder
 permission; the account-reference repair does not certify that separate boundary.
+
+
+Commerce reservation commands now use `bil_wire_commands` via the shared atomic
+PostgreSQL registry. Current authority precedes its per-operation transaction;
+lookup, local money effect, response validation and outcome commit together.
+SQL flows through guarded DB callbacks. Restart, renewal replay, write rollback,
+lost ACK, actual post-commit process kill and concurrent runtime workers are
+proved. A used command store refuses downgrade. Retention is a minimum; unresolved
+records are not automatically deleted. This guarantee requires SQL-enabled handlers;
+old process-memory workers must be drained for rollout/rollback. F03 authority and
+F02 worker renewal remain open; other owners' registries are separate F05 work.

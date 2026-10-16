@@ -21,8 +21,8 @@
       "evidence_or_remaining": "Generic wire commands now require current owner result authorization and a canonical actor/service binding before replay; current actor cannot be replaced by a different valid actor, renewed credentials are not hashed. Files owning prepare rows also retain actor/caller/object binding across an empty wire registry. Government K2 reviewer/hash repair is verified by the preceding unit. Durable atomic registry remains F05."
     },
     "F05": {
-      "status": "open",
-      "evidence_or_remaining": "Durable atomic command registry and separate no-IO authorization/preparation are not implemented; in-memory registries remain."
+      "status": "partial",
+      "evidence_or_remaining": "Commerce now uses an owner-local PostgreSQL command registry serialized per caller/operation, with receipt and local money effects in one transaction. Current authorization precedes registry lock. Runtime restart, renewal replay, receipt failure rollback, lost commit ACK, actual post-commit SIGKILL and concurrent workers passed. Other nine owner registries and their IO preparation remain open. Gate g172742397870 all15/isolation15/DB70 passed. Nine other providers retain in-memory registries; remaining mutable surfaces are Files, Moderation, School, Platform and Notifications. Read-only bound surfaces are not certified as implemented commands."
     },
     "F06": {
       "status": "open",
@@ -354,11 +354,46 @@
       ],
       "cause": "The package tests retained the former RUB amount shape after Commerce adopted XCR; the contract-double binding and file test registry also needed the new explicit authorization binding.",
       "repair": "Aligned only the command fixtures with the existing owner schema, preserved every business assertion, explicitly labeled double-only service authority, retained binding in test-registry serialization; package20/20 passed."
+    },
+    {
+      "runs": [
+        "review-c-commerce-durable.log",
+        "review-c-files-replay3.log"
+      ],
+      "cause": "New provider/PHPDoc formatting failed preflight before the tests.",
+      "repair": "Applied the existing Pint rules; no runtime test result was claimed for those attempts."
+    },
+    {
+      "run": "l99cad5c442",
+      "cause": "Test reconnect cycle exposed independent OwnerRuntimeFixture connection-name bug (A01); runtime lock and admin model update blocked one another.",
+      "repair": "Stopped the isolated run; current probes keep runtime fixed and use a separate admin connection only for fixture DDL. General helper deferred per owner scope."
+    },
+    {
+      "run": "l9e73df7869",
+      "cause": "Laravel route cached the controller holding the deliberately faulted kernel; container binding reset alone did not simulate a new process.",
+      "repair": "Flush controller caches when rebuilding test kernels; corrected the Files empty-registry probe too. Native final run7/7/59 and Files6/6/88."
+    },
+    {
+      "run": "g171957373937",
+      "cause": "New owner table was not yet reflected in the generated Commerce catalog.",
+      "repair": "Ran tools/bin/workspace manifest --write; only the owning generated catalog changed."
+    },
+    {
+      "run": "g172017375067",
+      "cause": "Static tenancy bypass rule rejected module-level getPdo.",
+      "repair": "Replaced raw PDO plumbing with guarded DB::select/transaction callbacks using the existing chassis pattern. All7 runtime probes passed again (le57fd58454); no allowlist or baseline expansion."
     }
   ],
-  "additional_followup_outside_review": [],
+  "additional_followup_outside_review": [
+    {
+      "id": "A01",
+      "status": "deferred_to_new_session_per_owner",
+      "record": "grok/review-C-static-additional-2026-10-16.md",
+      "subject": "OwnerRuntimeFixture restore/reconnect preserves fixture_admin connection name and can misroute model saves."
+    }
+  ],
   "scope_instruction": "Owner 2026-10-16: stay within the review; record any independent additional findings for a new session.",
-  "next_unit": "F05 durable atomic command registry; begin with Commerce local-only effects and physical restart/commit-ACK/concurrency proofs. Never wrap owner IO under a registry transaction.",
+  "next_unit": "F06 mandatory Moderation human/staff inbox independent of optional AI/Commerce; then remaining F05 owners and other report findings. A01 remains deferred to a new session by owner scope.",
   "followups": {
     "F04": {
       "base": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",
@@ -401,6 +436,44 @@
         "Service-only commands retain their existing service authority; this does not resolve F03 holder admission.",
         "In-memory registries still do not survive restart except the explicit owning Files row checked by its component test."
       ]
+    },
+    "F05_commerce": {
+      "base": "51c028046e79319ec43a33e7b3da5113d827c211",
+      "target_run": "storage/hybrid/local/le57fd58454/Billing.json",
+      "passed": 7,
+      "assertions": 59,
+      "failed": 0,
+      "package_wire_passed": 20,
+      "package_wire_assertions": 881,
+      "files_corrected_empty_registry_probe": "storage/hybrid/local/l56c677ccad/Files.json",
+      "gate": {
+        "run": "g172742397870",
+        "exit": 0,
+        "command": "bash tools/bin/gate HEAD --suites",
+        "services": 15,
+        "totals": {
+          "suites": 110,
+          "passed": 96,
+          "no_tests": 10,
+          "skeleton": 4,
+          "failed": 0
+        },
+        "db_passed": 70,
+        "db_failed": 0,
+        "isolation_passed": 15
+      },
+      "limits": [
+        "Only Commerce registers the atomic adapter; other owners must separate IO before enabling it.",
+        "Retention is a minimum; no automatic deletion of unresolved obligations was introduced.",
+        "Holder authority remains F03; service binding does not resolve it.",
+        "Guarantees apply to SQL-enabled handlers; older in-memory workers must be drained for rollout/rollback. No historic memory outcomes were fabricated."
+      ],
+      "guarded_queries": "Injected DB::select callbacks use the owning guarded connection; no raw PDO or tenancy bypass allowlist expansion.",
+      "cleanup": {
+        "doctor_prune_projects": "completed",
+        "disk_gib_before": 25.5,
+        "disk_gib_after": 25.5
+      }
     }
   },
   "first_unit_implementation": "141b30c9f05a1a07a7b1e9d3f2215146f1d7eece",

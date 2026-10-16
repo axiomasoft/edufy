@@ -323,7 +323,7 @@
       "remaining": "F12: current parent/minor owner reads under membership/FSM locks; historical result remains execution evidence."
     }
   },
-  "next_work": "Продолжить исполнение review-C-static-2026-10-16.md: F05 durable atomic registry, сначала Commerce local-only commands и runtime restart/lost-ACK/concurrency proof. F04 generic replay gate g164735239378 PASS; остальные open/partial findings в remediation result. C4.2 pending19; C6.2 не принята, D не начинать.",
+  "next_work": "Продолжить static review: F06 mandatory Moderation staff inbox, затем F05 оставшиеся mutable owners и остальные findings. Commerce registry native7/59 + gate g172742397870 PASS (all15,DB70). F05 partial; C4.2 pending19, C6.2 не принята, D не начинать. A01 отдельно для новой сессии по указанию владельца.",
   "ci_mirror": {
     "repo": "edufier/edufy",
     "pr": 1,
@@ -610,7 +610,7 @@
       "F16",
       "F18"
     ],
-    "last_gate": "g164735239378",
+    "last_gate": "g172742397870",
     "last_gate_exit": 0,
     "verified_findings": [
       "F01",
@@ -618,6 +618,8 @@
       "F14",
       "F17",
       "F04"
-    ]
+    ],
+    "last_unit": "F05-commerce-atomic-registry",
+    "additional_followup": "grok/review-C-static-additional-2026-10-16.md"
   }
 }

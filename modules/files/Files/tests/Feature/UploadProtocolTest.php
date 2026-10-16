@@ -283,10 +283,16 @@ it('reauthorizes a prepared response for its current actor without repeating the
     expect($recovered->json())->toBe($first->json());
     // A fresh process with an empty wire registry still cannot adopt another actor's owning prepare row.
     app()->forgetInstance(WireKernel::class);
+    foreach (app('router')->getRoutes() as $route) {
+        $route->flushController();
+    }
     $actors->account = '01920000-0000-7000-8000-00000000aa02';
     $post()->assertForbidden()->assertJsonMissingPath('data');
     $actors->account = FixedActor::ACCOUNT;
     app()->forgetInstance(WireKernel::class);
+    foreach (app('router')->getRoutes() as $route) {
+        $route->flushController();
+    }
     $post()->assertOk();
     app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL), function (): void {
         expect(PreparedAttachment::query()->count())->toBe(1)

@@ -2207,6 +2207,25 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:bil_wire_commands",
+      "name": "bil_wire_commands",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_10_16_190000_create_bil_wire_commands.php",
+        "target_role": "commerce_migrator"
+      },
+      "ownership_basis": "Review F05: owner-local command outcome and financial mutation commit atomically; canonical binding and minimum retention remain with Commerce",
+      "status": "installed_C4.1",
+      "owning_slice": "C4",
+      "verification": [
+        "tools/bin/db verify V1"
+      ]
+    },
+    {
       "id": "table:bil_reservations",
       "name": "bil_reservations",
       "kind": "table",

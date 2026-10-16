@@ -15,11 +15,18 @@ Current owners register all their bound command authorizers. A service-only
 binding preserves an existing service operation; it does not manufacture holder,
 object or end-user permission. Each owner remains responsible for those rules.
 
-`InMemoryIdempotencyRegistry` is still process-local. F04 authorization does not
-provide F05 durability or atomicity with mutation. A production durable registry
-must share one local transaction with the effect/audit/outbox; owner IO and
-result authorization must remain outside that transaction. Do not add a blanket
-transaction around network handlers.
+`AtomicIdempotencyRegistry` adds a local command transaction after authorization.
+`PostgresIdempotencyRegistry` serializes caller/operation, stores the opaque binding
+and outcome, and rolls back local effects on an unknown/5xx response. Inject
+queries and transactions from the same guarded connection; direct PDO access is
+unnecessary. The handler must keep definitive rejections free of partial effects.
+
+Commerce registers this adapter and an owner-local table. Other mutable owners
+still require F05 integration: owner IO/preparation must precede the transaction.
+Do not wrap a network handler in a registry transaction. Minimum retention is
+recorded; no automatic deletion discards unresolved obligations. Old memory
+outcomes cannot be reconstructed: SQL guarantees require draining old handlers
+for rollout/rollback. Query-only and closed surfaces are not implemented commands.
 
 `Testing/ContractDouble` uses explicit double-only service authority. Its file
 registry preserves the binding between HTTP requests. Neither double proves

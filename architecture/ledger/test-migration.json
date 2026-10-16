@@ -17580,6 +17580,21 @@
             "skipped": 0
           }
         }
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/Reservations/WireDurabilityTest.php",
+        "kind": "test",
+        "service": "commerce",
+        "status": "moved",
+        "note": "F05 Commerce actual runtime SQL command+effect atomicity, new kernel/connection, renewal replay, write failure rollback, lost ACK, physical SIGKILL after commit, 3 concurrent LOGINs, retained downgrade custody. Native guarded-query run le57fd58454; DDL only through fixture admin.",
+        "result": {
+          "integration": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        }
       }
     ]
   }
