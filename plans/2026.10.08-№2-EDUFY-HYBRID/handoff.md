@@ -12,23 +12,35 @@ C4.2 **in_progress**, next_iteration=C4.2. Closing full C4.2 не запуска
 - 08311887 — current Commerce entitlement audit, no local-default grant fallback; probe5/5, root Inv45 relocated, AI319/319.
 - f31764c9 — paid disclosure guard: current Commerce/consent после capture, owner outage explicit, без IO под local SQL transaction и повторного capture; RunIntent57/57,4newcases.
 
-Последний service gate: **g0851592658670 PASS**, exit0, AI6/6 suites,
-unit12/12, application/integration323/323,0failed/errors/skipped,13deferred.
-DB skipped(no schema inputs). Contracts221ops/47events, ledger/Deptrac/static27rules/Pint PASS.
-Pending:C4.2=**24: ai13 + root5 + commerce5 + school1**. Другие пункты пересчитывать
-по latest per-file ledger, не по старым сводкам. Каждый unit result — grok/results/.
-Все законченные implementation push/remote SHA проверены; records следуют за ними.
+Последний service gate: **g0935272860974 PASS**, exit0, all15services,
+110contours:96passed/10no-tests/4skeleton/0failed. DB70/70,contracts221ops/48events,
+compat221ops/47previousEvents/breaking0,static29rules. AIunit12/application+integration323/323;
+Notificationsunit12/application+integration20/20. Pure receipt schema target8/8.
+Pending:C4.2=24(ai13/root5/commerce5/school1), closing full not run.
 
-Historical test discovery fixed 862e3cc0; gate g0921422774423 PASS, Commerce8passed/1no-tests, Billing130/130, Marketplace80/80, historical Inv78 excluded with no PASS credit. Native AI replacement5/5 preserved. Receipt-schema work remains in own scoped stash; initial all15 gate g0914312733059 failed at this discovery defect and is not PASS.
+Дополнительные единицы этой сессии:
+- c62835fc — cancellation readiness shares terminal guard; scoped63/63,AI323/323.
+- 862e3cc0 — replaced/obsolete source files excluded from execution, zero PASS credit;
+  Commerce gate g0921422774423:Billing130/130,Marketplace80/80,8passed/1no-tests.
+- f05c6d56 — authenticated sender/name/consumer aliases bind to owning runtime LOGIN;
+  C13-C15 test actual spoof denial, compatible5/12/13ABI, retained legacy quarantine/no upgrade.
+- a4dd2a9f — owner-approved crisis receipt E1 schema plus bounded UUID-list validation.
+  Native effect and AI receipt application are not implemented yet.
 
-Transport sender identity fixed f05c6d56, gate g0931242837260 PASS, DB70/70. Confirmed13-argument spoof under ai_runtime is refused by owning alias->LOGIN binding; same5/12/13 ABI preserved, unknown legacy publisher held before handler/ACK, no duplicate upgrade. This is technical proof; business receipt still pending.
+Initial all15 g0914312733059 failed on already-replaced Commerce source; exact
+runner fix is above. Sender RED g0925202797201 reproduced actual foreign append;
+g0928462818483 caught missing explicit owner entry for new technical relation;
+exact integration metadata declaration fixed V1 without weakening checks.
+Ledger formatting in cancellation commit was corrected by b4e3c0dd, preserving
+complete JSON semantics; final net ledger insertion stayed8lines.
+All implementation push/remote SHA verified; records follow each unit.
 
 ## Следующая работа
 
 1. Owner **одобрил** native inbox + E1 crisis receipt (2026-10-16), см.
    grok/wave-C-proposals.md. Доставка означает committed native parent inbox row,
    не human read и не внешний provider. Новый протокол уже разрешён, не спрашивать
-   повторно. Implementation ещё не начата. Изучить настоящие Notifications bindings,
+   повторно. Schema implemented a4dd2a9f. Native effects/AI consumer ещё не начаты. Изучить настоящие Notifications bindings,
    Identity/School facts и technical carrier intent/worker pattern до wiring.
 2. Cancellation readiness исправлена c62835fc, gate g0908132707413 PASS: shared local terminal guard, scoped63/63; object auth не менялась.
 3. CloseSession остаётся sync: AgentRunner внутри FSM transaction и чтение output
