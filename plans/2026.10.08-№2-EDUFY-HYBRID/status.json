@@ -643,7 +643,7 @@
     ],
     "execution_started": true,
     "execution_worktree": "/tmp/edufy-orch-execution",
-    "current_run": "cnd-20261016T215406Z-7aa9ae",
+    "current_run": "cnd-20261016T221706Z-beee55",
     "last_result": "orch/results/F11.json"
   }
 }
