@@ -261,7 +261,7 @@
     },
     "F12-government": {
       "status": "in_progress",
-      "run_id": "cnd-20261016T221706Z-beee55",
+      "run_id": "cnd-20261016T224129Z-f24250",
       "head_sha": "007e9cd4318917e8499661b74843729496b8ce5e",
       "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-government.json",
       "base_sha": "161df4ae3c45fc44b2802c433896fb5de1e37383",
@@ -282,6 +282,14 @@
           "native_status": "blocked",
           "head_sha": "007e9cd4318917e8499661b74843729496b8ce5e",
           "report": "plans/2026.10.08-№2-EDUFY-HYBRID/orch/results/F12-government.json"
+        }
+      ],
+      "children": [
+        {
+          "id": "F12-government/layer-and-io-boundary",
+          "status": "in_progress",
+          "run_id": "cnd-20261016T224129Z-f24250",
+          "focus": "Four fresh Deptrac layer violations, Files HTTP outside-SQL precondition, affected checks and one full Government due new singleton/bootstrap/guard wiring. Parent Q01 stays open."
         }
       ]
     },
