@@ -1,26 +1,22 @@
-# C4.2 — U7b provider identification
+# C4.2 — U7b interactive invariant contexts
 
-base: e6c3bf59de44549d7795a92f2cc888ba6e23cf61; implementation: b150a717c2f1f1387285ccbf59958473056a6e77; status: in_progress (item).
-paths: architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/tests/Feature/Interactive/ProviderIdentificationRejectionTest.php, modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php
-ledger: AI source row replaced_by actual Content target, target moved only by probe --apply actual3cases. Pending41=ai26/root8/commerce6/school1; C4.3 unchanged45.
+base: 6bcb81f570e755c349046b5870747717bf3cef31; implementation: daea125be574897aa0227a2691d51134bed1a678; status: in_progress (item).
+paths: architecture/ledger/hybrid-progress.json, architecture/ledger/test-migration.json, modules/ai/AiCore/tests/Feature/Invariants/Inv69Test.php, modules/ai/AiCore/tests/Feature/Invariants/Inv72Test.php, modules/ai/AiCore/tests/Feature/Invariants/interactive-support.php
+ledger: Probe --apply actual2cases each Inv69/72. Pending39=ai24/root8/commerce6/school1. Removed test-only dependency on blocked Platform registry traversal; global Platform delivery remains its existing D2.1 disposition, not claimed here.
 
-Three unchanged provider refusal cases execute on Content; foreign executable dependency removed from AI. Pending41 remain.
+Inv69/72 four cases promoted on named native contexts, populated positives and injected violations; empty context discovery refuses. Pending39 remain.
 
-local: capabilities path content ProviderRegistry::registerVideo --json:2methods,0guards,0tables; strict preflight exit0. php tools/bin/probe C4.2 content --only=ProviderIdentificationRejectionTest.php --apply after separate tooling fix: exit0,12passed/35assertions,0skipped,23deferred; target3passed. Library no-tests1deferred stays zero evidence.
+local: capabilities path ai ResolveConsentCeiling::maximum and InteractiveConsentGate::maximumMode --json + strict readiness exit0; no cap change, existing InteractiveWorld supplies current consent. Sequential php tools/bin/probe C4.2 ai --only=Invariants/Inv69Test.php --apply:exit0,243passed/979assertions/0skipped/25deferred; then Inv72Test.php:exit0,245passed/987assertions/0skipped/24deferred. Native four cases green first run.
 checks:
-- `tools/vendor/bin/pint modules/content/ContentStudio/tests/Feature/ProviderIdentificationRejectionTest.php`: exit0, 0.14s.
+- `tools/vendor/bin/pint modules/ai/AiCore/tests/Feature/Invariants/Inv69Test.php modules/ai/AiCore/tests/Feature/Invariants/Inv72Test.php modules/ai/AiCore/tests/Feature/Invariants/interactive-support.php`: exit0, 0.14s.
 - `php tools/bin/contracts check`: exit0, 0.19s.
 - `php tools/bin/test ledger`: exit0, 0.02s.
-- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.16s.
-- `bash tools/bin/gate --only=ai,content --suites`: exit0, 81.46s.
+- `../vendor/bin/deptrac analyse --config-file=layers.yaml --no-progress`: exit0, 2.15s.
+- `bash tools/bin/gate --only=ai --suites`: exit0, 73.01s.
 service-suites ai: 6 suites, passed 6, no-tests 0, skeleton 0 (neither counted as passed), failed 0
 ai/AiCore/unit: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=0
-ai/AiCore/application: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=26
-ai/AiCore/integration: tests=241, passed=241, failed=0, errors=0, skipped=0, deferred=26
-service-suites content: 9 suites, passed 6, no-tests 0, skeleton 3 (neither counted as passed), failed 0
-content/ContentStudio/unit: tests=1, passed=1, failed=0, errors=0, skipped=0, deferred=1
-content/ContentStudio/application: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=23
-content/ContentStudio/integration: tests=12, passed=12, failed=0, errors=0, skipped=0, deferred=23
-failures: Initial probe report-parser refusal was fixed/pushed separately as f0c533a9. Retried affected probe after parser change; no provider refusal assertion changed or skipped.
-not_run: No real provider installed; generation/publication/cross-service delivery remain separate. Live sandbox and SocKit absent by owner; /workspace prerequisite and mirror CI billing remain external. No closing full gate.
+ai/AiCore/application: tests=245, passed=245, failed=0, errors=0, skipped=0, deferred=24
+ai/AiCore/integration: tests=245, passed=245, failed=0, errors=0, skipped=0, deferred=24
+failures: none
+not_run: Live transport/provider, OS SIGKILL, whole-item closing/full; absent products remain explicit unavailable per owner scope.
 rollback: revert this unit; keep durable pending work and compatible decoders.

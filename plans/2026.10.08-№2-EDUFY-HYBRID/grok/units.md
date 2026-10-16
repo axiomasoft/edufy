@@ -111,6 +111,7 @@ A dependency (composer require, lock change) is added in the same unit as its fi
 - [x] U7b media ladder (f4631862): Media ladder9 promoted with typed Content facts and native audit; former ordering case runs on Content. Pending42 remain.
 - [x] TOOLS probe empty companion (f0c533a9): Probe accepts canonical empty companion reports as zero evidence, retaining actual per-file counts and refusal of malformed reports.
 - [x] U7b provider identification (b150a717): Three unchanged provider refusal cases execute on Content; foreign executable dependency removed from AI. Pending41 remain.
+- [x] U7b interactive invariant contexts (daea125b): Inv69/72 four cases promoted on named native contexts, populated positives and injected violations; empty context discovery refuses. Pending39 remain.
 - U7b remaining pending-test migration by the Step 0 root-cause batches (ai 37, root 12, commerce 7, school 1 before U7a); do not close or re-point delivered-provider behavior merely to get green.
 
   U7b media boundary split (2026-10-16, pending43): first verify the existing Content clip-selection query on native owner records; then move the one producer ordering assertion out of AI MediaLadder and keep AI's nine media-control cases on explicit owner-selected facts. Content publication/wire/paid delivery remains C4.3. No selection algorithm is copied into an AI double and no original assertion is dropped before native producer evidence exists.
@@ -246,3 +247,5 @@ Causes: 3 School/User models; 4 cross-service public/community/moderation/platfo
 63. Metadata/schema-negative tests must select the actual current owner schema and assert nonempty discovery before checking absence of forbidden columns. A hard-coded public schema can produce a vacuous pass in apps-per-service. Keep whereRaw out of module code/tests and filter catalog values through builder predicates or local pure checks.
 
 64. A canonical deferred-only/skeleton companion module contributes zero executed files to probe, not a business PASS and not a failure of another module. Match service/suite/zero counts/expected exit before ignoring it; contradictory or missing execution facts must refuse. Tool static rules use the minimal runner expectation surface (explicit catch/assert for exceptions). Read saved run markers before replaying a log.
+
+65. Owner-local invariant test scans name their nonempty fixture contexts and include populated positive plus injected negative facts. They must not depend on a foreign global lifecycle traversal, and a scoped test does not establish Platform-wide discovery/delivery. Preserve the separate blocked cross-service disposition.
